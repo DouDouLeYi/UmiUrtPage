@@ -15,7 +15,7 @@ export default [
     path: '/', component: '../layouts/BasicLayout',
     routes: [
       { path: '/', component: '@/pages/index' },
-      { path: '/main', component: '@/pages/PowerDistribution/index' },
+      { path: '/powerDistribution', component: '@/pages/PowerDistribution/index' },
       { path: '/404', component: './404' },
     ],
   },
