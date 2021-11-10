@@ -1,0 +1,122 @@
+//@import '~@/antdDefaultLess.less';
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  .tip {
+    position: absolute;
+  }
+  .tools {
+    flex-shrink: 0;
+    width: 1.75rem;
+    overflow-y: auto;
+    background-color: #f8f8f8;
+    border-right: 1px solid #d9d9d9;
+
+    .title {
+      margin-top: 0.08rem;
+      padding: 0.05rem 0.1rem;
+      color: #0d1a26;
+      font-weight: 600;
+      font-size: 0.12rem;
+      border-bottom: 1px solid #ddd;
+
+      &:first-child {
+        border-top: none;
+      }
+    }
+
+    .buttons {
+      padding: 0.1rem 0;
+      a {
+        display: inline-block;
+        width: 0.4rem;
+        height: 0.4rem;
+        color: #272829;
+        line-height: 1;
+        text-align: center;
+        text-decoration: none !important;
+
+        .iconfont {
+          font-size: 0.24rem;
+        }
+      }
+    }
+  }
+
+  .full {
+    position: relative;
+    flex-grow: 1;
+    width: initial;
+    overflow: auto;
+    //background: rgb(10, 37, 38);
+    .main_select {
+      position: absolute;
+      top: 30px;
+      right: 20px;
+      z-index: 100;
+      :global {
+        .ant-select-selector {
+          color: #fff;
+          background: none;
+          border: none;
+          box-shadow: none;
+        }
+        .ant-select-arrow {
+          top: 48%;
+          color: #fff;
+        }
+      }
+    }
+  }
+  .full::-webkit-scrollbar {
+    /* 滚动条整体样式 */
+    width: 0; /* 高宽分别对应横竖滚动条的尺寸 */
+    height: 0;
+  }
+  .full::-webkit-scrollbar-thumb {
+    background: #535353;
+
+    /* 滚动条里面小方块 */
+    border-radius: 10px;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+  }
+  .full::-webkit-scrollbar-track {
+    background: #ededed;
+    border-radius: 10px;
+
+    /* 滚动条里面轨道 */
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+  }
+
+  .props {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.4rem;
+    padding: 0.1rem 0;
+    overflow-y: auto;
+    background-color: #f8f8f8;
+    border-left: 1px solid #d9d9d9;
+  }
+  .loading {
+    position: absolute;
+    z-index: 100;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.4);
+    :global {
+      .ant-spin-dot,
+      .ant-spin-dot-spin {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        margin: auto;
+      }
+    }
+  }
+}

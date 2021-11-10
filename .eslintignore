@@ -1,0 +1,6 @@
+.umi
+mock
+.idea
+config
+src/app.js
+tsconfig.json

@@ -1,0 +1,78 @@
+{
+  "name": "trcontrol",
+  "private": true,
+  "scripts": {
+    "analyze": "cross-env ANALYZE=1 umi build",
+    "lint": "umi g tmp && npm run lint:js && npm run lint:style && npm run lint:prettier",
+    "lint:js": "eslint --cache --ext .js,.jsx,.ts,.tsx --format=pretty ./src",
+    "lint:fix": "eslint --fix --cache --ext .js,.jsx,.ts,.tsx --format=pretty ./src && npm run lint:style",
+    "lint:prettier": "prettier --check \"src/**/*\" --end-of-line auto",
+    "lint:style": "stylelint --fix \"src/**/*.less\" --syntax less",
+    "precommit:fix": "npm run lint:fix && npm run prettier && npm run lint:prettier && npm run lint:style",
+    "start": "cross-env CLIENT_ENV=test umi dev",
+    "build": "cross-env CLIENT_ENV=release umi build",
+    "buildtest": "cross-env CLIENT_ENV=test umi build",
+    "buildpre": "cross-env CLIENT_ENV=pre umi build",
+    "builddemo": "cross-env CLIENT_ENV=demo umi build",
+    "builddev": "cross-env CLIENT_ENV=dev umi build",
+    "postinstall": "umi generate tmp",
+    "prettier": "prettier -c --write \"src/**/*\"",
+    "test": "umi-test",
+    "test:coverage": "umi-test --coverage",
+    "prepare": "husky install"
+  },
+  "gitHooks": {
+    "pre-commit": "lint-staged"
+  },
+  "lint-staged": {
+    "*.{js,jsx,less,md,json}": [
+      "prettier --write"
+    ],
+    "*.ts?(x)": [
+      "prettier --parser=typescript --write"
+    ]
+  },
+  "dependencies": {
+    "@ant-design/pro-layout": "^6.5.0",
+    "@umijs/plugin-qiankun": "^2.34.1",
+    "@ant-design/icons": "4.7.0",
+    "ahooks": "^2.10.12",
+    "events": "^3.0.0",
+    "rc-notification": "4.4.0",
+    "react-infinite-scroller": "^1.2.4",
+    "react-virtualized": "^9.22.3",
+    "react-zmage": "^0.8.5-beta.37",
+    "react": "17.x",
+    "react-dom": "17.x",
+    "umi": "^3.5.20",
+    "umi-request": "^1.0.8",
+    "@topology/activity-diagram": "^0.2.5",
+    "@topology/chart-diagram": "^0.2.8",
+    "@topology/class-diagram": "^0.2.5",
+    "@topology/core": "0.2.32",
+    "@topology/flow-diagram": "^0.2.5",
+    "@topology/layout": "^0.2.4",
+    "@topology/sequence-diagram": "^0.2.5",
+    "node_tianrun": "^1.0.0",
+    "mqtt": "4.2.6"
+  },
+  "main": ".eslintrc.js",
+  "devDependencies": {
+    "@commitlint/cli": "^12.1.4",
+    "@commitlint/config-conventional": "^12.1.4",
+    "@types/react": "^17.0.0",
+    "@types/react-dom": "^17.0.0",
+    "@umijs/fabric": "^2.5.1",
+    "@umijs/plugin-esbuild": "^1.4.1",
+    "@umijs/preset-react": "1.x",
+    "@umijs/test": "^3.5.20",
+    "cross-env": "^7.0.0",
+    "eslint": "^6.8.0",
+    "husky": "^7.0.0",
+    "lint-staged": "10.5.4",
+    "prettier": "^1.19.1",
+    "prop-types": "^15.7.2",
+    "typescript": "^4.1.2",
+    "yorkie": "^2.0.0"
+  }
+}

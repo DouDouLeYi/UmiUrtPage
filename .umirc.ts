@@ -1,0 +1,49 @@
+import { defineConfig } from 'umi';
+const packageName = require('./package.json').name;
+import routes from "./config/routes";
+import proxy from "./config/proxy";
+import {webpackPlugin} from "./config/webpackPlugin";
+
+const { TERMINAL_ENV, CLIENT_ENV } = process.env;
+
+export default defineConfig({
+  qiankun: {
+    slave: {
+    },
+  },
+  antd:{},
+  dva: {
+    hmr: true,
+  },
+  locale: {
+    default: 'zh-CN',
+    antd: true,
+    baseNavigator: true,
+  },
+  define:{
+    TERMINAL_ENV:TERMINAL_ENV||"SUB",
+    CLIENT_ENV:CLIENT_ENV
+  },
+  alias: {
+    "#": '/src/tool',
+    "@": '/src',
+  },
+  ignoreMomentLocale: true,
+  mountElementId:`${packageName}`,
+  routes,
+  proxy,
+  base:`/saas/child/${packageName}`,
+  hash:true,
+  publicPath: `/saas/child/${packageName}/`, //这里打包地址都要基于主应用的中注册的entry值
+  fastRefresh: {},
+  inlineLimit:3000,
+  webpack5:{},
+  dynamicImport: {
+    loading: '@/tool/components/PageLoading/index',
+  },
+  runtimePublicPath:true,
+  // chunks:['vendors', 'umi',],
+  esbuild: {},
+  outputPath: `/${packageName}`,
+  // chainWebpack:webpackPlugin
+});

@@ -1,3 +1,15 @@
-# web-micro-control
+# umi project
 
-独立运行集控子模块
+## Getting Started
+
+Install dependencies,
+
+```bash
+$ yarn
+```
+
+Start the dev server,
+
+```bash
+$ yarn start
+```
