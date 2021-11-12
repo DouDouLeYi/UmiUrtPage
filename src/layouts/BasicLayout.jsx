@@ -46,7 +46,7 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global })
         },
         successCallback: () => {
           setDev(false);
-          history.push('/main');
+          history.push('/powerDistribution');
         },
       });
     } else {
