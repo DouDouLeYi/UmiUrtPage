@@ -23,6 +23,7 @@ const flatArr = function(arr) {
 const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global }) => {
   if (!isMain() && !isTRSingle()) return <Empty isBorder={false} />;
   const [isDev, setDev] = React.useState(() => {
+    if (isMain()) return false;
     return isTRSingle() && global?.configure?.token?.length > 0;
   });
   useEffect(() => {
