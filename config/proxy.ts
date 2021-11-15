@@ -2,7 +2,9 @@ import {serverUrl} from './urlConfig';
 const DQ_PROXY_ARRAY = [
   '/user',
   '/power',
-  '/draw-info'
+  '/draw-info',
+  '/pvmonitoring',
+  '/dictionary'
 ];
 
 const DQ_PROXY = function () {

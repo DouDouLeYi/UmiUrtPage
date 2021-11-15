@@ -3,7 +3,7 @@ import emitter from '#/utils/events';
 import renovate from '#/utils/renovate';
 import TMainBasePage from '#/base/TMainBasePage.jsx';
 import { HttpCode } from '#/utils/contacts';
-import { powersDataType } from '@/utils/userHelper';
+import { powersDataType } from '#/utils/userHelper';
 import { queryDataPower } from '@/services/user';
 import { onCheckFeed } from '#/utils/interactive';
 

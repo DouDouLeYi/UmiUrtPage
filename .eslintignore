@@ -3,4 +3,5 @@ mock
 .idea
 config
 src/app.js
+/src/pages/CrystalBall
 tsconfig.json

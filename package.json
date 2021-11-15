@@ -1,5 +1,5 @@
 {
-  "name": "trcontrol",
+  "name": "control",
   "private": true,
   "scripts": {
     "analyze": "cross-env ANALYZE=1 umi build",
@@ -46,6 +46,8 @@
     "react-dom": "17.x",
     "umi": "^3.5.20",
     "umi-request": "^1.0.8",
+    "echarts": "5.1.2",
+    "echarts-for-react": "3.0.1",
     "@topology/activity-diagram": "^0.2.5",
     "@topology/chart-diagram": "^0.2.8",
     "@topology/class-diagram": "^0.2.5",
@@ -70,6 +72,7 @@
     "eslint": "^6.8.0",
     "husky": "^7.0.0",
     "lint-staged": "10.5.4",
+    "moment": "^2.29.1",
     "prettier": "^1.19.1",
     "prop-types": "^15.7.2",
     "typescript": "^4.1.2",
