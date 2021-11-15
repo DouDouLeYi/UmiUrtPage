@@ -40,13 +40,13 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global })
         type: 'global/onSaveGlobalData',
         payload: {
           ...(global?.configure || {}),
-          menuCode: 'powerDistribution', //方便调试进行更改
+          menuCode: globalData?.menuCode || '',
           currentUser: res?.dataPersonBody,
           buttonPermissions: permissionsList,
         },
         successCallback: () => {
           setDev(false);
-          history.push('/powerDistribution');
+          history.push(children?.props?.location?.pathname || '');
         },
       });
     } else {
