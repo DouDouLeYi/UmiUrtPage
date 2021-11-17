@@ -32,3 +32,11 @@ export async function getDrawData(params) {
     data: params,
   });
 }
+
+//导出
+export async function deriveTable(params) {
+  return request('/decomposition/longTermDecomposition/exportScheme/' + params, {
+    responseType: 'blob',
+    getResponse: true,
+  });
+}

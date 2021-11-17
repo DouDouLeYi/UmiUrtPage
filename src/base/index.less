@@ -1,0 +1,40 @@
+.tbasebox {
+  width: 100%;
+  overflow-x: hidden;
+  border-top: solid 1px rgba(0, 0, 0, 0.15);
+  .spin {
+    margin-top: 35px;
+    margin-left: calc(50% - 6px);
+  }
+}
+
+.tDarkbasebox {
+  width: 100%;
+  height: 100vh;
+  overflow-x: hidden;
+  background: black;
+  border-top: solid 1px rgba(0, 0, 0, 0.15);
+  .spin {
+    margin-top: 35px;
+    margin-left: calc(50% - 6px);
+  }
+}
+html[data-type-color='dark'] {
+  :global {
+    .ant-cascader-menu-item .ant-cascader-menu-item-keyword {
+      color: #1e7ce8 !important;
+    }
+  }
+}
+:global {
+  .ant-cascader-menu-item .ant-cascader-menu-item-keyword {
+    color: #1e7ce8;
+  }
+}
+
+.con {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: black;
+}

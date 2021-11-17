@@ -1,0 +1,87 @@
+html[data-type-color='dark'] {
+  .right_title {
+    &::-webkit-scrollbar {
+      background-color: transparent;
+    }
+  }
+}
+
+.PowerCurve {
+  display: flex;
+  flex: 1;
+  padding: 0 4px 0 10px;
+  overflow: hidden;
+  color: white;
+  background: #222629;
+  .chart_wrap {
+    display: flex;
+    flex: 1;
+  }
+  .right_title {
+    flex-shrink: 0;
+    width: 20%;
+    height: 100%;
+    overflow-y: scroll;
+    zoom: 0.9;
+    &::-webkit-scrollbar {
+      width: 7.2px;
+      height: 1px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #464646;
+      border-radius: 7.2px;
+    }
+    &::-webkit-scrollbar-track {
+      border-radius: 7.2px;
+    }
+    > div {
+      width: 100%;
+      height: 35%;
+      &:first-child {
+        height: 30%;
+      }
+      > div {
+        cursor: pointer;
+      }
+    }
+    .greyColor {
+      div {
+        opacity: 0.5;
+      }
+    }
+    .title_wrap {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      color: #abacad;
+      font-size: 12px;
+      span {
+        display: block;
+        flex-shrink: 0;
+        width: 7px;
+        height: 7px;
+        margin-right: 4px;
+        border-radius: 50%;
+      }
+      font {
+        zoom: 0.7;
+      }
+    }
+    .num_wrap {
+      color: white;
+      font-weight: 500;
+      font-size: 18px;
+    }
+  }
+}
+
+.timeStyle {
+  display: flex;
+  align-items: center;
+  color: #9da0a6;
+  font-size: 12px;
+  cursor: default !important;
+  font {
+    margin-left: 6px;
+  }
+}

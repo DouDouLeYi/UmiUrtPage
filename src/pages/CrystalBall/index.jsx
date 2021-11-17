@@ -11,7 +11,7 @@ import {
   nodeDetail,
   getListByCode,
   getDeviceStatusCount,
-} from '@/services/crystalball.js';
+} from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { SELECTSHOW, BUTTON, _diffMenuHandler } from './helper';

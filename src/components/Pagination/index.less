@@ -1,0 +1,98 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 30px;
+  &_page {
+    margin-left: 20px;
+    color: #ced0d3;
+    font-size: 12px;
+  }
+  :global {
+    .ant-pagination {
+      display: flex;
+      align-items: center;
+    }
+    .ant-pagination-options {
+      //margin: 0 16px 0 0;
+      //margin-left: 6px !important;
+      display: flex;
+      flex-direction: row-reverse;
+      margin: 0;
+      .ant-pagination-options-quick-jumper {
+        color: #8c8c8c;
+        > input {
+          color: #fff;
+          background: transparent;
+          border-color: #8c8c8c;
+        }
+      }
+    }
+    .ant-pagination-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      > a {
+        color: #ced0d3;
+      }
+    }
+    .ant-pagination-item-active {
+      background: transparent;
+      border: none;
+      > a {
+        color: #18a0fb;
+      }
+    }
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      .ant-pagination-item-link {
+        color: #ced0d3;
+      }
+    }
+    .ant-pagination-item-ellipsis {
+      color: #ced0d3 !important;
+    }
+    .ant-select {
+      margin-left: 20px;
+      background: transparent;
+      &-selector {
+        padding: 0 11px !important;
+        color: #fff;
+        background: transparent !important;
+        border-color: #8c8c8c !important;
+        border-radius: 5px !important;
+        user-select: none;
+      }
+      .ant-select-arrow {
+        color: #fff !important;
+      }
+
+      .ant-select-dropdown {
+        background-color: #292929;
+      }
+      .ant-select-item-option-active {
+        background: none;
+      }
+      .ant-select-item {
+        color: #fff;
+        font-size: 14px;
+        user-select: none;
+      }
+      .ant-select-item-option {
+        padding: 0;
+        .ant-select-item-option-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        :hover {
+          background: #18a0fb;
+        }
+      }
+      .ant-select-item-option-selected {
+        background: #18a0fb;
+      }
+    }
+  }
+}

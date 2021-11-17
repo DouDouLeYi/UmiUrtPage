@@ -27,11 +27,11 @@ import {
   forkVAnchors,
 } from '@topology/activity-diagram';
 import { HttpCode } from '#/utils/contacts';
-import { mqttCentre } from '#/utils/mqttCentre.js';
+import { mqttCentre } from '#/utils/mqttCentre';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { ICONCOLOR, MQTT_LIST, TYPENAME } from './hepler';
 import { Tooltip, Spin, Empty, Select } from 'antd';
-import { getInitDrawInfo } from '@/services/index.js';
+import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
 

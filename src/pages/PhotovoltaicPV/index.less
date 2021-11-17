@@ -1,0 +1,38 @@
+@margin-number: 20px;
+
+.photovoltaicContainer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 1200px;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  background: #161a1d;
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+    opacity: 0;
+  }
+  ::-webkit-scrollbar-thumb {
+    height: 10px;
+    background: #3b414d;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &_box {
+    width: 26vw;
+    min-width: 300px;
+    margin: @margin-number;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  &_left {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    margin-right: 10px;
+  }
+}

@@ -1,0 +1,81 @@
+.workFollowTwoWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  .spin_wrap {
+    position: absolute !important;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, 0);
+  }
+  .select_wrap {
+    width: 70%;
+    height: 10%;
+  }
+  .table_wrap {
+    width: 100%;
+    height: 90%;
+    overflow: hidden;
+  }
+  :global {
+    .ant-table-wrapper {
+      width: 100%;
+      border-radius: 5px;
+      .ant-table-cell {
+        min-width: 44px;
+        height: 38px;
+        padding: 0 10px;
+        color: #fff;
+        border-bottom: none;
+      }
+      .ant-table-thead {
+        .ant-table-cell {
+          height: 48px;
+          background: #454646;
+          box-shadow: none;
+        }
+        .ant-checkbox-inner {
+          border-color: #18a0fb;
+        }
+      }
+      .ant-table-tbody {
+        .ant-table-row:nth-child(odd) {
+          .ant-table-cell {
+            background: #3a3a3a;
+          }
+        }
+        .ant-table-row:nth-child(even) {
+          .ant-table-cell {
+            background: #313131;
+            backdrop-filter: blur(10px);
+            // background: pink;
+          }
+        }
+        .ant-table-placeholder,
+        .ant-table-placeholder:hover > td {
+          background: #56595c;
+          .ant-empty-description {
+            color: #fff;
+          }
+        }
+      }
+      .ant-checkbox-inner {
+        background: transparent;
+        border-color: #18a0fb70;
+        border-radius: 3px;
+        &::after {
+          background: #18a0fb;
+        }
+      }
+      .ant-checkbox-checked {
+        background: #18a0fb;
+        border-radius: 3px;
+      }
+      .ant-pagination {
+        display: none;
+      }
+    }
+  }
+}

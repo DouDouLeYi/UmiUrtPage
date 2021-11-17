@@ -1,0 +1,207 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 40%;
+  min-width: 600px;
+  height: calc(100% - 10px);
+  min-height: 700px;
+  margin: 0 auto;
+  padding-top: 60px;
+  overflow: hidden;
+  &_header {
+    flex-shrink: 0;
+    width: 100%;
+  }
+  &_content {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+  &_footer {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 80px;
+    text-align: center;
+    > button:first-child {
+      margin-right: 10px;
+    }
+  }
+
+  &_searchList {
+    display: flex;
+    flex-direction: column;
+    &_header {
+      display: flex;
+      align-items: center;
+      .csh_tip {
+        margin-left: 18px;
+        color: #18a0fb;
+        font-size: 16px;
+      }
+    }
+    &_wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .csw_slide {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 54px;
+      padding: 0 10px 0 14px;
+      border: 1px solid transparent;
+      border-bottom: solid 1px #56595c50;
+      cursor: pointer;
+      //&:first-child{
+      //  border-top: solid 1px #6C717A;
+      //}
+      &_label {
+        display: flex;
+        align-items: center;
+      }
+    }
+    .csw_activeSlide {
+      background: rgba(24, 160, 251, 0.2);
+      border: 1px solid #18a0fb;
+    }
+  }
+
+  &_project {
+    height: 100%;
+    overflow: hidden;
+    &_con {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    &_all {
+      display: flex;
+      flex-shrink: 0;
+      padding: 30px 0 14px 0;
+      border-bottom: solid 1px #56595c50;
+    }
+    &_list {
+      flex-grow: 1;
+      overflow: hidden auto;
+    }
+    &_screen {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: solid 1px #56595c50;
+      .resemble {
+        width: 100%;
+        &_header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-right: 10px;
+        }
+        &_project {
+          display: flex;
+          flex-shrink: 1;
+          flex-wrap: wrap;
+        }
+      }
+    }
+  }
+  .cps_content {
+    &_slide {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 8px 0 14px;
+      border-bottom: solid 1px #56595c50;
+      .ccs_header {
+        display: flex;
+        justify-content: space-between;
+        padding-right: 10px;
+        &_put {
+          transform: rotate(-90deg);
+        }
+        &_open {
+          transform: rotate(90deg);
+        }
+      }
+      .ccs_content {
+        display: flex;
+        flex-wrap: wrap;
+      }
+    }
+  }
+  .ccs_header_icon {
+    width: 5px;
+    height: 10px;
+    cursor: pointer;
+  }
+
+  .project_wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 76px;
+    height: 26px;
+    margin: 4px 5px;
+    padding: 0 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 13px;
+    > span {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .project {
+      display: block;
+      flex-grow: 1;
+      overflow: hidden;
+      font-size: 12px;
+      line-height: 30px;
+      white-space: nowrap;
+      text-align: center;
+      text-overflow: ellipsis;
+    }
+    .def_project {
+      cursor: default;
+    }
+    .poi_project {
+      cursor: pointer;
+    }
+    &_close {
+      width: 6px;
+      height: 6px;
+      cursor: pointer;
+    }
+  }
+  .project_activeWrap {
+    background: #18a0fb;
+  }
+
+  .title_h3 {
+    margin: 24px 0;
+    font-weight: bold;
+    font-size: 20px;
+  }
+  .title_text {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .spin {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 30px auto;
+  }
+}
+
+.project[data-d='tooltip'] {
+  display: block;
+  flex-grow: 1;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 30px;
+  white-space: nowrap;
+  text-align: center;
+  text-overflow: ellipsis;
+}

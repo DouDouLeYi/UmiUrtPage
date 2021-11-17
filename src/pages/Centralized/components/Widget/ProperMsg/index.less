@@ -1,0 +1,23 @@
+.containerNext {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 4px 5px 16px;
+  overflow-y: auto;
+  color: white;
+  background: #222629;
+  .propMes {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    padding-top: 0;
+    overflow-y: auto;
+    > div:nth-child(even) {
+      text-align: right;
+      > div:first-child {
+        float: right;
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+@margin-number: 20px;
+
+.containerAll {
+  display: flex;
+  flex-direction: row;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 1200px;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  background: #161a1d;
+  .containerLeft {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 26vw;
+    min-width: 300px;
+    margin: @margin-number;
+    margin-right: 10px;
+  }
+  div::-webkit-scrollbar {
+    width: 5px;
+    opacity: 0;
+  }
+  div::-webkit-scrollbar-thumb {
+    height: 10px;
+    background: #3b414d;
+    border-radius: 8px;
+  }
+}
+
+.containerAllModal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 99;
+}

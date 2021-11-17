@@ -1,0 +1,100 @@
+.selectcontainer {
+  width: 100%;
+  background: #303539;
+  border-radius: 5px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  &_list {
+    display: flex;
+    flex-direction: column;
+    height: 194px;
+    padding: 8px 10px;
+    &_num {
+      margin-left: 4px;
+      color: #ced0d3;
+      font-size: 12px;
+    }
+    :global {
+      .ant-checkbox-wrapper {
+        display: flex;
+        flex-direction: row-reverse;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        margin-top: 10px;
+        padding-right: 5px;
+        color: #ced0d3;
+        font-size: 16px;
+      }
+      .ant-checkbox-group {
+        width: 100%;
+        .ant-checkbox-wrapper {
+          color: #fff;
+        }
+      }
+      .ant-checkbox-checked::after {
+        border: 1px solid #18a0fb;
+      }
+      .ant-checkbox-indeterminate .ant-checkbox-inner::after {
+        background-color: #18a0fb;
+      }
+      .ant-checkbox-checked .ant-checkbox-inner {
+        background-color: #18a0fb;
+        border-color: #18a0fb;
+      }
+    }
+    &_auto {
+      flex-grow: 1;
+      overflow: hidden auto;
+      :global {
+        .ant-checkbox-wrapper {
+          padding: 0;
+        }
+      }
+    }
+  }
+  &_btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    border-top: solid 1px #6c717a;
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 95px;
+      height: 26px;
+      color: #fff;
+      font-size: 12px;
+      border-radius: 5px;
+      &:first-child {
+        margin-right: 10px;
+      }
+    }
+    .successBtn {
+      background: #18a0fb !important;
+      &:hover {
+        background: #18a0fb;
+      }
+    }
+  }
+  &_nobtn {
+    .btn {
+      background: #6c717a;
+      cursor: not-allowed;
+      &:hover {
+        color: #fff;
+        background: #6c717a;
+      }
+    }
+    .successBtn {
+      background: #6c717a !important;
+      &:hover {
+        background: #6c717a;
+      }
+    }
+  }
+}

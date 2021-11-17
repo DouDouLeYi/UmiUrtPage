@@ -1,0 +1,33 @@
+.carousel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  overflow: hidden;
+  background: #222629;
+  .w_h();
+  &_slide {
+    width: calc(100% - 5px);
+    margin-left: 5px;
+    .w_h();
+    &_wrap {
+      pointer-events: none;
+      .animate_wrap {
+        .w_h();
+      }
+      .csw_slide {
+        display: flex;
+        width: 100%;
+      }
+    }
+    &_otherwrap {
+      height: calc(100% - 44px);
+    }
+  }
+}
+.w_h {
+  width: 100%;
+  height: 100%;
+}

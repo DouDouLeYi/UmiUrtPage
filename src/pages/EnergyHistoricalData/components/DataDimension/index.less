@@ -1,0 +1,43 @@
+.ant-radio-margin-left {
+  display: flex !important;
+  :global {
+    .ant-radio-button-wrapper {
+      width: 80px !important;
+      margin-left: 10px !important;
+      text-align: center !important;
+      border-left-width: 1px !important;
+      border-radius: 5px !important;
+    }
+    .ant-radio-button-wrapper:not(:first-child)::before {
+      width: 0 !important;
+    }
+    .ant-radio-button-wrapper-checked {
+      background-color: #18a0fb !important;
+    }
+  }
+}
+
+.ant-radio-margin-right {
+  :global {
+    .ant-radio-button-wrapper {
+      width: 90px !important;
+      height: 35px !important;
+      margin-right: 10px !important;
+      line-height: 35px !important;
+      border-left-width: 1px !important;
+      border-radius: 5px !important;
+    }
+
+    .ant-radio-button-wrapper:not(:first-child)::before {
+      width: 0 !important;
+    }
+  }
+}
+.antdRadioButton {
+  :global {
+    .ant-radio-button-wrapper,
+    .ant-radio-button-wrapper-checked {
+      color: #fff !important;
+    }
+  }
+}

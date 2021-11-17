@@ -1,0 +1,25 @@
+@margin-number: 20px;
+
+.container {
+  width: 26vw;
+  min-width: 300px;
+  height: calc(100% - @margin-number*2);
+  margin: @margin-number @margin-number @margin-number 0;
+}
+.errContainer {
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+}
+.overflow {
+  overflow-y: auto;
+}
+.overflow_hidden {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

@@ -1,0 +1,20 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  .draught_container {
+    flex: 1;
+    margin-left: 5px;
+    overflow: hidden;
+    overflow-y: auto;
+  }
+  .draught_wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+}
+.fit {
+  height: calc(100vh - 110px);
+}

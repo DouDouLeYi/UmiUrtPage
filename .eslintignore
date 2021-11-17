@@ -5,3 +5,4 @@ config
 src/app.js
 /src/pages/CrystalBall
 tsconfig.json
+/src/base/TBaseTable.tsx

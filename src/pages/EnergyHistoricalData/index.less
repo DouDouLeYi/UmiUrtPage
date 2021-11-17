@@ -1,0 +1,93 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  // height: 100%;
+  padding: 0 44px;
+  .title {
+    padding: 15px 0;
+    color: #fff;
+    font-size: 18px;
+  }
+  .content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+    .headerLeft {
+      display: flex;
+      align-items: center;
+      .message {
+        display: inline-block;
+        width: 90px;
+        color: #fff;
+        font-weight: bold;
+        font-size: 16px;
+      }
+    }
+  }
+  .viewContent {
+    margin-top: 20px;
+  }
+}
+.selectionSelect {
+  width: 120px;
+}
+.list {
+  padding: 15px 20px;
+  background-color: rgb(15, 14, 14);
+
+  .listTitle {
+    margin-bottom: 10px;
+    font-size: 25px;
+  }
+  .listItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px;
+  }
+  .contant {
+    border: 1px solid red;
+    .antRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px;
+      border-bottom: 1px solid red;
+    }
+  }
+}
+
+.listContent {
+  display: flex;
+  flex: 1;
+  flex-flow: column nowrap;
+  width: 100%;
+  padding-top: 20px;
+  :global {
+    .ant-layout-content,
+    .ant-pro-basicLayout-content {
+      display: flex;
+      flex: 1;
+      flex-flow: column nowrap;
+    }
+    .ant-spin-nested-loading {
+      height: 100%;
+      .ant-spin-container {
+        height: 100%;
+      }
+    }
+    .ant-empty {
+      position: absolute !important;
+      top: calc(50% - 65px) !important;
+      left: calc(50% - 61px) !important;
+    }
+  }
+}
+.EnergyHistorical {
+  display: flex !important;
+  flex: 1 !important;
+  flex-flow: column nowrap !important;
+  height: 100vh !important;
+}

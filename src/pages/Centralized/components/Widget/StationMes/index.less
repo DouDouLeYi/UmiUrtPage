@@ -1,0 +1,27 @@
+.containerNext {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 4px 0 16px;
+  overflow-y: auto;
+  color: white;
+  background: #222629;
+  .propMes {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    overflow-y: auto;
+    > div:nth-child(even) {
+      text-align: right;
+      > div:first-child {
+        float: right;
+      }
+    }
+  }
+  .overViewBox {
+    flex: 1;
+    box-sizing: border-box;
+    padding-bottom: 20px;
+  }
+}

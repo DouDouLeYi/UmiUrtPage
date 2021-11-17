@@ -1,0 +1,27 @@
+.animate {
+  .w_h();
+  :global {
+    .ant-carousel {
+      .w_h();
+      .slick-slider {
+        .w_h();
+        .slick-list {
+          height: 100% !important;
+          .slick-track {
+            .w_h();
+            .slick-slide {
+              > div {
+                height: 100%;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.w_h {
+  width: 100%;
+  height: 100%;
+}

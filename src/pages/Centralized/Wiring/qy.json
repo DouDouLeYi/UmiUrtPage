@@ -1,0 +1,4347 @@
+{
+  "pens": [
+    {
+      "id": "7da51f0d",
+      "type": 0,
+      "name": "square",
+      "rect": {
+        "x": 225,
+        "y": 128,
+        "width": 57,
+        "height": 55,
+        "center": {
+          "x": 253.5,
+          "y": 155.5
+        },
+        "ex": 282,
+        "ey": 183
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 225,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 253.5,
+          "y": 128,
+          "direction": 1
+        },
+        {
+          "x": 282,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 253.5,
+          "y": 183,
+          "direction": 3
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 225,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 253.5,
+          "y": 128,
+          "direction": 1
+        },
+        {
+          "x": 282,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 253.5,
+          "y": 183,
+          "direction": 3
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 10,
+      "paddingBottom": 10,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingLeftNum": 10,
+      "paddingRightNum": 10,
+      "paddingTopNum": 10,
+      "paddingBottomNum": 10,
+      "textRect": {
+        "x": 235,
+        "y": 164.25,
+        "width": 37,
+        "height": 8.75,
+        "center": {
+          "x": 253.5,
+          "y": 168.625
+        },
+        "ex": 272,
+        "ey": 173
+      },
+      "fullTextRect": {
+        "x": 235,
+        "y": 138,
+        "width": 37,
+        "height": 35,
+        "center": {
+          "x": 253.5,
+          "y": 155.5
+        },
+        "ex": 272,
+        "ey": 173
+      },
+      "iconRect": {
+        "x": 235,
+        "y": 138,
+        "width": 37,
+        "height": 21.25,
+        "center": {
+          "x": 253.5,
+          "y": 148.625
+        },
+        "ex": 272,
+        "ey": 159.25
+      },
+      "fullIconRect": {
+        "x": 235,
+        "y": 138,
+        "width": 37,
+        "height": 35,
+        "center": {
+          "x": 253.5,
+          "y": 155.5
+        },
+        "ex": 272,
+        "ey": 173
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 131.5,
+          "y": 134.5
+        },
+        {
+          "x": 102,
+          "y": 107
+        },
+        {
+          "x": 159,
+          "y": 107
+        },
+        {
+          "x": 159,
+          "y": 162
+        },
+        {
+          "x": 102,
+          "y": 162
+        }
+      ]
+    },
+    {
+      "id": "7b673c3",
+      "type": 0,
+      "name": "circle",
+      "rect": {
+        "x": 347,
+        "y": 126.5,
+        "width": 58.00000000000001,
+        "height": 58,
+        "center": {
+          "x": 376,
+          "y": 155.5
+        },
+        "ex": 405,
+        "ey": 184.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textMaxLine": 1,
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 347,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 376,
+          "y": 126.5,
+          "direction": 1
+        },
+        {
+          "x": 405,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 376,
+          "y": 184.5,
+          "direction": 3
+        },
+        {
+          "x": 378.5275165396821,
+          "y": 184.3896462446606,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 381.035797152341,
+          "y": 184.05942483735404,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 383.5057523079731,
+          "y": 183.51184896238297,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 385.9185841564444,
+          "y": 182.75108600279134,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 388.25592959048026,
+          "y": 181.78292582406286,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 390.5,
+          "y": 180.6147367097487,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 392.6337166541803,
+          "y": 179.25540928438076,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 394.64084068090966,
+          "y": 177.71528885045035,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 396.5060966544099,
+          "y": 176.00609665440987,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 398.21528885045035,
+          "y": 174.14084068090963,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 399.7554092843808,
+          "y": 172.13371665418035,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 401.11473670974874,
+          "y": 170,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 402.28292582406283,
+          "y": 167.7559295904803,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 403.25108600279134,
+          "y": 165.4185841564444,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.011848962383,
+          "y": 163.0057523079731,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.559424837354,
+          "y": 160.535797152341,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.88964624466064,
+          "y": 158.0275165396821,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.88964624466064,
+          "y": 152.9724834603179,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 404.559424837354,
+          "y": 150.464202847659,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 404.011848962383,
+          "y": 147.9942476920269,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 403.25108600279134,
+          "y": 145.58141584355562,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 402.28292582406283,
+          "y": 143.2440704095197,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 401.11473670974874,
+          "y": 141,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 399.7554092843808,
+          "y": 138.86628334581968,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 398.21528885045035,
+          "y": 136.85915931909037,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 396.5060966544099,
+          "y": 134.99390334559013,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 394.64084068090966,
+          "y": 133.28471114954965,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 392.6337166541803,
+          "y": 131.74459071561924,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 390.5,
+          "y": 130.3852632902513,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 388.25592959048026,
+          "y": 129.21707417593714,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 385.9185841564444,
+          "y": 128.24891399720866,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 383.5057523079731,
+          "y": 127.48815103761703,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 381.035797152341,
+          "y": 126.94057516264597,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 378.5275165396821,
+          "y": 126.61035375533937,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 373.4724834603179,
+          "y": 126.61035375533937,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 370.964202847659,
+          "y": 126.94057516264597,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 368.49424769202693,
+          "y": 127.48815103761702,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 366.0814158435556,
+          "y": 128.24891399720866,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 363.74407040951974,
+          "y": 129.21707417593714,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 361.5,
+          "y": 130.3852632902513,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 359.3662833458197,
+          "y": 131.74459071561924,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 357.35915931909034,
+          "y": 133.28471114954962,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 355.4939033455901,
+          "y": 134.99390334559013,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 353.78471114954965,
+          "y": 136.85915931909037,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 352.24459071561927,
+          "y": 138.86628334581965,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 350.88526329025126,
+          "y": 141,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 349.71707417593717,
+          "y": 143.24407040951974,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 348.74891399720866,
+          "y": 145.5814158435556,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.988151037617,
+          "y": 147.9942476920269,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.440575162646,
+          "y": 150.464202847659,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.11035375533936,
+          "y": 152.9724834603179,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.11035375533936,
+          "y": 158.02751653968207,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347.440575162646,
+          "y": 160.53579715234096,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347.988151037617,
+          "y": 163.0057523079731,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 348.74891399720866,
+          "y": 165.4185841564444,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 349.7170741759371,
+          "y": 167.75592959048026,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 350.88526329025126,
+          "y": 170,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 352.2445907156192,
+          "y": 172.13371665418035,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 353.78471114954965,
+          "y": 174.14084068090963,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 355.4939033455901,
+          "y": 176.00609665440987,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 357.35915931909034,
+          "y": 177.71528885045035,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 359.3662833458196,
+          "y": 179.25540928438076,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 361.5,
+          "y": 180.6147367097487,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 363.74407040951974,
+          "y": 181.78292582406286,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 366.0814158435556,
+          "y": 182.75108600279134,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 368.4942476920269,
+          "y": 183.51184896238297,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 370.964202847659,
+          "y": 184.05942483735404,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 373.4724834603179,
+          "y": 184.3896462446606,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 347,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 376,
+          "y": 126.5,
+          "direction": 1
+        },
+        {
+          "x": 405,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 376,
+          "y": 184.5,
+          "direction": 3
+        },
+        {
+          "x": 378.5275165396821,
+          "y": 184.3896462446606,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 381.035797152341,
+          "y": 184.05942483735404,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 383.5057523079731,
+          "y": 183.51184896238297,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 385.9185841564444,
+          "y": 182.75108600279134,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 388.25592959048026,
+          "y": 181.78292582406286,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 390.5,
+          "y": 180.6147367097487,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 392.6337166541803,
+          "y": 179.25540928438076,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 394.64084068090966,
+          "y": 177.71528885045035,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 396.5060966544099,
+          "y": 176.00609665440987,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 398.21528885045035,
+          "y": 174.14084068090963,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 399.7554092843808,
+          "y": 172.13371665418035,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 401.11473670974874,
+          "y": 170,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 402.28292582406283,
+          "y": 167.7559295904803,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 403.25108600279134,
+          "y": 165.4185841564444,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.011848962383,
+          "y": 163.0057523079731,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.559424837354,
+          "y": 160.535797152341,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.88964624466064,
+          "y": 158.0275165396821,
+          "direction": 0,
+          "hidden": true
+        },
+        {
+          "x": 404.88964624466064,
+          "y": 152.9724834603179,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 404.559424837354,
+          "y": 150.464202847659,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 404.011848962383,
+          "y": 147.9942476920269,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 403.25108600279134,
+          "y": 145.58141584355562,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 402.28292582406283,
+          "y": 143.2440704095197,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 401.11473670974874,
+          "y": 141,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 399.7554092843808,
+          "y": 138.86628334581968,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 398.21528885045035,
+          "y": 136.85915931909037,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 396.5060966544099,
+          "y": 134.99390334559013,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 394.64084068090966,
+          "y": 133.28471114954965,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 392.6337166541803,
+          "y": 131.74459071561924,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 390.5,
+          "y": 130.3852632902513,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 388.25592959048026,
+          "y": 129.21707417593714,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 385.9185841564444,
+          "y": 128.24891399720866,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 383.5057523079731,
+          "y": 127.48815103761703,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 381.035797152341,
+          "y": 126.94057516264597,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 378.5275165396821,
+          "y": 126.61035375533937,
+          "direction": 1,
+          "hidden": true
+        },
+        {
+          "x": 373.4724834603179,
+          "y": 126.61035375533937,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 370.964202847659,
+          "y": 126.94057516264597,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 368.49424769202693,
+          "y": 127.48815103761702,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 366.0814158435556,
+          "y": 128.24891399720866,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 363.74407040951974,
+          "y": 129.21707417593714,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 361.5,
+          "y": 130.3852632902513,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 359.3662833458197,
+          "y": 131.74459071561924,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 357.35915931909034,
+          "y": 133.28471114954962,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 355.4939033455901,
+          "y": 134.99390334559013,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 353.78471114954965,
+          "y": 136.85915931909037,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 352.24459071561927,
+          "y": 138.86628334581965,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 350.88526329025126,
+          "y": 141,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 349.71707417593717,
+          "y": 143.24407040951974,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 348.74891399720866,
+          "y": 145.5814158435556,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.988151037617,
+          "y": 147.9942476920269,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.440575162646,
+          "y": 150.464202847659,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.11035375533936,
+          "y": 152.9724834603179,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 347.11035375533936,
+          "y": 158.02751653968207,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347.440575162646,
+          "y": 160.53579715234096,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347.988151037617,
+          "y": 163.0057523079731,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 348.74891399720866,
+          "y": 165.4185841564444,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 349.7170741759371,
+          "y": 167.75592959048026,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 350.88526329025126,
+          "y": 170,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 352.2445907156192,
+          "y": 172.13371665418035,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 353.78471114954965,
+          "y": 174.14084068090963,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 355.4939033455901,
+          "y": 176.00609665440987,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 357.35915931909034,
+          "y": 177.71528885045035,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 359.3662833458196,
+          "y": 179.25540928438076,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 361.5,
+          "y": 180.6147367097487,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 363.74407040951974,
+          "y": 181.78292582406286,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 366.0814158435556,
+          "y": 182.75108600279134,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 368.4942476920269,
+          "y": 183.51184896238297,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 370.964202847659,
+          "y": 184.05942483735404,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 373.4724834603179,
+          "y": 184.3896462446606,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "textRect": {
+        "x": 361.5,
+        "y": 165.16666666666666,
+        "width": 29.000000000000004,
+        "height": 14.333333333333332,
+        "center": {
+          "x": 376,
+          "y": 172.33333333333331
+        },
+        "ex": 390.5,
+        "ey": 179.5
+      },
+      "fullTextRect": {
+        "x": 355.2857142857143,
+        "y": 134.78571428571428,
+        "width": 41.42857142857144,
+        "height": 41.42857142857143,
+        "center": {
+          "x": 376,
+          "y": 155.5
+        },
+        "ex": 396.7142857142857,
+        "ey": 176.21428571428572
+      },
+      "iconRect": {
+        "x": 361.5,
+        "y": 136.5,
+        "width": 29,
+        "height": 29,
+        "center": {
+          "x": 376,
+          "y": 151
+        },
+        "ex": 390.5,
+        "ey": 165.5
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 254,
+          "y": 134.5
+        },
+        {
+          "x": 215,
+          "y": 97
+        },
+        {
+          "x": 273,
+          "y": 97
+        },
+        {
+          "x": 273,
+          "y": 155
+        },
+        {
+          "x": 215,
+          "y": 155
+        }
+      ]
+    },
+    {
+      "id": "24cbc75",
+      "type": 0,
+      "name": "triangle",
+      "rect": {
+        "x": 285,
+        "y": 257,
+        "width": 60,
+        "height": 55,
+        "center": {
+          "x": 315,
+          "y": 284.5
+        },
+        "ex": 345,
+        "ey": 312
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": false,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 315,
+          "y": 257,
+          "direction": 1
+        },
+        {
+          "x": 330,
+          "y": 284.5,
+          "direction": 2
+        },
+        {
+          "x": 315,
+          "y": 312,
+          "direction": 3
+        },
+        {
+          "x": 300,
+          "y": 284.5,
+          "direction": 4
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 315,
+          "y": 257,
+          "direction": 1
+        },
+        {
+          "x": 330,
+          "y": 284.5,
+          "direction": 2
+        },
+        {
+          "x": 315,
+          "y": 312,
+          "direction": 3
+        },
+        {
+          "x": 300,
+          "y": 284.5,
+          "direction": 4
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "textRect": {
+        "x": 300,
+        "y": 293.6666666666667,
+        "width": 30,
+        "height": 13.333333333333332,
+        "center": {
+          "x": 315,
+          "y": 300.33333333333337
+        },
+        "ex": 330,
+        "ey": 307
+      },
+      "fullTextRect": {
+        "x": 300,
+        "y": 279.5,
+        "width": 30,
+        "height": 23.571428571428573,
+        "center": {
+          "x": 315,
+          "y": 291.2857142857143
+        },
+        "ex": 330,
+        "ey": 303.07142857142856
+      },
+      "iconRect": {
+        "x": 307.14285714285717,
+        "y": 272.7142857142857,
+        "width": 15.714285714285714,
+        "height": 15.714285714285714,
+        "center": {
+          "x": 315,
+          "y": 280.57142857142856
+        },
+        "ex": 322.8571428571429,
+        "ey": 288.42857142857144
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 193,
+          "y": 263.5
+        },
+        {
+          "x": 223,
+          "y": 305
+        },
+        {
+          "x": 283,
+          "y": 305
+        },
+        {
+          "x": 283,
+          "y": 360
+        },
+        {
+          "x": 223,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "7d3c45",
+      "type": 0,
+      "name": "line",
+      "rect": {
+        "x": 282,
+        "y": 144.5,
+        "width": 66.00000000000001,
+        "height": 22,
+        "center": {
+          "x": 315,
+          "y": 155.5
+        },
+        "ex": 348,
+        "ey": 166.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 282,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 348,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 287,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 292,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 297,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 302,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 307,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 312,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 317,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 322,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 327,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 332,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 337,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 342,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 282,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 348,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 287,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 292,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 297,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 302,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 307,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 312,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 317,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 322,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 327,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 332,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 337,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 342,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 347,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 292,
+        "y": 135.5,
+        "width": 46.000000000000014,
+        "height": 20,
+        "center": {
+          "x": 315,
+          "y": 145.5
+        },
+        "ex": 338,
+        "ey": 155.5
+      },
+      "textRect": {
+        "x": 292,
+        "y": 135.5,
+        "width": 46.000000000000014,
+        "height": 20,
+        "center": {
+          "x": 315,
+          "y": 145.5
+        },
+        "ex": 338,
+        "ey": 155.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 193,
+          "y": 134.5
+        },
+        {
+          "x": 159,
+          "y": 123.5
+        },
+        {
+          "x": 225,
+          "y": 123.5
+        },
+        {
+          "x": 225,
+          "y": 145.5
+        },
+        {
+          "x": 159,
+          "y": 145.5
+        }
+      ]
+    },
+    {
+      "id": "9e6a80d",
+      "type": 0,
+      "name": "line",
+      "rect": {
+        "x": 264.5,
+        "y": 192,
+        "width": 101,
+        "height": 29,
+        "center": {
+          "x": 315,
+          "y": 206.5
+        },
+        "ex": 365.5,
+        "ey": 221
+      },
+      "lineWidth": 1,
+      "rotate": 90,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": false,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 264.5,
+          "y": 206.5,
+          "direction": 4
+        },
+        {
+          "x": 365.5,
+          "y": 206.5,
+          "direction": 2
+        },
+        {
+          "x": 269.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 274.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 279.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 284.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 289.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 294.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 299.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 304.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 309.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 314.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 319.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 324.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 329.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 334.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 339.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 344.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 349.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 354.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 359.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 364.5,
+          "y": 206.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 315,
+          "y": 156,
+          "direction": 4
+        },
+        {
+          "x": 315,
+          "y": 257,
+          "direction": 2
+        },
+        {
+          "x": 315,
+          "y": 161,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 166,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 171,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 176,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 181,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 186,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 191,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 196,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 201,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 206,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 211,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 216,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 221,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 226,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 231,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 236,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 241,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 246,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 251,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 315,
+          "y": 256,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 274.5,
+        "y": 186.5,
+        "width": 81,
+        "height": 20,
+        "center": {
+          "x": 315,
+          "y": 196.5
+        },
+        "ex": 355.5,
+        "ey": 206.5
+      },
+      "textRect": {
+        "x": 274.5,
+        "y": 186.5,
+        "width": 81,
+        "height": 20,
+        "center": {
+          "x": 315,
+          "y": 196.5
+        },
+        "ex": 355.5,
+        "ey": 206.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 193,
+          "y": 185.5
+        },
+        {
+          "x": 141.5,
+          "y": 171
+        },
+        {
+          "x": 242.5,
+          "y": 171
+        },
+        {
+          "x": 242.5,
+          "y": 200
+        },
+        {
+          "x": 141.5,
+          "y": 200
+        }
+      ]
+    },
+    {
+      "id": "8256b11",
+      "type": 0,
+      "name": "text",
+      "rect": {
+        "x": 354.5,
+        "y": 206.5,
+        "width": 57,
+        "height": 28,
+        "center": {
+          "x": 383,
+          "y": 220.5
+        },
+        "ex": 411.5,
+        "ey": 234.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 16,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "一区",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 1
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 354.5,
+          "y": 220.5,
+          "direction": 4
+        },
+        {
+          "x": 383,
+          "y": 206.5,
+          "direction": 1
+        },
+        {
+          "x": 411.5,
+          "y": 220.5,
+          "direction": 2
+        },
+        {
+          "x": 383,
+          "y": 234.5,
+          "direction": 3
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 354.5,
+          "y": 220.5,
+          "direction": 4
+        },
+        {
+          "x": 383,
+          "y": 206.5,
+          "direction": 1
+        },
+        {
+          "x": 411.5,
+          "y": 220.5,
+          "direction": 2
+        },
+        {
+          "x": 383,
+          "y": 234.5,
+          "direction": 3
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "textRect": {
+        "x": 354.5,
+        "y": 227.5,
+        "width": 57,
+        "height": 7,
+        "center": {
+          "x": 383,
+          "y": 231
+        },
+        "ex": 411.5,
+        "ey": 234.5
+      },
+      "fullTextRect": {
+        "x": 354.5,
+        "y": 206.5,
+        "width": 57,
+        "height": 28,
+        "center": {
+          "x": 383,
+          "y": 220.5
+        },
+        "ex": 411.5,
+        "ey": 234.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1"
+    },
+    {
+      "id": "4153a5ee",
+      "type": 0,
+      "name": "pentagon",
+      "rect": {
+        "x": 639,
+        "y": 132.5,
+        "width": 52,
+        "height": 46,
+        "center": {
+          "x": 665,
+          "y": 155.5
+        },
+        "ex": 691,
+        "ey": 178.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 665,
+          "y": 132.5,
+          "direction": 1
+        },
+        {
+          "x": 691,
+          "y": 150.9,
+          "direction": 2
+        },
+        {
+          "x": 680.6,
+          "y": 178.5,
+          "direction": 3
+        },
+        {
+          "x": 649.4,
+          "y": 178.5,
+          "direction": 3
+        },
+        {
+          "x": 639,
+          "y": 150.9,
+          "direction": 4
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 665,
+          "y": 132.5,
+          "direction": 1
+        },
+        {
+          "x": 691,
+          "y": 150.9,
+          "direction": 2
+        },
+        {
+          "x": 680.6,
+          "y": 178.5,
+          "direction": 3
+        },
+        {
+          "x": 649.4,
+          "y": 178.5,
+          "direction": 3
+        },
+        {
+          "x": 639,
+          "y": 150.9,
+          "direction": 4
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "textRect": {
+        "x": 649.4,
+        "y": 165.35714285714286,
+        "width": 31.2,
+        "height": 11.5,
+        "center": {
+          "x": 665,
+          "y": 171.10714285714286
+        },
+        "ex": 680.6,
+        "ey": 176.85714285714286
+      },
+      "fullTextRect": {
+        "x": 649.4,
+        "y": 144,
+        "width": 31.2,
+        "height": 27.6,
+        "center": {
+          "x": 665,
+          "y": 157.8
+        },
+        "ex": 680.6,
+        "ey": 171.6
+      },
+      "iconRect": {
+        "x": 653.5,
+        "y": 142.5,
+        "width": 23,
+        "height": 23,
+        "center": {
+          "x": 665,
+          "y": 154
+        },
+        "ex": 676.5,
+        "ey": 165.5
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 543,
+          "y": 134.5
+        },
+        {
+          "x": 425,
+          "y": 247
+        },
+        {
+          "x": 525,
+          "y": 247
+        },
+        {
+          "x": 525,
+          "y": 347
+        },
+        {
+          "x": 425,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "5b491841",
+      "type": 0,
+      "name": "hexagon",
+      "rect": {
+        "x": 782,
+        "y": 134.5,
+        "width": 49,
+        "height": 42,
+        "center": {
+          "x": 806.5,
+          "y": 155.5
+        },
+        "ex": 831,
+        "ey": 176.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": false,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 806.5,
+          "y": 134.5,
+          "direction": 1
+        },
+        {
+          "x": 831,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 806.5,
+          "y": 176.5,
+          "direction": 3
+        },
+        {
+          "x": 782,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 786.9,
+          "y": 145,
+          "direction": 4,
+          "hidden": true
+        },
+        {
+          "x": 786.9,
+          "y": 166,
+          "direction": 4,
+          "hidden": true
+        },
+        {
+          "x": 826.1,
+          "y": 145,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 826.1,
+          "y": 166,
+          "direction": 2,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 806.5,
+          "y": 134.5,
+          "direction": 1
+        },
+        {
+          "x": 831,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 806.5,
+          "y": 176.5,
+          "direction": 3
+        },
+        {
+          "x": 782,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 786.9,
+          "y": 145,
+          "direction": 4,
+          "hidden": true
+        },
+        {
+          "x": 786.9,
+          "y": 166,
+          "direction": 4,
+          "hidden": true
+        },
+        {
+          "x": 826.1,
+          "y": 145,
+          "direction": 2,
+          "hidden": true
+        },
+        {
+          "x": 826.1,
+          "y": 166,
+          "direction": 2,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 10,
+      "paddingBottom": 10,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 10,
+      "paddingBottomNum": 10,
+      "textRect": {
+        "x": 791.8,
+        "y": 176,
+        "width": 29.4,
+        "height": 10.5,
+        "center": {
+          "x": 806.5,
+          "y": 181.25
+        },
+        "ex": 821.1999999999999,
+        "ey": 186.5
+      },
+      "fullTextRect": {
+        "x": 791.8,
+        "y": 144.5,
+        "width": 29.4,
+        "height": 22,
+        "center": {
+          "x": 806.5,
+          "y": 155.5
+        },
+        "ex": 821.1999999999999,
+        "ey": 166.5
+      },
+      "iconRect": {
+        "x": 791.8,
+        "y": 144.5,
+        "width": 29.4,
+        "height": 11.5,
+        "center": {
+          "x": 806.5,
+          "y": 150.25
+        },
+        "ex": 821.1999999999999,
+        "ey": 156
+      },
+      "fullIconRect": {
+        "x": 791.8,
+        "y": 144.5,
+        "width": 29.4,
+        "height": 22,
+        "center": {
+          "x": 806.5,
+          "y": 155.5
+        },
+        "ex": 821.1999999999999,
+        "ey": 166.5
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 684.5,
+          "y": 134.5
+        },
+        {
+          "x": 612,
+          "y": 422
+        },
+        {
+          "x": 712,
+          "y": 422
+        },
+        {
+          "x": 712,
+          "y": 522
+        },
+        {
+          "x": 612,
+          "y": 522
+        }
+      ]
+    },
+    {
+      "id": "e387697",
+      "type": 0,
+      "name": "pentagram",
+      "rect": {
+        "x": 638.5,
+        "y": 242.5,
+        "width": 53,
+        "height": 51,
+        "center": {
+          "x": 665,
+          "y": 268
+        },
+        "ex": 691.5,
+        "ey": 293.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 690.2029976818216,
+          "y": 259.8110496490639,
+          "direction": 2
+        },
+        {
+          "x": 665,
+          "y": 241.5,
+          "direction": 1
+        },
+        {
+          "x": 639.7970023181784,
+          "y": 259.8110496490639,
+          "direction": 4
+        },
+        {
+          "x": 649.4236908142494,
+          "y": 289.4389503509361,
+          "direction": 3
+        },
+        {
+          "x": 680.5763091857506,
+          "y": 289.4389503509361,
+          "direction": 3
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 690.2029976818216,
+          "y": 259.8110496490639,
+          "direction": 2
+        },
+        {
+          "x": 665,
+          "y": 241.5,
+          "direction": 1
+        },
+        {
+          "x": 639.7970023181784,
+          "y": 259.8110496490639,
+          "direction": 4
+        },
+        {
+          "x": 649.4236908142494,
+          "y": 289.4389503509361,
+          "direction": 3
+        },
+        {
+          "x": 680.5763091857506,
+          "y": 289.4389503509361,
+          "direction": 3
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 654.4,
+        "y": 257.8,
+        "width": 21.2,
+        "height": 20.4,
+        "center": {
+          "x": 665,
+          "y": 268
+        },
+        "ex": 675.6,
+        "ey": 278.2
+      },
+      "textRect": {
+        "x": 654.4,
+        "y": 257.8,
+        "width": 21.2,
+        "height": 20.4,
+        "center": {
+          "x": 665,
+          "y": 268
+        },
+        "ex": 675.6,
+        "ey": 278.2
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 543,
+          "y": 247
+        },
+        {
+          "x": 542,
+          "y": 304
+        },
+        {
+          "x": 595,
+          "y": 304
+        },
+        {
+          "x": 595,
+          "y": 355
+        },
+        {
+          "x": 542,
+          "y": 355
+        }
+      ]
+    },
+    {
+      "id": "5c13e56",
+      "type": 0,
+      "name": "line",
+      "rect": {
+        "x": 690,
+        "y": 138,
+        "width": 90,
+        "height": 35,
+        "center": {
+          "x": 735,
+          "y": 155.5
+        },
+        "ex": 780,
+        "ey": 173
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": false,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 690,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 780,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 695,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 700,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 705,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 710,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 715,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 720,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 725,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 730,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 735,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 740,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 745,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 750,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 755,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 760,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 765,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 770,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 775,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 690,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 780,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 695,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 700,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 705,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 710,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 715,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 720,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 725,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 730,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 735,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 740,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 745,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 750,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 755,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 760,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 765,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 770,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 775,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 700,
+        "y": 135.5,
+        "width": 70,
+        "height": 20,
+        "center": {
+          "x": 735,
+          "y": 145.5
+        },
+        "ex": 770,
+        "ey": 155.5
+      },
+      "textRect": {
+        "x": 700,
+        "y": 135.5,
+        "width": 70,
+        "height": 20,
+        "center": {
+          "x": 735,
+          "y": 145.5
+        },
+        "ex": 770,
+        "ey": 155.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 613,
+          "y": 134.5
+        },
+        {
+          "x": 567,
+          "y": 117
+        },
+        {
+          "x": 657,
+          "y": 117
+        },
+        {
+          "x": 657,
+          "y": 152
+        },
+        {
+          "x": 567,
+          "y": 152
+        }
+      ]
+    },
+    {
+      "id": "68096c6",
+      "type": 0,
+      "name": "line",
+      "rect": {
+        "x": 633,
+        "y": 201,
+        "width": 64,
+        "height": 19,
+        "center": {
+          "x": 665,
+          "y": 210.5
+        },
+        "ex": 697,
+        "ey": 220
+      },
+      "lineWidth": 1,
+      "rotate": 90,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 633,
+          "y": 210.5,
+          "direction": 4
+        },
+        {
+          "x": 697,
+          "y": 210.5,
+          "direction": 2
+        },
+        {
+          "x": 638,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 643,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 648,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 653,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 658,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 663,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 668,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 673,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 678,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 683,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 688,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 693,
+          "y": 210.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 665,
+          "y": 178.5,
+          "direction": 4
+        },
+        {
+          "x": 665,
+          "y": 242.5,
+          "direction": 2
+        },
+        {
+          "x": 665,
+          "y": 183.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 188.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 193.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 198.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 203.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 208.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 213.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 218.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 223.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 228.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 233.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 665,
+          "y": 238.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 643,
+        "y": 190.5,
+        "width": 44,
+        "height": 20,
+        "center": {
+          "x": 665,
+          "y": 200.5
+        },
+        "ex": 687,
+        "ey": 210.5
+      },
+      "textRect": {
+        "x": 643,
+        "y": 190.5,
+        "width": 44,
+        "height": 20,
+        "center": {
+          "x": 665,
+          "y": 200.5
+        },
+        "ex": 687,
+        "ey": 210.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 543,
+          "y": 189.5
+        },
+        {
+          "x": 510,
+          "y": 180
+        },
+        {
+          "x": 574,
+          "y": 180
+        },
+        {
+          "x": 574,
+          "y": 199
+        },
+        {
+          "x": 510,
+          "y": 199
+        }
+      ]
+    },
+    {
+      "id": "779e67c",
+      "type": 0,
+      "name": "line",
+      "rect": {
+        "x": 406,
+        "y": 148,
+        "width": 236,
+        "height": 15,
+        "center": {
+          "x": 524,
+          "y": 155.5
+        },
+        "ex": 642,
+        "ey": 163
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 12,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "\n",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": ""
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 406,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 642,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 411,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 416,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 421,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 426,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 431,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 436,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 441,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 446,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 451,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 456,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 461,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 466,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 471,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 476,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 481,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 486,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 491,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 496,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 501,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 506,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 511,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 516,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 521,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 526,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 531,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 536,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 541,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 546,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 551,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 556,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 561,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 566,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 571,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 576,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 581,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 586,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 591,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 596,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 601,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 606,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 611,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 616,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 621,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 626,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 631,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 636,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 641,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 406,
+          "y": 155.5,
+          "direction": 4
+        },
+        {
+          "x": 642,
+          "y": 155.5,
+          "direction": 2
+        },
+        {
+          "x": 411,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 416,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 421,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 426,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 431,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 436,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 441,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 446,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 451,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 456,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 461,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 466,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 471,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 476,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 481,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 486,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 491,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 496,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 501,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 506,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 511,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 516,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 521,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 526,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 531,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 536,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 541,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 546,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 551,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 556,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 561,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 566,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 571,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 576,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 581,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 586,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 591,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 596,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 601,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 606,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 611,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 616,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 621,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 626,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 631,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 636,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        },
+        {
+          "x": 641,
+          "y": 155.5,
+          "direction": 3,
+          "hidden": true
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "fullTextRect": {
+        "x": 416,
+        "y": 135.5,
+        "width": 216,
+        "height": 20,
+        "center": {
+          "x": 524,
+          "y": 145.5
+        },
+        "ex": 632,
+        "ey": 155.5
+      },
+      "textRect": {
+        "x": 416,
+        "y": 135.5,
+        "width": 216,
+        "height": 20,
+        "center": {
+          "x": 524,
+          "y": 145.5
+        },
+        "ex": 632,
+        "ey": 155.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1",
+      "dockWatchers": [
+        {
+          "x": 402,
+          "y": 134.5
+        },
+        {
+          "x": 283,
+          "y": 127
+        },
+        {
+          "x": 519,
+          "y": 127
+        },
+        {
+          "x": 519,
+          "y": 142
+        },
+        {
+          "x": 283,
+          "y": 142
+        }
+      ]
+    },
+    {
+      "id": "d7a8f94",
+      "type": 0,
+      "name": "text",
+      "rect": {
+        "x": 735,
+        "y": 207.5,
+        "width": 49,
+        "height": 27,
+        "center": {
+          "x": 759.5,
+          "y": 221
+        },
+        "ex": 784,
+        "ey": 234.5
+      },
+      "lineWidth": 1,
+      "rotate": 0,
+      "offsetRotate": 0,
+      "globalAlpha": 1,
+      "dash": 0,
+      "strokeStyle": "#D2B48C",
+      "fillStyle": "",
+      "font": {
+        "color": "#fff",
+        "fontFamily": "\"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial",
+        "fontSize": 16,
+        "lineHeight": 1.5,
+        "fontStyle": "normal",
+        "fontWeight": "normal",
+        "textAlign": "center",
+        "textBaseline": "middle"
+      },
+      "animateCycleIndex": 0,
+      "events": [],
+      "eventFns": ["link", "doAnimate", "doFn", "doWindowFn"],
+      "tags": [],
+      "lineDashOffset": 0,
+      "text": "二区",
+      "textOffsetX": 0,
+      "textOffsetY": 0,
+      "animateType": "",
+      "locked": 0,
+      "stand": false,
+      "visible": true,
+      "data": {
+        "typeName": "",
+        "deviceId": "",
+        "tagName": "",
+        "_typename": "",
+        "type": 2
+      },
+      "zRotate": 0,
+      "anchors": [
+        {
+          "x": 735,
+          "y": 221,
+          "direction": 4
+        },
+        {
+          "x": 759.5,
+          "y": 207.5,
+          "direction": 1
+        },
+        {
+          "x": 784,
+          "y": 221,
+          "direction": 2
+        },
+        {
+          "x": 759.5,
+          "y": 234.5,
+          "direction": 3
+        }
+      ],
+      "rotatedAnchors": [
+        {
+          "x": 735,
+          "y": 221,
+          "direction": 4
+        },
+        {
+          "x": 759.5,
+          "y": 207.5,
+          "direction": 1
+        },
+        {
+          "x": 784,
+          "y": 221,
+          "direction": 2
+        },
+        {
+          "x": 759.5,
+          "y": 234.5,
+          "direction": 3
+        }
+      ],
+      "animateDuration": 0,
+      "animateFrames": [],
+      "borderRadius": 0,
+      "iconSize": null,
+      "imageAlign": "center",
+      "bkType": 0,
+      "gradientAngle": 0,
+      "gradientRadius": 0.01,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingLeftNum": 0,
+      "paddingRightNum": 0,
+      "paddingTopNum": 0,
+      "paddingBottomNum": 0,
+      "textRect": {
+        "x": 735,
+        "y": 227.75,
+        "width": 49,
+        "height": 6.75,
+        "center": {
+          "x": 759.5,
+          "y": 231.125
+        },
+        "ex": 784,
+        "ey": 234.5
+      },
+      "fullTextRect": {
+        "x": 735,
+        "y": 207.5,
+        "width": 49,
+        "height": 27,
+        "center": {
+          "x": 759.5,
+          "y": 221
+        },
+        "ex": 784,
+        "ey": 234.5
+      },
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "center": {
+          "x": 0,
+          "y": 0
+        },
+        "ex": 0,
+        "ey": 0
+      },
+      "elementRendered": false,
+      "TID": "e7aa5c1"
+    }
+  ],
+  "lineName": "line",
+  "fromArrowType": "",
+  "toArrowType": "",
+  "scale": 1,
+  "locked": 1,
+  "mqttOptions": {
+    "clientId": "7ee76d1f"
+  },
+  "bkColor": "#0A2526"
+}

@@ -1,0 +1,270 @@
+@HEADER_HEIGHT: 58px;
+@HEADER_NUM5: 5px;
+@HEADER_NUM10: 10px;
+@HEADER_MIN_WIDTH: 285px;
+@HEADER_SIZE14: 14px;
+@HEADER_COLOR1: #222629;
+
+.headerContainer {
+  display: flex;
+  height: @HEADER_HEIGHT;
+  &_left {
+    display: flex;
+    flex-shrink: 0;
+    width: @HEADER_MIN_WIDTH;
+    height: 100%;
+    margin-right: @HEADER_NUM10;
+    background: @HEADER_COLOR1;
+    border-radius: @HEADER_NUM5;
+    .hl_deptSelect {
+      width: 222px;
+      height: 100%;
+      border-right: solid 1px #161a1d;
+      :global {
+        .ant-select {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          height: 100%;
+          &-selector {
+            display: flex;
+            align-items: center;
+            height: calc(100% + 6px);
+            padding: 0 20px;
+            background-color: @HEADER_COLOR1;
+            border: none;
+            .ant-select-selection-item {
+              color: #fff;
+              font-size: 18px;
+            }
+            .ant-select-selection-search {
+              height: calc(100% - 6px);
+            }
+          }
+          &-arrow {
+            color: #fff;
+          }
+        }
+      }
+    }
+    &_option {
+      position: relative;
+      display: flex;
+      flex-grow: 1;
+      align-items: center;
+      justify-content: center;
+      .hlo_icon {
+        width: 20px;
+        height: 20px;
+        background: url('~@/assets/img/control/icon_switch.png') no-repeat;
+        background-size: 100% 100%;
+      }
+      .headerContainer_QueueAnim {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        z-index: 100;
+        .headerContainer_dept_tabs {
+          display: flex;
+          height: 102px;
+          padding: 5px 4px 0;
+          background: #323539;
+          border-radius: 4px;
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+          .hdt_slide {
+            position: relative;
+            width: 94px;
+            &_img {
+              width: 100%;
+              height: 73px;
+              border: 1px solid transparent;
+              border-radius: 4px;
+            }
+            .hdt_active_img {
+              border: solid 1px #18a0fb;
+            }
+            &_name {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 100%;
+              color: #fff;
+              font-weight: 500;
+              font-size: 12px;
+              line-height: 24px;
+            }
+            .hdt_active_imgWrap {
+              position: absolute;
+              right: 4px;
+              bottom: 28px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 14px;
+              height: 14px;
+              background: #18a0fb;
+              border-radius: 50%;
+              .hsi_icon {
+                width: 6px;
+                height: 4px;
+                background: url('~@/assets/img/control/icon_checked.png') no-repeat;
+                background-size: 100% 100%;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  &_right {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 24px;
+    overflow: hidden;
+    background: @HEADER_COLOR1;
+    border-radius: @HEADER_NUM5;
+    &_icon {
+      flex-shrink: 0;
+      width: 7px;
+      height: 14px;
+      background: url('~@/assets/img/control/back.png') no-repeat;
+      background-size: 100% 100%;
+    }
+    &_content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      cursor: pointer;
+    }
+    &_alert {
+      display: flex;
+      flex-grow: 1;
+      align-items: center;
+      margin-right: 20px;
+      overflow: hidden;
+      .hra_num {
+        flex-shrink: 0;
+        height: 28px;
+        margin-right: 22px;
+        padding: 0 6px;
+        color: #fff;
+        font-weight: bold;
+        font-size: 14px;
+        line-height: 28px;
+        background: linear-gradient(90deg, #fd8734 -32.86%, #f32123 100%);
+        border-radius: 5px;
+      }
+      .hra_slide {
+        width: 100%;
+        .animate_wrap {
+          width: 100%;
+        }
+        &_con {
+          display: flex !important;
+          align-items: center;
+          color: #ced0d3;
+          font-size: 14px;
+        }
+        &_inner {
+          position: relative;
+          flex-shrink: 0;
+          padding: 0 10px;
+        }
+        &_ellipsisInner {
+          max-width: 36%;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        &_borderInner::before {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 1px;
+          height: 15px;
+          margin: auto;
+          background: #9da0a6;
+          content: '';
+        }
+        &_dy {
+          display: flex;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          .hra_slide_xy {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+          }
+        }
+      }
+      :global {
+        .ant-carousel {
+          flex-grow: 1 !important;
+          overflow: hidden;
+        }
+        .slick-track {
+          height: auto !important;
+        }
+      }
+    }
+  }
+}
+
+.deptOption_mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 99;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.select_dropDown {
+  top: 84px !important;
+  overflow: hidden;
+  background-color: #323539;
+  border-radius: @HEADER_NUM5;
+  user-select: none;
+  :global {
+    .ant-select-item-option {
+      padding: 0;
+      .ant-select-item-option-content {
+        width: 50px;
+        padding: 0 12px;
+        overflow: hidden;
+        line-height: 32px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+    .ant-select-item-option-active {
+      background: #18a0fb40 !important;
+    }
+    .ant-select-item-option-selected {
+      background: #18a0fb !important;
+    }
+    .ant-select-item {
+      color: #fff;
+      font-size: @HEADER_SIZE14;
+      user-select: none;
+    }
+  }
+}
+
+.header_alert_loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}

@@ -1,0 +1,153 @@
+.fullScreenModal_wrap {
+  #full_close {
+    width: 22px;
+    height: 22px;
+  }
+
+  #fullModal_wrap {
+    width: 733px;
+    margin: 0 auto;
+    color: white;
+    font-size: 12px;
+    background-color: transparent;
+    #wrap_top {
+      .ant-col-16 {
+        display: flex;
+        align-items: center;
+      }
+      h1 {
+        color: white;
+        font-size: 40px;
+        line-height: 70px;
+      }
+      #main {
+        width: 190px;
+        height: 190px;
+      }
+      #date_modal {
+        dl:nth-child(1) {
+          display: flex;
+          dt {
+            display: flex;
+            align-items: center;
+            img {
+              width: 23px;
+              height: 22px;
+            }
+            span {
+              margin: 0;
+              margin-left: 20px;
+              font-weight: 400px;
+              font-size: 20px;
+            }
+          }
+          dd {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+          }
+          span {
+            margin: 0 20px;
+            font-size: 20px;
+          }
+          img {
+            width: 37px;
+            height: 37px;
+          }
+        }
+        .temperature {
+          font-weight: 400px;
+          font-size: 40px;
+        }
+        #windBotm {
+          display: flex;
+          justify-content: space-between;
+          width: 180px;
+          p {
+            display: flex;
+            align-items: center;
+            img {
+              width: 13px;
+              height: auto;
+              margin-right: 10px;
+            }
+          }
+        }
+      }
+
+      #weather_warning {
+        margin-top: 50px;
+        dl {
+          display: flex;
+          span {
+            margin-right: 10px;
+            padding: 2px 5px;
+            font-size: 12px;
+            background: linear-gradient(90deg, #fd8734 -32.86%, #f32123 100%);
+            border-radius: 3px;
+          }
+        }
+        p {
+          margin-top: 5px;
+          line-height: 22.5px;
+        }
+      }
+    }
+
+    #wrap_botm {
+      position: relative;
+      margin-top: 40px;
+      border-top: 1px solid #56595c;
+      ul {
+        position: absolute;
+        top: 70px;
+        right: 0;
+        display: flex;
+        li {
+          display: flex;
+          align-items: center;
+          box-sizing: border-box;
+          height: 20px;
+          margin-left: 13px;
+          padding: 0 6px;
+          border: 0.5px solid #aeb2b5;
+          border-radius: 5px;
+        }
+      }
+      #wind_power {
+        width: 100%;
+        height: 350px;
+        margin-top: 20px;
+      }
+      .highlight {
+        background-color: #18a0fb;
+        border: none;
+      }
+    }
+  }
+  :global {
+    .ant-modal-header {
+      color: white;
+      background-color: transparent;
+      border-bottom: none;
+    }
+    .ant-modal-title {
+      color: white;
+    }
+    //模态框整体
+    .ant-modal {
+      height: 100%;
+      background-color: transparent;
+    }
+    .ant-modal-content {
+      z-index: 10000 !important;
+      height: 100% !important;
+      background-color: transparent;
+      box-shadow: none;
+    }
+    .ant-modal-body {
+      height: 100%;
+      padding: 0;
+    }
+  }
+}
