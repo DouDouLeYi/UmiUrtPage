@@ -39,7 +39,7 @@ export default defineConfig({
   inlineLimit:3000,
   webpack5:{},
   dynamicImport: {
-    loading: '@/tool/components/PageLoading/index',
+    loading: '@/components/PageLoading/index',
   },
   runtimePublicPath:true,
   // chunks:['vendors', 'umi',],
