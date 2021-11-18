@@ -47,6 +47,7 @@
     "umi": "^3.5.20",
     "umi-request": "^1.0.8",
     "echarts": "5.1.2",
+    "crypto-js": "^4.0.0",
     "echarts-for-react": "3.0.1",
     "@topology/activity-diagram": "^0.2.5",
     "@topology/chart-diagram": "^0.2.8",
@@ -56,6 +57,10 @@
     "@topology/layout": "^0.2.4",
     "@topology/sequence-diagram": "^0.2.5",
     "node_tianrun": "^1.0.0",
+    "react-websocket": "^2.1.0",
+    "@amap/amap-jsapi-loader": "1.0.1",
+    "ali-react-table": "2.6.1",
+    "rc-queue-anim": "1.8.5",
     "mqtt": "4.2.6"
   },
   "main": ".eslintrc.js",

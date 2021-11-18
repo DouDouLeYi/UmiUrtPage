@@ -8,7 +8,7 @@ import PropertyMessageTwo from './PropertyMessageTwo';
 import { HttpCode } from '#/utils/contacts';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
 import { getChildAsset } from '@/services/monitoring';
-import { getChildBatAsset, getChildAllOneAsset } from '@/services/EnergyStorageDeviceMonitoring';
+import { getChildBatAsset, getChildAllOneAsset } from '@/services/energyStorageDeviceMonitoring';
 import { EQUIPMENT_STATUS_INFO, EQUIPMENT_STATUS_ENUM } from '@/pages/helper';
 import { connect } from 'dva';
 import { mqttCentre } from '#/utils/mqttCentre';
