@@ -47,6 +47,6 @@ export const BATTERIES_STATUS_ENUM = {
 //箱变的断路器状态
 export const BREAKER_STATUS_ENUM = {
   comloss: '#9DA0A6', //停机
-  run: '#FD4F43', //正常
-  fault: '#30D485', //不正常
+  run: '#30D485', //正常
+  fault: '#FD4F43', //不正常
 };
