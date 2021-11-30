@@ -7,6 +7,7 @@ import PropTypes from 'prop-types';
 import { OPERATE_ENUM } from '../helper';
 import { connect } from 'dva';
 import ChartControl from '../components/ChartControl';
+import { intervalUpdata } from '@/services';
 
 @connect(
   ({ centralized }) => ({
@@ -31,6 +32,9 @@ export default class Monitor extends React.Component {
   }
 
   componentDidMount() {
+    setInterval(async () => {
+      await intervalUpdata();
+    }, 1000 * 60 * 2);
     this.setState({
       pageOperate: this.props?.operateKey || OPERATE_ENUM.OPERATE_STATION,
     });

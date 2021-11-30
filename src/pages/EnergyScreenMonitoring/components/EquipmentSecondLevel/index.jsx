@@ -26,6 +26,7 @@ import {
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { energyIconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
 import styles from './style.less';
+import { intervalUpdata } from '@/services';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 
@@ -152,6 +153,9 @@ function EquipmentSecondLevel({
     },
   ];
 
+  setInterval(async () => {
+    await intervalUpdata();
+  }, 1000 * 60 * 2);
   const [mapObj] = useMap(); //存储map数据格式
   let [batteryMap] = useMap(); //存储电池系统
 

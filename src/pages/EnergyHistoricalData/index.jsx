@@ -12,6 +12,7 @@ import pLoading from '#/components/PLoading';
 import Message from '#/components/Message';
 import { useUpdateEffect } from 'ahooks';
 import { HttpCode } from '#/utils/contacts';
+import { intervalUpdata } from '@/services';
 
 const containerStyle = { background: '#3a3a3a' };
 const messageStyle = { color: '#fff' };
@@ -29,6 +30,10 @@ function EnergyHistoricalData() {
   const handleListType = value => {
     setListType(value);
   };
+
+  setInterval(async () => {
+    await intervalUpdata();
+  }, 1000 * 60 * 2);
 
   useUpdateEffect(() => {
     switch (listType) {

@@ -22,6 +22,7 @@ import {
   clientMqtt,
   clearMqtt,
 } from '@/pages/helper';
+import { intervalUpdata } from '@/services';
 
 const ALERT_SHOW_ENUM = [
     {
@@ -64,6 +65,9 @@ class ScreenMonitoring extends TControlMainBasePage {
   }
 
   componentDidMount() {
+    setInterval(async () => {
+      await intervalUpdata();
+    }, 1000 * 60 * 2);
     mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型

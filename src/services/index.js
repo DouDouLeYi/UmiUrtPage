@@ -40,3 +40,10 @@ export async function deriveTable(params) {
     getResponse: true,
   });
 }
+
+//两分钟调用
+export async function intervalUpdata() {
+  return request('/energystorage/dept/getDeptView', {
+    method: 'GET',
+  });
+}
