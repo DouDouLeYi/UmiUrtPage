@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
 import { Spin } from 'antd';
 import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
@@ -12,7 +12,7 @@ import { WIDGET_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
 import JKEmpty from '@/components/JKEmpty';
 import { ImageRes } from '@/assets/img/control/index';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import JKRowList from '@/components/JKRowList';
 import PropTypes from 'prop-types';
 import NowTime from '@/components/NowTime';
@@ -22,9 +22,15 @@ import styles from './style.less';
 import * as echarts from 'echarts';
 
 const cache = new VCellMeasurerCache({
-  defaultHeight: 50,
-  fixedWidth: true,
-});
+    defaultHeight: 50,
+    fixedWidth: true,
+  }),
+  CODE_ENUM = {
+    ENUM_STATUS: 'status', //状态
+    ENUM_CHARGESTATUS: 'chargestatus', //状态
+    ENUM_CURRENT: 'current', //电流
+    ENUM_VOLTAGE: 'voltage', //电压
+  };
 let myChart = null;
 
 /**
@@ -33,7 +39,6 @@ let myChart = null;
  *
  */
 function RealTimeDataTwo({ equipmentData, tabType }) {
-  const [titleMapObj] = useState(new window.Map()); //曲线
   const chartRef = useRef('');
   const [mapObj] = useMap(); //存储数据结构
   const state = useReactive({
@@ -41,45 +46,78 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     loading: true,
     errorMsg: '',
     codeArr: [],
+    list: [],
     titleCodeArr: [],
     selectResult: [],
     mapObj: new window.Map(), //渲染数据结构
     selectEquipment: equipmentData, //选中的设备数据
     realdataLine: [], //曲线数据
+    titleMapObj: {},
   });
 
   const prefix = 'secondRealTime',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE];
+    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO, MQTT_ENUM.ENUM_MAIN_ASSETPOWERCURVE];
 
-  const setMqtt = mqttData => {
+  const setEcharts = (nodeList = []) => {
+    const { list = [] } = state;
+    const { selectResult } = state;
+    let resultData = list.filter(val => !selectResult.includes(val.name));
+    let option = myChart ? getOption([...resultData], nodeList || [], true, 30, 10, 45) : {};
+    myChart && myChart?.setOption(option, true);
+  };
+
+  const setMqtt = (mqttData, key) => {
     const {
       selectEquipment,
       selectEquipment: { assetNum = '' },
     } = state;
-    const { deptNum: _deptNum } = selectEquipment;
-    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
-      if (deptNum === _deptNum) {
-        //判断是否在选中的场站
-        _.forEach(dataList, val => {
-          const { code = '', value = '', description = '' } = val;
-          if (val.assetNum === assetNum) {
-            //判断选中的设备
-            const oldObject = mapObj.get(code);
-            if (code === CODE_ENUM.ENUM_STATUS) {
-              //推状态的时候，描述也会改变
-              mapObj.set(code, { ...oldObject, val: value, desc: description });
-            } else {
-              if (Object.keys(mapObj.get(code) || {})?.length) {
-                mapObj.set(code, { ...oldObject, val: value });
-              } else {
-                mapObj.set(code, { ...oldObject, val: value });
-              }
+    const _deptNum = selectEquipment?.deptNum;
+    let _titleMapObj = { ...(state.titleMapObj || {}) };
+
+    if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_ASSETPOWERCURVE.key}`) {
+      //mqtt推来的曲线
+      _.forEach(mqttData, (mqttVal = {}) => {
+        if (_deptNum === mqttVal?.deptNum) {
+          //先判断是否在当前场站
+          _.forEach(mqttVal?.list || [], (item, index) => {
+            if (mqttVal?.assetNum === assetNum) {
+              state.list[index].list.push({ time: mqttVal?.time || '', value: item.value });
             }
-            state.mapObj = new window.Map([...mapObj]);
-          }
-        });
-      }
-    });
+          });
+        }
+      });
+      setEcharts([...(Object.values(titleMapObj) || [])]);
+    } else {
+      _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
+        if (deptNum === _deptNum) {
+          //判断是否在选中的场站
+          _.forEach(dataList, val => {
+            const { code = '', value = '', description = '' } = val;
+            if (val.assetNum === assetNum) {
+              //判断选中的设备
+              const oldObject = mapObj.get(code);
+              if (code === CODE_ENUM.ENUM_STATUS || code === CODE_ENUM.ENUM_CHARGESTATUS) {
+                //推状态的时候，描述也会改变
+                mapObj.set(code, { ...oldObject, val: value, desc: description });
+              } else {
+                let titleData = _titleMapObj[code] || {};
+                if (Object.keys(mapObj.get(code) || {})?.length) {
+                  mapObj.set(code, { ...oldObject, val: value });
+                } else {
+                  mapObj.set(code, { ...oldObject, val: value });
+                }
+                if (Object.keys(titleData || {})?.length) {
+                  titleData.val = value || '';
+                  _titleMapObj[code] = { ...(titleData || {}) };
+                }
+              }
+              state.mapObj = new window.Map([...mapObj]);
+            }
+          });
+        }
+      });
+      state.titleMapObj = { ...(_titleMapObj || {}) };
+    }
   };
 
   const monitorMqtt = () => {
@@ -91,24 +129,8 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     myChart && myChart.resize();
   };
 
-  useEffect(() => {
-    monitorMqtt();
-    window.addEventListener('resize', _onResize, false);
-    return () => {
-      clearMqtt(MQTT_LIST, prefix);
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE.key}Reconnect`);
-    };
-  }, []);
-
-  const setEcharts = () => {
-    const { list = [] } = state;
-    const { selectResult } = state;
-    let resultData = list.filter(val => !selectResult.includes(val.name));
-    let option = myChart ? getOption([...resultData], true, 30, 10, 45) : {};
-    myChart && myChart.setOption(option, true);
-  };
-
   const request = async () => {
+    let _titleMapObj = { ...(state.titleMapObj || {}) };
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = state.selectEquipment;
@@ -118,29 +140,39 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       systemType: assetType,
     });
     if (response && response.statusCode === HttpCode.SUCCESS) {
-      const {
-        realdata = [],
-        realdataLine = {},
-        realdataLine: { dataList = [], nodeList = [] },
-      } = response;
-      if (Object.keys(realdataLine)?.length) {
-        _.forEach(realdata, item => {
-          mapObj.set(item.code, { ...item });
-          state.codeArr.push(item.code);
-        });
-        _.forEach(nodeList, item => {
-          state.titleCodeArr.push(item.key);
-          titleMapObj.set(item.key, { ...item });
-        });
-        state.list = dataList;
-      }
+      const { realdata = [], realdataLine } = response;
+      state.titleCodeArr = [];
+      state.list = [];
+      _titleMapObj = {};
+      _.forEach(realdata, item => {
+        mapObj.set(item.code, { ...item });
+        state.codeArr.push(item.code);
+      });
+      _.forEach(realdataLine?.nodeList || [], item => {
+        state.titleCodeArr.push(item.key);
+        _titleMapObj[item.key] = { ...(item || {}) };
+      });
+      state.list = realdataLine?.dataList || [];
+      state.titleMapObj = { ...(_titleMapObj || {}) };
     } else {
       state.errorMsg = response?.message || '';
     }
     state.loading = false;
-    myChart = echarts.init(chartRef.current);
-    setEcharts();
+    if (chartRef?.current) {
+      myChart = echarts?.init(chartRef?.current);
+    }
+
+    setEcharts(response?.realdataLine?.nodeList || []);
   };
+
+  useEffect(() => {
+    monitorMqtt();
+    window.addEventListener('resize', _onResize, false);
+    return () => {
+      clearMqtt(MQTT_LIST, prefix);
+      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
+    };
+  }, []);
 
   useEffect(() => {
     if (tabType === WIDGET_ENUM.WIDGET_REAL_TIME) {
@@ -159,7 +191,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       arr.push(val.name);
     }
     state.selectResult = arr;
-    setEcharts();
+    setEcharts([...(Object.values(state.titleMapObj) || [])]);
   };
 
   return (
@@ -216,32 +248,41 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
               description={state.errorMsg.length > 0 ? state.errorMsg : '暂无数据'}
             />
           )}
-          <div className={styles.real_curve}>
-            <div className={styles.chart_wrap} ref={chartRef} />
-            <div className={styles.right_title}>
-              <div>
-                <NowTime />
-              </div>
-              {state.titleCodeArr.map((item, index) => {
-                const titleData = titleMapObj.get(item);
-                const { name = '', val = '', color = '' } = titleData;
-                return (
-                  <div key={index}>
-                    <div
-                      className={state.selectResult.includes(name) ? styles.greyColor : null}
-                      onClick={() => legendClick(titleData)}
-                    >
-                      <div className={styles.num_wrap}>{Number(val).toFixed(2)}</div>
-                      <div className={styles.title_wrap}>
-                        <span style={{ backgroundColor: color }} />
-                        {name || ''}
+          {!state.realdataLine?.length && !state.titleCodeArr?.length ? null : (
+            <div className={styles.real_curve}>
+              <div className={styles.chart_wrap} ref={chartRef} />
+              <div className={styles.right_title}>
+                {state.titleCodeArr?.length ? (
+                  <div>
+                    <NowTime />
+                  </div>
+                ) : null}
+                {state.titleCodeArr.map((item, index) => {
+                  const titleData = state.titleMapObj[item] || {};
+                  return (
+                    <div key={index}>
+                      <div
+                        className={
+                          state.selectResult.includes(titleData?.name || '')
+                            ? styles.greyColor
+                            : null
+                        }
+                        onClick={() => legendClick(titleData)}
+                      >
+                        <div className={styles.num_wrap}>
+                          {Number(titleData?.val || '').toFixed(2)}
+                        </div>
+                        <div className={styles.title_wrap}>
+                          <span style={{ backgroundColor: titleData?.color || '' }} />
+                          {titleData?.name || ''}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

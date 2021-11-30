@@ -7,13 +7,13 @@
     flex-shrink: 0;
     max-height: 252px;
     margin: 20px 24px 10px;
-    border-bottom: solid 1px #56595c;
+    border-bottom: solid 1px #56595c70;
     &_slide {
       display: flex;
       .pps_parts {
         display: flex;
         flex-shrink: 0;
-        width: 130px;
+        width: 140px;
         margin-right: 16px;
         margin-bottom: 25px;
         color: #ced0d3;
@@ -83,6 +83,31 @@
         }
       }
     }
+    &_linebox {
+      .draughtWrap_partsCon_slide:first-child {
+        border-bottom: dashed 1px #56595c70;
+        .pps_parts {
+          margin-bottom: 13px;
+        }
+        .pps_status_slide {
+          margin-bottom: 13px;
+        }
+      }
+      .draughtWrap_partsCon_slide:nth-child(2) {
+        .pps_parts {
+          margin-top: 13px;
+          padding-left: 10px;
+        }
+        .pps_status_slide {
+          margin-top: 13px;
+        }
+      }
+      .draughtWrap_partsCon_slide {
+        .pps_parts {
+          padding-left: 10px;
+        }
+      }
+    }
   }
   &_siteCon {
     flex-grow: 1;
@@ -134,6 +159,9 @@
             }
             &_num {
               color: #3aa0fb;
+            }
+            &_screennum {
+              color: #6cf9f9;
             }
           }
         }

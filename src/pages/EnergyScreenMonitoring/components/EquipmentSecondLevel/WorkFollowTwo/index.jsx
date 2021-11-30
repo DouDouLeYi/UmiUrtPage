@@ -16,10 +16,6 @@ import styles from './style.less';
 
 function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   const _selectRef = useRef();
-  const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [headerDataObj, setHeaderDataObj] = useState({});
-  const [headerList, setHeaderList] = useState([]);
-
   const state = useReactive({
     errorMsg: '',
     isUnit: false,
@@ -31,6 +27,10 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     dataSource: [], //表格数据
     total: 0,
   });
+
+  const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
+  const [headerDataObj, setHeaderDataObj] = useState({});
+  const [headerList, setHeaderList] = useState([]);
 
   const request = async ({
     beginTime = '',
@@ -61,16 +61,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
         state.isUnit,
         false,
       );
-      state.dataSource =
-        [
-          ...response?.data,
-          ...response?.data,
-          ...response?.data,
-          ...response?.data,
-          ...response?.data,
-          ...response?.data,
-          ...response?.data,
-        ] || [];
+      state.dataSource = [...response?.data] || [];
       setHeaderList([...array]);
       setHeaderDataObj({ ...dataObj });
     } else {
@@ -79,11 +70,22 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     state.loading = false;
   };
 
-  const changeUpdata = (
-    flag = false,
-    event = {},
-    { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event,
-  ) => {
+  useEffect(() => {
+    const { eventState = '0', eventType = 'fault' } = state.selectData;
+    if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
+      request({
+        beginTime: '',
+        endTime: '',
+        deptNum: '',
+        eventState,
+        eventType,
+      });
+    }
+  }, [equipmentData, tabType]);
+
+  const changeUpdata = (event = {}) => {
+    const { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event;
+
     state.selectData = event;
     request({
       beginTime,
@@ -91,7 +93,6 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       deptNum: '',
       eventState,
       eventType,
-      flag,
     });
   };
 
@@ -117,19 +118,6 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     });
   };
 
-  useEffect(() => {
-    const { eventState = '0', eventType = 'fault' } = state.selectData;
-    if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
-      request({
-        beginTime: '',
-        endTime: '',
-        deptNum: '',
-        eventState,
-        eventType,
-      });
-    }
-  }, [equipmentData, tabType]);
-
   return (
     <div className={styles.workFollowTwoWrap}>
       {state.loading ? (
@@ -149,34 +137,45 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
             />
           </div>
           <div className={styles.table_wrap}>
-            <Table
-              columns={TABLE_COLUMNS}
-              dataSource={state.dataSource}
-              locale={{
-                emptyText: () => {
-                  return (
-                    <JKEmpty
-                      isLight={true}
-                      isBorder={false}
-                      icon={ImageRes.work_empty}
-                      description="暂无数据"
-                    />
-                  );
-                },
-              }}
-              // rowClassName={record => `${styles[record?.alertType] || styles.SLIGHT} ${styles.table_row}`}
-              scroll={{ x: 1200 }}
-            />
-            <Pagination
-              currentPage={state.currentPage}
-              pageSize={state.pageSize}
-              total={state.total || 0}
-              showQuickJumper={true}
-              size="small"
-              showSizeChanger={true}
-              showSizeText={false}
-              paginationChange={paginationChange}
-            />
+            <div className={styles.table_wrap_top}>
+              <Table
+                rowKey="id"
+                columns={TABLE_COLUMNS}
+                dataSource={state.dataSource}
+                pagination={{
+                  pageSize: state.pageSize,
+                  current: state.currentPage,
+                }}
+                locale={{
+                  emptyText: () => {
+                    return (
+                      <JKEmpty
+                        isLight={true}
+                        isBorder={false}
+                        icon={ImageRes.work_empty}
+                        description="暂无数据"
+                      />
+                    );
+                  },
+                }}
+                rowClassName={record =>
+                  `${styles[record?.alertType?.code] || styles.SLIGHT} ${styles.table_row}`
+                }
+                scroll={{ x: 'max-content' }}
+              />
+            </div>
+            <div className={styles.table_wrap_bot}>
+              <Pagination
+                currentPage={state.currentPage}
+                pageSize={state.pageSize}
+                total={state.dataSource?.length || 0}
+                showQuickJumper={true}
+                size="small"
+                showSizeChanger={true}
+                showSizeText={false}
+                paginationChange={() => paginationChange}
+              />
+            </div>
           </div>
         </Fragment>
       ) : (

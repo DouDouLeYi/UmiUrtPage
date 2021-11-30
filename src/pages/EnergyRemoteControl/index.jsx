@@ -189,6 +189,19 @@ class ScreenMonitoring extends controlMainBasePage {
     }
   };
 
+  updataData = () => {
+    let { contentSpinLoading } = this.state;
+    if (contentSpinLoading) return;
+    this.setState(
+      {
+        contentSpinLoading: true,
+      },
+      () => {
+        this.getContentInfo();
+      },
+    );
+  };
+
   renderHeader = () => {
     let { deptList = [], equipmentList = [], contentSpinLoading, contentErrorMsg } = this.state;
     const _deptList = _.map(deptList || [], _t => {
@@ -225,6 +238,14 @@ class ScreenMonitoring extends controlMainBasePage {
             </div>
           </div>
           <div className={styles.remoteContainer_screen_btn}>
+            <Button
+              type="primary"
+              className={`${styles.rss_updata}`}
+              onClick={() => this.updataData()}
+              disabled={contentSpinLoading || contentErrorMsg?.length}
+            >
+              刷新
+            </Button>
             <Button
               type="primary"
               className={`${styles.rsb_button}`}

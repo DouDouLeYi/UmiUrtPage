@@ -185,6 +185,13 @@ const ToolbarWrap = forwardRef((props, ref) => {
         projectType: state.projectType,
         filterObj: state.filterObj,
         checkListObj: state.checkListObj,
+        requestAddress: {
+          data: '/iot-history/historyData/item/show',
+          type: '/iot-history/historyData/dept/type',
+          his: '/iot-history/historyData/getHistoryRecord',
+          del: '/iot-history/historyData/deleteHistoryRecord',
+          sea: '/iot-history/historyData/insertHistoryRecord',
+        },
       },
       SearchPage,
     );

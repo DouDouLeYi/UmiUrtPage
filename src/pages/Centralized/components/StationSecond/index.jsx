@@ -311,7 +311,7 @@ SecondDetails.propTypes = {
 };
 
 export default connect(({ centralized, airforce }) => {
-  const { deptNum = '', deptId = '' } = centralized;
+  const { deptNum = '', deptId = 0 } = centralized;
   const { Message = '' } = airforce;
   return { deptNum, Message, deptId };
 })(SecondDetails);

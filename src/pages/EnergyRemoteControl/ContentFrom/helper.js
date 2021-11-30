@@ -1,12 +1,12 @@
 export const CF_ENUM = {
-  charge: {
+  1: {
     value: '充',
-    code: 'charge',
+    code: 1,
     bgColor: '#FA752B',
   },
-  discharge: {
+  2: {
     value: '放',
-    code: 'discharge',
+    code: 2,
     bgColor: '#30D485',
   },
 };
@@ -38,5 +38,22 @@ export const PATTERN_ENUM = {
   commonChoice: {
     value: '普通选择',
     code: 'commonChoice',
+  },
+};
+
+export const POWER_ENUM = {
+  1: {
+    color: '#28B28B',
+    background: '',
+    opacity: 20,
+    name: '起机',
+    code: 1,
+  },
+  0: {
+    color: '#FBAD06',
+    background: '',
+    opacity: 20,
+    name: '停机',
+    code: 0,
   },
 };

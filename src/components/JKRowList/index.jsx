@@ -6,6 +6,7 @@ import styles from './style.less';
 
 const CODE_ENUM = {
   ENUM_STATUS: 'status', //状态
+  ENUM_CHARGESTATUS: 'chargestatus', //状态
   ENUM_CURRENT: 'current', //电流
   ENUM_VOLTAGE: 'voltage', //电压
 };
@@ -43,7 +44,7 @@ export default function JKRowList(props) {
     color: `${rightColor}`,
   };
   // const isShow = [CODE_ENUM.ENUM_CURRENT, CODE_ENUM.ENUM_VOLTAGE].includes(code); //如果是电流或者电压,显示进度条
-  const isStatus = code === CODE_ENUM.ENUM_STATUS; //判断字段是否是状态
+  const isStatus = code === CODE_ENUM.ENUM_STATUS || code === CODE_ENUM.ENUM_CHARGESTATUS; //判断字段是否是状态
 
   const isEmpty = v => {
     return v === '' || v == null ? '--' : v;
@@ -94,9 +95,18 @@ export default function JKRowList(props) {
         }}
       >
         {code === CODE_ENUM.ENUM_STATUS ? (
-          <span style={{ backgroundColor: EQUIPMENT_STATUS_INFO[val || 'run'].statusColor }} />
+          <span style={{ backgroundColor: EQUIPMENT_STATUS_INFO[val]?.statusColor || '#6CF9F9' }} />
         ) : null}
-        <div>{handelValue()}</div>
+        <div
+          style={{
+            color:
+              code === 'status' || code === 'chargestatus'
+                ? EQUIPMENT_STATUS_INFO[val]?.statusColor
+                : '#6CF9F9',
+          }}
+        >
+          {handelValue()}
+        </div>
       </div>
     </div>
   );

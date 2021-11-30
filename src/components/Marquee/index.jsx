@@ -83,6 +83,7 @@ const Marquee = forwardRef((props = {}, ref) => {
 
   // 动画
   const renderQueueAnim = (_slide = {}) => {
+    const _deptSlide = props?.deptList.filter(_d => _d?.deptNum === _slide?.deptNum)[0] || {};
     return (
       <QueueAnim
         className={styles.marquee_animate_wrap}
@@ -113,6 +114,9 @@ const Marquee = forwardRef((props = {}, ref) => {
                 break;
               case 'alertType':
                 val = WEIGHT_ENUM[_slide[name]]?.val || '';
+                break;
+              case 'deptName':
+                val = _deptSlide?.deptName || '';
                 break;
               default:
                 val = _slide[name] || '';
@@ -173,6 +177,12 @@ const Marquee = forwardRef((props = {}, ref) => {
     </div>
   );
 });
-export default connect(({ PhotovoltaicTV }) => ({
-  checkDeptList: PhotovoltaicTV?.checkDeptList || [],
-}))(Marquee);
+export default connect(
+  ({ PhotovoltaicTV }) => ({
+    checkDeptList: PhotovoltaicTV?.checkDeptList || [],
+    deptList: PhotovoltaicTV?.deptList || [],
+  }),
+  null,
+  null,
+  { forwardRef: true },
+)(Marquee);

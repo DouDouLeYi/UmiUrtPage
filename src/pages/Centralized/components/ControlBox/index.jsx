@@ -15,7 +15,7 @@ import { CONTROL_EVENT_ENUM, EVENT_CONTROL_ENUM, STATIC_PARAMS } from '@/pages/C
 import { EVENT_SECONDARY_HEAD_DEVICE_TYPE } from './helper';
 import QueueAnim from 'rc-queue-anim';
 import PropTypes from 'prop-types';
-import Modal from '@/components/ModalHoc';
+import hocModal from '@/components/ModalHoc';
 
 const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
 
@@ -296,13 +296,13 @@ class Comp extends React.Component {
   };
 
   changeSelectData = ({
-    assembly,
     value,
     deviceType,
     eventType,
     equipmentType,
     eventState,
     dicUrl,
+    Comps,
   }) => {
     // if(eventType === EVENT_ENUM.ENUM_ALERT){  // && deviceType === STATIC_PARAMS.STATIC_GENERATE
     //   const requestObj = {
@@ -340,7 +340,7 @@ class Comp extends React.Component {
         pageType: '',
         dicUrl,
       };
-    Modal.show({ title: value, _eventSelectData, _otherParams, _props }, assembly);
+    hocModal.show({ title: value, _eventSelectData, _otherParams, _props }, Comps);
   };
 
   render() {

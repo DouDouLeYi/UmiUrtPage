@@ -70,9 +70,9 @@ function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate 
 CurveEcharts.propTypes = {
   data: PropTypes.object,
   changeEcharts: PropTypes.func,
-  name: PropTypes.String,
-  isUpdate: PropTypes.Number,
-  id: PropTypes.String,
+  name: PropTypes.string,
+  isUpdate: PropTypes.number,
+  id: PropTypes.string,
   activeKey: PropTypes.oneOfType([PropTypes.string]),
 };
 

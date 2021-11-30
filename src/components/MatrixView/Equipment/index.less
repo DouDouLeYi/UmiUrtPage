@@ -20,6 +20,8 @@
     display: flex;
     flex-grow: 1;
     width: calc(100% - 10px);
+    overflow: hidden;
+    border-radius: 2px;
     &_img {
       display: flex;
       flex-shrink: 0;
@@ -42,7 +44,7 @@
       flex-shrink: 0;
       align-items: center;
       width: 50%;
-      height: 20px;
+      height: 28px;
       &:first-child {
         width: 60%;
       }
@@ -51,6 +53,12 @@
       }
       &:nth-child(3) {
         align-items: start;
+      }
+      &:last-child,
+      &:nth-last-child(2) {
+        .eci_screentext {
+          color: #6cf9f9;
+        }
       }
       .eci_text {
         max-width: 100%;

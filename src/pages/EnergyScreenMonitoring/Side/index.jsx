@@ -16,334 +16,341 @@ import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
 import { OPTION_LIST, WIDGET_SIDE, TITLE_ENUM, OPTION_ENUM } from './helper';
 import { POSITION_TYPE } from '@/pages/Centralized/components/SlideIn';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { URL_REQUEST_ENUM, clientMqtt, clearMqtt } from '@/pages/helper';
 import { getStationSide, getEquipmentSide, getChildAsset } from '@/services/monitoring';
 import styles from './style.less';
 
-const RightSidebar = forwardRef(({ checkDeptList, dispatch, firstEquipment, deptList }, ref) => {
-  /**
-   *
-   * @param deptViewType //右侧边栏切换
-   * @param modalTitle //给二级弹窗传的数据
-   * @param paramData //给二级弹窗传的数据
-   * @param requestData //右侧边栏请求下来的数据
-   * @param equipmentData //单个设备数据
-   *
-   */
+const RightSidebar = forwardRef(
+  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay }, ref) => {
+    /**
+     *
+     * @param deptViewType //右侧边栏切换
+     * @param modalTitle //给二级弹窗传的数据
+     * @param paramData //给二级弹窗传的数据
+     * @param requestData //右侧边栏请求下来的数据
+     * @param equipmentData //单个设备数据
+     *
+     */
 
-  const state = useReactive({
-    deptViewType: OPTION_ENUM.ENUM_ENERGY,
-    modalTitle: '',
-    paramData: {},
-    requestData: {},
-    loading: true,
-    equipmentData: {},
-    errorMsg: '',
-    voiceArr: [],
-    faultObj: {},
-    faultModal: true,
-  });
-  const prefix = 'side',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
-
-  const changeFaultModal = () => {
-    SlideInModal.dismiss();
-    let { faultObj, voiceArr } = state;
-    _.map(Object.keys(faultObj) || [], id => {
-      if (voiceArr.indexOf(id) !== -1) {
-        delete faultObj[id];
-      }
-    });
-    state.faultModal = !state.faultModal;
-    state.faultObj = faultObj;
-    state.voiceArr = [];
-  };
-
-  const voiceCallBack = async (cur = {}) => {
-    let { voiceArr, faultObj } = state;
-    if (cur?.id && faultObj[cur.id] && !voiceArr.includes(cur.id)) {
-      voiceArr.push(cur.id);
-    }
-    state.voiceArr = voiceArr;
-    let faultData = voiceArr.map(n => {
-      const _slide = { ...(faultObj[n] || {}) };
-      return {
-        ..._slide,
-        createAt: _slide?.createTime || [],
-        content: _slide?.description || '',
-        alertClassify: _slide?.alertClassify || '',
-      };
+    const state = useReactive({
+      deptViewType: OPTION_ENUM.ENUM_ENERGY,
+      modalTitle: '',
+      paramData: {},
+      requestData: {},
+      loading: true,
+      equipmentData: {},
+      errorMsg: '',
+      voiceArr: [],
+      faultObj: {},
+      faultModal: true,
     });
 
-    await SlideInModal.show(
-      {
-        deptNum: cur?.deptNum || '',
-        changeFaultModal: changeFaultModal,
-        data: faultData.reverse(),
-        positionType: POSITION_TYPE.BOTTOM,
-        duration: 1000,
-        title: '告警',
-        showName: false,
-      },
-      AlertFloat,
-    );
-  };
+    const prefix = 'screenSide',
+      MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
 
-  const voiceStr = n => {
-    return `${moment(n?.createTime || '').format('YYYY-MM-DD HH:mm:ss')} ${n?.description || ''}`;
-  };
-
-  // mqtt数据
-  const _clientMessage = async (res, key = '') => {
-    let obj = { ...(state.faultObj || {}) },
-      voiceArr1 = [];
-    // 故障弹框
-    if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}` && res instanceof Array) {
-      _.map(res || [], _d => {
-        if (checkDeptList.includes(_d?.deptNum)) {
-          _.map(_d?.dataList || [], _l => {
-            const { alertClassify = '', id = '', confirmed } = _l,
-              classifyList = ['异常', '事故'],
-              isConfirmed = Number(confirmed);
-            if (!isConfirmed && classifyList.includes(alertClassify)) {
-              obj[id] = { ..._l };
-              voiceArr1.push({ text: voiceStr(_l), id: id });
-            }
-          });
+    const changeFaultModal = () => {
+      SlideInModal.dismiss();
+      let { faultObj, voiceArr } = state;
+      _.map(Object.keys(faultObj) || [], id => {
+        if (voiceArr.indexOf(id) !== -1) {
+          delete faultObj[id];
         }
       });
+      state.faultModal = !state.faultModal;
+      state.faultObj = faultObj;
+      state.voiceArr = [];
+    };
 
-      state.faultObj = obj;
-      let faultData = Object.keys(obj).map(key1 => {
-        return obj[key1];
-      });
-      // 故障弹框 参数 -> params 组件
-      voice.setCallBack(voiceCallBack);
-      voice.add(voiceArr1, { faultData: faultData.reverse() });
-    }
-  };
-
-  const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, _clientMessage, prefix);
-  };
-
-  const getData = response => {
-    //获取接口数据
-    state.requestData = [];
-    state.errorMsg = '';
-    if (response && response.statusCode === HttpCode.SUCCESS) {
-      const _data = omit(response, ['message', 'result', 'statusCode']);
-      state.requestData = _data;
-    } else {
-      state.errorMsg = response?.message || '';
-    }
-  };
-  const getDataList = () => {
-    const { deptViewType } = state;
-    if (deptViewType) return OPTION_LIST[deptViewType] || [];
-  };
-
-  const _onInit = async () => {
-    //切换场站的方法
-    state.loading = true;
-    state.deptViewType = OPTION_ENUM.ENUM_ENERGY; //切换成场站侧边栏
-    getData(
-      await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-        deptNums: checkDeptList,
-        dataPositionEnum: 'FIRST_PAGE',
-      }),
-    );
-    await monitorMqtt();
-    state.loading = false;
-  };
-
-  useEffect(() => {
-    _onInit();
-    // console.log('history', window.location)
-  }, []);
-
-  useUnmount(() => {
-    SlideInModal.dismiss();
-    hocModal.dismiss();
-    clearMqtt(MQTT_LIST, prefix);
-    voice.destory();
-  });
-
-  const enterSecondLevel = async type => {
-    //箭头点击显示二级页面
-    if (state.deptViewType === OPTION_ENUM.ENUM_ENERGY) {
-      hocModal.show(
-        {
-          title: ' ',
-          closeIcon: ImageRes.close,
-          type,
-          paramData: state.paramData,
-        },
-        SidebarSecondLevel,
-      );
-    } else {
-      //设备侧边栏的二级弹窗
-      const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-        assetNum: firstEquipment.assetNum,
-        systemType: firstEquipment.assetType,
-        viewId: 1,
+    const voiceCallBack = async (cur = {}) => {
+      let { voiceArr, faultObj } = state;
+      if (cur?.id && faultObj[cur.id] && !voiceArr.includes(cur.id)) {
+        voiceArr.push(cur.id);
+      }
+      state.voiceArr = voiceArr;
+      let faultData = voiceArr.map(n => {
+        const _slide = { ...(faultObj[n] || {}) };
+        return {
+          ..._slide,
+          createAt: _slide?.createTime || [],
+          content: _slide?.description || '',
+          alertClassify: _slide?.alertClassify || '',
+        };
       });
 
-      const firstParent =
-        (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
-
-      const crumbsArr = response.parentMessage?.length
-        ? _.map(response.parentMessage, item => ({
-            name: item.assetName,
-            id: item.assetNum,
-            data: item,
-          }))
-        : [];
-
-      hocModal.show(
+      await SlideInModal.show(
         {
-          title: `${state.modalTitle.deptName || ''}#${firstParent ||
-            firstEquipment.assetName ||
-            ''}`,
-          closeIcon: ImageRes.close,
-          type,
-          crumbsColor: '#6CF9F9',
-          paramData: state.paramData,
-          firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : firstEquipment,
-          crumbsArr:
-            crumbsArr?.length > 2
-              ? crumbsArr.slice(1)
-              : crumbsArr.slice(crumbsArr.length - 1) || [],
+          deptNum: cur?.deptNum || '',
+          changeFaultModal: changeFaultModal,
+          data: faultData.reverse(),
+          positionType: POSITION_TYPE.BOTTOM,
+          duration: 1000,
+          title: '告警',
+          showName: false,
         },
-        EquipmentSecondLevel,
+        AlertFloat,
       );
-    }
-  };
+    };
 
-  const setModalParam = param => {
-    //给二级弹窗传值的方法
-    state.paramData = param;
-  };
+    const voiceStr = n => {
+      return `${moment(n?.createTime || '').format('YYYY-MM-DD HH:mm:ss')} ${n?.description || ''}`;
+    };
 
-  const _upDataOption = async (obj = {}) => {
-    //单个设备点击方法
-    state.loading = true;
-    state.paramData = {};
-    const { deptViewType } = obj;
-    state.deptViewType = deptViewType;
-    if (deptViewType === OPTION_ENUM.ENUM_ENERGY) {
-      state.modalTitle = '';
-      state.equipmentData = {};
+    // mqtt数据
+    const _clientMessage = async (res, key = '') => {
+      let obj = { ...(state.faultObj || {}) },
+        voiceArr = [];
+      // 故障弹框
+      if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}` && res instanceof Array) {
+        _.map(res || [], _d => {
+          if (checkDeptList.includes(_d?.deptNum)) {
+            _.map(_d?.dataList || [], _l => {
+              const { alertClassify = '', id = '', confirmed } = _l,
+                classifyList = ['异常', '事故'],
+                isConfirmed = Number(confirmed);
+              if (!isConfirmed && classifyList.includes(alertClassify)) {
+                obj[id] = { ..._l };
+                voiceArr.push({ text: voiceStr(_l), id: id });
+              }
+            });
+          }
+        });
+
+        state.faultObj = obj;
+        let faultData = Object.keys(obj).map(_key => {
+          return obj[_key];
+        });
+        // 故障弹框 参数 -> params 组件
+        voice.setCallBack(voiceCallBack);
+        voice.add(voiceArr, { faultData: faultData.reverse() });
+      }
+    };
+
+    const monitorMqtt = () => {
+      clientMqtt(MQTT_LIST, _clientMessage, prefix);
+    };
+
+    const getData = response => {
+      //获取接口数据
+      state.requestData = [];
+      state.errorMsg = '';
+      if (response && response.statusCode === HttpCode.SUCCESS) {
+        const _data = omit(response, ['message', 'result', 'statusCode']);
+        state.requestData = _data;
+      } else {
+        state.errorMsg = response?.message || '';
+      }
+    };
+
+    const _onInit = async () => {
+      //切换场站的方法
+      state.loading = true;
+      state.deptViewType = OPTION_ENUM.ENUM_ENERGY; //切换成场站侧边栏
       getData(
         await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
           deptNums: checkDeptList,
           dataPositionEnum: 'FIRST_PAGE',
+          disPlay: disPlay === 'all' ? 1 : '',
         }),
       );
-    } else {
-      const {
-        slide = {},
-        slide: {
-          assetInfo = {},
-          assetInfo: { assetType = '', assetNum = '', deptNum = '' },
-        },
-      } = obj;
-      const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
-      state.modalTitle = _nowDept;
-      state.equipmentData = { ...slide };
-      dispatch({
-        type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
-        payload: {
-          firstEquipment: assetInfo,
-        },
-      });
-      getData(
-        await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-          assetNum,
-          systemType: assetType,
-          dataPositionEnum: 'FIRST_PAGE',
-        }),
-      );
-    }
-    state.loading = false;
-  };
-
-  useImperativeHandle(ref, () => {
-    //获取子组件ref
-    return {
-      _upDataOption,
-      _onInit,
+      await monitorMqtt();
+      state.loading = false;
     };
-  });
 
-  const onEmptyRender = (imgUrl = 'system_error', height) => {
-    const { errorMsg } = state;
+    useEffect(() => {
+      _onInit();
+    }, []);
+
+    useUnmount(() => {
+      SlideInModal.dismiss();
+      hocModal.dismiss();
+      clearMqtt(MQTT_LIST, prefix);
+      voice.destory();
+    });
+
+    const getDataList = () => {
+      const { deptViewType } = state;
+      if (deptViewType) return OPTION_LIST[deptViewType] || [];
+    };
+
+    const enterSecondLevel = async type => {
+      //箭头点击显示二级页面
+      if (state.deptViewType === OPTION_ENUM.ENUM_ENERGY) {
+        hocModal.show(
+          {
+            title: ' ',
+            closeIcon: ImageRes.close,
+            type,
+            paramData: state.paramData,
+          },
+          SidebarSecondLevel,
+        );
+      } else {
+        //设备侧边栏的二级弹窗
+        const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+          assetNum: firstEquipment.assetNum,
+          systemType: firstEquipment.assetType,
+          viewId: 1,
+        });
+
+        const firstParent =
+          (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
+
+        const crumbsArr = response.parentMessage?.length
+          ? _.map(response.parentMessage, item => ({
+              name: item.assetName,
+              id: item.assetNum,
+              data: item,
+            }))
+          : [];
+
+        hocModal.show(
+          {
+            title: `${state.modalTitle.deptName || ''}#${firstParent ||
+              firstEquipment.assetName ||
+              ''}`,
+            closeIcon: ImageRes.close,
+            type,
+            crumbsColor: '#6CF9F9',
+            paramData: state.paramData,
+            firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : firstEquipment,
+            crumbsArr:
+              crumbsArr?.length > 2
+                ? crumbsArr.slice(1)
+                : crumbsArr.slice(crumbsArr.length - 1) || [],
+          },
+          EquipmentSecondLevel,
+        );
+      }
+    };
+
+    const setModalParam = param => {
+      //给二级弹窗传值的方法
+      state.paramData = param;
+    };
+
+    const _upDataOption = async (obj = {}) => {
+      //单个设备点击方法
+      state.loading = true;
+      state.paramData = {};
+      const { deptViewType } = obj;
+      state.deptViewType = deptViewType;
+      if (deptViewType === OPTION_ENUM.ENUM_ENERGY) {
+        state.modalTitle = '';
+        state.equipmentData = {};
+        getData(
+          await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+            deptNums: checkDeptList,
+            dataPositionEnum: 'FIRST_PAGE',
+            disPlay: disPlay === 'all' ? 1 : '',
+          }),
+        );
+      } else {
+        const {
+          slide = {},
+          slide: {
+            assetInfo = {},
+            assetInfo: { assetType = '', assetNum = '', deptNum = '' },
+          },
+        } = obj;
+        const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
+        state.modalTitle = _nowDept;
+        state.equipmentData = { ...slide };
+        dispatch({
+          type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
+          payload: {
+            firstEquipment: assetInfo,
+          },
+        });
+        getData(
+          await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+            assetNum,
+            systemType: assetType,
+            dataPositionEnum: 'FIRST_PAGE',
+          }),
+        );
+      }
+      state.loading = false;
+    };
+
+    useImperativeHandle(ref, () => {
+      //获取子组件ref
+      return {
+        _upDataOption,
+        _onInit,
+      };
+    });
+
+    const onEmptyRender = (imgUrl = 'system_error', height) => {
+      const { errorMsg } = state;
+      return (
+        <div className={styles.empty_wrap}>
+          <JKEmpty
+            isPadding={false}
+            isCenter={true}
+            isBorder={false}
+            height={height}
+            icon={ImageRes[errorMsg.length > 0 ? imgUrl : 'work_empty']}
+            description={errorMsg.length > 0 ? errorMsg : '暂无数据'}
+          />
+        </div>
+      );
+    };
+
+    const renderContent = () => {
+      const datalist = getDataList();
+      return map(datalist || [], ({ type }, index) => {
+        const ItemComponent = WIDGET_SIDE[type];
+        const data = state.requestData[type];
+        return (
+          <div
+            className={`${styles.container} ${
+              index === datalist.length - 1 ? styles.isLast : null
+            }`}
+            key={index}
+          >
+            <div className={styles.header} onClick={() => enterSecondLevel(type)}>
+              <div className={styles.icon_left}>
+                <img src={ImageRes.side_icon} />
+              </div>
+              <div className={styles.title}>{TITLE_ENUM[type]?.name || ''}</div>
+              <div className={styles.more_wrap}>
+                <img src={ImageRes.back} />
+              </div>
+            </div>
+            {(isArray(data) ? (
+              data?.length
+            ) : (
+              data
+            )) ? (
+              <ItemComponent
+                setModalParam={setModalParam}
+                data={data}
+                equipmentData={state.equipmentData}
+              />
+            ) : (
+              onEmptyRender('system_error', 100)
+            )}
+          </div>
+        );
+      });
+    };
+
     return (
-      <div className={styles.empty_wrap}>
-        <JKEmpty
-          isPadding={false}
-          isCenter={true}
-          isBorder={false}
-          height={height}
-          icon={ImageRes[errorMsg.length > 0 ? imgUrl : 'work_empty']}
-          description={errorMsg.length > 0 ? errorMsg : '暂无数据'}
-        />
+      <div className={styles.sideContainer}>
+        {state.loading ? (
+          <div className={styles.spin_wrap}>
+            <Spin spinning={state.loading} className={styles.spinStyle} />
+          </div>
+        ) : Object.keys(state.requestData)?.length ? (
+          renderContent()
+        ) : (
+          <div className={styles.side_empty}>{onEmptyRender('system_white_error', 150)}</div>
+        )}
       </div>
     );
-  };
-
-  const renderContent = () => {
-    const datalist = getDataList();
-    return map(datalist || [], ({ type }, index) => {
-      const ItemComponent = WIDGET_SIDE[type];
-      const data = state.requestData[type];
-      return (
-        <div
-          className={`${styles.container} ${index === datalist.length - 1 ? styles.isLast : null}`}
-          key={index}
-        >
-          <div className={styles.header} onClick={() => enterSecondLevel(type)}>
-            <div className={styles.icon_left}>
-              <img src={ImageRes.side_icon} />
-            </div>
-            <div className={styles.title}>{TITLE_ENUM[type]?.name || ''}</div>
-            <div className={styles.more_wrap}>
-              <img src={ImageRes.back} />
-            </div>
-          </div>
-          {(isArray(data) ? (
-            data?.length
-          ) : (
-            data
-          )) ? (
-            <ItemComponent
-              setModalParam={setModalParam}
-              data={data}
-              equipmentData={state.equipmentData}
-            />
-          ) : (
-            onEmptyRender('system_error', 100)
-          )}
-        </div>
-      );
-    });
-  };
-
-  return (
-    <div className={styles.sideContainer}>
-      {state.loading ? (
-        <div className={styles.spin_wrap}>
-          <Spin spinning={state.loading} className={styles.spinStyle} />
-        </div>
-      ) : Object.keys(state.requestData)?.length ? (
-        renderContent()
-      ) : (
-        <div className={styles.side_empty}>{onEmptyRender('system_white_error', 150)}</div>
-      )}
-    </div>
-  );
-});
+  },
+);
 
 export default connect(
   ({ PhotovoltaicTV, PhotovoltaicTVMqtt }) => {
@@ -351,6 +358,7 @@ export default connect(
       firstEquipment: PhotovoltaicTVMqtt.firstEquipment, //首页选中的设备信息
       checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
       deptList: PhotovoltaicTV?.deptList || [], //所有场站信息
+      disPlay: PhotovoltaicTV?.disPlay || '', //所有场站信息
     };
   },
   null,

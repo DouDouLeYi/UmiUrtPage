@@ -7,6 +7,9 @@ import { ImageRes } from '@/assets/img/control/index';
 import { HttpCode } from '#/utils/contacts';
 import JKRowList from '@/components/JKRowList';
 import JKEmpty from '@/components/JKEmpty';
+import { mqttCentre } from '#/utils/mqttCentre';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
@@ -26,6 +29,8 @@ function OperatingIndexTwo({ checkDeptList }) {
     errorMsg: '',
   });
 
+  const prefix = 'secondOperatingIndexTwo',
+    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATIONAL];
   const [mapObj, setMapObj] = useState(new window.Map()); //以设备值code为key值，存储所有设备值总和
   const [originalObj] = useMap(); //存储 初始化 的运行指标
 
@@ -41,7 +46,7 @@ function OperatingIndexTwo({ checkDeptList }) {
         let codeObj = {}; //以code为key值存储对象
         _.forEach(item.dataList, _item => {
           codeObj[_item?.code] = { ..._item };
-          if (_item?.code in codeTotal) {
+          if (codeTotal[_item?.code]) {
             codeTotal[_item?.code] = String(
               codeTotal[_item?.code] * 1 + (_item.val * 1).toFixed(2) * 1,
             );
@@ -64,8 +69,39 @@ function OperatingIndexTwo({ checkDeptList }) {
     state.loading = false;
   };
 
+  const setMqtt = mqttData => {
+    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
+      if (checkDeptList.includes(deptNum)) {
+        //先判断是否在当前场站
+        const oldObj = originalObj.get(deptNum); //获取mqtt推送的这个场站之前的数据
+        _.forEach(dataList, _item => {
+          const _code = _item?.code; //改变的code
+          let allCode = mapObj.get(_code)?.val * 1; //获取这个code总值
+          const oldValue = oldObj[_code]?.val; //推过来这个code的旧值
+          const newValue = _item?.value; //推过来这个code的新值
+          originalObj.set(deptNum, {
+            ...oldObj,
+            [_code]: { ...originalObj.get(deptNum)[_code], val: newValue },
+          }); //更新 初始化 的运行指标
+          allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
+          mapObj.set(_code, { ...mapObj.get(_code), val: String(allCode) });
+        });
+      }
+    });
+    setMapObj(new window.Map([...mapObj]));
+  };
+
+  const monitorMqtt = () => {
+    clientMqtt(MQTT_LIST, setMqtt, prefix);
+  };
+
   useEffect(() => {
     request();
+    monitorMqtt();
+    return () => {
+      clearMqtt(MQTT_LIST, prefix);
+      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_OPERATIONAL.key}Reconnect`);
+    };
   }, []);
 
   return (
@@ -73,7 +109,7 @@ function OperatingIndexTwo({ checkDeptList }) {
       {state.loading ? (
         <Spin spinning={state.loading} className={styles.spinStyle} />
       ) : state.codeArr?.length ? (
-        [...state.codeArr, ...state.codeArr].map((item, index) => (
+        [...state.codeArr].map((item, index) => (
           <JKRowList
             key={index}
             data={mapObj.get(item)}

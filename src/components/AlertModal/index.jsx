@@ -30,6 +30,7 @@ const { Option } = Select;
   checkDeptList: PhotovoltaicTV?.checkDeptList || [],
   allDeptList: PhotovoltaicTV?.allDeptList || [],
   buttonPermissions: global?.configure?.buttonPermissions,
+  disPlay: PhotovoltaicTV?.disPlay || '',
 }))
 export default class AlertModal extends Component {
   TableRef = React.createRef();
@@ -48,14 +49,14 @@ export default class AlertModal extends Component {
       partsList: [], // 筛选列表
       filterObj: {
         dept:
-          (props?.checkDeptList?.length > 1
+          (props.disPlay === 'all' || props?.checkDeptList?.length > 1
             ? props?.deptList[0]
             : props?.deptList.filter(_p => _p?.label === props?.checkDeptList[0])[0]) || {},
         success: SELECT_SUCCESS_LIST_ENUM[2] || {},
       }, // 筛选条件
       selectFilterObj: {
         dept:
-          (props?.checkDeptList?.length > 1
+          (props.disPlay === 'all' || props?.checkDeptList?.length > 1
             ? props?.deptList[0]
             : props?.deptList.filter(_p => _p?.label === props?.checkDeptList[0])[0]) || {},
         success: SELECT_SUCCESS_LIST_ENUM[2] || {},

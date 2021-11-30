@@ -477,7 +477,7 @@ export default class EventFlow extends React.Component {
    *上拉筛选重新请求数据
    * @param {boolean} isMore 上拉 or 筛选
    */
-  changeUpdata = (isMore = false, eventSelectData = {}) => {
+  changeUpdata = (eventSelectData = {}, isMore = false) => {
     let _assetNum = eventSelectData?.assetNum
       ? eventSelectData?.assetNum
       : this.state.eventSelectData?.assetNum;

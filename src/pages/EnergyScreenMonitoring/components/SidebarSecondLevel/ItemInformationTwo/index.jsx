@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 
-function ItemInformationTwo({ checkDeptList }) {
+function ItemInformationTwo({ checkDeptList, disPlay }) {
   const state = useReactive({
     dataList: [],
     errorMsg: '',
@@ -19,6 +19,7 @@ function ItemInformationTwo({ checkDeptList }) {
     const response = await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
       deptNums: checkDeptList,
       dataPositionEnum: 'FIRST_PAGE',
+      disPlay: disPlay === 'all' ? 1 : '',
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
       const { modelInfo = [], assetInfo = {} } = response.itemInformation;
@@ -59,4 +60,5 @@ function ItemInformationTwo({ checkDeptList }) {
 
 export default connect(({ PhotovoltaicTV }) => ({
   checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
+  disPlay: PhotovoltaicTV?.disPlay || '',
 }))(memo(ItemInformationTwo, () => true));

@@ -5,7 +5,7 @@ import NowTime from '@/components/NowTime';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import styles from './style.less';
@@ -13,8 +13,9 @@ import * as echarts from 'echarts';
 let myChart = null;
 
 const ENUM_TITLE = {
-  POWER_CURVE: 'power_curve', //功率曲线
-  ELE_CURVE: 'ele_curve', //电量曲线
+  total_active_power: 'total_active_power', //功率曲线
+  daily_input_power: 'daily_input_power', //电量曲线
+  daily_output_power: 'daily_output_power', //电量曲线
 };
 
 /**
@@ -42,7 +43,9 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     const { list = [] } = state;
     const { selectResult } = state;
     let resultData = list.filter(val => !selectResult.includes(val.name));
-    let option = myChart ? getOption([...resultData], true, 30, 10, 35) : {};
+    let option = myChart
+      ? getOption([...resultData], data[0]?.nodeList || [], true, 30, 10, 35)
+      : {};
     myChart && myChart.setOption(option, true);
   };
 
@@ -60,7 +63,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         _.forEach(mqttData, ({ list = [] }) => {
           _.forEach(list, item => {
             const _code = item.code;
-            if (_code in sumObj) {
+            if (sumObj[_code]) {
               sumObj[_code] += item.value * 1; //求每个场的和
             } else {
               sumObj[_code] = item.value * 1;
@@ -69,18 +72,29 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         });
         const { list } = state;
 
-        const _num1 = sumObj[ENUM_TITLE.POWER_CURVE];
-        const _num2 = sumObj[ENUM_TITLE.ELE_CURVE];
-        list[0].list.push({ time, value: Number.isInteger(_num1) ? _num1 : _num1.toFixed(2) });
-        list[1].list.push({ time, value: Number.isInteger(_num2) ? _num2 : _num2.toFixed(2) });
+        const _num1 = sumObj[ENUM_TITLE.total_active_power];
+        const _num2 = sumObj[ENUM_TITLE.daily_input_power];
+        const _num3 = sumObj[ENUM_TITLE.daily_output_power];
+        list[0].list.push({
+          time,
+          value: Number.isInteger(_num1) ? _num1 : Number(_num1).toFixed(2),
+        });
+        list[1].list.push({
+          time,
+          value: Number.isInteger(_num2) ? _num2 : Number(_num2).toFixed(2),
+        });
+        list[2].list.push({
+          time,
+          value: Number.isInteger(_num3) ? _num3 : Number(_num3).toFixed(2),
+        });
         state.list = list;
       } else {
         //单个场站
-        _.forEach(mqttData, item => {
-          if (checkDeptList.includes(item?.deptNum)) {
+        _.forEach(mqttData, mqttSlide => {
+          if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
-            _.forEach(item?.list, (l, index) => {
-              state.list[index].list.push({ time: item?.time, value: l.value });
+            _.forEach(mqttSlide?.list || [], (item, index) => {
+              state.list[index].list.push({ time: mqttSlide?.time || '', value: item.value });
             });
           }
         });
@@ -90,15 +104,15 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       //mqtt推来的标题
       if (deptNum === 'all') {
         //如果当前是所有场站
-        _.forEach(mqttData, item => {
-          const _old = mapObj.get(item?.deptNum);
+        _.forEach(mqttData, mqttSlide => {
+          const _old = mapObj.get(mqttSlide?.deptNum);
           if (_old) {
-            _.forEach(item?.dataList, ({ code, value }) => {
-              mapObj.set(item?.deptNum, {
-                ...mapObj.get(item?.deptNum),
-                [code]: { ...mapObj.get(item?.deptNum)[code], val: value },
+            _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
+              mapObj.set(mqttSlide?.deptNum, {
+                ...mapObj.get(mqttSlide?.deptNum),
+                [code]: { ...mapObj.get(mqttSlide?.deptNum)[code], val: value },
               }); //初始化每个场重新赋值
-              const _new = titleMapObj.get(code).val - _old[code].val * 1 + value * 1;
+              const _new = titleMapObj.get(code).val - (_old[code]?.val || 0) * 1 + value * 1;
               titleMapObj.set(code, { ...titleMapObj.get(code), val: _new });
             });
           }
@@ -106,10 +120,10 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         setTitleMapObj(new window.Map([...titleMapObj]));
       } else {
         //单个场站
-        _.forEach(mqttData, item => {
-          if (checkDeptList.includes(item?.deptNum)) {
+        _.forEach(mqttData, mqttSlide => {
+          if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
-            _.forEach(item?.dataList, ({ code, value }) => {
+            _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
               titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
             });
             setTitleMapObj(new window.Map([...titleMapObj]));
@@ -130,6 +144,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         mapObj.set(item.deptNum, {
           [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
           [item.nodeList[1].key || '']: item.nodeList[1] || '',
+          [item.nodeList[2].key || '']: item.nodeList[2] || '',
         });
     });
 

@@ -6,39 +6,50 @@ import message from '#/components/Message';
 import EnergyScreen from './ViewPages/EnergyScreen';
 import Marquee from '@/components/Marquee';
 import AlertModal from '@/components/AlertModal';
-import base from './base';
+import TControlMainBasePage from '@/base/TControlMainBasePage';
 import ViewPages from '@/pages/EnergyScreenMonitoring/ViewPages';
 import { Spin } from 'antd';
 import { connect } from 'dva';
 import { HttpCode } from '#/utils/contacts';
 import { getDeptHeaderAlertData } from '@/services/monitoring';
+import { MQTT_ENUM } from './helper';
+import { mqttCentre } from '#/utils/mqttCentre';
 import { OPTION_ENUM } from '@/pages/EnergyScreenMonitoring/Side/helper';
-import { ENUM_OPERATE_CODE, STATIONTYPE_ENUM, MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
+import {
+  ENUM_OPERATE_CODE,
+  STATIONTYPE_ENUM,
+  MAIN_DEPT_SWITCH_ENUM,
+  clientMqtt,
+  clearMqtt,
+} from '@/pages/helper';
 
 const ALERT_SHOW_ENUM = [
-  {
-    name: 'alertType',
-  },
-  {
-    name: 'deptName',
-    line: true,
-  },
-  {
-    name: 'description',
-    line: true,
-    ellipsis: true,
-  },
-  {
-    name: 'createTime',
-    line: true,
-  },
-];
+    {
+      name: 'alertType',
+    },
+    {
+      name: 'deptName',
+      line: true,
+    },
+    {
+      name: 'description',
+      line: true,
+      ellipsis: true,
+    },
+    {
+      name: 'createTime',
+      line: true,
+    },
+  ],
+  prefix = 'screenMain';
+
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
 }))
-class ScreenMonitoring extends base {
+class ScreenMonitoring extends TControlMainBasePage {
   viewPagesRef = React.createRef();
   sideRef = React.createRef();
+  marqueeRef = React.createRef();
 
   constructor(props) {
     super(props);
@@ -48,9 +59,12 @@ class ScreenMonitoring extends base {
     this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MAP_VIEW; //默认是大屏展示
   }
 
-  componentWillUnmount() {}
+  componentWillUnmount() {
+    clearMqtt([MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix);
+  }
 
   componentDidMount() {
+    mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
       payload: {
@@ -59,16 +73,55 @@ class ScreenMonitoring extends base {
     });
   }
 
-  onInite = () => {
+  onInite = (deptNum = '') => {
     this._onInite(
       async () => {
-        this.getAlertList();
+        await this.getAlertList();
+        await this.monitorMqtt();
       },
       {
         deptResUrl: '/energystorage/dept/getDeptView',
         deptOptionTabIndex: 1,
         deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SEARCH,
+        type: deptNum !== 'all' ? '' : 'all',
+        deptNum,
       },
+    );
+    mqttCentre.subscribeReconnect(
+      `${this.prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`,
+      async () => {
+        const { checkDeptList } = this.state;
+        let params = {
+          deptNums: checkDeptList || [],
+        };
+        let res = await getDeptHeaderAlertData(
+          '/energystorage/alert/list/dept/asset/warning/message',
+          params,
+        );
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          let alertObj = new window.Map();
+          _.map(Object.keys(res?.data || {}), _t => {
+            const deptSlide = res?.data[_t] || {};
+            _.map(deptSlide?.list || [], _s => {
+              if (!alertObj.has(_s?.id)) {
+                alertObj.set(_s?.id, { ...(_s || {}) });
+              }
+            });
+          });
+          this.setState({
+            alertDeptObj: res?.data || {},
+            alertObj,
+          });
+        }
+      },
+    );
+  };
+
+  monitorMqtt = () => {
+    clientMqtt(
+      [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
+      res => this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
+      prefix,
     );
   };
 
@@ -140,15 +193,49 @@ class ScreenMonitoring extends base {
   };
 
   enterHome = ({ data }) => {
-    //大屏进入矩阵页面事件
-    this.setState({
-      optionPageType: data.data.value,
-    });
-    if (data?.data?.value === ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW) {
-      this.onInite();
+    let _deptList = [...(this.state.deptList || [])],
+      _deptNum = data?.deptNum || data?.data?.deptNum,
+      _disPlay = this.state.disPlay;
+    if (_deptNum) {
+      _deptList = _deptList.filter(_d => _d?.deptNum === _deptNum);
+      _disPlay = '';
+    } else {
+      _deptList = [].concat(
+        [
+          {
+            area: '',
+            children: [],
+            customerName: '',
+            deptId: 0,
+            deptName: '全部项目',
+            deptNum: 'all',
+            fullName: '全部项目',
+            label: '场站',
+            latitude: '',
+            longitude: '',
+            parentId: 0,
+            region: '',
+          },
+        ],
+        _deptList,
+      );
+      _disPlay = 'all';
     }
+    //大屏进入矩阵页面事件
+    this.setState(
+      {
+        optionPageType: data?.data?.value || 'MatrixView',
+        deptNum: data?.deptNum || data?.data?.deptNum || 'all',
+        deptList: _deptList,
+        disPlay: _disPlay,
+      },
+      () => {
+        if (this.state.optionPageType === ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW) {
+          this.onInite(data?.deptNum || data?.data?.deptNum || 'all');
+        }
+      },
+    );
   };
-
   render() {
     let {
       errorMsg,
@@ -188,11 +275,16 @@ class ScreenMonitoring extends base {
                   modalInfo={modalInfo}
                   modal={AlertModal}
                   dataEnum={ALERT_SHOW_ENUM}
+                  ref={this.marqueeRef}
                   requestObj={{
                     type: '/energystorage/alert/system/alert/type',
                     info: '/energystorage/alert/info',
                     edit: '/energystorage/alert/batch/edit',
                     export: '/energystorage/alert/export',
+                  }}
+                  buttonPermissions={{
+                    success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
+                    clear: 'EnergyStorageDeviceMonitoringAlertDelete',
                   }}
                 />
               ) : (

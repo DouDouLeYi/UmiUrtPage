@@ -1,27 +1,29 @@
 import moment from 'moment';
+import styles from './style.less';
+import { WEIGHT_ENUM } from '@/pages/helper';
+
 export const TABLE_COLUMNS = [
   {
     dataIndex: 'id',
     title: '序号',
+    fixed: 'left',
     width: 80,
   },
   {
     dataIndex: 'deptName',
     title: '场站名称',
-    width: 150,
   },
   {
     dataIndex: 'systemType',
     title: '系统',
-    width: 150,
-    render: text => {
-      return <span>{text}</span>;
+    render: slide => {
+      return <span>{slide?.desc || ''}</span>;
     },
   },
   {
     dataIndex: 'alertClassify',
     title: '告警分类',
-    width: 100,
+    width: 80,
     render: text => {
       return <span>{text || ''}</span>;
     },
@@ -29,15 +31,26 @@ export const TABLE_COLUMNS = [
   {
     dataIndex: 'alertType',
     title: '告警等级',
-    width: 100,
-    render: text => {
-      return <span>{text}</span>;
+    width: 80,
+    render: slide => {
+      return (
+        <span
+          className={styles.alertType}
+          style={{
+            background: `${WEIGHT_ENUM[slide?.code]?.background}`,
+            color: `${
+              slide?.code !== WEIGHT_ENUM.SERIOUS.code ? WEIGHT_ENUM[slide?.code]?.color : '#FFFFFF'
+            }`,
+          }}
+        >
+          {slide?.desc || ''}
+        </span>
+      );
     },
   },
   {
     dataIndex: 'assetName',
     title: '设备名称',
-    width: 100,
   },
   {
     dataIndex: 'createTime',
@@ -50,12 +63,11 @@ export const TABLE_COLUMNS = [
   {
     dataIndex: 'description',
     title: '描述',
-    width: 300,
   },
   {
     dataIndex: 'personName',
     title: '确认人',
-    width: 150,
+    width: 100,
   },
   {
     dataIndex: 'updateTime',

@@ -52,7 +52,7 @@ export default class EventFlow extends Component {
         eventSelectData: _eventSelectData,
       },
       () => {
-        this.props.onSelectChange(false, this.state.eventSelectData);
+        this.props.onSelectChange(this.state.eventSelectData, false);
       },
     );
   };
@@ -81,7 +81,7 @@ export default class EventFlow extends Component {
         eventSelectData: _eventSelectData,
       },
       () => {
-        this.props.onSelectChange(false, this.state.eventSelectData);
+        this.props.onSelectChange(this.state.eventSelectData, false);
       },
     );
   };

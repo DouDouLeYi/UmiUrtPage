@@ -24,6 +24,7 @@ class NewSearchPage extends React.Component {
     deptName: '全部项目',
     label: 'all',
     key: '',
+    ...(this.props.allProject || {}),
   };
   checkListObj = {};
   filterObj = {};
@@ -95,7 +96,7 @@ class NewSearchPage extends React.Component {
   // 获取项目类型
   getProjectType = async () => {
     const { allDataObj = {} } = this.state;
-    let res = await getDeptType();
+    let res = await getDeptType({}, this.props.requestAddress?.type || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
       let _list = _.map(res?.data || [], _t => {
         return { ..._t, val: _t?.projectType || '', code: _t?.projectCode || '' };
@@ -127,13 +128,13 @@ class NewSearchPage extends React.Component {
 
   // 获取客户、区域、项目信息
   getProjectListData = async (type = '', obj = {}) => {
-    const { echoList } = this.props;
-    const { allDataObj = {}, allDataSets = {} } = this.state;
+    const { echoList, requestAddress, checkType } = this.props;
+    const { allDataObj = {}, allDataSets = {}, allProject = {} } = this.state;
     const params = {
       menuCode: this.props.menuCode || '',
       projectType: obj?.projectType || '',
     };
-    let res = await getDeptList(params),
+    let res = await getDeptList(params, requestAddress?.data || ''),
       treeDataList = [];
     if (res?.statusCode === HttpCode.SUCCESS) {
       let rj = handleNodes(res?.data || []);
@@ -146,9 +147,11 @@ class NewSearchPage extends React.Component {
         allDataSets: { ...(!type ? rj?.showDataSets || {} : allDataSets) },
         allDataObj: _.cloneDeep({
           ...(allDataObj || {}),
-          ...(!Object.keys(this.props?.allDataObj)?.length || type
-            ? rj?.dataObj
-            : this.props?.allDataObj),
+          ...(!Object.keys(this.props?.allDataObj || {})?.length ||
+          type ||
+          (checkType === 'all' && !allProject?.deptNum)
+            ? rj?.dataObj || {}
+            : this.props?.allDataObj || {}),
         }),
         checkList: _.cloneDeep(
           this.props?.echoList?.size && !type ? new window.Map([...echoList]) : new window.Map(),
@@ -253,15 +256,18 @@ class NewSearchPage extends React.Component {
       allDataObj = {},
       activeProjectType = {},
       checkList,
+      allProject = {},
     } = this.state;
     const { checkType = '' } = this.props;
     let _allDataObj = _.cloneDeep({ ...(allDataObj || {}) }),
+      _allProject = _.cloneDeep(allProject),
       _activeProjectType = { ...(activeProjectType || {}) },
       _checkList = _.cloneDeep(checkList?.size ? new window.Map([...checkList]) : new window.Map());
     if (pageType === CONTENT_ENUM.ENUM_SEARCHLIST) {
       // 搜索页面
       this.filterObj = {};
       this.checkListObj = {};
+      _allProject.deptNum = '';
       _activeProjectType = {};
       await this.getProjectListData('init', _activeProjectType);
       _allDataObj = _.cloneDeep({ ...(this.state.allDataObj || {}) });
@@ -277,7 +283,9 @@ class NewSearchPage extends React.Component {
       allDataObj: _.cloneDeep(_allDataObj),
       checkList: _checkList,
     });
-    let deptInfo = {};
+    let deptInfo = { deptNum: [], label: [], deptName: '' },
+      deptNumArr = [...(_checkList.values() || [])]?.filter(_d => _d?.role === 'xiangmu');
+
     _.map([...(_checkList.values() || [])], _d => {
       if (checkType === 'radio') {
         if (_d?.role === 'xiangmu') {
@@ -286,33 +294,47 @@ class NewSearchPage extends React.Component {
           this.filterObj[_d?.code] = { ...(_d || {}) };
         }
       } else {
-        if (!deptInfo?.deptNum?.length) {
-          deptInfo.deptNum = [_d?.code || ''];
-        } else if (!deptInfo?.deptNum?.includes(_d?.code)) {
-          deptInfo.deptNum.push(_d?.code);
+        deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${_d?.val || ''}`;
+
+        if (deptNumArr?.length && _d?.role === 'xiangmu') {
+          deptInfo.deptNum.push(_d?.code || '');
+          deptInfo.label.push(_d?.code || '');
         }
-        deptInfo.deptName += `${deptInfo.deptName ? '+' : ''}${_d?.val || ''}`;
+        if (!deptNumArr?.length) {
+          deptInfo.deptNum = this.filterObj?.xiangmu || [];
+          deptInfo.label = this.filterObj?.xiangmu || [];
+        }
       }
     });
+    if (
+      deptNumArr?.length !== _checkList?.size ||
+      deptNumArr?.length > 1 ||
+      _allProject?.deptNum === 'all'
+    ) {
+      deptInfo.disPlay = 'all';
+      _allProject.disPlay = 'all';
+    }
 
     this.props?.closeModal &&
       this.props?.closeModal({
-        deptInfo,
+        deptInfo: _checkList?.size ? deptInfo : _allProject,
         activeProjectType: _activeProjectType,
         allDataObj: _.cloneDeep(_allDataObj),
         checkList: _.cloneDeep(_checkList),
         filterObj: { ...(this.filterObj || {}) },
         checkListObj: { ...(this.checkListObj || {}) },
+        allProject: _allProject,
       });
   };
 
   // 点击每一项
   projectClick = async (obj = {}) => {
     const { slide = {}, type = '' } = obj;
-    const { checkList, allDataObj = {} } = this.state;
+    const { checkList, allDataObj = {}, allProject = {} } = this.state;
     const { checkType = '' } = this.props;
     let _checkList = checkList?.size ? new window.Map([...checkList]) : new window.Map(),
       _allDataObj = _.cloneDeep(allDataObj),
+      _allProject = _.cloneDeep(allProject),
       checkListMapData = _.cloneDeep(
         _allDataObj?.checkListObj?.mapData?.size
           ? new window.Map([..._allDataObj?.checkListObj?.mapData])
@@ -321,6 +343,11 @@ class NewSearchPage extends React.Component {
       _showCehckList = _.cloneDeep(
         checkListMapData?.size ? new window.Map([...checkListMapData]) : new window.Map(),
       );
+
+    if (type === 'alone') {
+      this.btnReset();
+      return;
+    }
 
     if (_checkList.has(slide?.code)) {
       // 回显的数据
@@ -334,13 +361,19 @@ class NewSearchPage extends React.Component {
       this.checkListObj[slide?.role]?.delete(slide?.code);
     } else {
       if (checkType === 'radio') {
+        this.checkListObj[slide?.role] = new window.Map();
         _.map([...(_showCehckList.values() || [])], _s => {
           if (_s?.role === slide?.role) {
             _showCehckList.delete(_s?.code);
           }
         });
+      } else {
+        this.checkListObj[slide?.role] = _.cloneDeep(
+          this.checkListObj[slide?.role]?.size
+            ? new window.Map([...this.checkListObj[slide?.role]])
+            : new window.Map(),
+        );
       }
-      this.checkListObj[slide?.role] = new window.Map();
       this.checkListObj[slide?.role].set(slide?.code, slide);
       _showCehckList.set(slide?.code, slide);
     }
@@ -374,6 +407,12 @@ class NewSearchPage extends React.Component {
     // if(checkType === 'all'){
     //   this.allProject.deptNum = newShowCehckList?.size ? '' : 'all';
     // }
+
+    if (_showCehckList?.size) {
+      _allProject.deptNum = '';
+    } else {
+      _allProject.deptNum = 'all';
+    }
     _showCehckList = newShowCehckList;
     _checkList = newCehckList;
     _allDataObj.checkListObj.mapData = _.cloneDeep(_showCehckList);
@@ -381,6 +420,7 @@ class NewSearchPage extends React.Component {
     this.setState({
       allDataObj: _.cloneDeep(_allDataObj),
       checkList: _checkList,
+      allProject: _allProject,
     });
   };
 
@@ -389,7 +429,7 @@ class NewSearchPage extends React.Component {
     const { activeProjectType = {}, treeData = [] } = this.state;
     let treeDataList = [...(treeData || [])],
       _activeProjectTypeObj = {};
-    if (type === 'project' || slide?.projectCode) {
+    if ((type === 'project' || slide?.projectCode) && this.props.checkType === 'radio') {
       // 点击的是项目
       this.filterObj = {};
       this.checkListObj = {};
@@ -637,16 +677,16 @@ class NewSearchPage extends React.Component {
       checkList,
       allDataObj = {},
     } = this.state;
-    const { checkType = '' } = this.props;
+    const { checkType = '', requestAddress = {} } = this.props;
 
     return (
       <div className={`${styles.container}`}>
         <div className={styles.container_header}>
           <TRSearch
             requestObj={{
-              his: '/iot-history/historyData/getHistoryRecord',
-              del: '/iot-history/historyData/deleteHistoryRecord',
-              sea: '/iot-history/historyData/insertHistoryRecord',
+              his: requestAddress?.his || '',
+              del: requestAddress?.del || '',
+              sea: requestAddress?.sea || '',
             }}
             searchDataFun={this.searchCallBack.bind(this)}
           />

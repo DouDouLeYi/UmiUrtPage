@@ -101,8 +101,6 @@ function EnergyHistoricalData() {
       } else {
         setEChartsList([...(result?.data || [])] || []);
       }
-    } else {
-      setList([]);
     }
   };
 

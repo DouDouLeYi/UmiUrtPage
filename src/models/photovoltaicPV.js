@@ -3,6 +3,7 @@ const PhotovoltaicTVModels = {
   state: {
     deptNum: '', // 场站num
     deptId: 0, // 场站id
+    disPlay: '',
     deptList: [
       {
         area: '',

@@ -54,25 +54,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     weatherInformationList = [],
     partData = { ...(_props?.partData || {}) };
 
-  // const { run } = useDebounceFn(
-  //   () => {
-  //     if (_props?.deptNum !== 'all') return;
-  //     const { clientHeight, scrollHeight, scrollTop } = scrollObj;
-  //
-  //     console.log(scrollObj)
-  //     if (!clientHeight && !scrollHeight) return;
-  //     if ((scrollTop + clientHeight) >= (scrollHeight - distance) && !state.scrollLoading) {
-  //       _props?._onLoadData && _props?._onLoadData();
-  //     }
-  //   },
-  //   {
-  //     wait: 500,
-  //   },
-  // );
-
   // 监听scroll
   const scrollChange = () => {
-    if (_props?.deptNum !== 'all') return;
+    if (_props?.disPlay !== 'all') return;
     const { clientHeight, scrollHeight, scrollTop } = scrollObj;
 
     if (!clientHeight && !scrollHeight) return;
@@ -96,7 +80,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     let { siteIDSet, siteDataSet } = state,
       _siteIDSet = siteIDSet?.size ? new window.Map([...siteIDSet]) : new window.Map(),
       _siteDataSet = siteDataSet?.size ? new window.Map([...siteDataSet]) : new window.Map(),
-      selectDept = data?.listObj?.get(_props?.deptNum || 'all') || {};
+      selectDept = data?.listObj?.get(_props?.disPlay || 'all') || {};
 
     _.map(Object.keys(selectDept) || [], _dn => {
       if (!_siteIDSet.has(_dn)) {
@@ -118,6 +102,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   const _scrollToPos = () => {
     VListRef?.current?.scrollToPosition(toPos ? 1 : 0);
   };
+
   // 处理列表数据
   const upData = async (response = {}) => {
     setFilterData(response || {});
@@ -184,6 +169,11 @@ const MatrixView = forwardRef((_props = {}, ref) => {
               _slideAssetInfo.statusDesc = _deptSlide?.description || '';
               _slideAssetInfo.statusTag.statusDesc = _deptSlide?.description || '';
               _slideAssetInfo.statusTag.status = _deptSlide?.value || '';
+            } else if (_deptSlide?.code === 'chargestatus') {
+              let _slideAssetInfo = _siteDataSet?.get(_deptSlide?.assetNum)?.assetInfo || {};
+              _slideAssetInfo.chargeStatusDesc = _deptSlide?.description || '';
+              _slideAssetInfo.chargeStatusTag.chargeStatusDesc = _deptSlide?.description || '';
+              _slideAssetInfo.chargeStatusTag.chargestatus = _deptSlide?.value || '';
             }
           } else if (
             allSiteDataObj?.has(_deptSlide?.assetNum) &&
@@ -262,17 +252,13 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       allSiteIDObj,
     });
   };
-  // 重置虚拟列表
-  const clearCache = () => {
-    cache?.clearAll();
-    VListRef?.current?.recomputeRowHeights();
-  };
 
   useImperativeHandle(ref, () => {
     return {
       upData,
       setDeptSum,
       upScrollLoading,
+      // mqttMessage,
       upDataObj,
       addDate,
     };
@@ -286,15 +272,17 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   const choiceParts = (obj = {}, bool = false) => {
     const { activeParts, activeStatus, checkData } = state;
     const partsDataSet = _props?.response?.partsData || {};
-    let activePartsObj = { ...(obj || {}) };
+    let activePartsObj = {};
     if (
       _props?.isShowImg &&
-      _props?.deptNum !== 'all' &&
+      _props?.disPlay !== 'all' &&
       (activeParts?.assetType === obj?.assetType ||
         (!obj?.assetType &&
           JSON.stringify(Object.keys(obj)) === JSON.stringify(Object.keys(partsDataSet))))
     ) {
       activePartsObj = { ...(partsDataSet || {}) };
+    } else {
+      activePartsObj = { ...(obj || {}) };
     }
     setState({
       activeParts: activePartsObj || {},
@@ -324,7 +312,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       (Object.values(res?.partsData) || []).sort((a, b) => a?.sort - b?.sort) || [];
     let activeParts = {};
 
-    if (_props?.isShowImg && _props?.deptNum !== 'all') {
+    if (_props?.isShowImg && _props?.disPlay !== 'all') {
       _.map(partsDataSet || [], _t => {
         activeParts[_t?.code] = { ...(_t || {}) };
       });
@@ -348,6 +336,12 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     });
   }, [_props?.response?.siteSingleIds]);
 
+  // 重置虚拟列表
+  const clearCache = () => {
+    cache?.clearAll();
+    VListRef?.current?.recomputeRowHeights();
+  };
+
   // 监听页面变化，重新渲染虚拟列表
   useEffect(() => {
     clearCache();
@@ -355,7 +349,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
   // 监听虚拟列表，当获取到ref的时候滚动1px获取滚动区域的高
   useEffect(() => {
-    if (_props?.deptNum !== 'all') return;
+    if (_props?.disPlay !== 'all') return;
     _scrollToPos();
   }, [VListRef?.current]);
 
@@ -468,10 +462,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         viewId: 1,
       });
       const firstParent =
-        (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
+        (response?.parentMessage?.length && response?.parentMessage[0].assetName) || ''; //第一个父级
 
-      const crumbsArr = response.parentMessage?.length
-        ? _.map(response.parentMessage, item => ({
+      const crumbsArr = response?.parentMessage?.length
+        ? _.map(response?.parentMessage, item => ({
             name: item.assetName,
             id: item.assetNum,
             data: item,
@@ -526,7 +520,11 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     const partsDataList = Object.keys({ ...(partsDataSet || {}) }) || [];
     return (
       <div className={styles.draughtWrap_partsCon}>
-        <div className={styles.draughtWrap_partsCon_box}>
+        <div
+          className={`${styles.draughtWrap_partsCon_box} ${
+            _props?.pagesType === 'energyScreen' ? styles.draughtWrap_partsCon_linebox : ''
+          }`}
+        >
           {_.map(partsDataList, (_code, _ind) => {
             const _val = partsDataSet[_code] || {};
             return (
@@ -640,7 +638,11 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                     return (
                       <span className={styles.phs_inner} key={_s?.key}>
                         {_s?.name || ''}：
-                        <span className={styles.phs_inner_num}>
+                        <span
+                          className={`${styles.phs_inner_num} ${
+                            _props?.pagesType === 'energyScreen' ? styles.phs_inner_screennum : ''
+                          }`}
+                        >
                           {sumObj[deptNum]?.dataInfo[_s?.key] || '- -'}
                         </span>
                         {_s?.unit || ''}
@@ -689,7 +691,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 )}
               </div>
             ) : null}
-            {index === siteIDSet?.size - 1 && state.scrollLoading && _props?.deptNum !== 'all' ? (
+            {index === siteIDSet?.size - 1 && state.scrollLoading && _props?.disPlay !== 'all' ? (
               <div className={styles.spin_box}>
                 <Spin className={styles.spin} />
               </div>
@@ -796,7 +798,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             deferredMeasurementCache={cache}
             rowCount={
               _props?.isShowImg &&
-              _props?.deptNum !== 'all' &&
+              _props?.disPlay !== 'all' &&
               JSON.stringify(Object.keys(state.activeParts)) ===
                 JSON.stringify(Object.keys(state.partsDataSet))
                 ? Object.keys(_props?.response?.siteSingleIds)?.length
@@ -804,14 +806,14 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             }
             rowRenderer={
               _props?.isShowImg &&
-              _props?.deptNum !== 'all' &&
+              _props?.disPlay !== 'all' &&
               JSON.stringify(Object.keys(state.activeParts)) ===
                 JSON.stringify(Object.keys(state.partsDataSet))
                 ? renderSingleDept
                 : renderRow
             }
             onScroll={obj => {
-              if (_props?.deptNum !== 'all' || obj?.scrollHeight < obj?.clientHeight) return;
+              if (_props?.disPlay !== 'all' || obj?.scrollHeight < obj?.clientHeight) return;
               scrollObj = { ...(obj || {}) };
               scrollChange();
               // if (JSON.stringify(obj) !== JSON.stringify(state.scrollObj)) {
@@ -835,6 +837,7 @@ export default connect(
   ({ PhotovoltaicTV }) => ({
     partData: PhotovoltaicTV?.partData || {},
     stationType: PhotovoltaicTV.stationType || '',
+    disPlay: PhotovoltaicTV.disPlay || '',
   }),
   null,
   null,

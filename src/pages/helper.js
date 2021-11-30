@@ -143,8 +143,9 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_DISPERSIONRATEBAD: 'dispersionRateBad', // 离散率差
   ENUM_NORMAL: 'normal', // 正常
   ENUM_DATAEXCEPTION: 'dataException', // 数据异常
-  ENUM_CHARGE: 'charge', // 充电
-  ENUM_DISCHARGE: 'discharge', // 放电
+  ENUM_CHARGE: '1', // 充电
+  ENUM_DISCHARGE: '2', // 放电
+  ENUM_KAILU: '3', // 放电
   ENUM_UNNORMAL: 'unnormal', // 放电
 };
 
@@ -295,12 +296,21 @@ export const EQUIPMENT_STATUS_INFO = {
   },
   [EQUIPMENT_STATUS_ENUM.ENUM_DISCHARGE]: {
     name: '放电',
-    color: '#30D485',
-    bgColor: '#30D485',
-    statusColor: '#30D485',
+    color: '#FA752B',
+    bgColor: '#FA752B',
+    statusColor: '#FA752B',
     opacity: 20,
     url: '',
     type: EQUIPMENT_STATUS_ENUM.ENUM_DISCHARGE,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_KAILU]: {
+    name: '开路',
+    color: '#9DA0A6',
+    bgColor: '#9DA0A6',
+    statusColor: '#9DA0A6',
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_KAILU,
   },
 };
 
@@ -390,6 +400,7 @@ export const setPartsNum = (data = {}) => {
  */
 export const getOption = (
   data,
+  nodeList,
   showTick,
   left,
   bottom,
@@ -398,10 +409,88 @@ export const getOption = (
   showTool = true,
   showY = true,
 ) => {
-  let lastData =
+  let _yXaix = {
+      1: {
+        type: 'value',
+        boundaryGap: false,
+        name: '',
+        nameTextStyle: {
+          fontSize: '12',
+          color: '#9DA0A6',
+          align: 'right',
+          padding: [0, 0, -3, 7],
+        },
+        nameLocation: 'end',
+        // 去掉y轴刻度值
+        splitLine: {
+          show: false,
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+        // 去掉 y轴数字
+        axisLine: {
+          show: false,
+          lineStyle: {
+            color: '#3B414D',
+          },
+        },
+        axisLabel: {
+          show: true,
+          textStyle: {
+            color: '#9DA0A6',
+          },
+        },
+      },
+    },
+    _xXaix = [];
+
+  if (nodeList?.length) {
+    _yXaix = {};
+    nodeList.forEach(val => {
+      if (!_yXaix[val?.unit]) {
+        _yXaix[val?.unit] = {
+          type: 'value',
+          boundaryGap: false,
+          name: val?.unit || '',
+          nameTextStyle: {
+            fontSize: '12',
+            color: '#9DA0A6',
+            align: 'right',
+            padding: [0, 0, -3, 7],
+          },
+          nameLocation: 'end',
+          // 去掉y轴刻度值
+          splitLine: {
+            show: showTick,
+            lineStyle: {
+              // 使用深浅的间隔色
+              color: ['#3B414D'],
+            },
+          },
+          // 去掉 y轴数字
+          axisLine: {
+            show: showY,
+            lineStyle: {
+              color: '#3B414D',
+            },
+          },
+          axisLabel: {
+            show: showTick,
+            textStyle: {
+              color: '#9DA0A6',
+            },
+          },
+        };
+      }
+    });
+  }
+  let seriesData =
     data &&
-    data.map(val => {
+    data.map((val, ind) => {
       return {
+        yAxisIndex: ind ? 1 : 0,
         name: val.name,
         type: 'line',
         showSymbol: false,
@@ -409,10 +498,13 @@ export const getOption = (
           let nameStr = isTRDate(Number(bal.time))
             ? moment(Number(bal.time)).format(TIME_FORMAT)
             : bal.time;
-          return { name: nameStr, value: [nameStr, bal.value] };
+          if (!_xXaix.includes(nameStr)) {
+            _xXaix.push(nameStr);
+          }
+
+          return bal.value * 1;
         }),
         color: val.color,
-        yAxisIndex: val.yAxisIndex,
         lineStyle: {
           width: 1,
         },
@@ -467,7 +559,7 @@ export const getOption = (
                 val.color
               };border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span>
           <span style="margin-left:5px;color:#ffffff">${val.seriesName} ${Number(
-                val.value[1],
+                val?.value || '0',
               ).toFixed(2)}</span></div>`;
             });
             str += `</div>`;
@@ -479,41 +571,44 @@ export const getOption = (
       show: true,
       interval: 'auto',
     },
-    xAxis: {
-      type: 'time',
-      boundaryGap: false,
-      min: moment()
-        .startOf('day')
-        .format(formatVal),
-      max: moment()
-        .add(1, 'days')
-        .startOf('day')
-        .format(formatVal),
-      splitNumber: 3,
-      splitLine: {
-        show: showX,
-        lineStyle: {
-          // 使用深浅的间隔色
-          color: ['#3B414D'],
+    xAxis: [
+      {
+        type: 'category',
+        boundaryGap: false,
+        data: _xXaix,
+        min: moment()
+          .startOf('day')
+          .format(formatVal),
+        max: moment()
+          .add(1, 'days')
+          .startOf('day')
+          .format(formatVal),
+        splitNumber: 3,
+        splitLine: {
+          show: showX,
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+        axisTick: {
+          show: false,
+        },
+        axisLabel: {
+          showMaxLabel: true,
+          formatter(val) {
+            return moment().isSame(moment(val), 'd') ? moment(val).format('HH:mm') : '24:00';
+          },
+        },
+        axisLine: {
+          show: false,
+          lineStyle: {
+            color: '#9DA0A6',
+            width: 1,
+          },
         },
       },
-      axisTick: {
-        show: false,
-      },
-      axisLabel: {
-        showMaxLabel: true,
-        formatter(val) {
-          return moment().isSame(moment(val), 'd') ? moment(val).format('HH:mm') : '24:00';
-        },
-      },
-      axisLine: {
-        show: false,
-        lineStyle: {
-          color: '#9DA0A6',
-          width: 1,
-        },
-      },
-    },
+    ],
     dataZoom: [
       {
         type: 'inside',
@@ -524,75 +619,7 @@ export const getOption = (
         filterMode: 'empty',
       },
     ],
-    yAxis: [
-      {
-        type: 'value',
-        boundaryGap: false,
-        name: 'MW',
-        nameTextStyle: {
-          fontSize: '12',
-          color: '#9DA0A6',
-          align: 'right',
-          padding: [0, 7, -3, 0],
-        },
-        nameLocation: 'end',
-        // 去掉y轴刻度值
-        splitLine: {
-          show: showTick,
-          lineStyle: {
-            // 使用深浅的间隔色
-            color: ['#3B414D'],
-          },
-        },
-        // 去掉 y轴数字
-        axisLine: {
-          show: showY,
-          lineStyle: {
-            color: '#3B414D',
-          },
-        },
-        axisLabel: {
-          show: showTick,
-          textStyle: {
-            color: '#9DA0A6',
-          },
-        },
-      },
-      {
-        type: 'value',
-        boundaryGap: false,
-        name: 'W/m²',
-        nameTextStyle: {
-          fontSize: showY ? '11' : '12',
-          color: '#9DA0A6',
-          align: 'left',
-          padding: [0, 0, -3, 7],
-        },
-        // position: 'right',
-        // 去掉 y 轴坐标轴
-        splitLine: {
-          show: true,
-          lineStyle: {
-            // 使用深浅的间隔色
-            color: ['#3B414D'],
-          },
-        },
-        // 去掉 y轴数字
-        axisLine: {
-          show: showY,
-          lineStyle: {
-            color: '#3B414D',
-          },
-        },
-        //y轴刻度
-        axisLabel: {
-          show: showTick,
-          textStyle: {
-            color: '#9DA0A6',
-          },
-        },
-      },
-    ],
-    series: lastData,
+    yAxis: Object.values(_yXaix || {}),
+    series: seriesData,
   };
 };

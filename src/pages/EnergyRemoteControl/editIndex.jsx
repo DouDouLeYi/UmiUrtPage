@@ -1,5 +1,7 @@
 import React from 'react';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
+import { HttpCode } from '#/utils/contacts';
+import { submitControlData } from './services';
 import styles from './index.less';
 import ContentFrom from './ContentFrom/index';
 
@@ -16,10 +18,32 @@ class EditScreenMonitoring extends React.Component {
 
   btnClick = async (type = '') => {
     if (type === 'success') {
-      // let res = await aaa(this.ContentFromRef?.current?.state?.data||{});
-      this.props?.getContentInfo && this.props?.getContentInfo();
+      const data = this.ContentFromRef?.current?.state?.data || {};
+      const runParamBody = data?.runParamBody || {};
+      const assetParamBody = data?.assetParamBody || {};
+      const powerData = this.ContentFromRef?.current?.state?.powerData || {};
+
+      let params = {
+        activePower: runParamBody?.commonChoice?.activePower || '',
+        reactivePower: runParamBody?.commonChoice?.reactivePower || '',
+        chargeDischarge: runParamBody?.commonChoice?.chargeDischarge || '',
+        airConditioningTemp: assetParamBody?.airConditioningTemp || 0,
+        heatingTem: assetParamBody?.heatingTem || 0,
+        powerOnStatus: powerData?.code || assetParamBody?.powerOnStatus || 0,
+        assetNum: assetParamBody?.assetNum || '',
+        ...(runParamBody?.peakCuttingValleyFilling || {}),
+        enable: this.ContentFromRef?.current?.state?.enable || '',
+      };
+      let res = await submitControlData(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        message.success('控制指令已下发！刷新页面可查看设备指令接收情况。');
+        this.props?.handleCancel();
+      } else {
+        message.error(res.message || '控制指令未成功下发！');
+      }
+    } else {
+      this.props?.handleCancel();
     }
-    this.props?.handleCancel();
   };
 
   render() {

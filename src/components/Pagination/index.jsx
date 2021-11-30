@@ -10,7 +10,7 @@ const TRPagination = forwardRef((_props = {}, ref) => {
   });
 
   useEffect(() => {
-    setState({ ..._props });
+    setState({ ...(_props || {}) });
   }, [_props]);
 
   useImperativeHandle(ref, () => {
@@ -27,8 +27,8 @@ const TRPagination = forwardRef((_props = {}, ref) => {
           total={state?.total || 0}
           showSizeChanger={state?.showSizeChanger}
           showQuickJumper={state?.showQuickJumper}
-          onShowSizeChange={_props?.onShowSizeChange && _props?.onShowSizeChange()}
-          onChange={_props?.paginationChange && _props?.paginationChange()}
+          onShowSizeChange={() => _props?.onShowSizeChange && _props?.onShowSizeChange()}
+          onChange={() => _props?.paginationChange && _props?.paginationChange()}
         />
       </ConfigProvider>
       {state?.showSizeText ? (

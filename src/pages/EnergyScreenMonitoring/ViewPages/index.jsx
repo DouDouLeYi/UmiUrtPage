@@ -5,7 +5,7 @@ import Matrix from '@/pages/EnergyScreenMonitoring/ViewPages/Matrix';
 import { connect } from 'dva';
 import { Debounce } from '#/utils/utils';
 import { ENUM_OPERATE_CODE } from '@/pages/helper';
-import { toggleFull } from '@/utils/useFullscreen';
+import { toggleFull, isFullscreen } from '@/utils/useFullscreen';
 
 const FS_CHANGE = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange'];
 @connect(
@@ -58,20 +58,19 @@ export default class ViewPages extends Component {
   fullScreenChange = () => {
     let content = document.getElementById('enery_screen');
     if (content) {
-      const isFullscreen = toggleFull(content);
+      const _isFullscreen = toggleFull(content);
       this.setState({
-        isFullscreen,
+        isFullscreen: _isFullscreen,
       });
     }
   };
 
   // 是否全屏
   setFullscreen = () => {
-    this.MatrixView?.current?.setFullScreen(this.state.isFullscreen);
+    this.MatrixView?.current?.setFullScreen(isFullscreen());
   };
 
   isShowFullScreenIcon = Debounce(async bool => {
-    await this.setFullscreen();
     this.MatrixView?.current?.setShowFullScreenIcon(bool);
   }, 100);
 

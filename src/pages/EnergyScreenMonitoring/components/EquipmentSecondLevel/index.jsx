@@ -1,6 +1,6 @@
 import React, { useEffect, Fragment } from 'react';
 import { useReactive, useUpdateEffect, useMap } from 'ahooks';
-import { Tabs, Spin } from 'antd';
+import { Tabs, Spin, Tooltip } from 'antd';
 import { WIDGET_ENUM } from '@/pages/EnergyScreenMonitoring/Side/helper';
 import RealTimeDataTwo from './RealTimeDataTwo';
 import WorkFollowTwo from './WorkFollowTwo';
@@ -12,7 +12,8 @@ import { getChildBatAsset, getChildAllOneAsset } from '@/services/energyStorageD
 import { EQUIPMENT_STATUS_INFO, EQUIPMENT_STATUS_ENUM } from '@/pages/helper';
 import { connect } from 'dva';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM, isEmpty } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
+import { isEmpty } from '@/pages/PhotovoltaicPV/helper';
 import PropTypes from 'prop-types';
 import _ from 'lodash';
 import { ImageRes } from '@/assets/img/control/index';
@@ -55,7 +56,7 @@ function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
         >
           <span
             style={{
-              color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0].key]?.chargestatus]?.color,
+              color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0]?.key]?.chargestatus]?.color,
             }}
           >
             {assetInfo[listInfo[0].key]?.chargeStatusDesc || ''}
@@ -86,25 +87,27 @@ ListAloneCom.propTypes = {
 };
 
 //电芯单个组件
-function BatteriesCom({ type, data }) {
+function BatteriesCom({ type, data, batteryType }) {
   return (
     <Fragment>
-      {type === '数值' ? (
-        <div
-          style={{ backgroundColor: BATTERIES_STATUS_ENUM[data.status].color }}
-          className={styles.numCom}
-        />
-      ) : (
-        <div
-          style={{
-            color: BATTERIES_STATUS_ENUM[data.status].color,
-            borderColor: BATTERIES_STATUS_ENUM[data.status].color,
-          }}
-          className={styles.viewCom}
-        >
-          <span>{data?.value || ''}</span>
-        </div>
-      )}
+      <Tooltip placement="top" title={data?.assetName || ''}>
+        {type === '数值' ? (
+          <div
+            style={{ backgroundColor: BATTERIES_STATUS_ENUM[data.status].color }}
+            className={styles.numCom}
+          />
+        ) : (
+          <div
+            style={{
+              color: BATTERIES_STATUS_ENUM[data.status].color,
+              borderColor: BATTERIES_STATUS_ENUM[data.status].color,
+            }}
+            className={styles.viewCom}
+          >
+            <span>{data[batteryType] || ''}</span>
+          </div>
+        )}
+      </Tooltip>
     </Fragment>
   );
 }
@@ -150,11 +153,14 @@ function EquipmentSecondLevel({
   ];
 
   const [mapObj] = useMap(); //存储map数据格式
-  const [batteryMap] = useMap(); //存储电池系统
+  let [batteryMap] = useMap(); //存储电池系统
 
   var timeOut = null;
+  let MQTTRunning = false,
+    MQTTTime = null;
   const state = useReactive({
     loading: true,
+    imgLoading: false,
     tabType: type,
     titleEquipment: firstEquipment, //标题父级设备状态
     firstEquipment, //保存首页面选中的单个设备
@@ -169,11 +175,15 @@ function EquipmentSecondLevel({
     batteryCodeArr: [], //电池系统code码
     batteriesType: '数值', //视图类型： 0：数值，1：视图
     batteryArr: [], //存储电芯数据
-    batteryType: BATTERIES_ENUM.VOLTAGESSS.code, //电芯类型默认是电压
+    batteryType: BATTERIES_ENUM.VOLTAGE.code, //电芯类型默认是电压
     all_in_oneArr: [], //一体机设备列表
     select_all_in_one: '', //选中的一体机设备
     all_in_oneChildren: [], //一体机子设备集合
+    upData: 0,
   });
+
+  const prefix = 'mainChilDequipment',
+    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
 
   const getTabStyle = () => {
     //如果有子设备列表
@@ -194,37 +204,29 @@ function EquipmentSecondLevel({
           };
   };
 
-  const request = async obj => {
-    state.loading = true;
+  const request = async (obj, isLoading = true) => {
+    state.loading = isLoading;
+    state.imgLoading = isLoading ? false : true;
     state.selectIndex = null;
     state.codeArr = []; //清空之前子设备列表
     mapObj.clear(); //清空之前子设备列表
     state.batteryCodeArr = []; //清空之前电芯设备code码
     batteryMap.clear(); //清空之前子电芯设备列表
     const { assetNum, assetType } = obj;
-    if (assetType === EQUIPMENT_ENUM.battery_system) {
+    if (assetType === EQUIPMENT_ENUM.battery_system || assetType === 'ALL_IN_ONE_BATTERY') {
       //电池系统
       const response = await getChildBatAsset({
         assetNum,
         systemType: assetType,
         viewId: 2,
       });
-      _.forEach(
-        [...response.data, ...response.data, ...response.data, ...response.data, ...response.data],
-        item => {
-          batteryMap.set(item.assetNum, { ...item });
-          if (item.code === state.batteryType) {
-            state.batteryCodeArr.push(item.assetNum);
-          }
-        },
-      );
-      state.batteryArr = [
-        ...response.data,
-        ...response.data,
-        ...response.data,
-        ...response.data,
-        ...response.data,
-      ]; //用于电芯状态进行筛选
+      _.forEach(response?.data || [], item => {
+        batteryMap.set(item.assetNum, { ...(batteryMap.get(item.assetNum) || {}), ...item });
+        if (item.code === state.batteryType) {
+          state.batteryCodeArr.push(item.assetNum);
+        }
+      });
+      state.batteryArr = [...(response?.data || [])]; //用于电芯状态进行筛选
     } else if (assetType === EQUIPMENT_ENUM.all_in_one) {
       //一体机
       const response = await getChildAllOneAsset({
@@ -255,17 +257,29 @@ function EquipmentSecondLevel({
     }
     getTabStyle();
     state.loading = false;
+    state.imgLoading = false;
   };
-
-  const prefix = 'mainChilDequipment',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE];
-
   const setMqtt = mqttData => {
     const { equipmentData } = state;
     _.forEach(mqttData, ({ dataList = [], deptNum = '' }) => {
       if (deptNum === equipmentData.deptNum) {
         //判断是当前场站
         _.forEach(dataList, ({ code = '', value = '', assetNum = '', description = '' }) => {
+          if (state.batteryCodeArr.includes(assetNum)) {
+            batteryMap.set(assetNum, { ...batteryMap.get(assetNum), [code]: value });
+            if (MQTTRunning) {
+              return;
+            }
+            MQTTRunning = true;
+
+            MQTTTime = setTimeout(async () => {
+              state.upData += 1;
+
+              MQTTRunning = false;
+              clearTimeout(MQTTTime);
+              MQTTTime = null;
+            }, 500);
+          }
           if (state.codeArr.includes(assetNum)) {
             //在当前页面子设备列表包含推过来的设备
             if (code === 'status') {
@@ -275,6 +289,16 @@ function EquipmentSecondLevel({
                   [code]: value,
                   statusDesc: description,
                   statusTag: { status: value, statusDesc: description },
+                },
+                listInfo: mapObj.get(assetNum).listInfo,
+              });
+            } else if (code === 'chargestatus') {
+              mapObj.set(assetNum, {
+                assetInfo: {
+                  ...mapObj.get(assetNum).assetInfo,
+                  [code]: value,
+                  chargeStatusDesc: description,
+                  chargeStatusTag: { status: value, statusDesc: description },
                 },
                 listInfo: mapObj.get(assetNum).listInfo,
               });
@@ -311,6 +335,30 @@ function EquipmentSecondLevel({
                 changeCrumbs([...state.crumbsArr]);
               }
             }
+            if (code === 'chargestatus') {
+              //首先判断推送过来是状态
+              if (assetNum === state.titleEquipment.assetNum) {
+                //更改左上角父级设备状态
+                state.titleEquipment = {
+                  ...state.titleEquipment,
+                  chargestatus: value,
+                  chargeStatusDesc: description,
+                };
+              } else {
+                //更改面包屑数组父级设备状态
+                state.crumbsArr = _.map(state.crumbsArr, item => {
+                  let _item = { ...(item || {}) };
+                  if (item.id === assetNum) {
+                    _item = {
+                      ...item,
+                      data: { ...item.data, chargestatus: value, chargeStatusDesc: description },
+                    };
+                  }
+                  return _item;
+                });
+                changeCrumbs([...state.crumbsArr]);
+              }
+            }
           }
         });
       }
@@ -321,25 +369,27 @@ function EquipmentSecondLevel({
     //监听mqtt
     clientMqtt(MQTT_LIST, setMqtt, prefix);
   };
+
   useEffect(() => {
     request(state.equipmentData);
     monitorMqtt();
     return () => {
       clearMqtt(MQTT_LIST, prefix);
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE.key}Reconnect`);
+      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
     };
   }, []);
 
   useUpdateEffect(() => {
     //监听面包屑点击
     const { id, data } = crumbsItem;
-    const { equipmentData } = state;
-    let _crumbsArr = state?.crumbsArr.splice(
-      _.findIndex(crumbsArr, item => item.id === id) + 1,
-      crumbsArr.length,
+    let { equipmentData } = state;
+    let _crumbsArr = [...(state.crumbsArr || [])];
+    _crumbsArr = _crumbsArr.splice(
+      _.findIndex(_crumbsArr, item => item.id === id) + 1,
+      _crumbsArr.length,
     ); //删除面包屑渲染的数组
 
-    state.crumbsArr = _crumbsArr;
+    state.crumbsArr = [...(_crumbsArr || [])];
     if (id !== equipmentData.assetNum) {
       //点击当前的面包屑不调用接口
       state.titleEquipment = { ...data }; //标题回填
@@ -352,55 +402,56 @@ function EquipmentSecondLevel({
 
   useUpdateEffect(() => {
     //监听标题点击
-    const firstEquipmentObj = titleData.firstEquipment || {};
-    const { assetNum = '' } = firstEquipmentObj;
-    if (assetNum !== state.equipmentData.assetNum) {
+    if (titleData?.firstEquipment?.assetNum !== state.equipmentData.assetNum) {
       //如果点击的标题是当前的设备不调用接口
-      let _crumbsArr = state?.crumbsArr.splice(0, crumbsArr.length); //全部删除面包屑渲染的数组
-      state.crumbsArr = _crumbsArr;
-      state.equipmentData = { ...firstEquipmentObj }; //回填首页父级设备
-      state.getChildEquipment = { ...firstEquipmentObj }; //回填首页父级设备
-      state.titleEquipment = { ...firstEquipmentObj }; //左上角设备是首页父级设备
+      let _crumbsArr = [...(state.crumbsArr || [])];
+      _crumbsArr = _crumbsArr.splice(0, _crumbsArr.length); //全部删除面包屑渲染的数组
+      state.crumbsArr = [...(_crumbsArr || [])];
+      state.equipmentData = { ...titleData?.firstEquipment }; //回填首页父级设备
+      state.getChildEquipment = { ...titleData?.firstEquipment }; //回填首页父级设备
+      state.titleEquipment = { ...titleData?.firstEquipment }; //左上角设备是首页父级设备
       mapObj.clear();
-      request({ ...firstEquipmentObj });
+      request({ ...titleData?.firstEquipment });
     }
   }, [titleData]);
+
+  var count = 0;
 
   const equipmentDoubleClick = async data => {
     //双击左侧列表子集请求
     state.selectIndex = null; //进入新的子设备列表，清空选中样式
 
     const { assetName = '', assetNum = '' } = data;
+    let _crumbsArr = [...(state.crumbsArr || [])];
 
     state.titleEquipment = data;
     clearTimeout(timeOut);
     state.equipmentData = data;
     state.getChildEquipment = data;
 
-    if (state.crumbsArr.length === 0) {
-      state.crumbsArr[0] = { name: assetName, id: assetNum, data };
+    if (_crumbsArr.length === 0) {
+      _crumbsArr[0] = { name: assetName, id: assetNum, data };
     } else {
-      if (data.assetType === state.crumbsArr[state.crumbsArr.length - 1].data.assetType) {
+      if (data.assetType === _crumbsArr[_crumbsArr.length - 1].data.assetType) {
         //相同设备替换
-        state.crumbsArr[state.crumbsArr.length - 1] = { name: assetName, id: assetNum, data };
+        _crumbsArr[_crumbsArr.length - 1] = { name: assetName, id: assetNum, data };
       } else {
         //不相同设备面包屑增加
-        state.crumbsArr.push({ name: assetName, id: assetNum, data });
+        _crumbsArr.push({ name: assetName, id: assetNum, data });
       }
     }
-    changeCrumbs([...state.crumbsArr]);
+    changeCrumbs([..._crumbsArr]);
     getTabStyle();
     request(data);
   };
 
-  var count = 0;
   const equipmentClick = data => {
     //左侧列表设备点击触发
     count++;
     timeOut = setTimeout(() => {
       const { equipmentData } = state;
       const { assetName = '', assetNum = '' } = data;
-      let _crumbsArr = [...(state?.crumbsArr || [])];
+      let _crumbsArr = [...(state.crumbsArr || [])];
       if (count === 1) {
         if (assetNum === equipmentData.assetNum) {
           //点击相同的设备
@@ -413,7 +464,7 @@ function EquipmentSecondLevel({
           }
         } else {
           //不相同设备
-          if (_crumbsArr.length === 0) {
+          if (!_crumbsArr.length) {
             //第一次点击
             _crumbsArr[0] = { name: assetName, id: assetNum, data };
           } else {
@@ -459,8 +510,68 @@ function EquipmentSecondLevel({
       state.equipmentData = state.firstEquipment;
     } else {
       state.select_all_in_one = data.assetType;
-      state.equipmentData = { ...data };
+      state.equipmentData = { deptNum: state.equipmentData?.deptNum || '', ...data };
     }
+    if (data.assetType === 'ALL_IN_ONE_BATTERY') {
+      request(data, false);
+    }
+  };
+
+  const renderBatterySystem = (isShowImg = true) => {
+    return (
+      <Fragment>
+        {isShowImg ? (
+          <div className={styles.equipment_photo}>
+            <img src={ImageRes.pcs} />
+          </div>
+        ) : null}
+        <div className={styles.leftList_wrap_batteriesWrap}>
+          <div className={styles.leftList_wrap_batteriesWrap_screen_box}>
+            <div>
+              <font>电芯数据</font>
+              <p
+                onClick={() => {
+                  state.batteriesType = state.batteriesType === '数值' ? '视图' : '数值';
+                }}
+              >
+                <MyIcon type="icon-Vector" />
+                {state.batteriesType}
+              </p>
+            </div>
+            <ul>
+              {Object.values(BATTERIES_ENUM).map((item, index) => (
+                <li
+                  className={state.batteryType === item?.code ? styles.onSelect : null}
+                  key={index}
+                  onClick={() => handleType(item)}
+                >
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.leftList_wrap_batteriesWrap_content}>
+            {state.batteryCodeArr.map((item, index) => (
+              <Fragment key={index}>
+                <BatteriesCom
+                  type={state.batteriesType}
+                  data={batteryMap?.get(item) || {}}
+                  batteryType={state.batteryType}
+                />
+              </Fragment>
+            ))}
+          </div>
+          <ul>
+            {Object.values(BATTERIES_STATUS_ENUM).map((item, index) => (
+              <li key={index}>
+                <p style={{ backgroundColor: item.color }} />
+                {item.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Fragment>
+    );
   };
 
   const handleGetComponent = () => {
@@ -491,54 +602,7 @@ function EquipmentSecondLevel({
           </Fragment>
         );
       case EQUIPMENT_ENUM.battery_system: //电芯设备列表
-        return (
-          <Fragment>
-            <div className={styles.equipment_photo}>
-              <img src={ImageRes.pcs} />
-            </div>
-            <div className={styles.leftList_wrap_batteriesWrap}>
-              <div className={styles.leftList_wrap_batteriesWrap_screen_box}>
-                <div>
-                  <font>电芯数据</font>
-                  <p
-                    onClick={() => {
-                      state.batteriesType = state.batteriesType === '数值' ? '视图' : '数值';
-                    }}
-                  >
-                    <MyIcon type="icon-Vector" />
-                    {state.batteriesType}
-                  </p>
-                </div>
-                <ul>
-                  {Object.values(BATTERIES_ENUM).map((item, index) => (
-                    <li
-                      className={state.batteryType === item?.code ? styles.onSelect : null}
-                      key={index}
-                      onClick={() => handleType(item)}
-                    >
-                      {item.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={styles.leftList_wrap_batteriesWrap_content}>
-                {state.batteryCodeArr.map((item, index) => (
-                  <Fragment key={index}>
-                    <BatteriesCom type={state.batteriesType} data={batteryMap.get(item)} />
-                  </Fragment>
-                ))}
-              </div>
-              <ul>
-                {Object.values(BATTERIES_STATUS_ENUM).map((item, index) => (
-                  <li key={index}>
-                    <p style={{ backgroundColor: item.color }} />
-                    {item.text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Fragment>
-        );
+        renderBatterySystem();
       case EQUIPMENT_ENUM.all_in_one: //一体机
         return (
           <div className={styles.all_in_one_wrap}>
@@ -555,12 +619,6 @@ function EquipmentSecondLevel({
                 </div>
               );
             })}
-            <h1>
-              <p>
-                <img src={ImageRes.jf_logo} alt="" />
-              </p>
-              <span>ETECHWIN</span>
-            </h1>
             <img src={ImageRes.all_in_onemachine} />
           </div>
         );
@@ -578,7 +636,7 @@ function EquipmentSecondLevel({
             </h1>
             <div className={`${styles.leftList_wrap_botm} ${styles.normal}`}>
               {state.codeArr.map((item, index) => {
-                const { assetInfo, listInfo } = mapObj.get(item);
+                const { assetInfo = {}, listInfo } = mapObj.get(item) || {};
                 return (
                   <Fragment key={index}>
                     <ListAloneCom
@@ -596,8 +654,8 @@ function EquipmentSecondLevel({
     }
   };
 
-  const tabsChange = tabsType => {
-    state.tabType = tabsType;
+  const tabsChange = _type => {
+    state.tabType = _type;
     //如果有子设备列表
     getTabStyle();
   };
@@ -615,10 +673,10 @@ function EquipmentSecondLevel({
         <div
           style={{
             backgroundColor: `${
-              EQUIPMENT_STATUS_INFO[state.titleEquipment?.chargeStatusTag.chargestatus || 'charge']
+              EQUIPMENT_STATUS_INFO[state.titleEquipment?.chargeStatusTag?.chargestatus || 'charge']
                 ?.bgColor
             }${
-              EQUIPMENT_STATUS_INFO[state.titleEquipment?.chargeStatusTag.chargestatus || 'charge']
+              EQUIPMENT_STATUS_INFO[state.titleEquipment?.chargeStatusTag?.chargestatus || 'charge']
                 ?.opacity
             }`,
           }}
@@ -628,11 +686,11 @@ function EquipmentSecondLevel({
             style={{
               color:
                 EQUIPMENT_STATUS_INFO[
-                  state.titleEquipment?.chargeStatusTag.chargestatus || 'charge'
+                  state.titleEquipment?.chargeStatusTag?.chargestatus || 'charge'
                 ]?.color,
             }}
           >
-            {state.titleEquipment?.chargeStatusTag.chargeStatusDesc || ''}
+            {state.titleEquipment?.chargeStatusTag?.chargeStatusDesc || ''}
           </font>
         </div>
       </div>
@@ -641,8 +699,20 @@ function EquipmentSecondLevel({
       ) : (
         <Fragment>
           <div className={styles.second_level_botm}>
-            {state.codeArr?.length || state.batteryCodeArr?.length ? (
-              <div className={styles.leftList_wrap}>{handleGetComponent()}</div>
+            {(state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ||
+            state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one ? (
+              true
+            ) : (
+              state.codeArr?.length || state.batteryCodeArr?.length
+            )) ? (
+              <div className={styles.leftList_wrap}>
+                {handleGetComponent()}
+                {state.imgLoading ? (
+                  <Spin spinning={state.imgLoading} className={styles.spin_wrap} />
+                ) : state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ? (
+                  renderBatterySystem(false)
+                ) : null}
+              </div>
             ) : null}
             <div className={styles.rightTab_wrap}>
               {[EQUIPMENT_ENUM.all_in_one, ...state.all_in_oneChildren].includes(

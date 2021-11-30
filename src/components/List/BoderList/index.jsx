@@ -11,6 +11,7 @@ import { MOLD_BOTTOM_ENUM } from '@/pages/Centralized/FanMatrix/helper';
 import ScheduleStip from '@/pages/Centralized/AirForce/components/ScheduleStip';
 
 export default function BoderList({
+  locStr = '',
   arr = [],
   leftSize = 16, //左边字体大小
   rightSize = 20, //右边字体大小
@@ -19,6 +20,33 @@ export default function BoderList({
   errorMsg = '',
   listHeight = 10,
 }) {
+  const [sortArr, setSorter] = React.useState([]);
+
+  const setLocData = list => {
+    if (locStr.length === 0) return;
+    try {
+      localStorage.setItem(locStr, JSON.stringify([...list]));
+    } catch (e) {}
+  };
+
+  React.useEffect(() => {
+    if (locStr.length === 0) return;
+    try {
+      const locCache = JSON.parse(localStorage.getItem(locStr) || '');
+      if (_.isArray(locCache) && locCache.length > 0) {
+        setSorter(locCache);
+      } else {
+        const array = arr.map(n => n.code);
+        setSorter(array);
+        setLocData(array);
+      }
+    } catch (e) {
+      const array = arr.map(n => n.code);
+      setSorter(array);
+      setLocData(array);
+    }
+  }, []);
+
   const handelBool = value => {
     const { status, statusValue, val } = value;
     if (status === 'switch') {
@@ -52,7 +80,13 @@ export default function BoderList({
       return isEmptyString(value);
     }
   };
-
+  const onSorter = item => {
+    if (locStr.length === 0) return;
+    let array = [...sortArr];
+    array = _.uniq([item.code, ...array]);
+    setSorter(array);
+    setLocData(array);
+  };
   const _onEmptyRender = () => {
     return (
       <Empty
@@ -70,7 +104,9 @@ export default function BoderList({
           <Spin spinning={isLoading} className={styles.spin} />
         </div>
       ) : arr?.length ? (
-        arr.map((value, index) => {
+        _.sortBy(arr, m => {
+          return _.findIndex(sortArr, n => n === m.code);
+        }).map((value, index) => {
           const {
             name,
             status,
@@ -85,9 +121,21 @@ export default function BoderList({
             <dl
               key={`${index}`}
               style={{ height: `${listHeight}%` }}
-              className={showBorder && index !== arr.length - 1 ? styles.border_botm : null}
+              className={`${showBorder && index !== arr.length - 1 ? styles.border_botm : null} ${
+                locStr.length > 0 ? styles.cell : null
+              }`}
             >
-              <dt style={{ fontSize: `${leftSize}px`, display: 'flex', alignItems: 'center' }}>
+              <dt
+                style={{
+                  fontSize: `${leftSize}px`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  cursor: locStr.length > 0 ? 'pointer' : 'auto',
+                }}
+                onClick={() => {
+                  onSorter(value);
+                }}
+              >
                 <span className={`${styles.title}`}>
                   {name}
                   {code === 'state' && Number(limitRun) ? (
@@ -103,6 +151,7 @@ export default function BoderList({
                 {code === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG && powerPercentage ? (
                   <ScheduleStip size="large" val={powerPercentage} />
                 ) : null}
+                <div className={styles.cell_hover}>置顶</div>
               </dt>
               {code == 'state' ? (
                 <div className={styles.status}>

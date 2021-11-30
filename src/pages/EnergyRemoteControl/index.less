@@ -5,7 +5,8 @@ html[data-type-color='dark'] {
     }
   }
   .remoteContainer {
-    .rsb_button {
+    .rsb_button,
+    .rss_updata {
       background: #18a0fb;
       border-radius: 5px;
     }
@@ -47,11 +48,13 @@ html[data-type-color='dark'] {
 }
 .remote {
   display: flex;
+  box-sizing: border-box;
   width: 100%;
   min-width: 1200px;
   height: 100vh;
   min-height: 700px;
   overflow: hidden;
+  background: #161a1d;
   user-select: none;
   ::-webkit-scrollbar {
     width: 5px;
@@ -103,6 +106,8 @@ html[data-type-color='dark'] {
     margin-bottom: 32px;
     padding-left: 16px;
     &_btn {
+      display: flex;
+      align-items: center;
       :global {
         .ant-btn-primary,
         .ant-btn-primary:hover,
@@ -110,6 +115,12 @@ html[data-type-color='dark'] {
         .ant-btn-primary:active {
           background: #18a0fb;
         }
+      }
+      .rss_updata {
+        margin-left: 10px;
+        color: #fff;
+        font-size: 14px;
+        border-radius: 5px;
       }
       .rsb_button {
         color: #fff;

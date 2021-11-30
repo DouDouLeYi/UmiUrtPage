@@ -1,11 +1,13 @@
 import React, { forwardRef, useImperativeHandle, useEffect } from 'react';
-import { Input } from 'antd';
+import styles from './index.less';
+import { Input, InputNumber } from 'antd';
 import { useSetState, useDebounce } from 'ahooks';
 
 const TRInput = forwardRef((props = {}, ref) => {
   const [state, setState] = useSetState({
-    value: props?.value || '',
-    fixedNum: Math.pow(10, props?.toFixed),
+    value: props?.value,
+    fixedNum: Math.pow(10, props?.toFixedNum),
+    isDecimal: props?.isDecimal || true,
   });
   const debouncedValue = useDebounce(state.value, { wait: 500 });
 
@@ -19,35 +21,27 @@ const TRInput = forwardRef((props = {}, ref) => {
   });
 
   const onChange = (ele = {}) => {
-    let _val = ele?.target?.value || '';
-    if (props?.type === 'number') {
-      _val =
-        props?.toFixed > 0
-          ? Math.floor((ele?.target?.value || 0) * state.fixedNum) / state.fixedNum
-          : ele?.target?.value || 0;
-    }
+    let _val = props.type === 'number' ? parseInt(ele) : ele?.target?.value || '';
     setState({
       value: _val,
     });
   };
 
-  const onBlur = () => {
-    if (props?.type !== 'number') return;
-
-    let _val = state.value || '';
-
-    if (_val > props?.max) _val = props?.max;
-    else if (_val < props?.min) _val = props?.min;
-
-    setState({
-      value: _val,
-    });
-  };
-
-  return (
+  return props.type === 'number' ? (
+    <InputNumber
+      value={state?.value || 0}
+      size={props?.size || 'small'}
+      disabled={props?.disabled}
+      bordered={props?.bordered}
+      style={props?.styles || {}}
+      min={props.min}
+      max={props.max}
+      onChange={onChange}
+    />
+  ) : (
     <Input
       type={props?.type || 'text'}
-      value={state?.value || ''}
+      value={state?.value}
       placeholder={props?.placeholder || ''}
       style={props?.styles || {}}
       size={props?.size || 'large'}
@@ -57,7 +51,7 @@ const TRInput = forwardRef((props = {}, ref) => {
       allowClear={props?.allowClear}
       maxLength={props?.maxLength}
       onChange={onChange}
-      onBlur={onBlur}
+      className={styles.inp}
     />
   );
 });

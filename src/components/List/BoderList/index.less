@@ -124,3 +124,20 @@
     text-overflow: ellipsis;
   }
 }
+
+.cell {
+  &_hover {
+    display: none;
+    margin-left: 5px;
+    padding: 1px 3px;
+    color: white;
+    font-size: 12px;
+    background: #f32123;
+    border-radius: 4px;
+  }
+  :hover {
+    .cell_hover {
+      display: inline-block;
+    }
+  }
+}

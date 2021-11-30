@@ -144,7 +144,7 @@ export default class Record extends React.Component {
    */
   handleInfiniteOnLoad = () => {
     this.loading = true;
-    this.props.changeUpdata(true);
+    this.props.changeUpdata({}, true);
   };
 
   /**
@@ -215,7 +215,7 @@ export default class Record extends React.Component {
         }`}
       >
         <div
-          className={`${styles.rlb_l} ${styles.rlb_box} 
+          className={`${styles.rlb_l} ${styles.rlb_box}
         ${this.eventXcArr.includes(slide?.eventState) ? styles.rlb_lColor : ''}`}
         >
           <span className={`${styles.rlb_l_time}`}>

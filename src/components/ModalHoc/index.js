@@ -73,7 +73,8 @@ const ModalHoc = function(WarpComComponent) {
           <div className={styles.space} />
           <div className={styles.header}>
             <div className={styles.modal_title}>
-              <div onClick={titleClick}>{title}</div>
+              {/*onClick={titleClick}*/}
+              <div>{title}</div>
               <p>{crumbsRender()}</p>
               {Number(fanSlide?.limitRun) ? (
                 <img

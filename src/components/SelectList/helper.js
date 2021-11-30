@@ -27,7 +27,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
               nType: 'all',
               codeOrder: m.codeOrder,
               isNumber: m.type === 'SecondaryHeadState',
-              parent: data.filter(q => q.type == m.type && q.code !== 'all').map(b => b.code),
+              parent: data.filter(q => q.type == m.type && q.code !== 'all').map(_n => _n.code),
             };
           }
           dataObj[m.code] = isUnit ? 0 : Number(m.count);

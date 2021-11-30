@@ -7,7 +7,7 @@ import hocModal from '@/components/ModalHoc';
 import { SECONDARY_HEAD_STATE } from '@/pages/Centralized/AirForce/components/EventFlow/Record/helper';
 import EquipmentSecondLevel from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { WIDGET_ENUM, GRADE_ENUM } from '../helper';
 import { connect } from 'dva';
 import { URL_REQUEST_ENUM, clientMqtt, clearMqtt } from '@/pages/helper';
@@ -38,13 +38,14 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const state = useReactive({
     selectCode: 'fault',
   });
+
   const [mapObj, setMapObj] = useState(new window.Map());
 
   const setMqtt = mqttData => {
-    _.forEach(mqttData, item => {
-      if (checkDeptList.includes(item?.deptNum)) {
+    _.forEach(mqttData, minfo => {
+      if (checkDeptList.includes(minfo?.deptNum)) {
         //先判断是否在当前这个场站
-        _.forEach(item?.dataList, val => {
+        _.forEach(minfo?.dataList, val => {
           const { workType = '', assetNum = '' } = val;
           if (assetNum === assetInfo?.assetNum) {
             //在判断是否在当前这个设备
@@ -90,7 +91,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const getParentLevel = (assetNum, systemType) =>
     getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, { assetNum, systemType, viewId: 1 });
 
-  const historyShow = async () => {
+  const historyShow = async (eventState = '1') => {
     //历史消息点击,已确认
     const response = await getParentLevel(assetInfo.assetNum, assetType);
     const firstParent =
@@ -110,7 +111,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
         title: `${_nowDept.deptName || ''}#${firstParent || assetName || ''}`,
         closeIcon: ImageRes.close,
         type: WIDGET_ENUM.WIDGET_WORK_FOLLOW, //tabs选中项是故障告警
-        paramData: { eventState: SECONDARY_HEAD_STATE.one, eventType: state.selectCode }, //
+        paramData: { eventState, eventType: state.selectCode }, //
         firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
         crumbsArr:
           crumbsArr?.length > 2 ? crumbsArr.slice(1) : crumbsArr.slice(crumbsArr.length - 1) || [],
@@ -118,6 +119,25 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       EquipmentSecondLevel,
     );
   };
+
+  // const itemClick = async (id, val) => {//单个故障节点点击, 未确认
+  //   const response = await getParentLevel(val.assetNum, val.systemType)
+  //   const firstParent = response.parentMessage?.length && response.parentMessage[0].assetName || ''//第一个父级
+
+  //   const crumbsArr = response.parentMessage?.length ?
+  //     _.map(response.parentMessage, (item) => ({ name: item.assetName, id: item.assetNum, data: item })) : []
+
+  //   const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum)
+
+  //   hocModal.show({
+  //     title: `${(_nowDept.deptName || '')}#${firstParent || (val.assetName || '')}`,
+  //     closeIcon: ImageRes.close,
+  //     type: WIDGET_ENUM.WIDGET_WORK_FOLLOW,
+  //     paramData: val,
+  //     firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
+  //     crumbsArr: crumbsArr?.length > 2 ? crumbsArr.slice(1) : (crumbsArr.slice(crumbsArr.length - 1) || [])
+  //   }, EquipmentSecondLevel);
+  // }
 
   const childRender = () => {
     const { selectCode } = state;
@@ -128,7 +148,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       arr.map((val, index) => {
         const { createTime = '', description = '', alertType = '' } = val;
         return (
-          <div className={styles.cenItem} key={index}>
+          <div className={styles.cenItem} key={index} onClick={() => historyShow('0')}>
             <div className={styles.lastItem}>
               <div>{description}</div>
               <div className={styles[GRADE_ENUM[alertType].style]}>
@@ -177,7 +197,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       {/* 故障列表 */}
       <div className={styles.scrollBottom}>{childRender()}</div>
       <p className={styles.history}>
-        <span onClick={historyShow}>查看历史消息</span>
+        <span onClick={() => historyShow()}>查看历史消息</span>
       </p>
     </div>
   );

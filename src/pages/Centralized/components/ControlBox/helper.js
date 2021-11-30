@@ -108,17 +108,17 @@ export const TAG_NAME = {
   G: {
     equipmentType: STATIC_PARAMS.STATIC_G,
     value: '风机',
-    Comp: ListModal,
+    Comps: ListModal,
   },
   limitRun: {
     equipmentType: STATIC_PARAMS.STATIC_LIMITRUN,
     value: '限功率运行',
-    Comp: ListModal,
+    Comps: ListModal,
   },
   EventEn: {
     equipmentType: 'EventEn',
     value: '事件',
-    Comp: EventFlow,
+    Comps: EventFlow,
     SheBei: STATIC_PARAMS.STATIC_ALL,
     eventState: STATIC_PARAMS.STATIC_NOTELIMINATED,
     dicUrl: '/new-control/secondary/console',

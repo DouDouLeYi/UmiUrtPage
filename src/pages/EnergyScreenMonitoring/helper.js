@@ -1,19 +1,24 @@
 export const MQTT_ENUM = {
-  ENUM_MAIN_HEADER_ALERT: { key: 'Alert', value: '/pvControl/alertMessage', side: 'web' },
+  ENUM_MAIN_HEADER_ALERT: { key: 'alertMessage', value: '/chuneng/alertMessage', side: 'web' }, // 告警信息
   ENUM_MAIN_STATUS_COUNT: {
-    key: 'StatusCount',
-    value: '/pvControl/deviceStatusCount',
+    key: 'deviceStatusCount',
+    value: '/chuneng/deviceStatusCount',
     side: 'web',
-  },
-  ENUM_MAIN_DEPT_NUM: { key: 'DeptNum', value: '/pvControl/deptMessage', side: 'web' },
-  ENUM_MAIN_DEPT_MESSAGE: { key: 'DeptMessage', value: '/pvControl/deviceMessage', side: 'web' }, //实时数据
-  ENUM_MAIN_OPERATING_INDEX: {
-    key: 'OperatingIndex',
-    value: '/pvControl/operationIndex',
+  }, // 设备集合状态
+  ENUM_MAIN_DEPT_NUM: { key: 'deptMessage', value: '/chuneng/deptMessage', side: 'web' }, // 场站总有功、总无功......
+  ENUM_MAIN_ASSET_INFO: { key: 'assetMessage', value: '/chuneng/assetMessage', side: 'web' }, // 设备信息
+  ENUM_MAIN_OPERATIONAL: {
+    key: 'OperationalIndicatorsCode',
+    value: '/chuneng/OperationalIndicatorsCode',
     side: 'web',
-  }, //运行指标
-  ENUM_MAIN_POWERCURVE_LINE: { key: 'PowerCurveLine', value: '/pvControl/powerCurve', side: 'web' }, //功率曲线的曲线
-  ENUM_MAIN_POWERCURVE_TITLE: { key: 'PowerCurveTitle', value: '/pvControl/lodCure', side: 'web' }, //功率曲线的标题
+  }, // 运行指标
+  ENUM_MAIN_POWERCURVE_LINE: { key: 'powerCurve', value: '/chuneng/powerCurve', side: 'web' }, // 充放电功率曲线
+  ENUM_MAIN_POWERCURVE_TITLE: { key: 'loadCure', value: '/chuneng/loadCure', side: 'web' }, // 充放电功率标签
+  ENUM_MAIN_ASSETPOWERCURVE: {
+    key: 'assetPowerCurve',
+    value: '/chuneng/assetPowerCurve',
+    side: 'web',
+  }, // 二级页面曲线图
 };
 
 export const EQUIPMENT_ENUM = {
@@ -27,16 +32,16 @@ export const EQUIPMENT_ENUM = {
 
 //电芯设备枚举
 export const BATTERIES_ENUM = {
-  VOLTAGESSS: { code: 'voltagesss', text: '电压(v)' },
+  VOLTAGE: { code: 'voltage', text: '电压(v)' },
   SOC: { code: 'soc', text: 'SOC' },
   SOH: { code: 'soh', text: 'SOH' },
-  TEMPTURE: { code: 'tempture', text: '温度' },
+  TEMPERATURE: { code: 'temperature', text: '温度' },
 };
 
 //电芯设备状态
 export const BATTERIES_STATUS_ENUM = {
-  normal: { color: '#30D485', text: '正常' },
-  unnormal: { color: '#FD4F43', text: '异常' },
+  run: { color: '#30D485', text: '正常' },
+  fault: { color: '#FD4F43', text: '异常' },
 };
 
 //箱变的断路器状态

@@ -45,6 +45,7 @@ const SwitchDept = forwardRef((props, ref) => {
     isShowSwitchTabs,
     allDeptList,
     deptSwitchType,
+    disPlay,
   } = props;
   dispatch({
     type: 'PhotovoltaicTV/onChangeData',
@@ -54,15 +55,19 @@ const SwitchDept = forwardRef((props, ref) => {
       deptNum,
       checkDeptList,
       allDeptList,
+      disPlay,
     },
   });
   const [state, setState] = useSetState({
     isShowTabs: false,
     message: '',
     activeDept: {},
-    echoData: new window.Map(),
     echoList: new window.Map(),
     projectType: {},
+    allDataObj: {},
+    filterObj: {},
+    checkListObj: {},
+    allProject: { deptNum: deptNum !== 'all' ? '' : 'all' },
   });
   const headerRef = useRef();
 
@@ -77,7 +82,46 @@ const SwitchDept = forwardRef((props, ref) => {
       isShowTabs: false,
       message: '',
     });
-    setActiveDept();
+    if (deptNum === 'all') {
+      setActiveDept();
+    } else {
+      const checkDept = deptList?.filter(_d => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
+      let _activeDept = {},
+        _checkList = new window.Map(),
+        _allDataObj = {
+          checkListObj: {
+            mapData: new window.Map(),
+            dataList: [],
+            isShowOpen: true,
+            label: 'checkListObj',
+            sort: 1,
+            type: 'del',
+            val: '已选项',
+          },
+        };
+      if (checkDept?.length) {
+        _activeDept.deptNum = [checkDept[0]?.deptNum || ''];
+        _activeDept.label = [checkDept[0]?.deptNum || ''];
+        _activeDept.deptName = checkDept[0]?.deptName || '';
+        checkDept.forEach(_c => {
+          _checkList.set(_c?.deptNum, {
+            ...(_c || {}),
+            role: 'xiangmu',
+            code: _c?.deptNum || '',
+            val: _c?.deptName || '',
+          });
+        });
+        _allDataObj.checkListObj.mapData = new window.Map([..._checkList]);
+        _allDataObj.checkListObj.dataList = [...(_checkList.values() || [])];
+
+        setState({
+          activeDept: _activeDept,
+          echoList: _checkList,
+          allDataObj: _allDataObj,
+          checkListObj: { xiangmu: _checkList },
+        });
+      }
+    }
   };
 
   useImperativeHandle(ref, () => {
@@ -88,7 +132,6 @@ const SwitchDept = forwardRef((props, ref) => {
 
   useUnmount(() => {
     setState({
-      echoData: new window.Map(),
       echoList: new window.Map(),
     });
   });
@@ -127,21 +170,77 @@ const SwitchDept = forwardRef((props, ref) => {
         _otherParams: { deptNum: '' },
         _props: {},
         ...(props || {}),
-        closeModal: (info = {}, echoData, echoList, projectType) => {
-          upDataPage(info);
+        closeModal: (obj = {}) => {
+          const {
+            deptInfo = {},
+            allDataObj = {},
+            checkList,
+            activeProjectType = {},
+            filterObj = {},
+            checkListObj = {},
+            allProject = {},
+          } = obj;
+          let _deptList = [];
+          if (deptInfo?.deptNum === 'all' && deptList?.length === allDeptList?.length) {
+            _deptList = [].concat([{ ...(deptInfo || {}) }], deptList);
+          } else if (!deptInfo?.disPlay) {
+            _deptList = [].concat(
+              [
+                {
+                  area: '',
+                  children: [],
+                  customerName: '',
+                  deptId: 0,
+                  deptName: '全部项目',
+                  deptNum: 'all',
+                  fullName: '全部项目',
+                  label: '场站',
+                  latitude: '',
+                  longitude: '',
+                  parentId: 0,
+                  region: '',
+                },
+              ],
+              deptList.filter(_d => _d?.deptNum === deptInfo?.deptNum[0]),
+            );
+          } else {
+            _deptList = [].concat(
+              [
+                {
+                  ...(deptInfo || {}),
+                  deptNum: deptInfo?.disPlay === 'all' ? 'all' : deptInfo?.deptNum[0] || '',
+                },
+              ],
+              deptList.filter(_d => _d?.deptNum !== 'all'),
+            );
+          }
+          upDataPage(deptInfo, _deptList);
           setState({
-            activeDept: info,
-            echoData: echoData,
-            echoList: echoList,
-            projectType,
+            activeDept: deptInfo,
+            echoList: checkList,
+            allDataObj,
+            projectType: activeProjectType,
+            filterObj,
+            checkListObj,
+            allProject,
           });
           hocModal.dismiss();
         },
         checkType: 'all',
         activeDept: { ...(state.activeDept || {}) },
-        echoData: state.echoData,
         echoList: state.echoList,
         projectType: state.projectType,
+        allDataObj: state.allDataObj,
+        filterObj: state.filterObj,
+        checkListObj: state.checkListObj,
+        allProject: state.allProject,
+        requestAddress: {
+          data: '/energystorage/historyData/item/show',
+          type: '/energystorage/historyData/dept/type',
+          his: '/energystorage/alert/getHistoryRecord',
+          del: '/energystorage/alert/deleteHistoryRecord',
+          sea: '/energystorage/alert/insertHistoryRecord',
+        },
       },
       SearchPage,
     );

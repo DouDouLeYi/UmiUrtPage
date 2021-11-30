@@ -69,13 +69,13 @@ function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate 
 CurveEcharts.propTypes = {
   data: PropTypes.object,
   changeEcharts: PropTypes.func,
-  name: PropTypes.String,
-  isUpdate: PropTypes.Number,
-  id: PropTypes.String,
+  name: PropTypes.string,
+  isUpdate: PropTypes.number,
+  id: PropTypes.string,
   activeKey: PropTypes.oneOfType([PropTypes.string]),
 };
 
-function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
+function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) {
   const chartRef = useRef('');
   const carouselRef = useRef(null);
 
@@ -98,11 +98,13 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
   const prefix = 'secondPowerCurve',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE, MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE];
 
-  const setEcharts = () => {
+  const setEcharts = (nodeList = []) => {
     const { selectResult } = state;
     let resultData = state.lineList.filter(val => !selectResult.includes(val.name));
     //传入辐照度场站个数，求辐照度平均
-    let option = myChart ? getOption([...resultData], true, 30, 10, 35, false, true, false) : {};
+    let option = myChart
+      ? getOption([...resultData], nodeList, true, 30, 10, 35, false, true, false)
+      : {};
     myChart && myChart.setOption(option, true);
   };
 
@@ -131,22 +133,23 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
         });
         state.isCurveEchartsUpdate = new Date() * 1; //时间戳用来判断是否更新轮播组件
         state.data = state.data;
-        setEcharts();
+        setEcharts([...(titleMapObj.values() || [])]);
       }
     } else {
       //mqtt推来的标题
       if (deptNum === 'all') {
         //如果是从总场站进来的
-        _.forEach(mqttData, mqttDataItem => {
-          const _old = mapObj.get(mqttDataItem.deptNum); //获取这个场站的老辐照度和功率曲线
+        _.forEach(mqttData, mqttSlide => {
+          const _old = mapObj.get(mqttSlide?.deptNum) || {}; //获取这个场站的老辐照度和功率曲线
           if (Object.keys(_old)?.length) {
-            _.forEach(mqttDataItem.dataList, ({ code, value }) => {
-              mapObj.set(mqttDataItem.deptNum, {
-                ...mapObj.get(mqttDataItem.deptNum),
-                [code]: { ...mapObj.get(mqttDataItem.deptNum)[code], val: value },
+            _.forEach(mqttSlide?.dataList, ({ code, value }) => {
+              mapObj.set(mqttSlide?.deptNum, {
+                ...mapObj.get(mqttSlide?.deptNum),
+                [code]: { ...mapObj.get(mqttSlide?.deptNum)[code], val: value },
               }); //初始化每个场重新赋值
 
-              const _new = totalTitle.get(code).val - _old[code].val * 1 + value * 1; //总值-旧值+新值
+              const _new =
+                (totalTitle.get(code)?.val || 0) - (_old[code]?.val || 0) * 1 + value * 1; //总值-旧值+新值
 
               totalTitle.set(code, { ...totalTitle.get(code), val: _new }); //总场站辐照度和功率曲线从新求和
             });
@@ -165,11 +168,10 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
         }
       } else {
         //从单个场站进来的
-        _.forEach(mqttData, mqttDataItem => {
-          // { deptNum = '', dataList = [] }
-          if (checkDeptList.includes(mqttDataItem.deptNum)) {
+        _.forEach(mqttData, mqttSlide => {
+          if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
-            _.forEach(mqttDataItem.dataList, ({ code, value }) => {
+            _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
               titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
             });
             setTitleMapObj(new window.Map([...titleMapObj]));
@@ -191,7 +193,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
       dataPositionEnum: 'SECONDARY_PAGE',
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
-      const data = [...response?.powerCurve, ...response?.powerCurve] || [];
+      const data = [...response?.powerCurve] || [];
       if (data?.length) {
         state.data = [{ dataList: lineList, deptNum: 'all' }, ...data]; //存储所有场站的功率曲线
       }
@@ -233,14 +235,14 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
     if (chartRef.current) {
       myChart = echarts.init(chartRef.current);
     }
-
-    setEcharts();
+    setEcharts(response?.powerCurve[0]?.nodeList || []);
     monitorMqtt();
   };
 
   const _onResize = () => {
     myChart && myChart.resize();
   };
+
   useEffect(() => {
     request();
     window.addEventListener('resize', _onResize, false);
@@ -259,7 +261,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
       arr.push(val.name);
     }
     state.selectResult = arr;
-    setEcharts();
+    setEcharts([...(titleMapObj.values() || [])]);
   };
 
   const changeEcharts = _deptNum => {
@@ -267,7 +269,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
     const _data = _.find(state.data, item => item.deptNum === _deptNum);
     state.activeKey = _deptNum;
     state.lineList = _data.dataList; //切换曲线
-    setEcharts();
+    setEcharts([...(titleMapObj.values() || [])]);
 
     //切换标题
     if (_deptNum === 'all') {
@@ -312,62 +314,68 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
                   })}
                 </div>
               </div>
-              <Fragment>
-                {
-                  <div className={styles.PowerCurve_cut}>
-                    <div className={styles.cut_wrap}>
-                      <MyIcon
-                        type="iconios-arrow-down"
-                        className={`${styles.cutStyle} ${
-                          state.countProgress === 0 ? styles.disable : ''
-                        }`}
-                        onClick={() => {
-                          carouselRef.current.prev();
-                        }}
-                      />
+              {disPlay === 'all' ? (
+                <Fragment>
+                  {
+                    <div className={styles.PowerCurve_cut}>
+                      <div className={styles.cut_wrap}>
+                        <MyIcon
+                          type="iconios-arrow-down"
+                          className={`${styles.cutStyle} ${
+                            state.countProgress === 0 ? styles.disable : ''
+                          }`}
+                          onClick={() => {
+                            carouselRef.current.prev();
+                          }}
+                        />
+                      </div>
+                      <div className={styles.carousel_wrap}>
+                        <Carousel
+                          ref={carouselRef}
+                          slidesToShow={6}
+                          slidesToScroll={6}
+                          dots={false}
+                          accessibility={true} //可通过键盘控制
+                          afterChange={progress => {
+                            (state.countProgress = progress),
+                              (state.isNext = progress === state.data.length - 6);
+                          }}
+                          infinite={false}
+                        >
+                          {state.data.map((item, index) => {
+                            const _data = _.find(
+                              deptList,
+                              _item => _item?.deptNum === item?.deptNum,
+                            );
+                            return (
+                              <Fragment key={index}>
+                                <CurveEcharts
+                                  changeEcharts={changeEcharts}
+                                  data={{ ...item }}
+                                  id={item?.deptNum}
+                                  activeKey={state.activeKey}
+                                  isUpdate={state.isCurveEchartsUpdate}
+                                  name={_data?.deptName || ''}
+                                  nodeList={[...(titleMapObj.values() || [])]}
+                                />
+                              </Fragment>
+                            );
+                          })}
+                        </Carousel>
+                      </div>
+                      <div className={styles.cut_wrap}>
+                        <MyIcon
+                          type="iconios-arrow-down1"
+                          className={`${styles.cutStyle} ${state.isNext ? styles.disable : ''}`}
+                          onClick={event => {
+                            state.isNext ? event.preventDefault : carouselRef.current.next();
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className={styles.carousel_wrap}>
-                      <Carousel
-                        ref={carouselRef}
-                        slidesToShow={6}
-                        slidesToScroll={6}
-                        dots={false}
-                        accessibility={true} //可通过键盘控制
-                        afterChange={progress => {
-                          (state.countProgress = progress),
-                            (state.isNext = progress === state.data.length - 6);
-                        }}
-                        infinite={false}
-                      >
-                        {state.data.map((item, index) => {
-                          const _data = _.find(deptList, _item => _item?.deptNum === item?.deptNum);
-                          return (
-                            <Fragment key={index}>
-                              <CurveEcharts
-                                changeEcharts={changeEcharts}
-                                data={{ ...item }}
-                                id={item?.deptNum}
-                                activeKey={state.activeKey}
-                                isUpdate={state.isCurveEchartsUpdate}
-                                name={_data?.deptName || ''}
-                              />
-                            </Fragment>
-                          );
-                        })}
-                      </Carousel>
-                    </div>
-                    <div className={styles.cut_wrap}>
-                      <MyIcon
-                        type="iconios-arrow-down1"
-                        className={`${styles.cutStyle} ${state.isNext ? styles.disable : ''}`}
-                        onClick={event => {
-                          state.isNext ? event.preventDefault : carouselRef.current.next();
-                        }}
-                      />
-                    </div>
-                  </div>
-                }
-              </Fragment>
+                  }
+                </Fragment>
+              ) : null}
             </Fragment>
           ) : (
             <JKEmpty
@@ -394,4 +402,5 @@ export default connect(({ PhotovoltaicTV, PhotovoltaicTVMqtt }) => ({
   deptList: PhotovoltaicTV?.deptList || '', //所有场站
   checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
   lineList: PhotovoltaicTVMqtt?.lineList || [], //功率曲线
+  disPlay: PhotovoltaicTV?.disPlay || '',
 }))(memo(PowerCurveTwo, () => true));

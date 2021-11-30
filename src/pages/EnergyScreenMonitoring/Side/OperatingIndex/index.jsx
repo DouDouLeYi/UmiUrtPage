@@ -2,14 +2,14 @@ import React, { useEffect, Fragment, memo, useState } from 'react';
 import { useReactive, useMap } from 'ahooks';
 import PropTypes from 'prop-types';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
-import { clearMqtt } from '@/pages/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
+import { clearMqtt, clientMqtt } from '@/pages/helper';
 import JKRowList from '@/components/JKRowList';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 
-function OperatingIndex({ data }) {
+function OperatingIndex({ data, checkDeptList }) {
   const state = useReactive({
     codeArr: [],
     dataList: [],
@@ -18,7 +18,33 @@ function OperatingIndex({ data }) {
   const [mapObj, setMapObj] = useState(new window.Map()); //以设备值code为key值，存储所有设备值总和
   const [originalObj] = useMap(); //存储 初始化 的运行指标
   const prefix = 'sideOperatingIndex',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATING_INDEX];
+    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATIONAL];
+
+  const setMqtt = mqttData => {
+    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
+      if (checkDeptList.includes(deptNum)) {
+        //先判断是否在当前场站
+        const oldObj = originalObj.get(deptNum); //获取mqtt推送的这个场站之前的数据
+        _.forEach(dataList, _item => {
+          const _code = _item?.code; //改变的code
+          let allCode = mapObj.get(_code)?.val * 1; //获取这个code总值
+          const oldValue = oldObj[_code]?.val; //推过来这个code的旧值
+          const newValue = _item?.value; //推过来这个code的新值
+          originalObj.set(deptNum, {
+            ...oldObj,
+            [_code]: { ...originalObj.get(deptNum)[_code], val: newValue },
+          }); //更新 初始化 的运行指标
+          allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
+          mapObj.set(_code, { ...mapObj.get(_code), val: String(allCode) });
+        });
+      }
+    });
+    setMapObj(new window.Map([...mapObj]));
+  };
+
+  const monitorMqtt = () => {
+    clientMqtt(MQTT_LIST, setMqtt, prefix);
+  };
 
   useEffect(() => {
     let codeTotal = {}; //所有设备值总和
@@ -44,12 +70,10 @@ function OperatingIndex({ data }) {
 
     setMapObj(new window.Map([...mapObj]));
 
-    // monitorMqtt()
+    monitorMqtt();
     return () => {
       clearMqtt(MQTT_LIST, prefix);
-      mqttCentre.unsubscribeReconnect(
-        `${prefix}${MQTT_ENUM.ENUM_MAIN_OPERATING_INDEX.key}Reconnect`,
-      );
+      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_OPERATIONAL.key}Reconnect`);
     };
   }, []);
 

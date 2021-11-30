@@ -19,6 +19,7 @@ const Equipment = forwardRef(
       handelDoubleTab,
       isShowScheduleStip = true,
       isShowImg = false,
+      pagesType = '',
     },
     ref,
   ) => {
@@ -149,7 +150,9 @@ const Equipment = forwardRef(
                       }}
                       className={`${styles.eci_text} ${
                         isBoxChange && isStateusTag ? styles.eci_smallText : ''
-                      } ${_l?.key === 'chargeStatusTag' ? styles.eci_smallHText : ''}`}
+                      } ${_l?.key === 'chargeStatusTag' ? styles.eci_smallHText : ''} ${
+                        pagesType === 'energyScreen' ? styles.eci_screentext : ''
+                      }`}
                     >
                       {isShowImg
                         ? inner

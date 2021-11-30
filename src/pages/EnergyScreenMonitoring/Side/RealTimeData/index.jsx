@@ -4,12 +4,17 @@ import PropTypes from 'prop-types';
 import _ from 'lodash';
 import JKRowList from '@/components/JKRowList';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import styles from './style.less';
 import { Fragment } from 'react';
-
+const CODE_ENUM = {
+  ENUM_STATUS: 'status', //状态
+  ENUM_CHARGESTATUS: 'chargestatus', //状态
+  ENUM_CURRENT: 'current', //电流
+  ENUM_VOLTAGE: 'voltage', //电压
+};
 /**
  * @param data //设备侧边栏初始化请求的数据
  * @param equipmentData //选中的设备数据
@@ -24,7 +29,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   });
 
   const prefix = 'sideRealTime',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE];
+    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
 
   const setMqtt = mqttData => {
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
@@ -42,10 +47,8 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
                   equipmentStatus: { status: value, desc: description },
                 },
               });
-              mapObj.set(code, { ...oldObject, val: value, desc: description });
-            } else {
-              mapObj.set(code, { ...oldObject, val: value });
             }
+            mapObj.set(code, { ...oldObject, val: value, desc: description || '' });
           }
         });
       }
@@ -67,7 +70,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
 
     return () => {
       clearMqtt(MQTT_LIST, prefix);
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE.key}Reconnect`);
+      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
     };
   }, []);
 

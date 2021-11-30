@@ -6,6 +6,7 @@ const TIME_FORMAT = 'YYYY/MM/DD HH:mm';
 
 export const getSwiperEcharts = (
   data,
+  nodeList,
   left = 0,
   bottom = 0,
   right = 0,
@@ -13,10 +14,24 @@ export const getSwiperEcharts = (
   showTool = true,
   text,
 ) => {
-  let lastData =
+  let _yXaix = {
+      1: { type: 'value', name: '', show: false },
+    },
+    _xXaix = [];
+
+  if (nodeList?.length) {
+    _yXaix = {};
+    nodeList.forEach(val => {
+      if (!_yXaix[val?.unit]) {
+        _yXaix[val?.unit] = { type: 'value', name: val?.unit || '', show: false };
+      }
+    });
+  }
+  let seriesData =
     data &&
-    data.map(val => {
+    data.map((val, ind) => {
       return {
+        yAxisIndex: ind ? 1 : 0,
         name: val.name,
         type: 'line',
         showSymbol: false,
@@ -24,10 +39,13 @@ export const getSwiperEcharts = (
           let nameStr = isTRDate(Number(bal.time))
             ? moment(Number(bal.time)).format(TIME_FORMAT)
             : bal.time;
-          return { name: nameStr, value: [nameStr, bal.value] };
+          if (!_xXaix.includes(nameStr)) {
+            _xXaix.push(nameStr);
+          }
+
+          return bal.value * 1;
         }),
         color: val.color,
-        yAxisIndex: val.yAxisIndex,
         lineStyle: {
           width: 1,
         },
@@ -59,7 +77,7 @@ export const getSwiperEcharts = (
     // 设置划过展示的涂层
     grid: {
       containLabel: true,
-      left: left,
+      left,
       right: right,
       top: '5',
       bottom: bottom,
@@ -100,8 +118,9 @@ export const getSwiperEcharts = (
       interval: 'auto',
     },
     xAxis: {
-      type: 'time',
+      type: 'category',
       boundaryGap: false,
+      data: _xXaix,
       show: false,
       min: moment()
         .startOf('day')
@@ -141,16 +160,7 @@ export const getSwiperEcharts = (
         filterMode: 'empty',
       },
     ],
-    yAxis: [
-      {
-        type: 'value',
-        show: false,
-      },
-      {
-        type: 'value',
-        show: false,
-      },
-    ],
-    series: lastData,
+    yAxis: Object.values(_yXaix || {}),
+    series: seriesData,
   };
 };

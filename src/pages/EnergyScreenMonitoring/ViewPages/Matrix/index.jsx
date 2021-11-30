@@ -11,7 +11,7 @@ import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { getDeptNum } from '@/services/energyStorageDeviceMonitoring';
-import { clientMqtt, setPartsNum, setParts } from '@/pages/helper';
+import { clientMqtt, clearMqtt, setPartsNum, setParts } from '@/pages/helper';
 import EquipmentSecondLevel from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel';
 import { getDeptPartData, getDeptSiteData } from '@/services/monitoring';
 
@@ -33,9 +33,14 @@ class Matrix extends React.Component {
   matrixRef = React.createRef();
 
   page = 1;
-  prefix = 'energyMatrix';
-  MQTT_LIST = [];
+  prefix = 'screenMatrix';
+  MQTT_LIST = [
+    MQTT_ENUM.ENUM_MAIN_STATUS_COUNT,
+    MQTT_ENUM.ENUM_MAIN_DEPT_NUM,
+    MQTT_ENUM.ENUM_MAIN_ASSET_INFO,
+  ];
   isMonitorMQTT = false;
+  MQTTDataObj = {};
   constructor(props) {
     super(props);
     this.state = {
@@ -57,7 +62,9 @@ class Matrix extends React.Component {
     this._onInit();
   }
 
-  componentWillUnmount() {}
+  componentWillUnmount() {
+    clearMqtt(this.MQTT_LIST, this.prefix);
+  }
 
   _upData = () => {
     this.page = 1;
@@ -121,7 +128,7 @@ class Matrix extends React.Component {
 
   mqttMessage = (obj = {}) => {
     const { prefix = '', key = '', res = [] } = obj;
-    this.MQTTDeptMessageKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_MESSAGE.key}`;
+    this.MQTTDeptMessageKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}`;
     this.MQTTStatusCountKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_STATUS_COUNT.key}`;
     this.MQTTDeptSumKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_NUM.key}`;
     this.MQTTDataObj[key] = { ...(this.MQTTDataObj[key] || {}) };
@@ -153,12 +160,12 @@ class Matrix extends React.Component {
     this.MQTTRunning = true;
 
     this.MQTTTime = setTimeout(async () => {
-      const mqttKey = {
+      const _key = {
         MQTTDeptMessageKey: this.MQTTDeptMessageKey,
         MQTTStatusCountKey: this.MQTTStatusCountKey,
         MQTTDeptSumKey: this.MQTTDeptSumKey,
       };
-      this.matrixRef?.current?.upDataObj({ ...(this.MQTTDataObj || {}) }, { ...mqttKey });
+      this.matrixRef?.current?.upDataObj({ ...(this.MQTTDataObj || {}) }, { ..._key });
 
       this.MQTTRunning = false;
       this.MQTTDataObj = {};
@@ -208,7 +215,7 @@ class Matrix extends React.Component {
       deptNums: this.props?.checkDeptList || [],
       size: pageSize || 10,
       states: this.state.filterObj?.states || [],
-      viewId: this.props?.optionPageInfo?.id || 0,
+      viewId: 2,
     };
     this.props?.setOptionChoice(false);
     let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
@@ -289,7 +296,7 @@ class Matrix extends React.Component {
       deptNums: this.props?.checkDeptList || [],
       size: pageSize || 10,
       states: [],
-      viewId: this.props?.optionPageInfo?.id || 0,
+      viewId: 2,
     };
     let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
     if (res?.statusCode === HttpCode?.SUCCESS) {
@@ -404,6 +411,7 @@ class Matrix extends React.Component {
           isShowImg={true}
           ById={'matrix-viewpage'}
           itemSize={{ oW: 204, oH: 83, autoH: true }}
+          pagesType="energyScreen"
           {...this.props}
         />
       </div>

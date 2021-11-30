@@ -48,7 +48,8 @@
       align-items: center;
     }
     .ant-select-item-option-active {
-      background: none;
+      color: #fff !important;
+      background: #1f1f1f !important;
     }
     .ant-select-item {
       color: #fff;
@@ -61,9 +62,6 @@
         display: flex;
         align-items: center;
         justify-content: center;
-      }
-      :hover {
-        background: #18a0fb;
       }
     }
     .ant-select-item-option-selected {
@@ -312,7 +310,8 @@
 .ass_selectlist_dropDownGlobal {
   :global {
     .ant-select-item-option-active {
-      background: none;
+      color: #fff !important;
+      background: #1f1f1f !important;
     }
     .ant-select-item {
       color: #fff;
@@ -329,15 +328,11 @@
         white-space: nowrap;
         text-overflow: ellipsis;
       }
-      :hover {
-        background: #18a0fb !important;
-      }
     }
     .ant-select-item-option-selected {
       background: #18a0fb !important;
     }
-    .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
-    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
       background-color: #18a0fb !important;
     }
   }
