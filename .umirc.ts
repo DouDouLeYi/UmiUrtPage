@@ -26,7 +26,6 @@ export default defineConfig({
   },
   alias: {
     "#": '/src/tool',
-    "@": '/src',
   },
   ignoreMomentLocale: true,
   mountElementId:`${packageName}`,
