@@ -132,7 +132,7 @@ const RightSidebar = forwardRef(({ checkDeptList, dispatch, firstEquipment, dept
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, _clientMessage, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: _clientMessage, prefix });
   };
 
   const getData = response => {
@@ -164,7 +164,7 @@ const RightSidebar = forwardRef(({ checkDeptList, dispatch, firstEquipment, dept
   useUnmount(() => {
     SlideInModal.dismiss();
     hocModal.dismiss();
-    clearMqtt(MQTT_LIST, prefix);
+    clearMqtt({ list: MQTT_LIST, prefix });
     voice.destory();
   });
 

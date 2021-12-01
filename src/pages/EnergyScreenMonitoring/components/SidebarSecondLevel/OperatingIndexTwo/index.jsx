@@ -92,14 +92,14 @@ function OperatingIndexTwo({ checkDeptList }) {
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   useEffect(() => {
     request();
     monitorMqtt();
     return () => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_OPERATIONAL.key}Reconnect`);
     };
   }, []);

@@ -200,7 +200,7 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
       getRequest(type);
     }
     return () => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
     };
   }, []);
 
@@ -224,7 +224,7 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
   };
 
   const setOperationMqtt = () => {
-    clientMqtt(MQTT_LIST, deptNum, updateMqtt.bind(this), prefix);
+    clientMqtt({ list: MQTT_LIST, deptNum, callBack: updateMqtt.bind(this), prefix });
   };
 
   useEffect(() => {
@@ -253,11 +253,11 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
         setOperationMqtt(); //监听运行指标mqtt
       } else if (t === WIDGET_ENUM.WIDGET_LOAD_FORE) {
         //功率曲线
-        clearMqtt(MQTT_LIST, prefix);
+        clearMqtt({ list: MQTT_LIST, prefix });
         setPowerCurve(Message[t]);
       } else {
         //运行指标和场站信息
-        clearMqtt(MQTT_LIST, prefix);
+        clearMqtt({ list: MQTT_LIST, prefix });
         getRequest(t);
       }
     }

@@ -129,7 +129,7 @@ function OperatingIndexTwo({ checkDeptList, deptList }) {
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATING_INDEX];
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   const _onResize = () => {
@@ -142,7 +142,7 @@ function OperatingIndexTwo({ checkDeptList, deptList }) {
     window.addEventListener('resize', _onResize, false);
     return () => {
       window.removeEventListener('resize', _onResize, false);
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
     };
   }, []);
 

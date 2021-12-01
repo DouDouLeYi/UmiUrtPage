@@ -71,7 +71,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   useEffect(() => {
@@ -81,7 +81,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     });
     setMapObj(new window.Map([...mapObj]));
     return () => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`);
     };
   }, []);

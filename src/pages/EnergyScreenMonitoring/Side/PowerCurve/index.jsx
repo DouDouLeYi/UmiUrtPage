@@ -134,7 +134,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   useEffect(() => {
@@ -196,7 +196,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     monitorMqtt();
     return () => {
       window.removeEventListener('resize', _onResize, false);
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(
         `${prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE.key}Reconnect`,
       );

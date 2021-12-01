@@ -61,7 +61,7 @@ class ScreenMonitoring extends TControlMainBasePage {
   }
 
   componentWillUnmount() {
-    clearMqtt([MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix);
+    clearMqtt({ list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix });
   }
 
   componentDidMount() {
@@ -122,11 +122,12 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   monitorMqtt = () => {
-    clientMqtt(
-      [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
-      res => this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
+    clientMqtt({
+      list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
+      callBack: res =>
+        this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
       prefix,
-    );
+    });
   };
 
   // 头部告警列表

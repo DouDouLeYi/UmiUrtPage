@@ -26,13 +26,13 @@ const ENUM_TITLE = {
 };
 
 //每一个echarts
-function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate }) {
+function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate, nodeList }) {
   const curveRef = useRef('');
   let myCurve = null;
 
   const getOptionFun = async () => {
     myCurve = echarts.init(curveRef.current);
-    let option = getSwiperEcharts([...data.dataList], -30, 5, -30, true, false, name);
+    let option = getSwiperEcharts([...data.dataList], nodeList, -30, 5, -30, true, false, name);
     myCurve.setOption(option);
   };
   const _onResize = () => {
@@ -182,7 +182,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   const request = async () => {
@@ -195,7 +195,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     if (response?.statusCode === HttpCode.SUCCESS) {
       const data = [...response?.powerCurve] || [];
       if (data?.length) {
-        state.data = [{ dataList: lineList, deptNum: 'all' }, ...data]; //存储所有场站的功率曲线
+        state.data = [{ dataList: lineList, deptNum: 'all', nodeList: [] }, ...data]; //存储所有场站的功率曲线
       }
 
       _.forEach(data, item => {
@@ -248,7 +248,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     window.addEventListener('resize', _onResize, false);
     return () => {
       window.removeEventListener('resize', _onResize, false);
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
     };
   }, []);
 

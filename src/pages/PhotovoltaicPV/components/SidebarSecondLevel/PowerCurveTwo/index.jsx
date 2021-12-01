@@ -199,7 +199,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   const getOptionFun = async () => {
@@ -274,7 +274,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
     window.addEventListener('resize', _onResize, false);
     return () => {
       window.removeEventListener('resize', _onResize, false);
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
     };
   }, []);
 

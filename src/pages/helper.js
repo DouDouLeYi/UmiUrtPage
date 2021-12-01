@@ -27,7 +27,12 @@ export const clientMqtt = (obj = {}) => {
       case 'photovoltaic':
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
+      case 'energy':
+        topic = `${'test' || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
+        break;
       default:
+        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${deptNum ||
+          ''}${t?.value || ''}`;
         break;
     }
     mqttCentre.subscribe(`${prefix}${t?.key}`, topic, callBack);

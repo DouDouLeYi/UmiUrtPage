@@ -70,7 +70,12 @@ const TRDraught = props => {
   };
 
   const monitorMqtt = () => {
-    clientMqtt(_MQTT_LIST_, globalProps?.deptNum, _clientMessage, 'FanMatrix');
+    clientMqtt({
+      list: _MQTT_LIST_,
+      deptNum: globalProps?.deptNum,
+      callBack: _clientMessage,
+      prefix: 'FanMatrix',
+    });
   };
 
   useMount(async () => {
@@ -100,7 +105,7 @@ const TRDraught = props => {
   }, []);
 
   useUnmount(() => {
-    clearMqtt(_MQTT_LIST_, globalProps?.deptNum, 'FanMatrix');
+    clearMqtt({ list: _MQTT_LIST_, deptNum: globalProps?.deptNum, prefix: 'FanMatrix' });
     mqttCentre.unsubscribeReconnect(`${_quad_}Reconnect`);
   });
 

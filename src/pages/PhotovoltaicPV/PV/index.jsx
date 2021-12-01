@@ -68,7 +68,7 @@ class PV extends React.Component {
   }
 
   componentWillUnmount() {
-    clearMqtt(this.MQTT_LIST, this.prefix);
+    clearMqtt({ list: this.MQTT_LIST, prefix: this.prefix });
     mqttCentre.unsubscribeReconnect(
       `${this.prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`,
     );
@@ -125,7 +125,11 @@ class PV extends React.Component {
   };
 
   monitorMqtt = () => {
-    clientMqtt(this.MQTT_LIST, this._clientMessage.bind(this), this.prefix);
+    clientMqtt({
+      list: this.MQTT_LIST,
+      callBack: this._clientMessage.bind(this),
+      prefix: this.prefix,
+    });
   };
 
   _clientMessage = (res, key = '') => {

@@ -1,23 +1,51 @@
 export const MQTT_ENUM = {
-  ENUM_MAIN_HEADER_ALERT: { key: 'alertMessage', value: '/chuneng/alertMessage', side: 'web' }, // 告警信息
+  ENUM_MAIN_HEADER_ALERT: {
+    key: 'alertMessage',
+    value: '/chuneng/alertMessage',
+    side: 'web',
+    mqttType: 'energy',
+  }, // 告警信息
   ENUM_MAIN_STATUS_COUNT: {
     key: 'deviceStatusCount',
     value: '/chuneng/deviceStatusCount',
     side: 'web',
+    mqttType: 'energy',
   }, // 设备集合状态
-  ENUM_MAIN_DEPT_NUM: { key: 'deptMessage', value: '/chuneng/deptMessage', side: 'web' }, // 场站总有功、总无功......
-  ENUM_MAIN_ASSET_INFO: { key: 'assetMessage', value: '/chuneng/assetMessage', side: 'web' }, // 设备信息
+  ENUM_MAIN_DEPT_NUM: {
+    key: 'deptMessage',
+    value: '/chuneng/deptMessage',
+    side: 'web',
+    mqttType: 'energy',
+  }, // 场站总有功、总无功......
+  ENUM_MAIN_ASSET_INFO: {
+    key: 'assetMessage',
+    value: '/chuneng/assetMessage',
+    side: 'web',
+    mqttType: 'energy',
+  }, // 设备信息
   ENUM_MAIN_OPERATIONAL: {
     key: 'OperationalIndicatorsCode',
     value: '/chuneng/OperationalIndicatorsCode',
     side: 'web',
+    mqttType: 'energy',
   }, // 运行指标
-  ENUM_MAIN_POWERCURVE_LINE: { key: 'powerCurve', value: '/chuneng/powerCurve', side: 'web' }, // 充放电功率曲线
-  ENUM_MAIN_POWERCURVE_TITLE: { key: 'loadCure', value: '/chuneng/loadCure', side: 'web' }, // 充放电功率标签
+  ENUM_MAIN_POWERCURVE_LINE: {
+    key: 'powerCurve',
+    value: '/chuneng/powerCurve',
+    side: 'web',
+    mqttType: 'energy',
+  }, // 充放电功率曲线
+  ENUM_MAIN_POWERCURVE_TITLE: {
+    key: 'loadCure',
+    value: '/chuneng/loadCure',
+    side: 'web',
+    mqttType: 'energy',
+  }, // 充放电功率标签
   ENUM_MAIN_ASSETPOWERCURVE: {
     key: 'assetPowerCurve',
     value: '/chuneng/assetPowerCurve',
     side: 'web',
+    mqttType: 'energy',
   }, // 二级页面曲线图
 };
 

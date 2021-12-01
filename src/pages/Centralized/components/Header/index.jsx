@@ -140,12 +140,12 @@ const Index = forwardRef(
 
     const monitorMqtt = () => {
       // if(alertLoading) return;
-      clientMqtt(
-        MQTT_LIST,
+      clientMqtt({
+        list: MQTT_LIST,
         deptNum,
-        res => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
+        callBack: res => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
         prefix,
-      );
+      });
     };
     const onInit = async () => {
       setLoading(true);
@@ -184,7 +184,7 @@ const Index = forwardRef(
     });
 
     useUnmount(() => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(`${prefix}Reconnect`);
     });
 

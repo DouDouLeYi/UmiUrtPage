@@ -122,7 +122,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   const _onResize = () => {
@@ -169,7 +169,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     monitorMqtt();
     window.addEventListener('resize', _onResize, false);
     return () => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
     };
   }, []);

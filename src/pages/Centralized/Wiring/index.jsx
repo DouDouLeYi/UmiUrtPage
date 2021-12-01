@@ -188,7 +188,12 @@ export default class Wiring extends controlMainBasePage {
 
   monitorMqtt = () => {
     const { globalProps = {} } = this.props;
-    clientMqtt(this._MQTT_LIST_, globalProps.deptNum, this._clientMessage.bind(this), this._quad_);
+    clientMqtt({
+      list: this._MQTT_LIST_,
+      deptNum: globalProps.deptNum,
+      callBack: this._clientMessage.bind(this),
+      prefix: this._quad_,
+    });
   };
 
   componentWillUnmount() {
@@ -202,7 +207,7 @@ export default class Wiring extends controlMainBasePage {
     window.removeEventListener('resize', this.handelCanvas, false);
     clearTimeout(this.timer);
     clearTimeout(this.timerMqtt);
-    clearMqtt(this._MQTT_LIST_, this._quad_);
+    clearMqtt({ list: this._MQTT_LIST_, prefix: this._quad_ });
     mqttCentre.unsubscribeReconnect(`${this._quad_}Reconnect`);
   };
 

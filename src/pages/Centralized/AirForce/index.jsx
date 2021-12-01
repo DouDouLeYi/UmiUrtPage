@@ -123,7 +123,12 @@ export default class AMapCom extends controlMainBasePage {
   };
 
   monitorMqtt = () => {
-    clientMqtt(this._MQTT_LIST_, this.props.deptNum, this._clientMessage.bind(this), this._quad_);
+    clientMqtt({
+      list: this._MQTT_LIST_,
+      deptNum: this.props.deptNum,
+      callBack: this._clientMessage.bind(this),
+      prefix: this._quad_,
+    });
   };
 
   _clientMessage = (res, key = '') => {
@@ -451,7 +456,7 @@ export default class AMapCom extends controlMainBasePage {
     this.map && this.map.destroy();
     this.map = null;
     this.__AMapData__ = [];
-    clearMqtt(this._MQTT_LIST_, this._quad_);
+    clearMqtt({ list: this._MQTT_LIST_, prefix: this._quad_ });
     mqttCentre.unsubscribeReconnect(`${this._quad_}Reconnect`);
   };
 

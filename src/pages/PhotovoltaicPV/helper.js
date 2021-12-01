@@ -28,19 +28,46 @@ export const OPERATE_VIEW_NAME = {
 };
 
 export const MQTT_ENUM = {
-  ENUM_MAIN_HEADER_ALERT: { key: 'Alert', value: '/pvControl/alertMessage', side: 'web' },
+  ENUM_MAIN_HEADER_ALERT: {
+    key: 'Alert',
+    value: '/pvControl/alertMessage',
+    side: 'web',
+    mqttType: 'photovoltaic',
+  },
   ENUM_MAIN_STATUS_COUNT: {
     key: 'StatusCount',
     value: '/pvControl/deviceStatusCount',
     side: 'web',
+    mqttType: 'photovoltaic',
   },
-  ENUM_MAIN_DEPT_NUM: { key: 'DeptNum', value: '/pvControl/deptMessage', side: 'web' },
-  ENUM_MAIN_DEPT_MESSAGE: { key: 'DeptMessage', value: '/pvControl/deviceMessage', side: 'web' }, //实时数据
+  ENUM_MAIN_DEPT_NUM: {
+    key: 'DeptNum',
+    value: '/pvControl/deptMessage',
+    side: 'web',
+    mqttType: 'photovoltaic',
+  },
+  ENUM_MAIN_DEPT_MESSAGE: {
+    key: 'DeptMessage',
+    value: '/pvControl/deviceMessage',
+    side: 'web',
+    mqttType: 'photovoltaic',
+  }, //实时数据
   ENUM_MAIN_OPERATING_INDEX: {
     key: 'OperatingIndex',
     value: '/pvControl/operationIndex',
     side: 'web',
+    mqttType: 'photovoltaic',
   }, //运行指标
-  ENUM_MAIN_POWERCURVE_LINE: { key: 'PowerCurveLine', value: '/pvControl/powerCurve', side: 'web' }, //功率曲线的曲线
-  ENUM_MAIN_POWERCURVE_TITLE: { key: 'PowerCurveTitle', value: '/pvControl/lodCure', side: 'web' }, //功率曲线的标题
+  ENUM_MAIN_POWERCURVE_LINE: {
+    key: 'PowerCurveLine',
+    value: '/pvControl/powerCurve',
+    side: 'web',
+    mqttType: 'photovoltaic',
+  }, //功率曲线的曲线
+  ENUM_MAIN_POWERCURVE_TITLE: {
+    key: 'PowerCurveTitle',
+    value: '/pvControl/lodCure',
+    side: 'web',
+    mqttType: 'photovoltaic',
+  }, //功率曲线的标题
 };

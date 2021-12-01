@@ -371,14 +371,14 @@ function EquipmentSecondLevel({
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt(MQTT_LIST, setMqtt, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
   useEffect(() => {
     request(state.equipmentData);
     monitorMqtt();
     return () => {
-      clearMqtt(MQTT_LIST, prefix);
+      clearMqtt({ list: MQTT_LIST, prefix });
       mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
     };
   }, []);

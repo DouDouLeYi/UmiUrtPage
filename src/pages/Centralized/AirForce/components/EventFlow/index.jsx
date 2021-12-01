@@ -122,12 +122,17 @@ export default class EventFlow extends React.Component {
     const { _otherParams = {} } = this.props;
     const { deptNum = '' } = _otherParams;
     if (!this.state.isUnit) {
-      clientMqtt(this._MQTT_CLIENT_, deptNum, this._clientMessage.bind(this), this._quad_);
+      clientMqtt({
+        list: this._MQTT_CLIENT_,
+        deptNum,
+        callBack: this._clientMessage.bind(this),
+        prefix: this._quad_,
+      });
     }
   };
 
   mqttUnubscribe = () => {
-    clearMqtt(this._MQTT_CLIENT_, this._quad_);
+    clearMqtt({ list: this._MQTT_CLIENT_, prefix: this._quad_ });
   };
 
   setPartsInfo = (unit = false) => {

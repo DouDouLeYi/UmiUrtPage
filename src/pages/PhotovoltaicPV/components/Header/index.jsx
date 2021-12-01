@@ -67,7 +67,7 @@ const Header = forwardRef(({ deptNum, deptList, checkDeptList, isChoice, _upData
   }, delay);
 
   useUnmount(() => {
-    clearMqtt(MQTT_LIST, prefix);
+    clearMqtt({ list: MQTT_LIST, prefix });
     mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`);
   });
 
@@ -98,7 +98,7 @@ const Header = forwardRef(({ deptNum, deptList, checkDeptList, isChoice, _upData
   };
 
   const monitorMqtt = () => {
-    clientMqtt(MQTT_LIST, _clientMessage, prefix);
+    clientMqtt({ list: MQTT_LIST, callBack: _clientMessage, prefix });
   };
 
   const getData = async () => {
