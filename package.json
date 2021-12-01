@@ -1,5 +1,5 @@
 {
-  "name": "control",
+  "name": "trcontrol",
   "private": true,
   "scripts": {
     "analyze": "cross-env ANALYZE=1 umi build",
