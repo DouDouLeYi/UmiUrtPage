@@ -173,7 +173,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
                 size="small"
                 showSizeChanger={true}
                 showSizeText={false}
-                paginationChange={() => paginationChange}
+                paginationChange={(a, b) => paginationChange(a, b)}
               />
             </div>
           </div>

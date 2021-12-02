@@ -5,6 +5,7 @@ import defaultCloseIcon from '@/assets/img/control/close.png';
 import { Provider } from 'react-redux';
 import { MARKER_LABEL_ICON } from '@/pages/Centralized/AirForce/helper';
 import { EVENT_ENUM } from '@/pages/Centralized/helper';
+import { URL_REQUEST_ENUM } from '@/pages/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
 import TRNotification from '#/utils/notification';
@@ -54,6 +55,7 @@ const ModalHoc = function(WarpComComponent) {
     };
 
     const titleClick = () => {
+      if (props.stationType === URL_REQUEST_ENUM.ENERGYSTORAGE) return;
       setTitleData({ ...props });
       crumbsArr.splice(0, crumbsArr.length);
       setCrumbs([...crumbsArr]);
@@ -73,8 +75,14 @@ const ModalHoc = function(WarpComComponent) {
           <div className={styles.space} />
           <div className={styles.header}>
             <div className={styles.modal_title}>
-              {/*onClick={titleClick}*/}
-              <div>{title}</div>
+              <div
+                onClick={titleClick}
+                className={`${
+                  props.stationType === URL_REQUEST_ENUM.ENERGYSTORAGE ? styles.nod : styles.poi
+                }`}
+              >
+                {title}
+              </div>
               <p>{crumbsRender()}</p>
               {Number(fanSlide?.limitRun) ? (
                 <img

@@ -479,6 +479,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           crumbsColor: _props.crumbsColor || '',
           type: 'realTime',
           paramData: {},
+          stationType: STATION_URL_ENUM[_props.stationType],
           firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
           crumbsArr:
             crumbsArr?.length > 2
