@@ -80,7 +80,7 @@ export default class FanList extends React.Component {
                             {AMapData?.headArr.map(val => {
                               const _key = val?.key;
                               return (
-                                <div className={styles.firstList} key={`${val.key}`}>
+                                <div className={styles.firstList} key={`${_key}`}>
                                   {_key === 'realState' ? (
                                     <>
                                       <span
@@ -92,7 +92,7 @@ export default class FanList extends React.Component {
                                     </>
                                   ) : (
                                     <div>
-                                      {item[key] || ''}
+                                      {item[_key] || ''}
                                       {item?.xdyx && key === 'name' ? (
                                         <img
                                           className={`${styles.firstList_icon}`}

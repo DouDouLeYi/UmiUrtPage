@@ -79,6 +79,7 @@ class PhotovoltaicPV extends controlMainBasePage {
       type: 'PhotovoltaicTV/onChangeData',
       payload: {
         deptNum: obj?.deptNum || '',
+        disPlay: obj?.deptNum || '',
         deptId: obj?.deptId || 0,
         checkDeptList: obj?.checkDeptList || [],
       },

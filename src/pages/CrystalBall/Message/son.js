@@ -146,7 +146,5 @@ export function sonchart(element, startTime, endTime) {
 }
 export function Mouseover() {
   let dom = document.getElementById('date');
-  // console.log(dom);
   let Time = new Date();
-  // console.log(`${Time.getHours()}:${Time.getMinutes()}`);
 }

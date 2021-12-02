@@ -7,9 +7,9 @@ import { Tooltip } from 'antd';
 import { ImageRes } from '@/assets/img/control/index';
 import { connect } from 'dva';
 import { getChildAsset } from '@/services/monitoring';
-import { EQUIPMENT_STATUS_INFO } from '@/pages/helper';
+import { EQUIPMENT_STATUS_INFO, STATION_URL_ENUM } from '@/pages/helper';
 
-const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch }) => {
+const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType }) => {
   const emptyText = '- -';
   var timeOut = null;
 
@@ -72,7 +72,11 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch }) => {
       });
       const { deptNum = '', assetNum = '', assetType = '', assetName = '' } = assetInfo;
       const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
-      const response = await getChildAsset({ assetNum, systemType: assetType, viewId: 1 });
+      const response = await getChildAsset(STATION_URL_ENUM[stationType], {
+        assetNum,
+        systemType: assetType,
+        viewId: 1,
+      });
       const firstParent = response.parentMessage[0].assetName || ''; //第一个父级
 
       const crumbsArr = response.parentMessage?.length

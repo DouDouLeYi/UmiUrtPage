@@ -123,7 +123,6 @@ export default class DiffList extends Component {
     // returna>b?-1:(a==b?0:1);
   }
   cellRenderer_({ index, key, parent, style }) {
-    // console.log(parent)
     let { btnCol } = this.props.Arr;
     let styleName = styles.hover_normal;
     switch (btnCol) {

@@ -129,8 +129,6 @@ export default class OverView extends React.Component {
     // this.polygon.on("mouseup", () => {
     //   this.setState({
     //     isSetBounds: true
-    //   }, () => {
-    //     console.log(this.polygon, 92)
     //   })
     // });
 

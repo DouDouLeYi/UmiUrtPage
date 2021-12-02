@@ -88,7 +88,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
 
   //接口获取父级设备
   const getParentLevel = (assetNum, systemType) =>
-    getChildAsset({ assetNum, systemType, viewId: 1 });
+    getChildAsset('pv-control', { assetNum, systemType, viewId: 1 });
 
   const historyShow = async () => {
     //历史消息点击,已确认

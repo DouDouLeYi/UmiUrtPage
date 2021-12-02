@@ -1,19 +1,20 @@
 import React, { useEffect, useState, Fragment, memo } from 'react';
 import weatherIcon from './weather/data';
+import { HttpCode } from '#/utils/contacts';
 import { useInterval } from 'ahooks';
-import { getWeather } from '@/services/centralized';
+import { getBackstageWeather } from '@/services/weather';
 import styles from './style.less';
 import PropTypes from 'prop-types';
 
 function Weatherinformation({ stationInf = null, weatherInfo = null }) {
   const [weatherData, setWeatherData] = useState(null);
-  const [interval, setInterval] = useState(600000);
+  const [interval, setInterval] = useState(603000);
 
-  const getData = async (location, key) => {
-    const res = await getWeather({ location, key }); //天气信息请求
+  const getData = async (nums = []) => {
+    const res = await getBackstageWeather({ nums }); //天气信息请求
     // const warningData = await getWarning({ location, key })//警告信息请求
-    if (res && res.code === '200') {
-      setWeatherData(res.now);
+    if (res && res.statusCode === HttpCode.SUCCESS) {
+      setWeatherData(res.weatherInfoList[0].now);
     }
   };
 
@@ -21,7 +22,7 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
     if (weatherInfo) {
       setWeatherData(weatherInfo);
     } else {
-      getData(`${stationInf.longitude},${stationInf.latitude}`, 'd9984d12beff4c03b81e5e425d65e782');
+      getData(stationInf?.deptNum ? [stationInf?.deptNum] : []);
     }
     return () => {
       setInterval(null);
@@ -30,7 +31,7 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
 
   useInterval(
     () => {
-      getData(`${stationInf.longitude},${stationInf.latitude}`, 'd9984d12beff4c03b81e5e425d65e782');
+      getData(stationInf?.deptNum ? [stationInf?.deptNum] : []);
     },
     interval,
     { immediate: false },
@@ -44,9 +45,9 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
       </div>
       {weatherData !== null ? (
         <div className={styles.weather_wrap}>
-          <img src={weatherIcon[`Icon${weatherData.icon}`]} />
-          <p>{weatherData.text}</p>
-          <span>{weatherData.temp}°C</span>
+          <img src={weatherIcon[`Icon${weatherData.cond_code}`]} />
+          <p>{weatherData.cond_txt}</p>
+          <span>{weatherData.tmp}°C</span>
           {/* <img src={ImageRes.more_right} /> */}
         </div>
       ) : null}

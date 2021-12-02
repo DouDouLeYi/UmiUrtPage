@@ -610,7 +610,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       tableColumns = [],
       tableData = [],
     } = _slide;
-    if (isVisible) {
+    if (isVisible && !weatherInformationList.includes(deptNum)) {
       weatherInformationList.push(deptNum);
     }
     return (

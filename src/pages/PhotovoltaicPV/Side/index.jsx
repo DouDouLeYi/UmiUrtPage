@@ -158,7 +158,6 @@ const RightSidebar = forwardRef(({ checkDeptList, dispatch, firstEquipment, dept
 
   useEffect(() => {
     _onInit();
-    // console.log('history', window.location)
   }, []);
 
   useUnmount(() => {
