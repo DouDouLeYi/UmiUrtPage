@@ -502,6 +502,10 @@ class PhotovoltaicBody extends React.Component {
             // 西峡飞龙
             lastnode.setLocation(-760, -130);
             lastnode.setSize(2407.15, 1974.7);
+          } else if (menuDefault === 4703) {
+            // 上海通熠百丽
+            lastnode.setLocation(0, 50);
+            lastnode.setSize(1700, 3600);
           } else {
             lastnode.setLocation(0, 0);
             lastnode.setSize(1500, 915.7);
