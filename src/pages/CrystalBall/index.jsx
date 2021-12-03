@@ -30,6 +30,7 @@ let Num = 0,
   width = '';
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
+  location: global?.configure?.location || {},
 }))
 export default class CrystalBall extends controlMainBasePage {
   constructor(props) {
@@ -109,7 +110,8 @@ export default class CrystalBall extends controlMainBasePage {
           ifnum = false;
           _defaultMenu = Number(queryUid);
         }
-        const hrefDeptNum = this.props.history?.location?.query?.deptNum || '';
+        const hrefDeptNum = this.props?.location?.query?.deptNum || '';
+
         this.setState(
           {
             menulist: arr1,

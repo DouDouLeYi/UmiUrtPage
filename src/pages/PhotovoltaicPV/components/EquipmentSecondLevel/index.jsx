@@ -288,10 +288,7 @@ function EquipmentSecondLevel({
     //监听面包屑点击
     const { id, data } = crumbsItem;
     const { equipmentData } = state;
-    let _crumbsArr = state?.crumbsArr.splice(
-      _.findIndex(state?.crumbsArr, item => item.id === id) + 1,
-      state?.crumbsArr.length,
-    ); //删除面包屑渲染的数组
+    let _crumbsArr = state?.crumbsArr.filter(item => item.id !== id); //删除面包屑渲染的数组
 
     state.crumbsArr = _crumbsArr;
     if (id !== equipmentData.assetNum) {
@@ -309,7 +306,7 @@ function EquipmentSecondLevel({
     const { assetNum = '' } = firstEquipmentObj;
     if (assetNum !== state.equipmentData.assetNum) {
       //如果点击的标题是当前的设备不调用接口
-      let _crumbsArr = state.crumbsArr.splice(0, state?.crumbsArr.length); //全部删除面包屑渲染的数组
+      let _crumbsArr = []; //全部删除面包屑渲染的数组
       state.crumbsArr = _crumbsArr;
       state.equipmentData = { ...firstEquipmentObj }; //当前选中设备是首页父级设备
       state.titleEquipment = { ...firstEquipmentObj }; //左上角设备是首页父级设备
@@ -353,7 +350,7 @@ function EquipmentSecondLevel({
       if (count === 1) {
         if (assetNum === equipmentData.assetNum) {
           //点击相同的设备
-          _crumbsArr = _crumbsArr.splice(_crumbsArr.length - 1, 1); //删除面包屑路径最后一个值
+          _crumbsArr = _crumbsArr.filter(_cs => _cs?.id !== equipmentData.assetNum); //删除面包屑路径最后一个值
           if (_crumbsArr.length > 0) {
             //如果面包屑数组有值的话
             state.equipmentData = _crumbsArr[_crumbsArr.length - 1].data; //取面包屑数组最后一项 给当前选中的设备赋值

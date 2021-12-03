@@ -20,7 +20,7 @@ const flatArr = function(arr) {
   return rootarr;
 };
 
-const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global }) => {
+const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global, location }) => {
   if (!isMain() && !isTRSingle()) return <Empty isBorder={false} />;
   const [isDev, setDev] = React.useState(() => {
     if (isMain()) return false;
@@ -44,6 +44,7 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global })
           menuCode: globalData?.menuCode || '',
           currentUser: res?.dataPersonBody,
           buttonPermissions: permissionsList,
+          location: location,
         },
         successCallback: () => {
           setDev(false);
@@ -70,7 +71,10 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global })
     if (e.type === 'onChangeGlobalData') {
       dispatch({
         type: 'global/onSaveGlobalData',
-        payload: e.data,
+        payload: {
+          ...(e.data || {}),
+          location: location,
+        },
       });
     }
   };
