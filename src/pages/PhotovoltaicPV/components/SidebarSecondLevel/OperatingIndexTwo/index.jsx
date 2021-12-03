@@ -8,6 +8,7 @@ import VList from 'react-virtualized/dist/commonjs/List';
 import { getOperationIndex } from '@/services/pvControl';
 import { getDecimals } from '@/pages/PhotovoltaicPV/helper';
 import Tendency from './components/Tendency';
+import { OnHistory } from '#/utils/interactive';
 import { ImageRes } from '@/assets/img/control/index';
 import { HttpCode } from '#/utils/contacts';
 import { CODE_ENUM } from './helper';
@@ -15,7 +16,6 @@ import { isEmptyString } from '@/pages/Centralized/helper';
 import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import JKEmpty from '@/components/JKEmpty';
-import { history } from 'umi';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
@@ -148,9 +148,9 @@ function OperatingIndexTwo({ checkDeptList, deptList }) {
 
   const goPhotovoltaic = deptNum => {
     //跳转到光伏页面
-    history.push({
-      pathname: '/photovoltaic/crystalBall',
-      query: { deptNum: _.find(deptList, item => item.deptNum === deptNum)?.deptId || '' },
+    OnHistory({
+      path: '/photovoltaic/crystalBall',
+      params: { deptNum: _.find(deptList, item => item.deptNum === deptNum)?.deptId || '' },
     });
     state.selectFlag = deptNum;
   };
