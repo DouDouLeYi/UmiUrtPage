@@ -185,9 +185,9 @@ const Equipment = forwardRef(
           handelTab({ slide, deptInfo });
         } else {
           //双击
-          clearTimeout(timeOut);
-          clickCount = 0;
           handelDoubleTab({ slide, deptInfo });
+          clickCount = 0;
+          clearTimeout(timeOut);
         }
       }, 300);
     };

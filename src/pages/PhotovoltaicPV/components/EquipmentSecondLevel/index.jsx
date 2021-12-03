@@ -334,6 +334,7 @@ function EquipmentSecondLevel({
         _crumbsArr.push({ name: assetName, id: assetNum, data });
       }
     }
+    state.crumbsArr = [..._crumbsArr];
     changeCrumbs([..._crumbsArr]);
     request(data);
     getTabStyle();

@@ -17,12 +17,12 @@ import { ImageRes } from '@/assets/img/control/index';
 import { OPTION_LIST, WIDGET_SIDE, TITLE_ENUM, OPTION_ENUM } from './helper';
 import { POSITION_TYPE } from '@/pages/Centralized/components/SlideIn';
 import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
-import { URL_REQUEST_ENUM, clientMqtt, clearMqtt } from '@/pages/helper';
+import { URL_REQUEST_ENUM, clientMqtt, clearMqtt, STATION_URL_ENUM } from '@/pages/helper';
 import { getStationSide, getEquipmentSide, getChildAsset } from '@/services/monitoring';
 import styles from './style.less';
 
 const RightSidebar = forwardRef(
-  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay }, ref) => {
+  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType }, ref) => {
     /**
      *
      * @param deptViewType //右侧边栏切换
@@ -211,6 +211,7 @@ const RightSidebar = forwardRef(
               ''}`,
             closeIcon: ImageRes.close,
             type,
+            stationType: STATION_URL_ENUM[stationType],
             crumbsColor: '#6CF9F9',
             paramData: state.paramData,
             firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : firstEquipment,
@@ -359,6 +360,7 @@ export default connect(
       checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
       deptList: PhotovoltaicTV?.deptList || [], //所有场站信息
       disPlay: PhotovoltaicTV?.disPlay || '', //所有场站信息
+      stationType: PhotovoltaicTV.stationType || '',
     };
   },
   null,

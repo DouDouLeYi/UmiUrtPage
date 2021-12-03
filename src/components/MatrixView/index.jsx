@@ -437,7 +437,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         assetInfo = {},
         assetInfo: { assetName = '', assetType = '', assetNum = '' },
       },
-      dept = {},
+      deptInfo = {},
     } = obj;
     const { checkData } = state;
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
@@ -445,7 +445,8 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     setState({
       checkData: _slide,
     });
-    _props?.equipmentData && _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, dept });
+    _props?.equipmentData &&
+      _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
 
     _props.dispatch({
       type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
@@ -453,7 +454,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         firstEquipment: assetInfo,
       },
     });
-
+    let crumbsArr, firstParent;
     if (!_assetNum) {
       //根据场站类型获取url接口前缀
       const response = await getChildAsset(STATION_URL_ENUM[_props.stationType], {
@@ -461,34 +462,33 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         systemType: assetType,
         viewId: 1,
       });
-      const firstParent =
-        (response?.parentMessage?.length && response?.parentMessage[0].assetName) || ''; //第一个父级
+      firstParent = (response?.parentMessage?.length && response?.parentMessage[0].assetName) || ''; //第一个父级
 
-      const crumbsArr = response?.parentMessage?.length
+      crumbsArr = response?.parentMessage?.length
         ? _.map(response?.parentMessage, item => ({
             name: item.assetName,
             id: item.assetNum,
             data: item,
           }))
         : [];
-
-      hocModal.show(
-        {
-          title: `${dept?.deptNumDesc || ''}#${firstParent || assetName}`,
-          closeIcon: ImageRes.close,
-          crumbsColor: _props.crumbsColor || '',
-          type: 'realTime',
-          paramData: {},
-          stationType: STATION_URL_ENUM[_props.stationType],
-          firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
-          crumbsArr:
-            crumbsArr?.length > 2
-              ? crumbsArr.slice(1)
-              : crumbsArr.slice(crumbsArr.length - 1) || [],
-        },
-        _props.modalCom,
-      );
     }
+    hocModal.show(
+      {
+        title: `${deptInfo?.deptNumDesc || ''}#${firstParent || assetName}`,
+        closeIcon: ImageRes.close,
+        crumbsColor: _props.crumbsColor || '',
+        type: 'realTime',
+        paramData: {},
+        stationType: STATION_URL_ENUM[_props.stationType],
+        firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
+        crumbsArr: !crumbsArr?.length
+          ? []
+          : crumbsArr?.length > 2
+          ? crumbsArr.slice(1)
+          : crumbsArr.slice(crumbsArr.length - 1) || [],
+      },
+      _props.modalCom,
+    );
   };
 
   const tdClick = (val = {}) => {
