@@ -6,7 +6,7 @@ import { toolBarList } from './helper';
 import { getAssetList } from '@/services/energyStorageHistoryData';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
-import SearchPage from '@/components/SearchPage';
+import SearchPage from '@/components/SearchPage/newIndex.jsx';
 import { useSetState, useMount, useUpdateEffect, useUnmount } from 'ahooks';
 import { isArray } from 'lodash';
 import styles from './index.less';
