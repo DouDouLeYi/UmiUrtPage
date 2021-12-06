@@ -28,12 +28,16 @@ class EnergySearchPage extends React.Component {
   };
   constructor(props) {
     super(props);
-    this.state = {};
+    this.state = {
+      pageType: CONTENT_ENUM.ENUM_PROJECT,
+    };
   }
 
   componentDidMount() {}
 
   componentWillUnmount() {}
+
+  searchCallBack = () => {};
 
   render() {
     const { pageType = '' } = this.state;
