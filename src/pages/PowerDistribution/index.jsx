@@ -34,6 +34,7 @@ import { Tooltip, Spin, Empty, Select } from 'antd';
 import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
+import { formatPadding } from '@/pages/Centralized/Wiring/padding';
 
 const { Option } = Select,
   prefix = 'power';
@@ -59,7 +60,7 @@ class Tr_topology extends controlMainBasePage {
   };
   componentDidMount() {
     super.componentDidMount();
-    // mqttCentre.connect();
+    mqttCentre.connect();
     this.onInit();
   }
 
@@ -147,17 +148,69 @@ class Tr_topology extends controlMainBasePage {
   _onMessage(event) {
     // 第一次拖拽画布时回到原点bug修复
     if (event == 'space' && this.ifFirstDrag) {
-      let _canvas = this.canvasRef;
-      let rect = this.canvas.getRect();
-      this.canvas.translate(
-        _canvas.clientWidth / 2 - rect.center.x,
-        _canvas.clientHeight / 2 - rect.center.y,
-      );
+      // let _canvas = this.canvasRef;
+      // let rect = this.canvas.getRect();
+      // this.canvas.translate(
+      //   _canvas.clientWidth / 2 - rect.center.x,
+      //   _canvas.clientHeight / 2 - rect.center.y,
+      // );
       this.ifFirstDrag = false;
     }
+    //  点击选中事件
+    if (event == 'node') {
+      // console.log(data);
+    }
+  }
+  _nodeMouseover(e) {
+    this.setState({
+      nodeX: e.offsetX,
+      nodeY: e.offsetY,
+    });
   }
 
-  _Topology = async draw_data => {
+  getViewCenter(viewPadding) {
+    const padding = formatPadding(viewPadding);
+    let _canvas = this.canvasRef;
+    return {
+      x: (_canvas.clientWidth - padding[1] - padding[3]) / 2 + padding[3],
+      y: (_canvas.clientHeight - padding[0] - padding[2]) / 2 + padding[0],
+    };
+  }
+  centerView(padding) {
+    if (!this.hasView()) return;
+    const rect = this.canvas && this.canvas.getRect();
+    const viewCenter = this.getViewCenter(padding);
+    const { center } = rect;
+    this.canvas && this.canvas.translate(viewCenter.x - center.x, viewCenter.y - center.y);
+    return true;
+  }
+  hasView() {
+    const rect = this.canvas && this.canvas.getRect();
+    return !(rect.width === 99999 || rect.height === 99999);
+  }
+  fitView() {
+    if (!this.hasView()) return;
+    // 1. 重置画布尺寸为容器尺寸
+    let pad = 2;
+    const { parentElem } = this.canvas;
+    const { offsetWidth: width, offsetHeight: height } = parentElem;
+    this.canvas.resize({
+      width,
+      height,
+    });
+    // 2. 图形居中
+    this.centerView(pad);
+    // 3. 获取设置的留白值
+    const padding = formatPadding(pad);
+    // 4. 获取图形尺寸
+    const rect = this.canvas.getRect();
+    // 6. 计算缩放比
+    const w = (width - padding[1] - padding[3]) / rect.width;
+
+    this.canvas.scale(w);
+  }
+
+  async _Topology(draw_data) {
     const canvasOptions = {
       on: this._onMessage.bind(this),
     };
@@ -170,6 +223,7 @@ class Tr_topology extends controlMainBasePage {
       Data.locked = 1;
       // 第一次根据数据渲染
       this.canvas.open(Data);
+      this.fitView();
       let rect = this.canvas.getRect();
       let data = this.canvas.data;
 
@@ -184,25 +238,19 @@ class Tr_topology extends controlMainBasePage {
         _canvas.clientHeight / 2 - rect.center.y,
       );
       // 缩放自适应
-      this._canvasScale.call(
-        this,
-        _canvas.clientWidth,
-        _canvas.clientHeight,
-        rect.width,
-        rect.height,
-      );
+      this._canvasScale(_canvas.clientWidth, _canvas.clientHeight, rect.width, rect.height);
       this._iconRender.call(this, data.pens, draw_data.data, true, canvasOptions);
 
       this.setState({
         main_select: draw_data.list,
       });
-      // await this.mqttClient();
+      await this.mqttClient();
       //延时重绘一次 解决开始iconfont可能加载不出来的bug
       setTimeout(() => {
         this.canvas.render();
       }, 500);
     }
-  };
+  }
 
   _iconRender(pens, data, first, canvasOptions) {
     pens.map(item => {
@@ -252,16 +300,10 @@ class Tr_topology extends controlMainBasePage {
   // 递归判断边界实现居中及满屏展示
   _canvasScale(c_w, c_h, r_w, r_h) {
     if (c_w < r_w || c_h < r_h) {
-      this.canvas.scale(0.95);
+      this.canvas.scale(0.9);
       let _canvas = this.canvasRef;
       let rect = this.canvas.getRect();
-      this._canvasScale.call(
-        this,
-        _canvas.clientWidth,
-        _canvas.clientHeight,
-        rect.width,
-        rect.height,
-      );
+      this._canvasScale(_canvas.clientWidth, _canvas.clientHeight, rect.width, rect.height);
     }
   }
 
