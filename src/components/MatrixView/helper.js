@@ -50,7 +50,7 @@ export const setSiteData = (data = {}, parts = {}, site = {}) => {
         dataObj[assetNum] = { ..._l }; // 所有数据
         if (listObj.has(_d) && isFilter) {
           listObj.get(_d)[_d]?.list?.set(assetNum || '', assetNum || '');
-        } else if (isFilter) {
+        } else if ((!listObj.has(_d) && !isFilter) || isFilter) {
           let _listObj = new window.Map();
           listObj.set(_d, {
             [_d]: {

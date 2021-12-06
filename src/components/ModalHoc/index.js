@@ -55,7 +55,7 @@ const ModalHoc = function(WarpComComponent) {
     };
 
     const titleClick = () => {
-      if (props.stationType === URL_REQUEST_ENUM.ENERGYSTORAGE) return;
+      if (props.stationType !== URL_REQUEST_ENUM.PV_CONTROL) return;
       setTitleData({ ...props });
       crumbsArr.splice(0, crumbsArr.length);
       setCrumbs([...crumbsArr]);
@@ -78,7 +78,7 @@ const ModalHoc = function(WarpComComponent) {
               <div
                 onClick={titleClick}
                 className={`${
-                  props.stationType === URL_REQUEST_ENUM.ENERGYSTORAGE ? styles.nod : styles.poi
+                  props.stationType !== URL_REQUEST_ENUM.PV_CONTROL ? styles.nod : styles.poi
                 }`}
               >
                 {title}

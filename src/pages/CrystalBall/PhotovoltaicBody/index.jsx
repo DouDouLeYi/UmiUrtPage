@@ -37,7 +37,6 @@ var _CANVAS = '',
 class PhotovoltaicBody extends React.Component {
   constructor() {
     super();
-    ('');
     this.state = {
       stage: '',
       name: 'a',
@@ -96,9 +95,6 @@ class PhotovoltaicBody extends React.Component {
   // 画布创建函数 根据不同值 不同状态等进行不同画布的渲染
   async _creatNode_(CrystalBallData, first, other) {
     try {
-      // TODO
-      // let { localtionImg } = this.props.data;
-      // await this.getBase64Image(localtionImg).then(res => (localtionImg = res));
       let { showNum, view, menuDefault, localtionImg } = this.props.data;
       this.setState({
         CrystalBallData: CrystalBallData,

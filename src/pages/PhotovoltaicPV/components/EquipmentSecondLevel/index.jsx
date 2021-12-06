@@ -288,7 +288,7 @@ function EquipmentSecondLevel({
     //监听面包屑点击
     const { id, data } = crumbsItem;
     const { equipmentData } = state;
-    let _crumbsArr = state?.crumbsArr.filter(item => item.id !== id); //删除面包屑渲染的数组
+    let _crumbsArr = state?.crumbsArr.filter(item => item.id === id); //删除面包屑渲染的数组
 
     state.crumbsArr = _crumbsArr;
     if (id !== equipmentData.assetNum) {

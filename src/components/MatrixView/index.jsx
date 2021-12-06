@@ -704,12 +704,15 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   };
 
   const renderSingleDept = obj => {
+    const { activeParts, checkData, sumObj, siteIDSet } = state;
     const { siteSingleData } = _props?.response,
       { index, key, parent, style } = obj,
-      _equipmentSlide = state.siteSingleIds[Object.keys(state.siteSingleIds)[index]] || {},
+      _equipmentSlide = {
+        ...(state.siteSingleIds[Object.keys(state.siteSingleIds)[index]] || {}),
+        deptNumDesc: [...(siteIDSet.values() || [])][index]?.deptNumDesc || '',
+      },
       { systemType, isAway, ids, longitude, latitude, deptNum } = _equipmentSlide,
       { height, width } = itemSize({ ...(size || {}), oW: 210, ...(_props?.itemSize || {}) });
-    const { activeParts, checkData, sumObj } = state;
     return (
       <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
         {({ measure, registerChild }) => (
