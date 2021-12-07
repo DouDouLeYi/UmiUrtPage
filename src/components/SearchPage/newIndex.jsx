@@ -31,7 +31,8 @@ class EnergySearchPage extends React.Component {
     super(props);
     this.state = {
       pageType: CONTENT_ENUM.ENUM_PROJECT, // 页面展示内容
-      classificationData: { 1: { val: '211' } }, // 分类筛选
+      isShowSearch: false, // 是否展示搜索框
+      classificationData: { 1: { val: '211', type: 'del' } }, // 分类筛选
     };
   }
 
@@ -41,32 +42,37 @@ class EnergySearchPage extends React.Component {
 
   searchCallBack = () => {};
 
+  showSearch = () => {
+    this.setState({
+      isShowSearch: true,
+    });
+  };
+
   // 每一个选择项
-  renderSelectItem = (obj = {}, type = '') => {
+  renderSelectItem = (obj = {}) => {
+    const isDel = obj?.type === 'del';
     return (
-      <div className={styles.selectSlide}>
+      <div className={`${styles.selectSlide} ${isDel ? styles.activeSelectSlide : ''}`}>
         <span className={styles.selectSlide_text}>{obj?.val || ''}</span>
-        {type === 'del' ? (
-          <img src={ImageRes.close_fork} className={styles.selectSlide_del} />
-        ) : null}
+        {isDel ? <img src={ImageRes.close_fork} className={styles.selectSlide_del} /> : null}
       </div>
     );
   };
 
   render() {
-    const { pageType = '', classificationData = {} } = this.state;
+    const { classificationData = {}, isShowSearch } = this.state;
     const { requestAddress = {} } = this.props;
     return (
       <div className={styles.search_container}>
         <div className={styles.search_container_header}>
-          {pageType === CONTENT_ENUM.ENUM_PROJECT ? (
+          {!isShowSearch ? (
             <>
-              <div className={styles.sch_filterbox}>
+              <div className={styles.sch_filterbox} onClick={this.showSearch.bind(this)}>
                 {_.map(Object.keys(classificationData || {}), _c => {
                   return this.renderSelectItem(classificationData[_c] || {});
                 })}
               </div>
-              <div className={styles.sch_search}>
+              <div className={styles.sch_search} onClick={this.showSearch.bind(this)}>
                 <img src={ImageRes.energy_search} />
               </div>
             </>
