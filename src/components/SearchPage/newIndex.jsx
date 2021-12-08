@@ -101,7 +101,7 @@ class EnergySearchPage extends React.Component {
   // 请求项目列表
   getProjectListData = async () => {
     const { requestAddress = {} } = this.props;
-    const { activeProjectType = {}, classification = {} } = this.state;
+    const { activeProjectType = {}, classification = {}, classificationData = {} } = this.state;
     const params = {
       menuCode: this.props.menuCode || '',
       projectType: activeProjectType?.projectType || '',
@@ -118,6 +118,11 @@ class EnergySearchPage extends React.Component {
       });
       _.forEach(Object.keys({ ...(rj?.dataObj || {}) }), _r => {
         _classificationPreselectedType[_r] = {};
+        _.forEach(rj?.dataObj[_r]?.dataList || [], _rd => {
+          if (classificationData[_rd?.code]) {
+            _classificationPreselectedType[_r][_rd?.code] = { ...(_rd || {}) };
+          }
+        });
       });
       this.setState({
         spinLoading: false,
@@ -330,8 +335,8 @@ class EnergySearchPage extends React.Component {
           activeProjectType: _activeProjectType,
           spinLoading: true,
         },
-        () => {
-          this.getProjectListData();
+        async () => {
+          await this.getProjectListData();
         },
       );
     }
