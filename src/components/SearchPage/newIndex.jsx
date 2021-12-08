@@ -12,6 +12,7 @@ import { CONTENT_ENUM, CLASSIFICATION_ENUM, handleNodes, handleCheck } from './h
 import { getDeptType, getDeptList } from './services/index.js';
 import PropTypes from 'prop-types';
 
+// isBack: 2(一直灭)  0(选择性)  1(一直亮)
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
 }))
@@ -231,13 +232,20 @@ class EnergySearchPage extends React.Component {
 
   // 点击每个客户、省份、项目
   selectItemClick = (obj = {}) => {
-    const { classification = {}, activeClassification = {}, activeClassificationObj } = this.state;
+    const {
+      classification = {},
+      activeClassification = {},
+      activeClassificationObj = {},
+      classificationData = {},
+    } = this.state;
     const { checkType = '' } = this.props;
     let _classification = JSON.parse(JSON.stringify(classification)),
       _activeClassificationObj = { ...(activeClassificationObj || {}) };
     _.forEach(_classification[activeClassification?.code]?.dataList || [], _c => {
       if (_c?.code === obj?.code) {
-        _c.isActive = !_c.isActive;
+        _c.isActive = _activeClassificationObj[_c?.code]
+          ? !_activeClassificationObj[_c?.code]?.isActive
+          : !classificationData[_c?.code]?.isActive;
       }
       if (_c?.code !== obj?.code && checkType === 'radio') {
         _c.isActive = false;
@@ -272,9 +280,11 @@ class EnergySearchPage extends React.Component {
       classificationData = {},
       activeProjectType = {},
       activeClassification = {},
+      projectData = {},
     } = this.state;
     let _classificationData = { ...classificationData },
       _classificationPreselectedType = { ...classificationPreselectedType },
+      _projectData = { ...(projectData || {}) },
       _classification = { ...(this.newClassification || {}) };
 
     _.forEach(Object.keys(_classification || {}), _c => {
@@ -321,12 +331,16 @@ class EnergySearchPage extends React.Component {
       tmp,
       showCheckList: { ..._classificationPreselectedType },
     });
-    // console.log(tmp, 1)
     _.forEach(Object.keys(tmp || {}), _t => {
       _classification[_t].dataList = [];
       _.forEach(tmp[_t] || [], _st => {
         _classification[_t].dataList.push(allDataObj[_st]);
       });
+    });
+    _.forEach(Object.keys(_projectData || {}), _p => {
+      if (!tmp?.xiangmu?.includes(_p)) {
+        delete _projectData[_p];
+      }
     });
 
     if (type === 'success') {
@@ -335,6 +349,7 @@ class EnergySearchPage extends React.Component {
         classificationPreselectedType: _classificationPreselectedType,
         classification: _classification,
         renderFilterList: tmp?.xiangmu || [],
+        projectData: _projectData,
       });
       this.classificationClick({ type: 'btnSuccess' });
     } else {
@@ -378,12 +393,10 @@ class EnergySearchPage extends React.Component {
         key={obj?.code || id}
       >
         <div
-          className={`${styles.selectSlide} ${isActive ? styles.activeSelectSlide : ''} ${
-            obj?.isBack === 2
+          className={`${styles.selectSlide} ${
+            obj?.isBack === 1 || (!obj?.isBack && isActive)
               ? styles.activeSelectSlide
-              : obj?.isBack === 1
-              ? styles.selectSlide
-              : ''
+              : styles.selectSlide
           }`}
           onClick={this.selectItemClick.bind(this, obj)}
         >
@@ -440,7 +453,7 @@ class EnergySearchPage extends React.Component {
                     <span>{slide?.val || ''}</span>
                     <div className={styles.csw_slide_label}>
                       {_.map(slide?.nodes.filter(_n => _n !== slide?.code) || [], _l => {
-                        return this.renderSelectItem({ ...allDataObj[_l], isBack: 1 });
+                        return this.renderSelectItem({ ...allDataObj[_l], isBack: 2 });
                       })}
                     </div>
                   </div>
@@ -564,7 +577,7 @@ class EnergySearchPage extends React.Component {
                   _.map(
                     Object.values(classificationData || {}).sort((a, b) => a.sort - b.sort),
                     (_c, _i) => {
-                      return this.renderSelectItem({ ...(_c || {}), isBack: 2 }, _i);
+                      return this.renderSelectItem({ ...(_c || {}), isBack: 1 }, _i);
                     },
                   )
                 ) : (
