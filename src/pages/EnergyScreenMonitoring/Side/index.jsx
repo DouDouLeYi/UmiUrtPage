@@ -9,7 +9,7 @@ import hocModal from '@/components/ModalHoc';
 import SidebarSecondLevel from '../components/SidebarSecondLevel';
 import EquipmentSecondLevel from '../components/EquipmentSecondLevel';
 import SlideInModal from '@/pages/Centralized/components/SlideIn';
-import AlertFloat from '@/pages/PhotovoltaicPV/Modal/AlertFloat';
+import AlertFloat from '@/pages/EnergyScreenMonitoring/components/AlertFloat';
 import { voice } from '@/utils/voice';
 import { isArray, omit, map } from 'lodash';
 import { HttpCode } from '#/utils/contacts';

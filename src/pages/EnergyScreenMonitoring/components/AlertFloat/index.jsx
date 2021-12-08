@@ -1,6 +1,6 @@
-import hocModal from '#/components/ModalHoc';
+import hocModal from '@/components/ModalHoc';
 import FaultModal from '@/pages/Centralized/components/FaultModal';
-import AlertModal from '#/components/AlertModal';
+import AlertModal from '@/components/AlertModal';
 
 class AlertFloat extends FaultModal {
   constructor(props) {
