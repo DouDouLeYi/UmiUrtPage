@@ -92,7 +92,7 @@ class Tr_topology extends controlMainBasePage {
       deptNum: '',
       deptId: this.state.deptId.toString(),
       prefix: prefix,
-      callBack: this._clientMessage.call(this),
+      callBack: this._clientMessage.bind(this),
     });
   };
 
@@ -309,9 +309,7 @@ class Tr_topology extends controlMainBasePage {
 
   // 接收mqtt数据
   _clientMessage(message) {
-    let msg = String.fromCharCode.apply(null, message);
-    let res = JSON.parse(msg);
-    this._iconRender.call(this, this.canvas.data.pens, res, false);
+    this._iconRender.call(this, this.canvas.data.pens, message, false);
   }
 
   // 注册图形
