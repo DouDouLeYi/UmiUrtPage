@@ -28,7 +28,7 @@ export const clientMqtt = (obj = {}) => {
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
       case 'energy':
-        topic = `${'test' || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
+        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
       default:
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${deptNum ||
