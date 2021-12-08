@@ -229,10 +229,13 @@ export default class Sider extends controlMainBasePage {
   };
 
   voiceStr = n => {
-    const isNot = n.eventState === SECONDARY_HEAD_STATE.notEliminated;
+    const isNot = n.eventState === SECONDARY_HEAD_STATE.notEliminated,
+      isText = n?.disPlay !== '1';
     return `${moment(isNot ? n?.createAt || '' : n?.updateAt || '').format(
       'YYYY-MM-DD HH:mm:ss',
-    )} ${n?.name || ''}：${n?.content || ''}状态：${isNot ? '动作' : '复归'}`;
+    )} ${n?.name || ''}：${n?.content || ''}${isText ? '状态：' : ''}${
+      isText ? (isNot ? '动作' : '复归') : ''
+    }`;
   };
 
   _clientMessage = async (res, key = '') => {
