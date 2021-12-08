@@ -106,7 +106,7 @@ const handleCheck1 = (dataList, o) => {
 };
 
 export const handleCheck = (obj = {}) => {
-  let { list = [], tmp = {}, showCehckList } = obj;
+  let { list = [], tmp = {}, showCheckList } = obj;
   let _obj = { list: [], role: '' };
 
   list.forEach(_l => {
@@ -119,18 +119,18 @@ export const handleCheck = (obj = {}) => {
   let rC = _obj?.list;
   let rcs = rC.map(m => m.code);
   tmp[_obj.role] = rcs;
-  [...(showCehckList[_obj.role]?.values() || [])]?.filter(_r => {
+  Object.values(showCheckList[_obj.role] || {})?.filter(_r => {
     if (rcs?.includes(_r?.code)) {
-      showCehckList[_r.role].set(_r?.code, _r);
+      showCheckList[_obj.role][_r?.code] = { ...(_r || {}) };
     } else {
-      showCehckList[_r.role].delete(_r?.code);
+      delete showCheckList[_obj.role][_r?.code];
     }
   });
   handleCheck({
-    list: !showCehckList[_obj.role]?.size
+    list: !Object.keys(showCheckList[_obj.role])?.length
       ? rC
-      : rC.filter(_rc => showCehckList[_obj.role].has(_rc.code)),
+      : rC.filter(_rc => showCheckList[_obj.role][_rc?.code]),
     tmp: tmp,
-    showCehckList,
+    showCheckList,
   });
 };

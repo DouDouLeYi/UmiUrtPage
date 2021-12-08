@@ -5,10 +5,10 @@ import Empty from '#/components/Empty/index';
 import TRButton from '#/components/TRButton';
 import TRSearch from '@/components/TRSeach';
 import { connect } from 'dva';
-import { Spin } from 'antd'; //Tooltip
+import { Spin, Tooltip } from 'antd';
 import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
-import { CONTENT_ENUM, CLASSIFICATION_ENUM, handleNodes } from './helper'; //handleCheck
+import { CONTENT_ENUM, CLASSIFICATION_ENUM, handleNodes, handleCheck } from './helper';
 import { getDeptType, getDeptList } from './services/index.js';
 import PropTypes from 'prop-types';
 
@@ -36,15 +36,18 @@ class EnergySearchPage extends React.Component {
       pageType: CONTENT_ENUM.ENUM_PROJECT, // 页面展示内容
       isShowSearch: false, // 是否展示搜索框
       classification: {}, // 分类筛选组合
+      classificationPreselectedType: {},
+      allDataObj: {}, // 所有数据源
 
+      activeClassificationObj: null,
       hoverClassificationProject: {}, // 滑过项目列表
+      activeClassification: {}, // 当前打开的分类类型
       activeProjectType: {}, // 选中的项目类型
       classificationData: {}, // 分类筛选选中内容
       projectData: {}, // 项目筛选选中内容
-      searchProjectData: {}, // 项目筛选选中内容
-      allDataObj: {}, // 所有数据源
-
+      searchProjectData: {}, // 搜索页项目筛选选中内容
       renderFilterList: [], // 要展示的项目
+      treeDataList: [], // 初始化树形结构
     };
   }
 
@@ -64,7 +67,7 @@ class EnergySearchPage extends React.Component {
     let res = await getDeptType({}, this.props.requestAddress?.type || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
       let _list = _.map(res?.data || [], _t => {
-        return { ..._t, val: _t?.projectType || '', code: _t?.projectCode || '' };
+        return { ..._t, val: _t?.projectType || '', code: _t?.projectCode || '', role: 'project' };
       });
       const _classification = {
         ...(classification || {}),
@@ -105,11 +108,15 @@ class EnergySearchPage extends React.Component {
     let res = await getDeptList(params, requestAddress?.data || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
       let rj = handleNodes(res?.data || []);
-      let _renderFilterList = [];
+      let _renderFilterList = [],
+        _classificationPreselectedType = { project: {} };
       _.forEach(Object.keys({ ...(rj?.showDataSets || {}) }), _r => {
         if (rj?.showDataSets[_r]?.role === CLASSIFICATION_ENUM.xiangmu.code) {
           _renderFilterList.push(_r);
         }
+      });
+      _.forEach(Object.keys({ ...(rj?.dataObj || {}) }), _r => {
+        _classificationPreselectedType[_r] = {};
       });
       this.setState({
         spinLoading: false,
@@ -117,6 +124,8 @@ class EnergySearchPage extends React.Component {
         allDataObj: { ...(rj?.showDataSets || {}) },
         classification: { ...(classification || {}), ...(rj?.dataObj || {}) },
         renderFilterList: _renderFilterList,
+        classificationPreselectedType: _classificationPreselectedType,
+        treeDataList: rj?.list || [],
       });
     } else {
       this.setState({
@@ -220,6 +229,119 @@ class EnergySearchPage extends React.Component {
     });
   };
 
+  // 点击每个客户、省份、项目
+  selectItemClick = (obj = {}) => {
+    const { classification = {}, activeClassification = {}, activeClassificationObj } = this.state;
+    const { checkType = '' } = this.props;
+    let _classification = JSON.parse(JSON.stringify(classification)),
+      _activeClassificationObj = { ...(activeClassificationObj || {}) };
+    _.forEach(_classification[activeClassification?.code]?.dataList || [], _c => {
+      if (_c?.code === obj?.code) {
+        _c.isActive = !_c.isActive;
+      }
+      if (_c?.code !== obj?.code && checkType === 'radio') {
+        _c.isActive = false;
+      }
+
+      if (_c?.isActive) _activeClassificationObj[_c?.code] = { ...(_c || {}) };
+      else delete _activeClassificationObj[_c?.code];
+    });
+
+    this.newClassification = { ...(_classification || {}) };
+    this.setState({
+      activeClassificationObj: _activeClassificationObj,
+    });
+  };
+
+  // 点击分类类型
+  classificationClick = (obj = {}) => {
+    const { classification = {} } = this.state;
+    if (!Object.keys(obj)?.length) this.selectItemClick();
+    this.newClassification = JSON.parse(JSON.stringify(classification));
+
+    this.setState({
+      activeClassification: obj,
+      activeClassificationObj: null,
+    });
+  };
+
+  classificationBtnClick = (type = '') => {
+    const {
+      allDataObj = {},
+      classificationPreselectedType = {},
+      classificationData = {},
+      activeProjectType = {},
+      activeClassification = {},
+    } = this.state;
+    let _classificationData = { ...classificationData },
+      _classificationPreselectedType = { ...classificationPreselectedType },
+      _classification = { ...(this.newClassification || {}) };
+
+    _.forEach(Object.keys(_classification || {}), _c => {
+      _.forEach(_classification[_c]?.dataList || [], _d => {
+        if (_d?.isActive) {
+          _classificationData[_d?.code] = {
+            ..._d,
+            isActive: true,
+            sort: Object.keys(_classificationData)?.length + 1,
+          };
+          _classificationPreselectedType[_d?.role][_d?.code] = _d;
+        } else {
+          delete _classificationPreselectedType[_d?.role][_d?.code];
+          delete _classificationData[_d?.code];
+        }
+      });
+    });
+    const _activeProjectType =
+      _classificationPreselectedType?.project[
+        Object.keys(_classificationPreselectedType?.project || {})[0]
+      ] || {};
+    if (
+      type === 'success' &&
+      activeClassification?.code === 'project' &&
+      JSON.stringify(activeProjectType) !== JSON.stringify(_activeProjectType)
+    ) {
+      this.setState(
+        {
+          activeProjectType: _activeProjectType,
+          spinLoading: true,
+        },
+        () => {
+          this.getProjectListData();
+        },
+      );
+    }
+    let tmp = {},
+      treeData = [...this.state.treeDataList];
+    // list: 最高级    showCheckList: 已选项
+    handleCheck({
+      list: !Object.keys(_classificationPreselectedType?.kehu)?.length
+        ? treeData
+        : Object.values(_classificationPreselectedType?.kehu || {}),
+      tmp,
+      showCheckList: { ..._classificationPreselectedType },
+    });
+    // console.log(tmp, 1)
+    _.forEach(Object.keys(tmp || {}), _t => {
+      _classification[_t].dataList = [];
+      _.forEach(tmp[_t] || [], _st => {
+        _classification[_t].dataList.push(allDataObj[_st]);
+      });
+    });
+
+    if (type === 'success') {
+      this.setState({
+        classificationData: _classificationData,
+        classificationPreselectedType: _classificationPreselectedType,
+        classification: _classification,
+        renderFilterList: tmp?.xiangmu || [],
+      });
+      this.classificationClick({ type: 'btnSuccess' });
+    } else {
+      this.selectItemClick();
+    }
+  };
+
   // 标题
   renderH3Title = (obj = {}) => {
     return (
@@ -243,30 +365,33 @@ class EnergySearchPage extends React.Component {
 
   // 每一个选择项
   renderSelectItem = (obj = {}, id) => {
-    const isDel = obj?.type === 'del';
+    const { activeClassificationObj } = this.state;
+    const isDel = obj?.type === 'del',
+      isActive = activeClassificationObj
+        ? activeClassificationObj[obj?.code]?.isActive
+        : obj?.isActive;
     return (
-      <div
+      <Tooltip
+        placement="topLeft"
+        title={obj?.val || ''}
+        overlayStyle={{ fontSize: 12 }}
         key={obj?.code || id}
-        className={`${styles.selectSlide} ${isDel ? styles.activeSelectSlide : ''}`}
       >
-        <span className={styles.selectSlide_text}>{obj?.val || ''}</span>
-        {isDel ? <img src={ImageRes.close_fork} className={styles.selectSlide_del} /> : null}
-      </div>
+        <div
+          className={`${styles.selectSlide} ${isActive ? styles.activeSelectSlide : ''} ${
+            obj?.isBack === 2
+              ? styles.activeSelectSlide
+              : obj?.isBack === 1
+              ? styles.selectSlide
+              : ''
+          }`}
+          onClick={this.selectItemClick.bind(this, obj)}
+        >
+          <span className={styles.selectSlide_text}>{obj?.val || ''}</span>
+          {isDel ? <img src={ImageRes.close_fork} className={styles.selectSlide_del} /> : null}
+        </div>
+      </Tooltip>
     );
-  };
-
-  classificationClick = (obj = {}) => {
-    let _classification = { ...(this.state.classification || {}) };
-    if (!Object.keys(obj)?.length) {
-      _.forEach(Object.keys(_classification || {}), _c => {
-        _classification[_c].isShowOpen = false;
-      });
-    } else {
-      _classification[obj?.code].isShowOpen = !obj?.isShowOpen;
-    }
-    this.setState({
-      classification: _classification,
-    });
   };
 
   // 搜索项目列表
@@ -279,6 +404,7 @@ class EnergySearchPage extends React.Component {
       searchProjectData = {},
       hoverClassificationProject = {},
       spinLoading,
+      classificationData = {},
     } = this.state;
     if (spinLoading) return this.renderLoading();
     const _projectData = {
@@ -288,7 +414,11 @@ class EnergySearchPage extends React.Component {
       <div className={styles.content_searchList}>
         <div className={styles.content_searchList_header}>
           {this.renderH3Title(obj)}
-          <div className={styles.csh_tip}>符合搜索条件的共有{renderFilterList?.length || 0}条</div>
+          {Object.keys(classificationData)?.length || pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? (
+            <div className={styles.csh_tip}>
+              符合搜索条件的共有{renderFilterList?.length || 0}条
+            </div>
+          ) : null}
         </div>
         <div className={styles.content_searchList_wrap}>
           {renderFilterList?.length ? (
@@ -310,7 +440,7 @@ class EnergySearchPage extends React.Component {
                     <span>{slide?.val || ''}</span>
                     <div className={styles.csw_slide_label}>
                       {_.map(slide?.nodes.filter(_n => _n !== slide?.code) || [], _l => {
-                        return this.renderSelectItem(allDataObj[_l]);
+                        return this.renderSelectItem({ ...allDataObj[_l], isBack: 1 });
                       })}
                     </div>
                   </div>
@@ -339,20 +469,32 @@ class EnergySearchPage extends React.Component {
               return this.renderSelectItem(_d);
             })}
           </div>
-          <div className={styles.classification_container_footer} />
+          <div className={styles.classification_container_footer}>
+            <div
+              className={`${styles.ccf_btn} ${styles.ccf_resetbtn}`}
+              onClick={this.classificationBtnClick.bind(this, 'reset')}
+            >
+              重置
+            </div>
+            <div
+              className={`${styles.ccf_btn} ${styles.ccf_successbtn}`}
+              onClick={this.classificationBtnClick.bind(this, 'success')}
+            >
+              确认
+            </div>
+          </div>
         </div>
         <div
           className={styles.classification_container_mask}
-          onClick={this.classificationClick.bind(this, {})}
+          onClick={this.classificationClick.bind(this, { type: 'mask' })}
         />
       </>
     );
   };
 
   renderProjectScreen = () => {
-    const { spinLoading, allDataObj = {}, classification = {} } = this.state;
+    const { allDataObj = {}, classification = {}, activeClassification = {} } = this.state;
     const { checkType = '' } = this.props;
-    if (spinLoading) return this.renderLoading();
     return (
       <div className={styles.content_project}>
         <div className={styles.content_project_header}>
@@ -383,7 +525,9 @@ class EnergySearchPage extends React.Component {
                         />
                       </div>
                     ) : null}
-                    {_c?.isShowOpen ? this.renderClassificationMask(_c) : null}
+                    {activeClassification?.code === _c?.code
+                      ? this.renderClassificationMask(_c)
+                      : null}
                   </div>
                 );
               },
@@ -417,9 +561,12 @@ class EnergySearchPage extends React.Component {
             <>
               <div className={styles.sch_filterbox} onClick={this.showSearch.bind(this, true)}>
                 {Object.keys(classificationData)?.length ? (
-                  _.map(Object.keys(classificationData || {}), (_c, _i) => {
-                    return this.renderSelectItem(classificationData[_c] || {}, _i);
-                  })
+                  _.map(
+                    Object.values(classificationData || {}).sort((a, b) => a.sort - b.sort),
+                    (_c, _i) => {
+                      return this.renderSelectItem({ ...(_c || {}), isBack: 2 }, _i);
+                    },
+                  )
                 ) : (
                   <span className={styles.sch_filterbox_tip}>搜索</span>
                 )}
