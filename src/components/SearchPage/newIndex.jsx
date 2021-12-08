@@ -231,8 +231,9 @@ class EnergySearchPage extends React.Component {
       }
     });
     let rj = handleNodes(treeDataList || []);
-    _.forEach(Object.keys(_classification?.projectType || {}), _cp => {
-      _classification.projectType[_cp].isActive = false;
+
+    _.forEach(_classification?.projectType?.dataList || [], _cp => {
+      _cp.isActive = false;
     });
     this.setState({
       isShowSearch: false,
@@ -325,7 +326,7 @@ class EnergySearchPage extends React.Component {
       ] || {};
     if (
       type === 'success' &&
-      activeClassification?.code === 'project' &&
+      activeClassification?.code === 'projectType' &&
       JSON.stringify(activeProjectType) !== JSON.stringify(_activeProjectType)
     ) {
       this.setState(
