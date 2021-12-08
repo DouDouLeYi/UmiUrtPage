@@ -5,25 +5,22 @@ export const CONTENT_ENUM = {
 
 export const CLASSIFICATION_ENUM = {
   kehu: {
-    sort: 3,
-    val: '客户',
-    isShowOpen: true,
-    label: 'kehu',
-    type: 'add',
+    sort: 2,
+    name: '客户',
+    isShowOpen: false,
+    code: 'kehu',
   },
   shengfen: {
-    sort: 4,
-    val: '省份',
-    isShowOpen: true,
-    label: 'shengfen',
-    type: 'add',
+    sort: 3,
+    name: '省份',
+    isShowOpen: false,
+    code: 'shengfen',
   },
   xiangmu: {
-    sort: 5,
-    val: '项目',
-    isShowOpen: true,
-    label: 'xiangmu',
-    type: 'add',
+    sort: 4,
+    name: '项目',
+    isShowOpen: false,
+    code: 'xiangmu',
   },
 };
 

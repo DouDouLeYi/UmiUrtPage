@@ -14,7 +14,6 @@
     align-items: center;
     width: 100%;
     height: 40px;
-    overflow: hidden;
     border-radius: 5px;
     .sch_filterbox {
       display: flex;
@@ -24,6 +23,12 @@
       padding-left: 4px;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px 0 0 5px;
+      &_tip {
+        margin-left: 16px;
+        padding-top: 2px;
+        color: #9da0a6;
+      }
     }
     .sch_search {
       display: flex;
@@ -33,12 +38,153 @@
       width: 46px;
       height: 100%;
       background: #18a0fb;
+      border-radius: 0 5px 5px 0;
       cursor: pointer;
       > img {
         width: 22px;
         height: 22px;
       }
     }
+  }
+  &_content {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
+  }
+  &_footer {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 80px;
+    text-align: center;
+    > button:first-child {
+      margin-right: 10px;
+    }
+  }
+  .spin {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 30px auto;
+  }
+
+  .content_project {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    &_header {
+      flex-shrink: 0;
+      margin-top: 6px;
+      .cph_box {
+        display: flex;
+        align-items: center;
+        &_slide {
+          position: relative;
+          .cbs_slide {
+            .selectSlide();
+
+            width: auto;
+            padding-left: 14px;
+            .selectSlide_text {
+              margin-right: 10px;
+            }
+            .selectSlide_del {
+              width: 4px;
+              height: 8px;
+              margin-right: 8px;
+              transform: rotate(90deg);
+            }
+            .selectSlide_del_sq {
+              transform: rotate(-90deg);
+            }
+          }
+          .cbs_slide_sq {
+            z-index: 29;
+          }
+        }
+      }
+    }
+  }
+  .content_searchList {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    &_header {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      .csh_tip {
+        margin-left: 18px;
+        color: #18a0fb;
+        font-size: 16px;
+      }
+    }
+    &_wrap {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      overflow: hidden auto;
+    }
+    .csw_slide {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 54px;
+      padding: 0 10px 0 14px;
+      border: 1px solid transparent;
+      border-bottom: solid 1px #56595c50;
+      cursor: pointer;
+      &_label {
+        display: flex;
+        align-items: center;
+      }
+    }
+    .csw_activeSlide {
+      background: rgba(24, 160, 251, 0.2);
+      border: 1px solid #18a0fb;
+    }
+  }
+  .classification_container {
+    position: absolute;
+    top: 40px;
+    left: 8px;
+    z-index: 19;
+    display: flex;
+    flex-direction: column;
+    width: 447px;
+    height: 385px;
+    background: #404040;
+    border-radius: 5px;
+    &_content {
+      display: flex;
+      flex-grow: 1;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      overflow: hidden auto;
+      > div {
+        margin: 8px 6px;
+      }
+    }
+    &_footer {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      height: 54px;
+      background: rgba(206, 208, 211, 0.1);
+    }
+  }
+  .classification_container_mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    width: 100%;
+    height: 100vh;
+    cursor: default;
   }
 }
 .selectSlide {
@@ -48,12 +194,13 @@
   justify-content: center;
   width: 76px;
   height: 26px;
-  margin: 0 12px;
+  margin: 0 8px;
   padding: 0 6px;
   color: #fff;
   font-size: 12px;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 13px;
+  cursor: pointer;
   .selectSlide_text {
     flex-grow: 1;
     overflow: hidden;
@@ -70,4 +217,13 @@
 }
 .activeSelectSlide {
   background: #18a0fb;
+}
+.title_h3 {
+  margin: 24px 0;
+  font-weight: bold;
+  font-size: 20px;
+  &_num {
+    font-weight: normal;
+    font-size: 16px;
+  }
 }

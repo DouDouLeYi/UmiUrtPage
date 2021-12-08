@@ -23,10 +23,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
     return {};
   });
 
-  useMount(() => {});
-
-  useUnmount(() => {});
-
   const onFocus = async () => {
     const params = {
       scn: 1,
@@ -48,6 +44,14 @@ const TRSearch = forwardRef((props = {}, ref) => {
       });
     }
   };
+
+  useMount(() => {
+    if (props.isFocus) {
+      onFocus();
+    }
+  });
+
+  useUnmount(() => {});
 
   const onChange = (e = {}) => {
     setState({
