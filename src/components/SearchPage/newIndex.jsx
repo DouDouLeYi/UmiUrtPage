@@ -126,7 +126,7 @@ class EnergySearchPage extends React.Component {
         classification: { ...(classification || {}), ...(rj?.dataObj || {}) },
         renderFilterList: _renderFilterList,
         classificationPreselectedType: _classificationPreselectedType,
-        treeDataList: rj?.list || [],
+        treeDataList: res?.data || [],
       });
     } else {
       this.setState({
@@ -222,11 +222,28 @@ class EnergySearchPage extends React.Component {
   btnSuccess = () => {};
 
   btnReset = () => {
+    const { allDataObj = {}, treeDataList = [], classification = {} } = this.state;
+    let renderFilterList = [],
+      _classification = { ...(classification || {}) };
+    _.forEach(Object.keys(allDataObj || {}), _a => {
+      if (allDataObj[_a]?.role === CLASSIFICATION_ENUM.xiangmu.code) {
+        renderFilterList.push(allDataObj[_a]?.code);
+      }
+    });
+    let rj = handleNodes(treeDataList || []);
+    _.forEach(Object.keys(_classification?.projectType || {}), _cp => {
+      _classification.projectType[_cp].isActive = false;
+    });
     this.setState({
       isShowSearch: false,
       projectData: {},
       activeProjectType: {},
       classificationData: {},
+      activeClassification: {},
+      activeClassificationObj: null,
+      classificationPreselectedType: {},
+      classification: { ...(_classification || {}), ...(rj?.dataObj || {}) },
+      renderFilterList,
     });
   };
 
