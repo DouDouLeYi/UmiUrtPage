@@ -1,5 +1,4 @@
 import ScreenBase from '@/base/ScreenBase';
-import { intervalUpdata } from '@/services';
 
 class EnergyScreen extends ScreenBase {
   constructor(props) {
@@ -8,11 +7,7 @@ class EnergyScreen extends ScreenBase {
     this.url = `https://datav.aliyuncs.com/share/d10664e34422149394040c7fc922c84c?uid=${this.uuid}&loginToken=${localStorage.dqtoken}`;
   }
 
-  componentDidMount() {
-    setInterval(async () => {
-      await intervalUpdata();
-    }, 1000 * 60 * 2);
-  }
+  componentDidMount() {}
 
   onMesssage(mes) {
     if (mes.event === 'broadcast_onfull') {

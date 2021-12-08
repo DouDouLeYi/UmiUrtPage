@@ -11,7 +11,6 @@ import ContentFrom from './ContentFrom/index';
 import EditScreenMonitoring from './editIndex';
 import hocModal from '@/components/ModalHoc';
 import AloneSelect from '@/components/AloneSelect';
-import { intervalUpdata } from '@/services';
 
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
@@ -33,9 +32,6 @@ class ScreenMonitoring extends controlMainBasePage {
   componentWillUnmount() {}
 
   componentDidMount() {
-    setInterval(async () => {
-      await intervalUpdata();
-    }, 1000 * 60 * 2);
     this.onInite();
   }
 

@@ -6,7 +6,6 @@ import ItemInformationTwo from './ItemInformationTwo';
 import { WIDGET_ENUM } from '@/pages/EnergyScreenMonitoring/Side/helper';
 import PropTypes from 'prop-types';
 import styles from './style.less';
-import { intervalUpdata } from '@/services';
 const { TabPane } = Tabs;
 
 export default function SidebarSecondLevel(props) {
@@ -29,9 +28,6 @@ export default function SidebarSecondLevel(props) {
       Comp: ItemInformationTwo,
     },
   ];
-  setInterval(async () => {
-    await intervalUpdata();
-  }, 1000 * 60 * 2);
 
   return (
     <div className={styles.second_level}>

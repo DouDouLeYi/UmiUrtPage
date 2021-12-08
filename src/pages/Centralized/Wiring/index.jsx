@@ -21,7 +21,6 @@ import { MQTT_TYPE_ENUM } from '../helper';
 import { MQTT_TIMERS } from '@/pages/Centralized/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { intervalUpdata } from '@/services';
 
 import {
   activityFinal,
@@ -100,9 +99,6 @@ export default class Wiring extends controlMainBasePage {
   }
 
   async componentDidMount() {
-    setInterval(async () => {
-      await intervalUpdata();
-    }, 1000 * 60 * 2);
     await this._onInit();
   }
   fdFun = (res, key = '') => {

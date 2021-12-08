@@ -11,7 +11,6 @@ import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { STATIONTYPE_ENUM } from '@/pages/helper';
 import { stationInformation } from '@/services/centralized';
-import { intervalUpdata } from '@/services';
 
 const getStionInfo = (array, selectId) => {
   let arr = array.filter(n => n.deptNum === selectId);
@@ -51,9 +50,6 @@ class Centralized extends controlMainBasePage {
     });
   }
   componentDidMount() {
-    setInterval(async () => {
-      await intervalUpdata();
-    }, 1000 * 60 * 2);
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
       payload: {
