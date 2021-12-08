@@ -337,6 +337,11 @@ class EnergySearchPage extends React.Component {
         },
         async () => {
           await this.getProjectListData();
+          _classificationPreselectedType = { ...(this.state.classificationPreselectedType || {}) };
+          _.forEach(Object.values(_classificationData || {}), _cc => {
+            if (!_classificationPreselectedType?.kehu[_cc?.code] && _cc?.role === 'kehu')
+              delete _classificationData[_cc?.code];
+          });
         },
       );
     }
