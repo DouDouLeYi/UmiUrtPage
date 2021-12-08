@@ -15,6 +15,7 @@ export default defineConfig({
   dva: {
     hmr: true,
   },
+  title: false,
   locale: {
     default: 'zh-CN',
     antd: true,
