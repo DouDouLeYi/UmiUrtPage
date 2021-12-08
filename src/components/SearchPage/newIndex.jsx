@@ -222,30 +222,26 @@ class EnergySearchPage extends React.Component {
   btnSuccess = () => {};
 
   btnReset = () => {
-    const { allDataObj = {}, treeDataList = [], classification = {} } = this.state;
-    let renderFilterList = [],
-      _classification = { ...(classification || {}) };
-    _.forEach(Object.keys(allDataObj || {}), _a => {
-      if (allDataObj[_a]?.role === CLASSIFICATION_ENUM.xiangmu.code) {
-        renderFilterList.push(allDataObj[_a]?.code);
-      }
-    });
-    let rj = handleNodes(treeDataList || []);
+    const { classification = {} } = this.state;
+    let _classification = { ...(classification || {}) };
 
     _.forEach(_classification?.projectType?.dataList || [], _cp => {
       _cp.isActive = false;
     });
-    this.setState({
-      isShowSearch: false,
-      projectData: {},
-      activeProjectType: {},
-      classificationData: {},
-      activeClassification: {},
-      activeClassificationObj: null,
-      classificationPreselectedType: {},
-      classification: { ...(_classification || {}), ...(rj?.dataObj || {}) },
-      renderFilterList,
-    });
+    this.setState(
+      {
+        spinLoading: true,
+        isShowSearch: false,
+        projectData: {},
+        activeProjectType: {},
+        classificationData: {},
+        activeClassification: {},
+        activeClassificationObj: null,
+      },
+      () => {
+        this.getProjectListData();
+      },
+    );
   };
 
   // 点击每个客户、省份、项目
@@ -356,9 +352,11 @@ class EnergySearchPage extends React.Component {
       });
     });
     _.forEach(Object.keys(_projectData || {}), _p => {
-      if (!tmp?.xiangmu?.includes(_p)) {
-        delete _projectData[_p];
-      }
+      _.forEach(Object.keys(tmp || {}), _t => {
+        if (tmp[_t] && !tmp[_t]?.includes(_p)) {
+          delete _projectData[_p];
+        }
+      });
     });
 
     if (type === 'success') {
