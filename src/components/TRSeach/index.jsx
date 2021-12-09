@@ -187,6 +187,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
         <div
           className={styles.search_mask}
           onClick={() => {
+            props?.showSearch && props?.showSearch(false);
             setState({ isShowSearchRecords: false });
           }}
         />

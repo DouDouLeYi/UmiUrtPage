@@ -8,7 +8,6 @@ import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import SearchPage from '@/components/SearchPage/newIndex.jsx';
 import { useSetState, useMount, useUpdateEffect, useUnmount } from 'ahooks';
-import { isArray } from 'lodash';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/control/index';
 import alert from '#/components/Alert';
@@ -34,13 +33,13 @@ const ToolbarWrap = forwardRef((props, ref) => {
   const assetOptionRef = useRef();
   const [assetOption, setAssetOption] = useState([]); // 设备数据
   const [state, setState] = useSetState({
-    activeDept: {},
-    echoList: new window.Map(),
     selectList: new window.Map(),
-    projectType: {},
-    allDataObj: {},
-    filterObj: {},
-    checkListObj: {},
+    renderFilterList: [],
+    projectData: {},
+    classificationData: {},
+    activeProjectType: {},
+    classification: {},
+    classificationPreselectedType: {},
   });
   const [assetValue, setAssetValue] = useState([]);
   const [openAssetSelect, setOpenAssetSelect] = useState(false);
@@ -145,46 +144,37 @@ const ToolbarWrap = forwardRef((props, ref) => {
         ...(props || {}),
         closeModal: obj => {
           const {
-            deptInfo = {},
-            allDataObj = {},
-            checkList,
+            renderFilterList = [],
+            projectData = {},
+            classificationData = {},
             activeProjectType = {},
-            filterObj = {},
-            checkListObj = {},
+            classification = {},
+            classificationPreselectedType = {},
           } = obj;
           setState({
-            activeDept: deptInfo,
-            echoList: checkList,
-            allDataObj,
-            projectType: activeProjectType,
-            filterObj,
-            checkListObj,
+            renderFilterList,
+            projectData,
+            classificationData,
+            activeProjectType,
+            classification,
+            classificationPreselectedType,
           });
-          setDeptNameValue(deptInfo.historyDeptName);
-          if (isArray(deptInfo.deptNum)) {
-            if (deptNumValue !== deptInfo.deptNum[0]) {
-              setDeptNumValue(deptInfo.deptNum[0]);
-              _getAssetData(deptInfo.deptNum[0]);
-              handleChangeVlaue([]);
-            }
-          } else {
-            setDeptNumValue(deptInfo.deptNum);
-            _getAssetData(deptInfo.deptNum);
-            if (deptNumValue !== deptInfo.deptNum) {
-              setDeptNumValue(deptInfo.deptNum);
-              _getAssetData(deptInfo.deptNum);
-              handleChangeVlaue([]);
-            }
+          const _deptInfo = Object.values(projectData)[0];
+          setDeptNameValue(_deptInfo?.val || '');
+          setDeptNumValue(_deptInfo?.code || '');
+          _getAssetData(_deptInfo?.code || '');
+          if (deptNumValue !== _deptInfo?.code) {
+            handleChangeVlaue([]);
           }
           hocModal.dismiss(true);
         },
         checkType: 'radio',
-        activeDept: { ...(state.activeDept || {}) },
-        echoList: state.echoList,
-        allDataObj: state.allDataObj,
-        projectType: state.projectType,
-        filterObj: state.filterObj,
-        checkListObj: state.checkListObj,
+        renderFilterList: state.renderFilterList,
+        projectData: state.projectData,
+        classificationData: state.classificationData,
+        activeProjectType: state.activeProjectType,
+        classification: state.classification,
+        classificationPreselectedType: state.classificationPreselectedType,
         requestAddress: {
           data: '/iot-history/historyData/item/show',
           type: '/iot-history/historyData/dept/type',
