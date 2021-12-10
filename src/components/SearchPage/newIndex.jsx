@@ -139,7 +139,7 @@ class EnergySearchPage extends React.Component {
       this.setState({
         spinLoading: false,
         classificationLoading: false,
-        allDataObj: { ...(rj?.showDataSets || {}) },
+        allDataObj: { ...(type === 'init' ? rj?.showDataSets || {} : this.state.allDataObj) },
         classification:
           type === 'init' && Object.keys(this.props.classification || {})?.length
             ? this.props.classification
@@ -247,7 +247,9 @@ class EnergySearchPage extends React.Component {
     const { allDataObj = {} } = this.state;
     let tmp = {},
       treeData = [...this.state.treeDataList],
-      _classification = { ...(classification || {}) },
+      _classification = {
+        ...(JSON.stringify(classification) === '{}' ? this.state.classification : classification),
+      },
       _projectData = { ...(projectData || {}) },
       _classificationData = { ...(classificationData || {}) };
     // list: 最高级    showCheckList: 已选项
@@ -299,7 +301,7 @@ class EnergySearchPage extends React.Component {
         pageType: CONTENT_ENUM.ENUM_PROJECT,
         isShowSearch: false,
         searchProjectData: {},
-        renderFilterList: tmp?.xiangmu || [],
+        renderFilterList: tmp?.tmp?.xiangmu || [],
       });
     } else if (type === 'success') {
       this.btnSuccess();
@@ -389,8 +391,11 @@ class EnergySearchPage extends React.Component {
             : classification,
         ),
       ),
-      _classificationData = { ...(classificationData || {}) },
-      _activeClassificationObj = { ...(activeClassificationObj || {}) };
+      _activeClassificationObj = JSON.parse(
+        JSON.stringify({
+          ...(activeClassificationObj ? activeClassificationObj : classificationData),
+        }),
+      );
     if (checkType !== 'radio' && JSON.stringify(this.newClassification) !== '{}') {
       _.forEach(Object.values(this.newClassification), _n => {
         _.forEach(_n?.dataList || [], _nd => {
@@ -399,16 +404,8 @@ class EnergySearchPage extends React.Component {
       });
     }
     _.forEach(_classification[activeClassification?.code]?.dataList || [], _c => {
-      const isClassificationData = _classificationData[_c.code];
-      if (isClassificationData) {
-        _classificationData[_c.code].isActive = !_classificationData[_c?.code]?.isActive;
-      }
       if (_c?.code === obj?.code) {
-        _c.isActive = _activeClassificationObj[_c?.code]
-          ? !_activeClassificationObj[_c?.code]?.isActive
-          : isClassificationData
-          ? _classificationData[_c?.code]?.isActive
-          : true;
+        _c.isActive = !_activeClassificationObj[_c?.code]?.isActive;
       }
       if (_c?.code !== obj?.code && checkType === 'radio') {
         _c.isActive = false;
@@ -457,7 +454,7 @@ class EnergySearchPage extends React.Component {
     } = this.state;
     const { checkType = '' } = this.props;
     let _classificationData = { ...classificationData },
-      _classificationPreselectedType = { ...classificationPreselectedType },
+      _classificationPreselectedType = JSON.parse(JSON.stringify(classificationPreselectedType)),
       _projectData = { ...(projectData || {}) },
       _allProject = { ...(allProject || {}) },
       _classification = { ...(this.newClassification || {}) };
@@ -560,7 +557,8 @@ class EnergySearchPage extends React.Component {
 
     delete _classificationData[obj?.code];
     delete _classificationPreselectedType[obj?.role][obj?.code];
-    if (obj?.role === CLASSIFICATION_ENUM.kehu.code || obj?.role === 'projectType') {
+    const isProject = obj?.role === 'projectType';
+    if (obj?.role === CLASSIFICATION_ENUM.kehu.code || isProject) {
       _classification[obj?.role]?.dataList?.forEach(_cd => {
         if (_cd?.code === obj?.code) {
           _cd.isActive = false;
@@ -577,13 +575,20 @@ class EnergySearchPage extends React.Component {
     _projectData = tmp?.projectData || {};
     _classificationData = tmp?.classificationData || {};
     _classification = tmp?.classification || {};
-    this.setState({
-      classificationData: _classificationData,
-      classificationPreselectedType: _classificationPreselectedType,
-      classification: _classification,
-      renderFilterList: tmp?.tmp?.xiangmu || [],
-      projectData: _projectData,
-    });
+    this.setState(
+      {
+        classificationData: _classificationData,
+        classificationPreselectedType: _classificationPreselectedType,
+        classification: _classification,
+        renderFilterList: tmp?.tmp?.xiangmu || [],
+        projectData: _projectData,
+        activeProjectType: {},
+        spinLoading: isProject,
+      },
+      () => {
+        if (isProject) this.getProjectListData();
+      },
+    );
     e.stopPropagation();
   };
 
