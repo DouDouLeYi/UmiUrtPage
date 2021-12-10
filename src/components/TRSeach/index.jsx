@@ -71,20 +71,11 @@ const TRSearch = forwardRef((props = {}, ref) => {
     });
   };
 
-  const searchRecordsClick = (slide = {}) => {
-    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
-    setState({
-      inpVal: slide?.record || '',
-      activeSearchRecords: slide,
-      isShowSearchRecords: false,
-    });
-  };
-
-  const searchData = async () => {
-    if (!state.inpVal) return;
+  const searchData = async (record = '') => {
+    if (!record) return;
     const params = {
       createTime: moment().unix() * 1000,
-      record: state.inpVal || '',
+      record: record || '',
       scn: 1,
     };
     let res = await insertHistoryRecord(params, props?.requestObj?.sea || '');
@@ -95,7 +86,17 @@ const TRSearch = forwardRef((props = {}, ref) => {
       isShowSearchRecords: false,
     });
     props?.searchDataFun &&
-      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: state?.inpVal || '' });
+      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
+  };
+
+  const searchRecordsClick = (slide = {}) => {
+    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
+    setState({
+      inpVal: slide?.record || '',
+      activeSearchRecords: slide,
+      isShowSearchRecords: false,
+    });
+    searchData(slide?.record || '');
   };
 
   const deleteSearch = async (slide = {}) => {
@@ -137,7 +138,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
           onChange={onChange}
           value={state.inpVal}
         />
-        <span className={styles.search_btn} onClick={searchData}>
+        <span className={styles.search_btn} onClick={() => searchData(state.inpVal)}>
           <img src={ImageRes.energy_search} />
         </span>
 

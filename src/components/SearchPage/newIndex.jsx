@@ -29,6 +29,7 @@ class EnergySearchPage extends React.Component {
     ...(this.props.allProject || {}),
   };
   newClassification = {};
+  projectListNum = this.props.projectListNum || 0;
   constructor(props) {
     super(props);
     this.state = {
@@ -136,10 +137,23 @@ class EnergySearchPage extends React.Component {
       _.forEach(Object.keys({ ...(rj?.dataObj || {}) }), _r => {
         _classificationPreselectedType[_r] = { ...(_classificationPreselectedType[_r] || {}) };
       });
+      if (
+        type === 'init' &&
+        !Object.keys(this.props.classification || {})?.length &&
+        !Object.keys(this.props.projectData || {})?.length
+      ) {
+        this.projectListNum = _renderFilterList?.length;
+      }
       this.setState({
         spinLoading: false,
         classificationLoading: false,
-        allDataObj: { ...(type === 'init' ? rj?.showDataSets || {} : this.state.allDataObj) },
+        allDataObj: {
+          ...(type === 'init' ||
+          Object.keys(this.props.classification || {})?.length ||
+          Object.keys(this.props.projectData || {})?.length
+            ? rj?.showDataSets || {}
+            : this.state.allDataObj),
+        },
         classification:
           type === 'init' && Object.keys(this.props.classification || {})?.length
             ? this.props.classification
@@ -294,8 +308,12 @@ class EnergySearchPage extends React.Component {
 
   // 页面按钮
   editTableFn = (type = '') => {
-    const { classificationPreselectedType = {} } = this.state;
-    let tmp = this.threeFun(classificationPreselectedType);
+    const {
+      classificationPreselectedType = {},
+      classificationData = {},
+      classification = {},
+    } = this.state;
+    let tmp = this.threeFun(classificationPreselectedType, classification, classificationData);
     if (type === 'cancel') {
       this.setState({
         pageType: CONTENT_ENUM.ENUM_PROJECT,
@@ -337,15 +355,17 @@ class EnergySearchPage extends React.Component {
         classification,
         classificationPreselectedType,
         allProject: _allProject,
+        projectListNum: this.projectListNum,
       };
     }
     this.props?.closeModal && this.props?.closeModal(params);
   };
 
-  btnReset = () => {
-    const { classification = {}, allProject = {} } = this.state;
+  btnReset = (type = '') => {
+    const { classification = {}, allProject = {}, classificationPreselectedType = {} } = this.state;
     const { checkType = '' } = this.props;
     let _classification = { ...(classification || {}) },
+      _classificationPreselectedType = {},
       _allProject = { ...(allProject || {}) };
     this.newClassification = {};
     _.forEach(_classification?.projectType?.dataList || [], _cp => {
@@ -356,16 +376,19 @@ class EnergySearchPage extends React.Component {
       _allProject.deptNum = 'all';
       _allProject.isActive = true;
     }
+    _.forEach(Object.keys(classificationPreselectedType), _c => {
+      _classificationPreselectedType[_c] = {};
+    });
     this.setState(
       {
-        spinLoading: true,
+        spinLoading: !type,
         isShowSearch: false,
         projectData: {},
         activeProjectType: {},
         classificationData: {},
         activeClassification: {},
         activeClassificationObj: null,
-        classificationPreselectedType: {},
+        classificationPreselectedType: _classificationPreselectedType,
         allProject: _allProject,
       },
       () => {
@@ -407,7 +430,7 @@ class EnergySearchPage extends React.Component {
       if (_c?.code === obj?.code) {
         _c.isActive = !_activeClassificationObj[_c?.code]?.isActive;
       }
-      if (_c?.code !== obj?.code && checkType === 'radio') {
+      if ((_c?.code !== obj?.code && checkType === 'radio') || !obj?.code) {
         _c.isActive = false;
       }
       if (checkType === 'radio') {
@@ -416,15 +439,19 @@ class EnergySearchPage extends React.Component {
       }
     });
     if (checkType !== 'radio') {
-      if (!_activeClassificationObj[obj?.code]) {
-        _activeClassificationObj[obj?.code] = { ...(obj || {}), isActive: !obj?.isActive };
+      if (!obj?.code) {
+        _activeClassificationObj = {};
       } else {
-        delete _activeClassificationObj[obj?.code];
+        if (!_activeClassificationObj[obj?.code]) {
+          _activeClassificationObj[obj?.code] = { ...(obj || {}), isActive: !obj?.isActive };
+        } else {
+          delete _activeClassificationObj[obj?.code];
+        }
       }
     }
     this.newClassification = { ...(_classification || {}) };
     if (obj?.code === 'all' && !obj?.isActive) {
-      this.btnReset();
+      this.btnReset('all');
     }
     this.setState({
       activeClassificationObj: _activeClassificationObj,
@@ -499,6 +526,11 @@ class EnergySearchPage extends React.Component {
               _cc?.role === CLASSIFICATION_ENUM.kehu.code
             )
               delete _classificationData[_cc?.code];
+            if (
+              !_classificationPreselectedType?.shengfen[_cc?.code] &&
+              _cc?.role === CLASSIFICATION_ENUM.shengfen.code
+            )
+              delete _classificationData[_cc?.code];
           });
         },
       );
@@ -533,10 +565,6 @@ class EnergySearchPage extends React.Component {
       this.classificationClick({ type: 'btnSuccess' });
     } else {
       this.selectItemClick();
-    }
-    if (type === 'reset' && checkType !== 'radio') {
-      _allProject.deptNum = 'all';
-      _allProject.isActive = true;
     }
     this.setState({
       allProject: _allProject,
@@ -598,7 +626,7 @@ class EnergySearchPage extends React.Component {
       <div className={styles.title_h3}>
         {obj?.val || ''}
         {obj?.code === 'projectType' ? (
-          <span className={styles.title_h3_num}>（{obj?.num || 0}）</span>
+          <span className={styles.title_h3_num}>（{this.projectListNum || 0}）</span>
         ) : null}
       </div>
     );
@@ -698,7 +726,7 @@ class EnergySearchPage extends React.Component {
                   >
                     <span>{slide?.val || ''}</span>
                     <div className={styles.csw_slide_label}>
-                      {_.map(slide?.nodes.filter(_n => _n !== slide?.code) || [], _l => {
+                      {_.map(slide?.nodes?.filter(_n => _n !== slide?.code) || [], _l => {
                         if (
                           classification?.kehu?.dataList?.length <= 1 &&
                           allDataObj[_l]?.role === CLASSIFICATION_ENUM.kehu.code
