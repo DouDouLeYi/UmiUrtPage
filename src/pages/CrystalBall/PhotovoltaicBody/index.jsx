@@ -504,12 +504,12 @@ class PhotovoltaicBody extends React.Component {
             lastnode.setSize(1700, 3600);
           } else if (menuDefault === 4919) {
             // 可口可乐
-            lastnode.setLocation(0, 50);
-            lastnode.setSize(1700, 3600);
+            lastnode.setLocation(0, 0);
+            lastnode.setSize(2334, 6156);
           } else if (menuDefault === 291) {
             // 金风园区二期
             lastnode.setLocation(0, 0);
-            lastnode.setSize(2587, 1315.5);
+            lastnode.setSize(2845.7, 1447);
           } else {
             lastnode.setLocation(0, 0);
             lastnode.setSize(1500, 915.7);
