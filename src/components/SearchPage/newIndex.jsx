@@ -89,7 +89,6 @@ class EnergySearchPage extends React.Component {
           name: '项目分类',
           code: 'projectType',
           sort: 1,
-          isShowOpen: false,
           dataList: _list || [],
         },
       };
@@ -239,9 +238,18 @@ class EnergySearchPage extends React.Component {
     }
   };
 
-  threeFun = (classificationPreselectedType = {}) => {
+  threeFun = (
+    classificationPreselectedType = {},
+    classification = {},
+    classificationData = {},
+    projectData = {},
+  ) => {
+    const { allDataObj = {} } = this.state;
     let tmp = {},
-      treeData = [...this.state.treeDataList];
+      treeData = [...this.state.treeDataList],
+      _classification = { ...(classification || {}) },
+      _projectData = { ...(projectData || {}) },
+      _classificationData = { ...(classificationData || {}) };
     // list: 最高级    showCheckList: 已选项
     handleCheck({
       list: !Object.keys(classificationPreselectedType?.kehu)?.length
@@ -250,7 +258,36 @@ class EnergySearchPage extends React.Component {
       tmp,
       showCheckList: { ...classificationPreselectedType },
     });
-    return tmp;
+    _.forEach(Object.keys(tmp || {}), _t => {
+      _classification[_t].dataList = [];
+      _.forEach(tmp[_t] || [], _st => {
+        if (!_classification[_t].dataList?.filter(_cdt => _cdt?.code === _st)?.length) {
+          _classification[_t].dataList.push({
+            ...allDataObj[_st],
+            isActive: _classificationData[_st]?.isActive,
+          });
+        }
+      });
+    });
+    _.forEach(Object.keys(_projectData || {}), _p => {
+      if (!tmp?.xiangmu?.includes(_p)) {
+        delete _projectData[_p];
+      }
+    });
+    _.forEach(Object.keys(_classificationData || {}), _p => {
+      if (
+        _classificationData[_p]?.role === CLASSIFICATION_ENUM.shengfen.code &&
+        !tmp?.shengfen?.includes(_p)
+      ) {
+        delete _classificationData[_p];
+      }
+    });
+    return {
+      tmp,
+      classification: _classification,
+      projectData: _projectData,
+      classificationData: _classificationData,
+    };
   };
 
   // 页面按钮
@@ -411,7 +448,6 @@ class EnergySearchPage extends React.Component {
 
   classificationBtnClick = (type = '') => {
     const {
-      allDataObj = {},
       classificationPreselectedType = {},
       classificationData = {},
       activeProjectType = {},
@@ -470,31 +506,15 @@ class EnergySearchPage extends React.Component {
         },
       );
     }
-    let tmp = this.threeFun(_classificationPreselectedType);
-    _.forEach(Object.keys(tmp || {}), _t => {
-      _classification[_t].dataList = [];
-      _.forEach(tmp[_t] || [], _st => {
-        if (!_classification[_t].dataList?.filter(_cdt => _cdt?.code === _st)?.length) {
-          _classification[_t].dataList.push({
-            ...allDataObj[_st],
-            isActive: _classificationData[_st]?.isActive,
-          });
-        }
-      });
-    });
-    _.forEach(Object.keys(_projectData || {}), _p => {
-      if (!tmp?.xiangmu?.includes(_p)) {
-        delete _projectData[_p];
-      }
-    });
-    _.forEach(Object.keys(_classificationData || {}), _p => {
-      if (
-        _classificationData[_p]?.role === CLASSIFICATION_ENUM.shengfen.code &&
-        !tmp?.shengfen?.includes(_p)
-      ) {
-        delete _classificationData[_p];
-      }
-    });
+    let tmp = this.threeFun(
+      _classificationPreselectedType,
+      _classification,
+      _classificationData,
+      _projectData,
+    );
+    _projectData = tmp?.projectData || {};
+    _classificationData = tmp?.classificationData || {};
+    _classification = tmp?.classification || {};
 
     if (type === 'success') {
       if (checkType !== 'radio') {
@@ -510,7 +530,7 @@ class EnergySearchPage extends React.Component {
         classificationData: _classificationData,
         classificationPreselectedType: _classificationPreselectedType,
         classification: _classification,
-        renderFilterList: tmp?.xiangmu || [],
+        renderFilterList: tmp?.tmp?.xiangmu || [],
         projectData: _projectData,
       });
       this.classificationClick({ type: 'btnSuccess' });
@@ -524,6 +544,47 @@ class EnergySearchPage extends React.Component {
     this.setState({
       allProject: _allProject,
     });
+  };
+
+  projectDeleteClick = (e, obj = {}) => {
+    const {
+      classificationPreselectedType = {},
+      classificationData = {},
+      projectData = {},
+      classification = {},
+    } = this.state;
+    let _classificationPreselectedType = { ...classificationPreselectedType },
+      _classification = { ...classification },
+      _projectData = { ...projectData },
+      _classificationData = { ...classificationData };
+
+    delete _classificationData[obj?.code];
+    delete _classificationPreselectedType[obj?.role][obj?.code];
+    if (obj?.role === CLASSIFICATION_ENUM.kehu.code || obj?.role === 'projectType') {
+      _classification[obj?.role]?.dataList?.forEach(_cd => {
+        if (_cd?.code === obj?.code) {
+          _cd.isActive = false;
+        }
+      });
+    }
+    let tmp = this.threeFun(
+      _classificationPreselectedType,
+      _classification,
+      _classificationData,
+      _projectData,
+    );
+
+    _projectData = tmp?.projectData || {};
+    _classificationData = tmp?.classificationData || {};
+    _classification = tmp?.classification || {};
+    this.setState({
+      classificationData: _classificationData,
+      classificationPreselectedType: _classificationPreselectedType,
+      classification: _classification,
+      renderFilterList: tmp?.tmp?.xiangmu || [],
+      projectData: _projectData,
+    });
+    e.stopPropagation();
   };
 
   // 标题
@@ -549,8 +610,7 @@ class EnergySearchPage extends React.Component {
 
   // 每一个选择项
   renderSelectItem = (obj = {}, id) => {
-    const { activeClassificationObj } = this.state;
-    const isDel = obj?.type === 'del',
+    const { activeClassificationObj } = this.state,
       isActive =
         obj?.code === 'all'
           ? obj?.isActive
@@ -570,10 +630,18 @@ class EnergySearchPage extends React.Component {
               ? styles.activeSelectSlide
               : styles.selectSlide
           }`}
-          onClick={this.selectItemClick.bind(this, obj)}
+          onClick={
+            obj?.isDel ? e => this.projectDeleteClick(e, obj) : this.selectItemClick.bind(this, obj)
+          }
         >
           <span className={styles.selectSlide_text}>{obj?.val || ''}</span>
-          {isDel ? <img src={ImageRes.close_fork} className={styles.selectSlide_del} /> : null}
+          {obj?.isDel ? (
+            <img
+              src={ImageRes.close_fork}
+              className={styles.selectSlide_del}
+              onClick={e => this.projectDeleteClick(e, obj)}
+            />
+          ) : null}
         </div>
       </Tooltip>
     );
@@ -713,14 +781,14 @@ class EnergySearchPage extends React.Component {
                           Object.keys(classificationPreselectedType[_c?.code] || {})?.length
                             ? styles.cbs_slide_active
                             : ''
-                        } ${_c?.isShowOpen ? styles.cbs_slide_sq : ''}`}
+                        } ${activeClassification?.code === _c?.code ? styles.cbs_slide_sq : ''}`}
                         onClick={this.classificationClick.bind(this, _c)}
                       >
                         <span className={styles.selectSlide_text}>{_c?.name || ''}</span>
                         <img
                           src={ImageRes.back}
                           className={`${styles.selectSlide_del} ${
-                            _c?.isShowOpen ? styles.selectSlide_del_sq : ''
+                            activeClassification?.code === _c?.code ? styles.selectSlide_del_sq : ''
                           }`}
                         />
                       </div>
@@ -773,7 +841,7 @@ class EnergySearchPage extends React.Component {
                   _.map(
                     Object.values(classificationData || {}).sort((a, b) => a.sort - b.sort),
                     (_c, _i) => {
-                      return this.renderSelectItem({ ...(_c || {}), isBack: 1 }, _i);
+                      return this.renderSelectItem({ ...(_c || {}), isBack: 1, isDel: true }, _i);
                     },
                   )
                 ) : (
