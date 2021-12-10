@@ -218,7 +218,13 @@ class EnergySearchPage extends React.Component {
 
   // 选择项目
   classificationProject = (obj = {}) => {
-    const { projectData = {}, searchProjectData = {}, pageType = '', allProject = {} } = this.state;
+    const {
+      projectData = {},
+      searchProjectData = {},
+      pageType = '',
+      allProject = {},
+      classificationData = {},
+    } = this.state;
     const { checkType = '' } = this.props;
     let _projectData = {
       ...(pageType === CONTENT_ENUM.ENUM_PROJECT ? projectData || {} : searchProjectData || {}),
@@ -233,7 +239,7 @@ class EnergySearchPage extends React.Component {
     if (pageType === CONTENT_ENUM.ENUM_PROJECT) {
       let _allProject = { ...(allProject || {}) };
       if (checkType !== 'radio') {
-        if (Object.keys(_projectData)?.length) {
+        if (Object.keys(classificationData)?.length || Object.keys(_projectData)?.length) {
           _allProject.deptNum = '';
           _allProject.isActive = false;
         } else {
@@ -551,6 +557,9 @@ class EnergySearchPage extends React.Component {
             )
               delete _classificationData[_cc?.code];
           });
+          this.setState({
+            classificationData: _classificationData,
+          });
         },
       );
     }
@@ -596,10 +605,12 @@ class EnergySearchPage extends React.Component {
       classificationData = {},
       projectData = {},
       classification = {},
+      allProject = {},
     } = this.state;
     let _classificationPreselectedType = { ...classificationPreselectedType },
       _classification = { ...classification },
       _projectData = { ...projectData },
+      _allProject = { ...allProject },
       _classificationData = { ...classificationData };
 
     delete _classificationData[obj?.code];
@@ -622,6 +633,10 @@ class EnergySearchPage extends React.Component {
     _projectData = tmp?.projectData || {};
     _classificationData = tmp?.classificationData || {};
     _classification = tmp?.classification || {};
+    if (!Object.keys(_classificationData)?.length && !Object.keys(this.state.projectData)?.length) {
+      _allProject.deptNum = 'all';
+      _allProject.isActive = true;
+    }
     this.setState(
       {
         classificationData: _classificationData,
@@ -631,6 +646,7 @@ class EnergySearchPage extends React.Component {
         projectData: _projectData,
         activeProjectType: {},
         spinLoading: isProject,
+        allProject: _allProject,
       },
       () => {
         if (isProject) this.getProjectListData();
@@ -735,8 +751,6 @@ class EnergySearchPage extends React.Component {
                   <div
                     key={slide?.code}
                     className={`${styles.csw_slide} ${
-                      pageType === CONTENT_ENUM.ENUM_PROJECT ? styles.csw_slide_l : ''
-                    } ${
                       _projectData[slide?.code] || hoverClassificationProject?.code === slide?.code
                         ? styles.csw_activeSlide
                         : ''
