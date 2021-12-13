@@ -41,7 +41,7 @@ class EnergySearchPage extends React.Component {
       isShowSearch: false, // 是否展示搜索框
       classification: {}, // 分类筛选组合
       classificationPreselectedType: { ...(this.props.classificationPreselectedType || {}) },
-      allDataObj: {}, // 所有数据源
+      allDataObj: { ...(this.props.allDataObj || {}) }, // 所有数据源
 
       activeClassificationObj: null,
       hoverClassificationProject: {}, // 滑过项目列表
@@ -112,7 +112,7 @@ class EnergySearchPage extends React.Component {
 
   // 请求项目列表
   getProjectListData = async (type = '') => {
-    const { requestAddress = {}, renderFilterList = [] } = this.props;
+    const { requestAddress = {}, renderFilterList = [], classificationData = {} } = this.props;
     const {
       activeProjectType = {},
       classification = {},
@@ -144,16 +144,14 @@ class EnergySearchPage extends React.Component {
       ) {
         this.projectListNum = _renderFilterList?.length;
       }
+      if (type === 'init' && !Object.keys(classificationData)?.length) {
+        this.setState({
+          allDataObj: rj?.showDataSets || {},
+        });
+      }
       this.setState({
         spinLoading: false,
         classificationLoading: false,
-        allDataObj: {
-          ...(type === 'init' ||
-          Object.keys(this.props.classification || {})?.length ||
-          Object.keys(this.props.projectData || {})?.length
-            ? rj?.showDataSets || {}
-            : this.state.allDataObj),
-        },
         classification:
           type === 'init' && Object.keys(this.props.classification || {})?.length
             ? this.props.classification
@@ -236,22 +234,22 @@ class EnergySearchPage extends React.Component {
       if (_projectData[obj?.code]) delete _projectData[obj?.code];
       else _projectData[obj?.code] = { ...(obj || {}) };
     }
-    if (pageType === CONTENT_ENUM.ENUM_PROJECT) {
-      let _allProject = { ...(allProject || {}) };
-      if (checkType !== 'radio') {
-        if (Object.keys(classificationData)?.length || Object.keys(_projectData)?.length) {
-          _allProject.deptNum = '';
-          _allProject.isActive = false;
-        } else {
-          _allProject.deptNum = 'all';
-          _allProject.isActive = true;
-        }
+
+    let _allProject = { ...(allProject || {}) };
+    if (checkType !== 'radio') {
+      if (Object.keys(classificationData)?.length || Object.keys(_projectData)?.length) {
+        _allProject.deptNum = '';
+        _allProject.isActive = false;
+      } else {
+        _allProject.deptNum = 'all';
+        _allProject.isActive = true;
       }
-      this.setState({
-        projectData: { ...(_projectData || {}) },
-        allProject: _allProject,
-      });
-    } else {
+    }
+    this.setState({
+      projectData: { ...(_projectData || {}) },
+      allProject: _allProject,
+    });
+    if (pageType !== CONTENT_ENUM.ENUM_PROJECT) {
       this.setState({
         searchProjectData: { ...(_projectData || {}) },
       });
@@ -346,9 +344,15 @@ class EnergySearchPage extends React.Component {
       searchProjectData = {},
       pageType = '',
       allProject = {},
+      allDataObj = {},
     } = this.state;
-    let params = { projectData: searchProjectData, projectListNum: this.projectListNum },
-      _allProject = { ...(allProject || {}) };
+    let _allProject = { ...(allProject || {}) },
+      params = {
+        projectData: searchProjectData,
+        projectListNum: this.projectListNum,
+        allDataObj,
+        allProject: _allProject,
+      };
     if (_allProject?.deptNum === 'all') {
       _allProject.disPlay = 'all';
     }
@@ -361,6 +365,7 @@ class EnergySearchPage extends React.Component {
         classification,
         classificationPreselectedType,
         allProject: _allProject,
+        allDataObj,
         projectListNum: this.projectListNum,
       };
     }
@@ -545,6 +550,7 @@ class EnergySearchPage extends React.Component {
         async () => {
           await this.getProjectListData();
           _classificationPreselectedType = { ...(this.state.classificationPreselectedType || {}) };
+          let _newProjectData = { ...(this.state.projectData || {}) };
           _.forEach(Object.values(_classificationData || {}), _cc => {
             if (
               !_classificationPreselectedType?.kehu[_cc?.code] &&
@@ -557,8 +563,14 @@ class EnergySearchPage extends React.Component {
             )
               delete _classificationData[_cc?.code];
           });
+          _.forEach(Object.keys(_newProjectData), _p => {
+            if (!this.state.renderFilterList?.includes(_p)) {
+              delete _newProjectData[_p];
+            }
+          });
           this.setState({
             classificationData: _classificationData,
+            projectData: _newProjectData,
           });
         },
       );

@@ -41,6 +41,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
     classification: {},
     classificationPreselectedType: {},
     projectListNum: 0,
+    allDataObj: {},
   });
   const [assetValue, setAssetValue] = useState([]);
   const [openAssetSelect, setOpenAssetSelect] = useState(false);
@@ -152,6 +153,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
             classification = {},
             classificationPreselectedType = {},
             projectListNum,
+            allDataObj = {},
           } = obj;
           setState({
             renderFilterList,
@@ -161,6 +163,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
             classification,
             classificationPreselectedType,
             projectListNum,
+            allDataObj,
           });
           const _deptInfo = Object.values(projectData)[0];
           setDeptNameValue(_deptInfo?.val || '');
@@ -179,6 +182,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
         classification: state.classification,
         classificationPreselectedType: state.classificationPreselectedType,
         projectListNum: state.projectListNum,
+        allDataObj: state.allDataObj,
         requestAddress: {
           data: '/iot-history/historyData/item/show',
           type: '/iot-history/historyData/dept/type',

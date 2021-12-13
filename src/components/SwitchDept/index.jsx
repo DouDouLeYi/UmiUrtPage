@@ -69,6 +69,7 @@ const SwitchDept = forwardRef((props, ref) => {
     classificationPreselectedType: {},
     allProject: { deptNum: deptNum !== 'all' ? '' : 'all' },
     projectListNum: 0,
+    allDataObj: {},
   });
   const headerRef = useRef();
 
@@ -160,6 +161,7 @@ const SwitchDept = forwardRef((props, ref) => {
             classificationPreselectedType = {},
             allProject = {},
             projectListNum,
+            allDataObj = {},
           } = obj;
           let deptInfo = { ...(state.activeDept || {}) };
           if (allProject?.deptNum === 'all') {
@@ -227,6 +229,7 @@ const SwitchDept = forwardRef((props, ref) => {
             classification,
             classificationPreselectedType,
             allProject,
+            allDataObj,
             projectListNum,
           });
           hocModal.dismiss();
@@ -239,6 +242,7 @@ const SwitchDept = forwardRef((props, ref) => {
         classificationPreselectedType: state.classificationPreselectedType,
         allProject: state.allProject,
         projectListNum: state.projectListNum,
+        allDataObj: state.allDataObj,
         requestAddress: {
           data: '/energystorage/historyData/item/show',
           type: '/energystorage/historyData/dept/type',
