@@ -205,7 +205,7 @@ class EnergySearchPage extends React.Component {
   // 是否展示搜索框
   showSearch = bool => {
     this.setState({
-      isShowSearch: bool,
+      isShowSearch: this.state.pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? true : bool,
     });
   };
 
@@ -347,7 +347,7 @@ class EnergySearchPage extends React.Component {
       pageType = '',
       allProject = {},
     } = this.state;
-    let params = { projectData: searchProjectData },
+    let params = { projectData: searchProjectData, projectListNum: this.projectListNum },
       _allProject = { ...(allProject || {}) };
     if (_allProject?.deptNum === 'all') {
       _allProject.disPlay = 'all';
