@@ -166,11 +166,11 @@ const ToolbarWrap = forwardRef((props, ref) => {
             allDataObj,
           });
           const _deptInfo = Object.values(projectData)[0];
-          setDeptNameValue(_deptInfo?.val || '');
-          setDeptNumValue(_deptInfo?.code || '');
-          _getAssetData(_deptInfo?.code || '');
           if (deptNumValue !== _deptInfo?.code) {
+            _getAssetData(_deptInfo?.code || '');
             handleChangeVlaue([]);
+            setDeptNameValue(_deptInfo?.val || '');
+            setDeptNumValue(_deptInfo?.code || '');
           }
           hocModal.dismiss(true);
         },

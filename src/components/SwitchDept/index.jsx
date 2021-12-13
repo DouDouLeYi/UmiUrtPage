@@ -186,6 +186,10 @@ const SwitchDept = forwardRef((props, ref) => {
               deptInfo.label.push(slide?.code || '');
             });
           }
+          if (!Object.keys(projectData)?.length) {
+            deptInfo.label = [...(renderFilterList || {})];
+            deptInfo.deptNum = [...(renderFilterList || {})];
+          }
           let _deptList = [];
           if (deptInfo?.deptNum === 'all' && deptList?.length === allDeptList?.length) {
             _deptList = [].concat([{ ...(deptInfo || {}) }], deptList);
