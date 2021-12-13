@@ -482,7 +482,7 @@ class PhotovoltaicBody extends React.Component {
             // 阳谷
             lastnode.setLocation(-100, -120);
             lastnode.setSize(1500, 2600);
-          } else if (menuDefault === 4530) {
+          } else if (menuDefault === 4598) {
             // 济源钢铁
             lastnode.setLocation(120, -270);
             lastnode.setSize(1400, 2100);
