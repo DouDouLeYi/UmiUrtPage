@@ -45,7 +45,14 @@ const TRSearch = forwardRef((props = {}, ref) => {
     }
   };
 
+  const blurFun = () => {
+    props?.showSearch && props?.showSearch(false);
+  };
+
   useMount(() => {
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('blur', blurFun);
+    searchInput?.focus();
     if (props.isFocus) {
       onFocus();
     }
@@ -137,6 +144,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
           onFocus={onFocus}
           onChange={onChange}
           value={state.inpVal}
+          id={'searchInput'}
         />
         <span className={styles.search_btn} onClick={() => searchData(state.inpVal)}>
           <img src={ImageRes.energy_search} />
