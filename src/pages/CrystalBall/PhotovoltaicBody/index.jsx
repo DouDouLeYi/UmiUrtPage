@@ -523,6 +523,10 @@ class PhotovoltaicBody extends React.Component {
           lastnode.showSelected = false;
           scene.add(lastnode);
           stage.centerAndZoom();
+          const deptIdList = [291, 4536, 4602, 4916, 4598, 4483, 4384, 4639];
+          if (deptIdList?.includes(menuDefault)) {
+            this.state.stage.zoomIn();
+          }
         }
         this._sceneHandler();
         this._wheelZoom();
