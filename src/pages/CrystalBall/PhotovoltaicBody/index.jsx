@@ -835,6 +835,12 @@ class PhotovoltaicBody extends React.Component {
               <div>调整为:</div>
               <Input
                 style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.width = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
                 onPressEnter={e => {
                   if (this._lastNode) {
                     this._lastNode.width = Number(e.target.value);
@@ -852,6 +858,12 @@ class PhotovoltaicBody extends React.Component {
               <div>调整为:</div>
               <Input
                 style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.height = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
                 onPressEnter={e => {
                   if (this._lastNode) {
                     this._lastNode.height = Number(e.target.value);
@@ -869,6 +881,12 @@ class PhotovoltaicBody extends React.Component {
               <div>调整为:</div>
               <Input
                 style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.x = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
                 onPressEnter={e => {
                   if (this._lastNode) {
                     this._lastNode.x = Number(e.target.value);
@@ -886,6 +904,12 @@ class PhotovoltaicBody extends React.Component {
               <div>调整为:</div>
               <Input
                 style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.y = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
                 onPressEnter={e => {
                   if (this._lastNode) {
                     this._lastNode.y = Number(e.target.value);
