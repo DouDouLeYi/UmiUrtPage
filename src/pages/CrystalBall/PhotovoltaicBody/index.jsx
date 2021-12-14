@@ -510,6 +510,10 @@ class PhotovoltaicBody extends React.Component {
             // 金风园区二期
             lastnode.setLocation(0, 0);
             lastnode.setSize(2845.7, 1447);
+          } else if (menuDefault === 4659) {
+            // 枣庄
+            lastnode.setLocation(0, 0);
+            lastnode.setSize(1638, 1142);
           } else {
             lastnode.setLocation(0, 0);
             lastnode.setSize(1500, 915.7);
