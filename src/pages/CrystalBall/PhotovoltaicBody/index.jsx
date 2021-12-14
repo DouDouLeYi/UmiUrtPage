@@ -512,8 +512,8 @@ class PhotovoltaicBody extends React.Component {
             lastnode.setSize(2845.7, 1447);
           } else if (menuDefault === 4659) {
             // 枣庄
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(1638, 1142);
+            lastnode.setLocation(0, -50);
+            lastnode.setSize(1801.8, 1256.2);
           } else {
             lastnode.setLocation(0, 0);
             lastnode.setSize(1500, 915.7);
