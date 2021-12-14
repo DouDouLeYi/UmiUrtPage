@@ -35,20 +35,21 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global, l
   const getCurrentUser = async () => {
     const [res2, res] = await Promise.all([queryMenus(), getPersonInfoByToken()]);
     if (res2?.statusCode === HttpCode.SUCCESS && res?.statusCode === HttpCode.SUCCESS) {
-      const { userMenus = [] } = res2;
+      const { userMenus = [], displayMenus = [] } = res2;
       const permissionsList = flatArr(userMenus);
       dispatch({
         type: 'global/onSaveGlobalData',
         payload: {
           ...(global?.configure || {}),
           menuCode: globalData?.menuCode || '',
+          routeList: flatArr(displayMenus),
           currentUser: res?.dataPersonBody,
           buttonPermissions: permissionsList,
           location: location,
         },
         successCallback: () => {
           setDev(false);
-          history.push(children?.props?.location?.pathname || '');
+          history.push('dashboard');
         },
       });
     } else {
