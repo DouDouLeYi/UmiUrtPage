@@ -98,11 +98,10 @@ const TRSearch = forwardRef((props = {}, ref) => {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       message.error(res?.message || '新增历史搜索记录失败');
     }
-    props?.searchDataFun &&
-      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
   };
 
   const searchRecordsClick = (slide = {}) => {
+    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
     setState({
       inpVal: slide?.record || '',
       activeSearchRecords: slide,
