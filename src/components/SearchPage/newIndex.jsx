@@ -585,7 +585,7 @@ class EnergySearchPage extends React.Component {
       _projectData,
     );
     _projectData = tmp?.projectData || {};
-    // _classificationData = tmp?.classificationData || {};
+    _classificationData = tmp?.classificationData || {};
     _classification = tmp?.classification || {};
 
     if (type === 'success') {
