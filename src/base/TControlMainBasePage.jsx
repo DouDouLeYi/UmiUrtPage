@@ -209,6 +209,7 @@ class TControlMainBasePage extends controlMainBasePage {
         deptList={deptList}
         disPlay={disPlay}
         checkDeptList={checkDeptList}
+        deptAll={_deptAll}
         allDeptList={this.allDeptList}
         isShowSwitchTabs={this.isShowSwitchTabs}
         upDataPage={this.upDataPage.bind(this)}

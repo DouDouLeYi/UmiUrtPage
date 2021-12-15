@@ -46,6 +46,7 @@ const SwitchDept = forwardRef((props, ref) => {
     allDeptList,
     deptSwitchType,
     disPlay,
+    deptAll,
   } = props;
   dispatch({
     type: 'PhotovoltaicTV/onChangeData',
@@ -75,7 +76,7 @@ const SwitchDept = forwardRef((props, ref) => {
 
   const setActiveDept = () => {
     setState({
-      activeDept: deptList[0] || {},
+      activeDept: deptAll,
     });
   };
 
@@ -99,7 +100,7 @@ const SwitchDept = forwardRef((props, ref) => {
       setState({
         projectData,
         classificationPreselectedType,
-        activeDept: deptList[0] || {},
+        activeDept: checkDept[0] || {},
       });
     }
   };
