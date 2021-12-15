@@ -49,7 +49,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
   const blurFun = () => {
     setTimeout(() => {
       !state.isSearch && props?.showSearch && props?.showSearch(false);
-    }, 500);
+    }, 700);
   };
 
   useMount(() => {
@@ -84,6 +84,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
   const searchData = async (record = '') => {
     if (!record) return;
     setState({
+      isShowSearchRecords: false,
       isSearch: true,
     });
     const params = {
@@ -95,9 +96,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       message.error(res?.message || '新增历史搜索记录失败');
     }
-    setState({
-      isShowSearchRecords: false,
-    });
     props?.searchDataFun &&
       props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
   };
@@ -151,6 +149,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
           onChange={onChange}
           value={state.inpVal}
           id={'searchInput'}
+          autoComplete={'off'}
         />
         <span className={styles.search_btn} onClick={() => searchData(state.inpVal)}>
           <img src={ImageRes.energy_search} />
