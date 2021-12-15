@@ -218,10 +218,12 @@ class ScreenMonitoring extends TControlMainBasePage {
       {
         optionPageType: data?.data?.value || 'MatrixView',
         deptNum: data?.deptNum || data?.data?.deptNum || 'all',
+        selectDeptList: _deptList,
         deptList: _deptList,
         disPlay: _disPlay,
         checkDeptList,
         alertLoading: true,
+        spinLoading: true,
       },
       () => {
         if (this.state.optionPageType === ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW) {

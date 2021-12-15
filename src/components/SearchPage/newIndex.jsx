@@ -175,9 +175,9 @@ class EnergySearchPage extends React.Component {
 
   // 搜索回调函数
   searchCallBack = (obj = {}) => {
-    const { pageType = '' } = this.state;
+    // const { pageType = '' } = this.state;
     if (!obj?.record) {
-      this.showSearch(pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? true : false);
+      // this.showSearch(pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? true : false);
       return;
     }
     this.setRenderFilterList(obj);
@@ -272,7 +272,7 @@ class EnergySearchPage extends React.Component {
       _classificationData = { ...(classificationData || {}) };
     // list: 最高级    showCheckList: 已选项
     handleCheck({
-      list: !Object.keys(classificationPreselectedType?.kehu)?.length
+      list: !Object.keys(classificationPreselectedType?.kehu || {})?.length
         ? treeData
         : Object.values(classificationPreselectedType?.kehu || {}),
       tmp,

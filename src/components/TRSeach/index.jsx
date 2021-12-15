@@ -9,6 +9,7 @@ import { ImageRes } from '@/assets/img/control/index';
 import { getHistoryRecord, insertHistoryRecord, deleteHistoryRecord } from '@/services/monitoring';
 import { useUnmount, useMount, useSetState } from 'ahooks';
 
+let isSearch = false;
 const TRSearch = forwardRef((props = {}, ref) => {
   const [state, setState] = useSetState({
     isShowSearchRecords: false,
@@ -17,7 +18,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
     hoverSearchRecords: {},
     errorMes: '',
     inpVal: '',
-    isSearch: false,
   });
 
   useImperativeHandle(ref, () => {
@@ -48,8 +48,10 @@ const TRSearch = forwardRef((props = {}, ref) => {
 
   const blurFun = () => {
     setTimeout(() => {
-      !state.isSearch && props?.showSearch && props?.showSearch(false);
-    }, 700);
+      if (!isSearch) {
+        props?.showSearch && props?.showSearch(false);
+      }
+    }, 500);
   };
 
   useMount(() => {
@@ -83,9 +85,9 @@ const TRSearch = forwardRef((props = {}, ref) => {
 
   const searchData = async (record = '') => {
     if (!record) return;
+    isSearch = true;
     setState({
       isShowSearchRecords: false,
-      isSearch: true,
     });
     const params = {
       createTime: moment().unix() * 1000,
@@ -101,7 +103,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
   };
 
   const searchRecordsClick = (slide = {}) => {
-    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
     setState({
       inpVal: slide?.record || '',
       activeSearchRecords: slide,

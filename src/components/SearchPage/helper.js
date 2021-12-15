@@ -127,7 +127,7 @@ export const handleCheck = (obj = {}) => {
     }
   });
   handleCheck({
-    list: !Object.keys(showCheckList[_obj.role])?.length
+    list: !Object.keys(showCheckList[_obj.role] || {})?.length
       ? rC
       : rC.filter(_rc => showCheckList[_obj.role][_rc?.code]),
     tmp: tmp,

@@ -67,7 +67,7 @@ const SwitchDept = forwardRef((props, ref) => {
     classificationData: {},
     classification: {},
     classificationPreselectedType: {},
-    allProject: { deptNum: deptNum !== 'all' ? '' : 'all' },
+    allProject: { deptNum: deptNum !== 'all' ? '' : 'all', isActive: deptNum === 'all' },
     projectListNum: 0,
     allDataObj: {},
   });
@@ -90,7 +90,7 @@ const SwitchDept = forwardRef((props, ref) => {
       const checkDept = deptList?.filter(_d => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
       let renderFilterList = [],
         projectData = {},
-        classificationPreselectedType = { xiangmu: {} };
+        classificationPreselectedType = { xiangmu: {}, projectType: {}, shengfen: {}, kehu: {} };
 
       _.forEach(checkDept, _c => {
         renderFilterList.push(_c?.deptNum || '');
@@ -102,6 +102,7 @@ const SwitchDept = forwardRef((props, ref) => {
         renderFilterList,
         projectData,
         classificationPreselectedType,
+        activeDept: deptList[0] || {},
       });
     }
   };
@@ -181,9 +182,11 @@ const SwitchDept = forwardRef((props, ref) => {
             });
             _.forEach(Object.keys(projectData || {}), _c => {
               const slide = projectData[_c];
-              deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${slide?.val || ''}`;
-              deptInfo.deptNum.push(slide?.code || '');
-              deptInfo.label.push(slide?.code || '');
+              deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${slide?.val ||
+                slide?.deptName ||
+                ''}`;
+              deptInfo.deptNum.push(slide?.code || slide?.deptNum || '');
+              deptInfo.label.push(slide?.code || slide?.deptNum || '');
             });
           }
           if (!Object.keys(projectData)?.length) {
@@ -245,7 +248,7 @@ const SwitchDept = forwardRef((props, ref) => {
         classification: state.classification,
         classificationPreselectedType: state.classificationPreselectedType,
         allProject: state.allProject,
-        projectListNum: state.projectListNum,
+        projectListNum: state.projectListNum || deptList?.length,
         allDataObj: state.allDataObj,
         requestAddress: {
           data: '/energystorage/historyData/item/show',
