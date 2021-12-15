@@ -88,18 +88,15 @@ const SwitchDept = forwardRef((props, ref) => {
       setActiveDept();
     } else {
       const checkDept = deptList?.filter(_d => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
-      let renderFilterList = [],
-        projectData = {},
+      let projectData = {},
         classificationPreselectedType = { xiangmu: {}, projectType: {}, shengfen: {}, kehu: {} };
 
       _.forEach(checkDept, _c => {
-        renderFilterList.push(_c?.deptNum || '');
         projectData[_c?.deptNum] = { ...(_c || {}) };
         classificationPreselectedType.xiangmu[_c?.deptNum] = { ...(_c || {}) };
       });
 
       setState({
-        renderFilterList,
         projectData,
         classificationPreselectedType,
         activeDept: deptList[0] || {},

@@ -82,7 +82,7 @@ class TControlMainBasePage extends controlMainBasePage {
         this.setState(
           {
             selectDeptList: _list,
-            deptList: _list,
+            deptList: deptList,
             deptSwitchType,
           },
           () => {
