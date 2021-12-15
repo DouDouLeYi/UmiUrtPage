@@ -8,7 +8,7 @@ import { useMount, useUnmount, useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW, MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
-import SearchPage from '@/components/SearchPage';
+import SearchPage from '@/components/SearchPage/newIndex';
 
 const { Option } = Select;
 
@@ -46,6 +46,7 @@ const SwitchDept = forwardRef((props, ref) => {
     allDeptList,
     deptSwitchType,
     disPlay,
+    deptAll,
   } = props;
   dispatch({
     type: 'PhotovoltaicTV/onChangeData',
@@ -62,18 +63,20 @@ const SwitchDept = forwardRef((props, ref) => {
     isShowTabs: false,
     message: '',
     activeDept: {},
-    echoList: new window.Map(),
-    projectType: {},
+    renderFilterList: [],
+    projectData: {},
+    classificationData: {},
+    classification: {},
+    classificationPreselectedType: {},
+    allProject: { deptNum: deptNum !== 'all' ? '' : 'all', isActive: deptNum === 'all' },
+    projectListNum: 0,
     allDataObj: {},
-    filterObj: {},
-    checkListObj: {},
-    allProject: { deptNum: deptNum !== 'all' ? '' : 'all' },
   });
   const headerRef = useRef();
 
   const setActiveDept = () => {
     setState({
-      activeDept: deptList[0] || {},
+      activeDept: deptAll,
     });
   };
 
@@ -86,41 +89,19 @@ const SwitchDept = forwardRef((props, ref) => {
       setActiveDept();
     } else {
       const checkDept = deptList?.filter(_d => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
-      let _activeDept = {},
-        _checkList = new window.Map(),
-        _allDataObj = {
-          checkListObj: {
-            mapData: new window.Map(),
-            dataList: [],
-            isShowOpen: true,
-            label: 'checkListObj',
-            sort: 1,
-            type: 'del',
-            val: '已选项',
-          },
-        };
-      if (checkDept?.length) {
-        _activeDept.deptNum = [checkDept[0]?.deptNum || ''];
-        _activeDept.label = [checkDept[0]?.deptNum || ''];
-        _activeDept.deptName = checkDept[0]?.deptName || '';
-        checkDept.forEach(_c => {
-          _checkList.set(_c?.deptNum, {
-            ...(_c || {}),
-            role: 'xiangmu',
-            code: _c?.deptNum || '',
-            val: _c?.deptName || '',
-          });
-        });
-        _allDataObj.checkListObj.mapData = new window.Map([..._checkList]);
-        _allDataObj.checkListObj.dataList = [...(_checkList.values() || [])];
+      let projectData = {},
+        classificationPreselectedType = { xiangmu: {}, projectType: {}, shengfen: {}, kehu: {} };
 
-        setState({
-          activeDept: _activeDept,
-          echoList: _checkList,
-          allDataObj: _allDataObj,
-          checkListObj: { xiangmu: _checkList },
-        });
-      }
+      _.forEach(checkDept, _c => {
+        projectData[_c?.deptNum] = { ...(_c || {}) };
+        classificationPreselectedType.xiangmu[_c?.deptNum] = { ...(_c || {}) };
+      });
+
+      setState({
+        projectData,
+        classificationPreselectedType,
+        activeDept: checkDept[0] || {},
+      });
     }
   };
 
@@ -172,14 +153,44 @@ const SwitchDept = forwardRef((props, ref) => {
         ...(props || {}),
         closeModal: (obj = {}) => {
           const {
-            deptInfo = {},
-            allDataObj = {},
-            checkList,
-            activeProjectType = {},
-            filterObj = {},
-            checkListObj = {},
+            renderFilterList = [],
+            projectData = {},
+            classificationData = {},
+            classification = {},
+            classificationPreselectedType = {},
             allProject = {},
+            projectListNum,
+            allDataObj = {},
           } = obj;
+          let deptInfo = { ...(state.activeDept || {}) };
+          if (allProject?.deptNum === 'all') {
+            deptInfo = { ...(allProject || {}) };
+          } else {
+            deptInfo.deptName = '';
+            deptInfo.deptNum = [];
+            deptInfo.label = [];
+            if (Object.keys(classificationData)?.length || Object.keys(projectData)?.length > 1) {
+              deptInfo.disPlay = 'all';
+            } else {
+              deptInfo.disPlay = '';
+            }
+            _.forEach(Object.keys(classificationData || {}), _c => {
+              deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${classificationData[_c]
+                ?.val || ''}`;
+            });
+            _.forEach(Object.keys(projectData || {}), _c => {
+              const slide = projectData[_c];
+              deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${slide?.val ||
+                slide?.deptName ||
+                ''}`;
+              deptInfo.deptNum.push(slide?.code || slide?.deptNum || '');
+              deptInfo.label.push(slide?.code || slide?.deptNum || '');
+            });
+          }
+          if (!Object.keys(projectData)?.length) {
+            deptInfo.label = [...(renderFilterList || {})];
+            deptInfo.deptNum = [...(renderFilterList || {})];
+          }
           let _deptList = [];
           if (deptInfo?.deptNum === 'all' && deptList?.length === allDeptList?.length) {
             _deptList = [].concat([{ ...(deptInfo || {}) }], deptList);
@@ -217,23 +228,26 @@ const SwitchDept = forwardRef((props, ref) => {
           upDataPage(deptInfo, _deptList);
           setState({
             activeDept: deptInfo,
-            echoList: checkList,
-            allDataObj,
-            projectType: activeProjectType,
-            filterObj,
-            checkListObj,
+            renderFilterList,
+            projectData,
+            classificationData,
+            classification,
+            classificationPreselectedType,
             allProject,
+            allDataObj,
+            projectListNum,
           });
           hocModal.dismiss();
         },
         checkType: 'all',
-        activeDept: { ...(state.activeDept || {}) },
-        echoList: state.echoList,
-        projectType: state.projectType,
-        allDataObj: state.allDataObj,
-        filterObj: state.filterObj,
-        checkListObj: state.checkListObj,
+        renderFilterList: state.renderFilterList,
+        projectData: state.projectData,
+        classificationData: state.classificationData,
+        classification: state.classification,
+        classificationPreselectedType: state.classificationPreselectedType,
         allProject: state.allProject,
+        projectListNum: state.projectListNum || deptList?.length,
+        allDataObj: state.allDataObj,
         requestAddress: {
           data: '/energystorage/historyData/item/show',
           type: '/energystorage/historyData/dept/type',

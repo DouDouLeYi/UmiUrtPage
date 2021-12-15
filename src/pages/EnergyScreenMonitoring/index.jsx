@@ -196,30 +196,17 @@ class ScreenMonitoring extends TControlMainBasePage {
   enterHome = ({ data }) => {
     let _deptList = [...(this.state.deptList || [])],
       _deptNum = data?.deptNum || data?.data?.deptNum,
+      checkDeptList = [...(this.state.checkDeptList || [])],
       _disPlay = this.state.disPlay;
     if (_deptNum) {
       _deptList = _deptList.filter(_d => _d?.deptNum === _deptNum);
       _disPlay = '';
     } else {
-      _deptList = [].concat(
-        [
-          {
-            area: '',
-            children: [],
-            customerName: '',
-            deptId: 0,
-            deptName: '全部项目',
-            deptNum: 'all',
-            fullName: '全部项目',
-            label: '场站',
-            latitude: '',
-            longitude: '',
-            parentId: 0,
-            region: '',
-          },
-        ],
-        _deptList,
-      );
+      checkDeptList = [];
+      _.forEach(_deptList || [], _d => {
+        if (_d?.deptNum === 'all') return;
+        checkDeptList.push(_d?.deptNum || '');
+      });
       _disPlay = 'all';
     }
     //大屏进入矩阵页面事件
@@ -227,8 +214,12 @@ class ScreenMonitoring extends TControlMainBasePage {
       {
         optionPageType: data?.data?.value || 'MatrixView',
         deptNum: data?.deptNum || data?.data?.deptNum || 'all',
+        selectDeptList: _deptList,
         deptList: _deptList,
         disPlay: _disPlay,
+        checkDeptList,
+        alertLoading: true,
+        spinLoading: true,
       },
       () => {
         if (this.state.optionPageType === ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW) {

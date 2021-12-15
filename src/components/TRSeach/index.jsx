@@ -9,6 +9,7 @@ import { ImageRes } from '@/assets/img/control/index';
 import { getHistoryRecord, insertHistoryRecord, deleteHistoryRecord } from '@/services/monitoring';
 import { useUnmount, useMount, useSetState } from 'ahooks';
 
+let isSearch = false;
 const TRSearch = forwardRef((props = {}, ref) => {
   const [state, setState] = useSetState({
     isShowSearchRecords: false,
@@ -22,10 +23,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
   useImperativeHandle(ref, () => {
     return {};
   });
-
-  useMount(() => {});
-
-  useUnmount(() => {});
 
   const onFocus = async () => {
     const params = {
@@ -49,6 +46,27 @@ const TRSearch = forwardRef((props = {}, ref) => {
     }
   };
 
+  const blurFun = () => {
+    setTimeout(() => {
+      if (!isSearch) {
+        props?.showSearch && props?.showSearch(false);
+      }
+    }, 500);
+  };
+
+  useMount(() => {
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('blur', blurFun);
+    searchInput?.focus();
+    if (props.isFocus) {
+      onFocus();
+    }
+  });
+
+  useUnmount(() => {
+    isSearch = false;
+  });
+
   const onChange = (e = {}) => {
     setState({
       inpVal: e.target.value || '',
@@ -67,31 +85,32 @@ const TRSearch = forwardRef((props = {}, ref) => {
     });
   };
 
-  const searchRecordsClick = (slide = {}) => {
-    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
+  const searchData = async (record = '') => {
+    if (!record) return;
+    props?.searchDataFun &&
+      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
+    isSearch = true;
     setState({
-      inpVal: slide?.record || '',
-      activeSearchRecords: slide,
       isShowSearchRecords: false,
     });
-  };
-
-  const searchData = async () => {
-    if (!state.inpVal) return;
     const params = {
       createTime: moment().unix() * 1000,
-      record: state.inpVal || '',
+      record: record || '',
       scn: 1,
     };
     let res = await insertHistoryRecord(params, props?.requestObj?.sea || '');
     if (res?.statusCode !== HttpCode.SUCCESS) {
       message.error(res?.message || '新增历史搜索记录失败');
     }
+  };
+
+  const searchRecordsClick = (slide = {}) => {
     setState({
+      inpVal: slide?.record || '',
+      activeSearchRecords: slide,
       isShowSearchRecords: false,
     });
-    props?.searchDataFun &&
-      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: state?.inpVal || '' });
+    searchData(slide?.record || '');
   };
 
   const deleteSearch = async (slide = {}) => {
@@ -104,6 +123,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
       // onFocus(); // TODO
       if (!Object.keys(slide)?.length) {
         // 如果slide为全部并且删除成功
+        isSearch = false;
         setState({
           isShowSearchRecords: false,
           searchRecordsList: new window.Map(),
@@ -113,6 +133,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
           ? new window.Map([...state.searchRecordsList])
           : new window.Map();
         searchRecordsList.delete(slide?.id);
+        if (!searchRecordsList?.size) isSearch = false;
         setState({
           searchRecordsList,
           isShowSearchRecords: !!searchRecordsList?.size,
@@ -132,8 +153,10 @@ const TRSearch = forwardRef((props = {}, ref) => {
           onFocus={onFocus}
           onChange={onChange}
           value={state.inpVal}
+          id={'searchInput'}
+          autoComplete={'off'}
         />
-        <span className={styles.search_btn} onClick={searchData}>
+        <span className={styles.search_btn} onClick={() => searchData(state.inpVal)}>
           <img src={ImageRes.energy_search} />
         </span>
 
@@ -183,6 +206,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
         <div
           className={styles.search_mask}
           onClick={() => {
+            props?.showSearch && props?.showSearch(false);
             setState({ isShowSearchRecords: false });
           }}
         />

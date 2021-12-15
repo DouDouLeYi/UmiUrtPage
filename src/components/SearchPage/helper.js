@@ -5,25 +5,22 @@ export const CONTENT_ENUM = {
 
 export const CLASSIFICATION_ENUM = {
   kehu: {
-    sort: 3,
-    val: '客户',
-    isShowOpen: true,
-    label: 'kehu',
-    type: 'add',
+    sort: 2,
+    name: '客户',
+    isShowOpen: false,
+    code: 'kehu',
   },
   shengfen: {
-    sort: 4,
-    val: '省份',
-    isShowOpen: true,
-    label: 'shengfen',
-    type: 'add',
+    sort: 3,
+    name: '省份',
+    isShowOpen: false,
+    code: 'shengfen',
   },
   xiangmu: {
-    sort: 5,
-    val: '项目',
-    isShowOpen: true,
-    label: 'xiangmu',
-    type: 'add',
+    sort: 4,
+    name: '项目',
+    isShowOpen: false,
+    code: 'xiangmu',
   },
 };
 
@@ -109,7 +106,7 @@ const handleCheck1 = (dataList, o) => {
 };
 
 export const handleCheck = (obj = {}) => {
-  let { list = [], tmp = {}, showCehckList } = obj;
+  let { list = [], tmp = {}, showCheckList } = obj;
   let _obj = { list: [], role: '' };
 
   list.forEach(_l => {
@@ -122,18 +119,18 @@ export const handleCheck = (obj = {}) => {
   let rC = _obj?.list;
   let rcs = rC.map(m => m.code);
   tmp[_obj.role] = rcs;
-  [...(showCehckList[_obj.role]?.values() || [])]?.filter(_r => {
+  Object.values(showCheckList[_obj.role] || {})?.filter(_r => {
     if (rcs?.includes(_r?.code)) {
-      showCehckList[_r.role].set(_r?.code, _r);
+      showCheckList[_obj.role][_r?.code] = { ...(_r || {}) };
     } else {
-      showCehckList[_r.role].delete(_r?.code);
+      delete showCheckList[_obj.role][_r?.code];
     }
   });
   handleCheck({
-    list: !showCehckList[_obj.role]?.size
+    list: !Object.keys(showCheckList[_obj.role] || {})?.length
       ? rC
-      : rC.filter(_rc => showCehckList[_obj.role].has(_rc.code)),
+      : rC.filter(_rc => showCheckList[_obj.role][_rc?.code]),
     tmp: tmp,
-    showCehckList,
+    showCheckList,
   });
 };

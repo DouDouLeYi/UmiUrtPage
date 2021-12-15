@@ -44,7 +44,7 @@ class TControlMainBasePage extends controlMainBasePage {
     this.state.disPlay = '';
     this.state.deptNum = null;
     this.state.checkDeptList = [];
-    this.state.deptList = [];
+    this.state.selectDeptList = [];
     this.state.deptInfo = {};
     this.state.deptOptionTabs = '';
     this.state.optionPageType = '';
@@ -81,7 +81,8 @@ class TControlMainBasePage extends controlMainBasePage {
       if (_list.length > 0) {
         this.setState(
           {
-            deptList: _list,
+            selectDeptList: _list,
+            deptList: deptList,
             deptSwitchType,
           },
           () => {
@@ -94,6 +95,7 @@ class TControlMainBasePage extends controlMainBasePage {
         this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum !== 'all' ? '' : 'all');
       } else {
         this.setState({
+          selectDeptList: [],
           deptList: [],
           spinLoading: false,
         });
@@ -163,7 +165,7 @@ class TControlMainBasePage extends controlMainBasePage {
   upDataPage = async (obj = {}, dList = []) => {
     if (dList?.length) {
       this.setState({
-        deptList: dList,
+        selectDeptList: dList,
       });
     }
     await this.setDeptNumAndId(obj?.label || [], obj?.key || 0, obj?.disPlay || '');
@@ -207,6 +209,7 @@ class TControlMainBasePage extends controlMainBasePage {
         deptList={deptList}
         disPlay={disPlay}
         checkDeptList={checkDeptList}
+        deptAll={_deptAll}
         allDeptList={this.allDeptList}
         isShowSwitchTabs={this.isShowSwitchTabs}
         upDataPage={this.upDataPage.bind(this)}
