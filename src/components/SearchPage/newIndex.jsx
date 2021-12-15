@@ -530,6 +530,9 @@ class EnergySearchPage extends React.Component {
         } else {
           delete _classificationPreselectedType[_d?.role][_d?.code];
           delete _classificationData[_d?.code];
+          _.forEach(Object.keys(_classificationData || {}), _cl => {
+            _classificationData[_cl].sort -= 1;
+          });
         }
       });
     });
