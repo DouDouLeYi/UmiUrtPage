@@ -85,6 +85,8 @@ const TRSearch = forwardRef((props = {}, ref) => {
 
   const searchData = async (record = '') => {
     if (!record) return;
+    props?.searchDataFun &&
+      props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
     isSearch = true;
     setState({
       isShowSearchRecords: false,
@@ -101,7 +103,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
   };
 
   const searchRecordsClick = (slide = {}) => {
-    props?.searchDataFun && props?.searchDataFun({ ...(slide || {}), record: slide?.record || '' });
     setState({
       inpVal: slide?.record || '',
       activeSearchRecords: slide,
