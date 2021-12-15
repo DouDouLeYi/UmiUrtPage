@@ -63,7 +63,9 @@ const TRSearch = forwardRef((props = {}, ref) => {
     }
   });
 
-  useUnmount(() => {});
+  useUnmount(() => {
+    isSearch = false;
+  });
 
   const onChange = (e = {}) => {
     setState({
@@ -121,6 +123,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
       // onFocus(); // TODO
       if (!Object.keys(slide)?.length) {
         // 如果slide为全部并且删除成功
+        isSearch = false;
         setState({
           isShowSearchRecords: false,
           searchRecordsList: new window.Map(),
@@ -130,6 +133,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
           ? new window.Map([...state.searchRecordsList])
           : new window.Map();
         searchRecordsList.delete(slide?.id);
+        if (!searchRecordsList?.size) isSearch = false;
         setState({
           searchRecordsList,
           isShowSearchRecords: !!searchRecordsList?.size,
