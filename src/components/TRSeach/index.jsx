@@ -17,6 +17,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
     hoverSearchRecords: {},
     errorMes: '',
     inpVal: '',
+    isSearch: false,
   });
 
   useImperativeHandle(ref, () => {
@@ -46,7 +47,9 @@ const TRSearch = forwardRef((props = {}, ref) => {
   };
 
   const blurFun = () => {
-    props?.showSearch && props?.showSearch(false);
+    setTimeout(() => {
+      !state.isSearch && props?.showSearch && props?.showSearch(false);
+    }, 500);
   };
 
   useMount(() => {
@@ -80,6 +83,9 @@ const TRSearch = forwardRef((props = {}, ref) => {
 
   const searchData = async (record = '') => {
     if (!record) return;
+    setState({
+      isSearch: true,
+    });
     const params = {
       createTime: moment().unix() * 1000,
       record: record || '',
