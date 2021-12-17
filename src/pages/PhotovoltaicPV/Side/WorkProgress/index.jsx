@@ -6,7 +6,7 @@ import hocModal from '@/components/ModalHoc';
 import SidebarSecondLevel from '@/pages/PhotovoltaicPV/components/SidebarSecondLevel';
 import { ImageRes } from '@/assets/img/control/index';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getStationSide } from '@/services/pvControl';
+import { getStationSide } from '@/services/monitoring';
 import { WIDGET_ENUM } from '../helper';
 import { HttpCode } from '#/utils/contacts';
 import { connect } from 'dva';

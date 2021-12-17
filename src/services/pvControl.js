@@ -108,14 +108,6 @@ export async function workProgressRequest(params) {
   }
 }
 
-//获取场站右侧边栏
-export async function getStationSide(params) {
-  return request('/pv-control/dept/info', {
-    method: 'POST',
-    data: params,
-  });
-}
-
 //获取单个设备右侧边栏
 export async function getEquipmentSide(params) {
   return request('/pv-control/asset/info', {
