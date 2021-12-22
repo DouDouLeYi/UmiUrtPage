@@ -1,5 +1,5 @@
 import React from 'react';
-import { Popover } from 'antd';
+import { Button, Input, Popover, Upload } from 'antd';
 import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
@@ -29,6 +29,8 @@ import {
 import { MENUICON } from './helper';
 import PropTypes from 'prop-types';
 import zhinanzhen from '@/assets/img/crystalBall/zhinanzhen.png';
+import { GetFileBase64 } from '@/utils/utils';
+import { getDvaApp } from 'umi';
 
 var _CANVAS = '',
   _STRAGE = '',
@@ -54,8 +56,11 @@ class PhotovoltaicBody extends React.Component {
       nodeState: [],
       CrystalBallData: [],
       nodeDetail: {},
+      isDebug: false,
+      isTiaoShi: false,
       smaClass: true,
     };
+    this._lastNode = null;
   }
   // 判断缩放比例
   _sceneHandler() {
@@ -446,82 +451,84 @@ class PhotovoltaicBody extends React.Component {
         }
 
         if (first || other) {
-          let lastnode = new JTopo.AnimateNode('container');
+          this._lastNode = new JTopo.AnimateNode('container');
           // 东山精密光伏电站
           if (menuDefault == 309) {
-            lastnode.setLocation(-230, -80);
-            lastnode.setSize(6000, 2500);
+            this._lastNode.setLocation(-230, -80);
+            this._lastNode.setSize(6000, 2500);
           } else if (menuDefault == 4429) {
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2500, 1500);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2500, 1500);
           } else if (menuDefault === 4384) {
             // 徐工  706, 386
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(3388, 1852);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(3388, 1852);
           } else if (menuDefault === 4404) {
             // 聊城城南
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2471, 1361);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2471, 1361);
           } else if (menuDefault === 4408) {
             // 聊城高薪
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2612, 1428);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2612, 1428);
           } else if (menuDefault === 4498) {
             // 东方国际  1745 1012
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2612, 1428);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2612, 1428);
           } else if (menuDefault === 4483) {
             // 江苏超美斯
-            lastnode.setLocation(-800, -450);
-            lastnode.setSize(1712, 1780);
+            this._lastNode.setLocation(-800, -450);
+            this._lastNode.setSize(1712, 1780);
           } else if (menuDefault === 4455) {
             // 临朐荣怀
-            lastnode.setLocation(-100, -120);
-            lastnode.setSize(1200, 1880);
+            this._lastNode.setLocation(-100, -120);
+            this._lastNode.setSize(1200, 1880);
           } else if (menuDefault === 4457) {
             // 阳谷
-            lastnode.setLocation(-100, -120);
-            lastnode.setSize(1500, 2600);
+            this._lastNode.setLocation(-100, -120);
+            this._lastNode.setSize(1500, 2600);
           } else if (menuDefault === 4598) {
             // 济源钢铁
-            lastnode.setLocation(120, -270);
-            lastnode.setSize(1400, 2100);
+            this._lastNode.setLocation(120, -270);
+            this._lastNode.setSize(1400, 2100);
           } else if (menuDefault === 4602) {
             // 徐工消防
-            lastnode.setLocation(-200, -110);
-            lastnode.setSize(3250, 1010);
+            this._lastNode.setLocation(-200, -110);
+            this._lastNode.setSize(3250, 1010);
           } else if (menuDefault === 4536) {
             // 日照天海
-            lastnode.setLocation(-220, -110);
-            lastnode.setSize(2650, 1800);
+            this._lastNode.setLocation(-220, -110);
+            this._lastNode.setSize(2650, 1800);
           } else if (menuDefault === 4639) {
             // 西峡飞龙
-            lastnode.setLocation(-760, -130);
-            lastnode.setSize(2407.15, 1974.7);
+            this._lastNode.setLocation(-760, -130);
+            this._lastNode.setSize(2407.15, 1974.7);
           } else if (menuDefault === 4703) {
             // 上海通熠百丽
-            lastnode.setLocation(0, 50);
-            lastnode.setSize(1700, 3600);
+            this._lastNode.setLocation(0, 50);
+            this._lastNode.setSize(1700, 3600);
           } else if (menuDefault === 4916) {
             // 可口可乐
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2284, 3240);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2284, 3240);
           } else if (menuDefault === 291) {
             // 金风园区二期
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(2845.7, 1447);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2845.7, 1447);
           } else if (menuDefault === 4659) {
             // 枣庄
-            lastnode.setLocation(0, -50);
-            lastnode.setSize(1801.8, 1256.2);
+            this._lastNode.setLocation(0, -50);
+            this._lastNode.setSize(1801.8, 1256.2);
           } else {
-            lastnode.setLocation(0, 0);
-            lastnode.setSize(1500, 915.7);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(1500, 915.7);
           }
-          lastnode.setImage(localtionImg);
-          lastnode.disable = true;
-          lastnode.showSelected = false;
-          scene.add(lastnode);
+          if (localtionImg) {
+            this._lastNode.setImage(localtionImg);
+          }
+          this._lastNode.disable = true;
+          this._lastNode.showSelected = false;
+          scene.add(this._lastNode);
           stage.centerAndZoom();
           const deptIdList = [291, 4536, 4602, 4916, 4598, 4483, 4384, 4639];
           if (deptIdList?.includes(menuDefault)) {
@@ -642,9 +649,18 @@ class PhotovoltaicBody extends React.Component {
   }
 
   componentDidMount() {
+    let obj = {};
+    if (
+      ['18511447004', '15121133925', '18611757735', '18566622257'].includes(
+        getDvaApp()?._store?.getState()?.global?.configure?.currentUser?.mobile || '',
+      )
+    ) {
+      obj.isDebug = true;
+    }
     _CANVAS = this.test;
     _STRAGE = new JTopo.Stage(_CANVAS);
     this.setState({
+      ...obj,
       stage: _STRAGE,
     });
     _SCENE = new JTopo.Scene(_STRAGE);
@@ -786,7 +802,6 @@ class PhotovoltaicBody extends React.Component {
 
   render() {
     let { PhotovoltaicWidth, PhotovoltaicHeight, view } = this.props.data;
-
     return (
       <div className={styles.PhotovoltaicBody} id="ball" ref={`all`}>
         {/* <div
@@ -817,6 +832,133 @@ class PhotovoltaicBody extends React.Component {
           width={PhotovoltaicWidth * 2}
           height={PhotovoltaicHeight * 2}
         />
+        {this.state.isTiaoShi ? (
+          <div className={styles.plane}>
+            <div className={styles.plane_title}>调试面板</div>
+            <div className={styles.plane_row}>
+              <div>当前图片宽:</div>
+              <div>{this._lastNode?.width || '-'}</div>
+            </div>
+            <div className={styles.plane_row}>
+              <div>调整为:</div>
+              <Input
+                style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.width = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                onPressEnter={e => {
+                  if (this._lastNode) {
+                    this._lastNode.width = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                placeholder={'数值类型'}
+              ></Input>
+            </div>
+            <div className={styles.plane_row}>
+              <div>当前图片高度:</div>
+              <div>{this._lastNode?.height || '-'}</div>
+            </div>
+            <div className={styles.plane_row}>
+              <div>调整为:</div>
+              <Input
+                style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.height = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                onPressEnter={e => {
+                  if (this._lastNode) {
+                    this._lastNode.height = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                placeholder={'数值类型'}
+              ></Input>
+            </div>
+            <div className={styles.plane_row}>
+              <div>当前中心点偏移X:</div>
+              <div>{this._lastNode?.x || '0'}</div>
+            </div>
+            <div className={styles.plane_row}>
+              <div>调整为:</div>
+              <Input
+                style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.x = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                onPressEnter={e => {
+                  if (this._lastNode) {
+                    this._lastNode.x = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                placeholder={'数值类型'}
+              ></Input>
+            </div>
+            <div className={styles.plane_row}>
+              <div>当前中心点偏移Y:</div>
+              <div>{this._lastNode?.y || '0'}</div>
+            </div>
+            <div className={styles.plane_row}>
+              <div>调整为:</div>
+              <Input
+                style={{ flex: 1 }}
+                onBlur={e => {
+                  if (this._lastNode) {
+                    this._lastNode.y = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                onPressEnter={e => {
+                  if (this._lastNode) {
+                    this._lastNode.y = Number(e.target.value);
+                    this.setState({ a: 'dfdf' });
+                  }
+                }}
+                placeholder={'数值类型'}
+              ></Input>
+            </div>
+            <Upload
+              maxCount={1}
+              fileList={[]}
+              beforeUpload={() => {
+                return false;
+              }}
+              showUploadList={false}
+              onChange={async file => {
+                let pre = await GetFileBase64(file.file);
+                if (this.props.data.localtionImg) {
+                }
+                this._lastNode?.setImage(pre);
+              }}
+              accept={'.svg'}
+            >
+              <Button type={'primary'} style={{ marginTop: 15 }}>
+                更换背景图片
+              </Button>
+            </Upload>
+          </div>
+        ) : null}
+        {this.state.isDebug ? (
+          <Button
+            className={styles.debug_button}
+            onClick={() => {
+              this.setState({ isTiaoShi: !this.state.isTiaoShi });
+            }}
+            type={'primary'}
+          >
+            调试开关
+          </Button>
+        ) : null}
       </div>
     );
   }
