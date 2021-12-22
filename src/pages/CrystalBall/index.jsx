@@ -97,6 +97,8 @@ export default class CrystalBall extends controlMainBasePage {
         let arr1 = [];
         let _defaultMenu = '';
         let queryUid = this.props.history?.location?.query?.qid || '';
+        const hrefDeptNum = this.props?.location?.query?.deptNum || '';
+
         _diffMenuHandler(this.state.deptList, arr1);
         if (arr1.length > 0) {
           _defaultMenu = arr1[0].deptId;
@@ -106,16 +108,21 @@ export default class CrystalBall extends controlMainBasePage {
             return true;
           }
         });
-        if (arr1.filter(n => String(n.deptId) === String(queryUid)).length > 0) {
+        if (
+          arr1.filter(
+            n => String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
+          ).length > 0
+        ) {
           ifnum = false;
           _defaultMenu = Number(queryUid);
+          if (hrefDeptNum?.length > 0) {
+            _defaultMenu = Number(hrefDeptNum);
+          }
         }
-        const hrefDeptNum = this.props?.location?.query?.deptNum || '';
-
         this.setState(
           {
             menulist: arr1,
-            menuDefault: hrefDeptNum ? Number(hrefDeptNum) : ifnum ? 291 : _defaultMenu,
+            menuDefault: ifnum ? 291 : _defaultMenu,
           },
           async () => {
             await this._windowsResize();
