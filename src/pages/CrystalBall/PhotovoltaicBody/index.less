@@ -40,6 +40,7 @@
     line-height: 30px;
     text-align: center;
     background: #fff;
+    cursor: pointer;
   }
   div:nth-of-type(1),
   div:nth-of-type(2) {
@@ -67,10 +68,12 @@
   bottom: 0;
   z-index: 1000;
   width: 280px;
-  height: 500px;
+  height: 395px;
   padding: 10px 15px;
   background: white;
-  border: solid 1px #2a323e66;
+  border: solid 1px #7493c366;
+  border-radius: 6px;
+  box-shadow: rgba(0, 0, 0, 0.24) 0 3px 8px;
   &_title {
     font-weight: bold;
   }
@@ -83,12 +86,21 @@
       margin-right: 5px;
     }
   }
+  .planefooter {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    [type='button'] {
+      width: 118px;
+      border-radius: 5px;
+    }
+  }
 }
 
 .debug_button {
   position: absolute;
-  bottom: 30px;
-  left: 30px;
+  bottom: 16px;
+  left: 226px;
   width: 88px;
   height: 32px;
 }

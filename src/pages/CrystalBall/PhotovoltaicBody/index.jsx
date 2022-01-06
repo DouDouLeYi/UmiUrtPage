@@ -1,11 +1,12 @@
-import React from 'react';
-import { Button, Input, Popover, Upload } from 'antd';
+import React, { Fragment } from 'react';
+import { Button, Input, Popover, Upload, message } from 'antd';
 import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
 import Voltage_legend from '../components/Voltage_legend';
 import { getAssetBaseMessage } from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
+import { uploadBackgroudImage, saveBackgroudImage } from '@/services/crystalball';
 import {
   NBQ_DL,
   NBQ_DY,
@@ -26,11 +27,12 @@ import {
   VOLTAGE_NUM,
   POSITIONICON,
 } from '../helper.js';
-import { MENUICON } from './helper';
+import { MENUICON, SETTRING_INPUT } from './helper';
 import PropTypes from 'prop-types';
 import zhinanzhen from '@/assets/img/crystalBall/zhinanzhen.png';
 import { GetFileBase64 } from '@/utils/utils';
 import { getDvaApp } from 'umi';
+import ImageDebug from './ImageDebug.js';
 
 var _CANVAS = '',
   _STRAGE = '',
@@ -56,9 +58,11 @@ class PhotovoltaicBody extends React.Component {
       nodeState: [],
       CrystalBallData: [],
       nodeDetail: {},
-      isDebug: false,
+      isDebug: true,
       isTiaoShi: false,
       smaClass: true,
+      newBgImgInfo: {},
+      a: '',
     };
     this._lastNode = null;
   }
@@ -100,7 +104,16 @@ class PhotovoltaicBody extends React.Component {
   // 画布创建函数 根据不同值 不同状态等进行不同画布的渲染
   async _creatNode_(CrystalBallData, first, other) {
     try {
-      let { showNum, view, menuDefault, localtionImg } = this.props.data;
+      let {
+        showNum,
+        view,
+        menuDefault,
+        localtionImg,
+        bgImgWidth,
+        bgImgHeight,
+        bgImgStartX,
+        bgImgStartY,
+      } = this.props.data;
       this.setState({
         CrystalBallData: CrystalBallData,
       });
@@ -513,8 +526,10 @@ class PhotovoltaicBody extends React.Component {
             this._lastNode.setSize(2284, 3240);
           } else if (menuDefault === 291) {
             // 金风园区二期
-            this._lastNode.setLocation(0, 0);
-            this._lastNode.setSize(2845.7, 1447);
+            // this._lastNode.setLocation(0, 0);
+            // this._lastNode.setSize(2845.7, 1447);
+            this._lastNode.setLocation(bgImgStartX, bgImgStartY);
+            this._lastNode.setSize(bgImgWidth, bgImgHeight);
           } else if (menuDefault === 4659) {
             // 枣庄
             this._lastNode.setLocation(0, -50);
@@ -656,6 +671,92 @@ class PhotovoltaicBody extends React.Component {
     _SCENE.add(this.positionNode);
   }
 
+  // 更换背景图片事件处理
+  _changeBgImgHandler = async file => {
+    this.props.nodeDetail({
+      ifLoading: true,
+    });
+    // 获取上传图片大小 TODO
+    // var reader = new FileReader();
+    // let originHw = {}
+    // reader.readAsDataURL(file);
+    // reader.onload = e => {
+    //   //加载图片获取图片真实宽度和高度
+    //   var image = new Image();
+    //   image.src = reader.result;
+    //   image.onload = () => {
+    //     originHw.width = image.width; //图片的宽
+    //     originHw.height = image.height; //图片的高
+    //   };
+    // };
+    // console.log(originHw);
+    // 将上传的图片生成为base64以供预览
+    const theFile = file.file;
+    let pre = await GetFileBase64(theFile);
+
+    // 创建上传文件的FormData格式
+    const formData = new FormData();
+    formData.append('file', theFile);
+
+    const uploadRes = await uploadBackgroudImage(formData);
+
+    // 获取并设置新背景图片在保存点击时的网络请求参数
+    const imgUrlData = uploadRes.data;
+    const newImgInfo = {
+      deptId: this.props.data.menuDefault,
+      width: this._lastNode.width,
+      height: this._lastNode.height,
+      x: this._lastNode.x,
+      y: this._lastNode.y,
+      imageId: imgUrlData,
+    };
+
+    this.setState({
+      newBgImgInfo: newImgInfo,
+    });
+    // 用base64编码设置预览图
+    this._lastNode?.setImage(pre);
+    this.props.nodeDetail({
+      ifLoading: false,
+    });
+    if (uploadRes.statusCode === HttpCode.SUCCESS) {
+      message.success({
+        content: '背景图更换成功！',
+        style: { marginTop: '30vh' },
+      });
+    } else {
+      message.error({
+        content: uploadRes.message,
+        style: { marginTop: '30vh' },
+      });
+    }
+  };
+
+  // 保存更换的背景图片
+  _saveChangeBgImgHandler = async () => {
+    this.props.nodeDetail({
+      ifLoading: true,
+    });
+    // 调用通过FTP服务器保存图片信息的接口
+    const saveBgImgRes = await saveBackgroudImage({
+      ...this.state.newBgImgInfo,
+    });
+    this.props.nodeDetail({
+      ifLoading: false,
+    });
+    if (saveBgImgRes.statusCode === HttpCode.SUCCESS) {
+      message.success({
+        content: '保存成功！',
+        style: { marginTop: '30vh' },
+      });
+    } else {
+      message.error({
+        content: saveBgImgRes.message,
+        style: { marginTop: '30vh' },
+      });
+    }
+  };
+
   componentDidMount() {
     let obj = {};
     if (
@@ -773,6 +874,9 @@ class PhotovoltaicBody extends React.Component {
           this.state.stage.zoomIn();
         }
         break;
+      case 'setting':
+        this.setState({ isTiaoShi: !this.state.isTiaoShi });
+        break;
     }
   }
 
@@ -843,120 +947,59 @@ class PhotovoltaicBody extends React.Component {
         {this.state.isTiaoShi ? (
           <div className={styles.plane}>
             <div className={styles.plane_title}>调试面板</div>
-            <div className={styles.plane_row}>
-              <div>当前图片宽:</div>
-              <div>{this._lastNode?.width || '-'}</div>
-            </div>
-            <div className={styles.plane_row}>
-              <div>调整为:</div>
-              <Input
-                style={{ flex: 1 }}
-                onBlur={e => {
-                  if (this._lastNode) {
-                    this._lastNode.width = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
+            {SETTRING_INPUT.map(ele => {
+              return (
+                <Fragment>
+                  <div className={styles.plane_row}>
+                    <div>{ele.label}</div>
+                    <div>{this._lastNode?.[ele.value] || '-'}</div>
+                  </div>
+                  <div className={styles.plane_row}>
+                    <div>调整为:</div>
+                    <Input
+                      style={{ flex: 1 }}
+                      onBlur={e => {
+                        if (this._lastNode) {
+                          this._lastNode[ele.value] = Number(e.target.value);
+                          this.setState({ a: 'dfdf' });
+                        }
+                      }}
+                      onPressEnter={e => {
+                        if (this._lastNode) {
+                          this._lastNode[ele.value] = Number(e.target.value);
+                          this.setState({ a: 'dfdf' });
+                        }
+                      }}
+                      placeholder={'数值类型'}
+                    ></Input>
+                  </div>
+                </Fragment>
+              );
+            })}
+            <div className={styles.planefooter}>
+              <Upload
+                maxCount={1}
+                fileList={[]}
+                beforeUpload={() => {
+                  return false;
                 }}
-                onPressEnter={e => {
-                  if (this._lastNode) {
-                    this._lastNode.width = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                placeholder={'数值类型'}
-              ></Input>
-            </div>
-            <div className={styles.plane_row}>
-              <div>当前图片高度:</div>
-              <div>{this._lastNode?.height || '-'}</div>
-            </div>
-            <div className={styles.plane_row}>
-              <div>调整为:</div>
-              <Input
-                style={{ flex: 1 }}
-                onBlur={e => {
-                  if (this._lastNode) {
-                    this._lastNode.height = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                onPressEnter={e => {
-                  if (this._lastNode) {
-                    this._lastNode.height = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                placeholder={'数值类型'}
-              ></Input>
-            </div>
-            <div className={styles.plane_row}>
-              <div>当前中心点偏移X:</div>
-              <div>{this._lastNode?.x || '0'}</div>
-            </div>
-            <div className={styles.plane_row}>
-              <div>调整为:</div>
-              <Input
-                style={{ flex: 1 }}
-                onBlur={e => {
-                  if (this._lastNode) {
-                    this._lastNode.x = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                onPressEnter={e => {
-                  if (this._lastNode) {
-                    this._lastNode.x = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                placeholder={'数值类型'}
-              ></Input>
-            </div>
-            <div className={styles.plane_row}>
-              <div>当前中心点偏移Y:</div>
-              <div>{this._lastNode?.y || '0'}</div>
-            </div>
-            <div className={styles.plane_row}>
-              <div>调整为:</div>
-              <Input
-                style={{ flex: 1 }}
-                onBlur={e => {
-                  if (this._lastNode) {
-                    this._lastNode.y = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                onPressEnter={e => {
-                  if (this._lastNode) {
-                    this._lastNode.y = Number(e.target.value);
-                    this.setState({ a: 'dfdf' });
-                  }
-                }}
-                placeholder={'数值类型'}
-              ></Input>
-            </div>
-            <Upload
-              maxCount={1}
-              fileList={[]}
-              beforeUpload={() => {
-                return false;
-              }}
-              showUploadList={false}
-              onChange={async file => {
-                let pre = await GetFileBase64(file.file);
-                if (this.props.data.localtionImg) {
-                }
-                this._lastNode?.setImage(pre);
-              }}
-              accept={'.svg'}
-            >
-              <Button type={'primary'} style={{ marginTop: 15 }}>
-                更换背景图片
+                showUploadList={false}
+                onChange={this._changeBgImgHandler}
+                accept={'.svg'}
+              >
+                <Button type={'primary'}>更换背景图片</Button>
+              </Upload>
+              <Button
+                type="primary"
+                style={{ marginLeft: 12 }}
+                onClick={this._saveChangeBgImgHandler}
+              >
+                保存坐标信息
               </Button>
-            </Upload>
+            </div>
           </div>
         ) : null}
-        {this.state.isDebug ? (
+        {/* this.state.isDebug ? (
           <Button
             className={styles.debug_button}
             onClick={() => {
@@ -966,7 +1009,7 @@ class PhotovoltaicBody extends React.Component {
           >
             调试开关
           </Button>
-        ) : null}
+        ) : null */}
       </div>
     );
   }

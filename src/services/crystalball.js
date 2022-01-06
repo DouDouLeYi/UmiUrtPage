@@ -35,6 +35,20 @@ export async function nodeDetail(params) {
     method: 'GET',
   });
 }
+/* 上传背景图片 */
+export async function uploadBackgroudImage(formData) {
+  return request('/config-info/ftp-upload/uploading', {
+    method: 'POST',
+    data: formData,
+  });
+}
+/* 保存上传（更改）的背景图片 */
+export async function saveBackgroudImage(imgInfo) {
+  return request('/pvmonitoring/t-wind-local/saveBackgroundImage', {
+    method: 'POST',
+    data: imgInfo,
+  });
+}
 /* 查询单个设备基础信息*/
 export async function getAssetBaseMessage(assetNum) {
   return request(`/pvmonitoring/pvData/getAssetBaseMessage/${assetNum}`, {

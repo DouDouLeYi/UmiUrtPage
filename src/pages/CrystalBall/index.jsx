@@ -38,6 +38,10 @@ export default class CrystalBall extends controlMainBasePage {
     this.state = {
       PhotovoltaicWidth: '',
       PhotovoltaicHeight: '',
+      bgImgWidth: 0,
+      bgImgHeight: 0,
+      bgImgStartX: 0,
+      bgImgStartY: 0,
       messageHeight: '',
       messageData: {},
       btnCol: 'all',
@@ -280,13 +284,17 @@ export default class CrystalBall extends controlMainBasePage {
         }
         this.setState({
           CrystalBallData: CrystalBallData,
+          bgImgWidth: response?.pvImgInfo?.width,
+          bgImgHeight: response?.pvImgInfo?.height,
+          bgImgStartX: response?.pvImgInfo?.x,
+          bgImgStartY: response?.pvImgInfo?.y,
           ifNodeDetail: true,
           normalArr,
           errorArr,
           awaitArr,
           planArr,
           breakArr,
-          localtionImg: response.localtionImg,
+          localtionImg: response?.pvImgInfo?.localtionImg,
           ifLoading: false,
         });
         this.refs.PhotovoltaicBody
@@ -297,7 +305,7 @@ export default class CrystalBall extends controlMainBasePage {
         this.setState({
           ifLoading: false,
           ifNodeDetail: false,
-          localtionImg: response?.localtionImg || '',
+          localtionImg: response?.pvImgInfo.localtionImg || '',
         });
       }
     }
@@ -584,6 +592,10 @@ export default class CrystalBall extends controlMainBasePage {
       menuDefault,
       ifmessage,
       localtionImg,
+      bgImgWidth,
+      bgImgHeight,
+      bgImgStartX,
+      bgImgStartY,
     } = this.state;
     if (this._isSpinLoading_ || spinLoding) {
       return this._onLoadingRender();
@@ -690,6 +702,10 @@ export default class CrystalBall extends controlMainBasePage {
                   equipment,
                   localtionImg,
                   menuDefault,
+                  bgImgWidth,
+                  bgImgHeight,
+                  bgImgStartX,
+                  bgImgStartY,
                 }}
                 ref={`PhotovoltaicBody`}
                 nodeDetail={this._nodeDetailHandler.bind(this)}

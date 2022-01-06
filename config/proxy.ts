@@ -7,7 +7,8 @@ const DQ_PROXY_ARRAY = [
   '/dictionary',
   '/new-control',
   '/pv-control',
-  '/iot-history'
+  '/iot-history',
+  '/config-info',
 ];
 
 const DQ_PROXY = function () {
