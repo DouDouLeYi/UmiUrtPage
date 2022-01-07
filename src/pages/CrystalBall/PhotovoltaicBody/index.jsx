@@ -972,7 +972,7 @@ class PhotovoltaicBody extends React.Component {
               <Upload
                 maxCount={1}
                 fileList={[]}
-                beforeUpload={file => {
+                beforeUpload={async file => {
                   if (file.type && file.type !== 'image/svg+xml') {
                     message.error({
                       content: `${file.name}格式错误,请上传svg图片`,
@@ -982,7 +982,7 @@ class PhotovoltaicBody extends React.Component {
                   return file.type === 'image/svg+xml' ? true : Upload.LIST_IGNORE;
                 }}
                 showUploadList={false}
-                onChange={this._changeBgImgHandler}
+                customRequest={this._changeBgImgHandler}
                 accept={'.svg'}
               >
                 <Button type={'primary'}>更换背景图片</Button>
