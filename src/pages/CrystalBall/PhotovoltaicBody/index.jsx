@@ -526,10 +526,8 @@ class PhotovoltaicBody extends React.Component {
             this._lastNode.setSize(2284, 3240);
           } else if (menuDefault === 291) {
             // 金风园区二期
-            // this._lastNode.setLocation(0, 0);
-            // this._lastNode.setSize(2845.7, 1447);
-            this._lastNode.setLocation(bgImgStartX, bgImgStartY);
-            this._lastNode.setSize(bgImgWidth, bgImgHeight);
+            this._lastNode.setLocation(0, 0);
+            this._lastNode.setSize(2845.7, 1447);
           } else if (menuDefault === 4659) {
             // 枣庄
             this._lastNode.setLocation(0, -50);
@@ -545,6 +543,11 @@ class PhotovoltaicBody extends React.Component {
           } else {
             this._lastNode.setLocation(0, 0);
             this._lastNode.setSize(1500, 915.7);
+          }
+          // 存在值则显示数据库值
+          if (bgImgStartX || bgImgStartY || x || y) {
+            this._lastNode.setLocation(Number(bgImgStartX), Number(bgImgStartY));
+            this._lastNode.setSize(Number(bgImgWidth), Number(bgImgHeight));
           }
           if (localtionImg) {
             this._lastNode.setImage(localtionImg);
@@ -676,20 +679,6 @@ class PhotovoltaicBody extends React.Component {
     this.props.nodeDetail({
       ifLoading: true,
     });
-    // 获取上传图片大小 TODO
-    // var reader = new FileReader();
-    // let originHw = {}
-    // reader.readAsDataURL(file);
-    // reader.onload = e => {
-    //   //加载图片获取图片真实宽度和高度
-    //   var image = new Image();
-    //   image.src = reader.result;
-    //   image.onload = () => {
-    //     originHw.width = image.width; //图片的宽
-    //     originHw.height = image.height; //图片的高
-    //   };
-    // };
-    // console.log(originHw);
     // 将上传的图片生成为base64以供预览
     const theFile = file.file;
     let pre = await GetFileBase64(theFile);
@@ -703,11 +692,6 @@ class PhotovoltaicBody extends React.Component {
     // 获取并设置新背景图片在保存点击时的网络请求参数
     const imgUrlData = uploadRes.data;
     const newImgInfo = {
-      deptId: this.props.data.menuDefault,
-      width: this._lastNode.width,
-      height: this._lastNode.height,
-      x: this._lastNode.x,
-      y: this._lastNode.y,
       imageId: imgUrlData,
     };
 
@@ -721,7 +705,7 @@ class PhotovoltaicBody extends React.Component {
     });
     if (uploadRes.statusCode === HttpCode.SUCCESS) {
       message.success({
-        content: '背景图更换成功！',
+        content: '背景图已上传,请保存！',
         style: { marginTop: '30vh' },
       });
     } else {
@@ -737,10 +721,18 @@ class PhotovoltaicBody extends React.Component {
     this.props.nodeDetail({
       ifLoading: true,
     });
+    const { newBgImgInfo } = this.state;
+    const { menuDefault = '', localtionImg = '' } = this.props.data;
+    const sendParams = {
+      deptId: menuDefault,
+      width: this._lastNode.width,
+      height: this._lastNode.height,
+      x: this._lastNode.x,
+      y: this._lastNode.y,
+      imageId: newBgImgInfo.imageId || localtionImg,
+    };
     // 调用通过FTP服务器保存图片信息的接口
-    const saveBgImgRes = await saveBackgroudImage({
-      ...this.state.newBgImgInfo,
-    });
+    const saveBgImgRes = await saveBackgroudImage(sendParams);
     this.props.nodeDetail({
       ifLoading: false,
     });
@@ -749,6 +741,7 @@ class PhotovoltaicBody extends React.Component {
         content: '保存成功！',
         style: { marginTop: '30vh' },
       });
+      this.setState({ isTiaoShi: false });
     } else {
       message.error({
         content: saveBgImgRes.message,
@@ -994,7 +987,7 @@ class PhotovoltaicBody extends React.Component {
                 style={{ marginLeft: 12 }}
                 onClick={this._saveChangeBgImgHandler}
               >
-                保存坐标信息
+                保存
               </Button>
             </div>
           </div>
