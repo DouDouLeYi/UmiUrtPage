@@ -32,7 +32,6 @@ import PropTypes from 'prop-types';
 import zhinanzhen from '@/assets/img/crystalBall/zhinanzhen.png';
 import { GetFileBase64 } from '@/utils/utils';
 import { getDvaApp } from 'umi';
-import ImageDebug from './ImageDebug.js';
 
 var _CANVAS = '',
   _STRAGE = '',
