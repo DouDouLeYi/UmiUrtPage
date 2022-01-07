@@ -972,8 +972,14 @@ class PhotovoltaicBody extends React.Component {
               <Upload
                 maxCount={1}
                 fileList={[]}
-                beforeUpload={() => {
-                  return false;
+                beforeUpload={file => {
+                  if (file.type && file.type !== 'image/svg+xml') {
+                    message.error({
+                      content: `${file.name}格式错误,请上传svg图片`,
+                      style: { marginTop: '30vh' },
+                    });
+                  }
+                  return file.type === 'image/svg+xml' ? true : Upload.LIST_IGNORE;
                 }}
                 showUploadList={false}
                 onChange={this._changeBgImgHandler}
