@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { Button, Input, Popover, Upload, message } from 'antd';
+import { Button, InputNumber, Popover, Upload, message } from 'antd';
 import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
@@ -948,22 +948,22 @@ class PhotovoltaicBody extends React.Component {
                   </div>
                   <div className={styles.plane_row}>
                     <div>调整为:</div>
-                    <Input
+                    <InputNumber
                       style={{ flex: 1 }}
                       onBlur={e => {
-                        if (this._lastNode) {
+                        if (this._lastNode && e.target.value) {
                           this._lastNode[ele.value] = Number(e.target.value);
                           this.setState({ a: 'dfdf' });
                         }
                       }}
                       onPressEnter={e => {
-                        if (this._lastNode) {
+                        if (this._lastNode && e.target.value) {
                           this._lastNode[ele.value] = Number(e.target.value);
                           this.setState({ a: 'dfdf' });
                         }
                       }}
-                      placeholder={'数值类型'}
-                    ></Input>
+                      placeholder={'请输入'}
+                    ></InputNumber>
                   </div>
                 </Fragment>
               );
