@@ -908,7 +908,12 @@ class PhotovoltaicBody extends React.Component {
   _checkValue = (e, ele) => {
     const regPos = /(^\d+$)|(^\d+\.\d+$)/; //验证正整数+正小数+0
     const regNumber = /^(\-|\+)?\d+(\.\d+)?$/;
+    const Max_Num = 10000;
     if (e.target.value !== '') {
+      if (Max_Num < Number(e.target.value)) {
+        Message.error('输入已超过最大值');
+        return;
+      }
       if (ele.value === 'width' || ele.value === 'height') {
         if (!regPos.test(Number(e.target.value)) || Number(e.target.value) === 0) {
           Message.error('输入不合法,输入的数值应为正数');
@@ -969,13 +974,14 @@ class PhotovoltaicBody extends React.Component {
             {SETTRING_INPUT.map(ele => {
               return (
                 <Fragment>
-                  <div className={styles.plane_row}>
+                  {/* <div className={styles.plane_row}>
                     <div>{ele.label}</div>
                     <div>{this._lastNode?.[ele.value]}</div>
-                  </div>
+                  </div> */}
                   <div className={styles.plane_row}>
-                    <div>调整为:</div>
+                    <div>{ele.label}</div>
                     <Input
+                      type={'number'}
                       style={{ flex: 1 }}
                       onBlur={e => {
                         this._checkValue(e, ele);
@@ -983,7 +989,11 @@ class PhotovoltaicBody extends React.Component {
                       onPressEnter={e => {
                         this._checkValue(e, ele);
                       }}
+                      onChange={e => {
+                        this._checkValue(e, ele);
+                      }}
                       placeholder={'请输入'}
+                      defaultValue={this._lastNode?.[ele.value]}
                     ></Input>
                   </div>
                 </Fragment>

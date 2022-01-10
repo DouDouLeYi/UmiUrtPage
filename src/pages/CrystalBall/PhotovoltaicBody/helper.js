@@ -7,7 +7,7 @@ const MENUICON = [
 ];
 const SETTRING_INPUT = [
   {
-    label: '当前图片宽:',
+    label: '当前图片宽度:',
     value: 'width',
   },
   {
