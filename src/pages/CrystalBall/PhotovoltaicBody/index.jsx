@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { Button, InputNumber, Popover, Upload, message } from 'antd';
+import { Button, Input, Popover, Upload, message } from 'antd';
 import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
@@ -32,6 +32,7 @@ import PropTypes from 'prop-types';
 import zhinanzhen from '@/assets/img/crystalBall/zhinanzhen.png';
 import { GetFileBase64 } from '@/utils/utils';
 import { getDvaApp } from 'umi';
+import Message from '#/components/Message';
 
 var _CANVAS = '',
   _STRAGE = '',
@@ -904,6 +905,32 @@ class PhotovoltaicBody extends React.Component {
     );
   }
 
+  _checkValue = (e, ele) => {
+    const regPos = /(^\d+$)|(^\d+\.\d+$)/; //验证正整数+正小数+0
+    const regNumber = /^(\-|\+)?\d+(\.\d+)?$/;
+    if (e.target.value !== '') {
+      if (ele.value === 'width' || ele.value === 'height') {
+        if (!regPos.test(Number(e.target.value)) || Number(e.target.value) === 0) {
+          Message.error('输入不合法,输入的数值应为正数');
+          return;
+        }
+        if (this._lastNode && e.target.value) {
+          this._lastNode[ele.value] = Number(e.target.value);
+          this.setState({ a: 'dfdf' });
+        }
+      } else {
+        if (!regNumber.test(Number(e.target.value))) {
+          Message.error('输入不合法,输入的数值应为数值');
+          return;
+        }
+        if (this._lastNode) {
+          this._lastNode[ele.value] = Number(e.target.value);
+          this.setState({ a: 'dfdf' });
+        }
+      }
+    }
+  };
+
   render() {
     let { PhotovoltaicWidth, PhotovoltaicHeight, view } = this.props.data;
     return (
@@ -944,26 +971,20 @@ class PhotovoltaicBody extends React.Component {
                 <Fragment>
                   <div className={styles.plane_row}>
                     <div>{ele.label}</div>
-                    <div>{this._lastNode?.[ele.value] || '-'}</div>
+                    <div>{this._lastNode?.[ele.value]}</div>
                   </div>
                   <div className={styles.plane_row}>
                     <div>调整为:</div>
-                    <InputNumber
+                    <Input
                       style={{ flex: 1 }}
                       onBlur={e => {
-                        if (this._lastNode && e.target.value) {
-                          this._lastNode[ele.value] = Number(e.target.value);
-                          this.setState({ a: 'dfdf' });
-                        }
+                        this._checkValue(e, ele);
                       }}
                       onPressEnter={e => {
-                        if (this._lastNode && e.target.value) {
-                          this._lastNode[ele.value] = Number(e.target.value);
-                          this.setState({ a: 'dfdf' });
-                        }
+                        this._checkValue(e, ele);
                       }}
                       placeholder={'请输入'}
-                    ></InputNumber>
+                    ></Input>
                   </div>
                 </Fragment>
               );
