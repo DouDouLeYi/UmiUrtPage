@@ -545,7 +545,7 @@ class PhotovoltaicBody extends React.Component {
             this._lastNode.setSize(1500, 915.7);
           }
           // 存在值则显示数据库值
-          if (bgImgStartX || bgImgStartY || x || y) {
+          if (bgImgStartX || bgImgStartY || bgImgWidth || bgImgHeight) {
             this._lastNode.setLocation(Number(bgImgStartX), Number(bgImgStartY));
             this._lastNode.setSize(Number(bgImgWidth), Number(bgImgHeight));
           }
