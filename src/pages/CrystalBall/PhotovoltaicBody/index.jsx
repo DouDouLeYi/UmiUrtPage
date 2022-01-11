@@ -708,6 +708,10 @@ class PhotovoltaicBody extends React.Component {
         content: '背景图已上传,请保存！',
         style: { marginTop: '30vh' },
       });
+      // 默认长宽
+      this._lastNode.setSize(1500, 1000);
+      this._lastNode.setLocation(0, 0);
+      this.setState({ isTiaoShi: false });
     } else {
       message.error({
         content: uploadRes.message,
