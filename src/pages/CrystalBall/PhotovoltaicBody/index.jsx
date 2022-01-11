@@ -938,6 +938,7 @@ class PhotovoltaicBody extends React.Component {
 
   render() {
     let { PhotovoltaicWidth, PhotovoltaicHeight, view } = this.props.data;
+    const buttonPermissions = getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions;
     return (
       <div className={styles.PhotovoltaicBody} id="ball" ref={`all`}>
         {/* <div
@@ -1016,12 +1017,30 @@ class PhotovoltaicBody extends React.Component {
                 customRequest={this._changeBgImgHandler}
                 accept={'.svg'}
               >
-                <Button type={'primary'}>更换背景图片</Button>
+                <Button
+                  type={'primary'}
+                  style={{
+                    display: buttonPermissions.some(
+                      item => item.menuCode === 'ChangeBackgroundImage',
+                    )
+                      ? ''
+                      : 'none',
+                  }}
+                >
+                  更换背景图片
+                </Button>
               </Upload>
               <Button
                 type="primary"
                 style={{ marginLeft: 12 }}
                 onClick={this._saveChangeBgImgHandler}
+                style={{
+                  display: buttonPermissions.some(
+                    item => item.menuCode === 'SaveBackgroundImage',
+                  )
+                    ? ''
+                    : 'none',
+                }}
               >
                 保存
               </Button>
