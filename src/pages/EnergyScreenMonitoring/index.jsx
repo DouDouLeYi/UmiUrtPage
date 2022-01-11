@@ -22,7 +22,7 @@ import {
   clientMqtt,
   clearMqtt,
 } from '@/pages/helper';
-
+import { OnHistory } from '#/utils/interactive';
 const ALERT_SHOW_ENUM = [
     {
       name: 'alertType',
@@ -71,6 +71,9 @@ class ScreenMonitoring extends TControlMainBasePage {
         stationType: STATIONTYPE_ENUM.ENERGYSCREENMONITORING, //储能
       },
     });
+    if (this.props?.location?.query?.type === 'MatrixView') {
+      this.enterHome({ data: { value: 'MatrixView' } });
+    }
   }
 
   onInite = (deptNum = '') => {
@@ -178,8 +181,12 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   // 更新视图
-  _handelTabView = (obj = {}) => {
-    this.viewPagesRef?.current?._upDataOption(obj);
+  _handelTabView = () => {
+    // this.viewPagesRef?.current?._upDataOption(obj);
+    OnHistory({
+      path: '/EnergyStorageDeviceMonitoring',
+      params: { type: 'MapView' },
+    });
   };
 
   // 单个设备
