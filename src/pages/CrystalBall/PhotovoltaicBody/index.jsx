@@ -1035,9 +1035,7 @@ class PhotovoltaicBody extends React.Component {
                 style={{ marginLeft: 12 }}
                 onClick={this._saveChangeBgImgHandler}
                 style={{
-                  display: buttonPermissions.some(
-                    item => item.menuCode === 'SaveBackgroundImage',
-                  )
+                  display: buttonPermissions.some(item => item.menuCode === 'SaveBackgroundImage')
                     ? ''
                     : 'none',
                 }}
