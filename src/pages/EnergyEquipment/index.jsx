@@ -88,7 +88,6 @@ export default function EnergyEquipment(props) {
   };
 
   const pushAllAsset = (data = {}) => {
-    console.log(data, 'data ==-datadata');
     props.handleOptionPageType &&
       props.handleOptionPageType({ type: 'MatrixView', deptNum: data?.deptNum || '' });
   };
@@ -260,7 +259,7 @@ export default function EnergyEquipment(props) {
               );
             })}
           </div>
-          <LeftTitle title={'近12个月冲放电量'} other={'12 Months electric quantity'} />
+          <LeftTitle title={'近12个月充放电量'} other={'12 Months electric quantity'} />
           <div style={{ height: '25%' }}>
             <ReactEcharts
               option={getOption(state?.chargeDischargeCapacity?.data || {})}

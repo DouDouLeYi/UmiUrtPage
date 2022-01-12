@@ -1,5 +1,5 @@
 import styles from './index.less';
-import _ from 'lodash';
+import moment from 'moment';
 export const adcodeColor = [
   {
     min: 0,
@@ -321,18 +321,18 @@ export const _renderMarkerInfo = (slide = {}) => {
 export const getOption = obj => {
   let { historicalCharge = [], historicalDisCharge = [] } = obj;
   historicalCharge = historicalCharge.map(n => {
-    return {
-      ...n,
-      name: n.time,
-    };
+    return [n.time, n.value];
   });
   historicalDisCharge = historicalDisCharge.map(n => {
-    return {
-      ...n,
-      name: n.time,
-    };
+    return [n.time, n.value];
   });
-  const xAxisData = _.unionBy(historicalCharge, historicalDisCharge, 'time').map(n => n.time);
+  let xAxisData = [];
+  for (let i = 11; i >= 0; i--) {
+    let str = moment()
+      .subtract(i, 'months')
+      .format('YYYY-MM');
+    xAxisData.push(str);
+  }
   const option = {
     xAxis: {
       type: 'category',
@@ -342,7 +342,12 @@ export const getOption = obj => {
       },
       axisTick: { show: false },
       boundaryGap: false,
-      axisLabel: { color: 'rgba(255,255,255,.5)' },
+      axisLabel: {
+        show: true,
+        rotate: 40,
+        color: 'rgba(255,255,255,.5)',
+        fontSize: 10,
+      },
     },
     tooltip: {
       show: true,
@@ -373,7 +378,7 @@ export const getOption = obj => {
     grid: {
       right: '15%',
       top: '13%',
-      bottom: '10%',
+      bottom: '20%',
       left: '18%',
     },
     yAxis: {
@@ -382,7 +387,7 @@ export const getOption = obj => {
         show: false,
       },
       boundaryGap: false,
-      axisLabel: { color: 'rgba(255,255,255,.5)' },
+      axisLabel: { color: 'rgba(255,255,255,.5)', fontSize: 10 },
     },
     series: [
       {
