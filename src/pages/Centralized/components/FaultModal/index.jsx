@@ -9,6 +9,10 @@ import {
 } from '@/pages/Centralized/AirForce/components/EventFlow/Record/helper';
 import Modal from '@/components/ModalHoc';
 import EventFlow from '@/pages/Centralized/AirForce/components/EventFlow';
+import { voice } from '@/utils/voice';
+
+import voice_icon from '@/assets/voice.png';
+import voice_icon_mute from '@/assets/voice_mute.png';
 
 const pageType = {
   add: 'add',
@@ -74,6 +78,7 @@ class FaultModal extends Component {
 
   renderContent = () => {
     const { data = [], title = '故障提示', typeList = [], showName = true } = this.state;
+    const { isMute = true } = this.props;
     let showCurrent = this.state.current;
     if (showCurrent > data.length) {
       showCurrent = data.length;
@@ -88,6 +93,19 @@ class FaultModal extends Component {
         <div className={style.top} onClick={() => this.showModal(curObj)}>
           <div className={style.faultHeader}>
             <div className={style.tip}>{title}</div>
+            <div style={{ flex: 1 }} />
+            {isMute ? (
+              <img
+                style={{ cursor: 'pointer' }}
+                className={style.voiceIcon}
+                src={voice.isMute ? voice_icon_mute : voice_icon}
+                onClick={e => {
+                  e.stopPropagation();
+                  voice.onChangeMute();
+                  this.setState({ a: '34' });
+                }}
+              />
+            ) : null}
             <CloseOutlined style={{ cursor: 'pointer' }} onClick={e => this.changeFaultModal(e)} />
           </div>
           <div className={style.faultContent}>
