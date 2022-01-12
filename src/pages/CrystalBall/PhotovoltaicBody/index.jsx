@@ -711,7 +711,7 @@ class PhotovoltaicBody extends React.Component {
       // 默认长宽
       this._lastNode.setSize(1500, 1000);
       this._lastNode.setLocation(0, 0);
-      this.setState({ isTiaoShi: false });
+      this.setState({ a: Math.random() });
     } else {
       message.error({
         content: uploadRes.message,
@@ -925,7 +925,6 @@ class PhotovoltaicBody extends React.Component {
         }
         if (this._lastNode && e.target.value) {
           this._lastNode[ele.value] = Number(e.target.value);
-          this.setState({ a: 'dfdf' });
         }
       } else {
         if (!regNumber.test(Number(e.target.value))) {
@@ -934,7 +933,6 @@ class PhotovoltaicBody extends React.Component {
         }
         if (this._lastNode) {
           this._lastNode[ele.value] = Number(e.target.value);
-          this.setState({ a: 'dfdf' });
         }
       }
     }
@@ -999,6 +997,7 @@ class PhotovoltaicBody extends React.Component {
                       }}
                       placeholder={'请输入'}
                       defaultValue={this._lastNode?.[ele.value]}
+                      key={`${ele.value}${this.state.a}`}
                     ></Input>
                   </div>
                 </Fragment>
