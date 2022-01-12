@@ -23,7 +23,8 @@ export default defineConfig({
   },
   define:{
     TERMINAL_ENV:TERMINAL_ENV||"SUB",
-    CLIENT_ENV:CLIENT_ENV
+    CLIENT_ENV:CLIENT_ENV,
+    "process.env.CLIENT_ENV": CLIENT_ENV
   },
   alias: {
     "#": '/src/tool',

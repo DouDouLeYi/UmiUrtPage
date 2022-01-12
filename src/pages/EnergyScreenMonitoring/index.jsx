@@ -3,7 +3,7 @@ import styles from './index.less';
 import _ from 'lodash';
 import Side from './Side';
 import message from '#/components/Message';
-import EnergyScreen from './ViewPages/EnergyScreen';
+import EnergyScreen from '@/pages/EnergyEquipment';
 import Marquee from '@/components/Marquee';
 import AlertModal from '@/components/AlertModal';
 import TControlMainBasePage from '@/base/TControlMainBasePage';
@@ -22,7 +22,6 @@ import {
   clientMqtt,
   clearMqtt,
 } from '@/pages/helper';
-
 const ALERT_SHOW_ENUM = [
     {
       name: 'alertType',
@@ -62,6 +61,14 @@ class ScreenMonitoring extends TControlMainBasePage {
   componentWillUnmount() {
     clearMqtt({ list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix });
   }
+
+  handleOptionPageType = ({ type, deptNum = '' }) => {
+    this.setState({ optionPageType: type }, () => {
+      this.enterHome({
+        data: { value: type, deptNum },
+      });
+    });
+  };
 
   componentDidMount() {
     mqttCentre.connect();
@@ -178,8 +185,8 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   // 更新视图
-  _handelTabView = (obj = {}) => {
-    this.viewPagesRef?.current?._upDataOption(obj);
+  _handelTabView = () => {
+    this.handleOptionPageType({ type: 'MapView' });
   };
 
   // 单个设备
@@ -212,7 +219,6 @@ class ScreenMonitoring extends TControlMainBasePage {
     //大屏进入矩阵页面事件
     this.setState(
       {
-        optionPageType: data?.data?.value || 'MatrixView',
         deptNum: data?.deptNum || data?.data?.deptNum || 'all',
         selectDeptList: _deptList,
         deptList: _deptList,
@@ -243,7 +249,7 @@ class ScreenMonitoring extends TControlMainBasePage {
     } = this.state;
     //判断展示大屏
     if (optionPageType === ENUM_OPERATE_CODE.OPERATE_MAP_VIEW) {
-      return <EnergyScreen enterHome={this.enterHome} />;
+      return <EnergyScreen handleOptionPageType={this.handleOptionPageType} />;
     }
     if (spinLoading) {
       return this._onLoadingRender(false, true);
