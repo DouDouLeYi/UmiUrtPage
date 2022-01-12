@@ -958,7 +958,18 @@ class PhotovoltaicBody extends React.Component {
           </div>
           {MENUICON.map((item, index) => {
             return (
-              <div onClick={this._ClickHandler.bind(this, item.value)} key={item.type + index}>
+              <div
+                onClick={this._ClickHandler.bind(this, item.value)}
+                key={item.type + index}
+                style={{
+                  display:
+                    item.value === 'setting'
+                      ? buttonPermissions.some(item => item.menuCode === 'BackgroundImageSetUp')
+                        ? ''
+                        : 'none'
+                      : '',
+                }}
+              >
                 {' '}
                 <item.type />{' '}
               </div>
