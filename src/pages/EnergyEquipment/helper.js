@@ -340,11 +340,12 @@ export const getOption = obj => {
       splitLine: {
         show: false,
       },
+      offset: 5,
       axisTick: { show: false },
       boundaryGap: false,
       axisLabel: {
         show: true,
-        rotate: 40,
+        rotate: -40,
         color: 'rgba(255,255,255,.5)',
         fontSize: 10,
       },
@@ -373,15 +374,16 @@ export const getOption = obj => {
       textStyle: { color: 'rgba(255,255,255,.7)', fontSize: 10 },
       itemHeight: 8,
       itemWidth: 16,
-      right: 20,
+      left: 0,
     },
     grid: {
       right: '15%',
       top: '13%',
-      bottom: '20%',
-      left: '18%',
+      bottom: '42px',
+      left: '5px',
     },
     yAxis: {
+      position: 'right',
       type: 'value',
       splitLine: {
         show: false,
