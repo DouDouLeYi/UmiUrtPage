@@ -335,7 +335,6 @@ export default connect(
   ({ PhotovoltaicTV, PhotovoltaicTVMqtt }) => {
     return {
       firstEquipment: PhotovoltaicTVMqtt.firstEquipment, //首页选中的设备信息
-      checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
       deptList: PhotovoltaicTV?.deptList || [], //所有场站信息
     };
   },

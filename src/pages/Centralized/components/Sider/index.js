@@ -366,7 +366,8 @@ export default class Sider extends controlMainBasePage {
   }
 
   async _onInitData(deptObj = {}) {
-    const { globalProps = {}, deptId } = this.props;
+    const { globalProps = {}, deptId, isGetData } = this.props;
+    if (!isGetData) return;
     let obj =
       JSON.stringify(deptObj) === '{}'
         ? { deptNum: globalProps.deptNum || '', deptId: deptId || '' }
@@ -750,7 +751,8 @@ export default class Sider extends controlMainBasePage {
     if (errorMsg.length > 0) return this._onErrorRender(errorMsg, false, true);
     const datalist = this.getDataList(),
       isDevice = deviceStatus.length > 0;
-    if (onCheckDataEmpty(isDevice ? deviceData : allData)) return this._onEmptyRender(false, true);
+    if (onCheckDataEmpty(isDevice ? deviceData : allData))
+      return this._onEmptyRender('暂无数据', false, true);
     let obj = {},
       fanSlide = {};
     return datalist.map((n, index) => {

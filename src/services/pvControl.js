@@ -2,7 +2,7 @@
 import request from '#/utils/request';
 
 // 请求场站视图
-export async function stationInformation(deptNum) {
+export async function pvStationInformation(deptNum) {
   return {
     data: [
       {

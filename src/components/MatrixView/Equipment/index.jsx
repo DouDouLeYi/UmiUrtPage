@@ -35,26 +35,45 @@ const Equipment = forwardRef(
       return (
         <div className={styles.tooltip}>
           <div className={styles.tooltip_top}>
-            <span className={styles.tooltip_top_name}>{assetName || emptyText}</span>
-            <span className={styles.tooltip_top_status}>
-              (<span>&nbsp;{statusDesc || emptyText}&nbsp;</span>)
-            </span>
+            <div className={styles.tooltip_top_n}>
+              <span className={styles.ttn_name}>{assetName || emptyText}</span>
+              <span className={styles.ttm_status}>
+                (<span>&nbsp;{statusDesc || emptyText}&nbsp;</span>)
+              </span>
+            </div>
+            {Object.keys(val?.eventObj || {}) ? (
+              <div className={styles.tooltip_top_event}>
+                {Object.keys(val?.eventObj || {}).map(_e => {
+                  const eventSlide = val?.eventObj[_e] || {};
+                  const newSlide =
+                    Object.values(eventSlide).sort((a, b) => a?.upDataAt - b?.updateAt)[0] || {};
+                  return (
+                    <div key={_e} className={styles.tte_slide}>
+                      <div className={styles.tte_slide_type}>
+                        <span style={{ background: EQUIPMENT_STATUS_INFO[_e]?.bgColor || '' }}>
+                          {EQUIPMENT_STATUS_INFO[_e]?.name || ''}
+                        </span>
+                        {Object.keys(eventSlide)?.length || 0}
+                      </div>
+                      <div className={styles.tte_slide_content}>{newSlide?.content || ''}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
           <div className={styles.tooltip_bottom}>
-            {_.map(
-              val?.modelInfo.sort((a, b) => a?.sort - b?.sort),
-              _m => {
-                return (
-                  <div className={styles.tooltip_bottom_slide} key={_m?.key}>
-                    <span>{_m?.name || ''}:</span>
-                    <span>
-                      {val?.assetInfo[_m?.key] ? val?.assetInfo[_m?.key] : '--'}
-                      {_m?.unit || ''}
-                    </span>
-                  </div>
-                );
-              },
-            )}
+            {_.map(val?.modelInfo?.sort((a, b) => a?.sort - b?.sort) || [], _m => {
+              return (
+                <div className={styles.tooltip_bottom_slide} key={_m?.key}>
+                  <span>{_m?.name || ''}:</span>
+                  <span>
+                    {val?.assetInfo[_m?.key] ? val?.assetInfo[_m?.key] : '--'}
+                    {_m?.unit || ''}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       );
@@ -86,7 +105,7 @@ const Equipment = forwardRef(
       const _listInfo = [{ key: 'assetName', sort: 0 }, ...(listInfo || [])].sort(
           (a, b) => a?.sort - b?.sort,
         ),
-        isBoxChange = parts?.assetType !== PARTS_ENUM.BOX_CHANGE.assetType;
+        isBoxChange = parts?.assetType !== PARTS_ENUM?.BOX_CHANGE?.assetType || '';
       return (
         <div className={styles.equipment_content}>
           {isShowImg ? (
@@ -156,7 +175,7 @@ const Equipment = forwardRef(
                     >
                       {isShowImg
                         ? inner
-                        : parts?.assetType === PARTS_ENUM.ENVIRONMENTAL_TESTER.code && !_l?.key
+                        : parts?.assetType === PARTS_ENUM?.ENVIRONMENTAL_TESTER?.code && !_l?.key
                         ? ''
                         : inner}
                       <span className={styles.eci_text_unit}>{_l?.unit || ''}</span>

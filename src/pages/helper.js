@@ -152,6 +152,10 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_DISCHARGE: '2', // 放电
   ENUM_KAILU: '3', // 放电
   ENUM_UNNORMAL: 'unnormal', // 放电
+  ENUM_FAN_STATUS_RUN: 'run',
+  ENUM_FAN_STATUS_PLAN_SHUT_DOWN: 'planShutdown',
+  ENUM_FAN_STATUS_WRONG_PLAN_SHUT_DOWN: 'wrongPlanShutdown',
+  ENUM_FAN_STATUS_LIMIT_SHUTDOWN: 'limitShutdown',
 };
 
 export const EQUIPMENT_STATUS_INFO = {
@@ -316,6 +320,42 @@ export const EQUIPMENT_STATUS_INFO = {
     opacity: 20,
     url: '',
     type: EQUIPMENT_STATUS_ENUM.ENUM_KAILU,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_RUN]: {
+    color: '#30D485',
+    name: '运行正常',
+    bgColor: '#30D485',
+    statusColor: '#30D485',
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_RUN,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_PLAN_SHUT_DOWN]: {
+    color: '#FF9F0A',
+    name: '计划停机',
+    bgColor: '#FF9F0A',
+    statusColor: '#FF9F0A',
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_PLAN_SHUT_DOWN,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_WRONG_PLAN_SHUT_DOWN]: {
+    color: '#FD4F43',
+    name: '非计划停机',
+    bgColor: '#FD4F43',
+    statusColor: '#FD4F43',
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_WRONG_PLAN_SHUT_DOWN,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_LIMIT_SHUTDOWN]: {
+    color: '#BF5AF2',
+    name: '限电停机',
+    bgColor: '#BF5AF2',
+    statusColor: '#BF5AF2',
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_FAN_STATUS_LIMIT_SHUTDOWN,
   },
 };
 

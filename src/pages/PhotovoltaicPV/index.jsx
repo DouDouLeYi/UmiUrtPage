@@ -1,61 +1,64 @@
 import React from 'react';
 import styles from './index.less';
-import Message from '#/components/Message';
-import Header from './components/Header';
 import ViewPages from './ViewPages';
+import _ from 'loadsh';
 import Side from './Side';
-import controlMainBasePage from '@/base/controlMainBasePage';
+import CenSide from '@/pages/Centralized/components/Sider';
+import TControlMainBasePage from '@/base/TControlMainBasePage';
 import { connect } from 'dva';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { OPTION_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
-import _ from 'lodash';
-import { STATIONTYPE_ENUM } from '@/pages/helper';
-import { stationInformation } from '@/services/pvControl';
+import {
+  clientMqtt,
+  MAIN_DEPT_SWITCH_ENUM,
+  STATIONTYPE_ENUM,
+  ENUM_OPERATE_CODE,
+} from '@/pages/helper';
+import { getDeptHeaderAlertData } from '@/services/monitoring';
+import message from '#/components/Message';
+import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import Marquee from '@/components/Marquee';
+import AlertModal from '@/components/AlertModal';
+import { Spin } from 'antd';
 
-const getStionInfo = (array, deptNum) => {
-  let arr = array.filter(n => n.deptNum === deptNum);
-  if (arr.length > 0) {
-    return { ...arr[0] };
-  }
-  return {};
-};
-
-const _deptList = [
-  {
-    area: '',
-    children: [],
-    customerName: '',
-    deptId: 0,
-    deptName: '全部场站',
-    deptNum: 'all',
-    fullName: '全部场站',
-    label: '场站',
-    latitude: '',
-    longitude: '',
-    parentId: 0,
-    region: '',
-  },
-];
+const ALERT_SHOW_ENUM = [
+    {
+      name: 'alertType',
+    },
+    {
+      name: 'deptName',
+      line: true,
+    },
+    {
+      name: 'description',
+      line: true,
+      ellipsis: true,
+    },
+    {
+      name: 'createTime',
+      line: true,
+    },
+  ],
+  prefix = 'photovoltaicMain';
 @connect(({ PhotovoltaicTV, global }) => ({
   PhotovoltaicTV,
   menuCode: global?.configure?.menuCode || '',
 }))
-class PhotovoltaicPV extends controlMainBasePage {
+class PhotovoltaicPV extends TControlMainBasePage {
   viewPagesRef = React.createRef();
   sideRef = React.createRef();
-  headerRef = React.createRef();
+  cebSideRef = React.createRef();
+  marqueeRef = React.createRef();
 
   constructor(props) {
     super(props);
-    this.state._isTRSpinLoading_ = true;
-    this.state.errorMsg = '';
-    this.state.deptNum = '';
-    this.state.isChoice = false; // 是否允许切换场视图
-    this.state.deptInfo = {}; // 当前场详情
-    this.state.deptOptionTabs = []; // 当前场视图内容
-    this.state.optionPageType = ''; // 当前场视图code
-    this.state.optionPageInfo = {}; // 当前场视图详情
+    this.state.alertDeptObj = [];
+    this.state.alertObj = new window.Map();
+    this.state.alertLoading = true;
+    this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_PHOTOVOLTAIC;
+    this.state.projectType = '光伏';
+    this.state.activeDept = {};
   }
 
   componentWillUnmount() {
@@ -70,7 +73,7 @@ class PhotovoltaicPV extends controlMainBasePage {
       },
     });
     mqttCentre.connect();
-    this._onInite();
+    this.onInit('all');
   }
 
   // models存储场信息
@@ -87,124 +90,111 @@ class PhotovoltaicPV extends controlMainBasePage {
   };
 
   // 初始化
-  _onInite = () => {
-    // 获取场信息
-    this._onGetStation(async () => {
-      let { deptList = [] } = this.state;
-      const _list = [].concat(_deptList, deptList);
-      if (_list.length > 0) {
-        let deptNum = _list[0]?.deptNum || '',
-          selectDeptId = _list[0]?.deptId || 0;
-        this.props.dispatch({
-          type: 'PhotovoltaicTV/onChangeData',
-          payload: {
-            deptList: _list,
-          },
-        });
-        this.setDeptNumAndId(deptNum, selectDeptId);
-      } else {
-        this.setState({
-          _isTRSpinLoading_: false,
-          spinLoding: false,
-        });
-      }
+  onInit = (deptNum = '') => {
+    this._onInite(
+      async () => {
+        await this.getAlertList();
+        await this.monitorMqtt();
+      },
+      {
+        deptResUrl: '',
+        deptOptionTabIndex: 0,
+        deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SEARCH,
+        type: deptNum !== 'all' ? '' : 'all',
+        isShowSwitchTabs: false,
+        deptNum,
+        checkType: 'radio',
+        isReset: true,
+      },
+    );
+  };
+
+  monitorMqtt = () => {
+    clientMqtt({
+      list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
+      callBack: res =>
+        this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
+      prefix,
     });
   };
 
-  /**
-   * 存储deptId、deptNum
-   *
-   * @param deptNum 场Num
-   * @param deptId 场id
-   */
-  setDeptNumAndId = async (deptNum = '', deptId = 0) => {
-    let checkDeptList = [deptNum];
-    if (deptNum === 'all') {
-      checkDeptList = [];
-      _.map(this.state.deptList || [], _d => {
-        checkDeptList.push(_d?.deptNum || '');
+  // 头部告警列表
+  getAlertList = async () => {
+    const { checkDeptList } = this.state;
+    let params = {
+      deptNums: checkDeptList || [],
+    };
+    let res = await getDeptHeaderAlertData(
+      '/pv-control/alert/list/dept/asset/warning/message',
+      params,
+    );
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      let alertObj = new window.Map();
+      Object.keys(res?.data || {}).map(_t => {
+        const deptSlide = res?.data[_t] || {};
+        (deptSlide?.list || []).map(_s => {
+          if (!alertObj.has(_s?.id)) {
+            alertObj.set(_s?.id, { ...(_s || {}) });
+          }
+        });
       });
-      this.props.dispatch({
-        type: 'PhotovoltaicTV/onChangeData',
-        payload: {
-          allDeptList: checkDeptList || [],
-        },
-      });
-    }
-    this.setState({
-      deptNum,
-    });
-    await this._dispathDeptData({ deptNum, deptId, checkDeptList });
-    await this.onGetStationInformation(deptNum);
-  };
-
-  /**
-   * 获取场站下的视图内容
-   *
-   * @param deptNum 场Num
-   */
-  async onGetStationInformation(deptNum = '') {
-    this.setOptionChoice(false);
-    const response = await stationInformation(deptNum);
-    if (response?.statusCode === HttpCode.SUCCESS && response?.data?.length > 0) {
       this.setState({
-        deptInfo: getStionInfo(this.state.deptList, deptNum),
-        deptOptionTabs: response?.data,
-        optionPageType: response?.data[0]?.deptViewType || '',
-        optionPageInfo: response.data[0] || {},
+        alertDeptObj: res?.data || {},
+        alertObj,
+        alertLoading: false,
       });
     } else {
-      this.setState({ errorMsg: response?.message || '您没有相关权限，请联系管理员' });
-      Message.error(response?.message || '您没有相关权限，请联系管理员');
+      const text = res?.message || '请求数据失败';
+      message.warning(text);
+      this.setState({
+        alertLoading: false,
+      });
     }
-
-    this.setState({
-      _isTRSpinLoading_: false,
-    });
-  }
-
-  // 切换场站更新视图
-  _upDataPage = async (obj = {}) => {
-    const { optionPageType } = this.state;
-    await this.setDeptNumAndId(obj?.label, obj?.key);
-    this.headerRef?.current?._onInit();
-    this.sideRef?.current?._onInit();
-    await this.viewPagesRef?.current?._upDataOption({ deptViewType: optionPageType });
-    this.viewPagesRef?.current[optionPageType]?.current?._onInit();
-    this.viewPagesRef?.current[optionPageType]?.current?._upData &&
-      this.viewPagesRef?.current[optionPageType]?.current?._upData();
-  };
-
-  // 视图内容是否loading
-  setOptionChoice = (bool = true) => {
-    this.setState({
-      isChoice: bool,
-    });
-  };
-
-  /**
-   * 切换场站视图
-   */
-  handelTabView = (obj = {}) => {
-    this.setState({
-      optionPageType: obj?.deptViewType || '',
-      optionPageInfo: obj || {},
-    });
-
-    // 更新视图
-    this.viewPagesRef?.current?._upDataOption(obj);
-    this.sideRef?.current?._upDataOption(obj);
   };
 
   // 单个设备
   equipmentData = (obj = {}) => {
-    const { slide = {} } = obj;
+    const { slide = {}, deptInfo = {} } = obj;
+    const { optionPageType } = this.state;
     let _param = {
       ...obj,
-      deptViewType:
-        JSON.stringify(slide) === '{}' ? this.state.optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
+      deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
     };
-    this.sideRef?.current?._upDataOption(_param);
+    if (deptInfo?.projectType === '风电') {
+      this.setState({
+        projectType: deptInfo?.projectType === this.state.projectType ? '光伏' : '风电',
+        activeDept: deptInfo?.projectType === this.state.projectType ? {} : slide,
+      });
+      this.cebSideRef?.current?.updateStatus(
+        slide?.assetInfo?.assetNum
+          ? {
+              operateKey: optionPageType,
+              deviceKey: 'equipmentFan',
+              fanId: slide?.assetInfo?.assetNum || '',
+            }
+          : {},
+      );
+    } else {
+      this.sideRef?.current?._upDataOption(_param);
+    }
+  };
+
+  _upDataPage = (obj = {}) => {
+    this.setState({
+      projectType: this.state.deptInfo?.projectType || '光伏',
+    });
+    this.setState(
+      {
+        alertLoading: true,
+      },
+      () => {
+        this.getAlertList();
+      },
+    );
+    this.sideRef?.current?._onInit();
+    this.viewPagesRef?.current[obj?.deptViewType]?.current?._onInit();
+    this.viewPagesRef?.current[obj?.deptViewType]?.current?._upData &&
+      this.viewPagesRef?.current[obj?.deptViewType]?.current?._upData();
   };
 
   render() {
@@ -213,49 +203,89 @@ class PhotovoltaicPV extends controlMainBasePage {
       optionPageInfo,
       deptOptionTabs,
       deptInfo,
-      deptNum,
       errorMsg,
       spinLoding,
       deptList = [],
+      checkDeptList = [],
       isChoice,
+      alertLoading,
+      alertObj,
+      projectType = '',
+      activeDept = {},
     } = this.state;
-    if (this._isTRSpinLoading_ || spinLoding) {
+    if (spinLoding) {
       return this._onLoadingRender(false, true);
     }
-    if (errorMsg.length > 0) {
+    if (errorMsg.length) {
       return this._onErrorRender(errorMsg, false, true);
     }
-    if (deptList.length === 0) {
+    if (!deptList.length) {
       return this._onEmptyRender(false, true);
     }
+    const modalInfo = { title: '告警', type: 'realTime' };
+    console.log(projectType, 111, optionPageType, checkDeptList?.length, projectType === '风电');
     return (
       <div className={`${styles.photovoltaicContainer}`} id="photovoltaicContainer">
         <div className={`${styles.photovoltaicContainer_left} ${styles.photovoltaicContainer_box}`}>
           {optionPageType ? (
-            <Header
-              ref={this.headerRef}
-              optionPageType={optionPageType}
-              deptOptionTabs={deptOptionTabs}
-              isChoice={isChoice}
-              deptNum={deptNum}
-              _upDataPage={this._upDataPage.bind(this)}
-              handelTabView={this.handelTabView.bind(this)}
-            />
+            <div className={styles.photovoltaicContainer_left_header}>
+              <div className={styles.plh_switch}>{this.renderContent()}</div>
+              <div className={styles.plh_marquee}>
+                {!alertLoading ? (
+                  <Marquee
+                    data={alertObj}
+                    modalInfo={modalInfo}
+                    modal={AlertModal}
+                    dataEnum={ALERT_SHOW_ENUM}
+                    ref={this.marqueeRef}
+                    requestObj={{
+                      type: '/pv-control/alert/system/alert/type',
+                      info: '/pv-control/alert/info',
+                      edit: '/pv-control/alert/batch/edit',
+                      export: '/pv-control/alert/export',
+                    }}
+                    buttonPermissions={{
+                      success: 'PvControlAlertConfirmed',
+                      clear: 'PvControlAlertDelete',
+                    }}
+                  />
+                ) : (
+                  <div className={styles.alertSpin}>
+                    <Spin />
+                  </div>
+                )}
+              </div>
+            </div>
           ) : null}
-          {optionPageType ? (
+          {optionPageType && checkDeptList?.length ? (
             <ViewPages
               ref={this.viewPagesRef}
               deptInfo={deptInfo}
               optionPageType={optionPageType}
               optionPageInfo={optionPageInfo}
               deptOptionTabs={deptOptionTabs}
+              checkDeptList={checkDeptList}
               isChoice={isChoice}
               setOptionChoice={this.setOptionChoice.bind(this)}
               equipmentData={_.throttle(this.equipmentData.bind(this), 800)}
             />
           ) : null}
         </div>
-        {optionPageType ? <Side ref={this.sideRef} optionPageType={optionPageType} /> : null}
+        {optionPageType && checkDeptList?.length && projectType === '光伏' ? (
+          <Side ref={this.sideRef} checkDeptList={checkDeptList} optionPageType={optionPageType} />
+        ) : null}
+        {optionPageType && checkDeptList?.length && projectType === '风电' ? (
+          <CenSide
+            ref={this.cebSideRef}
+            pageOperate={optionPageInfo}
+            isGetData={deptInfo?.projectType === '风电'}
+            globalProps={{
+              deptNum: activeDept?.assetInfo?.deptNum || '',
+              id: 4,
+              deptViewType: optionPageType,
+            }}
+          />
+        ) : null}
       </div>
     );
   }

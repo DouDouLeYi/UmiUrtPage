@@ -5,6 +5,7 @@ import controlMainBasePage from './controlMainBasePage';
 import { HttpCode } from '#/utils/contacts';
 import { MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
 import { stationInformation } from '@/services/monitoring.js';
+import { pvStationInformation } from '@/services/pvControl.js';
 import SwitchDept from '@/components/SwitchDept';
 
 const getStionInfo = (array, deptNum) => {
@@ -59,20 +60,24 @@ class TControlMainBasePage extends controlMainBasePage {
   componentDidMount() {}
 
   // 初始化
-  _onInite = (callback, obj = {}) => {
+  _onInite = async (callback, obj = {}) => {
     const {
       type = 'all',
       isShowSwitchTabs = true,
       deptResUrl = '',
       deptOptionTabIndex,
       deptSwitchType,
+      checkType = 'all',
+      isReset,
     } = obj;
     this.hrefUrlDeptNum = obj?.deptNum === 'all' ? '' : obj?.deptNum;
     this.isShowSwitchTabs = isShowSwitchTabs;
     this.deptResUrl = deptResUrl;
     this.deptOptionTabIndex = deptOptionTabIndex;
+    this.checkType = checkType;
+    this.isReset = isReset;
     // 获取场信息
-    this._onGetStation(async () => {
+    await this._onGetStation(async () => {
       let { deptList = [] } = this.state;
       const _list = [].concat(
         type === 'all' ? [_deptAll] : [],
@@ -92,7 +97,7 @@ class TControlMainBasePage extends controlMainBasePage {
 
         let deptNum = _list[0]?.deptNum || '',
           selectDeptId = _list[0]?.deptId || 0;
-        this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum !== 'all' ? '' : 'all');
+        await this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum !== 'all' ? '' : 'all');
       } else {
         this.setState({
           selectDeptList: [],
@@ -127,9 +132,9 @@ class TControlMainBasePage extends controlMainBasePage {
       disPlay,
       spinLoading: false,
     });
-    if (this.isShowSwitchTabs) {
-      this.onGetStationInformation(deptNum);
-    }
+    // if (this.isShowSwitchTabs) {
+    await this.onGetStationInformation(deptNum);
+    // }
   };
 
   /**
@@ -139,7 +144,12 @@ class TControlMainBasePage extends controlMainBasePage {
    */
   async onGetStationInformation(deptNum = []) {
     this.setOptionChoice(true);
-    const response = await stationInformation(this.deptResUrl, '');
+    let response = null;
+    if (this.deptResUrl) {
+      response = await stationInformation(this.deptResUrl, '');
+    } else {
+      response = await pvStationInformation();
+    }
 
     if (response?.statusCode === HttpCode.SUCCESS && response?.data?.length > 0) {
       this.setState({
@@ -169,7 +179,6 @@ class TControlMainBasePage extends controlMainBasePage {
       });
     }
     await this.setDeptNumAndId(obj?.label || [], obj?.key || 0, obj?.disPlay || '');
-
     this._upDataPage(this.state.optionPageInfo);
   };
 
@@ -197,20 +206,22 @@ class TControlMainBasePage extends controlMainBasePage {
       deptSwitchType,
       disPlay,
     } = this.state;
-    return optionPageType ? (
+    return optionPageType && checkDeptList?.length ? (
       <SwitchDept
         ref={this.headerRef}
         deptSwitchType={deptSwitchType}
-        optionPageType={optionPageType}
+        deptResUrl={optionPageType}
         deptOptionTabs={deptOptionTabs}
         isChoice={isChoice}
         deptNum={deptNum}
         deptId={deptId}
         deptList={deptList}
         disPlay={disPlay}
+        checkType={this.checkType}
         checkDeptList={checkDeptList}
         deptAll={_deptAll}
         allDeptList={this.allDeptList}
+        isReset={this.isReset}
         isShowSwitchTabs={this.isShowSwitchTabs}
         upDataPage={this.upDataPage.bind(this)}
         handelTabView={this.handelTabView.bind(this)}

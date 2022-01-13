@@ -53,7 +53,7 @@ export const getOption = (
       containLabel: true,
       left: left,
       right: right,
-      top: '25',
+      top: '5',
       bottom: bottom,
     },
     tooltip: showTool
@@ -145,14 +145,6 @@ export const getOption = (
       {
         type: 'value',
         boundaryGap: false,
-        name: isPower ? '' : 'MW',
-        nameTextStyle: {
-          fontSize: showY ? '11' : '12',
-          color: '#9DA0A6',
-          align: 'right',
-          padding: [0, 7, -3, 0],
-        },
-        nameLocation: 'end',
         // position: 'left',
         // 去掉 y 轴坐标轴
         splitLine: {
@@ -179,13 +171,6 @@ export const getOption = (
       {
         type: 'value',
         boundaryGap: false,
-        name: selectResult.includes('辐照度') ? '' : 'W/m²',
-        nameTextStyle: {
-          fontSize: showY ? '11' : '12',
-          color: '#9DA0A6',
-          align: 'left',
-          padding: [0, 0, -3, 7],
-        },
         // position: 'right',
         // 去掉 y 轴坐标轴
         splitLine: {

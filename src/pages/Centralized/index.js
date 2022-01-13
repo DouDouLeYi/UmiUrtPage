@@ -68,7 +68,9 @@ class Centralized extends controlMainBasePage {
       });
       if (deptList.length > 0) {
         let selectId = deptList[0]?.deptNum || '';
-        this.setDeptNumAndId(selectId, selectDeptId);
+        let queryUNum = this.props.history?.location?.query?.qid || '',
+          queryUid = this.props.history?.location?.query?.qn || '';
+        this.setDeptNumAndId(queryUNum ? queryUNum : selectId, queryUid ? queryUid : selectDeptId);
       } else {
         this._isTRSpinLoading_ = false;
         this.setState({ spinLoding: false });

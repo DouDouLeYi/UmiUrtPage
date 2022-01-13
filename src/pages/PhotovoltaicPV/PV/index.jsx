@@ -15,6 +15,7 @@ import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
 import { getDeptPartData, getDeptSiteData } from '@/services/monitoring';
 import { getDeptNum } from '@/services/pvControl';
 import EquipmentSecondLevel from '@/pages/PhotovoltaicPV/components/EquipmentSecondLevel';
+import FanDetail from '@/pages/Centralized/AirForce/components/FanDetail';
 
 const pageSize = 10,
   MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
@@ -23,7 +24,6 @@ const pageSize = 10,
   ({ PhotovoltaicTVMqtt, PhotovoltaicTV }) => ({
     deptNum: PhotovoltaicTV?.deptNum || '',
     total: PhotovoltaicTV?.deptList?.length - 1,
-    checkDeptList: PhotovoltaicTV?.checkDeptList || [],
     partData: PhotovoltaicTV?.partData || {},
     siteData: PhotovoltaicTVMqtt?.siteData || {},
   }),
@@ -231,7 +231,7 @@ class PV extends React.Component {
       deptNums: this.props?.checkDeptList || [],
       size: pageSize || 10,
       states: this.state.filterObj?.states || [],
-      viewId: this.props?.optionPageInfo?.id || 0,
+      viewId: 1,
     };
     this.props?.setOptionChoice(false);
     let res = await getDeptSiteData('/pv-control/dept/list/dept/asset', params);
@@ -388,6 +388,7 @@ class PV extends React.Component {
           ref={this.draughtRef}
           crumbsColor="#18a0fb" // 光伏设备二级页面，面包屑字体颜色
           modalCom={EquipmentSecondLevel} //光伏的设备二级弹窗组件
+          fanModalCom={FanDetail} //光伏的设备二级弹窗组件
           response={response}
           page={this.page}
           _onLoadData={this._onLoadData.bind(this)}

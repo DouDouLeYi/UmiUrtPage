@@ -989,7 +989,9 @@ class EnergySearchPage extends React.Component {
               <TRButton
                 type="primary"
                 disabled={
-                  pageType === CONTENT_ENUM.ENUM_SEARCHLIST
+                  this.props.isReset
+                    ? false
+                    : pageType === CONTENT_ENUM.ENUM_SEARCHLIST
                     ? !Object.keys(searchProjectData)?.length
                     : radioIsTrue
                 }

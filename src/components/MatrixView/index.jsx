@@ -17,6 +17,7 @@ import { getChildAsset } from '@/services/monitoring';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
+import { OnHistory } from '#/utils/interactive';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -89,7 +90,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     });
     _.map(Object.keys(data?.dataObj) || [], _d => {
       if (!_siteDataSet.has(_d)) {
-        _siteDataSet.set(_d, { ...(data?.dataObj[_d] || {}) });
+        let eventObj = {};
+        const slide = data?.dataObj[_d] || {};
+        (slide?.assetInfo?.eventInfo || []).forEach(_e => {
+          if (eventObj[_e?.eventType]) {
+            eventObj[_e?.eventType][_e?.id] = { ...(_e || {}) };
+          } else {
+            eventObj[_e?.eventType] = { [_e?.id]: { ...(_e || {}) } };
+          }
+        });
+        _siteDataSet.set(_d, { ...slide, eventObj });
       }
     });
 
@@ -418,7 +428,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
   // 设备单击
   const handelTab = (obj = {}) => {
-    const { slide = {}, dept = {} } = obj;
+    const { slide = {}, deptInfo = {} } = obj;
     const { checkData } = state,
       { assetNum } = slide?.assetInfo || {};
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
@@ -426,7 +436,8 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     setState({
       checkData: _slide,
     });
-    _props?.equipmentData && _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, dept });
+    _props?.equipmentData &&
+      _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
   };
 
   // 设备双击
@@ -487,7 +498,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           ? crumbsArr.slice(1)
           : crumbsArr.slice(crumbsArr.length - 1) || [],
       },
-      _props.modalCom,
+      deptInfo?.projectType === '光伏' ? _props.modalCom : _props?.fanModalCom,
     );
   };
 
@@ -512,6 +523,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     _clickObj.deptNum = val?.assetInfo?.deptNum || '';
     setState({
       clickObj: { ...(_clickObj || {}) },
+    });
+  };
+
+  const pushFan = (slide = {}) => {
+    if (!slide?.deptNum) return;
+    OnHistory({
+      path:
+        slide?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
+      params: { qid: slide?.deptNum || '', qn: slide?.deptId || 0 },
+      openType: 1,
     });
   };
 
@@ -625,7 +646,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           >
             <div className={styles.pss_header}>
               <div className={styles.pss_header_left}>
-                <span className={styles.pss_header_title}>{deptNumDesc || ''}</span>
+                <span className={styles.pss_header_title} onClick={() => pushFan(_slide)}>
+                  {deptNumDesc || ''}
+                </span>
                 <span className={styles.pss_header_away} onClick={() => onAway(_slide, index)}>
                   <i
                     className={`${isAway ? styles.pss_header_sq : styles.pss_header_zk} ${

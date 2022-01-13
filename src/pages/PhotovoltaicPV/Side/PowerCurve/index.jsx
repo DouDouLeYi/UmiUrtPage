@@ -1,7 +1,6 @@
 import React, { useRef, useEffect, useState, memo } from 'react';
 import { useReactive, useMap, useUpdateEffect } from 'ahooks';
 import { getOption } from './helper';
-import NowTime from '@/components/NowTime';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { mqttCentre } from '#/utils/mqttCentre';
@@ -251,11 +250,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
 
   return (
     <div className={styles.PowerCurve}>
-      <div className={styles.chart_wrap} ref={chartRef} />
       <div className={styles.right_title}>
-        <div>
-          <NowTime />
-        </div>
         {state.codeArr.map((item, index) => {
           const titleData = titleMapObj.get(item);
           const { name = '', val = '', color = '', key = '' } = titleData;
@@ -280,6 +275,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
           );
         })}
       </div>
+      <div className={styles.chart_wrap} ref={chartRef} />
     </div>
   );
 }
