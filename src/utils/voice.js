@@ -21,6 +21,7 @@ class Voice {
     this.voiceName = 'xiaoyan';
     this.tte = 'UTF8';
     this.text = '';
+    this.isMute = false;
     this.speakSlide = {};
     this.callBack = null;
   }
@@ -288,6 +289,16 @@ Voice.prototype.encodeText = function(text, encoding) {
 
 // 音频播放
 Voice.prototype.audioPlay = function() {
+  if (this.isMute) {
+    this.speakList.delete(this.speakSlide?.text);
+    this.promiseFun(this.speakList.has(this.speakSlide?.text));
+    // this.callBack&&this.callBack(this.speakSlide);
+    this.speakSlide = {};
+    if (this.speakList.size) {
+      this.ready([...this.speakList.values()][0]);
+    }
+    return;
+  }
   this.setStatus('play');
   let audioData = this.audioData.slice(this.audioDataOffset);
   this.audioDataOffset += audioData.length;
@@ -324,6 +335,10 @@ Voice.prototype.audioPlay = function() {
       }
     }
   };
+};
+
+Voice.prototype.onChangeMute = function() {
+  this.isMute = !this.isMute;
 };
 
 export const voice = Voice.getInstance();

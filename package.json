@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@amap/amap-jsapi-loader": "1.0.1",
+    "@jiaminghi/data-view-react": "^1.2.5",
     "@ant-design/icons": "4.7.0",
     "@ant-design/pro-layout": "^6.5.0",
     "@topology/activity-diagram": "^0.2.5",
