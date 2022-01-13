@@ -183,6 +183,7 @@ class Centralized extends controlMainBasePage {
       switchStatus,
       airForceData,
       errorMsg,
+      selectDeptId,
     } = this.state;
     if (this._isTRSpinLoading_ || spinLoding) {
       return this._onLoadingRender(false, true);
@@ -206,6 +207,7 @@ class Centralized extends controlMainBasePage {
             tabs={tabs}
             ref={this.headerRef}
             dataList={deptList}
+            deptId={selectDeptId}
             stationInfo={stationInfo}
             pageOperate={pageOperate}
             handelTabView={this.handelTabView}

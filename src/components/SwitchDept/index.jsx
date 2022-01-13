@@ -49,6 +49,7 @@ const SwitchDept = forwardRef((props, ref) => {
     deptAll,
     checkType,
     isReset,
+    hiddenSwitchTabsBox,
   } = props;
   const [state, setState] = useSetState({
     isShowTabs: false,
@@ -361,9 +362,11 @@ const SwitchDept = forwardRef((props, ref) => {
 
   return (
     <div className={`${styles.headerContainer}`} ref={headerRef}>
-      <div className={`${styles.headerContainer_left}`}>
+      <div
+        className={`${styles.headerContainer_left}`}
+        style={{ width: hiddenSwitchTabsBox ? 'auto' : '320px' }}
+      >
         {renderStation()}
-
         {isShowSwitchTabs ? (
           <div
             className={`${styles.headerContainer_left_option} ${
@@ -374,12 +377,14 @@ const SwitchDept = forwardRef((props, ref) => {
             <i className={styles.hlo_icon} />
             {renderSwitchTab()}
           </div>
-        ) : (
+        ) : !hiddenSwitchTabsBox ? (
           <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">
             <div className={styles.headerContainer_left_option}>
               <i className={styles.hlo_icon} />
             </div>
           </Tooltip>
+        ) : (
+          ''
         )}
       </div>
       {state.isShowTabs ? (

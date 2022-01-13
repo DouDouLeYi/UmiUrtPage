@@ -2,7 +2,7 @@ import React, { useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { ImageRes } from '@/assets/img/control/index';
 import Marquee from '@/components/Marquee';
 import AlertModal from '@/components/AlertModal';
-import { Cascader, Select, Spin } from 'antd';
+import { Spin } from 'antd';
 import { SWITCH_VIEW_IMG, SWITCH_VIEW_NAME } from '../../helper';
 import styles from './style.less';
 import _ from 'lodash';
@@ -16,24 +16,24 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import { useMount, useUnmount } from 'ahooks';
 import { getDeptHeaderAlertData } from '@/services/monitoring';
-const { Option } = Select;
+import SwitchDept from '@/components/SwitchDept';
 
-const topology_filterList = dataList => {
-  return dataList.map(m => {
-    return {
-      label: m.deptName,
-      value: m.deptNum,
-      latitude: m.latitude,
-      longitude: m.longitude,
-      deptId: m.deptId,
-    };
-  });
-};
-const getStionLable = (array, selectId) => {
-  let arr = array.filter(n => n.value === selectId);
-  if (arr.length > 0) return arr[0].label;
-  return '';
-};
+// const topology_filterList = dataList => {
+//   return dataList.map(m => {
+//     return {
+//       label: m.deptName,
+//       value: m.deptNum,
+//       latitude: m.latitude,
+//       longitude: m.longitude,
+//       deptId: m.deptId,
+//     };
+//   });
+// };
+// const getStionLable = (array, selectId) => {
+//   let arr = array.filter(n => n.value === selectId);
+//   if (arr.length > 0) return arr[0].label;
+//   return '';
+// };
 
 const ALERT_SHOW_ENUM = [
     {
@@ -96,6 +96,7 @@ const Index = forwardRef(
       handelTabView,
       pageOperate = '',
       switchStatus = true,
+      deptId = '',
     },
     ref,
   ) => {
@@ -191,63 +192,25 @@ const Index = forwardRef(
     // useEffect(() => {
     //   setWeatherInfo(stationInfo);
     // }, [stationInfo]);
-
+    const upDataPage = (obj, b) => {
+      setDeptNumAndId(obj?.deptNum + '' || '', obj?.deptId + '' || '', true);
+    };
     const _onStationRender = () => {
-      const options = topology_filterList(dataList);
       return (
-        <div className={styles.station}>
-          <Cascader
-            disabled={true}
-            options={options}
-            onPopupVisibleChange={() => {
-              setIconD(!iconD);
-            }}
-            className={styles.cascader}
-            popupClassName={styles.popup}
-            dropdownMatchSelectWidth={false}
-            getPopupContainer={triggerNode => triggerNode.parentNode}
-            allowClear={false}
-            value={[deptNum]}
-            onChange={value => {
-              onChangeStation(value);
-            }}
-          >
-            <a className={styles.breadcrumbbox}>
-              <img className={styles.icon} src={ImageRes.nav_icon_fan} />
-              <div className={styles.breadcrumbtext}>
-                <Select
-                  defaultValue={`${getStionLable(options, deptNum)}`}
-                  dropdownClassName={styles.select_dropDown}
-                  bordered={false}
-                  onChange={(a, b) => {
-                    setDeptNumAndId(b?.label || '', b?.key || '', true);
-                    // setWeatherInfo({});
-                  }}
-                  disabled={!switchStatus}
-                >
-                  {(options || []).map((_t, _i) => {
-                    return (
-                      <Option
-                        key={_t?.deptId || _i}
-                        label={_t?.value || ''}
-                        value={_t?.label || ''}
-                        className={styles.select_option}
-                      >
-                        {_t?.label || ''}
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </div>
-              {/*<div className={styles.suffix1}/>*/}
-              {/*<img*/}
-              {/*className={styles.suffix}*/}
-              {/*style={{ transform: iconD ? 'rotate(0deg)' : 'rotate(180deg)' }}*/}
-              {/*src={ImageRes.icon_select}*/}
-              {/*/>*/}
-            </a>
-          </Cascader>
-        </div>
+        <SwitchDept
+          deptSwitchType={'search'}
+          isChoice={switchStatus}
+          deptNum={deptNum}
+          deptId={deptId}
+          deptList={dataList}
+          disPlay={''}
+          checkType={'radio'}
+          checkDeptList={[]}
+          isShowSwitchTabs={false}
+          hiddenSwitchTabsBox={true}
+          upDataPage={upDataPage}
+          deptResUrl={''}
+        />
       );
     };
 
