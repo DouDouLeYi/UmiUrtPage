@@ -1,10 +1,10 @@
-import React, { useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useRef, forwardRef, useImperativeHandle, useEffect } from 'react';
 import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import { connect } from 'dva';
 import { Select, Tooltip } from 'antd';
-import { useMount, useUnmount, useSetState } from 'ahooks';
+import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW, MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
@@ -103,13 +103,7 @@ const SwitchDept = forwardRef((props, ref) => {
     };
   });
 
-  useUnmount(() => {
-    setState({
-      echoList: new window.Map(),
-    });
-  });
-
-  useMount(async () => {
+  useEffect(async () => {
     dispatch({
       type: 'PhotovoltaicTV/onChangeData',
       payload: {
@@ -122,7 +116,26 @@ const SwitchDept = forwardRef((props, ref) => {
       },
     });
     await _onInit();
-  });
+    return () => {
+      setState({
+        echoList: new window.Map(),
+      });
+    };
+  }, []);
+
+  useEffect(async () => {
+    dispatch({
+      type: 'PhotovoltaicTV/onChangeData',
+      payload: {
+        deptList,
+        deptId,
+        deptNum,
+        checkDeptList,
+        allDeptList,
+        disPlay,
+      },
+    });
+  }, [checkDeptList]);
 
   // 收起展开tabs
   const handelSwitchTabs = () => {
@@ -220,7 +233,7 @@ const SwitchDept = forwardRef((props, ref) => {
             upDataPage(deptInfo, _deptList);
           } else {
             const _deptInfo = Object.values(projectData)[0];
-            let _deptAll = { ...deptAll };
+            let _deptAll = { ...deptAll, disPlay: '' };
             if (state.activeDept?.deptNum !== _deptInfo?.code) {
               deptInfo = {
                 ...(_deptInfo || {}),
@@ -228,6 +241,7 @@ const SwitchDept = forwardRef((props, ref) => {
                 label: [_deptInfo?.code || ''],
                 deptName: _deptInfo?.val || '',
                 fullName: _deptInfo?.val || '',
+                disPlay: '',
               };
               setState({
                 activeProjectType,

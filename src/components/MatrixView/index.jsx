@@ -407,8 +407,13 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     let siteIDSet = state.siteIDSet?.size
       ? new window.Map([...state?.siteIDSet])
       : new window.Map();
-    const isHasDept = siteIDSet.get(s?.deptNum);
-    siteIDSet.set(s?.deptNum, { ...(isHasDept || {}), isAway: !isHasDept?.isAway });
+    let isHasDept = siteIDSet.get(s?.deptNum);
+    if (_props?.deptInfo?.projectType === '风电') {
+      isHasDept.treeData[s?.code].isAway = !isHasDept?.treeData[s?.code]?.isAway;
+      siteIDSet.set(s?.deptNum, { ...(isHasDept || {}) });
+    } else {
+      siteIDSet.set(s?.deptNum, { ...(isHasDept || {}), isAway: !isHasDept?.isAway });
+    }
     setState({
       siteIDSet,
     });
@@ -497,6 +502,25 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           : crumbsArr?.length > 2
           ? crumbsArr.slice(1)
           : crumbsArr.slice(crumbsArr.length - 1) || [],
+        fanSlide: {
+          deviceKey: 'equipmentFan',
+          fanId: assetNum,
+          operateKey: 'DeptView',
+        },
+        _eventSelectData: {
+          eventState: 'notEliminated',
+          eventType: 'fault',
+          assetNum: assetNum,
+        },
+        _otherParams: { deptNum: state?.clickObj?.deptNum || '' },
+        _props: {
+          pageType: 'tabs',
+          id: '',
+          realState: state?.clickObj?.assetInfo?.realState || '',
+          state: state?.clickObj?.assetInfo?.state || '',
+          dicUrl: '/new-control/secondary/asset',
+        },
+        displaySelectList: ['EventType', 'SecondaryHeadState', 'time'],
       },
       deptInfo?.projectType === '光伏' ? _props.modalCom : _props?.fanModalCom,
     );
@@ -726,6 +750,85 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     );
   };
 
+  const renderJiDianXianLu = (obj = {}) => {
+    const { activeParts, checkData, siteIDSet, siteDataSet, sumObj } = state;
+    const { index, key, parent, style } = obj;
+    const slide = [...(siteIDSet.values() || [])][index] || {};
+    const { height, width } = itemSize({ ...(size || {}), oW: 210, ...(_props?.itemSize || {}) });
+    return (
+      <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
+        {({ measure, registerChild }) => (
+          <div
+            className={styles.draughtWrap_siteCon_slide}
+            ref={registerChild}
+            style={style}
+            onLoad={measure}
+          >
+            {Object.values(slide?.treeData || {}).map(_t => {
+              return (
+                <div key={_t?.code} className={styles.dss_slide}>
+                  <div className={styles.dss_slide_header}>
+                    <span className={styles.dsh_title}>{_t?.name || ''}</span>
+                    <span className={styles.pss_header_away} onClick={() => onAway(_t, index)}>
+                      <i
+                        className={`${_t?.isAway ? styles.pss_header_sq : styles.pss_header_zk} ${
+                          styles.pss_header_icon
+                        }`}
+                      />
+                      {_t?.isAway ? '收起' : '展开'}({_t?.children?.length || 0})
+                    </span>
+                    <div className={styles.pss_header_sum}>
+                      {_.map(sumObj[_t?.deptNum]?.modelInfo || [], _s => {
+                        return (
+                          <span className={styles.phs_inner} key={_s?.key}>
+                            {_s?.name || ''}：
+                            <span
+                              className={`${styles.phs_inner_num} ${
+                                _props?.pagesType === 'energyScreen'
+                                  ? styles.phs_inner_screennum
+                                  : ''
+                              }`}
+                            >
+                              {sumObj[_t?.deptNum]?.treeData[_t?.code][_s?.key] || '- -'}
+                            </span>
+                            {_s?.unit || ''}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className={styles.dss_slide_asset}>
+                    {_t?.isAway ? (
+                      <div className={styles.pss_siteCon}>
+                        {_.map(_t?.children || [], (l, _i) => {
+                          const siteSlide = siteDataSet.get(l) || {};
+                          return Object.keys({ ...(siteSlide || {}) })?.length ? (
+                            <Equipment
+                              key={_i}
+                              val={siteSlide}
+                              height={height}
+                              width={width}
+                              handelDoubleTab={handelDoubleTab}
+                              handelTab={handelTab}
+                              singelShow={checkData}
+                              dept={slide}
+                              parts={activeParts}
+                              {..._props}
+                            />
+                          ) : null;
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </VCellMeasurer>
+    );
+  };
+
   const renderSingleDept = obj => {
     const { activeParts, checkData, sumObj, siteIDSet } = state;
     const { siteSingleData } = _props?.response,
@@ -832,10 +935,12 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 : state.siteIDSet?.size
             }
             rowRenderer={
-              _props?.isShowImg &&
-              _props?.disPlay !== 'all' &&
-              JSON.stringify(Object.keys(state.activeParts)) ===
-                JSON.stringify(Object.keys(state.partsDataSet))
+              _props?.deptInfo?.projectType === '风电'
+                ? renderJiDianXianLu
+                : _props?.isShowImg &&
+                  _props?.disPlay !== 'all' &&
+                  JSON.stringify(Object.keys(state.activeParts)) ===
+                    JSON.stringify(Object.keys(state.partsDataSet))
                 ? renderSingleDept
                 : renderRow
             }

@@ -45,7 +45,6 @@ class TControlMainBasePage extends controlMainBasePage {
     this.state.disPlay = '';
     this.state.deptNum = null;
     this.state.checkDeptList = [];
-    this.state.selectDeptList = [];
     this.state.deptInfo = {};
     this.state.deptOptionTabs = '';
     this.state.optionPageType = '';
@@ -83,11 +82,10 @@ class TControlMainBasePage extends controlMainBasePage {
         type === 'all' ? [_deptAll] : [],
         type === 'all' ? deptList : deptList?.filter(_d => _d?.deptNum === obj?.deptNum) || [],
       );
-      if (_list.length > 0) {
+      if (deptList.length > 0) {
         this.setState(
           {
-            selectDeptList: _list,
-            deptList: deptList,
+            deptList: _list,
             deptSwitchType,
           },
           () => {
@@ -100,7 +98,6 @@ class TControlMainBasePage extends controlMainBasePage {
         await this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum !== 'all' ? '' : 'all');
       } else {
         this.setState({
-          selectDeptList: [],
           deptList: [],
           spinLoading: false,
         });
@@ -175,7 +172,7 @@ class TControlMainBasePage extends controlMainBasePage {
   upDataPage = async (obj = {}, dList = []) => {
     if (dList?.length) {
       this.setState({
-        selectDeptList: dList,
+        deptList: dList,
       });
     }
     await this.setDeptNumAndId(obj?.label || [], obj?.key || 0, obj?.disPlay || '');

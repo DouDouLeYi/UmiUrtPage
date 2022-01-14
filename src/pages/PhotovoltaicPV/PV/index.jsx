@@ -236,6 +236,24 @@ class PV extends React.Component {
     this.props?.setOptionChoice(false);
     let res = await getDeptSiteData('/pv-control/dept/list/dept/asset', params);
     if (res?.statusCode === HttpCode?.SUCCESS) {
+      Object.values(res?.data || {}).forEach(_d => {
+        if (_d?.projectType === '风电') {
+          _d.treeData = {};
+          (_d?.dataList || []).forEach(v => {
+            if (_d.treeData[v?.assetInfo?.jiDianXianLu]) {
+              _d.treeData[v?.assetInfo?.jiDianXianLu].children.push(v?.assetInfo?.assetNum || '');
+            } else {
+              _d.treeData[v?.assetInfo?.jiDianXianLu] = {
+                code: v?.assetInfo?.jiDianXianLu || '',
+                name: v?.assetInfo?.jiDianXianLuDesc || '',
+                children: [v?.assetInfo?.assetNum || ''],
+                isAway: true,
+                ...(v?.assetInfo || {}),
+              };
+            }
+          });
+        }
+      });
       if (this.page === 1) {
         this.setState({
           siteRes: res?.data || {},
@@ -272,11 +290,30 @@ class PV extends React.Component {
     const params = {
       deptNums: this.props?.checkDeptList || [],
     };
+    const { siteRes } = this.state;
     let res = await getDeptNum(params),
       deptSum = {};
     if (res?.statusCode === HttpCode?.SUCCESS) {
       _.map(res?.data || [], _d => {
-        deptSum[_d?.deptNum] = { ...(_d || {}) };
+        deptSum[_d?.deptNum] = { ...(_d || {}), treeData: {} };
+        if (siteRes[_d?.deptNum]?.projectType === '风电') {
+          (siteRes[_d?.deptNum]?.dataList || [])?.filter(v =>
+            Object.values(siteRes[_d?.deptNum]?.treeData || {})?.filter(_t => {
+              if (_t?.children?.includes(v?.assetInfo?.assetNum)) {
+                deptSum[_d?.deptNum].treeData[_t?.code] = {
+                  ...(deptSum[_d?.deptNum].treeData[_t?.code] || {}),
+                };
+                Object.keys(_d?.dataInfo || {}).forEach(info => {
+                  if (deptSum[_d?.deptNum].treeData[_t?.code][info]) {
+                    deptSum[_d?.deptNum].treeData[_t?.code][info] += v?.assetInfo[info] || 0;
+                  } else {
+                    deptSum[_d?.deptNum].treeData[_t?.code][info] = v?.assetInfo[info] || null;
+                  }
+                });
+              }
+            }),
+          );
+        }
       });
     }
     this.draughtRef?.current?.setDeptSum({ ...(deptSum || {}) });
@@ -316,24 +353,24 @@ class PV extends React.Component {
           states: [...obj?._activeStatus.values()].map(_s => _s?.status || ''),
         },
       },
-      () => {
-        this.getSiteRes();
-        this.getSiteNumRes();
+      async () => {
+        await this.getSiteRes();
+        await this.getSiteNumRes();
       },
     );
   };
 
   // 上拉加载回调
-  _onLoadData = (num = 0) => {
+  _onLoadData = async (num = 0) => {
     if (this.page * pageSize >= this.props?.total) {
       this.draughtRef?.current?.upScrollLoading(false);
       return;
     }
     this.page = num ? num : this.page + 1;
     this.draughtRef?.current?.upScrollLoading(true);
-    this.getSiteRes();
-    this.getAllSiteRes();
-    this.getSiteNumRes();
+    await this.getSiteRes();
+    await this.getAllSiteRes();
+    await this.getSiteNumRes();
   };
 
   render() {

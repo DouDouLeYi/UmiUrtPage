@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, Fragment, memo, useState } from 'react';
-import { useReactive, useMap, useUpdateEffect } from 'ahooks';
+import React, { useRef, useEffect, Fragment, memo } from 'react';
+import { useReactive, useUpdateEffect } from 'ahooks';
 import { Carousel, Spin } from 'antd';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
 import { getStationSide } from '@/services/monitoring';
@@ -7,7 +7,6 @@ import { HttpCode } from '#/utils/contacts';
 import { getOption } from '@/pages/PhotovoltaicPV/Side/PowerCurve/helper';
 import { getSwiperEcharts } from './helper';
 import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
-import NowTime from '@/components/NowTime';
 import { iconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import PropTypes from 'prop-types';
@@ -32,7 +31,7 @@ function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate 
 
   const getOptionFun = async () => {
     myCurve = echarts.init(curveRef.current);
-    let option = getSwiperEcharts([...data.dataList], -30, 5, -30, true, false, name);
+    let option = getSwiperEcharts(data, -30, 5, -30, true, false, name);
     myCurve.setOption(option);
   };
 
@@ -57,9 +56,7 @@ function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate 
   return (
     <div className={styles.item_wrap}>
       <div
-        className={`${styles.curve_wrap} ${
-          activeKey === id || activeKey === null ? '' : styles.zzStyle
-        }`}
+        className={`${styles.curve_wrap} ${activeKey === id || !activeKey ? '' : styles.zzStyle}`}
         ref={curveRef}
         onClick={() => changeEcharts(id)}
       />
@@ -76,36 +73,40 @@ CurveEcharts.propTypes = {
   activeKey: PropTypes.oneOfType([PropTypes.string]),
 };
 
-function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
+function PowerCurveTwo(props) {
+  const { checkDeptList, deptNum, deptList, deptInfo } = props;
   const chartRef = useRef('');
   const carouselRef = useRef(null);
 
   const state = useReactive({
+    activeProjectType: props?.activeProjectType,
+    deptLoadObj: {}, // 功率曲线
+    irradianceNum: [], // 拥有辐照度的场
     selectResult: [],
-    data: {}, //所有场站的曲线数组
+
     loading: true,
     activeKey: deptNum, //这是轮播图当前选中的场站
     countProgress: 0, //这是轮播滚到第几个
-    codeArr: [],
     isNext: false, //判断轮播图是否能点击下一个
-    lineList, //总场站曲线数组
     isCurveEchartsUpdate: new Date() * 1, //判断轮播组件echarts是否更新
-    irradianceNum: [], //统计多少场站有辐照度
   });
-
-  const [titleMapObj, setTitleMapObj] = useState(new window.Map()); //渲染总场站标题
-  const [totalTitle] = useMap(); //总场站存储标题结构
-  const [mapObj] = useMap(); //所有场站存储标题结构
 
   const prefix = 'secondPowerCurve',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE, MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE];
 
-  const setEcharts = () => {
-    const { selectResult } = state;
-    let resultData = state.lineList.filter(val => !selectResult.includes(val.name));
-    //传入辐照度场站个数，求辐照度平均
+  const setEcharts = (d = 'all') => {
+    const { deptLoadObj, selectResult, activeProjectType } = state;
     let option = myChart
-      ? getOption([...resultData], selectResult, true, 15, 10, 30, false, true, false)
+      ? getOption(
+          d !== 'all'
+            ? deptLoadObj[activeProjectType]?.children[d]
+            : deptLoadObj[activeProjectType],
+          selectResult,
+          true,
+          16,
+          10,
+          20,
+        )
       : {};
     myChart && myChart.setOption(option, true);
   };
@@ -159,7 +160,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
         _.forEach(mqttData, mqttDataItem => {
           // { dataList = [], deptNum }
           const _old = mapObj.get(mqttDataItem.deptNum); //获取这个场站的老辐照度和功率曲线
-          if (Object.keys(_old)?.length) {
+          if (Object.keys(_old || {})?.length) {
             _.forEach(mqttDataItem.dataList, ({ code, value }) => {
               mapObj.set(mqttDataItem.deptNum, {
                 ...mapObj.get(mqttDataItem.deptNum),
@@ -202,59 +203,101 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
     clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
-  const getOptionFun = async () => {
+  const getOptionFun = (data = []) => {
+    const fzd = ['辐照度', 'irradiance'];
+    let _deptLoadObj = {},
+      _irradianceNum = [];
+    _.forEach(data, item => {
+      let newSlide = {
+        loadChildren: {},
+        nodeChildren: {},
+        ...(item || {}),
+      };
+      _.forEach(item?.nodeList || [], _n => {
+        newSlide.nodeChildren[_n?.key] = { ...(_n || {}) };
+      });
+
+      _.forEach(item?.dataList || [], _n => {
+        let listObj = {};
+        _.forEach(_n?.list || [], _l => {
+          listObj[_l?.time] = { ...(_l || {}) };
+        });
+        newSlide.loadChildren[_n?.key] = { ...(_n || {}), listObj };
+      });
+      if (!_deptLoadObj[item?.projectType]) {
+        _deptLoadObj[item?.projectType] = {
+          projectType: item?.projectType || '',
+          loadChildren: {},
+          nodeChildren: {},
+          deptNum: 'all',
+          children: {
+            [item?.deptNum]: { ...(newSlide || {}) },
+          },
+        };
+      } else {
+        _deptLoadObj[item?.projectType].children[item?.deptNum] = { ...(newSlide || {}) };
+      }
+
+      if (item.nodeList?.length) {
+        _.forEach(item.nodeList || [], _n => {
+          if (_deptLoadObj[item?.projectType].nodeChildren[_n?.key]) {
+            _deptLoadObj[item?.projectType].nodeChildren[_n?.key].val += Number(_n?.val || 0);
+          } else {
+            _deptLoadObj[item?.projectType].nodeChildren[_n?.key] = { ...(_n || {}) };
+          }
+
+          if (_n.key === ENUM_TITLE.IRRADIANCE) {
+            Number(_n?.val || 0) && _irradianceNum.push(item?.deptNum || '');
+          }
+        });
+        _.forEach(item.dataList || [], _n => {
+          if (deptInfo?.projectType !== '风电' && _n?.key === 'total_fan_predict_power') return;
+          let isK = _deptLoadObj[item?.projectType].loadChildren[_n?.key];
+          if (isK) {
+            _.forEach(isK?.list || [], _l => {
+              if (isK?.listObj[_l?.time]) {
+                isK.listObj[_l?.time] += Number(_l?.value || 0);
+              } else {
+                isK.listObj[_l?.time] = Number(_l?.value || 0);
+              }
+            });
+          } else {
+            let listObj = {};
+            _.forEach(_n?.list || [], _l => {
+              listObj[_l?.time] = { ...(_l || {}) };
+            });
+            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = { ...(_n || {}), listObj };
+          }
+        });
+      }
+    });
+
+    if (_irradianceNum?.length > 1) {
+      _.forEach(Object.values(_deptLoadObj || {}), _d => {
+        _.forEach(Object.values(_d?.nodeChildren || {}), _n => {
+          if (fzd?.includes(_n?.key)) {
+            _n.val = _n?.val / _irradianceNum?.length;
+          }
+        });
+        _.forEach(Object.values(_d?.loadChildren || {}), _n => {
+          if (fzd?.includes(_n?.name)) {
+            _.forEach(Object.values(_n?.listObj || {}), _l => {
+              _l.value = _l?.value / _irradianceNum?.length;
+            });
+          }
+        });
+      });
+    }
+    state.deptLoadObj = _deptLoadObj;
+    state.irradianceNum = _irradianceNum;
+  };
+
+  const onInit = async () => {
     //初始化赋值
     state.loading = true;
     const response = await getStationSide(URL_REQUEST_ENUM.PV_CONTROL, { deptNums: checkDeptList });
     if (response?.statusCode === HttpCode.SUCCESS) {
-      const data = response?.loadCure || [];
-      if (data?.length) {
-        state.data = [{ dataList: lineList, deptNum: 'all' }, ...data]; //存储所有场站的功率曲线
-      }
-
-      _.forEach(data, item => {
-        //初始化存储每个场站标题
-        item.nodeList?.length &&
-          mapObj.set(item.deptNum, {
-            [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
-            [item.nodeList[1].key || '']: item.nodeList[1] || '',
-          });
-      });
-
-      //判断第一个场站是否有辐照度
-      _.forEach(data[0]?.nodeList, item => {
-        if (item.key === ENUM_TITLE.IRRADIANCE) {
-          item?.val * 1 && state.irradianceNum.push(data[0].deptNum);
-        }
-      });
-
-      // 循环所有场站, 求标题总和
-      const _titleTotal = _.reduce(
-        data,
-        (arr, { nodeList, deptNum: _deptNum }, index) => {
-          if (index) {
-            //如果选中的是一个场站的话不执行
-            nodeList?.length &&
-              _.forEach(nodeList, (item, _index) => {
-                if (item.key === ENUM_TITLE.IRRADIANCE) {
-                  //统计多少场站有辐照度
-                  item?.val * 1 && state.irradianceNum.push(_deptNum);
-                }
-                arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
-              });
-          }
-          return arr;
-        },
-        _.cloneDeep(data[0]?.nodeList || []),
-      );
-
-      _.forEach(_titleTotal, item => {
-        //map 格式存储
-        state.codeArr.push(item.key);
-        titleMapObj.set(item.key, { ...item }); //总场站标题 Map格式存储
-        totalTitle.set(item.key, { ...item });
-      });
-      setTitleMapObj(new window.Map([...titleMapObj]));
+      getOptionFun(response?.loadCure || {});
     }
     state.loading = false;
     if (chartRef.current) {
@@ -270,7 +313,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
   };
 
   useEffect(() => {
-    getOptionFun();
+    onInit();
     window.addEventListener('resize', _onResize, false);
     return () => {
       window.removeEventListener('resize', _onResize, false);
@@ -292,20 +335,15 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
 
   const changeEcharts = _deptNum => {
     //轮播点击
-    const _data = _.find(state.data, item => item.deptNum === _deptNum);
     state.activeKey = _deptNum;
-    state.lineList = _data.dataList; //切换曲线
-    setEcharts();
+    setEcharts(_deptNum);
+  };
 
-    //切换标题
-    if (_deptNum === 'all') {
-      setTitleMapObj(new window.Map([...totalTitle]));
-    } else {
-      _.forEach(mapObj.get(_deptNum), item => {
-        titleMapObj.set(item.key, { ...item });
-      });
-      setTitleMapObj(new window.Map([...titleMapObj]));
-    }
+  const activeProjectTypeFun = (text = '') => {
+    state.activeProjectType = text;
+    state.activeKey = 'all';
+    state.isCurveEchartsUpdate = new Date() * 1; //时间戳用来判断是否更新轮播组件
+    setEcharts();
   };
 
   return (
@@ -314,20 +352,34 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
         <Spin spinning={state.loading} className={styles.spinStyle} />
       ) : (
         <Fragment>
-          {state.data.length ? (
+          {Object.keys(state.deptLoadObj[state.activeProjectType]?.children || {}).length ? (
             <Fragment>
               <div className={styles.PowerCurve_chartBox}>
-                <div className={styles.chart_wrap} ref={chartRef} />
+                {!deptInfo?.projectType ? (
+                  <div className={styles.PowerCurve_chartBox_switch}>
+                    {['风电', '光伏'].map(_v => {
+                      return (
+                        <span
+                          key={_v}
+                          className={state.activeProjectType === _v ? styles.active_switch : ''}
+                          onClick={() => activeProjectTypeFun(_v)}
+                        >
+                          {_v}
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 <div className={styles.right_title}>
-                  <NowTime />
-                  {state.codeArr.map((item, index) => {
-                    const titleData = titleMapObj.get(item);
-                    const { name = '', val = '', color = '', key = '' } = titleData;
+                  {Object.values(
+                    state.deptLoadObj[state.activeProjectType]?.nodeChildren || {},
+                  ).map((item, index) => {
+                    const { name = '', val = '', color = '', key = '', unit = '' } = item;
                     return (
                       <div key={index}>
                         <div
                           className={state.selectResult.includes(name) ? styles.greyColor : null}
-                          onClick={() => legendClick(titleData)}
+                          onClick={() => legendClick(item)}
                         >
                           <div className={styles.num_wrap}>
                             {/* 判断等于辐照度，并且带有辐照度的场站长度 > 0才行 */}
@@ -339,13 +391,14 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
                           </div>
                           <div className={styles.title_wrap}>
                             <span style={{ backgroundColor: color }} />
-                            {name || ''}
+                            {name || ''}({unit})
                           </div>
                         </div>
                       </div>
                     );
                   })}
                 </div>
+                <div className={styles.chart_wrap} ref={chartRef} />
               </div>
               <Fragment>
                 {checkDeptList?.length > 1 ? (
@@ -370,25 +423,40 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
                         accessibility={true} //可通过键盘控制
                         afterChange={progress => {
                           (state.countProgress = progress),
-                            (state.isNext = progress === state.data.length - 6);
+                            (state.isNext =
+                              progress ===
+                              Object.keys(
+                                state.deptLoadObj[state.activeProjectType]?.children || {},
+                              ).length -
+                                6);
                         }}
                         infinite={false}
                       >
-                        {state.data.map((item, index) => {
-                          const _data = _.find(deptList, _item => _item?.deptNum === item?.deptNum);
-                          return (
-                            <Fragment key={index}>
-                              <CurveEcharts
-                                changeEcharts={changeEcharts}
-                                data={{ ...item }}
-                                id={item?.deptNum}
-                                activeKey={state.activeKey}
-                                isUpdate={state.isCurveEchartsUpdate}
-                                name={_data?.deptName || ''}
-                              />
-                            </Fragment>
-                          );
-                        })}
+                        {[]
+                          .concat(
+                            state.deptLoadObj[state.activeProjectType],
+                            Object.values(
+                              state.deptLoadObj[state.activeProjectType]?.children || {},
+                            ),
+                          )
+                          .map((item, index) => {
+                            const _data = _.find(
+                              deptList,
+                              _item => _item?.deptNum === item?.deptNum,
+                            );
+                            return (
+                              <Fragment key={index}>
+                                <CurveEcharts
+                                  changeEcharts={changeEcharts}
+                                  data={{ ...item }}
+                                  id={item?.deptNum}
+                                  activeKey={state.activeKey}
+                                  isUpdate={state.isCurveEchartsUpdate}
+                                  name={_data?.deptName || '全部场站'}
+                                />
+                              </Fragment>
+                            );
+                          })}
                       </Carousel>
                     </div>
                     <div className={styles.cut_wrap}>
@@ -415,12 +483,10 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList }) {
 
 PowerCurveTwo.propTypes = {
   checkDeptList: PropTypes.array,
-  lineList: PropTypes.array,
 };
 
-export default connect(({ PhotovoltaicTV, PhotovoltaicTVMqtt }) => ({
+export default connect(({ PhotovoltaicTV }) => ({
   deptNum: PhotovoltaicTV?.deptNum || '', //当前的场
   deptList: PhotovoltaicTV?.deptList || '', //所有场站
   checkDeptList: PhotovoltaicTV?.checkDeptList || [], //选中的场
-  lineList: PhotovoltaicTVMqtt?.lineList || [], //功率曲线
 }))(memo(PowerCurveTwo, () => true));

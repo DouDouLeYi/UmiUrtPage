@@ -906,6 +906,7 @@ class EnergySearchPage extends React.Component {
       projectData = {},
       searchProjectData = {},
       allProject = {},
+      spinLoading,
     } = this.state;
     const { requestAddress = {}, checkType = '' } = this.props;
 
@@ -967,7 +968,10 @@ class EnergySearchPage extends React.Component {
                   menuCode={1}
                   ghost={true}
                   disabled={
-                    !Object.keys(projectData)?.length && !Object.keys(classificationData)?.length
+                    spinLoading
+                      ? true
+                      : !Object.keys(projectData)?.length &&
+                        !Object.keys(classificationData)?.length
                   }
                   onClick={this.editTableFn.bind(this, 'reset')}
                 >
@@ -989,7 +993,9 @@ class EnergySearchPage extends React.Component {
               <TRButton
                 type="primary"
                 disabled={
-                  this.props.isReset
+                  spinLoading
+                    ? true
+                    : this.props.isReset
                     ? false
                     : pageType === CONTENT_ENUM.ENUM_SEARCHLIST
                     ? !Object.keys(searchProjectData)?.length

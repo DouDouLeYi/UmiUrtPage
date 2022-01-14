@@ -676,9 +676,9 @@ class NewSearchPage extends React.Component {
       allProject = {},
       checkList,
       allDataObj = {},
+      contentLoading,
     } = this.state;
     const { checkType = '', requestAddress = {} } = this.props;
-
     return (
       <div className={`${styles.container}`}>
         <div className={styles.container_header}>
@@ -704,7 +704,11 @@ class NewSearchPage extends React.Component {
               buttonPermissions={[{ menuCode: 1 }]}
               menuCode={1}
               ghost={true}
-              disabled={!allDataObj?.checkListObj?.mapData?.size && !allProject?.deptNum}
+              disabled={
+                contentLoading
+                  ? true
+                  : !allDataObj?.checkListObj?.mapData?.size && !allProject?.deptNum
+              }
               onClick={this.editTableFn.bind(this, 'reset')}
             >
               重置
@@ -725,7 +729,9 @@ class NewSearchPage extends React.Component {
           <TRButton
             type="primary"
             disabled={
-              pageType === CONTENT_ENUM.ENUM_SEARCHLIST
+              contentLoading
+                ? true
+                : pageType === CONTENT_ENUM.ENUM_SEARCHLIST
                 ? !historySearchList?.length || JSON.stringify(activeSearchRecords) === '{}'
                 : checkType === 'radio'
                 ? ![...(checkList.values() || [])].filter(_t => _t?.role === 'xiangmu')?.length

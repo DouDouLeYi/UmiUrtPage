@@ -141,7 +141,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
         //如果是从总场站进来的
         _.forEach(mqttData, mqttSlide => {
           const _old = mapObj.get(mqttSlide?.deptNum) || {}; //获取这个场站的老辐照度和功率曲线
-          if (Object.keys(_old)?.length) {
+          if (Object.keys(_old || {})?.length) {
             _.forEach(mqttSlide?.dataList, ({ code, value }) => {
               mapObj.set(mqttSlide?.deptNum, {
                 ...mapObj.get(mqttSlide?.deptNum),

@@ -220,7 +220,6 @@ class ScreenMonitoring extends TControlMainBasePage {
     this.setState(
       {
         deptNum: data?.deptNum || data?.data?.deptNum || 'all',
-        selectDeptList: _deptList,
         deptList: _deptList,
         disPlay: _disPlay,
         checkDeptList,
@@ -246,6 +245,7 @@ class ScreenMonitoring extends TControlMainBasePage {
       optionPageInfo,
       deptOptionTabs,
       isChoice,
+      checkDeptList,
     } = this.state;
     //判断展示大屏
     if (optionPageType === ENUM_OPERATE_CODE.OPERATE_MAP_VIEW) {
@@ -264,38 +264,41 @@ class ScreenMonitoring extends TControlMainBasePage {
     return (
       <div className={styles.matrixContainer} id="enery_screen">
         <div className={styles.mc_l}>
-          <div className={styles.mc_l_header}>
-            <div className={styles.mlh_switch}>{this.renderContent()}</div>
-            <div className={styles.mc_l_marquee}>
-              {!alertLoading ? (
-                <Marquee
-                  data={alertObj}
-                  modalInfo={modalInfo}
-                  modal={AlertModal}
-                  dataEnum={ALERT_SHOW_ENUM}
-                  ref={this.marqueeRef}
-                  requestObj={{
-                    type: '/energystorage/alert/system/alert/type',
-                    info: '/energystorage/alert/info',
-                    edit: '/energystorage/alert/batch/edit',
-                    export: '/energystorage/alert/export',
-                  }}
-                  buttonPermissions={{
-                    success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
-                    clear: 'EnergyStorageDeviceMonitoringAlertDelete',
-                  }}
-                />
-              ) : (
-                <div className={styles.alertSpin}>
-                  <Spin />
-                </div>
-              )}
-            </div>
-          </div>
           {optionPageInfo?.deptViewType ? (
+            <div className={styles.mc_l_header}>
+              <div className={styles.mlh_switch}>{this.renderContent()}</div>
+              <div className={styles.mc_l_marquee}>
+                {!alertLoading ? (
+                  <Marquee
+                    data={alertObj}
+                    modalInfo={modalInfo}
+                    modal={AlertModal}
+                    dataEnum={ALERT_SHOW_ENUM}
+                    ref={this.marqueeRef}
+                    requestObj={{
+                      type: '/energystorage/alert/system/alert/type',
+                      info: '/energystorage/alert/info',
+                      edit: '/energystorage/alert/batch/edit',
+                      export: '/energystorage/alert/export',
+                    }}
+                    buttonPermissions={{
+                      success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
+                      clear: 'EnergyStorageDeviceMonitoringAlertDelete',
+                    }}
+                  />
+                ) : (
+                  <div className={styles.alertSpin}>
+                    <Spin />
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : null}
+          {optionPageInfo?.deptViewType && checkDeptList?.length ? (
             <ViewPages
               ref={this.viewPagesRef}
               deptInfo={deptInfo}
+              checkDeptList={checkDeptList}
               optionPageType={optionPageType}
               optionPageInfo={optionPageInfo}
               deptOptionTabs={deptOptionTabs}
@@ -305,7 +308,9 @@ class ScreenMonitoring extends TControlMainBasePage {
             />
           ) : null}
         </div>
-        <Side ref={this.sideRef} />
+        {optionPageInfo?.deptViewType && checkDeptList?.length ? (
+          <Side ref={this.sideRef} checkDeptList={checkDeptList} />
+        ) : null}
       </div>
     );
   }

@@ -7,6 +7,7 @@ import { useMount, useUnmount, useSetState } from 'ahooks';
 import { STATUS_ENUM, EQUIMENT_ENUM_IMG, ELECTRIX_ENUM } from './helper';
 import { EQUIPMENT_STATUS_ENUM, EQUIPMENT_STATUS_INFO, PARTS_ENUM } from '@/pages/helper';
 import { BREAKER_STATUS_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
+import { ImageRes } from '@/assets/img/control';
 
 const Equipment = forwardRef(
   (
@@ -32,6 +33,7 @@ const Equipment = forwardRef(
 
     const _flotationRender = () => {
       const { assetName = emptyText, statusDesc = emptyText } = val?.assetInfo || {};
+      const scheduleInfo = Object.values(val?.eventObj || {})[0] || {};
       return (
         <div className={styles.tooltip}>
           <div className={styles.tooltip_top}>
@@ -59,6 +61,21 @@ const Equipment = forwardRef(
                     </div>
                   );
                 })}
+                {scheduleInfo?.name ? (
+                  <div className={styles.tte_schedule}>
+                    <span />
+                    <span>
+                      <img
+                        className={styles.tte_schedule_img}
+                        src={scheduleInfo?.avatar || ''}
+                        onError={event => (event.target.src = ImageRes.default_head)}
+                      />
+                      <span className={styles.tte_schedule_name}>
+                        处理人：{scheduleInfo?.name || ''}
+                      </span>
+                    </span>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -108,7 +125,7 @@ const Equipment = forwardRef(
         isBoxChange = parts?.assetType !== PARTS_ENUM?.BOX_CHANGE?.assetType || '';
       return (
         <div className={styles.equipment_content}>
-          {isShowImg ? (
+          {isShowImg && EQUIMENT_ENUM_IMG[assetInfo?.assetType] ? (
             <div className={styles.equipment_content_img}>
               <img
                 style={EQUIMENT_ENUM_IMG[assetInfo?.assetType]?.style || {}}

@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useState, memo } from 'react';
-import { useReactive, useMap, useUpdateEffect } from 'ahooks';
+import React, { useRef, useEffect } from 'react';
+import { useSetState, useUpdateEffect } from 'ahooks';
 import { getOption } from './helper';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -23,18 +23,16 @@ const ENUM_TITLE = {
  * @param checkDeptList //选中的场数组
  *
  */
-function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
-  const chartRef = useRef('');
-  const state = useReactive({
+function PowerCurve(props) {
+  const { data, deptNum, checkDeptList, dispatch, deptInfo } = props;
+  const chartRef = useRef(null);
+  const [state, setState] = useSetState({
+    deptLoadObj: {}, // 功率曲线
+    irradianceNum: [], // 拥有辐照度的场
+    activeProjectType: props?.activeProjectType,
     selectResult: [],
-    list: [], //echarts option数组
-    orginData: [],
-    codeArr: [],
-    irradianceNum: [], //统计多少场站有辐照度
   });
 
-  const [titleMapObj, setTitleMapObj] = useState(new window.Map()); //功率曲线标题总和
-  const [mapObj] = useMap(); //存储标题结构
   const prefix = 'sidePowerCurve',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE, MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE];
 
@@ -42,16 +40,11 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     myChart && myChart.resize();
   };
 
-  const setEcharts = () => {
-    const _length = state.irradianceNum.length;
-    const { list = [] } = state;
-    _.forEach(list[1].list, item => {
-      //总场站辐照度每个时间点总和求平均
-      item.value = _length ? item.value / _length : item.value;
-    });
-    const { selectResult } = state;
-    let resultData = list.filter(val => !selectResult.includes(val.name));
-    let option = myChart ? getOption([...resultData], selectResult, true, 16, 10, 20) : {};
+  const setEcharts = (type = '') => {
+    const { deptLoadObj, selectResult, activeProjectType } = state;
+    let option = myChart
+      ? getOption(deptLoadObj[type || activeProjectType], selectResult, true, 16, 10, 20)
+      : {};
     myChart && myChart.setOption(option, true);
   };
 
@@ -129,7 +122,9 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
             });
           }
         });
-        setTitleMapObj(new window.Map([...titleMapObj]));
+        setState({
+          titleMapObj: new window.Map([...titleMapObj]),
+        });
       } else {
         //单个场站
         _.forEach(mqttData, item => {
@@ -138,7 +133,10 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
             _.forEach(item?.dataList, ({ code, value }) => {
               titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
             });
-            setTitleMapObj(new window.Map([...titleMapObj]));
+
+            setState({
+              titleMapObj: new window.Map([...titleMapObj]),
+            });
           }
         });
       }
@@ -149,71 +147,89 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
   };
 
-  useEffect(() => {
+  const onInit = () => {
+    const fzd = ['辐照度', 'irradiance'];
+    let _deptLoadObj = {},
+      _irradianceNum = [];
     _.forEach(data, item => {
-      //初始化存储每个场站
-      item.nodeList?.length &&
-        mapObj.set(item.deptNum, {
-          [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
-          [item.nodeList[1].key || '']: item.nodeList[1] || '',
-        });
-    });
+      if (!_deptLoadObj[item?.projectType]) {
+        _deptLoadObj[item?.projectType] = {
+          projectType: item?.projectType || '',
+          loadChildren: {},
+          nodeChildren: {},
+        };
+      }
 
-    //判断第一个场站是否有辐照度
-    _.forEach(data[0]?.nodeList, item => {
-      if (item.key === ENUM_TITLE.IRRADIANCE) {
-        item?.val * 1 && state.irradianceNum.push(data[0].deptNum);
+      if (item.nodeList?.length) {
+        _.forEach(item.nodeList || [], _n => {
+          if (_deptLoadObj[item?.projectType].nodeChildren[_n?.key]) {
+            _deptLoadObj[item?.projectType].nodeChildren[_n?.key].val += Number(_n?.val || 0);
+          } else {
+            _deptLoadObj[item?.projectType].nodeChildren[_n?.key] = { ...(_n || {}) };
+          }
+
+          if (_n.key === ENUM_TITLE.IRRADIANCE) {
+            Number(_n?.val || 0) && _irradianceNum.push(item?.deptNum || '');
+          }
+        });
+        _.forEach(item.dataList || [], _n => {
+          if (deptInfo?.projectType !== '风电' && _n?.key === 'total_fan_predict_power') return;
+          let isK = _deptLoadObj[item?.projectType].loadChildren[_n?.key];
+          if (isK) {
+            _.forEach(isK?.list || [], _l => {
+              if (isK?.listObj[_l?.time]) {
+                isK.listObj[_l?.time] += Number(_l?.value || 0);
+              } else {
+                isK.listObj[_l?.time] = Number(_l?.value || 0);
+              }
+            });
+          } else {
+            let listObj = {};
+            _.forEach(_n?.list || [], _l => {
+              listObj[_l?.time] = { ...(_l || {}) };
+            });
+            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = { ...(_n || {}), listObj };
+          }
+        });
       }
     });
 
-    //循环所有场站, 求标题总和
-    const _titleTotal = _.reduce(
-      data,
-      (arr, obj, index) => {
-        if (index) {
-          //如果选中的是一个场站的话不执行
-          obj?.nodeList?.length &&
-            _.forEach(obj?.nodeList, (item, _index) => {
-              if (item.key === ENUM_TITLE.IRRADIANCE) {
-                //统计多少场站有辐照度
-                item?.val * 1 && state.irradianceNum.push(obj?.deptNum);
-              }
-              arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
+    if (_irradianceNum?.length > 1) {
+      _.forEach(Object.values(_deptLoadObj || {}), _d => {
+        _.forEach(Object.values(_d?.nodeChildren || {}), _n => {
+          if (fzd?.includes(_n?.key)) {
+            _n.val = _n?.val / _irradianceNum?.length;
+          }
+        });
+        _.forEach(Object.values(_d?.loadChildren || {}), _n => {
+          if (fzd?.includes(_n?.name)) {
+            _.forEach(Object.values(_n?.listObj || {}), _l => {
+              _l.value = _l?.value / _irradianceNum?.length;
             });
-        }
-        return arr;
-      },
-      _.cloneDeep(data[0]?.nodeList || []),
-    );
-
-    _.forEach(_titleTotal, item => {
-      state.codeArr.push(item.key);
-      titleMapObj.set(item.key, { ...item });
+          }
+        });
+      });
+    }
+    setState({
+      deptLoadObj: _deptLoadObj,
+      irradianceNum: _irradianceNum,
     });
-    setTitleMapObj(new window.Map([...titleMapObj]));
+  };
 
-    //循环所有场站，求曲线总和
-    const _lineTotal = _.reduce(
-      data,
-      (arr, item, index) => {
-        if (index) {
-          _.forEach(item.dataList, (_item, _index) => {
-            _.forEach(_item.list, (val, i) => {
-              if (i < arr[_index].list.length) {
-                const _sum = arr[_index].list[i]?.value * 1 + val?.value * 1;
-                arr[_index].list[i].value = Number.isInteger(_sum) ? _sum : _sum.toFixed(2);
-              }
-            });
-          });
-        }
-        return arr;
-      },
-      _.cloneDeep(data[0]?.dataList || []),
-    );
+  useEffect(() => {
+    setState({
+      activeProjectType: props?.activeProjectType,
+    });
+    setEcharts(props?.activeProjectType);
+  }, [props?.activeProjectType]);
 
-    state.list = _lineTotal;
+  useEffect(() => {
     myChart = echarts.init(chartRef.current);
     setEcharts();
+  }, [state.deptLoadObj]);
+
+  useEffect(() => {
+    onInit();
     window.addEventListener('resize', _onResize, false);
     monitorMqtt();
     return () => {
@@ -229,6 +245,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   }, []);
 
   useUpdateEffect(() => {
+    // TODO
     dispatch({
       type: 'PhotovoltaicTVMqtt/onChangeData',
       payload: {
@@ -244,36 +261,39 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     } else {
       arr.push(val.name);
     }
-    state.selectResult = arr;
+    setState({
+      selectResult: arr,
+    });
     setEcharts();
   };
 
   return (
     <div className={styles.PowerCurve}>
       <div className={styles.right_title}>
-        {state.codeArr.map((item, index) => {
-          const titleData = titleMapObj.get(item);
-          const { name = '', val = '', color = '', key = '' } = titleData;
-          return (
-            <div key={index}>
-              <div
-                className={state.selectResult.includes(name) ? styles.greyColor : null}
-                onClick={() => legendClick(titleData)}
-              >
-                <div className={styles.num_wrap}>
-                  {/* 判断等于辐照度，并且带有辐照度的场站 > 0才行 */}
-                  {key === ENUM_TITLE.IRRADIANCE && state.irradianceNum?.length
-                    ? (Number(val) / state.irradianceNum.length).toFixed(2)
-                    : Number(val).toFixed(2)}
-                </div>
-                <div className={styles.title_wrap}>
-                  <span style={{ backgroundColor: color }} />
-                  {name || ''}
+        {Object.values(state.deptLoadObj[state.activeProjectType]?.nodeChildren || {}).map(
+          (item, index) => {
+            const { name = '', val = '', color = '', key = '', unit = '' } = item;
+            return (
+              <div key={index}>
+                <div
+                  className={state.selectResult.includes(name) ? styles.greyColor : null}
+                  onClick={() => legendClick(item)}
+                >
+                  <div className={styles.num_wrap}>
+                    {/* 判断等于辐照度，并且带有辐照度的场站 > 0才行 */}
+                    {key === ENUM_TITLE.IRRADIANCE && state.irradianceNum?.length
+                      ? (Number(val) / state.irradianceNum.length).toFixed(2)
+                      : Number(val).toFixed(2)}
+                  </div>
+                  <div className={styles.title_wrap}>
+                    <span style={{ backgroundColor: color }} />
+                    {name || ''}({unit})
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          },
+        )}
       </div>
       <div className={styles.chart_wrap} ref={chartRef} />
     </div>
@@ -289,4 +309,4 @@ PowerCurve.propTypes = {
 export default connect(({ PhotovoltaicTV }) => ({
   checkDeptList: PhotovoltaicTV?.checkDeptList || [],
   deptNum: PhotovoltaicTV?.deptNum || '',
-}))(memo(PowerCurve, () => true));
+}))(PowerCurve);

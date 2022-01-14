@@ -13,36 +13,34 @@ export const getSwiperEcharts = (
   showTool = true,
   text,
 ) => {
-  let lastData =
-    data &&
-    data.map(val => {
-      return {
-        name: val.name,
-        type: 'line',
-        showSymbol: false,
-        data: val.list.map(bal => {
-          let nameStr = isTRDate(Number(bal.time))
-            ? moment(Number(bal.time)).format(TIME_FORMAT)
-            : bal.time;
-          return { name: nameStr, value: [nameStr, bal.value] };
-        }),
-        color: val.color,
-        yAxisIndex: val.yAxisIndex,
-        lineStyle: {
-          width: 1,
+  let lastData = Object.values(data?.loadChildren || {}).map(val => {
+    return {
+      name: val.name,
+      type: 'line',
+      showSymbol: false,
+      data: val.list.map(bal => {
+        let nameStr = isTRDate(Number(bal.time))
+          ? moment(Number(bal.time)).format(TIME_FORMAT)
+          : bal.time;
+        return { name: nameStr, value: [nameStr, bal.value] };
+      }),
+      color: val.color,
+      yAxisIndex: val.yAxisIndex,
+      lineStyle: {
+        width: 1,
+      },
+      symbolSize: 2,
+      itemStyle: {
+        emphasis: {
+          // 鼠标经过时：
+          padding: 1,
+          borderWidth: 2.5,
         },
-        symbolSize: 2,
-        itemStyle: {
-          emphasis: {
-            // 鼠标经过时：
-            padding: 1,
-            borderWidth: 2.5,
-          },
-        },
-        connectNulls: true,
-        smooth: true,
-      };
-    });
+      },
+      connectNulls: true,
+      smooth: true,
+    };
+  });
 
   let formatVal = 'YYYY/M/D HH:mm:ss';
   return {

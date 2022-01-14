@@ -158,10 +158,10 @@ export default class Sider extends controlMainBasePage {
     await this.refreshFn(deptObj);
     await this.monitorMqtt();
     mqttCentre.subscribeReconnect(`${this._quad_}Reconnect`, async () => {
-      const { globalProps = {}, deptId } = this.props;
+      const { globalProps = {}, deptId, qid } = this.props;
       if (!this.state.deviceStatus) {
         this.isReceiveMQTT = true;
-        let stationParams = { deptNum: globalProps.deptNum || '', deptId: deptId || '' };
+        let stationParams = { deptNum: globalProps.deptNum || '', deptId: deptId || qid || '' };
         let response = await getStationData(stationParams);
         if (response && response.statusCode === HttpCode.SUCCESS) {
           this.isReceiveMQTT = false;
@@ -366,11 +366,11 @@ export default class Sider extends controlMainBasePage {
   }
 
   async _onInitData(deptObj = {}) {
-    const { globalProps = {}, deptId, isGetData } = this.props;
+    const { globalProps = {}, deptId, qid, isGetData } = this.props;
     if (!isGetData) return;
     let obj =
       JSON.stringify(deptObj) === '{}'
-        ? { deptNum: globalProps.deptNum || '', deptId: deptId || '' }
+        ? { deptNum: globalProps.deptNum || '', deptId: deptId || qid || '' }
         : { ...deptObj };
     if (!obj.deptNum) {
       return;

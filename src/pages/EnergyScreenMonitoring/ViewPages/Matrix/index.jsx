@@ -21,7 +21,6 @@ const pageSize = 10,
   ({ PhotovoltaicTVMqtt, PhotovoltaicTV }) => ({
     deptNum: PhotovoltaicTV?.deptNum || '',
     total: PhotovoltaicTV?.deptList?.length - 1,
-    checkDeptList: PhotovoltaicTV?.checkDeptList || [],
     partData: PhotovoltaicTV?.partData || {},
     siteData: PhotovoltaicTVMqtt?.siteData || {},
   }),

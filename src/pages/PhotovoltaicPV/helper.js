@@ -33,19 +33,19 @@ export const MQTT_ENUM = {
     value: '/pvControl/alertMessage',
     side: 'web',
     mqttType: 'photovoltaic',
-  },
+  }, // 告警
   ENUM_MAIN_STATUS_COUNT: {
     key: 'StatusCount',
     value: '/pvControl/deviceStatusCount',
     side: 'web',
     mqttType: 'photovoltaic',
-  },
+  }, // 状态
   ENUM_MAIN_DEPT_NUM: {
     key: 'DeptNum',
     value: '/pvControl/deptMessage',
     side: 'web',
     mqttType: 'photovoltaic',
-  },
+  }, // 矩阵
   ENUM_MAIN_DEPT_MESSAGE: {
     key: 'DeptMessage',
     value: '/pvControl/deviceMessage',

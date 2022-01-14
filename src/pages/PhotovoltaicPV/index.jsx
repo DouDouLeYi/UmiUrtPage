@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './index.less';
 import ViewPages from './ViewPages';
-import _ from 'loadsh';
+import _ from 'lodash';
 import Side from './Side';
 import CenSide from '@/pages/Centralized/components/Sider';
 import TControlMainBasePage from '@/base/TControlMainBasePage';
@@ -154,21 +154,27 @@ class PhotovoltaicPV extends TControlMainBasePage {
 
   // 单个设备
   equipmentData = (obj = {}) => {
-    const { slide = {}, deptInfo = {} } = obj;
-    const { optionPageType } = this.state;
+    const { slide = {} } = obj;
+    const { optionPageType, deptInfo, activeDept } = this.state;
     let _param = {
-      ...obj,
-      deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
-    };
-    if (deptInfo?.projectType === '风电') {
-      this.setState({
-        projectType: deptInfo?.projectType === this.state.projectType ? '光伏' : '风电',
-        activeDept: deptInfo?.projectType === this.state.projectType ? {} : slide,
-      });
+        ...obj,
+        deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
+      },
+      isActive = slide?.assetInfo?.deptNum !== activeDept?.deptNum,
+      _projectType =
+        obj?.deptInfo?.projectType !== deptInfo?.projectType && isActive
+          ? obj?.deptInfo?.projectType
+          : deptInfo?.projectType;
+
+    this.setState({
+      projectType: _projectType,
+      activeDept: isActive ? slide : {},
+    });
+    if (obj?.deptInfo?.projectType === '风电') {
       this.cebSideRef?.current?.updateStatus(
         slide?.assetInfo?.assetNum
           ? {
-              operateKey: optionPageType,
+              operateKey: 'DeptView',
               deviceKey: 'equipmentFan',
               fanId: slide?.assetInfo?.assetNum || '',
             }
@@ -181,7 +187,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
 
   _upDataPage = (obj = {}) => {
     this.setState({
-      projectType: this.state.deptInfo?.projectType || '光伏',
+      projectType: this.state.deptInfo?.projectType || '',
     });
     this.setState(
       {
@@ -223,7 +229,6 @@ class PhotovoltaicPV extends TControlMainBasePage {
       return this._onEmptyRender(false, true);
     }
     const modalInfo = { title: '告警', type: 'realTime' };
-    console.log(projectType, 111, optionPageType, checkDeptList?.length, projectType === '风电');
     return (
       <div className={`${styles.photovoltaicContainer}`} id="photovoltaicContainer">
         <div className={`${styles.photovoltaicContainer_left} ${styles.photovoltaicContainer_box}`}>
@@ -271,19 +276,25 @@ class PhotovoltaicPV extends TControlMainBasePage {
             />
           ) : null}
         </div>
-        {optionPageType && checkDeptList?.length && projectType === '光伏' ? (
-          <Side ref={this.sideRef} checkDeptList={checkDeptList} optionPageType={optionPageType} />
+        {optionPageType && checkDeptList?.length && projectType !== '风电' ? (
+          <Side
+            ref={this.sideRef}
+            checkDeptList={checkDeptList}
+            optionPageType={optionPageType}
+            deptInfo={deptInfo}
+          />
         ) : null}
         {optionPageType && checkDeptList?.length && projectType === '风电' ? (
           <CenSide
             ref={this.cebSideRef}
-            pageOperate={optionPageInfo}
+            pageOperate={'DeptView'}
             isGetData={deptInfo?.projectType === '风电'}
             globalProps={{
-              deptNum: activeDept?.assetInfo?.deptNum || '',
+              deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',
               id: 4,
               deptViewType: optionPageType,
             }}
+            qid={deptInfo?.deptId || 0}
           />
         ) : null}
       </div>

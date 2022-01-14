@@ -534,7 +534,6 @@ export default class CrystalBall extends controlMainBasePage {
   _onCascaderChange(option) {
     this.setState(
       {
-        // selectDeptList: option,
         menuDefault: option,
         showNode: false,
       },
@@ -586,7 +585,6 @@ export default class CrystalBall extends controlMainBasePage {
       equipment,
       ListByCode,
       spinLoding,
-      // selectDeptList = [],
       errorMsg = '',
       deptList = [],
       menuDefault,

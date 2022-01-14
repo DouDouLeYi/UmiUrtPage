@@ -31,7 +31,12 @@ export default function SidebarSecondLevel(props) {
 
   return (
     <div className={styles.second_level}>
-      <Tabs type="card" defaultActiveKey={type} tabBarStyle={{ width: '60%' }}>
+      <Tabs
+        type="card"
+        defaultActiveKey={type}
+        destroyInactiveTabPane={true}
+        tabBarStyle={{ width: '60%' }}
+      >
         {DATA_LIST.map(val => {
           const ItemComponent = val?.Comp;
           return (
@@ -41,7 +46,7 @@ export default function SidebarSecondLevel(props) {
               style={{ width: val.key === WIDGET_ENUM.WIDGET_LOAD_FORE ? '85%' : '100%' }}
               className={styles.tabPane_wrap}
             >
-              <ItemComponent />
+              <ItemComponent {...props} />
             </TabPane>
           );
         })}
