@@ -9,6 +9,7 @@ import { connect } from 'dva';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { OPTION_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
+import { stationInformation } from '@/services/centralized';
 import {
   clientMqtt,
   MAIN_DEPT_SWITCH_ENUM,
@@ -59,6 +60,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
     this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_PHOTOVOLTAIC;
     this.state.projectType = '光伏';
     this.state.activeDept = {};
+    this.state.viewId = 1;
   }
 
   componentWillUnmount() {
@@ -153,7 +155,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
   };
 
   // 单个设备
-  equipmentData = (obj = {}) => {
+  equipmentData = async (obj = {}) => {
     const { slide = {} } = obj;
     const { optionPageType, deptInfo, activeDept } = this.state;
     let _param = {
@@ -171,6 +173,10 @@ class PhotovoltaicPV extends TControlMainBasePage {
       activeDept: isActive ? slide : {},
     });
     if (obj?.deptInfo?.projectType === '风电') {
+      let res = await stationInformation(obj?.deptInfo?.deptNum || 0);
+      this.setState({
+        viewId: res?.dataList?.filter(_d => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
+      });
       this.cebSideRef?.current?.updateStatus(
         slide?.assetInfo?.assetNum
           ? {
@@ -218,6 +224,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
       alertObj,
       projectType = '',
       activeDept = {},
+      viewId,
     } = this.state;
     if (spinLoding) {
       return this._onLoadingRender(false, true);
@@ -292,7 +299,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
             isGetData={deptInfo?.projectType}
             globalProps={{
               deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',
-              id: 4,
+              id: viewId,
               deptViewType: optionPageType,
             }}
             qid={deptInfo?.deptId || 0}

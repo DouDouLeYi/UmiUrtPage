@@ -512,7 +512,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           eventType: 'fault',
           assetNum: assetNum,
         },
-        _otherParams: { deptNum: state?.clickObj?.deptNum || '' },
+        _otherParams: { deptNum: obj?.deptInfo?.deptNum || '' },
         _props: {
           pageType: 'tabs',
           id: '',

@@ -108,6 +108,9 @@ function PowerCurveTwo(props) {
           16,
           10,
           20,
+          false,
+          true,
+          false,
         )
       : {};
     myChart && myChart.setOption(option, true);
@@ -130,8 +133,11 @@ function PowerCurveTwo(props) {
               value: Number(item?.value || 0),
             };
           }
-          if (state.deptLoadObj[loadCode.projectType]?.children[item?.deptNum]) {
-            state.deptLoadObj[loadCode.projectType].children[item?.deptNum].loadChildren[
+          if (
+            state.deptLoadObj[oldSlide.projectType]?.children[mq?.deptNum] &&
+            state.deptLoadObj[oldSlide.projectType].children[mq?.deptNum].loadChildren[_code]
+          ) {
+            state.deptLoadObj[oldSlide.projectType].children[mq?.deptNum].loadChildren[
               _code
             ].listObj[time] = {
               time,
@@ -392,13 +398,17 @@ function PowerCurveTwo(props) {
                   {Object.values(
                     state.deptLoadObj[state.activeProjectType]?.nodeChildren || {},
                   ).map((item, index) => {
-                    const { name = '', val = '', color = '', key = '', unit = '' } = item;
+                    const { name = '', val = '', color = '', key = '' } = item;
                     return (
                       <div key={index}>
                         <div
                           className={state.selectResult.includes(name) ? styles.greyColor : null}
                           onClick={() => legendClick(item)}
                         >
+                          <div className={styles.title_wrap}>
+                            <span style={{ backgroundColor: color }} />
+                            {name || ''}
+                          </div>
                           <div className={styles.num_wrap}>
                             {/* 判断等于辐照度，并且带有辐照度的场站长度 > 0才行 */}
                             {key === ENUM_TITLE.IRRADIANCE &&
@@ -406,10 +416,6 @@ function PowerCurveTwo(props) {
                             state.activeKey === 'all'
                               ? (Number(val) / state.irradianceNum.length).toFixed(2)
                               : Number(val).toFixed(2)}
-                          </div>
-                          <div className={styles.title_wrap}>
-                            <span style={{ backgroundColor: color }} />
-                            {name || ''}({unit})
                           </div>
                         </div>
                       </div>
