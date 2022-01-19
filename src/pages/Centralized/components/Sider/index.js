@@ -367,7 +367,7 @@ export default class Sider extends controlMainBasePage {
 
   async _onInitData(deptObj = {}) {
     const { globalProps = {}, deptId, qid, isGetData } = this.props;
-    if (!isGetData) return;
+    if (isGetData && isGetData !== '风电') return;
     let obj =
       JSON.stringify(deptObj) === '{}'
         ? { deptNum: globalProps.deptNum || '', deptId: deptId || qid || '' }

@@ -289,7 +289,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
           <CenSide
             ref={this.cebSideRef}
             pageOperate={'DeptView'}
-            isGetData={deptInfo?.projectType === '风电'}
+            isGetData={deptInfo?.projectType}
             globalProps={{
               deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',
               id: 4,
