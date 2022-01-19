@@ -294,7 +294,7 @@ const RightSidebar = forwardRef(
       const datalist = getDataList();
       let projectList = [];
       deptList.forEach(_d => {
-        if (!projectList?.includes(_d?.projectType)) {
+        if (_d?.projectType && !projectList?.includes(_d?.projectType)) {
           projectList.push(_d?.projectType || '');
         }
       });
@@ -370,10 +370,9 @@ const RightSidebar = forwardRef(
 );
 
 export default connect(
-  ({ PhotovoltaicTV, PhotovoltaicTVMqtt }) => {
+  ({ PhotovoltaicTVMqtt }) => {
     return {
       firstEquipment: PhotovoltaicTVMqtt.firstEquipment, //首页选中的设备信息
-      deptList: PhotovoltaicTV?.deptList || [], //所有场站信息
     };
   },
   null,

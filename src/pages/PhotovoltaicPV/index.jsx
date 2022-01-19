@@ -282,6 +282,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
             checkDeptList={checkDeptList}
             optionPageType={optionPageType}
             deptInfo={deptInfo}
+            deptList={deptList}
           />
         ) : null}
         {optionPageType && checkDeptList?.length && projectType === '风电' ? (

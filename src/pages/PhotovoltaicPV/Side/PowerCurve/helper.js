@@ -15,34 +15,36 @@ export const getOption = (
   showY = true,
 ) => {
   const isPower = selectResult.includes('实际功率');
-  let lastData = Object.values(data?.loadChildren || {}).map(val => {
-    return {
-      name: val.name,
-      type: 'line',
-      showSymbol: false,
-      data: Object.values(val?.listObj || {}).map(bal => {
-        let nameStr = isTRDate(Number(bal.time))
-          ? moment(Number(bal.time)).format(TIME_FORMAT)
-          : bal.time;
-        return { name: nameStr, value: [nameStr, bal.value] };
-      }),
-      color: val.color,
-      yAxisIndex: val.yAxisIndex,
-      lineStyle: {
-        width: 1,
-      },
-      symbolSize: 2,
-      itemStyle: {
-        emphasis: {
-          // 鼠标经过时：
-          padding: 1,
-          borderWidth: 2.5,
+  let lastData = Object.values(data?.loadChildren || {})
+    ?.filter(_l => !selectResult?.includes(_l?.name))
+    .map(val => {
+      return {
+        name: val.name,
+        type: 'line',
+        showSymbol: false,
+        data: Object.values(val?.listObj || {}).map(bal => {
+          let nameStr = isTRDate(Number(bal.time))
+            ? moment(Number(bal.time)).format(TIME_FORMAT)
+            : bal.time;
+          return { name: nameStr, value: [nameStr, bal.value] };
+        }),
+        color: val.color,
+        yAxisIndex: val.yAxisIndex,
+        lineStyle: {
+          width: 1,
         },
-      },
-      connectNulls: true,
-      smooth: true,
-    };
-  });
+        symbolSize: 2,
+        itemStyle: {
+          emphasis: {
+            // 鼠标经过时：
+            padding: 1,
+            borderWidth: 2.5,
+          },
+        },
+        connectNulls: true,
+        smooth: true,
+      };
+    });
 
   let formatVal = 'YYYY/M/D HH:mm:ss';
   return {

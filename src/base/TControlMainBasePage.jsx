@@ -120,6 +120,15 @@ class TControlMainBasePage extends controlMainBasePage {
         checkDeptList.push(_d?.deptNum || '');
         this.allDeptList.push(_d?.deptNum || '');
       });
+    } else {
+      let deptS = _.filter(this.state.deptList || [], _d => _d?.deptNum === checkDeptList[0])[0];
+      this.props.dispatch({
+        type: 'centralized/onChangeData',
+        payload: {
+          deptNum: deptS?.deptNum || '',
+          deptId: deptS?.deptId || 0,
+        },
+      });
     }
 
     this.setState({
