@@ -43,6 +43,7 @@ function PowerCurve(props) {
 
   const setEcharts = (type = '') => {
     const { deptLoadObj, selectResult, activeProjectType } = state;
+    if (!deptLoadObj[type || activeProjectType]) return;
     let option = myChart
       ? getOption(deptLoadObj[type || activeProjectType], selectResult, true, 16, 10, 20)
       : {};
@@ -172,7 +173,11 @@ function PowerCurve(props) {
             _.forEach(_n?.list || [], _l => {
               listObj[_l?.time] = { ...(_l || {}) };
             });
-            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = { ...(_n || {}), listObj };
+            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = {
+              ...(_n || {}),
+              listObj,
+              yAxisIndex: _n?.key === 'total_fan_avg_speed' || _n?.key === 'irradiance' ? 1 : 0,
+            };
           }
         });
       }

@@ -234,7 +234,11 @@ function PowerCurveTwo(props) {
         _.forEach(_n?.list || [], _l => {
           listObj[_l?.time] = { ...(_l || {}) };
         });
-        newSlide.loadChildren[_n?.key] = { ...(_n || {}), listObj };
+        newSlide.loadChildren[_n?.key] = {
+          ...(_n || {}),
+          listObj,
+          yAxisIndex: _n?.key === 'total_fan_avg_speed' || _n?.key === 'irradiance' ? 1 : 0,
+        };
       });
       if (!_deptLoadObj[item?.projectType]) {
         _deptLoadObj[item?.projectType] = {
@@ -278,7 +282,11 @@ function PowerCurveTwo(props) {
             _.forEach(_n?.list || [], _l => {
               listObj[_l?.time] = { ...(_l || {}) };
             });
-            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = { ...(_n || {}), listObj };
+            _deptLoadObj[item?.projectType].loadChildren[_n?.key] = {
+              ...(_n || {}),
+              listObj,
+              yAxisIndex: _n?.key === 'total_fan_avg_speed' || _n?.key === 'irradiance' ? 1 : 0,
+            };
           }
         });
       }

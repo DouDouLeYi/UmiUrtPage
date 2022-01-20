@@ -14,7 +14,6 @@ export const getOption = (
   showTool = true,
   showY = true,
 ) => {
-  const isPower = selectResult.includes('实际功率');
   let lastData = Object.values(data?.loadChildren || {})
     ?.filter(_l => !selectResult?.includes(_l?.name))
     .map(val => {
@@ -46,6 +45,44 @@ export const getOption = (
       };
     });
 
+  let _yAxis = {};
+  Object.values(data?.nodeChildren || {}).forEach(_n => {
+    if (!_yAxis[_n?.unit]) {
+      _yAxis[_n?.unit] = {
+        type: 'value',
+        boundaryGap: false,
+        name: _n?.unit || '',
+        nameTextStyle: {
+          fontSize: '12',
+          color: '#9DA0A6',
+          padding: [0, 7, -3, 0],
+        },
+        nameLocation: 'end',
+        // 去掉 y 轴坐标轴
+        splitLine: {
+          show: showTick,
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+        // 去掉 y轴数字
+        axisLine: {
+          show: showY,
+          lineStyle: {
+            color: '#3B414D',
+          },
+        },
+        axisLabel: {
+          show: showTick,
+          textStyle: {
+            color: '#9DA0A6',
+          },
+        },
+      };
+    }
+  });
+
   let formatVal = 'YYYY/M/D HH:mm:ss';
   return {
     // 设置划过展示的涂层
@@ -53,7 +90,7 @@ export const getOption = (
       containLabel: true,
       left: left,
       right: right,
-      top: '5',
+      top: showY ? 5 : 23,
       bottom: bottom,
     },
     tooltip: showTool
@@ -141,76 +178,7 @@ export const getOption = (
         filterMode: 'empty',
       },
     ],
-    yAxis: [
-      {
-        type: 'value',
-        boundaryGap: false,
-        name: isPower ? '' : 'MW',
-        nameTextStyle: {
-          fontSize: showY ? '11' : '12',
-          color: '#9DA0A6',
-          align: 'right',
-          padding: [0, 7, -3, 0],
-        },
-        nameLocation: 'end',
-        // position: 'left',
-        // 去掉 y 轴坐标轴
-        splitLine: {
-          show: showTick,
-          lineStyle: {
-            // 使用深浅的间隔色
-            color: ['#3B414D'],
-          },
-        },
-        // 去掉 y轴数字
-        axisLine: {
-          show: showY,
-          lineStyle: {
-            color: '#3B414D',
-          },
-        },
-        axisLabel: {
-          show: showTick,
-          textStyle: {
-            color: '#9DA0A6',
-          },
-        },
-      },
-      {
-        type: 'value',
-        boundaryGap: false,
-        name: selectResult.includes('辐照度') ? '' : 'W/m²',
-        nameTextStyle: {
-          fontSize: showY ? '11' : '12',
-          color: '#9DA0A6',
-          align: 'left',
-          padding: [0, 0, -3, 7],
-        },
-        // position: 'right',
-        // 去掉 y 轴坐标轴
-        splitLine: {
-          show: isPower,
-          lineStyle: {
-            // 使用深浅的间隔色
-            color: ['#3B414D'],
-          },
-        },
-        // 去掉 y轴数字
-        axisLine: {
-          show: showY,
-          lineStyle: {
-            color: '#3B414D',
-          },
-        },
-        //y轴刻度
-        axisLabel: {
-          show: showTick,
-          textStyle: {
-            color: '#9DA0A6',
-          },
-        },
-      },
-    ],
+    yAxis: [...Object.values(_yAxis || {})],
     series: lastData,
   };
 };
