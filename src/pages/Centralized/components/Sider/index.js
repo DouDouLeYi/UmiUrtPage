@@ -725,7 +725,7 @@ export default class Sider extends controlMainBasePage {
       AMapData,
       itemData,
     } = this.state;
-    const { globalProps } = this.props;
+    const { globalProps, refSource } = this.props;
     const secondObject = {
       _props: {
         pageType: 'tabs',
@@ -774,6 +774,7 @@ export default class Sider extends controlMainBasePage {
           key={n.refSource}
           {...obj}
           {...n}
+          refSource={refSource}
           isOverflowHidden={this._ISOVERFOW_}
           isLast={index === datalist.length - 1}
           mapObj={mapObj}

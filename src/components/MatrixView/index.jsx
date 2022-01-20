@@ -629,7 +629,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                           }}
                         />
                         <span>
-                          {_enums?.name || ''} {_slide?.count}
+                          {_val?.assetType === 'G' && _slide?.status === 'run'
+                            ? '发电运行'
+                            : _enums?.name || ''}{' '}
+                          {_slide?.count}
                         </span>
                       </div>
                     );
@@ -791,7 +794,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                                   : ''
                               }`}
                             >
-                              {sumObj[_t?.deptNum]?.treeData[_t?.code][_s?.key] || '- -'}
+                              {(sumObj[_t?.deptNum]?.treeData[_t?.code] &&
+                                sumObj[_t?.deptNum]?.treeData[_t?.code][_s?.key]) ||
+                                '- -'}
                             </span>
                             {_s?.unit || ''}
                           </span>

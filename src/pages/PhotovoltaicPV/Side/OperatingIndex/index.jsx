@@ -9,7 +9,7 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 
-function OperatingIndex({ data, checkDeptList }) {
+function OperatingIndex({ data, checkDeptList, deptInfo }) {
   const state = useReactive({
     codeArr: [],
     dataList: [],
@@ -115,6 +115,7 @@ function OperatingIndex({ data, checkDeptList }) {
         {state.codeArr?.length &&
           state.codeArr.map((item, index) => {
             const rowData = mapObj.get(item);
+            if (item === 'deptCount' && rowData?.val === '1' && deptInfo?.deptNum) return;
             return (
               <Fragment key={index}>
                 <ItemRowList data={rowData} />

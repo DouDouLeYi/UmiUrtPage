@@ -149,7 +149,23 @@ const RightSidebar = forwardRef(
       }
     };
 
+    const activeProjectTypeFun = (text = '') => {
+      state.activeProjectType = text;
+    };
+
     const _onInit = async () => {
+      let projectTypeList = [];
+      _.forEach(deptList || [], _d => {
+        if (_d?.deptNum === 'all') return;
+        if (!projectTypeList?.includes(_d?.projectType)) {
+          projectTypeList.push(_d?.projectType || '');
+        }
+      });
+      if (deptInfo?.deptNum) {
+        activeProjectTypeFun(deptInfo?.projectType || '');
+      } else if (projectTypeList?.length <= 1) {
+        activeProjectTypeFun(projectTypeList[0]);
+      }
       //切换场站的方法
       state.loading = true;
       state.deptViewType = OPTION_ENUM.ENUM_PHOTOVOLTAIC; //切换成场站侧边栏
@@ -284,10 +300,6 @@ const RightSidebar = forwardRef(
           />
         </div>
       );
-    };
-
-    const activeProjectTypeFun = (text = '') => {
-      state.activeProjectType = text;
     };
 
     const renderContent = () => {

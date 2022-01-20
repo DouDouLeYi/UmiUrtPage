@@ -11,7 +11,7 @@ import { mqttCentre } from '#/utils/mqttCentre';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { iconUrl, setPartsNum, clientMqtt, clearMqtt } from '@/pages/helper';
 import { setParts } from '@/pages/helper';
-import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
+import { MQTT_ENUM, getDecimals } from '@/pages/PhotovoltaicPV/helper';
 import { getDeptPartData, getDeptSiteData } from '@/services/monitoring';
 import { getDeptNum } from '@/services/pvControl';
 import EquipmentSecondLevel from '@/pages/PhotovoltaicPV/components/EquipmentSecondLevel';
@@ -287,6 +287,11 @@ class PV extends React.Component {
   };
 
   getSiteNumRes = async () => {
+    const ALL_ENUM = {
+      total_active_power: 'active_power',
+      total_daily_power: 'daily_power',
+      total_reactive_power: 'reactive_power',
+    };
     const params = {
       deptNums: this.props?.checkDeptList || [],
     };
@@ -305,9 +310,13 @@ class PV extends React.Component {
                 };
                 Object.keys(_d?.dataInfo || {}).forEach(info => {
                   if (deptSum[_d?.deptNum].treeData[_t?.code][info]) {
-                    deptSum[_d?.deptNum].treeData[_t?.code][info] += v?.assetInfo[info] || 0;
+                    deptSum[_d?.deptNum].treeData[_t?.code][info] += Number(
+                      v?.assetInfo[ALL_ENUM[info]] || 0,
+                    );
                   } else {
-                    deptSum[_d?.deptNum].treeData[_t?.code][info] = v?.assetInfo[info] || null;
+                    deptSum[_d?.deptNum].treeData[_t?.code][info] = Number(
+                      v?.assetInfo[ALL_ENUM[info]] || 0,
+                    );
                   }
                 });
               }
@@ -316,6 +325,18 @@ class PV extends React.Component {
         }
       });
     }
+    Object.values(deptSum || {}).forEach(_d => {
+      _.forEach(Object.keys(_d?.treeData || {}), _t => {
+        _.forEach(Object.keys(_d?.treeData[_t] || {}), _tr => {
+          if (_tr !== 'total_daily_power') {
+            deptSum[_d?.deptNum].treeData[_t][_tr] = getDecimals(
+              deptSum[_d?.deptNum].treeData[_t][_tr] / 1000,
+              100,
+            );
+          }
+        });
+      });
+    });
     this.draughtRef?.current?.setDeptSum({ ...(deptSum || {}) });
     this.setState({
       deptSum,
@@ -354,8 +375,8 @@ class PV extends React.Component {
         },
       },
       async () => {
-        await this.getSiteRes();
         await this.getSiteNumRes();
+        await this.getSiteRes();
       },
     );
   };
@@ -368,9 +389,9 @@ class PV extends React.Component {
     }
     this.page = num ? num : this.page + 1;
     this.draughtRef?.current?.upScrollLoading(true);
+    await this.getSiteNumRes();
     await this.getSiteRes();
     await this.getAllSiteRes();
-    await this.getSiteNumRes();
   };
 
   render() {

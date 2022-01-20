@@ -90,7 +90,7 @@ export const getOption = (
       containLabel: true,
       left: left,
       right: right,
-      top: showY ? 5 : 23,
+      top: showY ? 5 : 25,
       bottom: bottom,
     },
     tooltip: showTool

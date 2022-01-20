@@ -294,6 +294,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
         ) : null}
         {optionPageType && checkDeptList?.length && projectType === '风电' ? (
           <CenSide
+            refSource={'diagramInformation'}
             ref={this.cebSideRef}
             pageOperate={'DeptView'}
             isGetData={deptInfo?.projectType}

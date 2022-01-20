@@ -52,7 +52,12 @@ const Equipment = forwardRef(
                   return (
                     <div key={_e} className={styles.tte_slide}>
                       <div className={styles.tte_slide_type}>
-                        <span style={{ background: EQUIPMENT_STATUS_INFO[_e]?.bgColor || '' }}>
+                        <span
+                          style={{
+                            background: `${EQUIPMENT_STATUS_INFO[_e]?.bgColor ||
+                              ''}${EQUIPMENT_STATUS_INFO[_e]?.modalOpacity || 80}`,
+                          }}
+                        >
                           {EQUIPMENT_STATUS_INFO[_e]?.name || ''}
                         </span>
                         {Object.keys(eventSlide)?.length || 0}

@@ -56,7 +56,7 @@ function OperatingIndexTwo(props = {}) {
     if (response?.statusCode === HttpCode.SUCCESS) {
       const { countUnits } = state;
       let _prSum = 0;
-      _.forEach(response.data, ({ deptNum = '', dataList = ([] = []) }) => {
+      _.forEach(response.data, ({ deptNum = '', dataList = ([] = []), projectType = '' }) => {
         state.codeArr.push(deptNum);
         _.forEach(dataList, item => {
           const isPr = item?.code === CODE_ENUM.PR && item?.val;
@@ -69,7 +69,7 @@ function OperatingIndexTwo(props = {}) {
           }
         });
         state.prTotal = _prSum;
-        mapObj.set(deptNum, { dataList });
+        mapObj.set(deptNum, { dataList, projectType, deptNum });
       });
 
       setMapObj(new window.Map([...mapObj]));
@@ -160,13 +160,20 @@ function OperatingIndexTwo(props = {}) {
     //跳转到光伏页面
     OnHistory({
       path: '/photovoltaic/crystalBall',
-      params: { deptNum: _.find(deptList, item => item.deptNum === deptNum)?.deptId || '' },
+      params: { qid: _.find(deptList, item => item.deptNum === deptNum)?.deptId || '' },
     });
     state.selectFlag = deptNum;
   };
 
   const rowRenderer = ({ index, key, parent, style }) => {
-    const { dataList } = mapObj.get(state.codeArr[index]);
+    let activeList = {};
+    if (mapObj?.size) {
+      _.forEach([...(mapObj?.values() || [])], _m => {
+        if (_m?.projectType === state.activeProjectType) {
+          activeList[_m?.deptNum] = { ...(_m || {}) };
+        }
+      });
+    }
     return (
       <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
         {({ measure, registerChild }) => (
@@ -181,10 +188,13 @@ function OperatingIndexTwo(props = {}) {
           >
             <li>
               <font>
-                {_.find(deptList, item => item.deptNum === state.codeArr[index])?.deptName || ''}
+                {_.find(
+                  Object.values(activeList || {}),
+                  item => item.deptNum === state.codeArr[index],
+                )?.deptName || ''}
               </font>
             </li>
-            {dataList.map((item, i) => {
+            {(activeList[state.codeArr[index]]?.dataList || []).map((item, i) => {
               if (item.code === CODE_ENUM.PRLOADCURELIST) {
                 return state.activeProjectType === '光伏' ? (
                   <li key={i}>
@@ -296,7 +306,9 @@ function OperatingIndexTwo(props = {}) {
                   height={height}
                   width={width}
                   rowHeight={50}
-                  rowCount={state.codeArr?.length}
+                  rowCount={
+                    deptList?.filter(_d => _d?.projectType === state.activeProjectType)?.length
+                  }
                   overscanRowCount={1}
                   deferredMeasurementCache={cache}
                   rowRenderer={rowRenderer}
