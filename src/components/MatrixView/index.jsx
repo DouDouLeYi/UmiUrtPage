@@ -563,7 +563,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   // 筛选条件
   const renderParts = () => {
     const { partsDataSet, activeParts, activeStatus } = state;
-    const partsDataList = Object.keys({ ...(partsDataSet || {}) }) || [];
+    const partsDataList = (Object.values({ ...(partsDataSet || {}) }) || [])?.sort(
+      (a, b) => a?.sort - b?.sort,
+    );
+
     return (
       <div className={styles.draughtWrap_partsCon}>
         <div
@@ -571,8 +574,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             _props?.pagesType === 'energyScreen' ? styles.draughtWrap_partsCon_linebox : ''
           }`}
         >
-          {_.map(partsDataList, (_code, _ind) => {
-            const _val = partsDataSet[_code] || {};
+          {_.map(partsDataList, (_val, _ind) => {
             return (
               <div className={styles.draughtWrap_partsCon_slide} key={_val?.assetType || _ind}>
                 <div className={styles.pps_parts}>

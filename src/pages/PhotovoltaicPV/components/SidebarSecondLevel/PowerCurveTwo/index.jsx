@@ -212,7 +212,7 @@ function PowerCurveTwo(props) {
   };
 
   const getOptionFun = (data = []) => {
-    const fzd = ['辐照度', 'irradiance'];
+    const fzd = ['irradiance'];
     let _deptLoadObj = {},
       _irradianceNum = [],
       _allTitleDataObj = {};
@@ -246,6 +246,7 @@ function PowerCurveTwo(props) {
           loadChildren: {},
           nodeChildren: {},
           deptNum: 'all',
+          irradianceNum: {},
           children: {
             [item?.deptNum]: { ...(newSlide || {}) },
           },
@@ -259,7 +260,10 @@ function PowerCurveTwo(props) {
           if (_deptLoadObj[item?.projectType].nodeChildren[_n?.key]) {
             _deptLoadObj[item?.projectType].nodeChildren[_n?.key].val += Number(_n?.val || 0);
           } else {
-            _deptLoadObj[item?.projectType].nodeChildren[_n?.key] = { ...(_n || {}) };
+            _deptLoadObj[item?.projectType].nodeChildren[_n?.key] = {
+              ...(_n || {}),
+              val: Number(_n?.val || 0),
+            };
           }
 
           if (_n.key === ENUM_TITLE.IRRADIANCE) {
@@ -269,18 +273,27 @@ function PowerCurveTwo(props) {
         _.forEach(item.dataList || [], _n => {
           if (deptInfo?.projectType !== '风电' && _n?.key === 'total_fan_predict_power') return;
           let isK = _deptLoadObj[item?.projectType].loadChildren[_n?.key];
-          if (isK) {
-            _.forEach(isK?.list || [], _l => {
-              if (isK?.listObj[_l?.time]) {
-                isK.listObj[_l?.time] += Number(_l?.value || 0);
+          _.forEach(_n?.list || [], _t => {
+            if (Number(_t?.value) && fzd?.includes(_n?.key)) {
+              if (_deptLoadObj[item?.projectType].irradianceNum[_t?.time]) {
+                _deptLoadObj[item?.projectType].irradianceNum[_t?.time] += 1;
               } else {
-                isK.listObj[_l?.time] = Number(_l?.value || 0);
+                _deptLoadObj[item?.projectType].irradianceNum[_t?.time] = 1;
+              }
+            }
+          });
+          if (isK) {
+            _.forEach(_n?.list || [], _l => {
+              if (isK?.listObj[_l?.time]) {
+                isK.listObj[_l?.time].value += Number(_l?.value || 0);
+              } else {
+                isK.listObj[_l?.time] = { time: _l?.time, value: Number(_l?.value || 0) };
               }
             });
           } else {
             let listObj = {};
             _.forEach(_n?.list || [], _l => {
-              listObj[_l?.time] = { ...(_l || {}) };
+              listObj[_l?.time] = { ...(_l || {}), value: Number(_l?.value || 0) };
             });
             _deptLoadObj[item?.projectType].loadChildren[_n?.key] = {
               ...(_n || {}),
@@ -302,7 +315,7 @@ function PowerCurveTwo(props) {
         }
       });
       _.forEach(Object.values(_d?.loadChildren || {}), _n => {
-        if (fzd?.includes(_n?.name) && _irradianceNum?.length > 1) {
+        if (fzd?.includes(_n?.key) && _irradianceNum?.length > 1) {
           _.forEach(Object.values(_n?.listObj || {}), _l => {
             _l.value = _l?.value / _irradianceNum?.length;
           });
