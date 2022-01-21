@@ -20,6 +20,7 @@ import VList from 'react-virtualized/dist/commonjs/List';
 import { OnHistory } from '#/utils/interactive';
 import ModSingel from '@/pages/Centralized/FanMatrix/components/modSingel';
 import { draught } from '@/pages/Centralized/FanMatrix/draught';
+import { getDecimals } from '@/pages/PhotovoltaicPV/helper';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -159,10 +160,30 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     _.map(Object.keys(obj || {}) || [], _d => {
       _.map(Object.keys(obj[_d] || {}) || [], _t => {
         const _deptSlide = obj[_d][_t] || {},
+          assetSlide = _siteDataSet.get(_deptSlide?.assetNum) || {},
           MQTTSlide = !activeStatus?.size ? true : activeStatus?.has(_deptSlide?.value);
         if (!partData[_deptSlide.deptNum]) return;
         if (_d === objKey?.MQTTDeptMessageKey) {
           if (_siteDataSet?.has(_deptSlide?.assetNum)) {
+            const ALL_ENUM = {
+              active_power: 'total_active_power',
+              daily_power: 'total_daily_power',
+              reactive_power: 'total_reactive_power',
+            };
+            if (
+              Object.keys(ALL_ENUM)?.includes(_deptSlide?.code) &&
+              _sumObj[_deptSlide?.deptNum]?.treeData[assetSlide?.assetInfo?.jiDianXianLu] &&
+              _sumObj[_deptSlide?.deptNum]?.treeData[assetSlide?.assetInfo?.jiDianXianLu][
+                ALL_ENUM[_deptSlide?.code]
+              ]
+            ) {
+              _sumObj[_deptSlide?.deptNum].treeData[assetSlide?.assetInfo?.jiDianXianLu][
+                ALL_ENUM[_deptSlide?.code]
+              ] -= getDecimals(assetSlide.assetInfo[_deptSlide?.code] / 1000, 100);
+              _sumObj[_deptSlide?.deptNum].treeData[assetSlide?.assetInfo?.jiDianXianLu][
+                ALL_ENUM[_deptSlide?.code]
+              ] += getDecimals(_deptSlide?.value / 1000, 100);
+            }
             _siteDataSet.get(_deptSlide?.assetNum).assetInfo[_deptSlide?.code] =
               _deptSlide?.value || '';
             if (_deptSlide?.code === 'status') {

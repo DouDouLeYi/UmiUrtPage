@@ -99,7 +99,7 @@ Draught.prototype.refreshData = function(_data, callBack) {
   //获取属性展示
   if (fistItem?.modelInfo) {
     _.forEach(fistItem?.modelInfo, n => {
-      modelInfo[n.key] = _.omit({ ...n }, ['key']);
+      modelInfo[n.key] = { ...(n || {}) };
     });
   }
   const tempObj = {}; //线路临时对象存储
@@ -175,7 +175,7 @@ Draught.prototype.initDate = function(_data) {
   //获取属性展示
   if (fistItem?.modelInfo) {
     _.forEach(fistItem?.modelInfo, n => {
-      modelInfo[n.key] = _.omit({ ...n }, ['key']);
+      modelInfo[n.key] = { ...(n || {}) };
     });
   }
   const tempObj = {}; //线路临时对象存储

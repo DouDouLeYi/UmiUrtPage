@@ -165,6 +165,8 @@ const RightSidebar = forwardRef(
         activeProjectTypeFun(deptInfo?.projectType || '');
       } else if (projectTypeList?.length <= 1) {
         activeProjectTypeFun(projectTypeList[0]);
+      } else {
+        activeProjectTypeFun('风电');
       }
       //切换场站的方法
       state.loading = true;

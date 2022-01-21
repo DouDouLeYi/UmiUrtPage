@@ -107,9 +107,10 @@ class ModSingel extends Component {
               <div className={styles.wind} key={index}>
                 <div>
                   <div>{bal?.name || ''}</div>
-                  {bal?.key === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG && (
-                    <ScheduleStip val={_slide?.powerPercentage || 0} size={'large'} />
-                  )}
+                  {bal?.key === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG ||
+                    (bal?.key === 'active_power' && (
+                      <ScheduleStip val={_slide?.powerPercentage || 0} size={'large'} />
+                    ))}
                 </div>
                 <div>
                   {isEmpty(_slide[bal?.key] || '')}
@@ -168,11 +169,11 @@ class ModSingel extends Component {
           <div className={styles.listCenter}>
             <div>
               {isEmpty(val?.WT2 || '')}
-              <span>{val?.modelInfo?.WT2?.unit || ''}</span>
+              <span>{val?.modelInfo?.WT2?.unit || val?.modelInfo?.wind_speed?.unit || ''}</span>
             </div>
             <div>
               {isEmpty(val?.WT51 || '')}
-              <span>{val?.modelInfo?.WT51?.unit || ''}</span>
+              <span>{val?.modelInfo?.WT51?.unit || val?.modelInfo?.active_power?.unit || ''}</span>
             </div>
           </div>
           {val?.state === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN && (
