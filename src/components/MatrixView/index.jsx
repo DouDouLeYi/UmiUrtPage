@@ -18,6 +18,8 @@ import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
 import { OnHistory } from '#/utils/interactive';
+import ModSingel from '@/pages/Centralized/FanMatrix/components/modSingel';
+import { draught } from '@/pages/Centralized/FanMatrix/draught';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -435,9 +437,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   const handelTab = (obj = {}) => {
     const { slide = {}, deptInfo = {} } = obj;
     const { checkData } = state,
-      { assetNum } = slide?.assetInfo || {};
+      assetNum = slide?.assetInfo?.assetNum || obj?.assetNum || '';
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
-    let _slide = _assetNum ? {} : slide || {};
+    let _slide = _assetNum ? {} : obj?.assetNum ? obj : slide || {};
     setState({
       checkData: _slide,
     });
@@ -726,19 +728,60 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 ) : (
                   _.map([...(list.values() || [])] || [], (l, _i) => {
                     const siteSlide = siteDataSet.get(l) || {};
+                    let itemData = {},
+                      modelInfo = {};
+                    if (siteSlide?.assetInfo?.assetType === 'G') {
+                      let array =
+                        siteSlide.assetInfo?.eventInfo?.map(n => {
+                          //获取单个风机有哪些事件类型
+                          draught._onChangeNumber(n.eventType); //计算风机事件维度下的数量
+                          return n.eventType;
+                        }) || [];
+                      //获取属性展示
+                      if (siteSlide?.modelInfo?.length) {
+                        _.forEach(siteSlide?.modelInfo, n => {
+                          modelInfo[n.key] = { ...n };
+                        });
+                      }
+                      itemData = {
+                        ...siteSlide,
+                        ...(siteSlide?.assetInfo || {}),
+                        type: 'G',
+                        eventInfo: draught.onEventSort(siteSlide?.assetInfo?.eventInfo || []),
+                        iconEvent: draught.onIconSort(_.uniq(array)),
+                        modelInfo: { ...modelInfo },
+                        state: siteSlide?.assetInfo?.status || 'run',
+                        name: siteSlide?.assetInfo?.assetName || '',
+                        WT2: siteSlide?.assetInfo?.wind_speed || '',
+                        WT51: siteSlide?.assetInfo?.active_power || '',
+                        realState: siteSlide?.assetInfo?.statusDesc || '',
+                      };
+                    }
                     return Object.keys({ ...(siteSlide || {}) })?.length ? (
-                      <Equipment
-                        key={_i}
-                        val={siteSlide}
-                        height={height}
-                        width={width}
-                        handelDoubleTab={handelDoubleTab}
-                        handelTab={handelTab}
-                        singelShow={checkData}
-                        dept={_slide}
-                        parts={activeParts}
-                        {..._props}
-                      />
+                      siteSlide?.assetInfo?.assetType === 'G' ? (
+                        <ModSingel
+                          key={_i}
+                          handelDoubleTab={handelDoubleTab}
+                          val={itemData}
+                          handelTab={handelTab}
+                          height={height + 6}
+                          width={width}
+                          singelShow={checkData?.assetInfo?.assetNum}
+                        />
+                      ) : (
+                        <Equipment
+                          key={_i}
+                          val={siteSlide}
+                          height={height}
+                          width={width}
+                          handelDoubleTab={handelDoubleTab}
+                          handelTab={handelTab}
+                          singelShow={checkData}
+                          dept={_slide}
+                          parts={activeParts}
+                          {..._props}
+                        />
+                      )
                     ) : null;
                   })
                 )}

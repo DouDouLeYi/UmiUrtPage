@@ -300,6 +300,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
             isGetData={deptInfo?.projectType}
             globalProps={{
               deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',
+              assetNum: activeDept?.assetInfo?.assetNum || '',
               id: viewId,
               deptViewType: optionPageType,
             }}

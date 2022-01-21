@@ -102,19 +102,18 @@ class ModSingel extends Component {
           )}
         </div>
         <div className={styles.martBottom}>
-          {Object.values(MOLD_BOTTOM_ENUM).map((bal, index) => {
-            let modelInfoObj = _slide?.modelInfo || {};
+          {Object.values(_slide?.modelInfo || {}).map((bal, index) => {
             return (
               <div className={styles.wind} key={index}>
                 <div>
-                  <div>{modelInfoObj[bal]?.name || ''}</div>
-                  {bal === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG && (
+                  <div>{bal?.name || ''}</div>
+                  {bal?.key === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG && (
                     <ScheduleStip val={_slide?.powerPercentage || 0} size={'large'} />
                   )}
                 </div>
                 <div>
-                  {isEmpty(_slide[bal] || '')}
-                  <span>{modelInfoObj[bal]?.unit || ''}</span>
+                  {isEmpty(_slide[bal?.key] || '')}
+                  <span>{bal?.unit || ''}</span>
                 </div>
               </div>
             );

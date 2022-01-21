@@ -739,11 +739,14 @@ export default class Sider extends controlMainBasePage {
           : '',
       },
       displaySelectList: ['EventType', 'SecondaryHeadState', 'time'],
-      _otherParams: { deptNum: this.props.centralized?.deptNum || '' },
+      _otherParams: {
+        deptNum: this.props.centralized?.deptNum || this.props.globalProps?.deptNum || '',
+      },
       _eventSelectData: {
-        eventState: this.props.centralized?.eventSeletData?.secondaryHeadState,
-        eventType: CONTROL_EVENT_ENUM[this.props.centralized?.eventSeletData?.parentTagName],
-        assetNum: this._curruntAssetNum_,
+        eventState: this.props.centralized?.eventSeletData?.secondaryHeadState || 'notEliminated',
+        eventType:
+          CONTROL_EVENT_ENUM[this.props.centralized?.eventSeletData?.parentTagName] || 'fault',
+        assetNum: this._curruntAssetNum_ || this.props.globalProps?.assetNum || '',
       },
     };
 
