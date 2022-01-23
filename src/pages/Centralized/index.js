@@ -79,11 +79,16 @@ class Centralized extends controlMainBasePage {
   }
 
   setDeptNumAndId = async (selectId, selectDeptId, upDate = false) => {
+    let selectDeptIdTemp = selectDeptId;
+    if (selectDeptId === 'undefined') {
+      let arr = this.state.deptList.filter(n => n.deptNum === String(selectId));
+      selectDeptIdTemp = arr[0]?.deptId;
+    }
     this.props.dispatch({
       type: 'centralized/onChangeData',
       payload: {
         deptNum: selectId || '',
-        deptId: selectDeptId || 0,
+        deptId: selectDeptIdTemp || 0,
       },
     });
     this.props.dispatch({
@@ -91,7 +96,7 @@ class Centralized extends controlMainBasePage {
       payload: {
         checkDeptList: [selectId],
         deptNum: selectId || '',
-        deptId: selectDeptId || 0,
+        deptId: selectDeptIdTemp || 0,
       },
     });
     await this.onGetStationInformation(selectId, true);
@@ -99,13 +104,12 @@ class Centralized extends controlMainBasePage {
       await this.handelStatus({ operateKey: this.state.pageOperate });
       await this.headerRef?.current?.onInit();
       await this.monitorRef?.current[this.state.pageOperate]?.current?._onInit();
-      await this.siderRef?.current?._onInit({ deptId: selectDeptId, deptNum: selectId });
+      await this.siderRef?.current?._onInit({ deptId: selectDeptIdTemp, deptNum: selectId });
     }
   };
 
   async onGetStationInformation(deptNum, isFist = false) {
     const response = await stationInformation(deptNum);
-
     if (response && response.statusCode === HttpCode.SUCCESS && response.dataList.length > 0) {
       this._isTRSpinLoading_ = false;
       this.setState({
