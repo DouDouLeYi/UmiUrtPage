@@ -465,7 +465,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       checkData: _slide,
     });
     _props?.equipmentData &&
-      _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
+      _props?.equipmentData({ slide: !_assetNum ? { ..._slide } : {}, deptInfo });
   };
 
   // 设备双击
@@ -570,10 +570,11 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
   const pushFan = (slide = {}) => {
     if (!slide?.deptNum) return;
+    const qn = _props?.deptList?.filter(_d => _d?.deptNum === slide?.deptNum)[0]?.deptId || 0;
     OnHistory({
       path:
         slide?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
-      params: { qid: slide?.deptNum || '', qn: slide?.deptId || 0 },
+      params: { qid: slide?.deptNum || '', qn },
       openType: 1,
     });
   };

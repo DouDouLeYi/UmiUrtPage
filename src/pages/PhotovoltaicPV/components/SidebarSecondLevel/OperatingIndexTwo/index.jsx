@@ -166,13 +166,13 @@ function OperatingIndexTwo(props = {}) {
     };
   }, []);
 
-  const goPhotovoltaic = deptNum => {
+  const goPhotovoltaic = obj => {
     //跳转到光伏页面
     OnHistory({
       path: '/photovoltaic/crystalBall',
-      params: { qid: _.find(deptList, item => item.deptNum === deptNum)?.deptId || '' },
+      params: { qid: obj?.deptId || '' },
     });
-    state.selectFlag = deptNum;
+    state.selectFlag = obj?.deptNum;
   };
 
   const rowRenderer = ({ index, key, parent, style }) => {
@@ -189,7 +189,7 @@ function OperatingIndexTwo(props = {}) {
             className={`${styles.ul_wrap} ${
               state.codeArr[index] === state.selectFlag ? styles.slectStyle : null
             } ${state.activeProjectType === '风电' ? styles.ul_flexwrap : ''}`}
-            onClick={() => goPhotovoltaic(state.codeArr[index])}
+            onClick={() => goPhotovoltaic(state.activeList[index])}
           >
             <li>
               <font>{deptSlide?.deptName || ''}</font>

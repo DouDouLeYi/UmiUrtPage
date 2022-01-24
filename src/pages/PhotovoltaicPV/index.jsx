@@ -277,6 +277,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
               optionPageInfo={optionPageInfo}
               deptOptionTabs={deptOptionTabs}
               checkDeptList={checkDeptList}
+              deptList={deptList}
               isChoice={isChoice}
               setOptionChoice={this.setOptionChoice.bind(this)}
               equipmentData={_.throttle(this.equipmentData.bind(this), 800)}

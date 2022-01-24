@@ -301,7 +301,7 @@ class PV extends React.Component {
     if (res?.statusCode === HttpCode?.SUCCESS) {
       _.map(res?.data || [], _d => {
         deptSum[_d?.deptNum] = { ...(_d || {}), treeData: {} };
-        if (siteRes[_d?.deptNum]?.projectType === '风电') {
+        if (siteRes[_d?.deptNum] && siteRes[_d?.deptNum]?.projectType === '风电') {
           (siteRes[_d?.deptNum]?.dataList || [])?.filter(v =>
             Object.values(siteRes[_d?.deptNum]?.treeData || {})?.filter(_t => {
               if (_t?.children?.includes(v?.assetInfo?.assetNum)) {
@@ -375,8 +375,8 @@ class PV extends React.Component {
         },
       },
       async () => {
-        await this.getSiteNumRes();
         await this.getSiteRes();
+        await this.getSiteNumRes();
       },
     );
   };
@@ -389,8 +389,8 @@ class PV extends React.Component {
     }
     this.page = num ? num : this.page + 1;
     this.draughtRef?.current?.upScrollLoading(true);
-    await this.getSiteNumRes();
     await this.getSiteRes();
+    await this.getSiteNumRes();
     await this.getAllSiteRes();
   };
 
