@@ -83,38 +83,73 @@ const SwitchTab = ({ tabs, handelTabView, pageOperate, show }) => {
     </QueueAnim>
   );
 };
-const Index = forwardRef(
-  (
-    {
-      tabs = [],
-      dataList = [],
-      /* eslint-disable */
-      deptNum = this.props.deptNum,
-      // stationInfo = {},
-      onChangeStation,
-      setDeptNumAndId,
-      handelTabView,
-      pageOperate = '',
-      switchStatus = true,
-      deptId = '',
-    },
-    ref,
-  ) => {
-    const [isTab, setTab] = useState(false);
-    const [iconD, setIconD] = useState(false);
-    const [alertLoading, setLoading] = useState(true);
-    const [alertObj, setAlertObj] = useState({});
-    // const [weatherInfo, setWeatherInfo] = useState({ ...(stationInfo || {}) });
-    const marqueeRef = useRef(null);
+const Index = forwardRef((props, ref) => {
+  const {
+    tabs = [],
+    dataList = [],
+    /* eslint-disable */
+    deptNum = this.props.deptNum,
+    // stationInfo = {},
+    onChangeStation,
+    setDeptNumAndId,
+    handelTabView,
+    pageOperate = '',
+    switchStatus = true,
+    deptId = '',
+  } = props;
+  const [isTab, setTab] = useState(false);
+  const [iconD, setIconD] = useState(false);
+  const [alertLoading, setLoading] = useState(true);
+  const [alertObj, setAlertObj] = useState({});
+  // const [weatherInfo, setWeatherInfo] = useState({ ...(stationInfo || {}) });
+  const marqueeRef = useRef(null);
 
-    // const showModal = () => {
-    //   //气象信息模态框
-    //   WeatherModal.show({
-    //     title: '气象信息',
-    //     closeIcon: ImageRes.close,
-    //   });
-    // };
-    const getHeaderData = async () => {
+  // const showModal = () => {
+  //   //气象信息模态框
+  //   WeatherModal.show({
+  //     title: '气象信息',
+  //     closeIcon: ImageRes.close,
+  //   });
+  // };
+  const getHeaderData = async () => {
+    const params = { deptNums: [deptNum] };
+    let res = await getDeptHeaderAlertData(
+      '/new-control/init/list/dept/asset/warning/message',
+      params,
+    );
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      let alertObj1 = new window.Map();
+      _.map(Object.keys(res?.data || {}), _t => {
+        const deptSlide = res?.data[_t] || {};
+        _.map(deptSlide?.list || [], _s => {
+          if (!alertObj1.has(_s?.id)) {
+            alertObj1.set(_s?.id, { ...(_s || {}) });
+          }
+        });
+      });
+      setAlertObj(alertObj1);
+      setLoading(false);
+    } else {
+      const text = res?.message || '请求数据失败';
+      message.warning(text);
+      setLoading(false);
+    }
+  };
+
+  const monitorMqtt = () => {
+    // if(alertLoading) return;
+    clientMqtt({
+      list: MQTT_LIST,
+      deptNum,
+      callBack: res => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
+      prefix,
+    });
+  };
+  const onInit = async () => {
+    setLoading(true);
+    await getHeaderData();
+    await monitorMqtt();
+    mqttCentre.subscribeReconnect(`${prefix}Reconnect`, async () => {
       const params = { deptNums: [deptNum] };
       let res = await getDeptHeaderAlertData(
         '/new-control/init/list/dept/asset/warning/message',
@@ -131,147 +166,103 @@ const Index = forwardRef(
           });
         });
         setAlertObj(alertObj1);
-        setLoading(false);
-      } else {
-        const text = res?.message || '请求数据失败';
-        message.warning(text);
-        setLoading(false);
       }
-    };
-
-    const monitorMqtt = () => {
-      // if(alertLoading) return;
-      clientMqtt({
-        list: MQTT_LIST,
-        deptNum,
-        callBack: res => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
-        prefix,
-      });
-    };
-    const onInit = async () => {
-      setLoading(true);
-      await getHeaderData();
-      await monitorMqtt();
-      mqttCentre.subscribeReconnect(`${prefix}Reconnect`, async () => {
-        const params = { deptNums: [deptNum] };
-        let res = await getDeptHeaderAlertData(
-          '/new-control/init/list/dept/asset/warning/message',
-          params,
-        );
-        if (res?.statusCode === HttpCode.SUCCESS) {
-          let alertObj1 = new window.Map();
-          _.map(Object.keys(res?.data || {}), _t => {
-            const deptSlide = res?.data[_t] || {};
-            _.map(deptSlide?.list || [], _s => {
-              if (!alertObj1.has(_s?.id)) {
-                alertObj1.set(_s?.id, { ...(_s || {}) });
-              }
-            });
-          });
-          setAlertObj(alertObj1);
-        }
-      });
-    };
-
-    useMount(() => {
-      onInit();
     });
+  };
 
-    useImperativeHandle(ref, () => {
-      //获取子组件ref
-      return {
-        onInit,
-      };
-    });
+  useMount(() => {
+    onInit();
+  });
 
-    useUnmount(() => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}Reconnect`);
-    });
-
-    // useEffect(() => {
-    //   setWeatherInfo(stationInfo);
-    // }, [stationInfo]);
-    const upDataPage = (obj, b) => {
-      setDeptNumAndId(obj?.deptNum + '' || '', obj?.deptId + '' || '', true);
+  useImperativeHandle(ref, () => {
+    //获取子组件ref
+    return {
+      onInit,
     };
-    const _onStationRender = () => {
-      return (
-        <SwitchDept
-          deptSwitchType={'search'}
-          isChoice={switchStatus}
-          deptNum={deptNum}
-          deptId={deptId}
-          deptList={dataList}
-          disPlay={''}
-          checkType={'radio'}
-          checkDeptList={[]}
-          isShowSwitchTabs={false}
-          hiddenSwitchTabsBox={true}
-          upDataPage={upDataPage}
-          deptResUrl={''}
-        />
-      );
-    };
+  });
 
-    const handelTab = (obj, name = '') => {
-      if (obj.deptViewType !== pageOperate) {
-        statistical('视图切换', '点击', name, obj.deptNum);
-        handelTabView(obj);
-        setTab(!isTab);
-      }
-    };
+  useUnmount(() => {
+    clearMqtt({ list: MQTT_LIST, prefix });
+    mqttCentre.unsubscribeReconnect(`${prefix}Reconnect`);
+  });
 
-    const handelSwitchBtn = () => {
-      if (!switchStatus) return;
-      setTab(!isTab);
-    };
-
+  // useEffect(() => {
+  //   setWeatherInfo(stationInfo);
+  // }, [stationInfo]);
+  const upDataPage = (obj, b) => {
+    setDeptNumAndId(obj?.deptNum + '' || '', obj?.deptId + '' || '', true);
+  };
+  const _onStationRender = () => {
     return (
-      <div className={styles.wrap_header}>
-        <div className={styles.wrap_left}>
-          {_onStationRender()}
-          <div className={styles.switch} onClick={handelSwitchBtn}>
-            <img src={ImageRes.icon_switch} />
-            <SwitchTab
-              tabs={tabs}
-              handelTabView={handelTab}
-              pageOperate={pageOperate}
-              show={isTab}
-            />
-          </div>
-          {isTab ? <div className={styles.mask} onClick={() => setTab(!isTab)} /> : ''}
-        </div>
-        <div className={styles.wrap_right}>
-          {!alertLoading ? (
-            <Marquee
-              data={alertObj}
-              modalInfo={modalInfo}
-              modal={AlertModal}
-              dataEnum={ALERT_SHOW_ENUM}
-              ref={marqueeRef}
-              requestObj={{
-                type: '/new-control/secondary/system/alert/type',
-                info: '/new-control/secondary/info',
-                edit: '/new-control/secondary/batch/edit',
-                export: '/new-control/secondary/export',
-              }}
-              buttonPermissions={{
-                success: 'CentralizedAlertConfirmed',
-                clear: 'CentralizedAlertDelete',
-              }}
-              isShowDeptSelectList={['ENUM_SUCCESS']}
-            />
-          ) : (
-            <div className={styles.alertSpin}>
-              <Spin />
-            </div>
-          )}
-        </div>
-      </div>
+      <SwitchDept
+        deptSwitchType={'search'}
+        isChoice={switchStatus}
+        deptNum={deptNum}
+        deptId={deptId}
+        deptList={dataList}
+        disPlay={''}
+        checkType={'radio'}
+        checkDeptList={[deptNum]}
+        isShowSwitchTabs={false}
+        hiddenSwitchTabsBox={true}
+        upDataPage={upDataPage}
+        deptResUrl={''}
+      />
     );
-  },
-);
+  };
+
+  const handelTab = (obj, name = '') => {
+    if (obj.deptViewType !== pageOperate) {
+      statistical('视图切换', '点击', name, obj.deptNum);
+      handelTabView(obj);
+      setTab(!isTab);
+    }
+  };
+
+  const handelSwitchBtn = () => {
+    if (!switchStatus) return;
+    setTab(!isTab);
+  };
+
+  return (
+    <div className={styles.wrap_header}>
+      <div className={styles.wrap_left}>
+        {_onStationRender()}
+        <div className={styles.switch} onClick={handelSwitchBtn}>
+          <img src={ImageRes.icon_switch} />
+          <SwitchTab tabs={tabs} handelTabView={handelTab} pageOperate={pageOperate} show={isTab} />
+        </div>
+        {isTab ? <div className={styles.mask} onClick={() => setTab(!isTab)} /> : ''}
+      </div>
+      <div className={styles.wrap_right}>
+        {!alertLoading ? (
+          <Marquee
+            data={alertObj}
+            modalInfo={modalInfo}
+            modal={AlertModal}
+            dataEnum={ALERT_SHOW_ENUM}
+            ref={marqueeRef}
+            requestObj={{
+              type: '/new-control/secondary/system/alert/type',
+              info: '/new-control/secondary/info',
+              edit: '/new-control/secondary/batch/edit',
+              export: '/new-control/secondary/export',
+            }}
+            buttonPermissions={{
+              success: 'CentralizedAlertConfirmed',
+              clear: 'CentralizedAlertDelete',
+            }}
+            isShowDeptSelectList={['ENUM_SUCCESS']}
+          />
+        ) : (
+          <div className={styles.alertSpin}>
+            <Spin />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
 
 export default connect(
   ({ centralized }) => ({

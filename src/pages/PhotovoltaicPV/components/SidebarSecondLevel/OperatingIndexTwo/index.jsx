@@ -44,7 +44,8 @@ function OperatingIndexTwo(props = {}) {
     prTendencyTotal: [],
     selectFlag: null,
     projectList: [],
-    activeProjectType: props?.activeProjectType,
+    activeProjectType: '',
+    activeList: [],
   });
 
   const [mapObj, setMapObj] = useState(new window.Map()); //以设备值code为key值，存储所有设备值总和
@@ -139,6 +140,14 @@ function OperatingIndexTwo(props = {}) {
     cache.clearAll();
   };
 
+  const activeProjectTypeFun = (text = '') => {
+    state.activeProjectType = text;
+    state.activeList = [].concat(
+      [],
+      deptList?.filter(_d => _d?.projectType === state.activeProjectType) || [],
+    );
+  };
+
   useEffect(() => {
     let _projectList = [];
     deptList.forEach(_d => {
@@ -148,6 +157,7 @@ function OperatingIndexTwo(props = {}) {
     });
     state.projectList = _projectList;
     request();
+    activeProjectTypeFun(props?.activeProjectType);
     monitorMqtt();
     window.addEventListener('resize', _onResize, false);
     return () => {
@@ -166,14 +176,9 @@ function OperatingIndexTwo(props = {}) {
   };
 
   const rowRenderer = ({ index, key, parent, style }) => {
-    let activeList = {};
-    if (mapObj?.size) {
-      _.forEach([...(mapObj?.values() || [])], _m => {
-        if (_m?.projectType === state.activeProjectType) {
-          activeList[_m?.deptNum] = { ...(_m || {}) };
-        }
-      });
-    }
+    const deptSlide = state.activeList[index] || {},
+      deptData = mapObj.get(deptSlide?.deptNum) || {},
+      dataList = deptData?.dataList || [];
     return (
       <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
         {({ measure, registerChild }) => (
@@ -187,14 +192,9 @@ function OperatingIndexTwo(props = {}) {
             onClick={() => goPhotovoltaic(state.codeArr[index])}
           >
             <li>
-              <font>
-                {_.find(
-                  Object.values(activeList || {}),
-                  item => item.deptNum === state.codeArr[index],
-                )?.deptName || ''}
-              </font>
+              <font>{deptSlide?.deptName || ''}</font>
             </li>
-            {(activeList[state.codeArr[index]]?.dataList || []).map((item, i) => {
+            {dataList.map((item, i) => {
               if (item.code === CODE_ENUM.PRLOADCURELIST) {
                 return state.activeProjectType === '光伏' ? (
                   <li key={i}>
@@ -237,10 +237,6 @@ function OperatingIndexTwo(props = {}) {
 
   //展示value
   const getValue = val => (val ? val.toFixed(2) : '--');
-
-  const activeProjectTypeFun = (text = '') => {
-    state.activeProjectType = text;
-  };
 
   return (
     <div className={styles.operatingWrap}>
@@ -306,9 +302,7 @@ function OperatingIndexTwo(props = {}) {
                   height={height}
                   width={width}
                   rowHeight={50}
-                  rowCount={
-                    deptList?.filter(_d => _d?.projectType === state.activeProjectType)?.length
-                  }
+                  rowCount={state.activeList?.length}
                   overscanRowCount={1}
                   deferredMeasurementCache={cache}
                   rowRenderer={rowRenderer}

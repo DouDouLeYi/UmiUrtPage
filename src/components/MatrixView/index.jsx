@@ -179,10 +179,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             ) {
               _sumObj[_deptSlide?.deptNum].treeData[assetSlide?.assetInfo?.jiDianXianLu][
                 ALL_ENUM[_deptSlide?.code]
-              ] -= getDecimals(assetSlide.assetInfo[_deptSlide?.code] / 1000, 100);
+              ] -= assetSlide.assetInfo[_deptSlide?.code] / 1000;
               _sumObj[_deptSlide?.deptNum].treeData[assetSlide?.assetInfo?.jiDianXianLu][
                 ALL_ENUM[_deptSlide?.code]
-              ] += getDecimals(_deptSlide?.value / 1000, 100);
+              ] += _deptSlide?.value / 1000;
             }
             _siteDataSet.get(_deptSlide?.assetNum).assetInfo[_deptSlide?.code] =
               _deptSlide?.value || '';
@@ -470,15 +470,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
   // 设备双击
   const handelDoubleTab = async (obj = {}) => {
-    const {
-      slide,
-      slide: {
-        assetInfo = {},
-        assetInfo: { assetName = '', assetType = '', assetNum = '' },
-      },
-      deptInfo = {},
-    } = obj;
-    const { checkData } = state;
+    const { slide, deptInfo = {} } = obj;
+    const { checkData } = state,
+      assetInfo = slide?.assetInfo ? slide?.assetInfo || {} : obj?.assetInfo || {},
+      { assetName = '', assetType = '', assetNum = '' } = assetInfo;
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
     let _slide = _assetNum ? {} : slide || {};
     setState({
@@ -535,7 +530,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           eventType: 'fault',
           assetNum: assetNum,
         },
-        _otherParams: { deptNum: obj?.deptInfo?.deptNum || '' },
+        _otherParams: { deptNum: obj?.deptInfo?.deptNum || obj?.deptNum || '' },
         _props: {
           pageType: 'tabs',
           id: '',
@@ -859,7 +854,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                               }`}
                             >
                               {(sumObj[_t?.deptNum]?.treeData[_t?.code] &&
-                                sumObj[_t?.deptNum]?.treeData[_t?.code][_s?.key]) ||
+                                getDecimals(
+                                  sumObj[_t?.deptNum]?.treeData[_t?.code][_s?.key],
+                                  100,
+                                )) ||
                                 '- -'}
                             </span>
                             {_s?.unit || ''}

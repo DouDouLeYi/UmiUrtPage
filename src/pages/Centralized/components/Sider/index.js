@@ -785,6 +785,7 @@ export default class Sider extends controlMainBasePage {
           AMapData={AMapData}
           {...secondObject}
           fanSlide={fanSlide}
+          isGetData={this.props?.isGetData}
           setAMapInfo={this._getAMapInfo}
         />
       );

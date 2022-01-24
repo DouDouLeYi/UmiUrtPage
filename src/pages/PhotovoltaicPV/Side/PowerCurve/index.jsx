@@ -286,8 +286,10 @@ function PowerCurve(props) {
                       : Number(val).toFixed(2)}
                   </div>
                   <div className={styles.title_wrap}>
-                    <span style={{ backgroundColor: color }} />
-                    {name || ''}({unit})
+                    <span className={styles.title_wrap_line} style={{ backgroundColor: color }} />
+                    <span className={styles.title_wrap_name}>
+                      {name || ''}({unit})
+                    </span>
                   </div>
                 </div>
               </div>
