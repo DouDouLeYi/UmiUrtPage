@@ -56,6 +56,7 @@ function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate 
   return (
     <div className={styles.item_wrap}>
       <div
+        key={id}
         className={`${styles.curve_wrap} ${activeKey === id || !activeKey ? '' : styles.zzStyle}`}
         ref={curveRef}
         onClick={() => changeEcharts(id)}
@@ -191,10 +192,7 @@ function PowerCurveTwo(props) {
               ].val = Number(value);
             }
 
-            state.allTitleDataObj[item?.deptNum] = {
-              ...(state.allTitleDataObj[item?.deptNum] || {}),
-              [code]: value,
-            }; //初始化每个场重新赋值
+            state.allTitleDataObj[item?.deptNum].nodeChildren[code].val = value; //初始化每个场重新赋值
           });
         }
       });
@@ -217,9 +215,9 @@ function PowerCurveTwo(props) {
         ...(item || {}),
       };
 
-      _allTitleDataObj[item?.deptNum] = { projectType: item?.projectType || '' };
+      _allTitleDataObj[item?.deptNum] = { projectType: item?.projectType || '', nodeChildren: {} };
       _.forEach(item?.nodeList || [], _n => {
-        _allTitleDataObj[item?.deptNum][_n?.key] = Number(_n?.val || 0);
+        _allTitleDataObj[item?.deptNum].nodeChildren[_n?.key] = { ..._n };
         newSlide.nodeChildren[_n?.key] = { ...(_n || {}) };
       });
 
@@ -411,7 +409,9 @@ function PowerCurveTwo(props) {
                 ) : null}
                 <div className={styles.right_title}>
                   {Object.values(
-                    state.deptLoadObj[state.activeProjectType]?.nodeChildren || {},
+                    state?.activeKey !== 'all'
+                      ? state.allTitleDataObj[state.activeKey]?.nodeChildren || {}
+                      : state.deptLoadObj[state.activeProjectType]?.nodeChildren || {},
                   ).map((item, index) => {
                     const { name = '', val = '', color = '', key = '' } = item;
                     return (
