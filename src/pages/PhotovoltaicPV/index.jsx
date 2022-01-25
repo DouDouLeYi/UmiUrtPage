@@ -169,7 +169,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
       activeDept: isActive ? slide : {},
     });
     if (slide?.assetInfo?.assetType === 'G') {
-      let res = await stationInformation(obj?.deptInfo?.deptNum || 0);
+      let res = await stationInformation(slide?.assetInfo?.deptNum || 0);
       this.setState({
         viewId: res?.dataList?.filter(_d => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
       });
