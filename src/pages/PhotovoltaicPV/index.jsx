@@ -157,22 +157,18 @@ class PhotovoltaicPV extends TControlMainBasePage {
   // 单个设备
   equipmentData = async (obj = {}) => {
     const { slide = {} } = obj;
-    const { optionPageType, deptInfo, activeDept } = this.state;
+    const { optionPageType, activeDept } = this.state;
     let _param = {
         ...obj,
         deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
       },
-      isActive = slide?.assetInfo?.deptNum !== activeDept?.deptNum,
-      _projectType =
-        obj?.deptInfo?.projectType !== deptInfo?.projectType && isActive
-          ? obj?.deptInfo?.projectType
-          : deptInfo?.projectType;
-
+      isActive = slide?.assetInfo?.deptNum !== activeDept?.deptNum;
+    let _projectType = slide?.assetInfo?.assetType === 'G' ? '风电' : '光伏';
     this.setState({
       projectType: _projectType,
       activeDept: isActive ? slide : {},
     });
-    if (obj?.deptInfo?.projectType === '风电') {
+    if (slide?.assetInfo?.assetType === 'G') {
       let res = await stationInformation(obj?.deptInfo?.deptNum || 0);
       this.setState({
         viewId: res?.dataList?.filter(_d => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
