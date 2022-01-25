@@ -816,7 +816,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   };
 
   const renderJiDianXianLu = (obj = {}) => {
-    const { activeParts, checkData, siteIDSet, siteDataSet, sumObj } = state;
+    const { checkData, siteIDSet, siteDataSet, sumObj } = state;
     const { index, key, parent, style } = obj;
     const slide = [...(siteIDSet.values() || [])][index] || {};
     const { height, width } = itemSize({ ...(size || {}), oW: 210, ...(_props?.itemSize || {}) });
@@ -872,18 +872,41 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                       <div className={styles.pss_siteCon}>
                         {_.map(_t?.children || [], (l, _i) => {
                           const siteSlide = siteDataSet.get(l) || {};
+                          let modelInfo = {};
+                          let array =
+                            siteSlide.assetInfo?.eventInfo?.map(n => {
+                              //获取单个风机有哪些事件类型
+                              draught._onChangeNumber(n.eventType); //计算风机事件维度下的数量
+                              return n.eventType;
+                            }) || [];
+                          //获取属性展示
+                          if (siteSlide?.modelInfo?.length) {
+                            _.forEach(siteSlide?.modelInfo, n => {
+                              modelInfo[n.key] = { ...n };
+                            });
+                          }
+                          const itemData = {
+                            ...siteSlide,
+                            ...(siteSlide?.assetInfo || {}),
+                            type: 'G',
+                            eventInfo: draught.onEventSort(siteSlide?.assetInfo?.eventInfo || []),
+                            iconEvent: draught.onIconSort(_.uniq(array)),
+                            modelInfo: { ...modelInfo },
+                            state: siteSlide?.assetInfo?.status || 'run',
+                            name: siteSlide?.assetInfo?.assetName || '',
+                            WT2: siteSlide?.assetInfo?.wind_speed || '',
+                            WT51: siteSlide?.assetInfo?.active_power || '',
+                            realState: siteSlide?.assetInfo?.statusDesc || '',
+                          };
                           return Object.keys({ ...(siteSlide || {}) })?.length ? (
-                            <Equipment
+                            <ModSingel
                               key={_i}
-                              val={siteSlide}
-                              height={height}
-                              width={width}
                               handelDoubleTab={handelDoubleTab}
+                              val={itemData}
                               handelTab={handelTab}
-                              singelShow={checkData}
-                              dept={slide}
-                              parts={activeParts}
-                              {..._props}
+                              height={height + 6}
+                              width={width}
+                              singelShow={checkData?.assetInfo?.assetNum}
                             />
                           ) : null;
                         })}

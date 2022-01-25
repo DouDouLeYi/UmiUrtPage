@@ -167,10 +167,13 @@ function OperatingIndexTwo(props = {}) {
   }, []);
 
   const goPhotovoltaic = obj => {
-    //跳转到光伏页面
     OnHistory({
-      path: '/photovoltaic/crystalBall',
-      params: { qid: obj?.deptId || '' },
+      path: obj?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
+      params: {
+        qid: obj?.projectType === '光伏' ? obj?.deptId || 0 : obj?.deptNum || '',
+        qn: obj?.deptId || 0,
+      },
+      openType: 1,
     });
     state.selectFlag = obj?.deptNum;
   };
