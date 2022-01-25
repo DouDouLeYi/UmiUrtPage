@@ -162,7 +162,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
         ...obj,
         deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
       },
-      isActive = slide?.assetInfo?.deptNum !== activeDept?.deptNum;
+      isActive = slide?.assetInfo?.assetNum !== activeDept?.assetInfo?.assetNum;
     let _projectType = slide?.assetInfo?.assetType === 'G' ? '风电' : '光伏';
     this.setState({
       projectType: _projectType,
