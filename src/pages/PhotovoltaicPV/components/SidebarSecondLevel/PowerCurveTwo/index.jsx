@@ -171,13 +171,7 @@ function PowerCurveTwo(props) {
             }
             if (state.deptLoadObj[_old.projectType].nodeChildren[code]) {
               if (code === 'total_fan_avg_speed') {
-                state.deptLoadObj[_old.projectType].nodeChildren[code].val =
-                  Object.keys(state.deptLoadObj[_old.projectType]?.children)?.length === 1
-                    ? Number(value)
-                    : state.deptLoadObj[_old.projectType]?.nodeChildren[code]?.val +
-                      Number(
-                        value / Object.keys(state.deptLoadObj[_old.projectType]?.children)?.length,
-                      );
+                state.deptLoadObj[_old.projectType].nodeChildren[code].val = Number(value);
               } else if (code === 'irradiance') {
                 state.deptLoadObj[_old.projectType].nodeChildren[code].val =
                   state.irradianceNum?.length === 1

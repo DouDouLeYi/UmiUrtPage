@@ -75,9 +75,6 @@ function PowerCurve(props) {
       _.forEach(mqttData, item => {
         const _old = state.allTitleDataObj[item?.deptNum];
         if (_old) {
-          let projectL = Object.values(state.allTitleDataObj || {})?.filter(
-            _a => _a?.projectType === _old?.projectType,
-          );
           _.forEach(item?.dataList, ({ code, value }) => {
             if (code === ENUM_TITLE.IRRADIANCE) {
               //先判断推过来的是辐照度
@@ -96,11 +93,7 @@ function PowerCurve(props) {
             }
             if (state.deptLoadObj[_old.projectType].nodeChildren[code]) {
               if (code === 'total_fan_avg_speed') {
-                state.deptLoadObj[_old.projectType].nodeChildren[code].val =
-                  projectL?.length === 1
-                    ? Number(value)
-                    : state.deptLoadObj[_old.projectType]?.nodeChildren[code]?.val +
-                      Number(value / projectL?.length);
+                state.deptLoadObj[_old.projectType].nodeChildren[code].val = Number(value);
               } else if (code === 'irradiance') {
                 state.deptLoadObj[_old.projectType].nodeChildren[code].val =
                   state.irradianceNum?.length === 1
