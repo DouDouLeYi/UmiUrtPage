@@ -103,8 +103,8 @@ function PowerCurve(props) {
               } else {
                 state.deptLoadObj[_old.projectType].nodeChildren[code].val =
                   state.deptLoadObj[_old.projectType]?.nodeChildren[code]?.val -
-                  Number(_old[code]) +
-                  Number(value);
+                  Number(_old[code] || 0) +
+                  Number(value || 0);
               }
             }
             state.allTitleDataObj[item?.deptNum] = {
@@ -213,7 +213,9 @@ function PowerCurve(props) {
           });
         }
         if (_n?.key === 'total_fan_avg_speed') {
-          _n.val = _n?.val / projectL?.length || 1;
+          _.forEach(Object.values(_n?.listObj || {}), _l => {
+            _l.value = _l?.value / projectL?.length || 1;
+          });
         }
       });
     });

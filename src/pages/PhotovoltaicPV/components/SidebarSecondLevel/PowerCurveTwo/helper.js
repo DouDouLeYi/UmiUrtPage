@@ -18,7 +18,7 @@ export const getSwiperEcharts = (
       name: val.name,
       type: 'line',
       showSymbol: false,
-      data: val.list.map(bal => {
+      data: Object.values(val?.listObj || {}).map(bal => {
         let nameStr = isTRDate(Number(bal.time))
           ? moment(Number(bal.time)).format(TIME_FORMAT)
           : bal.time;
