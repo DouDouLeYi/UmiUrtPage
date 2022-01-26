@@ -85,6 +85,7 @@ function PowerCurveTwo(props) {
     irradianceNum: [], // 拥有辐照度的场
     selectResult: [],
     projectList: [],
+    isProjectType: true,
     allTitleDataObj: {},
 
     loading: true,
@@ -379,12 +380,16 @@ function PowerCurveTwo(props) {
   };
 
   const activeProjectTypeFun = (text = '') => {
-    state.activeProjectType = text;
-    state.activeKey = 'all';
-    state.isCurveEchartsUpdate = new Date() * 1; //时间戳用来判断是否更新轮播组件
-    setEcharts();
+    state.isProjectType = false;
+    setTimeout(() => {
+      state.activeProjectType = text;
+      state.activeKey = 'all';
+      state.isNext = true;
+      state.isCurveEchartsUpdate = new Date() * 1; //时间戳用来判断是否更新轮播组件
+      setEcharts();
+      state.isProjectType = true;
+    }, 100);
   };
-
   return (
     <div className={styles.PowerCurve}>
       {state.loading ? (
@@ -442,7 +447,7 @@ function PowerCurveTwo(props) {
                 <div className={styles.chart_wrap} ref={chartRef} />
               </div>
               <Fragment>
-                {checkDeptList?.length ? (
+                {checkDeptList?.length && state.isProjectType ? (
                   <div className={styles.PowerCurve_cut}>
                     <div className={styles.cut_wrap}>
                       <MyIcon
