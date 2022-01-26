@@ -183,7 +183,7 @@ function PowerCurveTwo(props) {
               } else {
                 state.deptLoadObj[_old.projectType].nodeChildren[code].val =
                   state.deptLoadObj[_old.projectType]?.nodeChildren[code]?.val -
-                  Number(_old?.nodeChildren[code] || 0) +
+                  Number(_old?.nodeChildren[code]?.val || 0) +
                   Number(value || 0);
               }
             }
@@ -384,7 +384,8 @@ function PowerCurveTwo(props) {
     setTimeout(() => {
       state.activeProjectType = text;
       state.activeKey = 'all';
-      state.isNext = true;
+      state.countProgress = 0;
+      state.isNext = false;
       state.isCurveEchartsUpdate = new Date() * 1; //时间戳用来判断是否更新轮播组件
       setEcharts();
       state.isProjectType = true;
@@ -474,7 +475,7 @@ function PowerCurveTwo(props) {
                               Object.keys(
                                 state.deptLoadObj[state.activeProjectType]?.children || {},
                               ).length -
-                                6);
+                                5);
                         }}
                         infinite={false}
                       >
