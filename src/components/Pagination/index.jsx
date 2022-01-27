@@ -25,6 +25,7 @@ const TRPagination = forwardRef((_props = {}, ref) => {
           current={state?.currentPage || 1}
           pageSize={state?.pageSize || 10}
           total={state?.total || 0}
+          pageSizeOptions={_props?.pageSizeOptions || [10, 20, 50, 100]}
           showSizeChanger={state?.showSizeChanger}
           showQuickJumper={state?.showQuickJumper}
           onChange={(a, b) => _props?.paginationChange && _props?.paginationChange(a, b)}

@@ -655,6 +655,7 @@ export default class AlertModal extends Component {
               currentPage={currentPage}
               pageSize={pageSize}
               total={total || 0}
+              pageSizeOptions={[10, 20, 50, 100, 1000]}
               showQuickJumper={true}
               size="small"
               showSizeChanger={true}
