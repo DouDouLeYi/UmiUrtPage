@@ -63,7 +63,7 @@ export default class AlertModal extends Component {
       },
       dates: [],
       currentPage: 1, // 当前页
-      pageSize: 10,
+      pageSize: 100,
       total: 0,
       filterList: [],
       selectedRowKeys: [],

@@ -82,20 +82,15 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global, l
   const onInteractive = e => {
     setGlobalState && setGlobalState(e);
   };
-  const onHistory = e => {
-    setGlobalState && setGlobalState(e);
-  };
   React.useEffect(() => {
     emitter.addListener('onSignal', onSignal);
     emitter.addListener('onInteractive', onInteractive);
-    emitter.addListener('onHistory', onHistory);
     if (globalData) {
       onSignal({ type: 'onChangeGlobalData', data: { ...globalData } });
     }
     return () => {
       emitter.removeListener('onSignal', onSignal);
       emitter.removeListener('onInteractive', onInteractive);
-      emitter.removeListener('onHistory', onHistory);
     };
   }, []);
   if (isDev) {
