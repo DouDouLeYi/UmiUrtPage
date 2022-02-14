@@ -213,6 +213,7 @@ class Tr_topology extends controlMainBasePage {
   async _Topology(draw_data) {
     const canvasOptions = {
       on: this._onMessage.bind(this),
+      disableScale: true,
     };
     let _canvas = this.canvasRef;
     if (_canvas) {
@@ -220,7 +221,7 @@ class Tr_topology extends controlMainBasePage {
       this.ifFirstDrag = true;
       let Data = JSON.parse(draw_data.draw);
       // 锁定画布 禁止修改
-      Data.locked = 1;
+      Data.locked = 2;
       // 第一次根据数据渲染
       this.canvas.open(Data);
       this.fitView();
