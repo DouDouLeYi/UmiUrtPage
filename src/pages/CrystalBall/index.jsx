@@ -305,7 +305,7 @@ export default class CrystalBall extends controlMainBasePage {
         this.setState({
           ifLoading: false,
           ifNodeDetail: false,
-          localtionImg: response?.pvImgInfo.localtionImg || '',
+          localtionImg: response?.pvImgInfo?.localtionImg || '',
         });
       }
     }

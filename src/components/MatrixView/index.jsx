@@ -11,7 +11,7 @@ import { connect } from 'dva';
 import { setSiteData } from './helper';
 import { ImageRes } from '@/assets/img/control/index';
 import { EQUIMENT_ENUM_IMG } from '@/components/MatrixView/Equipment/helper';
-import { useMount, useSize, useSetState, useHover } from 'ahooks';
+import { useMount, useSize, useSetState, useHover, useDebounceFn } from 'ahooks';
 import { itemSize, EQUIPMENT_STATUS_INFO, STATION_URL_ENUM } from '@/pages/helper';
 import { getChildAsset } from '@/services/monitoring';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
@@ -567,7 +567,6 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       clickObj: { ...(_clickObj || {}) },
     });
   };
-
   const pushFan = (slide = {}) => {
     if (!slide?.deptNum) return;
     const qn = _props?.deptList?.filter(_d => _d?.deptNum === slide?.deptNum)[0]?.deptId || 0;
@@ -578,7 +577,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       openType: 1,
     });
   };
-
+  const { run } = useDebounceFn(
+    data => {
+      pushFan(data);
+    },
+    {
+      wait: 800,
+      leading: true,
+      trailing: false,
+    },
+  );
   // 筛选条件
   const renderParts = () => {
     const { partsDataSet, activeParts, activeStatus } = state;
@@ -694,7 +702,12 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           >
             <div className={styles.pss_header}>
               <div className={styles.pss_header_left}>
-                <span className={styles.pss_header_title} onClick={() => pushFan(_slide)}>
+                <span
+                  className={styles.pss_header_title}
+                  onClick={() => {
+                    run(_slide);
+                  }}
+                >
                   {deptNumDesc || ''}
                 </span>
                 <span className={styles.pss_header_away} onClick={() => onAway(_slide, index)}>
