@@ -35,7 +35,7 @@ export const clientMqtt = (obj = {}) => {
           ''}${t?.value || ''}`;
         break;
     }
-    mqttCentre.subscribe(`${prefix}${t?.key}`, topic, callBack);
+    mqttCentre.subscribe(`${prefix}${t?.key}`, topic, callBack, t?.wildcard || '');
   });
 };
 export const clearMqtt = (obj = {}) => {
