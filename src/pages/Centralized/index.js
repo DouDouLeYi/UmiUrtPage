@@ -70,7 +70,10 @@ class Centralized extends controlMainBasePage {
         let selectId = deptList[0]?.deptNum || '';
         let queryUNum = this.props.history?.location?.query?.qid || '',
           queryUid = this.props.history?.location?.query?.qn || '';
-        this.setDeptNumAndId(queryUNum ? queryUNum : selectId, queryUid ? queryUid : selectDeptId);
+        const isShow = deptList?.filter(_d => _d?.deptNum === queryUNum);
+        queryUNum = isShow?.length ? queryUNum : selectId;
+        queryUid = isShow?.length ? queryUid : selectDeptId;
+        this.setDeptNumAndId(queryUNum, queryUid);
       } else {
         this._isTRSpinLoading_ = false;
         this.setState({ spinLoding: false });
