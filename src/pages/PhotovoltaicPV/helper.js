@@ -48,8 +48,7 @@ export const MQTT_ENUM = {
   }, // 矩阵
   ENUM_MAIN_DEPT_MESSAGE: {
     key: 'DeptMessage',
-    value: '/pvControl/deviceMessage/#',
-    wildcard: '/pvControl/deviceMessage',
+    value: '/pvControl/deviceMessage',
     side: 'web',
     mqttType: 'photovoltaic',
   }, //实时数据
