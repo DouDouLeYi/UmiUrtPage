@@ -421,7 +421,7 @@ function PowerCurveTwo(props) {
                       ? state.allTitleDataObj[state.activeKey]?.nodeChildren || {}
                       : state.deptLoadObj[state.activeProjectType]?.nodeChildren || {},
                   ).map((item, index) => {
-                    const { name = '', val = '', color = '', key = '' } = item;
+                    const { name = '', val = '', color = '' } = item;
                     return (
                       <div key={index}>
                         <div
@@ -434,11 +434,7 @@ function PowerCurveTwo(props) {
                           </div>
                           <div className={styles.num_wrap}>
                             {/* 判断等于辐照度，并且带有辐照度的场站长度 > 0才行 */}
-                            {key === ENUM_TITLE.IRRADIANCE &&
-                            state.irradianceNum?.length &&
-                            state.activeKey === 'all'
-                              ? (Number(val) / state.irradianceNum.length).toFixed(2)
-                              : Number(val).toFixed(2)}
+                            {Number(val).toFixed(2)}
                           </div>
                         </div>
                       </div>

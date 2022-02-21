@@ -225,6 +225,7 @@ function PowerCurve(props) {
     state.allTitleDataObj = _allTitleDataObj;
   };
 
+  console.log(1);
   useEffect(() => {
     state.activeProjectType = props?.activeProjectType;
     setEcharts(props?.activeProjectType);
@@ -267,7 +268,7 @@ function PowerCurve(props) {
       <div className={styles.right_title}>
         {Object.values(state.deptLoadObj[state.activeProjectType]?.nodeChildren || {}).map(
           (item, index) => {
-            const { name = '', val = '', color = '', key = '', unit = '' } = item;
+            const { name = '', val = '', color = '', unit = '' } = item;
             return (
               <div key={index}>
                 <div
@@ -276,9 +277,7 @@ function PowerCurve(props) {
                 >
                   <div className={styles.num_wrap}>
                     {/* 判断等于辐照度，并且带有辐照度的场站 > 0才行 */}
-                    {key === ENUM_TITLE.IRRADIANCE && state.irradianceNum?.length
-                      ? (Number(val) / state.irradianceNum.length).toFixed(2)
-                      : Number(val).toFixed(2)}
+                    {Number(val).toFixed(2)}
                   </div>
                   <div className={styles.title_wrap}>
                     <span className={styles.title_wrap_line} style={{ backgroundColor: color }} />
