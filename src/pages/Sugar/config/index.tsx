@@ -47,9 +47,10 @@ export class UserConfig {
     if (!this.topology) {
       const canvasOptions: Options = {
         color: '#808080',
-        hoverColor: '#808080',
-        textColor: '#808080',
-        activeColor: '#808080',
+        hoverColor: '#e3e3e3',
+        textColor: '#e3e3e3',
+        activeColor: '#e3e3e3',
+        rotateCursor: '/rotate.cur',
         rule: true,
         background: '#0A2526',
         ruleColor: '#fff',

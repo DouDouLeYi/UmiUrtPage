@@ -56,6 +56,10 @@ export default function FoldPanel(props: IFoldPanel) {
                       [item.id]: e.target.value,
                     });
                   }}
+                  onPressEnter={(e) => {
+                    // @ts-ignore
+                    props.updateValue({ [item.id]: e.target?.value || '' });
+                  }}
                   onBlur={(e) => {
                     props.updateValue({ [item.id]: e.target.value });
                   }}

@@ -15,7 +15,7 @@ const TAB_TYPE = {
 };
 
 export default function PenPanel(props: PropsWithChildren<PanelProps>) {
-  const [active, setActive] = useState(TAB_TYPE.DATA);
+  const [active, setActive] = useState(TAB_TYPE.STYLE);
   const tabData = [
     { title: '外观', type: TAB_TYPE.STYLE },
     { title: '数据', type: TAB_TYPE.DATA },
