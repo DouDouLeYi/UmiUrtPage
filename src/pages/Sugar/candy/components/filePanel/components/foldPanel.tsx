@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
 import { Row, Col, Input, Select } from 'antd';
-import InputColor from 'react-input-color';
 import { RightOutlined, DownOutlined } from '@ant-design/icons';
 import { dashArr } from '../helper';
+import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
 const { Option } = Select;
 const { TextArea } = Input;
 interface IFoldPanelData {
@@ -66,13 +66,14 @@ export default function FoldPanel(props: IFoldPanel) {
                 />
               ) : null}
               {item.type === 'colorInput' ? (
-                <InputColor
-                  onChange={(obj) => {
-                    if (obj.hex && obj.hex !== curData) {
-                      props.updateValue({ [item.id]: obj.hex });
+                <ColorPicker
+                  color={curData || '#000000'}
+                  onChange={(c: string) => {
+                    if (c && c !== curData) {
+                      props.updateValue({ [item.id]: c });
                     }
                   }}
-                  initialValue={curData || '#000000'}
+                  inputWidth={'100%'}
                 />
               ) : null}
               {item.type === 'select' ? (

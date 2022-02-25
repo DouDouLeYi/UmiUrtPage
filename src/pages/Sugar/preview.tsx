@@ -22,7 +22,10 @@ export default function PreviewPage(props: IPageProps) {
       rule: false,
     });
     if (previewData) {
-      handleTopologyData({ ...previewData, locked: 10 });
+      handleTopologyData({
+        ...previewData,
+        locked: 10,
+      });
     }
   }, []);
   const changePageState = () => {

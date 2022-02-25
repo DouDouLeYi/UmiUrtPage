@@ -49,3 +49,22 @@
     }
   }
 }
+.colorPicker {
+  position: relative;
+  height: 30px;
+  .colorPickerInput {
+    input {
+      height: auto;
+    }
+    &_prefix {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #ccc;
+    }
+  }
+  .sketchPicker {
+    position: fixed;
+    right: 10px;
+    z-index: 99;
+  }
+}
