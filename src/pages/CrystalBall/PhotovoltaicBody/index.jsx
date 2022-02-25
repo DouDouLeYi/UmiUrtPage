@@ -68,12 +68,12 @@ class PhotovoltaicBody extends React.Component {
   }
   // 判断缩放比例
   _sceneHandler() {
-    _SCENE.addEventListener('mousedrag', e => {
+    _SCENE.addEventListener('mousedrag', (e) => {
       if (!e.target) {
         _CANVAS.style.cursor = 'pointer';
       }
     });
-    _SCENE.addEventListener('mouseup', e => {
+    _SCENE.addEventListener('mouseup', (e) => {
       if (!e.target) {
         _CANVAS.style.cursor = 'defaulter';
       }
@@ -90,7 +90,7 @@ class PhotovoltaicBody extends React.Component {
     img.crossOrigin = 'Anonymous';
     let ctx = canvas.getContext('2d');
     img.src = src;
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       img.onload = () => {
         canvas.width = img.width * 6;
         canvas.height = img.height * 6;
@@ -574,7 +574,7 @@ class PhotovoltaicBody extends React.Component {
   }
   // 鼠标缩放事件 限定缩放范围
   _wheelZoom() {
-    _CANVAS.addEventListener('mousewheel', e => {
+    _CANVAS.addEventListener('mousewheel', (e) => {
       if (e.deltaY < 0) {
         _STRAGE.wheelZoom = 1.1;
         if (_SCENE.scaleX > 2) {
@@ -675,7 +675,7 @@ class PhotovoltaicBody extends React.Component {
   }
 
   // 更换背景图片事件处理
-  _changeBgImgHandler = async file => {
+  _changeBgImgHandler = async (file) => {
     this.props.nodeDetail({
       ifLoading: true,
     });
@@ -781,7 +781,7 @@ class PhotovoltaicBody extends React.Component {
     let { CrystalBallData, stage } = this.state;
     let justBorder = '';
     node.click(this._nodeClick.bind(this, CrystalBallData, i, node, stage, justBorder));
-    node.mouseover(e => {
+    node.mouseover((e) => {
       let nowNode = stage.find('node')[i];
       justBorder = nowNode.borderColor;
 
@@ -964,7 +964,7 @@ class PhotovoltaicBody extends React.Component {
                 style={{
                   display:
                     item.value === 'setting'
-                      ? buttonPermissions.some(item => item.menuCode === 'BackgroundImageSetUp')
+                      ? buttonPermissions.some((item) => item.menuCode === 'BackgroundImageSetUp')
                         ? ''
                         : 'none'
                       : '',
@@ -977,7 +977,7 @@ class PhotovoltaicBody extends React.Component {
           })}
         </div>
         <canvas
-          ref={cur => (this.test = cur)}
+          ref={(cur) => (this.test = cur)}
           style={{ width: `${PhotovoltaicWidth}px`, height: `${PhotovoltaicHeight}px` }}
           width={PhotovoltaicWidth * 2}
           height={PhotovoltaicHeight * 2}
@@ -985,7 +985,7 @@ class PhotovoltaicBody extends React.Component {
         {this.state.isTiaoShi ? (
           <div className={styles.plane}>
             <div className={styles.plane_title}>调试面板</div>
-            {SETTRING_INPUT.map(ele => {
+            {SETTRING_INPUT.map((ele) => {
               return (
                 <Fragment>
                   {/* <div className={styles.plane_row}>
@@ -997,13 +997,13 @@ class PhotovoltaicBody extends React.Component {
                     <Input
                       type={'number'}
                       style={{ flex: 1 }}
-                      onBlur={e => {
+                      onBlur={(e) => {
                         this._checkValue(e, ele);
                       }}
-                      onPressEnter={e => {
+                      onPressEnter={(e) => {
                         this._checkValue(e, ele);
                       }}
-                      onChange={e => {
+                      onChange={(e) => {
                         this._checkValue(e, ele);
                       }}
                       placeholder={'请输入'}
@@ -1018,7 +1018,7 @@ class PhotovoltaicBody extends React.Component {
               <Upload
                 maxCount={1}
                 fileList={[]}
-                beforeUpload={async file => {
+                beforeUpload={async (file) => {
                   if (file.type && file.type !== 'image/svg+xml') {
                     message.error({
                       content: `${file.name}格式错误,请上传svg图片`,
@@ -1035,7 +1035,7 @@ class PhotovoltaicBody extends React.Component {
                   type={'primary'}
                   style={{
                     display: buttonPermissions.some(
-                      item => item.menuCode === 'ChangeBackgroundImage',
+                      (item) => item.menuCode === 'ChangeBackgroundImage',
                     )
                       ? ''
                       : 'none',
@@ -1049,7 +1049,7 @@ class PhotovoltaicBody extends React.Component {
                 style={{ marginLeft: 12 }}
                 onClick={this._saveChangeBgImgHandler}
                 style={{
-                  display: buttonPermissions.some(item => item.menuCode === 'SaveBackgroundImage')
+                  display: buttonPermissions.some((item) => item.menuCode === 'SaveBackgroundImage')
                     ? ''
                     : 'none',
                 }}

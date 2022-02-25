@@ -13,9 +13,7 @@ export default class ScreenBase extends TMainBasePage {
     super(props);
     this._isTRSpinLoading_ = false;
     this.id = '';
-    this.uuid = `${Math.random()
-      .toString(16)
-      .substr(2, 7)}${moment().valueOf()}`;
+    this.uuid = `${Math.random().toString(16).substr(2, 7)}${moment().valueOf()}`;
     this.url = ``;
   }
   componentDidMount() {

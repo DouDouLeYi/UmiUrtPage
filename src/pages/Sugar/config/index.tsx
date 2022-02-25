@@ -1,0 +1,133 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 15:34:17
+ * @FilePath /Users/yangli/topology-react/src/config/index.tsx
+ */
+import { Topology, Options, Pen } from '@topology/core';
+import { EventType, Handler } from 'mitt';
+import { flowPens } from '@topology/flow-diagram';
+import { activityDiagram } from '@topology/activity-diagram';
+import { classPens } from '@topology/class-diagram';
+import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
+import { register as registerEcharts } from '@topology/chart-diagram';
+
+// 设置部分
+export interface InitConfig {
+  leftRenderList: [];
+}
+
+type ContextProps = 'edit' | 'preview';
+
+/**
+ * @export  用户配置项
+ * @class UserConfig
+ */
+export class UserConfig {
+  public topology: Topology | null = null;
+  public context: ContextProps = 'edit';
+  public pens: Pen[] = [];
+  public cache: any = {};
+  public bounding: any = {};
+  public rightForceUpdate = () => {};
+  public onForceUpdate = () => {};
+  public onContextmenu = () => {};
+  public onClick = () => {};
+  public scaleTimer: any = null;
+  setContext(c: ContextProps) {
+    this.context = c;
+  }
+  getTopology() {
+    return this.topology;
+  }
+  updateValue(pen: Pen, obj: object) {
+    this.topology?.updateValue(pen, obj);
+    this.topology?.render(Infinity);
+  }
+  onInitTopology() {
+    if (!this.topology) {
+      const canvasOptions: Options = {
+        color: '#808080',
+        hoverColor: '#808080',
+        textColor: '#808080',
+        activeColor: '#808080',
+        rule: true,
+        background: '#0A2526',
+        ruleColor: '#fff',
+        drawingLineName: 'line',
+        autoAnchor: true,
+        fromArrow: '',
+        toArrow: 'triangleSolid',
+      };
+      this.topology = new Topology('topology-canvas', canvasOptions);
+      if (this.context === 'edit') {
+        this.topology.on('*', this.onHandlerTopology as Handler);
+      }
+      this.onRegisterTopology();
+      this.onForceUpdate();
+    }
+  }
+  onDestroyTopology() {
+    this.topology?.destroy();
+    if (this.context === 'edit') {
+      this.topology?.off('*', this.onHandlerTopology as Handler);
+    }
+    this.cache = {};
+    this.topology = null;
+  }
+  onRegisterTopology = () => {
+    this.topology?.register(flowPens());
+    this.topology?.register(activityDiagram());
+    this.topology?.register(classPens());
+    this.topology?.register(sequencePens());
+    this.topology?.registerCanvasDraw(sequencePensbyCtx());
+    registerEcharts();
+  };
+  onHandlerTopology = (event: EventType, data: Pen[]) => {
+    switch (event) {
+      case 'scale':
+        clearTimeout(this.scaleTimer);
+        this.scaleTimer = setTimeout(() => {
+          if (this.scaleTimer) {
+            this.topology?.emit('scaleFn', { a: 1 });
+          }
+          this.scaleTimer = null;
+        }, 300);
+        break;
+      case 'active':
+        setTimeout(() => {
+          this.rightForceUpdate();
+        }, 300);
+        break;
+      case 'inactive':
+        this.bounding = {};
+        setTimeout(() => {
+          this.rightForceUpdate();
+        }, 300);
+        break;
+      case 'add':
+        break;
+      case 'contextmenu':
+        this.bounding = data;
+        this.onContextmenu();
+        break;
+      case 'click':
+        this.onClick();
+        break;
+      default:
+        break;
+    }
+  };
+  updateCache(obj: any = {}) {
+    this.cache = { ...this.cache, ...obj };
+  }
+  onGetDataFormCache(keyVal: string = '') {
+    return this.cache[keyVal];
+  }
+  setOptions(obj: any = {}) {
+    this.topology?.setOptions(obj);
+    this.topology?.render(Infinity);
+    this.rightForceUpdate();
+  }
+}
+
+export default UserConfig;

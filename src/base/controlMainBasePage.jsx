@@ -27,8 +27,8 @@ export default class ControlMainBasePage extends TMainBasePage {
     this._isSpinLoading_ = false;
     if (res && res.statusCode === HttpCode.SUCCESS) {
       let powerObj = {};
-      Object.keys(powersDataType).forEach(item => {
-        const array = res.powers.filter(n => n.type === powersDataType[item]);
+      Object.keys(powersDataType).forEach((item) => {
+        const array = res.powers.filter((n) => n.type === powersDataType[item]);
         if (array.length > 0) {
           powerObj[item] = array[0].json || [];
         }

@@ -104,7 +104,7 @@ export default class Record extends React.Component {
    *
    * @param ele
    */
-  onPut = ele => {
+  onPut = (ele) => {
     let eventObj = { ...this.state.eventRenderObj };
     eventObj[ele?.time].isOpen = !eventObj[ele?.time]?.isOpen;
     this.setState({
@@ -121,13 +121,13 @@ export default class Record extends React.Component {
   setTime = (slide = {}) => {
     let updateTime = slide?.updateAt ? moment(slide?.updateAt) : moment();
     let createTime = moment(slide?.createAt);
-    let checkTime = Object.keys(TIME).find(item =>
+    let checkTime = Object.keys(TIME).find((item) =>
       moment.duration(updateTime.diff(createTime)).get(item || 'minutes'),
     );
 
     let timeStr =
       TIME[checkTime]?.length &&
-      TIME[checkTime].map(item => {
+      TIME[checkTime].map((item) => {
         let time = moment.duration(updateTime.diff(createTime)).get(item?.code);
         return `${time || moment.duration(updateTime.diff(createTime)).get('minutes')}${
           time ? item?.value : '分钟'
@@ -335,7 +335,7 @@ export default class Record extends React.Component {
                                 className={`${styles.rcs_right_people_head}`}
                                 src={`${_slide?.avatar || ''}`}
                                 alt={``}
-                                onError={event => (event.target.src = ImageRes.default_head)}
+                                onError={(event) => (event.target.src = ImageRes.default_head)}
                               />
                             </div>
                           </div>

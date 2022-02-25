@@ -1,0 +1,18 @@
+import { getCanvas } from '@/pages/Sugar/candy/utils';
+import type { History } from 'history-with-query';
+export enum PAGE_TYPE {
+  EDIT = 'edit',
+  PREVIEW = 'preview',
+}
+export interface IPageProps {
+  history: History;
+}
+
+export let previewData: undefined | object = undefined;
+export const savePreviewData = (data: undefined | object) => {
+  previewData = data;
+};
+export const handleTopologyData = (obj: any) => {
+  const canvasTopology = getCanvas();
+  canvasTopology?.open(obj);
+};

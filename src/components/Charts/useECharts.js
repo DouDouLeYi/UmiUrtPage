@@ -28,7 +28,7 @@ function useECharts(chartRef, config, onLegendChange) {
     //   dataIndex: 1 // 显示第几个数据
     // });
     chartInstance.resize();
-    chartInstance.on('legendselectchanged', obj => {
+    chartInstance.on('legendselectchanged', (obj) => {
       const selected = obj.selected;
       if (selected != undefined) {
         onLegendChange(obj);

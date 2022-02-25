@@ -1,0 +1,149 @@
+import React, { useEffect, useState } from 'react';
+import styles from './index.less';
+import { Row, Col, Input, Select } from 'antd';
+import InputColor from 'react-input-color';
+import { RightOutlined, DownOutlined } from '@ant-design/icons';
+import { dashArr } from '../helper';
+const { Option } = Select;
+const { TextArea } = Input;
+interface IFoldPanelData {
+  span?: number;
+  title?: string;
+  type?: string;
+  option?: { label: string; value: string | number }[];
+  row?: number;
+  id: string;
+  defaultValue?: string | number;
+}
+interface IFoldPanel {
+  data: IFoldPanelData[];
+  tips?: string;
+  title?: string;
+  updateValue: Function;
+  initData: object;
+}
+export default function FoldPanel(props: IFoldPanel) {
+  const [open, setOpen] = useState(true);
+  const [pen, setPen] = useState({});
+  useEffect(() => {
+    setPen(props.initData);
+  }, [props.initData]);
+  return (
+    <div className={styles.foldPanel}>
+      <div className={styles.foldPanel_header}>
+        <span className={styles.foldPanel_header_title}>{props.title}</span>
+        <span onClick={() => setOpen(!open)}>
+          {open ? (
+            <DownOutlined className={styles.foldPanel_header_icon} />
+          ) : (
+            <RightOutlined className={styles.foldPanel_header_icon} />
+          )}
+        </span>
+      </div>
+      <Row style={{ display: open ? '' : 'none' }}>
+        {props.data.map((item, index) => {
+          // @ts-ignore
+          const curData = pen[item.id];
+          return (
+            <Col key={index} span={item.span} className={styles.foldPanel_item}>
+              <div className={styles.foldPanel_item_title}>{item.title}</div>
+              {item.type === 'input' ? (
+                <Input
+                  value={curData}
+                  onChange={(e) => {
+                    setPen({
+                      ...pen,
+                      [item.id]: e.target.value,
+                    });
+                  }}
+                  onBlur={(e) => {
+                    props.updateValue({ [item.id]: e.target.value });
+                  }}
+                />
+              ) : null}
+              {item.type === 'colorInput' ? (
+                <InputColor
+                  onChange={(obj) => {
+                    if (obj.hex && obj.hex !== curData) {
+                      props.updateValue({ [item.id]: obj.hex });
+                    }
+                  }}
+                  initialValue={curData || '#000000'}
+                />
+              ) : null}
+              {item.type === 'select' ? (
+                <Select
+                  onChange={(selectValue) => {
+                    setPen({
+                      ...pen,
+                      [item.id]: selectValue,
+                    });
+                    props.updateValue({ [item.id]: selectValue });
+                  }}
+                  value={curData || item.defaultValue}
+                  style={{ width: '100%' }}
+                >
+                  {item.option?.map((n) => {
+                    return (
+                      <Option value={n.value} key={n.value}>
+                        {n.label}
+                      </Option>
+                    );
+                  })}
+                </Select>
+              ) : null}
+              {item.type === 'textArea' ? (
+                <TextArea
+                  onChange={(e) => {
+                    setPen({
+                      ...pen,
+                      [item.id]: e.target.value,
+                    });
+                  }}
+                  onBlur={(e) => {
+                    props.updateValue({ [item.id]: e.target.value });
+                  }}
+                  rows={item.row || 2}
+                  value={curData}
+                />
+              ) : null}
+              {item.type === 'dash' ? (
+                <Select
+                  onChange={(selectValue) => {
+                    const currentDash = dashArr.filter((y) => y.dash === selectValue)[0];
+                    setPen({
+                      ...pen,
+                      ...currentDash,
+                    });
+                    props.updateValue(currentDash);
+                  }}
+                  value={curData}
+                  style={{ width: '100%' }}
+                >
+                  {dashArr.map((n, index: number) => {
+                    return (
+                      <Option value={n.dash} key={index}>
+                        <div data-v-458b24ee="" key={index}>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            version="1.1"
+                            style={{ height: 20 }}
+                          >
+                            <g fill="none" stroke="black" strokeWidth={'1'}>
+                              <path strokeDasharray={n.lineDash.join(' ')} d="M0 9 l85 0" />
+                            </g>
+                          </svg>
+                        </div>
+                      </Option>
+                    );
+                  })}
+                </Select>
+              ) : null}
+            </Col>
+          );
+        })}
+        {props.tips ? <div className={styles.foldPanel_tips}>{props.tips}</div> : null}
+      </Row>
+    </div>
+  );
+}

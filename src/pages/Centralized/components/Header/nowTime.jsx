@@ -8,11 +8,7 @@ function NowTime() {
   const getTime = () => {
     setYear(moment().format('YYYY.MM.DD'));
     setWeek(moment().format('dddd'));
-    setMinute(
-      moment()
-        .local()
-        .format('HH:mm:ss'),
-    );
+    setMinute(moment().local().format('HH:mm:ss'));
   };
 
   useEffect(() => {

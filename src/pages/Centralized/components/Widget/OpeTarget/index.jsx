@@ -8,9 +8,9 @@ export default class nowData extends BaseComponent {
     let renderData = [];
     const { data = [], isGetData } = this.props;
     if (isGetData && isGetData === '风电') {
-      renderData = data?.filter(_d => ['access_capacity', 'WF1']?.includes(_d?.code));
+      renderData = data?.filter((_d) => ['access_capacity', 'WF1']?.includes(_d?.code));
     } else {
-      renderData = data?.filter(_d => !['access_capacity']?.includes(_d?.code));
+      renderData = data?.filter((_d) => !['access_capacity']?.includes(_d?.code));
     }
 
     return (

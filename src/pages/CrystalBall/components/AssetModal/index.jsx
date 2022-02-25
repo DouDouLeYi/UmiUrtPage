@@ -118,7 +118,7 @@ class PreviewComponent extends Component {
 class MeteorologicalModal {
   __key__ = '';
   show = (data, pvAssetName, nodeState, isMonitor, overnumber) => {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
       }

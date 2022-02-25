@@ -1,0 +1,247 @@
+import type { PropsWithChildren } from 'react';
+import React, { useEffect, useState } from 'react';
+import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
+import FoldPanel from './foldPanel';
+import type { Pen } from '@topology/core';
+const positionData = [
+  {
+    title: 'x (px)',
+    type: 'input',
+    span: 12,
+    id: 'x',
+  },
+  {
+    title: 'y (px)',
+    type: 'input',
+    span: 12,
+    id: 'y',
+  },
+  {
+    title: '宽 (px)',
+    type: 'input',
+    span: 12,
+    id: 'width',
+  },
+  {
+    title: '高 (px)',
+    type: 'input',
+    span: 12,
+    id: 'height',
+  },
+  {
+    title: '圆角 (0-1)',
+    type: 'input',
+    span: 12,
+    id: 'borderRadius',
+  },
+  {
+    title: '旋转 (°)',
+    type: 'input',
+    span: 12,
+    id: 'rotate',
+  },
+  {
+    title: '内边距-左',
+    type: 'input',
+    span: 12,
+    id: 'paddingLeft',
+  },
+  {
+    title: '内边距-右',
+    type: 'input',
+    span: 12,
+    id: 'paddingRight',
+  },
+  {
+    title: '内边距-上',
+    type: 'input',
+    span: 12,
+    id: 'paddingTop',
+  },
+  {
+    title: '内边距-下',
+    type: 'input',
+    span: 12,
+    id: 'paddingBottom',
+  },
+];
+const styleData = [
+  {
+    title: '线条样式',
+    type: 'dash',
+    span: 24,
+    id: 'dash',
+  },
+  {
+    title: '线条颜色',
+    type: 'colorInput',
+    span: 12,
+    id: 'color',
+  },
+  {
+    title: '线条宽度',
+    type: 'input',
+    span: 12,
+    id: 'lineWidth',
+  },
+  {
+    title: '背景',
+    type: 'select',
+    span: 24,
+    option: [
+      { label: '纯色背景', value: 0 },
+      { label: '线性渐变', value: 1 },
+      { label: '径向渐变', value: 2 },
+    ],
+    id: 'bkType',
+    defaultValue: 0,
+  },
+  {
+    title: '背景颜色',
+    type: 'colorInput',
+    span: 24,
+    id: 'background',
+  },
+  {
+    title: '透明度 (0-1)',
+    type: 'input',
+    span: 24,
+    id: 'globalAlpha',
+  },
+];
+const fontData = [
+  {
+    title: '字体',
+    type: 'input',
+    span: 12,
+    id: 'fontFamily',
+  },
+  {
+    title: '大小',
+    type: 'input',
+    span: 12,
+    id: 'fontSize',
+  },
+  {
+    title: '颜色',
+    type: 'colorInput',
+    span: 12,
+    id: 'textColor',
+  },
+  {
+    title: '背景',
+    type: 'colorInput',
+    span: 12,
+    id: 'textBackground',
+  },
+  {
+    title: '倾斜',
+    type: 'select',
+    span: 12,
+    option: [
+      { label: '正常', value: 'normal' },
+      { label: '倾斜', value: 'italic' },
+    ],
+    id: 'fontStyle',
+    defaultValue: 'normal',
+  },
+  {
+    title: '加粗',
+    type: 'select',
+    span: 12,
+    option: [
+      { label: '正常', value: 'normal' },
+      { label: '加粗', value: 'bold' },
+    ],
+    id: 'fontWeight',
+    defaultValue: 'normal',
+  },
+  {
+    title: '水平对齐',
+    type: 'select',
+    span: 12,
+    option: [
+      { label: '左对齐', value: 'left' },
+      { label: '居中', value: 'center' },
+      { label: '右对齐', value: 'right' },
+    ],
+    id: 'textAlign',
+    defaultValue: 'center',
+  },
+  {
+    title: '垂直对齐',
+    type: 'select',
+    span: 12,
+    option: [
+      { label: '顶部对齐', value: 'top' },
+      { label: '居中', value: 'middle' },
+      { label: '底部对齐', value: 'bottom' },
+    ],
+    id: 'textBaseline',
+    defaultValue: 'middle',
+  },
+  {
+    title: '行高',
+    type: 'input',
+    span: 12,
+    id: 'lineHeight',
+  },
+  {
+    title: '内容',
+    type: 'textArea',
+    span: 24,
+    row: 3,
+    id: 'text',
+  },
+];
+const iconData = [
+  {
+    title: '图片颜色',
+    type: 'colorInput',
+    span: 12,
+    id: 'iconColor',
+  },
+  {
+    title: '图片大小',
+    type: 'input',
+    span: 12,
+    id: 'iconSize',
+  },
+];
+const panel = [
+  {
+    title: '位置大小',
+    data: positionData,
+    tips: ' 内边距：输入数字表示像素；输入%表示百分比 ',
+  },
+  {
+    title: '样式',
+    data: styleData,
+  },
+  {
+    title: '文字',
+    data: fontData,
+  },
+  {
+    title: '图片',
+    data: iconData,
+  },
+];
+export default function StyleTab(props: PropsWithChildren<PanelProps>) {
+  const [pen, setPen] = useState<Pen>({});
+  useEffect(() => {
+    setPen((props.config.getTopology()?.store.active || [])[0]);
+  }, [props.config.getTopology()?.store.active || []]);
+  const updateValue = (obj: Pen) => {
+    if (pen.id) {
+      props?.config?.updateValue(pen, obj);
+    }
+  };
+  return (
+    <div>
+      {panel.map((item, index) => {
+        return <FoldPanel {...item} key={index} updateValue={updateValue} initData={pen} />;
+      })}
+    </div>
+  );
+}

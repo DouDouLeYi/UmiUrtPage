@@ -16,7 +16,7 @@ function useRem(uiSize) {
 
   function setFontSize() {
     // timer && clearTimeout(timer)
-    timer = setTimeout(function() {
+    timer = setTimeout(function () {
       const remSize1 = (window.innerWidth * 100) / uiSize;
       setRemSize(remSize1);
       window.document.querySelector('html').setAttribute('style', `font-size: ${remSize1}px;`);

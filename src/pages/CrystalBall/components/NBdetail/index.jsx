@@ -152,7 +152,7 @@ class NBdetail extends Component {
               />
             </div>
 
-            {NB_data.map(item => {
+            {NB_data.map((item) => {
               return this._onCellCompents(item, 'NB_data');
             })}
           </div>
@@ -201,7 +201,7 @@ class NBdetail extends Component {
               />
             </div>
             <div className={styles.NBdetail_money_body}>
-              {NB_msg.map(item => {
+              {NB_msg.map((item) => {
                 return this._onCellCompents(item, 'NB_msg');
               })}
             </div>

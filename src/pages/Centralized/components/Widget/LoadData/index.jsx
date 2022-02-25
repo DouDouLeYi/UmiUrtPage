@@ -36,10 +36,10 @@ export default class LoadData extends BaseComponent {
   _onResize = () => {
     myChart && myChart.resize();
   };
-  legendClick = val => {
+  legendClick = (val) => {
     let arr = [...this.state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }
@@ -52,7 +52,7 @@ export default class LoadData extends BaseComponent {
     const { data } = this.props;
     const result = data?.list || [];
     if (isReceive) {
-      const filterList = result.map(n => {
+      const filterList = result.map((n) => {
         const arr1 = n.list;
         return arr1[arr1.length - 1];
       });
@@ -63,7 +63,7 @@ export default class LoadData extends BaseComponent {
     }
     const { selectResult } = this.state;
     const rightData = data?.nowNodeList || [];
-    let resultData = result.filter(val => !(arr ? arr : selectResult).includes(val.name));
+    let resultData = result.filter((val) => !(arr ? arr : selectResult).includes(val.name));
     let option = myChart ? getOption([...resultData], true, rightData, 20, 10, 30) : {};
     myChart && myChart.setOption(option, true);
   };
@@ -95,7 +95,7 @@ export default class LoadData extends BaseComponent {
               );
             })}
           </div>
-          <div ref={v => (this.ref = v)} style={{ flex: 1, height: '250px' }} />
+          <div ref={(v) => (this.ref = v)} style={{ flex: 1, height: '250px' }} />
         </div>
       </div>
     );

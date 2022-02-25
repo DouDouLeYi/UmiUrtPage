@@ -43,7 +43,7 @@ export default class Wiring extends controlMainBasePage {
   fdFun = (res, key = '') => {
     let cur = this.mqttData[key];
     if (cur) {
-      (res?.data || []).forEach(item => {
+      (res?.data || []).forEach((item) => {
         cur.dataIds[item.assetNum] = {
           ...item,
           id: item?.assetNum,
@@ -53,7 +53,7 @@ export default class Wiring extends controlMainBasePage {
       this.mqttData[key] = cur;
     } else {
       let obj = {};
-      (res?.data || []).forEach(n => {
+      (res?.data || []).forEach((n) => {
         obj[n.assetNum] = {
           ...n,
           id: n?.assetNum,
@@ -71,9 +71,9 @@ export default class Wiring extends controlMainBasePage {
     this.timeoutFlag = true;
     this.timerMqtt = setTimeout(() => {
       if (Object.keys(this.mqttData).length) {
-        Object.keys(this.mqttData).forEach(_key => {
+        Object.keys(this.mqttData).forEach((_key) => {
           this.getMqttData(
-            Object.keys(this.mqttData[_key].dataIds).map(n => {
+            Object.keys(this.mqttData[_key].dataIds).map((n) => {
               return this.mqttData[_key].dataIds[n];
             }),
             _key,

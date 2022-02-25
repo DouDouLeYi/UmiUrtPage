@@ -1,0 +1,23 @@
+export { default as SysAssembly } from './sysAssembly';
+
+export interface AssemblyItemDataProps {
+  name: string;
+  rect: { height: number; width: number };
+  text: string;
+  paddingBottom?: number;
+  paddingRight?: number;
+  paddingTop?: number;
+}
+
+export interface AssemblyItemProps {
+  name: string;
+  icon: string;
+  type?: string;
+  data: AssemblyItemDataProps;
+}
+
+export interface AssemblyListProps {
+  name: string;
+  expand: boolean;
+  list: AssemblyItemProps[];
+}

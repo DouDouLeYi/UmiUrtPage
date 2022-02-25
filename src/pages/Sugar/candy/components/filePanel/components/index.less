@@ -1,0 +1,51 @@
+.foldPanel {
+  padding: 15px 0 20px 15px;
+  border-bottom: 1px solid #ccc;
+  &_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding-right: 15px;
+    color: #262626;
+    &_title {
+      font-weight: bold;
+    }
+    &_icon {
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    &_icon:hover {
+      color: #1890ff;
+    }
+  }
+
+  &_item {
+    box-sizing: border-box;
+    padding-right: 15px;
+    &_title {
+      padding: 5px 0;
+    }
+  }
+
+  &_tips {
+    margin-top: 10px;
+    padding-right: 15px;
+    color: #bfbfbf;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  :global {
+    .css-mw1il1-ColorPicker {
+      width: 220px;
+    }
+    .css-yxnuqv-ColorPicker {
+      width: 220px;
+    }
+    .css-1yn2e29-InputColor {
+      width: 100%;
+      height: 32px;
+    }
+  }
+}

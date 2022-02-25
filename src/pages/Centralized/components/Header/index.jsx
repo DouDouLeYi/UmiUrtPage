@@ -119,9 +119,9 @@ const Index = forwardRef((props, ref) => {
     );
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj1 = new window.Map();
-      _.map(Object.keys(res?.data || {}), _t => {
+      _.map(Object.keys(res?.data || {}), (_t) => {
         const deptSlide = res?.data[_t] || {};
-        _.map(deptSlide?.list || [], _s => {
+        _.map(deptSlide?.list || [], (_s) => {
           if (!alertObj1.has(_s?.id)) {
             alertObj1.set(_s?.id, { ...(_s || {}) });
           }
@@ -141,7 +141,7 @@ const Index = forwardRef((props, ref) => {
     clientMqtt({
       list: MQTT_LIST,
       deptNum,
-      callBack: res => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
+      callBack: (res) => marqueeRef?.current?.mqttMessage && marqueeRef?.current?.mqttMessage(res),
       prefix,
     });
   };
@@ -157,9 +157,9 @@ const Index = forwardRef((props, ref) => {
       );
       if (res?.statusCode === HttpCode.SUCCESS) {
         let alertObj1 = new window.Map();
-        _.map(Object.keys(res?.data || {}), _t => {
+        _.map(Object.keys(res?.data || {}), (_t) => {
           const deptSlide = res?.data[_t] || {};
-          _.map(deptSlide?.list || [], _s => {
+          _.map(deptSlide?.list || [], (_s) => {
             if (!alertObj1.has(_s?.id)) {
               alertObj1.set(_s?.id, { ...(_s || {}) });
             }

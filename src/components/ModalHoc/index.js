@@ -10,7 +10,7 @@ import _ from 'lodash';
 import { getDvaApp } from 'umi';
 import TRNotification from '#/utils/notification';
 
-const ModalHoc = function(WarpComComponent) {
+const ModalHoc = function (WarpComComponent) {
   return function HOCComponent(props) {
     const [isModalVisible, setModalVisible] = useState(true);
     /*eslint-disable*/
@@ -46,9 +46,9 @@ const ModalHoc = function(WarpComComponent) {
       return '';
     };
 
-    const changeCrumbs = val => {
+    const changeCrumbs = (val) => {
       //点击切换面包屑
-      const _index = _.findIndex(crumbsArr, item => item.id === val.id);
+      const _index = _.findIndex(crumbsArr, (item) => item.id === val.id);
       setCrumbsObj({ ...val });
       crumbsArr.splice(_index + 1, crumbsArr.length);
       setCrumbs([...crumbsArr]);
@@ -104,7 +104,7 @@ const ModalHoc = function(WarpComComponent) {
             {/* crumbsArr：面包屑数组 */}
             <WarpComComponent
               {...props}
-              changeCrumbs={arr => {
+              changeCrumbs={(arr) => {
                 setCrumbs(arr);
               }}
               crumbsItem={crumbsItem}
@@ -123,7 +123,7 @@ const ModalHoc = function(WarpComComponent) {
 class dModal {
   __key__ = '';
   show = (params = {}, childComponent) => {
-    return new Promise(async resolve => {
+    return new Promise(async (resolve) => {
       if (this.__key__.length > 0) this.dismiss();
       this.__key__ = String(Date.now());
       const Child = ModalHoc(childComponent);
@@ -137,7 +137,7 @@ class dModal {
           <Provider store={getDvaApp()._store}>
             <Child
               {...params}
-              onPress={result => {
+              onPress={(result) => {
                 TRNotification.remove(this.__key__);
                 this.__key__ = '';
                 resolve(result);
@@ -149,7 +149,7 @@ class dModal {
     });
   };
 
-  dismiss = clear => {
+  dismiss = (clear) => {
     if (clear) {
       TRNotification.clear();
     } else {

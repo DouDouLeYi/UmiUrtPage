@@ -37,7 +37,7 @@ export const ICON_COLOR_ENUM = {
  * @param  {Number|Array} padding input padding
  * @return {array} output
  */
-export const formatPadding = padding => {
+export const formatPadding = (padding) => {
   let top = 0;
   let left = 0;
   let right = 0;

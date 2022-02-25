@@ -14,8 +14,8 @@ const getAllNumber = (array, obj) => {
   if (array?.length === 0) return 0;
   if (array?.length === 1) return obj[array[0]] || 0;
   return array
-    .map(n => obj[n] || 0)
-    .reduce(function(prev, cur) {
+    .map((n) => obj[n] || 0)
+    .reduce(function (prev, cur) {
       return prev + cur;
     });
 };
@@ -72,12 +72,8 @@ export default class EventFlow extends Component {
       _eventSelectData.beginTime = null;
       _eventSelectData.endTime = null;
     } else {
-      _eventSelectData.beginTime = moment(times[0])
-        .startOf('day')
-        .valueOf();
-      _eventSelectData.endTime = moment(times[1])
-        .endOf('day')
-        .valueOf();
+      _eventSelectData.beginTime = moment(times[0]).startOf('day').valueOf();
+      _eventSelectData.endTime = moment(times[1]).endOf('day').valueOf();
     }
     this.setState(
       {
@@ -166,7 +162,7 @@ export default class EventFlow extends Component {
     if (EquipmentList.length > 0 && eventSelectData?.assetType !== 'all') {
       EquipmentList = [].concat(
         [EquipmentList[0]],
-        _.filter(EquipmentList, _e => SheBeiType[_e?.type] === eventSelectData?.assetType),
+        _.filter(EquipmentList, (_e) => SheBeiType[_e?.type] === eventSelectData?.assetType),
       );
     }
 

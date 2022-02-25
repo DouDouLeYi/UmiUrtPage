@@ -11,7 +11,7 @@ import { MATRIX_FAN_OPERATE_ENUM } from '@/pages/Centralized/FanMatrix/TRDraught
 import PropTypes from 'prop-types';
 import { draught } from './draught';
 
-const FanMatrix = props => {
+const FanMatrix = (props) => {
   const [isFist, onChangeFist] = useState(true);
   const [errMsg, onSetErrMsg] = useState('');
   const [dataList, setDataList] = useState([]);

@@ -8,7 +8,7 @@ import workEmpty from '@/assets/img/control/workEmpty.png';
  * @param isCenter //是否有居中
  * @returns
  */
-export default function({
+export default function ({
   isBorder = false,
   icon = workEmpty,
   description = '您没有相关权限，请联系管理员',

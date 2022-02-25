@@ -32,7 +32,7 @@ class FaultModal extends Component {
     };
   }
 
-  pageChange = type => {
+  pageChange = (type) => {
     let { current, data } = this.state;
     if (type === pageType.subtract && current > 1) {
       current = current - 1;
@@ -53,7 +53,7 @@ class FaultModal extends Component {
     });
   };
 
-  showModal = curObj => {
+  showModal = (curObj) => {
     let _eventSelectData = {
         eventState: curObj.eventState,
         eventType: curObj.eventType,
@@ -71,7 +71,7 @@ class FaultModal extends Component {
     Modal.show({ title: '事件', _eventSelectData, _otherParams, _props, clear: true }, EventFlow);
     this.props.changeFaultModal();
   };
-  changeFaultModal = e => {
+  changeFaultModal = (e) => {
     e.stopPropagation();
     this.props.changeFaultModal();
   };
@@ -99,14 +99,17 @@ class FaultModal extends Component {
                 style={{ cursor: 'pointer' }}
                 className={style.voiceIcon}
                 src={voice.isMute ? voice_icon_mute : voice_icon}
-                onClick={e => {
+                onClick={(e) => {
                   e.stopPropagation();
                   voice.onChangeMute();
                   this.setState({ a: '34' });
                 }}
               />
             ) : null}
-            <CloseOutlined style={{ cursor: 'pointer' }} onClick={e => this.changeFaultModal(e)} />
+            <CloseOutlined
+              style={{ cursor: 'pointer' }}
+              onClick={(e) => this.changeFaultModal(e)}
+            />
           </div>
           <div className={style.faultContent}>
             <div className={style.typeBox}>

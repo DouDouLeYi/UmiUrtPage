@@ -31,10 +31,10 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   const prefix = 'sideRealTime',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
 
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
       if (checkDeptList.includes(deptNum)) {
-        _.forEach(dataList, val => {
+        _.forEach(dataList, (val) => {
           const { code = '', assetNum = '', value = '', description = '' } = val;
           if (assetNum === assetInfo?.assetNum) {
             //判断是否在选中的场站和选中的设备
@@ -63,7 +63,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
 
   useEffect(() => {
     monitorMqtt();
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       mapObj.set(item.code, { ...item });
       state.codeArr.push(item.code);
     });

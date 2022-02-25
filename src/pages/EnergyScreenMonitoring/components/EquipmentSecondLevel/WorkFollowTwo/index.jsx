@@ -158,7 +158,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
                     );
                   },
                 }}
-                rowClassName={record =>
+                rowClassName={(record) =>
                   `${styles[record?.alertType?.code] || styles.SLIGHT} ${styles.table_row}`
                 }
                 scroll={{ x: 'max-content' }}

@@ -13,12 +13,12 @@ export const getSwiperEcharts = (
   showTool = true,
   text,
 ) => {
-  let lastData = Object.values(data?.loadChildren || {}).map(val => {
+  let lastData = Object.values(data?.loadChildren || {}).map((val) => {
     return {
       name: val.name,
       type: 'line',
       showSymbol: false,
-      data: Object.values(val?.listObj || {}).map(bal => {
+      data: Object.values(val?.listObj || {}).map((bal) => {
         let nameStr = isTRDate(Number(bal.time))
           ? moment(Number(bal.time)).format(TIME_FORMAT)
           : bal.time;
@@ -78,14 +78,14 @@ export const getSwiperEcharts = (
           },
           borderWidth: 0,
           padding: 0,
-          formatter: function(params) {
+          formatter: function (params) {
             let nameStr = params[0]?.axisValue;
             if (nameStr && isTRDate(Number(nameStr))) {
               nameStr = moment(Number(nameStr)).format(TIME_FORMAT);
             }
             let str = `<div style="padding-left:5px;padding-right:5px;padding-top:5px;padding-bottom:5px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px">
             <div style="color:#ffffff"><img src=${ImageRes.time_block} style="margin-right:4px;width:14px;height:auto;" />${nameStr}</div>`;
-            params.forEach(val => {
+            params.forEach((val) => {
               str += `<div><span style="width:8px;height:8px;background-color:${val.color};border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span><span style="margin-left:5px">${val.seriesName} ${val.value[1]}</span></div>`;
             });
             str += `</div>`;
@@ -101,13 +101,8 @@ export const getSwiperEcharts = (
       type: 'time',
       boundaryGap: false,
       show: false,
-      min: moment()
-        .startOf('day')
-        .format(formatVal),
-      max: moment()
-        .add(1, 'days')
-        .startOf('day')
-        .format(formatVal),
+      min: moment().startOf('day').format(formatVal),
+      max: moment().add(1, 'days').startOf('day').format(formatVal),
       splitNumber: 3,
       splitLine: {
         show: isXshow,

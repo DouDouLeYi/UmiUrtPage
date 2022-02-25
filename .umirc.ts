@@ -42,6 +42,26 @@ export default defineConfig({
   dynamicImport: {
     loading: '@/components/PageLoading/index',
   },
+  links: [
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/iconfont.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/libs/iconfont.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/topology/iconfont.css',
+    },
+  ],
   runtimePublicPath:true,
   // chunks:['vendors', 'umi',],
   esbuild: {},

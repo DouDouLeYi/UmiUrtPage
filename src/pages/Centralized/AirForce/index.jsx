@@ -140,7 +140,7 @@ export default class AMapCom extends controlMainBasePage {
           `${this._quad_}${MQTT_ENUM.MQTT_ENUM_STATUS}`,
         ].indexOf(key) >= 0
       ) {
-        _.map(res?.data || [], _d => {
+        _.map(res?.data || [], (_d) => {
           this.fanMqttData[`${_d?.assetNum}${_d?.code}`] = { ..._d };
         });
         if (this.fanRunning) {
@@ -156,7 +156,7 @@ export default class AMapCom extends controlMainBasePage {
           this.fanTime = null;
         }, MQTT_TIMERS);
       } else if ([`${this._quad_}${MQTT_ENUM.MQTT_ENUM_EVENT}`].indexOf(key) >= 0) {
-        _.map(res?.data || [], _d => {
+        _.map(res?.data || [], (_d) => {
           if (_d?.deviceType === STATIC_PARAMS.STATIC_GENERATE) {
             this.eventMqttData.push({ ..._d });
           }
@@ -182,18 +182,18 @@ export default class AMapCom extends controlMainBasePage {
     }
   };
 
-  getScheduleMqttData = obj => {
+  getScheduleMqttData = (obj) => {
     AMaps._getScheduleMqttData(obj || {});
   };
 
-  getSingleMqttData = async obj => {
+  getSingleMqttData = async (obj) => {
     let _device = this.onHandleDate(this.__AMapData__)?.device || {};
-    _.forEach(obj || [], item => {
+    _.forEach(obj || [], (item) => {
       const { deviceData = {} } = _device?.allData[item?.assetNum] || {};
       if (!Object.keys(deviceData)?.length) return;
       const { eventInfo = [] } = deviceData;
       let _eventInfo = new window.Map();
-      _.map(eventInfo || [], _t => {
+      _.map(eventInfo || [], (_t) => {
         _eventInfo.set(_t?.id, { ..._t });
       });
       if (eventInfo?.length) {
@@ -211,7 +211,7 @@ export default class AMapCom extends controlMainBasePage {
       let newEventInfo = [..._eventInfo.values()].sort(
         (a, b) => moment(b?.createAt) - moment(a?.createAt),
       );
-      let xdyx = newEventInfo.some(_t => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
+      let xdyx = newEventInfo.some((_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
       let _newItem = {
         ..._device.allData[item?.assetNum],
         deviceData: { ...(deviceData || {}), eventInfo: [...newEventInfo] },
@@ -230,19 +230,19 @@ export default class AMapCom extends controlMainBasePage {
     this.calculationFun(control);
   };
 
-  getMqttData = async data => {
+  getMqttData = async (data) => {
     if (this.__AMapData__.length === 0) {
       return;
     }
     let dataObj = {};
-    _.forEach(data || [], f => {
+    _.forEach(data || [], (f) => {
       if (f?.assetNum && f?.code) {
         let tem = {};
         tem[f.code] = f.val;
         dataObj[f.assetNum] = { ...f, ...(dataObj[f.assetNum] || {}), ...tem };
       }
     });
-    this.__AMapData__ = this.__AMapData__.map(device => {
+    this.__AMapData__ = this.__AMapData__.map((device) => {
       let temp = {};
       if (dataObj[device?.deviceData?.assetNum]) {
         let tt = dataObj[device?.deviceData?.assetNum];
@@ -256,7 +256,7 @@ export default class AMapCom extends controlMainBasePage {
       AMapData: device || {},
     });
     AMaps._getMqttData(data || []);
-    _.forEach(data || [], f => {
+    _.forEach(data || [], (f) => {
       if (f?.code === 'state') {
         emitter.emit('overViewAMap', { ...f });
       }
@@ -359,10 +359,10 @@ export default class AMapCom extends controlMainBasePage {
     handelSwitchStatus(true);
   }
 
-  calculationFun = control => {
+  calculationFun = (control) => {
     this.ControlRef && this.ControlRef?.handelControlNum(control);
   };
-  onHandleDate = data => {
+  onHandleDate = (data) => {
     let kgb = {};
     let dataObj = {};
     let headArr = [];
@@ -370,7 +370,7 @@ export default class AMapCom extends controlMainBasePage {
     let limitData = {};
     let limitArray = [];
     let AMapDataNameList = {};
-    _.forEach(data, node => {
+    _.forEach(data, (node) => {
       const { deviceData = {}, type = '', modelInfo = [] } = node;
       headArr.length === 0 &&
         (headArr = [
@@ -378,7 +378,7 @@ export default class AMapCom extends controlMainBasePage {
           ...modelInfo,
         ].sort((a, b) => a.sort - b.sort));
       const { eventInfo = [] } = deviceData;
-      let xdyx = eventInfo.some(_t => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
+      let xdyx = eventInfo.some((_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
       deviceData.assetNum && (dataObj[`${deviceData.assetNum}`] = { ...node, xdyx });
       deviceData.assetNum &&
         type === STATIC_PARAMS.STATIC_G &&
@@ -391,21 +391,22 @@ export default class AMapCom extends controlMainBasePage {
           xdyx,
         });
       iteratorInfo(kgb, type);
-      let limitArr = eventInfo.filter(_t => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN);
+      let limitArr = eventInfo.filter((_t) => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN);
       if (limitArr?.length) {
         limitArray.push({ ...deviceData, type: type, xdyx });
       }
       limitArray.sort((a, b) => {
         return (
-          b?.eventInfo.filter(_t => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN)[0]?.createAt -
-          a?.eventInfo.filter(_t => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN)[0]?.createAt
+          b?.eventInfo.filter((_t) => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN)[0]
+            ?.createAt -
+          a?.eventInfo.filter((_t) => _t?.eventType === STATIC_PARAMS.STATIC_LIMITRUN)[0]?.createAt
         );
       });
-      _.map(limitArray || [], _l => {
+      _.map(limitArray || [], (_l) => {
         limitData[_l?.assetNum] = { ..._l };
       });
 
-      _.forEach(eventInfo, info => {
+      _.forEach(eventInfo, (info) => {
         const { eventType = '', deviceType = '' } = info;
         iteratorInfo(kgb, EVENT_CONTROL_ENUM[eventType]);
         iteratorInfo(kgb, `${deviceType}${eventType}`);

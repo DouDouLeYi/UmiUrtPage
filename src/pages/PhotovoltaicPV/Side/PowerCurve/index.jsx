@@ -55,10 +55,10 @@ function PowerCurve(props) {
       //mqtt推来的曲线
       const time = mqttData[0]?.time || '';
       _.forEach(mqttData, ({ list = [], deptNum = '' }) => {
-        const oldSlide = data?.filter(_d => _d?.deptNum === deptNum)[0];
+        const oldSlide = data?.filter((_d) => _d?.deptNum === deptNum)[0];
         if (!oldSlide) return;
 
-        _.forEach(list, item => {
+        _.forEach(list, (item) => {
           const _code = item.code,
             loadCode = state.deptLoadObj[oldSlide.projectType].loadChildren[_code];
           if (loadCode && !loadCode?.listObj[time]) {
@@ -72,7 +72,7 @@ function PowerCurve(props) {
       setEcharts();
     } else {
       //mqtt推来的标题
-      _.forEach(mqttData, item => {
+      _.forEach(mqttData, (item) => {
         const _old = state.allTitleDataObj[item?.deptNum];
         if (_old) {
           _.forEach(item?.dataList, ({ code, value }) => {
@@ -85,7 +85,7 @@ function PowerCurve(props) {
               } else {
                 irradianceNum.includes(item?.deptNum) &&
                   irradianceNum.splice(
-                    _.findIndex(irradianceNum, item1 => item1 === item?.deptNum),
+                    _.findIndex(irradianceNum, (item1) => item1 === item?.deptNum),
                     1,
                   ); //包含删除
               }
@@ -127,7 +127,7 @@ function PowerCurve(props) {
     let _deptLoadObj = {},
       _irradianceNum = [],
       _allTitleDataObj = {};
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       _allTitleDataObj[item?.deptNum] = { projectType: item?.projectType || '' };
       if (!_deptLoadObj[item?.projectType]) {
         _deptLoadObj[item?.projectType] = {
@@ -139,7 +139,7 @@ function PowerCurve(props) {
       }
 
       if (item.nodeList?.length) {
-        _.forEach(item.nodeList || [], _n => {
+        _.forEach(item.nodeList || [], (_n) => {
           _allTitleDataObj[item?.deptNum][_n?.key] = Number(_n?.val || 0);
           if (_deptLoadObj[item?.projectType].nodeChildren[_n?.key]) {
             _deptLoadObj[item?.projectType].nodeChildren[_n?.key].val += Number(_n?.val || 0);
@@ -154,10 +154,10 @@ function PowerCurve(props) {
             Number(_n?.val || 0) && _irradianceNum.push(item?.deptNum || '');
           }
         });
-        _.forEach(item.dataList || [], _n => {
+        _.forEach(item.dataList || [], (_n) => {
           if (deptInfo?.projectType !== '风电' && _n?.key === 'total_fan_predict_power') return;
           let isK = _deptLoadObj[item?.projectType].loadChildren[_n?.key];
-          _.forEach(_n?.list || [], _t => {
+          _.forEach(_n?.list || [], (_t) => {
             if (Number(_t?.value) && fzd?.includes(_n?.key)) {
               if (_deptLoadObj[item?.projectType].irradianceNum[_t?.time]) {
                 _deptLoadObj[item?.projectType].irradianceNum[_t?.time] += 1;
@@ -167,7 +167,7 @@ function PowerCurve(props) {
             }
           });
           if (isK) {
-            _.forEach(_n?.list || [], _l => {
+            _.forEach(_n?.list || [], (_l) => {
               if (isK?.listObj[_l?.time]) {
                 _deptLoadObj[item?.projectType].loadChildren[_n?.key].listObj[
                   _l?.time
@@ -181,7 +181,7 @@ function PowerCurve(props) {
             });
           } else {
             let listObj = {};
-            _.forEach(_n?.list || [], _l => {
+            _.forEach(_n?.list || [], (_l) => {
               listObj[_l?.time] = { ...(_l || {}), value: Number(_l?.value || 0) };
             });
             _deptLoadObj[item?.projectType].loadChildren[_n?.key] = {
@@ -194,11 +194,11 @@ function PowerCurve(props) {
       }
     });
 
-    _.forEach(Object.values(_deptLoadObj || {}), _d => {
+    _.forEach(Object.values(_deptLoadObj || {}), (_d) => {
       const projectL = Object.values(_allTitleDataObj || {})?.filter(
-        _a => _a?.projectType === _d?.projectType,
+        (_a) => _a?.projectType === _d?.projectType,
       );
-      _.forEach(Object.values(_d?.nodeChildren || {}), _n => {
+      _.forEach(Object.values(_d?.nodeChildren || {}), (_n) => {
         if (fzd?.includes(_n?.key) && _irradianceNum?.length > 1) {
           _n.val = _n?.val / _irradianceNum?.length;
         }
@@ -206,14 +206,14 @@ function PowerCurve(props) {
           _n.val = _n?.val / projectL?.length || 1;
         }
       });
-      _.forEach(Object.values(_d?.loadChildren || {}), _n => {
+      _.forEach(Object.values(_d?.loadChildren || {}), (_n) => {
         if (fzd?.includes(_n?.key) && _irradianceNum?.length > 1) {
-          _.forEach(Object.values(_n?.listObj || {}), _l => {
+          _.forEach(Object.values(_n?.listObj || {}), (_l) => {
             _l.value = _l?.value / _d?.irradianceNum[_l?.time];
           });
         }
         if (_n?.key === 'total_fan_avg_speed') {
-          _.forEach(Object.values(_n?.listObj || {}), _l => {
+          _.forEach(Object.values(_n?.listObj || {}), (_l) => {
             _l.value = _l?.value / projectL?.length || 1;
           });
         }
@@ -252,10 +252,10 @@ function PowerCurve(props) {
     };
   }, []);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     let arr = [...state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }

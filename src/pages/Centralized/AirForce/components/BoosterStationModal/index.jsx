@@ -22,7 +22,7 @@ function realTimeData({ data, isLoading, errorMsg }) {
 
 //工作跟踪组件
 /*eslint-disable*/
-const Work = memo(function({ partStatus, globalProps, isWork }) {
+const Work = memo(function ({ partStatus, globalProps, isWork }) {
   const [eventSelectData, setEventSelectData] = useState(globalProps._eventSelectData);
   const [flag, setFlag] = useState(true);
   useEffect(() => {
@@ -33,7 +33,7 @@ const Work = memo(function({ partStatus, globalProps, isWork }) {
 
   // if (isLoading) return <div className={styles.spinBoxTwo}><Spin /></div>
 
-  const changeUpdate = obj => {
+  const changeUpdate = (obj) => {
     setFlag(false);
     setEventSelectData(obj);
   };
@@ -128,10 +128,10 @@ export default function BoosterStationModal(props) {
     // 判断推送过来的mqtt是否在当前子部件上
     setLoading(false);
     let _mqttData = {};
-    _.map(realMqtt?.data || [], _d => {
+    _.map(realMqtt?.data || [], (_d) => {
       _mqttData[_d?.code] = _d?.val || '-';
     });
-    let _realMqtt = _.map(realTimeData || [], _r => {
+    let _realMqtt = _.map(realTimeData || [], (_r) => {
       const _val = _mqttData[_r?.code];
       return _val ? { ..._r, val: _val } : { ..._r };
     });
@@ -140,7 +140,7 @@ export default function BoosterStationModal(props) {
   }, [realMqtt]);
 
   //实时数据请求
-  const realTime = async _data => {
+  const realTime = async (_data) => {
     const response = await boosterStationRealTimeData(_data);
     if (response && response.statusCode === HttpCode.SUCCESS) {
       setRealTime(response?.list);
@@ -163,7 +163,7 @@ export default function BoosterStationModal(props) {
 
   //左侧部件切换
   const partChange = useDebounceFn(
-    val => {
+    (val) => {
       setLoading(true);
       if (tabType === WIDGET_ENUM.WIDGET_REAL_TIME) {
         //实时数据tabs
@@ -204,7 +204,7 @@ export default function BoosterStationModal(props) {
 
   //右侧tab切换
   const keyRef = useRef(null);
-  const tabChange = type => {
+  const tabChange = (type) => {
     setWork(true);
     setLoading(true);
     setTabs(type);
@@ -290,7 +290,7 @@ export default function BoosterStationModal(props) {
             {PartLoading ? (
               <Spin spinning={PartLoading} className={styles.spin_wrap} />
             ) : assemblyData.length ? (
-              assemblyData.map(val => (
+              assemblyData.map((val) => (
                 <li
                   className={val.partsNum === partData.partsNum ? styles.part_select : null}
                   onClick={() => partChange.run(val)}

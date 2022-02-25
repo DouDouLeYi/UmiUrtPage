@@ -16,7 +16,7 @@ export const TABLE_COLUMNS = [
   {
     dataIndex: 'systemType',
     title: '系统',
-    render: slide => {
+    render: (slide) => {
       return <span>{slide?.desc || ''}</span>;
     },
   },
@@ -24,7 +24,7 @@ export const TABLE_COLUMNS = [
     dataIndex: 'alertClassify',
     title: '告警分类',
     width: 80,
-    render: text => {
+    render: (text) => {
       return <span>{text || ''}</span>;
     },
   },
@@ -32,7 +32,7 @@ export const TABLE_COLUMNS = [
     dataIndex: 'alertType',
     title: '告警等级',
     width: 80,
-    render: slide => {
+    render: (slide) => {
       return (
         <span
           className={styles.alertType}
@@ -56,7 +56,7 @@ export const TABLE_COLUMNS = [
     dataIndex: 'createTime',
     title: '发生时间',
     width: 180,
-    render: text => {
+    render: (text) => {
       return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
     },
   },
@@ -73,7 +73,7 @@ export const TABLE_COLUMNS = [
     dataIndex: 'updateTime',
     title: '确认时间',
     width: 180,
-    render: text => {
+    render: (text) => {
       return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
     },
   },

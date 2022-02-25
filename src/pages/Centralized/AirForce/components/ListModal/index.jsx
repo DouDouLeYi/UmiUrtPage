@@ -29,10 +29,10 @@ export default class FanList extends React.Component {
     pageNum: 1,
   };
   componentDidMount() {}
-  headContext = headArr => {
+  headContext = (headArr) => {
     return (
       <div className={styles.headBox}>
-        {headArr.map(val => (
+        {headArr.map((val) => (
           <div key={`${val.key}`}>
             {val.name} {val?.unit ? <font>{'(' + val.unit + ')'}</font> : ''}{' '}
           </div>
@@ -77,7 +77,7 @@ export default class FanList extends React.Component {
                             onLoad={measure}
                             style={style}
                           >
-                            {AMapData?.headArr.map(val => {
+                            {AMapData?.headArr.map((val) => {
                               const _key = val?.key;
                               return (
                                 <div className={styles.firstList} key={`${_key}`}>

@@ -107,9 +107,9 @@ class ScreenMonitoring extends TControlMainBasePage {
         );
         if (res?.statusCode === HttpCode.SUCCESS) {
           let alertObj = new window.Map();
-          _.map(Object.keys(res?.data || {}), _t => {
+          _.map(Object.keys(res?.data || {}), (_t) => {
             const deptSlide = res?.data[_t] || {};
-            _.map(deptSlide?.list || [], _s => {
+            _.map(deptSlide?.list || [], (_s) => {
               if (!alertObj.has(_s?.id)) {
                 alertObj.set(_s?.id, { ...(_s || {}) });
               }
@@ -127,7 +127,7 @@ class ScreenMonitoring extends TControlMainBasePage {
   monitorMqtt = () => {
     clientMqtt({
       list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
-      callBack: res =>
+      callBack: (res) =>
         this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
       prefix,
     });
@@ -145,9 +145,9 @@ class ScreenMonitoring extends TControlMainBasePage {
     );
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj = new window.Map();
-      _.map(Object.keys(res?.data || {}), _t => {
+      _.map(Object.keys(res?.data || {}), (_t) => {
         const deptSlide = res?.data[_t] || {};
-        _.map(deptSlide?.list || [], _s => {
+        _.map(deptSlide?.list || [], (_s) => {
           if (!alertObj.has(_s?.id)) {
             alertObj.set(_s?.id, { ...(_s || {}) });
           }
@@ -206,11 +206,11 @@ class ScreenMonitoring extends TControlMainBasePage {
       checkDeptList = [...(this.state.checkDeptList || [])],
       _disPlay = this.state.disPlay;
     if (_deptNum) {
-      _deptList = _deptList.filter(_d => _d?.deptNum === _deptNum);
+      _deptList = _deptList.filter((_d) => _d?.deptNum === _deptNum);
       _disPlay = '';
     } else {
       checkDeptList = [];
-      _.forEach(_deptList || [], _d => {
+      _.forEach(_deptList || [], (_d) => {
         if (_d?.deptNum === 'all') return;
         checkDeptList.push(_d?.deptNum || '');
       });

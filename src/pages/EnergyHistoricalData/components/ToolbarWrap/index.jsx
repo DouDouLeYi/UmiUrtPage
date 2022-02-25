@@ -58,7 +58,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
   /**
    * 获取form表单数据
    */
-  const handleChangeVlaue = assetNumsValue => {
+  const handleChangeVlaue = (assetNumsValue) => {
     const data = {
       timeDimensionEnum: timeDimensionEnumValue,
       rangePicker: rangePickerValue,
@@ -73,7 +73,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
       handleChangeVlaue,
     };
   });
-  const handleSelector = e => {
+  const handleSelector = (e) => {
     const title = e.target.getAttribute('title');
     if (!OPEN_SELECT.includes(e.target.className)) {
       setOpenAssetSelect(false);
@@ -144,7 +144,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
         _otherParams: { deptNum: '' },
         _props: {},
         ...(props || {}),
-        closeModal: obj => {
+        closeModal: (obj) => {
           const {
             renderFilterList = [],
             projectData = {},
@@ -196,7 +196,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
   };
 
   //不可选择的日期
-  const disabledDate = current => {
+  const disabledDate = (current) => {
     // return current && current > moment().endOf('s');
     const tooLate =
       rangePickerValue[0] &&
@@ -212,12 +212,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
   };
   const handleRangs = () => {
     return {
-      此刻: [
-        moment()
-          .endOf('s')
-          .subtract(2, 'hours'),
-        moment().endOf('s'),
-      ],
+      此刻: [moment().endOf('s').subtract(2, 'hours'), moment().endOf('s')],
     };
   };
 
@@ -236,7 +231,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
       if (_list.has(_assetNum)) {
         _list.clear();
       } else {
-        assetOption.map(_v => {
+        assetOption.map((_v) => {
           if (!_list.has(_v?.assetNum)) {
             _list.set(_v.assetNum, _v.assetNum);
           }
@@ -307,7 +302,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
     );
   };
 
-  const switchItemType = item => {
+  const switchItemType = (item) => {
     item.props = item.props || {};
     switch (item.type) {
       case 'timeDimensionEnum':
@@ -317,7 +312,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
             style={{ width: '100%' }}
             className={styles.common}
             mode={item.mode}
-            onChange={e => setTimeDimensionEnumValue(e)}
+            onChange={(e) => setTimeDimensionEnumValue(e)}
             placeholder={item.placeholder}
             disabled={item.disabled}
             dropdownClassName={styles.selectlist_timeDimensionEnum}
@@ -363,7 +358,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
               onFocus={() => setOpenAssetSelect(true)}
               onClick={() => setOpenAssetSelect(true)}
               open={openAssetSelect}
-              dropdownRender={menu => {
+              dropdownRender={(menu) => {
                 if (menu.props.options.length) {
                   return (
                     <div ref={assetOptionRef}>
@@ -417,7 +412,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
             >
               {assetOption?.length ? (
                 <>
-                  {assetOption.map(_option => (
+                  {assetOption.map((_option) => (
                     <Option
                       key={_option.assetNum}
                       value={_option.assetNum}
@@ -478,7 +473,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
     }
   };
 
-  const toolBarStyle = item => {
+  const toolBarStyle = (item) => {
     switch (item.type) {
       case 'deptName':
         return { width: deptNameWidth, minWidth: item.minWidth, marginRight: '10px' };
