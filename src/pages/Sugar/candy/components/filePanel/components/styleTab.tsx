@@ -111,6 +111,13 @@ const styleData = [
 ];
 const fontData = [
   {
+    title: '内容',
+    type: 'textArea',
+    span: 24,
+    row: 3,
+    id: 'text',
+  },
+  {
     title: '字体',
     type: 'input',
     span: 12,
@@ -186,13 +193,6 @@ const fontData = [
     span: 12,
     id: 'lineHeight',
   },
-  {
-    title: '内容',
-    type: 'textArea',
-    span: 24,
-    row: 3,
-    id: 'text',
-  },
 ];
 const iconData = [
   {
@@ -215,16 +215,16 @@ const panel = [
     tips: ' 内边距：输入数字表示像素；输入%表示百分比 ',
   },
   {
-    title: '样式',
-    data: styleData,
+    title: '图片',
+    data: iconData,
   },
   {
     title: '文字',
     data: fontData,
   },
   {
-    title: '图片',
-    data: iconData,
+    title: '样式',
+    data: styleData,
   },
 ];
 export default function StyleTab(props: PropsWithChildren<PanelProps>) {

@@ -6,10 +6,10 @@ const SysAssems = [
     expand: true,
     list: [
       {
-        name: 'rectangle',
+        name: 'square',
         icon: 'icon-rect',
         data: {
-          text: 'Topology',
+          text: '正方形',
           rect: {
             width: 100,
             height: 100,
@@ -18,10 +18,7 @@ const SysAssems = [
           paddingRight: 10,
           paddingTop: 10,
           paddingBottom: 10,
-          name: 'rectangle',
-          icon: '\ue64d',
-          iconFamily: 'topology',
-          iconColor: '#2f54eb',
+          name: 'square',
         },
       },
       {
@@ -156,10 +153,14 @@ const SysAssems = [
         name: 'line',
         icon: 'icon-line',
         data: {
-          text: '直线',
+          text: '',
+          anchors: [
+            { x: 0, y: 0.5 },
+            { x: 1, y: 0.5 },
+          ],
           rect: {
-            width: 100,
-            height: 100,
+            width: 200,
+            height: 60,
           },
           name: 'line',
         },
