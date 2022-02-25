@@ -219,6 +219,7 @@ export default class WiringCom extends controlMainBasePage {
       }
     });
     this.canvas.render();
+    this.props.getData && this.props.getData(this.canvas);
   };
 
   render() {

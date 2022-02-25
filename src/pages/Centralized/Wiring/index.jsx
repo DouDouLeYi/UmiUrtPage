@@ -211,7 +211,7 @@ export default class Wiring extends controlMainBasePage {
         {spinLoading ? (
           <div className={style.full_style}>{this._onLoadingRender(false, true)}</div>
         ) : (
-          <WiringCom response={data} ref={this.wiringRef} />
+          <WiringCom getData={this.props.getData} response={data} ref={this.wiringRef} />
         )}
       </div>
     );
