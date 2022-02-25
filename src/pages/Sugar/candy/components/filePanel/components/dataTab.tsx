@@ -6,7 +6,8 @@ import { Input, Table } from 'antd';
 import type { Pen } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
-
+import { describe } from '../helper';
+import TableModal from './tableModal';
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -16,7 +17,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   const [dataList, setDataList] = React.useState<any>([]);
   const [dataStr, setDataStr] = React.useState<string>('');
-
+  let count = 1;
   React.useEffect(() => {
     if (activePen.cType === 'tianrun') {
       if (_.isObject(activePen.data)) {
@@ -45,25 +46,57 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
 
+  const TableRowClick = async () => {
+    const key = new Date().getTime() + '';
+    const result = await TableModal.show(
+      {
+        dataSource: dataList,
+      },
+      key,
+    );
+    if (result) {
+      setDataList(result);
+      const resultObj = handleArrToObj(result);
+      props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
+    }
+    TableModal.dismiss(key);
+  };
+
+  const handleArrToObj = (array) => {
+    const obj = {};
+    array.forEach((n) => {
+      obj[n.likely] = n.lvalue;
+    });
+    return obj;
+  };
+
   const dateRender = () => {
     if (activePen.cType === 'tianrun') {
       return (
         <div className={styles.table}>
           <Table
-            dataSource={dataList.filter((n: any) => n.likely !== 'typeName')}
+            dataSource={dataList}
             size={'small'}
-            rowKey={'likely'}
+            rowKey={() => {
+              count++;
+              return count;
+            }}
             pagination={false}
+            onRow={() => {
+              return {
+                onClick: TableRowClick,
+              };
+            }}
             columns={[
-              { title: '属性名', dataIndex: 'likely' },
               {
-                title: '属性值',
-                dataIndex: 'lvalue',
-                render: (val) => {
-                  return <Input value={val} size={'small'} />;
+                title: '描述',
+                dataIndex: 'describe',
+                render: (val, record) => {
+                  return <div>{describe[record.likely || '']}</div>;
                 },
               },
-              { title: '操作', dataIndex: 'options' },
+              { title: '属性名', dataIndex: 'likely' },
+              { title: '属性值', dataIndex: 'lvalue' },
             ]}
           />
         </div>
