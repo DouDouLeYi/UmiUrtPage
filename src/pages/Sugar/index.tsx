@@ -27,7 +27,6 @@ export default function IndexPage(props: IPageProps) {
   };
   return (
     <div className={styles.container}>
-      <div>么得</div>
       <Header
         HeaderHeight={HeaderHeight}
         config={config}
