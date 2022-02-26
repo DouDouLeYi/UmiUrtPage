@@ -1,36 +1,24 @@
-import React, { useState } from 'react';
-import { SketchPicker } from 'react-color';
+import React from 'react';
 import styles from './index.less';
 import { Input } from 'antd';
-import { useClickAway } from 'ahooks';
+import rcColor from '@/pages/Sugar/candy/components/filePanel/components/rcColor';
+
 interface ColorPickerProps {
   color: string;
   onChange: Function;
   inputWidth?: string | number;
 }
 export default function ColorPicker(props: React.PropsWithChildren<ColorPickerProps>) {
-  const [showColor, setShowColor] = useState(false);
-  const [top, setTop] = useState(0);
-  const handleChangeComplete = (color: { hex: React.SetStateAction<string> }) => {
-    props.onChange(color.hex);
-  };
   const show = (e) => {
-    setTop(e.clientY + 20);
     e.stopPropagation();
-    setShowColor(!showColor);
+    rcColor.show({
+      color: '#fff',
+      clientY: e.clientY,
+      onchange: (hex) => {
+        props.onChange(hex);
+      },
+    });
   };
-  useClickAway(
-    () => {
-      try {
-        if (showColor) {
-          setShowColor(false);
-        }
-      } catch {
-        //    setShowColor(false);
-      }
-    },
-    () => document.querySelector('.sketch-picker'),
-  );
   return (
     <div className={styles.colorPicker}>
       <Input
@@ -48,13 +36,6 @@ export default function ColorPicker(props: React.PropsWithChildren<ColorPickerPr
           />
         }
       />
-      <div className={styles.sketchPicker} style={{ top: top }}>
-        {showColor ? (
-          <div className={styles.sketchPicker_box}>
-            <SketchPicker color={props.color} onChangeComplete={handleChangeComplete} />
-          </div>
-        ) : null}
-      </div>
     </div>
   );
 }
