@@ -9,7 +9,8 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { register as registerEcharts } from '@topology/chart-diagram';
+// import { register as registerEcharts } from '@topology/chart-diagram';
+import { formPens } from '@topology/form-diagram';
 
 // 设置部分
 export interface InitConfig {
@@ -91,7 +92,7 @@ export class UserConfig {
     this.topology?.register(classPens());
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
-    registerEcharts();
+    this.topology?.registerCanvasDraw(formPens());
   };
   onHandlerTopology = (event: EventType, data: Pen[]) => {
     switch (event) {
@@ -123,6 +124,11 @@ export class UserConfig {
         break;
       case 'click':
         this.onClick();
+        break;
+      case 'translatePens':
+      case 'resizePens':
+      case 'rotatePens':
+        this.rightForceUpdate();
         break;
       default:
         break;

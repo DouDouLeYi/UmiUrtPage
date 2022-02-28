@@ -284,6 +284,189 @@ const SysAssems = [
     ],
   },
   {
+    name: '表单',
+    expand: true,
+    list: [
+      {
+        name: '表格',
+        icon: 'icon-size t-icon t-biaoge',
+        data: {
+          name: 'table',
+          rect: {
+            width: 550,
+            height: 210,
+          },
+          specialProp: 'data',
+          hideAnchor: true,
+          table: {
+            colWidth: 150,
+            rowHeight: 40,
+            header: {
+              height: 50,
+              fontWeight: 'bold',
+              // show: false,
+              data: [
+                {
+                  width: 100,
+                  text: '设备 ID',
+                },
+                {
+                  text: '设备名称',
+                },
+                {
+                  text: '数据协议',
+                },
+                {
+                  text: '状态',
+                },
+              ],
+            },
+            data: [
+              {
+                data: [
+                  '1',
+                  '温度传感器',
+                  'MQTT',
+                  {
+                    text: '正在运行',
+                    color: 'red',
+                  },
+                ],
+              },
+              {
+                data: ['2', '湿度传感器', 'MQTT', '正在运行'],
+              },
+              {
+                data: ['3', '物联网设备', 'MQTT', '正在运行'],
+              },
+              {
+                data: ['4', '物联网设备/智能家居/智慧城市', 'MQTT', '正在运行'],
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: '复选框',
+        icon: 'icon-size t-icon t-xuanzeqi',
+        data: {
+          name: 'checkbox',
+          rect: {
+            width: 150,
+            height: 100,
+          },
+          direction: 'vertical',
+          options: [
+            { text: '水果', background: '#ff0000' },
+            { text: '蔬菜', background: '#00ff00', isChecked: true },
+            { text: '谷物', background: '#0000ff', isForbidden: true },
+          ],
+        },
+      },
+      {
+        name: '单选框',
+        icon: 'icon-size t-icon t-danxuankuang',
+        data: {
+          rect: {
+            width: 150,
+            height: 100,
+          },
+          name: 'radio',
+          direction: 'vertical',
+          options: [
+            { text: '水果', background: '#ff0000' },
+            { text: '蔬菜', background: '#00ff00', isChecked: true },
+            { text: '谷物', background: '#0000ff', isForbidden: true },
+          ],
+        },
+      },
+      {
+        name: '开关',
+        icon: 'icon-size t-icon t-kaiguan',
+        data: {
+          rect: {
+            height: 30,
+            width: 60,
+          },
+          name: 'switch',
+          checked: false,
+          offColor: '#BFBFBF',
+          onColor: '#1890ff',
+          disableOffColor: '#E5E5E5',
+          disableOnColor: '#A3D3FF',
+        },
+      },
+      {
+        name: '按钮',
+        icon: 'icon-size t-icon t-anniu',
+        data: {
+          name: 'rectangle',
+          rect: {
+            width: 80,
+            height: 30,
+          },
+          borderRadius: 0.2,
+          text: '按钮',
+          background: '#1890ff',
+          color: '#1890ff',
+          textColor: '#ffffff',
+          activeBackground: '#40a9ff', //选中
+          activeColor: '#40a9ff',
+          activeTextColor: '#ffffff',
+          hoverBackground: '#40a9ff', //鼠标经过
+          hoverColor: '#40a9ff',
+          hoverTextColor: '#ffffff',
+        },
+      },
+      {
+        name: '输入框',
+        icon: 'icon-size t-icon t-shurukuang',
+        data: {
+          name: 'rectangle',
+          rect: {
+            height: 50,
+            width: 200,
+          },
+          input: true,
+          borderRadius: 0.05,
+          ellipsis: true,
+          text: '输入数据',
+          textAlign: 'left',
+          color: '#D9D9D9FF',
+          textColor: '#000000FF',
+          hoverTextColor: '#000000FF',
+          activeTextColor: '#000000FF',
+          textLeft: 10,
+        },
+      },
+      {
+        name: '选择器',
+        icon: 'icon-size t-icon t-xialacaidan',
+        data: {
+          name: 'rectangle',
+          rect: {
+            height: 50,
+            width: 200,
+          },
+          borderRadius: 0.05,
+          ellipsis: true,
+          text: '选项1',
+          textAlign: 'left',
+          color: '#D9D9D9FF',
+          textColor: '#000000FF',
+          hoverTextColor: '#000000FF',
+          activeTextColor: '#000000FF',
+          textLeft: 10,
+          dropdownList: [
+            { text: '选项1', background: '#ff0000' },
+            { text: '选项2', background: '#00ff00' },
+            { text: '选项3', background: '#0000ff' },
+          ],
+        },
+      },
+    ],
+  },
+  {
     name: '天润',
     expand: true,
     list: [],
@@ -721,185 +904,185 @@ const SysAssems = [
       },
     ],
   },
-  {
-    name: '图表控件',
-    expand: true,
-    list: [
-      {
-        name: '折线图',
-        icon: 'icon-line-chart',
-        data: {
-          text: '折线图',
-          rect: {
-            width: 300,
-            height: 200,
-          },
-          name: 'echarts',
-
-          echarts: {
-            option: {
-              xAxis: {
-                type: 'category',
-                data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-              },
-              yAxis: {
-                type: 'value',
-              },
-              series: [
-                {
-                  data: [820, 932, 901, 934, 1290, 1330, 1320],
-                  type: 'line',
-                },
-              ],
-            },
-          },
-        },
-      },
-      {
-        name: '柱状图',
-        icon: 'icon-bar-chart',
-        data: {
-          text: '柱状图',
-          rect: {
-            width: 300,
-            height: 200,
-          },
-          name: 'echarts',
-          echarts: {
-            option: {
-              color: ['#3398DB'],
-              tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                  // 坐标轴指示器，坐标轴触发有效
-                  type: 'shadow', // 默认为直线，可选为：'line' | 'shadow'
-                },
-              },
-              grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
-                containLabel: true,
-              },
-              xAxis: [
-                {
-                  type: 'category',
-                  data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                  axisTick: {
-                    alignWithLabel: true,
-                  },
-                },
-              ],
-              yAxis: [
-                {
-                  type: 'value',
-                },
-              ],
-              series: [
-                {
-                  name: '直接访问',
-                  type: 'bar',
-                  barWidth: '60%',
-                  data: [10, 52, 200, 334, 390, 330, 220],
-                },
-              ],
-            },
-          },
-        },
-      },
-      {
-        name: '饼图',
-        icon: 'icon-pie-chart',
-        data: {
-          text: '饼图',
-          rect: {
-            width: 200,
-            height: 200,
-          },
-          name: 'echarts',
-          echarts: {
-            option: {
-              tooltip: {
-                trigger: 'item',
-                formatter: '{a} <br/>{b}: {c} ({d}%)',
-              },
-              legend: {
-                orient: 'vertical',
-                x: 'left',
-                data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎'],
-              },
-              series: [
-                {
-                  name: '访问来源',
-                  type: 'pie',
-                  radius: ['50%', '70%'],
-                  avoidLabelOverlap: false,
-                  label: {
-                    normal: {
-                      show: false,
-                      position: 'center',
-                    },
-                    emphasis: {
-                      show: true,
-                      textStyle: {
-                        fontSize: '30',
-                        fontWeight: 'bold',
-                      },
-                    },
-                  },
-                  labelLine: {
-                    normal: {
-                      show: false,
-                    },
-                  },
-                  data: [
-                    { value: 335, name: '直接访问' },
-                    { value: 310, name: '邮件营销' },
-                    { value: 234, name: '联盟广告' },
-                    { value: 135, name: '视频广告' },
-                    { value: 1548, name: '搜索引擎' },
-                  ],
-                },
-              ],
-            },
-          },
-        },
-      },
-      {
-        name: '仪表盘',
-        icon: 'icon-dashboard-chart',
-        data: {
-          text: '仪表盘',
-          rect: {
-            width: 300,
-            height: 300,
-          },
-          name: 'echarts',
-          echarts: {
-            option: {
-              tooltip: {
-                formatter: '{a} <br/>{b} : {c}%',
-              },
-              toolbox: {
-                feature: {
-                  restore: {},
-                  saveAsImage: {},
-                },
-              },
-              series: [
-                {
-                  name: '业务指标',
-                  type: 'gauge',
-                  detail: { formatter: '{value}%' },
-                  data: [{ value: 50, name: '完成率' }],
-                },
-              ],
-            },
-          },
-        },
-      },
-    ],
-  },
+  // {
+  //   name: '图表控件',
+  //   expand: true,
+  //   list: [
+  //     {
+  //       name: '折线图',
+  //       icon: 'icon-line-chart',
+  //       data: {
+  //         text: '折线图',
+  //         rect: {
+  //           width: 300,
+  //           height: 200,
+  //         },
+  //         name: 'echarts',
+  //
+  //         echarts: {
+  //           option: {
+  //             xAxis: {
+  //               type: 'category',
+  //               data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  //             },
+  //             yAxis: {
+  //               type: 'value',
+  //             },
+  //             series: [
+  //               {
+  //                 data: [820, 932, 901, 934, 1290, 1330, 1320],
+  //                 type: 'line',
+  //               },
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     },
+  //     {
+  //       name: '柱状图',
+  //       icon: 'icon-bar-chart',
+  //       data: {
+  //         text: '柱状图',
+  //         rect: {
+  //           width: 300,
+  //           height: 200,
+  //         },
+  //         name: 'echarts',
+  //         echarts: {
+  //           option: {
+  //             color: ['#3398DB'],
+  //             tooltip: {
+  //               trigger: 'axis',
+  //               axisPointer: {
+  //                 // 坐标轴指示器，坐标轴触发有效
+  //                 type: 'shadow', // 默认为直线，可选为：'line' | 'shadow'
+  //               },
+  //             },
+  //             grid: {
+  //               left: '3%',
+  //               right: '4%',
+  //               bottom: '3%',
+  //               containLabel: true,
+  //             },
+  //             xAxis: [
+  //               {
+  //                 type: 'category',
+  //                 data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  //                 axisTick: {
+  //                   alignWithLabel: true,
+  //                 },
+  //               },
+  //             ],
+  //             yAxis: [
+  //               {
+  //                 type: 'value',
+  //               },
+  //             ],
+  //             series: [
+  //               {
+  //                 name: '直接访问',
+  //                 type: 'bar',
+  //                 barWidth: '60%',
+  //                 data: [10, 52, 200, 334, 390, 330, 220],
+  //               },
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     },
+  //     {
+  //       name: '饼图',
+  //       icon: 'icon-pie-chart',
+  //       data: {
+  //         text: '饼图',
+  //         rect: {
+  //           width: 200,
+  //           height: 200,
+  //         },
+  //         name: 'echarts',
+  //         echarts: {
+  //           option: {
+  //             tooltip: {
+  //               trigger: 'item',
+  //               formatter: '{a} <br/>{b}: {c} ({d}%)',
+  //             },
+  //             legend: {
+  //               orient: 'vertical',
+  //               x: 'left',
+  //               data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎'],
+  //             },
+  //             series: [
+  //               {
+  //                 name: '访问来源',
+  //                 type: 'pie',
+  //                 radius: ['50%', '70%'],
+  //                 avoidLabelOverlap: false,
+  //                 label: {
+  //                   normal: {
+  //                     show: false,
+  //                     position: 'center',
+  //                   },
+  //                   emphasis: {
+  //                     show: true,
+  //                     textStyle: {
+  //                       fontSize: '30',
+  //                       fontWeight: 'bold',
+  //                     },
+  //                   },
+  //                 },
+  //                 labelLine: {
+  //                   normal: {
+  //                     show: false,
+  //                   },
+  //                 },
+  //                 data: [
+  //                   { value: 335, name: '直接访问' },
+  //                   { value: 310, name: '邮件营销' },
+  //                   { value: 234, name: '联盟广告' },
+  //                   { value: 135, name: '视频广告' },
+  //                   { value: 1548, name: '搜索引擎' },
+  //                 ],
+  //               },
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     },
+  //     {
+  //       name: '仪表盘',
+  //       icon: 'icon-dashboard-chart',
+  //       data: {
+  //         text: '仪表盘',
+  //         rect: {
+  //           width: 300,
+  //           height: 300,
+  //         },
+  //         name: 'echarts',
+  //         echarts: {
+  //           option: {
+  //             tooltip: {
+  //               formatter: '{a} <br/>{b} : {c}%',
+  //             },
+  //             toolbox: {
+  //               feature: {
+  //                 restore: {},
+  //                 saveAsImage: {},
+  //               },
+  //             },
+  //             series: [
+  //               {
+  //                 name: '业务指标',
+  //                 type: 'gauge',
+  //                 detail: { formatter: '{value}%' },
+  //                 data: [{ value: 50, name: '完成率' }],
+  //               },
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     },
+  //   ],
+  // },
 ];
 
 let __obj__ = {};
