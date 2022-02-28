@@ -1,5 +1,5 @@
 .foldPanel {
-  padding: 15px 0 20px 15px;
+  padding: 20px 0 20px 15px;
   border-bottom: 1px solid #ccc;
   &_header {
     display: flex;
@@ -75,4 +75,41 @@
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 8px 16px rgba(0, 0, 0, 0.15);
   opacity: 0;
   transition: opacity 0.3s;
+}
+.eventTab {
+  &_add {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    button {
+      width: 100%;
+    }
+  }
+  .event {
+    padding: 10px;
+    font-size: 12px;
+    border-bottom: 1px solid #ccc;
+    &_title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    &_content {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 8px 0;
+      &_title {
+        flex-shrink: 0;
+        width: 80px;
+      }
+      :global(.ant-select) {
+        width: 100%;
+      }
+    }
+    &_delete {
+      margin-left: 10px;
+      cursor: pointer;
+    }
+  }
 }
