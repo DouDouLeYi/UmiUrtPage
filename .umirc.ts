@@ -61,6 +61,12 @@ export default defineConfig({
       charset: 'utf-8',
       href: 'https://static.gw-greenenergy.com/typeface/style/topology/iconfont.css',
     },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'http://at.alicdn.com/t/font_2030495_lggkobhgfy.css',
+    },
   ],
   runtimePublicPath:true,
   // chunks:['vendors', 'umi',],
