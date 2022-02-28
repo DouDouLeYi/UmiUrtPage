@@ -10,6 +10,7 @@ import { HeaderHeight } from './index';
 
 export default function PreviewPage(props: IPageProps) {
   const config = useContext(ConfigContext);
+  config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [force, setForce] = useState(0);
   useMemo(() => {

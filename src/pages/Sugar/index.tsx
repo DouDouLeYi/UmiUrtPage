@@ -9,6 +9,7 @@ export const HeaderHeight = '40px';
 
 export default function IndexPage(props: IPageProps) {
   const config = useContext(ConfigContext);
+  config.setContext('edit');
   const [force, setForce] = useState(0);
   useMemo(() => {
     config.onForceUpdate = () => {

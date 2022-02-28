@@ -25,6 +25,27 @@ type ContextProps = 'edit' | 'preview';
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public canvasOptions: Options = {
+    color: '#808080',
+    hoverColor: '#e3e3e3',
+    textColor: '#e3e3e3',
+    activeColor: '#e3e3e3',
+    rotateCursor: '/rotate.cur',
+    rule: true,
+    background: '#222629',
+    ruleColor: '#fff',
+    drawingLineName: 'line',
+    autoAnchor: true,
+    fromArrow: '',
+    toArrow: 'triangleSolid',
+  };
+  public previewCanvasOptions: Options = {
+    color: '#808080',
+    hoverColor: '#808080',
+    textColor: '#808080',
+    activeColor: '#808080',
+    background: '#222629',
+  };
   public pens: Pen[] = [];
   public cache: any = {};
   public bounding: any = {};
@@ -45,21 +66,10 @@ export class UserConfig {
   }
   onInitTopology() {
     if (!this.topology) {
-      const canvasOptions: Options = {
-        color: '#808080',
-        hoverColor: '#e3e3e3',
-        textColor: '#e3e3e3',
-        activeColor: '#e3e3e3',
-        rotateCursor: '/rotate.cur',
-        rule: true,
-        background: '#0A2526',
-        ruleColor: '#fff',
-        drawingLineName: 'line',
-        autoAnchor: true,
-        fromArrow: '',
-        toArrow: 'triangleSolid',
-      };
-      this.topology = new Topology('topology-canvas', canvasOptions);
+      this.topology = new Topology(
+        'topology-canvas',
+        this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
+      );
       if (this.context === 'edit') {
         this.topology.on('*', this.onHandlerTopology as Handler);
       }
