@@ -1,27 +1,28 @@
 import type { PropsWithChildren } from 'react';
 import React, { useState } from 'react';
+import type { Pen, Event } from '@topology/core';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import { Button, Form, Col, Select, Row, Input, Popconfirm } from 'antd';
 import { DeleteOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './index.less';
 const { TextArea } = Input;
-interface IEvents {
-  type: string | number;
-  action: string | number;
-  value: string;
-}
+
 export default function (props: PropsWithChildren<PanelProps>) {
-  const [events, setEvents] = useState<IEvents[]>([]);
+  const activePen: Pen = props.config.getTopology()?.store?.active?.[0] ?? {};
+  const [events, setEvents] = useState<Event[]>(activePen.events ?? []);
   const addEvent = () => {
     setEvents([
       ...events,
       {
-        type: '0',
-        action: '0',
+        name: 'click',
+        action: 0,
         value: '',
       },
     ]);
   };
+  React.useEffect(() => {
+    props.config.getTopology()?.setValue({ id: activePen.id, events: events });
+  }, [events]);
   const onDelete = (index) => {
     setEvents(events.filter((n, j) => j !== index));
   };
@@ -51,14 +52,14 @@ export default function (props: PropsWithChildren<PanelProps>) {
     </div>
   );
 }
-interface IEventComp extends IEvents {
+interface IEventComp extends Event {
   index: number;
   onDelete: Function;
   handleEvent: Function;
 }
 
 function EventComp(props: IEventComp) {
-  const { onDelete, index, type, action, value, handleEvent } = props;
+  const { onDelete, index, name, action, value, handleEvent } = props;
   const [open, setOpen] = useState(true);
   const valueStr = {
     '0': '链接地址',
@@ -94,32 +95,41 @@ function EventComp(props: IEventComp) {
             <div className={styles.event_content_title}>事件类型</div>
             <Select
               placeholder="请选择事件类型"
-              value={type}
-              onChange={(e) => handleEvent(e, 'type', index)}
+              value={name}
+              onChange={(e) => handleEvent(e, 'name', index)}
             >
-              <Select.Option value="0">单击</Select.Option>
-              <Select.Option value="1">双击</Select.Option>
-              <Select.Option value="2">webSocket事件</Select.Option>
-              <Select.Option value="3">MQTT</Select.Option>
+              <Select.Option value="active">选中</Select.Option>
+              <Select.Option value="inactive">取消选中</Select.Option>
+              <Select.Option value="click">单击</Select.Option>
+              <Select.Option value="dblclick">双击</Select.Option>
+              <Select.Option value="enter">鼠标进入</Select.Option>
+              <Select.Option value="leave">鼠标离开</Select.Option>
+              <Select.Option value="mousedown">鼠标按下</Select.Option>
+              <Select.Option value="mouseup">鼠标抬起</Select.Option>
+              <Select.Option value="valueUpdate">数据更新</Select.Option>
             </Select>
           </div>
           <div className={styles.event_content}>
             <div className={styles.event_content_title}>事件行为</div>
             <Select
-              value={action}
-              onChange={(e) => handleEvent(e, 'action', index)}
+              value={String(action)}
+              onChange={(e) => handleEvent(Number(e), 'action', index)}
               placeholder="请选择事件行为"
             >
               <Select.Option value="0">跳转链接</Select.Option>
-              <Select.Option value="1">执行动画</Select.Option>
-              <Select.Option value="2">执行函数</Select.Option>
-              <Select.Option value="4">更新属性数据</Select.Option>
+              <Select.Option value="1">更改属性</Select.Option>
+              <Select.Option value="2">执行动画</Select.Option>
+              <Select.Option value="3">暂停动画</Select.Option>
+              <Select.Option value="4">停止动画</Select.Option>
+              <Select.Option value="5">执行JavaStript</Select.Option>
+              <Select.Option value="6">执行Window函数</Select.Option>
+              <Select.Option value="7">自定义消息</Select.Option>
             </Select>
           </div>
 
           <div className={styles.event_content}>
             <div className={styles.event_content_title}>{valueStr[action]}</div>
-            {action === '2' ? (
+            {action === 5 ? (
               <TextArea
                 placeholder="请输入自定义代码"
                 onChange={(e) => handleEvent(e.target.value, 'value', index)}
