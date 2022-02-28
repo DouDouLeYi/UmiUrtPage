@@ -24,7 +24,7 @@ export default function PreviewPage(props: IPageProps) {
     if (previewData) {
       handleTopologyData({
         ...previewData,
-        locked: 10,
+        locked: 1,
       });
     }
   }, []);
