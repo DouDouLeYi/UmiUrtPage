@@ -11,7 +11,6 @@ const FS_CHANGE = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenc
 @connect(
   ({ PhotovoltaicTV }) => ({
     deptId: PhotovoltaicTV?.deptId,
-    deptNum: PhotovoltaicTV?.deptNum,
   }),
   null,
   null,

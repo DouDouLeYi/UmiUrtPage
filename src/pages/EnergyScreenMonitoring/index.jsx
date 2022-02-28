@@ -246,6 +246,7 @@ class ScreenMonitoring extends TControlMainBasePage {
       deptOptionTabs,
       isChoice,
       checkDeptList,
+      deptNum,
     } = this.state;
     //判断展示大屏
     if (optionPageType === ENUM_OPERATE_CODE.OPERATE_MAP_VIEW) {
@@ -298,6 +299,7 @@ class ScreenMonitoring extends TControlMainBasePage {
             <ViewPages
               ref={this.viewPagesRef}
               deptInfo={deptInfo}
+              deptNum={deptNum}
               checkDeptList={checkDeptList}
               optionPageType={optionPageType}
               optionPageInfo={optionPageInfo}

@@ -19,7 +19,6 @@ const pageSize = 10,
   MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 @connect(
   ({ PhotovoltaicTVMqtt, PhotovoltaicTV }) => ({
-    deptNum: PhotovoltaicTV?.deptNum || '',
     total: PhotovoltaicTV?.deptList?.length - 1,
     partData: PhotovoltaicTV?.partData || {},
     siteData: PhotovoltaicTVMqtt?.siteData || {},
