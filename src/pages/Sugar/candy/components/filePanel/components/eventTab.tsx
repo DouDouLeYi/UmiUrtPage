@@ -5,6 +5,7 @@ import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import { Button, Form, Col, Select, Row, Input, Popconfirm } from 'antd';
 import { DeleteOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './index.less';
+import { ACTIVE_LABEL, ACTIVE_TYPE } from '../helper';
 const { TextArea } = Input;
 
 export default function (props: PropsWithChildren<PanelProps>) {
@@ -59,13 +60,17 @@ interface IEventComp extends Event {
 }
 
 function EventComp(props: IEventComp) {
-  const { onDelete, index, name, action, value, handleEvent } = props;
+  const { onDelete, index, name, action, value, handleEvent, params } = props;
   const [open, setOpen] = useState(true);
   const valueStr = {
-    '0': '链接地址',
-    '1': '动画标签',
-    '2': '函数代码',
-    '3': '链接地址',
+    [ACTIVE_TYPE.LINK]: '链接地址',
+    [ACTIVE_TYPE.CHANGE]: '更改属性',
+    [ACTIVE_TYPE.START_ANIMATION]: '动画标签',
+    [ACTIVE_TYPE.SUSPEND_ANIMATION]: '动画标签',
+    [ACTIVE_TYPE.STOP_ANIMATION]: '动画标签',
+    [ACTIVE_TYPE.JS]: '函数参数',
+    [ACTIVE_TYPE.WINDOW]: '函数名称',
+    [ACTIVE_TYPE.EMIT]: '消息名',
   };
   return (
     <div className={styles.event}>
@@ -116,14 +121,13 @@ function EventComp(props: IEventComp) {
               onChange={(e) => handleEvent(Number(e), 'action', index)}
               placeholder="请选择事件行为"
             >
-              <Select.Option value="0">跳转链接</Select.Option>
-              <Select.Option value="1">更改属性</Select.Option>
-              <Select.Option value="2">执行动画</Select.Option>
-              <Select.Option value="3">暂停动画</Select.Option>
-              <Select.Option value="4">停止动画</Select.Option>
-              <Select.Option value="5">执行JavaStript</Select.Option>
-              <Select.Option value="6">执行Window函数</Select.Option>
-              <Select.Option value="7">自定义消息</Select.Option>
+              {Object.keys(ACTIVE_LABEL).map((item, ind) => {
+                return (
+                  <Select.Option value={item} key={ind}>
+                    {ACTIVE_LABEL[item]}
+                  </Select.Option>
+                );
+              })}
             </Select>
           </div>
 
@@ -139,6 +143,17 @@ function EventComp(props: IEventComp) {
               <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
             )}
           </div>
+          {action === ACTIVE_TYPE.EMIT ? (
+            <div className={styles.event_content}>
+              <div className={styles.event_content_title}>参数</div>
+              <Input
+                value={params}
+                onChange={(e) => handleEvent(e.target.value, 'params', index)}
+              />
+            </div>
+          ) : (
+            ''
+          )}
         </>
       ) : (
         ''

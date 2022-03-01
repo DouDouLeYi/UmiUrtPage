@@ -3,6 +3,27 @@ export interface TypesettingProps {
   keyVal: string;
 }
 
+export const ACTIVE_TYPE = {
+  LINK: 0,
+  CHANGE: 1,
+  START_ANIMATION: 2,
+  SUSPEND_ANIMATION: 3,
+  STOP_ANIMATION: 4,
+  JS: 5,
+  WINDOW: 6,
+  EMIT: 7,
+};
+export const ACTIVE_LABEL = {
+  [ACTIVE_TYPE.LINK]: '跳转链接',
+  [ACTIVE_TYPE.CHANGE]: '更改属性',
+  [ACTIVE_TYPE.START_ANIMATION]: '执行动画',
+  [ACTIVE_TYPE.SUSPEND_ANIMATION]: '暂停动画',
+  [ACTIVE_TYPE.STOP_ANIMATION]: '停止动画',
+  [ACTIVE_TYPE.JS]: '执行JavaStript',
+  [ACTIVE_TYPE.WINDOW]: '执行Window函数',
+  [ACTIVE_TYPE.EMIT]: '自定义消息',
+};
+
 export const describe = {
   typeName: '类型',
   deviceId: '设备编号',
