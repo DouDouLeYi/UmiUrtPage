@@ -8,6 +8,10 @@ export enum PAGE_TYPE {
 export const EMIT_TYPE = {
   OPEN_MODAL: 'openModal',
 };
+
+export const EMIT_LABEL = {
+  [EMIT_TYPE.OPEN_MODAL]: '打开弹框',
+};
 export interface IPageProps {
   history: History;
 }

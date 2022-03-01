@@ -78,7 +78,7 @@ export class UserConfig {
         this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
       );
       if (this.context === 'edit') {
-        this.topology.on('*', this.onHandlerTopology as Handler);
+        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
       } else {
         Object.keys(EMIT_TYPE).forEach((key) => {
           this.topology?.on(EMIT_TYPE[key], (data) => {
@@ -94,7 +94,7 @@ export class UserConfig {
   onDestroyTopology() {
     this.topology?.destroy();
     if (this.context === 'edit') {
-      this.topology?.off('*', this.onHandlerTopology as Handler);
+      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.cache = {};
     this.topology = null;
