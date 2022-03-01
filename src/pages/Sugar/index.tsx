@@ -4,7 +4,7 @@ import styles from './index.less';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
-import { handleTopologyData, previewData, savePreviewData, PAGE_TYPE } from './helper';
+import { previewData, savePreviewData, PAGE_TYPE } from './helper';
 export const HeaderHeight = '40px';
 
 export default function IndexPage(props: IPageProps) {
@@ -18,7 +18,7 @@ export default function IndexPage(props: IPageProps) {
   }, [config]);
   useEffect(() => {
     if (previewData) {
-      handleTopologyData(previewData);
+      config.onInitTopologyData(previewData);
       savePreviewData(undefined);
     }
   }, []);

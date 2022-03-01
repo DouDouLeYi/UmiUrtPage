@@ -3,7 +3,7 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { Topology, Options, Pen } from '@topology/core';
+import { Topology, Options, Pen, deepClone, TopologyData } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
@@ -13,6 +13,7 @@ import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 import { formPens } from '@topology/form-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
+import _ from 'lodash';
 
 // 设置部分
 export interface InitConfig {
@@ -29,6 +30,9 @@ export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
   public current: HTMLElement | null = null;
+  public topologyData: object = {};
+  public pensData: { [key: string]: Pen[] } = {};
+  public currentId: string = 'main';
   public canvasOptions: Options = {
     color: '#808080',
     hoverColor: '#e3e3e3',
@@ -67,6 +71,9 @@ export class UserConfig {
   getContainer() {
     return this.current;
   }
+  getTopologyData() {
+    return this.topologyData;
+  }
   updateValue(pen: Pen, obj: object) {
     this.topology?.updateValue(pen, obj);
     this.topology?.render(Infinity);
@@ -78,7 +85,7 @@ export class UserConfig {
         this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
       );
       if (this.context === 'edit') {
-        this.topology.on('*', this.onHandlerTopology as Handler);
+        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
       } else {
         Object.keys(EMIT_TYPE).forEach((key) => {
           this.topology?.on(EMIT_TYPE[key], (data) => {
@@ -94,7 +101,7 @@ export class UserConfig {
   onDestroyTopology() {
     this.topology?.destroy();
     if (this.context === 'edit') {
-      this.topology?.off('*', this.onHandlerTopology as Handler);
+      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.cache = {};
     this.topology = null;
@@ -167,6 +174,30 @@ export class UserConfig {
     this.topology?.setOptions(obj);
     this.topology?.render(Infinity);
     this.rightForceUpdate();
+  }
+  onInitTopologyData(obj: any = {}) {
+    let data: { [key: string]: [] } = {};
+    if (obj.topologyData) {
+      data = obj.topologyData;
+    } else if (obj.pens) {
+      data.main = obj.pens;
+    }
+    this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
+    this.pensData = deepClone(data);
+    this.onPenTopologyData();
+  }
+  onChangeTopologyData(id: string = 'main') {
+    const topologyData = this.topology?.data();
+    if (topologyData) {
+      this.pensData[this.currentId] = deepClone(topologyData.pens);
+      this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
+      this.onPenTopologyData(id);
+    }
+  }
+  onPenTopologyData(id: string = 'main') {
+    this.currentId = id;
+    // @ts-ignore
+    this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
   }
 }
 

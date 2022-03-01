@@ -23,7 +23,7 @@ export default function PreviewPage(props: IPageProps) {
       rule: false,
     });
     if (previewData) {
-      handleTopologyData({
+      config.onInitTopologyData({
         ...previewData,
         locked: 1,
       });
