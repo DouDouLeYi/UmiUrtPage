@@ -6,6 +6,7 @@ import { Button, Form, Col, Select, Row, Input, Popconfirm } from 'antd';
 import { DeleteOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './index.less';
 import { ACTIVE_LABEL, ACTIVE_TYPE } from '../helper';
+import { EMIT_LABEL } from '@/pages/Sugar/helper';
 const { TextArea } = Input;
 
 export default function (props: PropsWithChildren<PanelProps>) {
@@ -16,8 +17,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
       ...events,
       {
         name: 'click',
-        action: 0,
-        value: '',
+        action: ACTIVE_TYPE.EMIT,
+        value: 'openModal',
       },
     ]);
   };
@@ -118,7 +119,10 @@ function EventComp(props: IEventComp) {
             <div className={styles.event_content_title}>事件行为</div>
             <Select
               value={String(action)}
-              onChange={(e) => handleEvent(Number(e), 'action', index)}
+              onChange={(e) => {
+                handleEvent(Number(e), 'action', index);
+                handleEvent('', 'value', index);
+              }}
               placeholder="请选择事件行为"
             >
               {Object.keys(ACTIVE_LABEL).map((item, ind) => {
@@ -133,12 +137,26 @@ function EventComp(props: IEventComp) {
 
           <div className={styles.event_content}>
             <div className={styles.event_content_title}>{valueStr[action]}</div>
-            {action === 5 ? (
+            {action === ACTIVE_TYPE.JS ? (
               <TextArea
                 placeholder="请输入自定义代码"
                 onChange={(e) => handleEvent(e.target.value, 'value', index)}
                 rows={6}
               />
+            ) : action === ACTIVE_TYPE.EMIT ? (
+              <Select
+                value={String(value)}
+                onChange={(e) => handleEvent(Number(e), 'value', index)}
+                placeholder="请输入自定义消息"
+              >
+                {Object.keys(EMIT_LABEL).map((item, ind) => {
+                  return (
+                    <Select.Option value={item} key={ind}>
+                      {EMIT_LABEL[item]}
+                    </Select.Option>
+                  );
+                })}
+              </Select>
             ) : (
               <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
             )}
