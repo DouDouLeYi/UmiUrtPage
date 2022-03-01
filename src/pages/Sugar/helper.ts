@@ -7,10 +7,12 @@ export enum PAGE_TYPE {
 
 export const EMIT_TYPE = {
   OPEN_MODAL: 'openModal',
+  CALL_BACK: 'callBack',
 };
 
 export const EMIT_LABEL = {
   [EMIT_TYPE.OPEN_MODAL]: '打开弹框',
+  [EMIT_TYPE.CALL_BACK]: '返回',
 };
 export interface IPageProps {
   history: History;

@@ -23,7 +23,8 @@ export default function IndexPage(props: IPageProps) {
     }
   }, []);
   const changePageState = () => {
-    savePreviewData(config?.topology?.data());
+    config.onChangeTopologyData();
+    savePreviewData(config.onCacheData());
     props.history.push('/sugar/preview');
   };
   return (

@@ -5,8 +5,10 @@ import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import { Button, Form, Col, Select, Row, Input, Popconfirm } from 'antd';
 import { DeleteOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './index.less';
+import pStyles from '../index.less';
 import { ACTIVE_LABEL, ACTIVE_TYPE } from '../helper';
-import { EMIT_LABEL } from '@/pages/Sugar/helper';
+import { EMIT_LABEL, EMIT_TYPE } from '@/pages/Sugar/helper';
+import { config } from '@/layouts/SugarLayout';
 const { TextArea } = Input;
 
 export default function (props: PropsWithChildren<PanelProps>) {
@@ -44,6 +46,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
         return (
           <EventComp
             key={index}
+            activeId={activePen.id}
             index={index}
             onDelete={onDelete}
             {...item}
@@ -56,12 +59,13 @@ export default function (props: PropsWithChildren<PanelProps>) {
 }
 interface IEventComp extends Event {
   index: number;
+  activeId?: string;
   onDelete: Function;
   handleEvent: Function;
 }
 
 function EventComp(props: IEventComp) {
-  const { onDelete, index, name, action, value, handleEvent, params } = props;
+  const { onDelete, index, name, action, value, handleEvent, params, activeId } = props;
   const [open, setOpen] = useState(true);
   const valueStr = {
     [ACTIVE_TYPE.LINK]: '链接地址',
@@ -146,7 +150,7 @@ function EventComp(props: IEventComp) {
             ) : action === ACTIVE_TYPE.EMIT ? (
               <Select
                 value={String(value)}
-                onChange={(e) => handleEvent(Number(e), 'value', index)}
+                onChange={(e) => handleEvent(String(e), 'value', index)}
                 placeholder="请输入自定义消息"
               >
                 {Object.keys(EMIT_LABEL).map((item, ind) => {
@@ -172,6 +176,22 @@ function EventComp(props: IEventComp) {
           ) : (
             ''
           )}
+          {action === ACTIVE_TYPE.EMIT &&
+          [EMIT_TYPE.CALL_BACK, EMIT_TYPE.OPEN_MODAL].includes(value) ? (
+            <div className={`${pStyles.cell_flex} ${pStyles.middle}`}>
+              <Button
+                className={pStyles.button}
+                type={'primary'}
+                onClick={() => {
+                  if (activeId) {
+                    config.onChangeTopologyData(value === EMIT_TYPE.CALL_BACK ? 'main' : activeId);
+                  }
+                }}
+              >
+                模拟切换
+              </Button>
+            </div>
+          ) : null}
         </>
       ) : (
         ''

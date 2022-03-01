@@ -89,7 +89,7 @@ export class UserConfig {
       } else {
         Object.keys(EMIT_TYPE).forEach((key) => {
           this.topology?.on(EMIT_TYPE[key], (data) => {
-            this.onHandlerTopology(EMIT_TYPE[key], data);
+            this.onCustomizeHandler(EMIT_TYPE[key], data);
           });
         });
       }
@@ -108,7 +108,7 @@ export class UserConfig {
     this.current = null;
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
-        this.onHandlerTopology(EMIT_TYPE[key], data);
+        this.onCustomizeHandler(EMIT_TYPE[key], data);
       });
     });
   }
@@ -119,6 +119,20 @@ export class UserConfig {
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     this.topology?.registerCanvasDraw(formPens());
+  };
+  onCustomizeHandler = async (event: string, data: any) => {
+    switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        if (data?.pen?.id) {
+          this.onChangeTopologyData(data?.pen?.id);
+        }
+        break;
+      case EMIT_TYPE.CALL_BACK:
+        this.onChangeTopologyData();
+        break;
+      default:
+        break;
+    }
   };
   onHandlerTopology = async (event: EventType, data: Pen[]) => {
     switch (event) {
@@ -192,12 +206,20 @@ export class UserConfig {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
       this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
       this.onPenTopologyData(id);
+      this.rightForceUpdate();
     }
   }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     // @ts-ignore
     this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+  }
+  onCacheData() {
+    let obj = { ...this.pensData };
+    const topologyData = this.topology?.data() || {};
+    // @ts-ignore
+    obj[this.currentId] = topologyData.pens || [];
+    return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
   }
 }
 
