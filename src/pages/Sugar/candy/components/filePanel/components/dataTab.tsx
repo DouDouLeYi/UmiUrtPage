@@ -89,13 +89,12 @@ export default function (props: PropsWithChildren<PanelProps>) {
             }}
             columns={[
               {
-                title: '描述',
-                dataIndex: 'describe',
+                title: '属性名',
+                dataIndex: 'likely',
                 render: (val, record) => {
-                  return <div>{describe[record.likely || '']}</div>;
+                  return <div>{describe[record.likely || ''] || val}</div>;
                 },
               },
-              { title: '属性名', dataIndex: 'likely' },
               { title: '属性值', dataIndex: 'lvalue' },
             ]}
           />

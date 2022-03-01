@@ -54,19 +54,11 @@ function TableModal(props: ITableModal) {
         scroll={{ y: 300 }}
         columns={[
           {
-            title: '描述',
-            dataIndex: 'describe',
-            width: 110,
-            render: (val, record) => {
-              return <div>{describe[record.likely || '']}</div>;
-            },
-          },
-          {
             title: '属性名',
             dataIndex: 'likely',
             render: (val, record, ind) => {
               if (describe[record.likely || '']) {
-                return <div>{val}</div>;
+                return <div>{describe[record.likely || ''] || val}</div>;
               }
               return (
                 <Input
