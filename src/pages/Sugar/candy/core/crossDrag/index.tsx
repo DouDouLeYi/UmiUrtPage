@@ -59,9 +59,9 @@ export const dragEventResolve = function (item: AssemblyItemProps) {
         item,
         e,
         // @ts-ignore
-        container.offsetWidth / 2 || 0,
+        (container?.offsetWidth || 0) / 2 || 0,
         // @ts-ignore
-        container.offsetHeight / 2 || 0,
+        (container?.offsetHeight || 0) / 2 || 0,
         true,
       );
     },

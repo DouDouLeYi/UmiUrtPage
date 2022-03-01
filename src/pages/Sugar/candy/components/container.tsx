@@ -19,9 +19,13 @@ interface ContainerProps {
 }
 function Container(props: PropsWithChildren<ContainerProps>) {
   const { editContainerStyle, previewContainerStyle, config } = props;
-  const cRef = useRef(null);
+  const cRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    config.onInitTopology();
+    if (cRef.current) {
+      config.onInitTopology(cRef.current as HTMLElement);
+    } else {
+      config.onDestroyTopology();
+    }
     return () => {
       config.onDestroyTopology();
     };
@@ -30,7 +34,6 @@ function Container(props: PropsWithChildren<ContainerProps>) {
     <React.Fragment>
       <div
         ref={cRef}
-        id="topology-canvas"
         {...containerDragResolve()}
         className={styles.container}
         style={{

@@ -11,6 +11,7 @@ import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 // import { register as registerEcharts } from '@topology/chart-diagram';
 import { formPens } from '@topology/form-diagram';
+import { getContainer } from '@/pages/Sugar/candy/utils';
 
 // 设置部分
 export interface InitConfig {
@@ -26,6 +27,7 @@ type ContextProps = 'edit' | 'preview';
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public current: HTMLElement | null = null;
   public canvasOptions: Options = {
     color: '#808080',
     hoverColor: '#e3e3e3',
@@ -61,19 +63,23 @@ export class UserConfig {
   getTopology() {
     return this.topology;
   }
+  getContainer() {
+    return this.current;
+  }
   updateValue(pen: Pen, obj: object) {
     this.topology?.updateValue(pen, obj);
     this.topology?.render(Infinity);
   }
-  onInitTopology() {
+  onInitTopology(ref: HTMLElement) {
     if (!this.topology) {
       this.topology = new Topology(
-        'topology-canvas',
+        ref,
         this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
       );
       if (this.context === 'edit') {
         this.topology.on('*', this.onHandlerTopology as Handler);
       }
+      this.current = ref;
       this.onRegisterTopology();
       this.onForceUpdate();
     }
@@ -85,6 +91,7 @@ export class UserConfig {
     }
     this.cache = {};
     this.topology = null;
+    this.current = null;
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());

@@ -9,8 +9,7 @@ export function getCanvas() {
 }
 
 export function getContainer() {
-  const container = document.querySelector('#topology-canvas');
-  return container;
+  return config.getContainer();
 }
 export const downloadHandle = (blob: any, fileName = 'data.json') => {
   const link = document.createElement('a');
