@@ -11,7 +11,8 @@ import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 // import { register as registerEcharts } from '@topology/chart-diagram';
 import { formPens } from '@topology/form-diagram';
-import { getContainer } from '@/pages/Sugar/candy/utils';
+import { EMIT_TYPE } from '@/pages/Sugar/helper';
+import OpenModal from '../candy/components/openModal';
 
 // 设置部分
 export interface InitConfig {
@@ -78,6 +79,12 @@ export class UserConfig {
       );
       if (this.context === 'edit') {
         this.topology.on('*', this.onHandlerTopology as Handler);
+      } else {
+        Object.keys(EMIT_TYPE).forEach((key) => {
+          this.topology?.on(EMIT_TYPE[key], (data) => {
+            this.onHandlerTopology(EMIT_TYPE[key], data);
+          });
+        });
       }
       this.current = ref;
       this.onRegisterTopology();
@@ -92,6 +99,11 @@ export class UserConfig {
     this.cache = {};
     this.topology = null;
     this.current = null;
+    Object.keys(EMIT_TYPE).forEach((key) => {
+      this.topology?.off(EMIT_TYPE[key], (data) => {
+        this.onHandlerTopology(EMIT_TYPE[key], data);
+      });
+    });
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -101,8 +113,12 @@ export class UserConfig {
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     this.topology?.registerCanvasDraw(formPens());
   };
-  onHandlerTopology = (event: EventType, data: Pen[]) => {
+  onHandlerTopology = async (event: EventType, data: Pen[]) => {
     switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        let key = new Date().getTime() + '';
+        await OpenModal.show(data, key);
+        break;
       case 'scale':
         clearTimeout(this.scaleTimer);
         this.scaleTimer = setTimeout(() => {

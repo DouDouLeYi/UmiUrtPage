@@ -4,6 +4,10 @@ export enum PAGE_TYPE {
   EDIT = 'edit',
   PREVIEW = 'preview',
 }
+
+export const EMIT_TYPE = {
+  OPEN_MODAL: 'openModal',
+};
 export interface IPageProps {
   history: History;
 }
