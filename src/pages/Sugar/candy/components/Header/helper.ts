@@ -48,8 +48,7 @@ export function operation(name: string, otherPrams?: any) {
       downloadHandle(new Blob([JSON.stringify(data)]), name);
       break;
     case operationType.importFile:
-      console.log('importFile', otherPrams?.file?.status);
-      if ((otherPrams as any).file.status === 'done') {
+      if (otherPrams) {
         console.log('otherPrams if');
         const file = (otherPrams as any).file.originFileObj;
         console.log('文件file', file);
