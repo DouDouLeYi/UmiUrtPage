@@ -65,7 +65,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'http://at.alicdn.com/t/font_2030495_lggkobhgfy.css',
+      href: 'https://at.alicdn.com/t/font_2030495_lggkobhgfy.css',
     },
   ],
   runtimePublicPath:true,
