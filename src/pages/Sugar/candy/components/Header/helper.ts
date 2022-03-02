@@ -39,7 +39,7 @@ export function operation(name: string, otherPrams?: any) {
   const canvasTopology = getCanvas();
   const topologyData = config.onCacheData();
   const scale = topologyData?.scale || 1;
-  console.log('operation');
+  console.log('otherPrams', otherPrams);
   switch (name) {
     case operationType.downLoadJSON:
       const data = topologyData || {};
@@ -48,9 +48,9 @@ export function operation(name: string, otherPrams?: any) {
       downloadHandle(new Blob([JSON.stringify(data)]), name);
       break;
     case operationType.importFile:
-      console.log('importFile');
+      console.log('importFile', otherPrams?.file?.status);
       if ((otherPrams as any).file.status === 'done') {
-        console.log('otherPrams');
+        console.log('otherPrams if');
         const file = (otherPrams as any).file.originFileObj;
         console.log('文件file', file);
         if (file) {
