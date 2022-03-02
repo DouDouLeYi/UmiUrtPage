@@ -10,11 +10,9 @@ import React, {
 import { Container } from './candy';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import type { IPageProps } from './helper';
-import type { IPensSlideProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import { useSize } from 'ahooks';
 import wiringMqttCall from '@/pages/Sugar/wiringMqttCall';
-import nhm from './哈密接线图_new.json';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
@@ -39,12 +37,16 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   // 创建canvas
   const createCanvas = (data: any = {}) => {
+    let obj = {};
     data.locked = 2;
     config?.topology?.setOptions({
       disableScale: true, //	禁止画布缩放
       disableTranslate: true, //
     });
-    config?.topology?.open(data);
+    try {
+      obj = JSON.parse(data?.draw || null);
+    } catch (e) {}
+    config?.onInitTopologyData(obj);
     renderIcon();
   };
 
