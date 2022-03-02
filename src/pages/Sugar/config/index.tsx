@@ -3,7 +3,7 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { Topology, Options, Pen } from '@topology/core';
+import { Topology, Options, Pen, deepClone, TopologyData } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
@@ -11,6 +11,9 @@ import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 // import { register as registerEcharts } from '@topology/chart-diagram';
 import { formPens } from '@topology/form-diagram';
+import { EMIT_TYPE } from '@/pages/Sugar/helper';
+import OpenModal from '../candy/components/openModal';
+import _ from 'lodash';
 
 // 设置部分
 export interface InitConfig {
@@ -26,6 +29,10 @@ type ContextProps = 'edit' | 'preview';
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public current: HTMLElement | null = null;
+  public topologyData: object = {};
+  public pensData: { [key: string]: Pen[] } = {};
+  public currentId: string = 'main';
   public canvasOptions: Options = {
     color: '#808080',
     hoverColor: '#e3e3e3',
@@ -61,19 +68,32 @@ export class UserConfig {
   getTopology() {
     return this.topology;
   }
+  getContainer() {
+    return this.current;
+  }
+  getTopologyData() {
+    return this.topologyData;
+  }
   updateValue(pen: Pen, obj: object) {
     this.topology?.updateValue(pen, obj);
     this.topology?.render(Infinity);
   }
-  onInitTopology() {
+  onInitTopology(ref: HTMLElement) {
     if (!this.topology) {
       this.topology = new Topology(
-        'topology-canvas',
+        ref,
         this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
       );
       if (this.context === 'edit') {
-        this.topology.on('*', this.onHandlerTopology as Handler);
+        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
+      } else {
+        Object.keys(EMIT_TYPE).forEach((key) => {
+          this.topology?.on(EMIT_TYPE[key], (data) => {
+            this.onCustomizeHandler(EMIT_TYPE[key], data);
+          });
+        });
       }
+      this.current = ref;
       this.onRegisterTopology();
       this.onForceUpdate();
     }
@@ -81,10 +101,16 @@ export class UserConfig {
   onDestroyTopology() {
     this.topology?.destroy();
     if (this.context === 'edit') {
-      this.topology?.off('*', this.onHandlerTopology as Handler);
+      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.cache = {};
     this.topology = null;
+    this.current = null;
+    Object.keys(EMIT_TYPE).forEach((key) => {
+      this.topology?.off(EMIT_TYPE[key], (data) => {
+        this.onCustomizeHandler(EMIT_TYPE[key], data);
+      });
+    });
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -94,8 +120,26 @@ export class UserConfig {
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     this.topology?.registerCanvasDraw(formPens());
   };
-  onHandlerTopology = (event: EventType, data: Pen[]) => {
+  onCustomizeHandler = async (event: string, data: any) => {
     switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        if (data?.pen?.id) {
+          this.onChangeTopologyData(data?.pen?.id);
+        }
+        break;
+      case EMIT_TYPE.CALL_BACK:
+        this.onChangeTopologyData();
+        break;
+      default:
+        break;
+    }
+  };
+  onHandlerTopology = async (event: EventType, data: Pen[]) => {
+    switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        let key = new Date().getTime() + '';
+        await OpenModal.show(data, key);
+        break;
       case 'scale':
         clearTimeout(this.scaleTimer);
         this.scaleTimer = setTimeout(() => {
@@ -144,6 +188,38 @@ export class UserConfig {
     this.topology?.setOptions(obj);
     this.topology?.render(Infinity);
     this.rightForceUpdate();
+  }
+  onInitTopologyData(obj: any = {}) {
+    let data: { [key: string]: [] } = {};
+    if (obj.topologyData) {
+      data = obj.topologyData;
+    } else if (obj.pens) {
+      data.main = obj.pens;
+    }
+    this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
+    this.pensData = deepClone(data);
+    this.onPenTopologyData();
+  }
+  onChangeTopologyData(id: string = 'main') {
+    const topologyData = this.topology?.data();
+    if (topologyData) {
+      this.pensData[this.currentId] = deepClone(topologyData.pens);
+      this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
+      this.onPenTopologyData(id);
+      this.rightForceUpdate();
+    }
+  }
+  onPenTopologyData(id: string = 'main') {
+    this.currentId = id;
+    // @ts-ignore
+    this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+  }
+  onCacheData() {
+    let obj = { ...this.pensData };
+    const topologyData = this.topology?.data() || {};
+    // @ts-ignore
+    obj[this.currentId] = topologyData.pens || [];
+    return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
   }
 }
 

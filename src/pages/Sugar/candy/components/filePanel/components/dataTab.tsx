@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
-import { Input, Table } from 'antd';
+import { Input, Table, Tag } from 'antd';
 import type { Pen } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
@@ -17,7 +17,11 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   const [dataList, setDataList] = React.useState<any>([]);
   const [dataStr, setDataStr] = React.useState<string>('');
+  const [tags, setTags] = React.useState<any>(activePen?.tags || []);
   let count = 1;
+  React.useEffect(() => {
+    props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
+  }, [tags]);
   React.useEffect(() => {
     if (activePen.cType === 'tianrun') {
       if (_.isObject(activePen.data)) {
@@ -112,12 +116,34 @@ export default function (props: PropsWithChildren<PanelProps>) {
       />
     );
   };
+  const onPressEnter = (e) => {
+    const array = [...tags];
+    array.push(e.target.value);
+    setTags(array);
+  };
+  const onClose = (index) => {
+    setTags(tags.filter((n, j) => j !== index));
+  };
   return (
     <React.Fragment>
       <div className={styles.cell}>
         <label>{`ID：`}</label>
         <Input value={activePen.id} size={'small'} />
       </div>
+      <div className={styles.cell}>
+        <label>{`Tag标签：`}</label>
+        <Input onPressEnter={onPressEnter} placeholder={'按回车键添加'} size={'small'} />
+      </div>
+      <div className={styles.dataTabTags}>
+        {tags?.map((item, index) => {
+          return (
+            <Tag key={index} closable onClose={() => onClose(index)}>
+              {item}
+            </Tag>
+          );
+        })}
+      </div>
+
       <div className={`${styles.title} ${styles.data_title}`}>数据</div>
       {dateRender()}
     </React.Fragment>

@@ -1,4 +1,5 @@
 import { downloadHandle, getCanvas } from '../../utils';
+import { config } from '@/layouts/SugarLayout';
 import { message } from 'antd';
 
 export const arrowTypes = [
@@ -36,7 +37,7 @@ export const operationType = {
 };
 export function operation(name: string, otherPrams?: any) {
   const canvasTopology = getCanvas();
-  const topologyData = canvasTopology?.data();
+  const topologyData = config.onCacheData();
   const scale = topologyData?.scale || 1;
   switch (name) {
     case operationType.downLoadJSON:
@@ -54,7 +55,7 @@ export function operation(name: string, otherPrams?: any) {
             try {
               const res = JSON.parse(reader.result as string);
               canvasTopology?.clear();
-              canvasTopology?.open(res);
+              config.onInitTopologyData(res);
             } catch {
               message.error('json解析格式有误');
             }
