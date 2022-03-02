@@ -14,7 +14,7 @@ import { formPens } from '@topology/form-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
-import { registerNode } from '../candy/registerComp/registerNode';
+import registerNode from '../candy/plugs/registerNode';
 import { Table } from 'antd';
 
 // 设置部分

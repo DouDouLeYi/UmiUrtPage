@@ -1,7 +1,6 @@
 import { setElemPosition } from '@topology/core';
-import { Table } from 'antd';
 import ReactDOM from 'react-dom';
-export const echartsList = {};
+export const reactNodesData = {};
 const dataSource = [
   {
     key: '1',
@@ -34,7 +33,7 @@ const columns = [
     key: 'address',
   },
 ];
-export const registerNode = (Comp) => (pen) => {
+const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {
     pen.onDestroy = destory;
     pen.onMove = move;
@@ -43,7 +42,7 @@ export const registerNode = (Comp) => (pen) => {
   }
   const path = new Path2D();
   const worldRect = pen.calculative.worldRect;
-  if (!echartsList[pen.id] || !echartsList[pen.id].div) {
+  if (!reactNodesData[pen.id] || !reactNodesData[pen.id].div) {
     // 1. 创建父容器
     const div = document.createElement('div');
     div.style.position = 'absolute';
@@ -52,12 +51,14 @@ export const registerNode = (Comp) => (pen) => {
     div.style.top = '-9999px';
     div.style.width = worldRect.width + 'px';
     div.style.height = worldRect.height + 'px';
-
-    ReactDOM.render(<Comp dataSource={dataSource} columns={columns} />, div);
-    document.body.appendChild(div);
-    echartsList[pen.id] = {
+    reactNodesData[pen.id] = {
       div: div,
+      component: <Comp dataSource={dataSource} columns={columns} />,
     };
+
+    ReactDOM.render(reactNodesData[pen.id].component, div);
+    document.body.appendChild(div);
+
     pen.calculative.canvas.externalElements &&
       pen.calculative.canvas.externalElements.appendChild(div);
     setElemPosition(pen, div);
@@ -66,20 +67,21 @@ export const registerNode = (Comp) => (pen) => {
   return path;
 };
 
+export default registerNode;
+
 function destory(pen) {
-  echartsList[pen.id].div.remove();
-  echartsList[pen.id] = undefined;
+  reactNodesData[pen.id].div.remove();
+  reactNodesData[pen.id] = undefined;
 }
 function move(pen) {
-  if (!echartsList[pen.id]) {
+  if (!reactNodesData[pen.id]) {
     return;
   }
-  setElemPosition(pen, echartsList[pen.id].div);
+  setElemPosition(pen, reactNodesData[pen.id].div);
 }
 function resize(pen) {
-  if (!echartsList[pen.id]) {
+  if (!reactNodesData[pen.id]) {
     return;
   }
-  setElemPosition(pen, echartsList[pen.id].div);
-  echartsList[pen.id].chart.resize();
+  setElemPosition(pen, reactNodesData[pen.id].div);
 }
