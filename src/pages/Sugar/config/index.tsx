@@ -215,7 +215,9 @@ export class UserConfig {
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     // @ts-ignore
-    this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+    try {
+      this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+    } catch (e) {}
   }
   onCacheData() {
     let obj = { ...this.pensData };
