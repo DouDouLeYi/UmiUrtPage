@@ -7,9 +7,13 @@ import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
+import { useSize } from 'ahooks';
+import type { Timeout } from 'ahooks/es/useRequest/src/types';
 
 export default function PreviewPage(props: IPageProps) {
   const config = useContext(ConfigContext);
+  const size = useSize(config.current);
+  let timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [force, setForce] = useState(0);
@@ -28,7 +32,19 @@ export default function PreviewPage(props: IPageProps) {
         locked: 1,
       });
     }
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, []);
+  useEffect(() => {
+    if (!size) return;
+    timer = setTimeout(() => {
+      config?.topology?.fitView(true, 8);
+      config?.topology?.centerView();
+    }, 200);
+  }, [size]);
   const changePageState = () => {
     props.history.goBack();
   };
