@@ -45,9 +45,9 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     });
     try {
       obj = JSON.parse(data?.draw || null);
+      config?.onInitTopologyData(obj);
+      renderIcon();
     } catch (e) {}
-    config?.onInitTopologyData(obj);
-    renderIcon();
   };
 
   // 页面发生改变
