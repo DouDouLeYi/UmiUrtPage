@@ -13,11 +13,13 @@ import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import { useSize } from 'ahooks';
 import wiringMqttCall from '@/pages/Sugar/wiringMqttCall';
+import type { Timeout } from 'ahooks/es/useRequest/src/types';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
   const previewRef = useRef<HTMLDivElement>(null);
   const size = useSize(previewRef);
+  let timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [force, setForce] = useState(0);
@@ -37,24 +39,30 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   // 创建canvas
   const createCanvas = (data: any = {}) => {
-    let obj = {};
-    data.locked = 2;
+    let obj = { locked: 2 };
     config?.topology?.setOptions({
       disableScale: true, //	禁止画布缩放
       disableTranslate: true, //
     });
     try {
-      obj = JSON.parse(data?.draw || null);
-      config?.onInitTopologyData(obj);
-      renderIcon();
+      obj = { ...JSON.parse(data?.draw || '{}'), ...obj };
     } catch (e) {}
+    config?.onInitTopologyData(obj);
+    renderIcon();
   };
 
   // 页面发生改变
   useEffect(() => {
     if (!size) return;
-    config?.topology?.fitView(true, 8);
-    config?.topology?.centerView();
+    timer = setTimeout(() => {
+      config?.topology?.fitView(true, 8);
+      config?.topology?.centerView();
+    }, 200);
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, [size]);
 
   useMemo(() => {
