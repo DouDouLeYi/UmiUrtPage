@@ -13,6 +13,7 @@ import type { Timeout } from 'ahooks/es/useRequest/src/types';
 export default function PreviewPage(props: IPageProps) {
   const config = useContext(ConfigContext);
   const size = useSize(config.current);
+  const [first, setFirst] = useState(false);
   let timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -40,8 +41,11 @@ export default function PreviewPage(props: IPageProps) {
   }, []);
   useEffect(() => {
     if (!size) return;
+    if (!first) {
+      setFirst(true);
+      return;
+    }
     timer = setTimeout(() => {
-      config?.topology?.fitView(true, 8);
       config?.topology?.centerView();
     }, 200);
   }, [size]);
@@ -50,12 +54,15 @@ export default function PreviewPage(props: IPageProps) {
   };
   return (
     <div className={styles.previewContainer}>
-      <Header
-        HeaderHeight={HeaderHeight}
-        config={config}
-        changePageState={changePageState}
-        pageState={PAGE_TYPE.PREVIEW}
-      />
+      <div className={styles.previewContainer_header}>
+        <Header
+          HeaderHeight={HeaderHeight}
+          config={config}
+          changePageState={changePageState}
+          pageState={PAGE_TYPE.PREVIEW}
+        />
+      </div>
+
       <Container
         config={config}
         context={PAGE_TYPE.PREVIEW}
