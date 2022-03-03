@@ -214,8 +214,8 @@ export class UserConfig {
   }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
-    // @ts-ignore
     try {
+      // @ts-ignore
       this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
     } catch (e) {}
   }
