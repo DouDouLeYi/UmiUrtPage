@@ -1,20 +1,7 @@
 import { setElemPosition } from '@topology/core';
 import ReactDOM from 'react-dom';
 export const reactNodesData = {};
-const dataSource = [
-  {
-    key: '1',
-    name: '胡彦斌',
-    age: 32,
-    address: '西湖区湖底公园1号',
-  },
-  {
-    key: '2',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-  },
-];
+const dataSource = [];
 
 const columns = [
   {
@@ -51,9 +38,10 @@ const registerNode = (Comp) => (pen) => {
     div.style.top = '-9999px';
     div.style.width = worldRect.width + 'px';
     div.style.height = worldRect.height + 'px';
+
     reactNodesData[pen.id] = {
       div: div,
-      component: <Comp dataSource={dataSource} columns={columns} />,
+      component: <Comp {...pen?.data} />,
     };
 
     ReactDOM.render(reactNodesData[pen.id].component, div);

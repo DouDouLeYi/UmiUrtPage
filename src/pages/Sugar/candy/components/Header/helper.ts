@@ -39,7 +39,6 @@ export function operation(name: string, otherPrams?: any) {
   const canvasTopology = getCanvas();
   const topologyData = config.onCacheData();
   const scale = topologyData?.scale || 1;
-  console.log('otherPrams', otherPrams);
   switch (name) {
     case operationType.downLoadJSON:
       const data = topologyData || {};
@@ -49,19 +48,15 @@ export function operation(name: string, otherPrams?: any) {
       break;
     case operationType.importFile:
       if (otherPrams) {
-        console.log('otherPrams if');
         const file = (otherPrams as any).file.originFileObj;
-        console.log('文件file', file);
         if (file) {
           const reader = new FileReader();
           reader.addEventListener('loadend', function () {
             try {
               const res = JSON.parse(reader.result as string);
-              console.log('数据', res);
               canvasTopology?.clear();
               config.onInitTopologyData(res);
             } catch {
-              console.log('数据错误');
               message.error('json解析格式有误');
             }
           });

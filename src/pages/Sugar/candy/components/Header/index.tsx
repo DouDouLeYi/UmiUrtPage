@@ -178,7 +178,12 @@ export default function Header(props: IHeaderProps) {
             className={styles.scaleMenu_icon}
             onClick={(e) => scale(e, operationType.plus)}
           />
-          <span className={styles.scaleMenu_text}>视图：{(scaleNum * 100).toFixed()}%</span>
+          {pageState === PAGE_TYPE.EDIT ? (
+            <span className={styles.scaleMenu_text}>视图：{(scaleNum * 100).toFixed()}%</span>
+          ) : (
+            <span style={{ width: 20 }} />
+          )}
+
           <MinusOutlined
             className={styles.scaleMenu_icon}
             onClick={(e) => scale(e, operationType.reduce)}
