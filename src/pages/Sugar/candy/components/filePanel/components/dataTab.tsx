@@ -62,6 +62,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
       setDataList(result);
       const resultObj = handleArrToObj(result);
       props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
+      props.config.onForceUpdate();
     }
     TableModal.dismiss(key);
   };

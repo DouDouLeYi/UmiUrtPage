@@ -1,5 +1,6 @@
 import { setElemPosition } from '@topology/core';
 import ReactDOM from 'react-dom';
+import React from 'react';
 export const reactNodesData = {};
 const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {
@@ -7,6 +8,7 @@ const registerNode = (Comp) => (pen) => {
     pen.onMove = move;
     pen.onResize = resize;
     pen.onRotate = move;
+    pen.onValue = value;
   }
   const path = new Path2D();
   const worldRect = pen.calculative.worldRect;
@@ -22,10 +24,11 @@ const registerNode = (Comp) => (pen) => {
 
     reactNodesData[pen.id] = {
       div: div,
-      component: <Comp {...pen?.data} />,
+      component: Comp,
+      // component: <Comp {...pen?.data} />,
     };
 
-    ReactDOM.render(reactNodesData[pen.id].component, div);
+    ReactDOM.render(<Comp {...pen?.data} />, div);
     document.body.appendChild(div);
 
     pen.calculative.canvas.externalElements &&
@@ -52,5 +55,13 @@ function resize(pen) {
   if (!reactNodesData[pen.id]) {
     return;
   }
+  setElemPosition(pen, reactNodesData[pen.id].div);
+}
+function value(pen) {
+  if (!reactNodesData[pen.id]) {
+    return;
+  }
+  const Comp = reactNodesData[pen.id]?.component;
+  ReactDOM.render(<Comp {...pen?.data} />, reactNodesData[pen.id]?.div);
   setElemPosition(pen, reactNodesData[pen.id].div);
 }
