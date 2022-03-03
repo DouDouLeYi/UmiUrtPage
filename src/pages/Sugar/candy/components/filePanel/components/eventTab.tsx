@@ -6,7 +6,7 @@ import { Button, Form, Col, Select, Row, Input, Popconfirm } from 'antd';
 import { DeleteOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './index.less';
 import pStyles from '../index.less';
-import { ACTIVE_LABEL, ACTIVE_TYPE } from '../helper';
+import { ACTIVE_LABEL, ACTIVE_TYPE, event_name } from '../helper';
 import { EMIT_LABEL, EMIT_TYPE } from '@/pages/Sugar/helper';
 import { config } from '@/layouts/SugarLayout';
 const { TextArea } = Input;
@@ -77,6 +77,51 @@ function EventComp(props: IEventComp) {
     [ACTIVE_TYPE.WINDOW]: '函数名称',
     [ACTIVE_TYPE.EMIT]: '消息名',
   };
+  const eventContent = () => {
+    switch (action) {
+      case ACTIVE_TYPE.JS:
+        return (
+          <TextArea
+            placeholder="请输入自定义代码"
+            onChange={(e) => handleEvent(e.target.value, 'value', index)}
+            rows={6}
+          />
+        );
+      case ACTIVE_TYPE.EMIT:
+        return (
+          <Select
+            value={String(value)}
+            onChange={(e) => handleEvent(String(e), 'value', index)}
+            placeholder="请输入自定义消息"
+          >
+            {Object.keys(EMIT_LABEL).map((item, ind) => {
+              return (
+                <Select.Option value={item} key={ind}>
+                  {EMIT_LABEL[item]}
+                </Select.Option>
+              );
+            })}
+          </Select>
+        );
+      default:
+        return (
+          <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
+        );
+    }
+  };
+  const otherContent = () => {
+    switch (action) {
+      case ACTIVE_TYPE.EMIT:
+        return (
+          <div className={styles.event_content}>
+            <div className={styles.event_content_title}>参数</div>
+            <Input value={params} onChange={(e) => handleEvent(e.target.value, 'params', index)} />
+          </div>
+        );
+      default:
+        break;
+    }
+  };
   return (
     <div className={styles.event}>
       <div className={styles.event_title}>
@@ -108,15 +153,13 @@ function EventComp(props: IEventComp) {
               value={name}
               onChange={(e) => handleEvent(e, 'name', index)}
             >
-              <Select.Option value="active">选中</Select.Option>
-              <Select.Option value="inactive">取消选中</Select.Option>
-              <Select.Option value="click">单击</Select.Option>
-              <Select.Option value="dblclick">双击</Select.Option>
-              <Select.Option value="enter">鼠标进入</Select.Option>
-              <Select.Option value="leave">鼠标离开</Select.Option>
-              <Select.Option value="mousedown">鼠标按下</Select.Option>
-              <Select.Option value="mouseup">鼠标抬起</Select.Option>
-              <Select.Option value="valueUpdate">数据更新</Select.Option>
+              {Object.keys(event_name).map((item, ind) => {
+                return (
+                  <Select.Option value={item} key={ind}>
+                    {event_name[item]}
+                  </Select.Option>
+                );
+              })}
             </Select>
           </div>
           <div className={styles.event_content}>
@@ -141,41 +184,9 @@ function EventComp(props: IEventComp) {
 
           <div className={styles.event_content}>
             <div className={styles.event_content_title}>{valueStr[action]}</div>
-            {action === ACTIVE_TYPE.JS ? (
-              <TextArea
-                placeholder="请输入自定义代码"
-                onChange={(e) => handleEvent(e.target.value, 'value', index)}
-                rows={6}
-              />
-            ) : action === ACTIVE_TYPE.EMIT ? (
-              <Select
-                value={String(value)}
-                onChange={(e) => handleEvent(String(e), 'value', index)}
-                placeholder="请输入自定义消息"
-              >
-                {Object.keys(EMIT_LABEL).map((item, ind) => {
-                  return (
-                    <Select.Option value={item} key={ind}>
-                      {EMIT_LABEL[item]}
-                    </Select.Option>
-                  );
-                })}
-              </Select>
-            ) : (
-              <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
-            )}
+            {eventContent()}
           </div>
-          {action === ACTIVE_TYPE.EMIT ? (
-            <div className={styles.event_content}>
-              <div className={styles.event_content_title}>参数</div>
-              <Input
-                value={params}
-                onChange={(e) => handleEvent(e.target.value, 'params', index)}
-              />
-            </div>
-          ) : (
-            ''
-          )}
+          {otherContent()}
           {action === ACTIVE_TYPE.EMIT &&
           [EMIT_TYPE.CALL_BACK, EMIT_TYPE.OPEN_MODAL].includes(value) ? (
             <div className={`${pStyles.cell_flex} ${pStyles.middle}`}>

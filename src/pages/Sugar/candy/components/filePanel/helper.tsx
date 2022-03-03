@@ -1,8 +1,10 @@
+import { Select } from 'antd';
+import React from 'react';
+
 export interface TypesettingProps {
   title: string;
   keyVal: string;
 }
-
 export const ACTIVE_TYPE = {
   LINK: 0,
   CHANGE: 1,
@@ -13,6 +15,19 @@ export const ACTIVE_TYPE = {
   WINDOW: 6,
   EMIT: 7,
 };
+
+export const event_name = {
+  active: '选中',
+  inactive: '取消选中',
+  click: '单击',
+  dblclick: '双击',
+  enter: '鼠标进入',
+  leave: '鼠标离开',
+  mousedown: '鼠标按下',
+  mouseup: '鼠标抬起',
+  valueUpdate: '数据更新',
+};
+
 export const ACTIVE_LABEL = {
   [ACTIVE_TYPE.LINK]: '跳转链接',
   [ACTIVE_TYPE.CHANGE]: '更改属性',

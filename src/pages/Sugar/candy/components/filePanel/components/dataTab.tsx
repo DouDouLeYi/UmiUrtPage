@@ -8,6 +8,7 @@ import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import { describe } from '../helper';
 import TableModal from './tableModal';
+import ReactTableConfig from './reactTableConfig';
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -19,6 +20,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [dataStr, setDataStr] = React.useState<string>('');
   const [tags, setTags] = React.useState<any>(activePen?.tags || []);
   let count = 1;
+  let antdTableCount = 400;
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -31,6 +33,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
         });
         setDataList(array);
       }
+    } else if (activePen.name === 'antdTable') {
+      setDataList(activePen.data.dataSource);
     } else {
       setDataStr(
         _.isObject(activePen.data)
@@ -62,6 +66,23 @@ export default function (props: PropsWithChildren<PanelProps>) {
       setDataList(result);
       const resultObj = handleArrToObj(result);
       props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
+      props.config.onForceUpdate();
+    }
+    TableModal.dismiss(key);
+  };
+
+  const reactTableRowClick = async () => {
+    const key = new Date().getTime() + '';
+    const result = await ReactTableConfig.show(
+      {
+        dataSource: activePen.data.dataSource,
+        columns: activePen.data.columns,
+      },
+      key,
+    );
+    if (result) {
+      // setDataList(result.dataSource);
+      props.config.getTopology()?.setValue({ id: activePen.id, data: result });
       props.config.onForceUpdate();
     }
     TableModal.dismiss(key);
@@ -102,6 +123,28 @@ export default function (props: PropsWithChildren<PanelProps>) {
               },
               { title: '属性值', dataIndex: 'lvalue' },
             ]}
+          />
+        </div>
+      );
+    }
+    if (activePen.name === 'antdTable') {
+      return (
+        <div className={styles.table}>
+          <Table
+            size={'small'}
+            onRow={() => {
+              return {
+                onClick: reactTableRowClick,
+              };
+            }}
+            rowKey={() => {
+              antdTableCount--;
+              return antdTableCount;
+            }}
+            pagination={false}
+            {...activePen.data}
+            // columns={activePen.data.columns}
+            // dataSource={dataList}
           />
         </div>
       );
