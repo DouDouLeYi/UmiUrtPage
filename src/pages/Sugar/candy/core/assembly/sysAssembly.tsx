@@ -284,12 +284,13 @@ const SysAssems = [
     ],
   },
   {
-    name: '表单',
+    name: '自定义',
     expand: true,
     list: [
       {
         name: '表格',
-        icon: 'icon-pie-chart',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
         data: {
           text: '表格',
           rect: {
@@ -332,6 +333,12 @@ const SysAssems = [
           },
         },
       },
+    ],
+  },
+  {
+    name: '表单',
+    expand: true,
+    list: [
       {
         name: '表格',
         icon: 'icon-size t-icon t-biaoge',

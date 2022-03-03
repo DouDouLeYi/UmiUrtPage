@@ -53,6 +53,7 @@ export function operation(name: string, otherPrams?: any) {
           const reader = new FileReader();
           reader.addEventListener('loadend', function () {
             try {
+              config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
               const res = JSON.parse(reader.result as string);
               canvasTopology?.clear();
               config.onInitTopologyData(res);
@@ -66,6 +67,7 @@ export function operation(name: string, otherPrams?: any) {
       break;
     case operationType.addFile:
       canvasTopology?.clear();
+      config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
       break;
     case operationType.magnifier:
       if (otherPrams) {

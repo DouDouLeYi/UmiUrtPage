@@ -1,25 +1,6 @@
 import { setElemPosition } from '@topology/core';
 import ReactDOM from 'react-dom';
 export const reactNodesData = {};
-const dataSource = [];
-
-const columns = [
-  {
-    title: '姓名',
-    dataIndex: 'name',
-    key: 'name',
-  },
-  {
-    title: '年龄',
-    dataIndex: 'age',
-    key: 'age',
-  },
-  {
-    title: '住址',
-    dataIndex: 'address',
-    key: 'address',
-  },
-];
 const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {
     pen.onDestroy = destory;
