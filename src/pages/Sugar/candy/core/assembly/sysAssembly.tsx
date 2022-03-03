@@ -285,7 +285,7 @@ const SysAssems = [
     ],
   },
   {
-    name: '自定义',
+    name: 'react组件',
     expand: true,
     list: [
       {
@@ -293,7 +293,7 @@ const SysAssems = [
         icon: 'icon-size t-icon t-biaoge',
         type: 'react',
         data: {
-          text: '表格',
+          text: '',
           rect: {
             width: 200,
             height: 200,
