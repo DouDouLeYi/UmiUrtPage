@@ -293,10 +293,13 @@ const SysAssems = [
         icon: 'icon-size t-icon t-biaoge',
         type: 'react',
         data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
           text: '',
           rect: {
-            width: 200,
-            height: 200,
+            width: 600,
+            height: 180,
           },
           name: 'antdTable',
           data: {

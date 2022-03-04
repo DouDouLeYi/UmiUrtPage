@@ -29,8 +29,7 @@ const registerNode = (Comp) => (pen) => {
       component: Comp,
       tempData: pen?.data,
     };
-
-    ReactDOM.render(<Comp {...pen?.data} />, div);
+    ReactDOM.render(<Comp {...pen?.data} style={{ height: `${100}%`, width: `${100}%` }} />, div);
     document.body.appendChild(div);
 
     pen.calculative.canvas.externalElements &&
@@ -67,7 +66,10 @@ function value(pen) {
   reactNodesData[pen.id].tempData = deepClone(pen.data);
   const Comp = reactNodesData[pen.id]?.component;
   ReactDOM.render(
-    <Comp {...deepClone(reactNodesData[pen.id].tempData || {})} />,
+    <Comp
+      {...deepClone(reactNodesData[pen.id].tempData || {})}
+      style={{ height: `${100}%`, width: `${100}%` }}
+    />,
     reactNodesData[pen.id]?.div,
   );
 }
