@@ -20,7 +20,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [dataStr, setDataStr] = React.useState<string>('');
   const [tags, setTags] = React.useState<any>(activePen?.tags || []);
   let count = 1;
-  let antdTableCount = 400;
+  const antdTableCount = 400;
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -81,8 +81,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
       key,
     );
     if (result) {
-      // setDataList(result.dataSource);
-      props.config.getTopology()?.setValue({ id: activePen.id, data: result });
+      // @ts-ignore
+      props.config
+        .getTopology()
+        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...result } });
       props.config.onForceUpdate();
     }
     TableModal.dismiss(key);
@@ -137,9 +139,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
                 onClick: reactTableRowClick,
               };
             }}
-            rowKey={() => {
-              antdTableCount--;
-              return antdTableCount;
+            rowKey={(record, index?) => {
+              return `${index}er`;
             }}
             pagination={false}
             {...activePen.data}

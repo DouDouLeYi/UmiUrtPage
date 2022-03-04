@@ -1,7 +1,9 @@
-import { setElemPosition } from '@topology/core';
+import { setElemPosition, deepClone } from '@topology/core';
 import ReactDOM from 'react-dom';
 import React from 'react';
+import _ from 'lodash';
 export const reactNodesData = {};
+
 const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {
     pen.onDestroy = destory;
@@ -25,7 +27,7 @@ const registerNode = (Comp) => (pen) => {
     reactNodesData[pen.id] = {
       div: div,
       component: Comp,
-      // component: <Comp {...pen?.data} />,
+      tempData: pen?.data,
     };
 
     ReactDOM.render(<Comp {...pen?.data} />, div);
@@ -61,7 +63,11 @@ function value(pen) {
   if (!reactNodesData[pen.id]) {
     return;
   }
+  if (pen.data === reactNodesData[pen.id].tempData) return;
+  reactNodesData[pen.id].tempData = deepClone(pen.data);
   const Comp = reactNodesData[pen.id]?.component;
-  ReactDOM.render(<Comp {...pen?.data} />, reactNodesData[pen.id]?.div);
-  setElemPosition(pen, reactNodesData[pen.id].div);
+  ReactDOM.render(
+    <Comp {...deepClone(reactNodesData[pen.id].tempData || {})} />,
+    reactNodesData[pen.id]?.div,
+  );
 }
