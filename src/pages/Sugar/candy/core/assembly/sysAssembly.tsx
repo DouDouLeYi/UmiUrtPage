@@ -345,6 +345,7 @@ const SysAssems = [
         name: '表格',
         icon: 'icon-size t-icon t-biaoge',
         data: {
+          disableAnchor: true,
           name: 'table',
           rect: {
             width: 550,
@@ -404,6 +405,8 @@ const SysAssems = [
         name: '复选框',
         icon: 'icon-size t-icon t-xuanzeqi',
         data: {
+          disableInput: true,
+          disableAnchor: true,
           name: 'checkbox',
           rect: {
             width: 150,
@@ -421,6 +424,8 @@ const SysAssems = [
         name: '单选框',
         icon: 'icon-size t-icon t-danxuankuang',
         data: {
+          disableInput: true,
+          disableAnchor: true,
           rect: {
             width: 150,
             height: 100,
@@ -438,6 +443,8 @@ const SysAssems = [
         name: '开关',
         icon: 'icon-size t-icon t-kaiguan',
         data: {
+          disableInput: true,
+          disableAnchor: true,
           rect: {
             height: 30,
             width: 60,
@@ -455,6 +462,7 @@ const SysAssems = [
         icon: 'icon-size t-icon t-anniu',
         data: {
           name: 'rectangle',
+          disableAnchor: true,
           rect: {
             width: 80,
             height: 30,
@@ -497,6 +505,8 @@ const SysAssems = [
         name: '选择器',
         icon: 'icon-size t-icon t-xialacaidan',
         data: {
+          disableInput: true,
+          disableAnchor: true,
           name: 'rectangle',
           rect: {
             height: 50,
