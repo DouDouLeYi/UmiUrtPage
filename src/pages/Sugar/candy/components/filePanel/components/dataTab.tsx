@@ -147,8 +147,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
             }}
             pagination={false}
             {...activePen.data}
-            // columns={activePen.data.columns}
-            // dataSource={dataList}
           />
         </div>
       );

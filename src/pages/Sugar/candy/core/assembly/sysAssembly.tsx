@@ -335,6 +335,46 @@ const SysAssems = [
           },
         },
       },
+      {
+        name: '自定义表格',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 600,
+            height: 180,
+          },
+          name: 'customTable',
+          data: {
+            data: [
+              [
+                {
+                  text: '事故',
+                  span: 24,
+                },
+              ],
+              [
+                {
+                  text: '出口',
+                  span: 6,
+                },
+                {
+                  text: '复压过流保护出口',
+                  span: 9,
+                },
+                {
+                  text: '复压过流保护出口',
+                  span: 9,
+                },
+              ],
+            ],
+          },
+        },
+      },
     ],
   },
   {

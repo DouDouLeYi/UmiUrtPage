@@ -16,6 +16,7 @@ import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
 import registerNode from '../candy/plugs/registerNode';
 import { Table } from 'antd';
+import CustomTable from '@/pages/Sugar/candy/registerComp/customTable';
 
 // 设置部分
 export interface InitConfig {
@@ -121,7 +122,10 @@ export class UserConfig {
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     this.topology?.registerCanvasDraw(formPens());
-    this.topology?.register({ antdTable: registerNode(Table) });
+    this.topology?.register({
+      antdTable: registerNode(Table),
+      customTable: registerNode(CustomTable),
+    });
   };
   onCustomizeHandler = async (event: string, data: any) => {
     switch (event) {
