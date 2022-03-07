@@ -16,6 +16,7 @@ import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
 import registerNode from '../candy/plugs/registerNode';
 import { Table } from 'antd';
+import CustomTable from '@/pages/Sugar/candy/registerComp/customTable';
 
 // 设置部分
 export interface InitConfig {
@@ -40,8 +41,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    rotateCursor:
-      process.env.NODE_EN === 'development' ? '/rotate.cur' : '/child/trcontrol/rotate.cur',
+    rotateCursor: `${window.publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
@@ -122,7 +122,10 @@ export class UserConfig {
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     this.topology?.registerCanvasDraw(formPens());
-    this.topology?.register({ antdTable: registerNode(Table) });
+    this.topology?.register({
+      antdTable: registerNode(Table),
+      customTable: registerNode(CustomTable),
+    });
   };
   onCustomizeHandler = async (event: string, data: any) => {
     switch (event) {
@@ -218,6 +221,7 @@ export class UserConfig {
     try {
       // @ts-ignore
       this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+      this.rightForceUpdate();
     } catch (e) {}
   }
   onCacheData() {

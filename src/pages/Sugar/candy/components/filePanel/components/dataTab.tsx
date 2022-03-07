@@ -18,7 +18,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   const [dataList, setDataList] = React.useState<any>([]);
   const [dataStr, setDataStr] = React.useState<string>('');
-  const [tags, setTags] = React.useState<any>(activePen?.tags || []);
+  const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
+  const [tagsValue, setTagValue] = React.useState<any>('');
   let count = 1;
   const antdTableCount = 400;
   React.useEffect(() => {
@@ -42,6 +43,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
           : String(activePen?.data || ''),
       );
     }
+    setTags(activePen.tags || []);
+    setTagValue('');
   }, [activePen.data]);
   useClickAway(
     () => {
@@ -144,8 +147,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
             }}
             pagination={false}
             {...activePen.data}
-            // columns={activePen.data.columns}
-            // dataSource={dataList}
           />
         </div>
       );
@@ -177,7 +178,15 @@ export default function (props: PropsWithChildren<PanelProps>) {
       </div>
       <div className={styles.cell}>
         <label>{`Tag标签：`}</label>
-        <Input onPressEnter={onPressEnter} placeholder={'按回车键添加'} size={'small'} />
+        <Input
+          onChange={(e) => {
+            setTagValue(e.target.value);
+          }}
+          onPressEnter={onPressEnter}
+          value={tagsValue}
+          placeholder={'按回车键添加'}
+          size={'small'}
+        />
       </div>
       <div className={styles.dataTabTags}>
         {tags?.map((item, index) => {

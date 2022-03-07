@@ -9,6 +9,7 @@ import type React from 'react';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
+import { deepClone } from '@topology/core';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -32,14 +33,16 @@ function resolveDrop(
     };
     extendObj.cType = item.type;
   }
-  canvas?.addPen({
-    ..._.omit(item.data),
-    width,
-    height,
-    x: Math.max(0, x - width / 2),
-    y: Math.max(0, y - height / 2),
-    ...extendObj,
-  });
+  canvas?.addPen(
+    deepClone({
+      ..._.omit(item.data),
+      width,
+      height,
+      x: Math.max(0, x - width / 2),
+      y: Math.max(0, y - height / 2),
+      ...extendObj,
+    }),
+  );
 }
 
 export const dragEventResolve = function (item: AssemblyItemProps) {

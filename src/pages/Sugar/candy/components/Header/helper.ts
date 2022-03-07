@@ -68,6 +68,7 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.addFile:
       canvasTopology?.clear();
       config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
+      config.rightForceUpdate();
       break;
     case operationType.magnifier:
       if (otherPrams) {

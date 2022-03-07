@@ -1,0 +1,18 @@
+.customTable {
+  color: #fff;
+  border: 1px solid #ccc;
+  &_row {
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+    .customTable_col:last-child {
+      border-right: none;
+    }
+  }
+  &_row:last-child {
+    border-bottom: none;
+  }
+  &_col {
+    text-align: center;
+    border-right: 1px solid #ccc;
+  }
+}
