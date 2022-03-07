@@ -40,8 +40,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    rotateCursor:
-      process.env.NODE_EN === 'development' ? '/rotate.cur' : '/child/trcontrol/rotate.cur',
+    rotateCursor: `${window.publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
@@ -218,6 +217,7 @@ export class UserConfig {
     try {
       // @ts-ignore
       this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+      this.rightForceUpdate();
     } catch (e) {}
   }
   onCacheData() {
