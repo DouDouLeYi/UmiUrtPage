@@ -40,7 +40,8 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    rotateCursor: '/rotate.cur',
+    rotateCursor:
+      process.env.NODE_EN === 'development' ? '/rotate.cur' : '/child/trcontrol/rotate.cur',
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
