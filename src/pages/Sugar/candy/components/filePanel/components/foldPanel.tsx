@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
-import { Row, Col, Input, Select } from 'antd';
+import { Row, Col, Input, InputNumber, Select } from 'antd';
 import { RightOutlined, DownOutlined } from '@ant-design/icons';
 import { dashArr } from '../helper';
 import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
@@ -54,6 +54,24 @@ export default function FoldPanel(props: IFoldPanel) {
                     setPen({
                       ...pen,
                       [item.id]: e.target.value,
+                    });
+                  }}
+                  onPressEnter={(e) => {
+                    // @ts-ignore
+                    props.updateValue({ [item.id]: e.target?.value || '' });
+                  }}
+                  onBlur={(e) => {
+                    props.updateValue({ [item.id]: e.target.value });
+                  }}
+                />
+              ) : null}
+              {item.type === 'inputNumber' ? (
+                <InputNumber
+                  value={curData}
+                  onChange={(e) => {
+                    setPen({
+                      ...pen,
+                      [item.id]: e,
                     });
                   }}
                   onPressEnter={(e) => {
