@@ -168,17 +168,18 @@ export default class Message extends Component {
     let {
       dailyEnergy,
       radiation,
-      powerCurve,
+      // powerCurve,
+      loadCure,
       simpleWeatherBody,
       dataDeptBody,
     } = this.props.messageData.messageData;
     let { weatherLoading } = this.state;
     let { nowTime } = this.props.messageData;
-    let nowPower = '-',
-      nowLight = '-',
-      timeHourList = [],
-      powerList = [],
-      radiationList = [],
+    let // nowPower = '-',
+      // nowLight = '-',
+      // timeHourList = [],
+      // powerList = [],
+      // radiationList = [],
       weatherData = {},
       DeptBody = {},
       id = 'son_message';
@@ -188,15 +189,15 @@ export default class Message extends Component {
     if (DeptBody) {
       DeptBody = dataDeptBody;
     }
-    if (powerCurve) {
-      nowPower = powerCurve.powerList ? powerCurve.powerList[powerCurve.powerList.length - 1] : '-';
-      nowLight = powerCurve.radiationList
-        ? powerCurve.radiationList[powerCurve.radiationList.length - 1]
-        : '-';
-      timeHourList = powerCurve.timeHourList;
-      powerList = powerCurve.powerList;
-      radiationList = powerCurve.radiationList;
-    }
+    // if (powerCurve) {
+    //   nowPower = powerCurve.powerList ? powerCurve.powerList[powerCurve.powerList.length - 1] : '-';
+    //   nowLight = powerCurve.radiationList
+    //     ? powerCurve.radiationList[powerCurve.radiationList.length - 1]
+    //     : '-';
+    //   timeHourList = powerCurve.timeHourList;
+    //   powerList = powerCurve.powerList;
+    //   radiationList = powerCurve.radiationList;
+    // }
 
     return (
       <div className={styles.Message}>
@@ -248,15 +249,24 @@ export default class Message extends Component {
         </div>
         <div className={styles.message_power}>
           <h2>功率曲线</h2>
-          <div className={styles.power_title}>
-            <span>实际功率(kW)</span>
-            <span>辐照度(W/m²)</span>
+          <div className={styles.message_power_title}>
+            {loadCure[0]?.nodeList?.map((n, i) => {
+              return (
+                <div key={i} className={styles.mpt_slide}>
+                  <div>
+                    {n?.name || ''}({n?.unit || ''})
+                  </div>
+                  <h2 style={{ color: n?.color }}>
+                    {n?.val || 0.0}
+                    {/*n?.key === 'total_active_power' ? (n?.val*1000).toFixed(2) :*/}
+                  </h2>
+                </div>
+              );
+            })}
           </div>
-          <div className={styles.power_now}>
-            <h2>{nowPower}</h2>
-            <h3>{nowLight}</h3>
+          <div className={styles.message_power_echarts}>
+            <Echarts_power data={{ loadCure }} />
           </div>
-          <Echarts_power data={{ timeHourList, powerList, radiationList }} />
         </div>
         <Spin spinning={weatherLoading}>
           <div className={styles.weather}>

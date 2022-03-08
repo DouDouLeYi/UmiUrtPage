@@ -12,6 +12,7 @@ import {
   getListByCode,
   getDeviceStatusCount,
 } from '@/services/crystalball';
+import { getStationSide } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { SELECTSHOW, BUTTON, _diffMenuHandler } from './helper';
@@ -59,6 +60,7 @@ export default class CrystalBall extends controlMainBasePage {
       breakArr: [],
       dataStatusCountBody: {},
       nodeDetailData: {},
+      selectDept: {},
       assetNum: '',
       ifLoading: false,
       asideLoading: false,
@@ -127,6 +129,7 @@ export default class CrystalBall extends controlMainBasePage {
           {
             menulist: arr1,
             menuDefault: ifnum ? 291 : _defaultMenu,
+            selectDept: this.state.deptList[0] || {},
           },
           async () => {
             await this._windowsResize();
@@ -228,9 +231,13 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await allmessage(menuDefault);
+      let loadCureResponse = await getStationSide('pv-control', {
+        deptNums: [this.state.selectDept?.deptNum],
+      });
+
       if (response && response.statusCode === HttpCode.SUCCESS) {
         this.setState({
-          messageData: response,
+          messageData: { ...(response || {}), loadCure: loadCureResponse?.loadCure || [] },
           asideLoading: false,
           ifmessage: true,
           nowTime: moment().format('LT'),
@@ -532,10 +539,12 @@ export default class CrystalBall extends controlMainBasePage {
   }
   // 菜单切换 重新请求数据
   _onCascaderChange(option) {
+    const selectDept = this.state.deptList?.filter(d => d?.deptId === option)[0] || {};
     this.setState(
       {
         menuDefault: option,
         showNode: false,
+        selectDept,
       },
       async () => {
         await this._Message(false, true);
