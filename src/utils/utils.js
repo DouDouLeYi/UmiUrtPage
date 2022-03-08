@@ -1,8 +1,8 @@
-export const GetFileBase64 = file => {
+export const GetFileBase64 = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new window.FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
+    reader.onerror = (error) => reject(error);
   });
 };

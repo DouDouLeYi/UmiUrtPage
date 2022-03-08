@@ -16,7 +16,7 @@ const COMCheckSelect = forwardRef((_props = {}, ref) => {
 
   const _onInit = () => {
     let _list = [];
-    _.map(_props?.list || [], _l => {
+    _.map(_props?.list || [], (_l) => {
       if (_l?.deptId !== 0) {
         _list.push({ ..._l });
       }
@@ -41,7 +41,7 @@ const COMCheckSelect = forwardRef((_props = {}, ref) => {
     _props?.handelSwitchDeptSelect();
   };
 
-  const onCheckAllChange = e => {
+  const onCheckAllChange = (e) => {
     setState({
       checkedList: e.target.checked ? state.plainOptions : [],
       indeterminate: false,
@@ -49,7 +49,7 @@ const COMCheckSelect = forwardRef((_props = {}, ref) => {
     });
   };
 
-  const onChange = checkedList => {
+  const onChange = (checkedList) => {
     setState({
       checkedList,
       indeterminate: !!checkedList.length && checkedList.length < state.list?.length,

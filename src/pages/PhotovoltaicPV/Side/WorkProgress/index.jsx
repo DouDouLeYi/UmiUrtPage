@@ -34,7 +34,7 @@ function DishCom(props) {
   useEffect(() => {
     planProgress = meter.init(planRef.current);
     planProgress.setOption(getOption(finish, _allNum, PLAN_TEXT[planText]));
-    planProgress.on('click', param => {
+    planProgress.on('click', (param) => {
       //仪表盘点击
       param.type === 'click' &&
         hocModal.show(

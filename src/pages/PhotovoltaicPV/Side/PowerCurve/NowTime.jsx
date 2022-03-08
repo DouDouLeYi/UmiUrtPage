@@ -8,9 +8,7 @@ const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 
 export default function NowTime() {
   const state = useReactive({
-    nowTime: moment()
-      .local()
-      .format('HH:mm'),
+    nowTime: moment().local().format('HH:mm'),
     time: 1000,
   });
 
@@ -22,9 +20,7 @@ export default function NowTime() {
 
   useInterval(
     () => {
-      state.nowTime = moment()
-        .local()
-        .format('HH:mm');
+      state.nowTime = moment().local().format('HH:mm');
     },
     state.time,
     { immediate: false },

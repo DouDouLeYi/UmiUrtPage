@@ -39,22 +39,24 @@ export function _renderLabelWrap(params) {
           if (isShowError) {
             _item = newEventInfo[MARKER_LABEL_ICON[_t]?.key] || '';
           }
-          return (isMask
-          ? _item?.length && _item[0]?.eventType !== EVENT_ENUM.ENUM_XDYX
-          : eventNum[_t])
+          return (
+            isMask ? _item?.length && _item[0]?.eventType !== EVENT_ENUM.ENUM_XDYX : eventNum[_t]
+          )
             ? `<div key=${_i} class="${styles.label_wrap_slide} ${
                 enType?.length === 1 && isTest !== ISSHOW_MARKERINFO.true ? styles.lws_noBk : ''
               }">
-          <span class="${styles.lws_icon_wrap}" style="background: ${MARKER_LABEL_ICON[_t]?.color ||
-                ''}">
+          <span class="${styles.lws_icon_wrap}" style="background: ${
+                MARKER_LABEL_ICON[_t]?.color || ''
+              }">
             <img src=${MARKER_LABEL_ICON[_t]?.url || ''} class="${styles.lws_icon}" />
           </span>
           ${
             (isTest !== ISSHOW_MARKERINFO.false && enType?.length !== 1) || !isPol
               ? `<span class=${styles.lws_num}>
                 <span class=${styles.lws_num_left}>
-                  <span class=${styles.lws_num_text} style="background: ${MARKER_LABEL_ICON[_t]
-                  ?.color || ''}; color: ${_t === EVENT_CONTROL_ENUM.ENUM_ALERT ? '#000000' : ''}">
+                  <span class=${styles.lws_num_text} style="background: ${
+                  MARKER_LABEL_ICON[_t]?.color || ''
+                }; color: ${_t === EVENT_CONTROL_ENUM.ENUM_ALERT ? '#000000' : ''}">
                     ${isTest === ISSHOW_MARKERINFO.true ? MARKER_LABEL_ICON[_t]?.name : ''}
                   </span>
                   <b class=${styles.lws_num_n}>${
@@ -63,8 +65,9 @@ export function _renderLabelWrap(params) {
                 </span>
                 ${
                   isShowError
-                    ? `<span class=${styles.lws_num_right}>${(_item && _item?.value) ||
-                        ''}${(_item?.length && _item[0]?.content) || ''}</span>`
+                    ? `<span class=${styles.lws_num_right}>${(_item && _item?.value) || ''}${
+                        (_item?.length && _item[0]?.content) || ''
+                      }</span>`
                     : ''
                 }
                </span>`
@@ -87,8 +90,8 @@ export const enTypeCurData = ({ curData = {}, enTypeEnum = {} }) => {
   let eventInfo = curData?.deviceData?.eventInfo || [],
     arr = [];
   if (eventInfo?.length) {
-    _.map(Object.keys(EVENT_CONTROL_ENUM) || [], _eventType => {
-      let eventSlide = eventInfo.find(_s => _s?.eventType === _eventType);
+    _.map(Object.keys(EVENT_CONTROL_ENUM) || [], (_eventType) => {
+      let eventSlide = eventInfo.find((_s) => _s?.eventType === _eventType);
       let eventTypeEuit =
         _eventType === EVENT_ENUM.ENUM_XDYX
           ? MARKER_LABEL_ENUM[eventSlide?.eventType]
@@ -114,7 +117,7 @@ export const setEventNum = ({ curData = {}, selectIsClick = {}, enTypeEnum = {} 
   let eventNum = {},
     newData = enTypeCurData({ curData, enTypeEnum });
   const { deviceData = {}, enType = [] } = newData;
-  _.map(deviceData?.eventInfo || [], _t => {
+  _.map(deviceData?.eventInfo || [], (_t) => {
     const limit = _t?.eventType === EVENT_ENUM.ENUM_XDYX;
     let eventTypeEuit = limit
       ? MARKER_LABEL_ENUM[_t?.eventType]
@@ -124,7 +127,7 @@ export const setEventNum = ({ curData = {}, selectIsClick = {}, enTypeEnum = {} 
       eventNum[evt] = eventNum[evt] || 0;
     }
     if (enType.indexOf(evt) >= 0 && selectIsClick[evt]?.clickStatus) {
-      _.map(selectIsClick[evt]?.children || [], _v => {
+      _.map(selectIsClick[evt]?.children || [], (_v) => {
         if (_v.clickStatus && _v.key === eventTypeEuit) {
           eventNum[evt] += 1;
         }
@@ -159,7 +162,7 @@ export function _renderMarkerLabel(params) {
   } = params;
   let isCurData = JSON.stringify(curData) !== '{}';
   eventNum = isCurData ? setEventNum({ curData, selectIsClick, enTypeEnum }) : eventNum;
-  let checkEvent = Object.keys(eventNum).filter(v => eventNum[v] > 0);
+  let checkEvent = Object.keys(eventNum).filter((v) => eventNum[v] > 0);
   let domStr = _renderLabelWrap({ enType, isTest, eventNum, isPol, enTypeEnum });
   let isShowEquipmentInner = (curData?.deviceData && curData?.deviceData[equipmentInner]) || '';
   return `<div class="${`${styles.label_wrap} ${
@@ -176,9 +179,10 @@ export function _renderMarkerLabel(params) {
       class="${styles.label_wrap_inner} ${
     domStr.trim() && enType?.length <= 1 ? styles.label_wrap_inner_m : ''
   }"
-      style="color: ${(curData?.deviceData?.state &&
-        REVEAL_DATA[curData?.deviceData?.state]?.tColor) ||
-        REVEAL_DATA.run.tColor}"
+      style="color: ${
+        (curData?.deviceData?.state && REVEAL_DATA[curData?.deviceData?.state]?.tColor) ||
+        REVEAL_DATA.run.tColor
+      }"
     >
       ${
         curData?.type !== CONTROL_TYPE.G.key
@@ -248,9 +252,9 @@ export function _renderInfo({ name = '', curData = {}, enTypeEnum = {}, selectIs
     newEventInfo = {};
   let infoData = curData?.modelInfo || [],
     enType = (newCurData?.enType?.length && newCurData?.enType) || [];
-  let isTopLabel = Object.keys(eventNum).some(v => eventNum[v]);
+  let isTopLabel = Object.keys(eventNum).some((v) => eventNum[v]);
   const eventInfo = newCurData?.deviceData?.eventInfo || [];
-  _.map(eventInfo || [], _s => {
+  _.map(eventInfo || [], (_s) => {
     if (newEventInfo[_s?.eventType]) {
       newEventInfo[_s?.eventType].push({ ..._s });
     } else {
@@ -264,18 +268,22 @@ export function _renderInfo({ name = '', curData = {}, enTypeEnum = {}, selectIs
           <div class=${styles.title}>
             <div class=${styles.cit_title}>
               <div class=${styles.cit_title_status} style="
-                background: ${(curData?.deviceData?.state &&
-                  REVEAL_DATA[curData?.deviceData?.state]?.color) ||
-                  REVEAL_DATA.run.color}5b;
+                background: ${
+                  (curData?.deviceData?.state && REVEAL_DATA[curData?.deviceData?.state]?.color) ||
+                  REVEAL_DATA.run.color
+                }5b;
               ">
                 <div class=${styles.cit_title_status_big} style="
-                  background: ${(curData?.deviceData?.state &&
-                    REVEAL_DATA[curData?.deviceData?.state]?.color) ||
-                    REVEAL_DATA.run.color};
+                  background: ${
+                    (curData?.deviceData?.state &&
+                      REVEAL_DATA[curData?.deviceData?.state]?.color) ||
+                    REVEAL_DATA.run.color
+                  };
                 "></div>
               </div>
-              <span class="${styles.cit_title_name}" style="color: ${curData?.deviceData?.state &&
-    REVEAL_DATA[curData?.deviceData?.state]?.color}">
+              <span class="${styles.cit_title_name}" style="color: ${
+    curData?.deviceData?.state && REVEAL_DATA[curData?.deviceData?.state]?.color
+  }">
                 ${curData?.deviceData?.name || ''}
                 ${
                   xdyx
@@ -286,8 +294,9 @@ export function _renderInfo({ name = '', curData = {}, enTypeEnum = {}, selectIs
                 }
               </span>
             </div>
-            <div class=${styles.cit_close}>(<div class="${styles.cit_close_inner}">${curData
-    ?.deviceData?.realState || ''}</div>)</div>
+            <div class=${styles.cit_close}>(<div class="${styles.cit_close_inner}">${
+    curData?.deviceData?.realState || ''
+  }</div>)</div>
           </div>
           ${
             enType?.length
@@ -307,10 +316,12 @@ export function _renderInfo({ name = '', curData = {}, enTypeEnum = {}, selectIs
                    ? `<div class="${styles.top_label_lastChild}">
                   <span></span>
                   <span>
-                    <img class="${styles.top_label_lastChild_img}" src=${scheduleInfo?.avatar ||
-                       ''} onerror="${event => (event.target.src = ImageRes.default_head)}" />
-                    <span class="${styles.top_label_lastChild_name}">处理人：${scheduleInfo?.name ||
-                       ''}</span>
+                    <img class="${styles.top_label_lastChild_img}" src=${
+                       scheduleInfo?.avatar || ''
+                     } onerror="${(event) => (event.target.src = ImageRes.default_head)}" />
+                    <span class="${styles.top_label_lastChild_name}">处理人：${
+                       scheduleInfo?.name || ''
+                     }</span>
                   </span>
                 </div>`
                    : ''

@@ -8,7 +8,7 @@ import { setAuthorization } from '#/utils/authority';
 import { connect, history } from 'umi';
 
 const Login = ({ dispatch }) => {
-  const onFinish = async values => {
+  const onFinish = async (values) => {
     let res = await fakeAccountLogin({
       ...values,
       edition: 'W1.0',

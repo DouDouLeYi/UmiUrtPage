@@ -8,7 +8,7 @@ import routes from '../../../config/routes';
 const { Header, Content } = Layout;
 const { SubMenu } = Menu;
 
-const getIcon = icon => {
+const getIcon = (icon) => {
   if (typeof icon === 'string') {
     return <Icon type={icon} />;
   }
@@ -21,17 +21,17 @@ const getIcon = icon => {
 export default class Home extends Component {
   componentDidMount() {}
 
-  getNavMenuItems = menusData => {
+  getNavMenuItems = (menusData) => {
     if (!menusData) {
       return [];
     }
     return menusData
-      .filter(item => item.title)
-      .map(item => this.getSubMenuOrItem(item))
-      .filter(item => item);
+      .filter((item) => item.title)
+      .map((item) => this.getSubMenuOrItem(item))
+      .filter((item) => item);
   };
 
-  getSubMenuTitle = item => {
+  getSubMenuTitle = (item) => {
     const { title } = item;
     return item.icon ? (
       <span>
@@ -43,8 +43,8 @@ export default class Home extends Component {
     );
   };
 
-  getSubMenuOrItem = item => {
-    if (item.routes && item.routes.some(child => child.title)) {
+  getSubMenuOrItem = (item) => {
+    if (item.routes && item.routes.some((child) => child.title)) {
       return (
         <SubMenu title={this.getSubMenuTitle(item)} key={item.path}>
           {this.getNavMenuItems(item.routes)}
@@ -54,7 +54,7 @@ export default class Home extends Component {
     return <Menu.Item key={item.path}>{this.getMenuItemPath(item)}</Menu.Item>;
   };
 
-  getMenuItemPath = item => {
+  getMenuItemPath = (item) => {
     const { title } = item;
     const { location } = this.props;
     return (
@@ -75,8 +75,8 @@ export default class Home extends Component {
               mode="inline"
               theme="light"
               defaultOpenKeys={['/user', '/']}
-              onClick={item => {
-                const f = this.props.routeList.filter(n => item.key === `/${n.component}`);
+              onClick={(item) => {
+                const f = this.props.routeList.filter((n) => item.key === `/${n.component}`);
                 if (f.length > 0) {
                   this.props.dispatch({
                     type: 'global/onSaveGlobalMenuCode',

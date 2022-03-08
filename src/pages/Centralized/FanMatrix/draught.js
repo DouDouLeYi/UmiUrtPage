@@ -16,7 +16,7 @@ class Draught {
     this.clickAsset = '';
     this.spinLoding = true; //是否显示loading
   }
-  _onChangeNumber = type => {
+  _onChangeNumber = (type) => {
     if (!type) return;
     if (this.quantumObj[type]) {
       this.quantumObj[type] += 1;
@@ -27,7 +27,7 @@ class Draught {
 
   _onCompute = (tObj, m, keyArray, isAdd = true) => {
     let obj = { ...tObj };
-    _.forEach(keyArray, n => {
+    _.forEach(keyArray, (n) => {
       if (!m[n]) return;
       if (obj[n]) {
         if (isAdd) {
@@ -45,15 +45,15 @@ class Draught {
   };
 }
 
-Draught.getInstance = (function() {
+Draught.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new Draught();
     return instance;
   };
 })();
 
-Draught.prototype.clear = function() {
+Draught.prototype.clear = function () {
   //清空方法
   this.dataObj.clear();
   this.rectangleList = [];
@@ -70,7 +70,7 @@ Draught.prototype.clear = function() {
   this.spinLoding = true;
 };
 
-Draught.prototype.onEventSort = function(_arr) {
+Draught.prototype.onEventSort = function (_arr) {
   //将事件排序方法
   const _sortArr = (_arr || []).sort((a, b) => {
     return b.createAt - a.createAt;
@@ -78,12 +78,12 @@ Draught.prototype.onEventSort = function(_arr) {
   return _sortArr;
 };
 
-Draught.prototype.onLoading = function(bool, callBack) {
+Draught.prototype.onLoading = function (bool, callBack) {
   this.spinLoding = bool;
   callBack && callBack();
 };
 
-Draught.prototype.onIconSort = function(_arr) {
+Draught.prototype.onIconSort = function (_arr) {
   //将iconEvent排序
   const _sortArr = (_arr || []).sort((a, b) => {
     return MATRIX_FAN_EVENTINFO.indexOf(a) - MATRIX_FAN_EVENTINFO.indexOf(b);
@@ -91,25 +91,25 @@ Draught.prototype.onIconSort = function(_arr) {
   return _sortArr;
 };
 
-Draught.prototype.refreshData = function(_data, callBack) {
+Draught.prototype.refreshData = function (_data, callBack) {
   this.quantumObj = {};
   this.dataObj.clear();
   const fistItem = _data.length ? _.head(_data) : {};
   let modelInfo = {};
   //获取属性展示
   if (fistItem?.modelInfo) {
-    _.forEach(fistItem?.modelInfo, n => {
+    _.forEach(fistItem?.modelInfo, (n) => {
       modelInfo[n.key] = { ...(n || {}) };
     });
   }
   const tempObj = {}; //线路临时对象存储
 
   //循环获取数据
-  _.forEach(_data, m => {
+  _.forEach(_data, (m) => {
     if (m.deviceData?.assetNum) {
       this._onChangeNumber(m.deviceData?.state); //计算风机状态维度下的数量
       let array =
-        m.deviceData?.eventInfo?.map(n => {
+        m.deviceData?.eventInfo?.map((n) => {
           //获取单个风机有哪些事件类型
           this._onChangeNumber(n.eventType); //计算风机事件维度下的数量
           return n.eventType;
@@ -151,8 +151,8 @@ Draught.prototype.refreshData = function(_data, callBack) {
           tempObj[jiDianXianLu] = {
             type: jiDianXianLu,
             attribute: Object.keys(modelInfo)
-              .filter(n => n !== 'name')
-              .map(m1 => {
+              .filter((n) => n !== 'name')
+              .map((m1) => {
                 return { ...modelInfo[m1], type: m1 };
               })
               .sort((a, b) => a.sort > b.sort),
@@ -168,24 +168,24 @@ Draught.prototype.refreshData = function(_data, callBack) {
   callBack && callBack();
 };
 
-Draught.prototype.initDate = function(_data) {
+Draught.prototype.initDate = function (_data) {
   //存储数据
   const fistItem = _data.length ? _.head(_data) : {};
   let modelInfo = {};
   //获取属性展示
   if (fistItem?.modelInfo) {
-    _.forEach(fistItem?.modelInfo, n => {
+    _.forEach(fistItem?.modelInfo, (n) => {
       modelInfo[n.key] = { ...(n || {}) };
     });
   }
   const tempObj = {}; //线路临时对象存储
   let SORT_ARRAY = [],
     sortArr = [];
-  this._AttributeArray_ = Object.keys(modelInfo).filter(n => n !== 'name'); //线路模式下每条线的数据
+  this._AttributeArray_ = Object.keys(modelInfo).filter((n) => n !== 'name'); //线路模式下每条线的数据
   this._AttributeArray_.push('eDingGongLv');
   //循环获取数据
   //
-  _.forEach(_data, m => {
+  _.forEach(_data, (m) => {
     sortArr.push({
       sortedValue: m?.deviceData?.sortedValue || 1,
       jiDianXianLu: m?.deviceData?.jiDianXianLu || 'I',
@@ -193,7 +193,7 @@ Draught.prototype.initDate = function(_data) {
     if (m.deviceData?.assetNum) {
       this._onChangeNumber(m.deviceData?.state); //计算风机状态维度下的数量
       let array =
-        m.deviceData?.eventInfo?.map(n => {
+        m.deviceData?.eventInfo?.map((n) => {
           //获取单个风机有哪些事件类型
           this._onChangeNumber(n.eventType); //计算风机事件维度下的数量
           return n.eventType;
@@ -236,8 +236,8 @@ Draught.prototype.initDate = function(_data) {
           tempObj[jiDianXianLu] = {
             type: jiDianXianLu,
             attribute: Object.keys(modelInfo)
-              .filter(n => n !== 'name')
-              .map(m1 => {
+              .filter((n) => n !== 'name')
+              .map((m1) => {
                 return { ...modelInfo[m1], type: m1 };
               })
               .sort((a, b) => a.sort > b.sort),
@@ -250,13 +250,13 @@ Draught.prototype.initDate = function(_data) {
   });
   sortArr
     .sort((a, b) => a?.sortedValue - b?.sortedValue)
-    .map(m => {
+    .map((m) => {
       if (!SORT_ARRAY.includes(m?.jiDianXianLu)) {
         SORT_ARRAY.push(m?.jiDianXianLu);
       }
     });
-  this.lineList = SORT_ARRAY.map(n => tempObj[n] || {});
-  this.filterLineList = SORT_ARRAY.map(n => tempObj[n] || {});
+  this.lineList = SORT_ARRAY.map((n) => tempObj[n] || {});
+  this.filterLineList = SORT_ARRAY.map((n) => tempObj[n] || {});
 };
 
 /**
@@ -265,19 +265,19 @@ Draught.prototype.initDate = function(_data) {
  * @param type
  * @param filterArr
  */
-Draught.prototype.filterStructure = function(type, filterArr) {
+Draught.prototype.filterStructure = function (type, filterArr) {
   this.type = type;
   const filterStr = filterArr[0];
   this.filterArr = [...filterArr];
   if (filterStr) {
-    this.filterRectangleList = this.rectangleList.filter(m => {
+    this.filterRectangleList = this.rectangleList.filter((m) => {
       const itemData = this.dataObj.get(m);
       return type === 'state'
         ? itemData.state === filterStr
         : itemData.iconEvent.includes(filterStr);
     });
-    this.filterLineList = this.lineList.map(n => {
-      let arr = n?.children?.filter(m => {
+    this.filterLineList = this.lineList.map((n) => {
+      let arr = n?.children?.filter((m) => {
         const itemData = this.dataObj.get(m);
         return type === 'state'
           ? itemData.state === filterStr
@@ -290,13 +290,13 @@ Draught.prototype.filterStructure = function(type, filterArr) {
     this.filterLineList = [...this.lineList];
   }
 };
-Draught.prototype.onChangeSize = function(size) {
+Draught.prototype.onChangeSize = function (size) {
   this.reactSize = { ...size };
 };
 
-Draught.prototype.dataObjChange = function(tempObj) {
+Draught.prototype.dataObjChange = function (tempObj) {
   //修改结构体
-  Object.keys(tempObj).forEach(m => {
+  Object.keys(tempObj).forEach((m) => {
     let assObj = this.dataObj.get(m);
     if (assObj) {
       this.dataObj.set(m, { ...assObj, ...tempObj[m] });
@@ -304,24 +304,24 @@ Draught.prototype.dataObjChange = function(tempObj) {
   });
 };
 
-Draught.prototype.onMqttChange = function(_data, key, callBack) {
+Draught.prototype.onMqttChange = function (_data, key, callBack) {
   //接收mqtt
   if (key === `FanMatrix${MQTT_ENUM.MQTT_EVENT}`) {
     //mqtt事件的
-    const filterArray = _data?.data.filter(m => ['generate'].includes(m.deviceType));
-    _.forEach(filterArray, val => {
+    const filterArray = _data?.data.filter((m) => ['generate'].includes(m.deviceType));
+    _.forEach(filterArray, (val) => {
       let tempObj = {};
       const originItem = this.dataObj.get(val?.assetNum);
       if (originItem) {
         tempObj = { ...originItem };
         const hasIcon = (tempObj?.iconEvent || []).includes(val?.eventType);
-        const hasEvent = (tempObj?.eventInfo || []).filter(m => m.id === val?.id).length > 0;
+        const hasEvent = (tempObj?.eventInfo || []).filter((m) => m.id === val?.id).length > 0;
         if (val?.eventState === 'notEliminated') {
           //添加操作
           !hasIcon && (tempObj.iconEvent = [...(tempObj?.iconEvent || []), val.eventType]); //不存在添加
           if (hasEvent) {
             //存在更新数据
-            tempObj.eventInfo = (tempObj?.eventInfo || []).map(m => {
+            tempObj.eventInfo = (tempObj?.eventInfo || []).map((m) => {
               if (m.id === val.id) {
                 return { ...m, ...val };
               }
@@ -334,8 +334,9 @@ Draught.prototype.onMqttChange = function(_data, key, callBack) {
         } else {
           //删除操作
           this.quantumObj[val?.eventType] = (this.quantumObj[val?.eventType] || 1) - 1;
-          hasEvent && (tempObj.eventInfo = (tempObj?.eventInfo || []).filter(n => n.id !== val.id)); //存在删除
-          hasIcon && (tempObj.iconEvent = [...new Set(tempObj?.eventInfo.map(v => v.eventType))]); //存在删除
+          hasEvent &&
+            (tempObj.eventInfo = (tempObj?.eventInfo || []).filter((n) => n.id !== val.id)); //存在删除
+          hasIcon && (tempObj.iconEvent = [...new Set(tempObj?.eventInfo.map((v) => v.eventType))]); //存在删除
         }
         tempObj.eventInfo = this.onEventSort(tempObj.eventInfo);
         tempObj.iconEvent = this.onIconSort(tempObj.iconEvent);
@@ -350,7 +351,7 @@ Draught.prototype.onMqttChange = function(_data, key, callBack) {
   } else if (key === `FanMatrix${MQTT_ENUM.MQTT_EVENT_SCHEDULE}`) {
     //五个点的
     const itemData = { ...this.dataObj.get(_data?.assetNum) };
-    itemData.eventInfo = itemData?.eventInfo.map(val => {
+    itemData.eventInfo = itemData?.eventInfo.map((val) => {
       if (val?.id === _data?.eventInfoId) {
         return { ...val, ..._data };
       }
@@ -359,7 +360,7 @@ Draught.prototype.onMqttChange = function(_data, key, callBack) {
     this.dataObj.set(_data.assetNum, { ...itemData });
   } else if (key === `FanMatrix${MQTT_ENUM.MQTT_INDEXFANMESSAGE}`) {
     let tempObj = {};
-    _.forEach(_data.data || [], f => {
+    _.forEach(_data.data || [], (f) => {
       if (this.dataObj.get(f?.assetNum)) {
         const itemData = this.dataObj.get(f?.assetNum);
         if (this.quantumObj[itemData?.jiDianXianLu]) {
@@ -382,7 +383,7 @@ Draught.prototype.onMqttChange = function(_data, key, callBack) {
     const filterArray = _data.data;
     let isNeedFilter = false;
     if (filterArray.length) {
-      _.forEach(_data.data, item => {
+      _.forEach(_data.data, (item) => {
         let obj = { [item.code]: item.val };
         const originItem = this.dataObj.get(item?.assetNum);
         if (item.code === 'state') {

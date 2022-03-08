@@ -1,0 +1,32 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 13:02:32
+ * @FilePath /Users/yangli/topology-react/src/sugar/components/rightConfig.tsx
+ */
+import type { PropsWithChildren } from 'react';
+import React, { useMemo, useState } from 'react';
+import type { PanelProps } from './filePanel';
+import FilePanel from './filePanel';
+import MultiPanel from '@/pages/Sugar/candy/components/filePanel/multiPanel';
+import PenPanel from '@/pages/Sugar/candy/components/filePanel/penPanel';
+import styles from './index.less';
+
+function RightConfig(props: PropsWithChildren<PanelProps>) {
+  const { config } = props;
+  const [force, setForce] = useState(0);
+  useMemo(() => {
+    props.config.rightForceUpdate = () => {
+      setForce((v) => v + 1);
+    };
+  }, [props.config]);
+  const pens = config.getTopology()?.store.active ?? [];
+  return (
+    <div className={styles.ly_right_render}>
+      {pens.length === 0 ? <FilePanel config={props.config} /> : null}
+      {pens.length === 1 ? <PenPanel config={props.config} /> : null}
+      {pens.length > 1 ? <MultiPanel config={props.config} /> : null}
+    </div>
+  );
+}
+
+export default RightConfig;

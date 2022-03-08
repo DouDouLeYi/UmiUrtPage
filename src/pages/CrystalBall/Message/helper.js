@@ -28,7 +28,7 @@ const LOCUS_ARRAY = [
   -10,
 ];
 
-export const onGOption = function(fist = '5:10', sececd = '18:10', sunloc = '12:53') {
+export const onGOption = function (fist = '5:10', sececd = '18:10', sunloc = '12:53') {
   let legendData = []; // 底部可点击名字列表
   let series = []; // 图表显示数据的集合
   let serie = { name: 'weather', type: 'line', symbolSize: 0 };

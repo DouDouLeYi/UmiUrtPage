@@ -180,7 +180,7 @@ const BUTTON = [
 ];
 
 export const _diffMenuHandler = (val, tarr2) => {
-  val.forEach(item => {
+  val.forEach((item) => {
     if (item.label === '场站') {
       tarr2.push(item);
     } else if (item.children && item.children.length > 0) {

@@ -40,7 +40,7 @@ const ToolTipHoc = (WarpComComponent, styles) => {
             title={titleRender()} //浮窗展示内容 未选中状态不允许展示弹窗
             color={color} //背景色
             overlayClassName={style.overtooltip} //类名显示
-            getPopupContainer={triggerNode => triggerNode.parentNode} //是浮窗显示于父节点
+            getPopupContainer={(triggerNode) => triggerNode.parentNode} //是浮窗显示于父节点
             destroyTooltipOnHide={true} //关闭销毁元素
           >
             {warpRender()}

@@ -7,7 +7,7 @@ const RadioButton = Radio.Button; // outline | solid
 
 function DataDimension(props) {
   const { onChange, data } = props;
-  const handleChange = e => {
+  const handleChange = (e) => {
     onChange && onChange(e.target.value, data.type);
   };
   return (

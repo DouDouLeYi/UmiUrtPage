@@ -12,8 +12,8 @@ export default function RealTime({ data, rightData }) {
   const [selectResult, setSelectResult] = useState([]);
   const ref = useRef();
 
-  const setEcharts = arr => {
-    let resultData = data.filter(val => !(arr ? arr : selectResult).includes(val.name));
+  const setEcharts = (arr) => {
+    let resultData = data.filter((val) => !(arr ? arr : selectResult).includes(val.name));
     let option = myChart ? getOption([...resultData], true, rightData, 20, 30, 20) : {};
     myChart && myChart.setOption(option, true);
   };
@@ -35,10 +35,10 @@ export default function RealTime({ data, rightData }) {
     setEcharts();
   }, [data, rightData]);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     let arr = [...selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }

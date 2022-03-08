@@ -56,14 +56,14 @@ const RightSidebar = forwardRef(
       if (deptViewType) return OPTION_LIST[deptViewType] || [];
     };
 
-    const voiceStr = n => {
+    const voiceStr = (n) => {
       return `${moment(n?.createTime || '').format('YYYY-MM-DD HH:mm:ss')} ${n?.description || ''}`;
     };
 
     const changeFaultModal = () => {
       SlideInModal.dismiss();
       let { faultObj, voiceArr } = state;
-      _.map(Object.keys(faultObj) || [], id => {
+      _.map(Object.keys(faultObj) || [], (id) => {
         if (voiceArr.indexOf(id) !== -1) {
           delete faultObj[id];
         }
@@ -79,7 +79,7 @@ const RightSidebar = forwardRef(
         voiceArr.push(cur.id);
       }
       state.voiceArr = voiceArr;
-      let faultData = voiceArr.map(n => {
+      let faultData = voiceArr.map((n) => {
         const _slide = { ...(faultObj[n] || {}) };
         return {
           ..._slide,
@@ -109,9 +109,9 @@ const RightSidebar = forwardRef(
         voiceArr = [];
       // 故障弹框
       if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}` && res instanceof Array) {
-        _.map(res || [], _d => {
+        _.map(res || [], (_d) => {
           if (checkDeptList.includes(_d?.deptNum)) {
-            _.map(_d?.dataList || [], _l => {
+            _.map(_d?.dataList || [], (_l) => {
               const { alertClassify = '', id = '', confirmed } = _l,
                 classifyList = ['异常', '事故'],
                 isConfirmed = Number(confirmed);
@@ -124,7 +124,7 @@ const RightSidebar = forwardRef(
         });
 
         state.faultObj = obj;
-        let faultData = Object.keys(obj).map(key1 => {
+        let faultData = Object.keys(obj).map((key1) => {
           return obj[key1];
         });
         // 故障弹框 参数 -> params 组件
@@ -137,7 +137,7 @@ const RightSidebar = forwardRef(
       clientMqtt({ list: MQTT_LIST, callBack: _clientMessage, prefix });
     };
 
-    const getData = response => {
+    const getData = (response) => {
       //获取接口数据
       state.requestData = [];
       state.errorMsg = '';
@@ -155,7 +155,7 @@ const RightSidebar = forwardRef(
 
     const _onInit = async () => {
       let projectTypeList = [];
-      _.forEach(deptList || [], _d => {
+      _.forEach(deptList || [], (_d) => {
         if (_d?.deptNum === 'all') return;
         if (!projectTypeList?.includes(_d?.projectType)) {
           projectTypeList.push(_d?.projectType || '');
@@ -187,7 +187,7 @@ const RightSidebar = forwardRef(
       voice.destory();
     });
 
-    const headFun = async type => {
+    const headFun = async (type) => {
       //箭头点击显示二级页面
       if (state.deptViewType === OPTION_ENUM.ENUM_PHOTOVOLTAIC) {
         hocModal.show(
@@ -213,7 +213,7 @@ const RightSidebar = forwardRef(
           (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
 
         const crumbsArr = response.parentMessage?.length
-          ? _.map(response.parentMessage, item => ({
+          ? _.map(response.parentMessage, (item) => ({
               name: item.assetName,
               id: item.assetNum,
               data: item,
@@ -221,9 +221,9 @@ const RightSidebar = forwardRef(
           : [];
         hocModal.show(
           {
-            title: `${state.modalTitle.deptName || ''}#${firstParent ||
-              firstEquipment.assetName ||
-              ''}`,
+            title: `${state.modalTitle.deptName || ''}#${
+              firstParent || firstEquipment.assetName || ''
+            }`,
             closeIcon: ImageRes.close,
             type,
             crumbsColor: '#18a0fb',
@@ -239,7 +239,7 @@ const RightSidebar = forwardRef(
       }
     };
 
-    const setModalParam = param => {
+    const setModalParam = (param) => {
       //给二级弹窗传值的方法
       state.paramData = param;
     };
@@ -262,7 +262,7 @@ const RightSidebar = forwardRef(
             assetInfo: { assetType = '', assetNum = '', deptNum = '' },
           },
         } = obj;
-        const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
+        const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
         state.modalTitle = _nowDept;
         state.equipmentData = { ...slide };
         dispatch({
@@ -307,7 +307,7 @@ const RightSidebar = forwardRef(
     const renderContent = () => {
       const datalist = getDataList();
       let projectList = [];
-      deptList.forEach(_d => {
+      deptList.forEach((_d) => {
         if (_d?.projectType && !projectList?.includes(_d?.projectType)) {
           projectList.push(_d?.projectType || '');
         }
@@ -329,7 +329,7 @@ const RightSidebar = forwardRef(
                 !deptInfo?.projectType &&
                 projectList?.length > 1 ? (
                   <div className={styles.title_switch}>
-                    {['风电', '光伏'].map(_v => {
+                    {['风电', '光伏'].map((_v) => {
                       return (
                         <span
                           key={_v}
@@ -347,11 +347,7 @@ const RightSidebar = forwardRef(
                 <img src={ImageRes.back} onClick={() => headFun(type)} />
               </div>
             </div>
-            {(isArray(data) ? (
-              data?.length
-            ) : (
-              data
-            )) ? (
+            {(isArray(data) ? data?.length : data) ? (
               <ItemComponent
                 setModalParam={setModalParam}
                 data={data}

@@ -29,7 +29,7 @@ export default class ChartControl extends React.Component {
 
   async componentDidMount() {
     this.setState({
-      iconList: ICON_LIST.filter(_t => _t.show.includes(this.state.pageOperate)),
+      iconList: ICON_LIST.filter((_t) => _t.show.includes(this.state.pageOperate)),
     });
     if (this.state.pageOperate === CHART_EVENT.ENUM_DEPTVIEW) {
       this.chartCenter = this.chart && this.chart?.getCenter();
@@ -40,13 +40,13 @@ export default class ChartControl extends React.Component {
     }
 
     this.setFullscreen();
-    FS_CHANGE.forEach(item => {
+    FS_CHANGE.forEach((item) => {
       window.addEventListener(item, this.setFullscreen);
     });
   }
 
   componentWillUnmount() {
-    FS_CHANGE.forEach(item => {
+    FS_CHANGE.forEach((item) => {
       window.removeEventListener(item, this.setFullscreen);
     });
   }
@@ -70,7 +70,7 @@ export default class ChartControl extends React.Component {
     });
   };
 
-  controlChange = slide => {
+  controlChange = (slide) => {
     let { pageOperate } = this.state;
     let { tabs } = this.props;
     let isMaxAndMin =
@@ -87,9 +87,9 @@ export default class ChartControl extends React.Component {
       slide.type === CHART_EVENT.ENUM_DEPTVIEW_CIRCUIT
     ) {
       // TODO
-      this.props.handelTabView(tabs.filter(_t => _t?.deptViewType === slide?.current)[0]);
+      this.props.handelTabView(tabs.filter((_t) => _t?.deptViewType === slide?.current)[0]);
     } else if (slide.type === CHART_EVENT.ENUM_DEPTVIEW_CIRCUIT) {
-      this.props.handelTabView(tabs.filter(_t => _t?.deptViewType === slide?.current)[0]);
+      this.props.handelTabView(tabs.filter((_t) => _t?.deptViewType === slide?.current)[0]);
     } else if (slide.type === CHART_EVENT.ENUM_CAMERA) {
       Message.warning('此功能暂未开放');
     } else if (isMaxAndMin && pageOperate === CHART_EVENT.ENUM_DEPTVIEW) {
@@ -105,7 +105,7 @@ export default class ChartControl extends React.Component {
   openSwitch = (slide = {}) => {
     let { iconList } = this.state;
     let _iconList = [...iconList];
-    _iconList = _.map(_iconList || [], _t => {
+    _iconList = _.map(_iconList || [], (_t) => {
       let _slide = { ..._t };
       if (_slide?.type === slide?.type) {
         _slide.isShowChildren = !_t?.isShowChildren;
@@ -129,7 +129,7 @@ export default class ChartControl extends React.Component {
   };
 
   // 场站
-  AMapChange = data => {
+  AMapChange = (data) => {
     this.zoom = this.chart && this.chart.getZoom();
     this.zoom += ADD_AND_SUB[data.type] ? 0.3 : -0.3;
     if (this.zoom >= 15 || this.zoom <= 9) {
@@ -139,7 +139,7 @@ export default class ChartControl extends React.Component {
   };
 
   // 一次接线图
-  wiringChange = data => {
+  wiringChange = (data) => {
     this.zoom = ADD_AND_SUB[data.type] ? 1.5 : 0.5;
     this.chart && this.chart?.scale(this.zoom);
   };
@@ -214,7 +214,7 @@ export default class ChartControl extends React.Component {
               <QueueAnim className={style.switch_tab} type={['left', 'left']} duration={200}>
                 {_isShowChildren ? (
                   <div key="chart_control" className={style.chartControl_slide_container}>
-                    {(item?.children || []).map(_t => {
+                    {(item?.children || []).map((_t) => {
                       return this.renderIconBox(_t);
                     })}
                   </div>

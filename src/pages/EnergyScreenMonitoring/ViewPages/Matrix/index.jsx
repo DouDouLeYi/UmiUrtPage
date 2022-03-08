@@ -134,9 +134,9 @@ class Matrix extends React.Component {
     this.MQTTStatusCountKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_STATUS_COUNT.key}`;
     this.MQTTDeptSumKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_NUM.key}`;
     this.MQTTDataObj[key] = { ...(this.MQTTDataObj[key] || {}) };
-    _.map(res || [], _d => {
+    _.map(res || [], (_d) => {
       if ((this.props.checkDeptList || []).includes(_d?.deptNum)) {
-        _.map(_d?.dataList || [], _l => {
+        _.map(_d?.dataList || [], (_l) => {
           let _code = '';
           switch (key) {
             case this.MQTTDeptMessageKey:
@@ -224,7 +224,7 @@ class Matrix extends React.Component {
     if (res?.statusCode === HttpCode?.SUCCESS) {
       let siteSingleIds = {},
         siteSingleData = {};
-      _.map(res?.dataList || [], _t => {
+      _.map(res?.dataList || [], (_t) => {
         siteSingleIds[_t?.systemType] = {
           latitude: _t?.latitude || 0,
           longitude: _t?.longitude || 0,
@@ -233,7 +233,7 @@ class Matrix extends React.Component {
           ids: [],
           isAway: true,
         };
-        _.map(_t?.dataList || [], _s => {
+        _.map(_t?.dataList || [], (_s) => {
           if (!siteSingleIds[_t?.systemType].ids.includes(_s?.assetInfo?.assetNum)) {
             siteSingleIds[_t?.systemType].ids.push(_s?.assetInfo?.assetNum);
           }
@@ -281,7 +281,7 @@ class Matrix extends React.Component {
     let res = await getDeptNum(params),
       deptSum = {};
     if (res?.statusCode === HttpCode?.SUCCESS) {
-      _.map(res?.data || [], _d => {
+      _.map(res?.data || [], (_d) => {
         deptSum[_d?.deptNum] = { ...(_d || {}) };
       });
     }
@@ -322,7 +322,7 @@ class Matrix extends React.Component {
         siteLoading: true,
         filterObj: {
           typeKey: isTrue ? Object.keys(this.state.partRes) : [obj?.activeParts?.typeKey || ''],
-          states: [...obj?._activeStatus.values()].map(_s => _s?.status || ''),
+          states: [...obj?._activeStatus.values()].map((_s) => _s?.status || ''),
         },
       },
       () => {

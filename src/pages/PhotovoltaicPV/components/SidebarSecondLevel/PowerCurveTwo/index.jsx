@@ -123,10 +123,10 @@ function PowerCurveTwo(props) {
       //mqtt推来的曲线
       const time = mqttData[0]?.time || '';
       //如果是从总场站进来的
-      _.forEach(mqttData, mq => {
+      _.forEach(mqttData, (mq) => {
         const oldSlide = state.allTitleDataObj[mq?.deptNum || ''];
         if (!oldSlide) return;
-        _.forEach(mq?.list || [], item => {
+        _.forEach(mq?.list || [], (item) => {
           const _code = item.code,
             loadCode = state.deptLoadObj[oldSlide.projectType].loadChildren[_code];
           if (loadCode && !loadCode?.listObj[time]) {
@@ -152,7 +152,7 @@ function PowerCurveTwo(props) {
       setEcharts();
     } else {
       //mqtt推来的标题
-      _.forEach(mqttData, item => {
+      _.forEach(mqttData, (item) => {
         const _old = state.allTitleDataObj[item?.deptNum];
         if (_old) {
           _.forEach(item?.dataList, ({ code, value }) => {
@@ -165,7 +165,7 @@ function PowerCurveTwo(props) {
               } else {
                 irradianceNum.includes(item?.deptNum) &&
                   irradianceNum.splice(
-                    _.findIndex(irradianceNum, item1 => item1 === item?.deptNum),
+                    _.findIndex(irradianceNum, (item1) => item1 === item?.deptNum),
                     1,
                   ); //包含删除
               }
@@ -209,7 +209,7 @@ function PowerCurveTwo(props) {
     let _deptLoadObj = {},
       _irradianceNum = [],
       _allTitleDataObj = {};
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       let newSlide = {
         loadChildren: {},
         nodeChildren: {},
@@ -217,14 +217,14 @@ function PowerCurveTwo(props) {
       };
 
       _allTitleDataObj[item?.deptNum] = { projectType: item?.projectType || '', nodeChildren: {} };
-      _.forEach(item?.nodeList || [], _n => {
+      _.forEach(item?.nodeList || [], (_n) => {
         _allTitleDataObj[item?.deptNum].nodeChildren[_n?.key] = { ..._n };
         newSlide.nodeChildren[_n?.key] = { ...(_n || {}) };
       });
 
-      _.forEach(item?.dataList || [], _n => {
+      _.forEach(item?.dataList || [], (_n) => {
         let listObj = {};
-        _.forEach(_n?.list || [], _l => {
+        _.forEach(_n?.list || [], (_l) => {
           listObj[_l?.time] = { ...(_l || {}) };
         });
         newSlide.loadChildren[_n?.key] = {
@@ -249,7 +249,7 @@ function PowerCurveTwo(props) {
       }
 
       if (item.nodeList?.length) {
-        _.forEach(item.nodeList || [], _n => {
+        _.forEach(item.nodeList || [], (_n) => {
           if (_deptLoadObj[item?.projectType].nodeChildren[_n?.key]) {
             _deptLoadObj[item?.projectType].nodeChildren[_n?.key].val += Number(_n?.val || 0);
           } else {
@@ -263,10 +263,10 @@ function PowerCurveTwo(props) {
             Number(_n?.val || 0) && _irradianceNum.push(item?.deptNum || '');
           }
         });
-        _.forEach(item.dataList || [], _n => {
+        _.forEach(item.dataList || [], (_n) => {
           if (deptInfo?.projectType !== '风电' && _n?.key === 'total_fan_predict_power') return;
           let isK = _deptLoadObj[item?.projectType].loadChildren[_n?.key];
-          _.forEach(_n?.list || [], _t => {
+          _.forEach(_n?.list || [], (_t) => {
             if (Number(_t?.value) && fzd?.includes(_n?.key)) {
               if (_deptLoadObj[item?.projectType].irradianceNum[_t?.time]) {
                 _deptLoadObj[item?.projectType].irradianceNum[_t?.time] += 1;
@@ -276,7 +276,7 @@ function PowerCurveTwo(props) {
             }
           });
           if (isK) {
-            _.forEach(_n?.list || [], _l => {
+            _.forEach(_n?.list || [], (_l) => {
               if (isK?.listObj[_l?.time]) {
                 isK.listObj[_l?.time].value += Number(_l?.value || 0);
               } else {
@@ -285,7 +285,7 @@ function PowerCurveTwo(props) {
             });
           } else {
             let listObj = {};
-            _.forEach(_n?.list || [], _l => {
+            _.forEach(_n?.list || [], (_l) => {
               listObj[_l?.time] = { ...(_l || {}), value: Number(_l?.value || 0) };
             });
             _deptLoadObj[item?.projectType].loadChildren[_n?.key] = {
@@ -298,8 +298,8 @@ function PowerCurveTwo(props) {
       }
     });
 
-    _.forEach(Object.values(_deptLoadObj || {}), _d => {
-      _.forEach(Object.values(_d?.nodeChildren || {}), _n => {
+    _.forEach(Object.values(_deptLoadObj || {}), (_d) => {
+      _.forEach(Object.values(_d?.nodeChildren || {}), (_n) => {
         if (fzd?.includes(_n?.key) && _irradianceNum?.length > 1) {
           _n.val = _n?.val / _irradianceNum?.length;
         }
@@ -307,14 +307,14 @@ function PowerCurveTwo(props) {
           _n.val = _n?.val / Object.keys(_d?.children || {})?.length || 1;
         }
       });
-      _.forEach(Object.values(_d?.loadChildren || {}), _n => {
+      _.forEach(Object.values(_d?.loadChildren || {}), (_n) => {
         if (fzd?.includes(_n?.key) && _irradianceNum?.length > 1) {
-          _.forEach(Object.values(_n?.listObj || {}), _l => {
+          _.forEach(Object.values(_n?.listObj || {}), (_l) => {
             _l.value = _l?.value / _irradianceNum?.length;
           });
         }
         if (_n?.key === 'total_fan_avg_speed') {
-          _.forEach(Object.values(_n?.listObj || {}), _l => {
+          _.forEach(Object.values(_n?.listObj || {}), (_l) => {
             _l.value = _l?.value / Object.keys(_d?.children || {})?.length || 1;
           });
         }
@@ -327,7 +327,7 @@ function PowerCurveTwo(props) {
 
   const onInit = async () => {
     let _projectList = [];
-    deptList.forEach(_d => {
+    deptList.forEach((_d) => {
       if (_d?.projectType && !_projectList?.includes(_d?.projectType)) {
         _projectList.push(_d?.projectType || '');
       }
@@ -361,11 +361,11 @@ function PowerCurveTwo(props) {
     };
   }, []);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     //图标点击
     let arr = [...state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }
@@ -373,7 +373,7 @@ function PowerCurveTwo(props) {
     setEcharts();
   };
 
-  const changeEcharts = _deptNum => {
+  const changeEcharts = (_deptNum) => {
     //轮播点击
     state.activeKey = _deptNum;
     setEcharts(_deptNum);
@@ -402,7 +402,7 @@ function PowerCurveTwo(props) {
               <div className={styles.PowerCurve_chartBox}>
                 {!deptInfo?.projectType && state.projectList?.length > 1 ? (
                   <div className={styles.PowerCurve_chartBox_switch}>
-                    {['风电', '光伏'].map(_v => {
+                    {['风电', '光伏'].map((_v) => {
                       return (
                         <span
                           key={_v}
@@ -464,7 +464,7 @@ function PowerCurveTwo(props) {
                         slidesToScroll={6}
                         dots={false}
                         accessibility={true} //可通过键盘控制
-                        afterChange={progress => {
+                        afterChange={(progress) => {
                           (state.countProgress = progress),
                             (state.isNext =
                               progress ===
@@ -485,7 +485,7 @@ function PowerCurveTwo(props) {
                           .map((item, index) => {
                             const _data = _.find(
                               deptList,
-                              _item => _item?.deptNum === item?.deptNum,
+                              (_item) => _item?.deptNum === item?.deptNum,
                             );
                             return (
                               <Fragment key={index}>
@@ -506,7 +506,7 @@ function PowerCurveTwo(props) {
                       <MyIcon
                         type="iconios-arrow-down1"
                         className={`${styles.cutStyle} ${state.isNext ? styles.disable : ''}`}
-                        onClick={event => {
+                        onClick={(event) => {
                           state.isNext ? event.preventDefault : carouselRef.current.next();
                         }}
                       />

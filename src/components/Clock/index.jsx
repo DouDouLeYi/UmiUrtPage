@@ -9,11 +9,7 @@ function NowTime() {
   const getTime = () => {
     setDate(moment().format('YYYY.MM.DD'));
     setWeek(moment().format('dddd'));
-    setTime(
-      moment()
-        .local()
-        .format('HH:mm:ss'),
-    );
+    setTime(moment().local().format('HH:mm:ss'));
   };
 
   useEffect(() => {

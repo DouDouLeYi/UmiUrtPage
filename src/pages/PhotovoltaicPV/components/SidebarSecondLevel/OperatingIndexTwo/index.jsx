@@ -59,7 +59,7 @@ function OperatingIndexTwo(props = {}) {
       let _prSum = 0;
       _.forEach(response.data, ({ deptNum = '', dataList = ([] = []), projectType = '' }) => {
         state.codeArr.push(deptNum);
-        _.forEach(dataList, item => {
+        _.forEach(dataList, (item) => {
           const isPr = item?.code === CODE_ENUM.PR && item?.val;
           if (countUnits[item.code]) {
             countUnits[item.code] += (item.val * 1).toFixed(2) * 1;
@@ -78,7 +78,7 @@ function OperatingIndexTwo(props = {}) {
       //获取第一个场站的pr趋势的下标
       const _tendencyIndex = _.findIndex(
         response.data[0]?.dataList,
-        item => item.code === CODE_ENUM.PRLOADCURELIST,
+        (item) => item.code === CODE_ENUM.PRLOADCURELIST,
       );
 
       // 循环所有场站，求时间总和
@@ -111,13 +111,13 @@ function OperatingIndexTwo(props = {}) {
     state.loading = false;
   };
 
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     //连接mqtt
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
-      _.forEach(dataList, item => {
+      _.forEach(dataList, (item) => {
         const _code = item?.code; //获取code
         if (mapObj.get(deptNum)) {
-          const _index = _.findIndex(mapObj.get(deptNum).dataList, _item => _item.code === _code); //获取mqtt推过来要更改的下标
+          const _index = _.findIndex(mapObj.get(deptNum).dataList, (_item) => _item.code === _code); //获取mqtt推过来要更改的下标
           const arr = mapObj.get(deptNum).dataList;
           state.countUnits[_code] =
             state.countUnits[_code] * 1 - arr[_index].val * 1 + item?.value * 1;
@@ -144,13 +144,13 @@ function OperatingIndexTwo(props = {}) {
     state.activeProjectType = text;
     state.activeList = [].concat(
       [],
-      deptList?.filter(_d => _d?.projectType === state.activeProjectType) || [],
+      deptList?.filter((_d) => _d?.projectType === state.activeProjectType) || [],
     );
   };
 
   useEffect(() => {
     let _projectList = [];
-    deptList.forEach(_d => {
+    deptList.forEach((_d) => {
       if (_d?.projectType && !_projectList?.includes(_d?.projectType)) {
         _projectList.push(_d?.projectType || '');
       }
@@ -166,7 +166,7 @@ function OperatingIndexTwo(props = {}) {
     };
   }, []);
 
-  const goPhotovoltaic = obj => {
+  const goPhotovoltaic = (obj) => {
     OnHistory({
       path: obj?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
       params: {
@@ -236,10 +236,10 @@ function OperatingIndexTwo(props = {}) {
   const showValue = (value, num) => (!isNaN(value) ? getDecimals(value, num) : value);
 
   //获取总值
-  const getUnits = key => state.countUnits[key];
+  const getUnits = (key) => state.countUnits[key];
 
   //展示value
-  const getValue = val => (val ? val.toFixed(2) : '--');
+  const getValue = (val) => (val ? val.toFixed(2) : '--');
 
   return (
     <div className={styles.operatingWrap}>
@@ -249,7 +249,7 @@ function OperatingIndexTwo(props = {}) {
         <Fragment>
           {!deptInfo?.projectType && state.projectList?.length > 1 ? (
             <div className={styles.PowerCurve_chartBox_switch}>
-              {['风电', '光伏'].map(_v => {
+              {['风电', '光伏'].map((_v) => {
                 return (
                   <span
                     key={_v}

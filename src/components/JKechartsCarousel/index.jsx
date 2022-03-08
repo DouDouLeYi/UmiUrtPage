@@ -72,13 +72,13 @@ function JKechartsCarousel({}) {
           slidesToScroll={6}
           dots={false}
           accessibility={true} //可通过键盘控制
-          afterChange={progress => {
+          afterChange={(progress) => {
             (state.countProgress = progress), (state.isNext = progress === state.data.length - 6);
           }}
           infinite={false}
         >
           {state.data.map((item, index) => {
-            const _data = _.find(deptList, _item => _item?.deptNum === item?.deptNum);
+            const _data = _.find(deptList, (_item) => _item?.deptNum === item?.deptNum);
             return (
               <Fragment key={index}>
                 <CurveEcharts
@@ -98,7 +98,7 @@ function JKechartsCarousel({}) {
         <MyIcon
           type="iconios-arrow-down1"
           className={`${styles.cutStyle} ${state.isNext ? styles.disable : ''}`}
-          onClick={event => {
+          onClick={(event) => {
             state.isNext ? event.preventDefault : carouselRef.current.next();
           }}
         />

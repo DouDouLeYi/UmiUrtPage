@@ -45,7 +45,7 @@ export default class Monitor extends React.Component {
   };
 
   // 组件加载完毕
-  getData = node => {
+  getData = (node) => {
     if (this.state.pageOperate === OPERATE_ENUM.OPERATE_FAN_MATRIX && this.state.chart === node) {
       return;
     }
@@ -86,16 +86,16 @@ export default class Monitor extends React.Component {
         ) : null}
 
         {pageOperate === OPERATE_ENUM.OPERATE_STATION ? (
-          <AirForce ref={this.DeptView} {...this.props} getData={node => this.getData(node)} />
+          <AirForce ref={this.DeptView} {...this.props} getData={(node) => this.getData(node)} />
         ) : null}
         {pageOperate === OPERATE_ENUM.OPERATE_DIAGRAM ? (
-          <Wiring ref={this.WiringDiagram} {...this.props} getData={node => this.getData(node)} />
+          <Wiring ref={this.WiringDiagram} {...this.props} getData={(node) => this.getData(node)} />
         ) : null}
         {pageOperate === OPERATE_ENUM.OPERATE_FAN_MATRIX ? (
           <FanMatrix
             childRef={this.DeptFanView}
             {...this.props}
-            getData={node => this.getData(node)}
+            getData={(node) => this.getData(node)}
           />
         ) : null}
       </div>

@@ -11,8 +11,9 @@ class Speech {
 
   // 语音播报的函数
   handleSpeak(slide = {}) {
-    const content = `${moment(slide?.createAt || '').format('YYYY-MM-DD HH:mm:ss')} ${slide?.name ||
-      ''}通讯故障：${slide?.content || ''}`;
+    const content = `${moment(slide?.createAt || '').format('YYYY-MM-DD HH:mm:ss')} ${
+      slide?.name || ''
+    }通讯故障：${slide?.content || ''}`;
     msg.text = content || '';
     msg.volume = 1; // 音量：1
     msg.rate = 1; // 语速：1
@@ -34,18 +35,18 @@ class Speech {
   }
 }
 
-Speech.getInstance = (function() {
+Speech.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new Speech();
     return instance;
   };
 })();
 
 // 播放
-Speech.prototype.playVoice = function(list = []) {
+Speech.prototype.playVoice = function (list = []) {
   const _list = [];
-  _.map(list || [], _t => {
+  _.map(list || [], (_t) => {
     if (!this.allSpeechList.get(_t?.id)) {
       this.allSpeechList.set(_t?.id, { ..._t });
       _list.push({ ..._t });
@@ -53,7 +54,7 @@ Speech.prototype.playVoice = function(list = []) {
   });
 
   const _slide = { ..._list[0] };
-  _.map(_list || [], _t => {
+  _.map(_list || [], (_t) => {
     if (!this.speechList.size) {
       this.handleSpeak(_slide);
     }
@@ -62,26 +63,26 @@ Speech.prototype.playVoice = function(list = []) {
 };
 
 // 暂停
-Speech.prototype.stopVoice = function() {
+Speech.prototype.stopVoice = function () {
   // msg.text = e;
   // msg.lang = "zh-CN";
   synth.pause();
 };
 
 // 添加
-Speech.prototype.addVoice = function(slide = {}) {
+Speech.prototype.addVoice = function (slide = {}) {
   if (!this.speechList.get(slide?.id)) {
     this.speechList.set(slide?.id, { ...slide });
   }
 };
 
 // 删除
-Speech.prototype.delectVoice = function(slide = {}) {
+Speech.prototype.delectVoice = function (slide = {}) {
   this.speechList.delete(slide?.id);
 };
 
 // 清空队列
-Speech.prototype.clearSpeech = function() {
+Speech.prototype.clearSpeech = function () {
   synth.cancel(msg);
   this.speechList.clear();
   this.allSpeechList.clear();

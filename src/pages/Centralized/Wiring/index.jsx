@@ -10,7 +10,7 @@ import { MQTT_TYPE_ENUM } from '../helper';
 import { MQTT_TIMERS } from '@/pages/Centralized/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
-import WiringCom from '@/components/Wiring';
+import NewWiringCom from '@/pages/Sugar/WiringCom';
 
 const MQTT_ENUM = {
   MQTT_ENUM_WIRING: 'wiringDiagram',
@@ -43,7 +43,7 @@ export default class Wiring extends controlMainBasePage {
   fdFun = (res, key = '') => {
     let cur = this.mqttData[key];
     if (cur) {
-      (res?.data || []).forEach(item => {
+      (res?.data || []).forEach((item) => {
         cur.dataIds[item.assetNum] = {
           ...item,
           id: item?.assetNum,
@@ -53,7 +53,7 @@ export default class Wiring extends controlMainBasePage {
       this.mqttData[key] = cur;
     } else {
       let obj = {};
-      (res?.data || []).forEach(n => {
+      (res?.data || []).forEach((n) => {
         obj[n.assetNum] = {
           ...n,
           id: n?.assetNum,
@@ -71,9 +71,9 @@ export default class Wiring extends controlMainBasePage {
     this.timeoutFlag = true;
     this.timerMqtt = setTimeout(() => {
       if (Object.keys(this.mqttData).length) {
-        Object.keys(this.mqttData).forEach(_key => {
+        Object.keys(this.mqttData).forEach((_key) => {
           this.getMqttData(
-            Object.keys(this.mqttData[_key].dataIds).map(n => {
+            Object.keys(this.mqttData[_key].dataIds).map((n) => {
               return this.mqttData[_key].dataIds[n];
             }),
             _key,
@@ -211,7 +211,7 @@ export default class Wiring extends controlMainBasePage {
         {spinLoading ? (
           <div className={style.full_style}>{this._onLoadingRender(false, true)}</div>
         ) : (
-          <WiringCom getData={this.props.getData} response={data} ref={this.wiringRef} />
+          <NewWiringCom response={data} ref={this.wiringRef} getData={this.props.getData} />
         )}
       </div>
     );

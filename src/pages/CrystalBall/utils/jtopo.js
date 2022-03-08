@@ -14,13 +14,13 @@
 /**
  * Jtopo的定义
  */
-!(function(window) {
+!(function (window) {
   /**
    * 基础元素对象定义
    */
   function Element() {
     // 初始化
-    (this.initialize = function() {
+    (this.initialize = function () {
       (this.elementType = 'element'),
         (this.serializedProperties = ['elementType']),
         (this.propertiesStack = []),
@@ -29,11 +29,11 @@
       /* 调整这里的 getTime 不足以随机支持 元素的唯一标识 在1毫秒下很有可能创建多元素 而导致ID一致*/
     }),
       // 销毁
-      (this.distroy = function() {}),
+      (this.distroy = function () {}),
       // 删除句柄方法
-      (this.removeHandler = function() {}),
+      (this.removeHandler = function () {}),
       // 增加属性
-      (this.attr = function(a, b) {
+      (this.attr = function (a, b) {
         if (null != a && null != b) {
           this[a] = b;
         } else if (null != a) {
@@ -42,31 +42,31 @@
         return this;
       }),
       // 保存元素
-      (this.save = function() {
+      (this.save = function () {
         let a = this,
           b = {};
-        this.serializedProperties.forEach(function(c) {
+        this.serializedProperties.forEach(function (c) {
           b[c] = a[c];
         }),
           this.propertiesStack.push(b);
       }),
       // 重建仓库 将所有元素属性都重置为最后一个元素的属性
-      (this.restore = function() {
+      (this.restore = function () {
         if (null != this.propertiesStack && 0 != this.propertiesStack.length) {
           let a = this,
             b = this.propertiesStack.pop();
-          this.serializedProperties.forEach(function(c) {
+          this.serializedProperties.forEach(function (c) {
             a[c] = b[c];
           });
         }
       }),
       // 元素对象序列化
-      (this.toJson = function() {
+      (this.toJson = function () {
         let a = this,
           b = '{',
           c = this.serializedProperties.length;
         return (
-          this.serializedProperties.forEach(function(d, e) {
+          this.serializedProperties.forEach(function (d, e) {
             let f = a[d];
             'string' == typeof f && (f = '"' + f + '"'),
               (b += '"' + d + '":' + f),
@@ -81,7 +81,7 @@
    * 针对Html5 Canvas2D绘制方法扩展
    * 画圆角矩形
    */
-  (CanvasRenderingContext2D.prototype.JTopoRoundRect = function(a, b, c, d, e) {
+  (CanvasRenderingContext2D.prototype.JTopoRoundRect = function (a, b, c, d, e) {
     let linte = e;
     'undefined' == typeof linte && (linte = 5),
       this.beginPath(),
@@ -100,7 +100,7 @@
      * 针对Html5 Canvas2D绘制方法扩展
      * 画虚线
      */
-    (CanvasRenderingContext2D.prototype.JTopoDashedLineTo = function(a, b, c, d, e) {
+    (CanvasRenderingContext2D.prototype.JTopoDashedLineTo = function (a, b, c, d, e) {
       let linte = e;
       'undefined' == typeof linte && (linte = 5);
       let f = c - a,
@@ -151,7 +151,7 @@
       /**
        * Jtopo基础方法 根据json创建 舞台对象（场景容器）
        */
-      createStageFromJson: function(jsonStr, canvas) {
+      createStageFromJson: function (jsonStr, canvas) {
         let jsonObj = eval(jsonStr); // 使用eval解析json 并且定义赋值给变量jsonObj（这种解析方式不安全，不建议使用）
         let stage = new JTopo.Stage(canvas);
         for (let k in jsonObj) {
@@ -159,14 +159,14 @@
         } // 若不是 childs属性下元素 则在舞台对象中设置属性
         let scenes = jsonObj.childs; // 伪场景对象赋值
         return (
-          scenes.forEach(function(a) {
+          scenes.forEach(function (a) {
             // 循环伪场景元素
             let b = new JTopo.Scene(stage); // 新建场景 真实对象
             for (let c in a) {
               'childs' != c && (b[c] = a[c]), 'background' == c && (b.background = a[c]);
             } // 将伪对象属性赋值给真实场景对象
             let d = a.childs; // 将伪对象中子元素（节点信息）赋值给 伪对象d
-            d.forEach(function(a) {
+            d.forEach(function (a) {
               let c = null,
                 d = a.elementType;
               'node' == d
@@ -184,20 +184,20 @@
     }),
     (JTopo.Element = Element), // Jtopo对象属性赋值
     // let、调整：
-    (function(global, factory) {
+    (function (global, factory) {
       typeof exports === 'object' && typeof module !== 'undefined'
         ? (module.exports = factory())
         : typeof define === 'function' && define.amd
         ? define(factory)
         : (global.JTopo = factory());
-    })(window, function() {
+    })(window, function () {
       return JTopo;
     }); // Jtopo对象赋值绑定到当前窗口对象中
 })(window),
   /**
    * JTopo 扩展util基础方法
    */
-  (function(JTopo) {
+  (function (JTopo) {
     /**
      * 方法存储管理 （键值对，键是string、值是数组）
      */
@@ -206,17 +206,17 @@
       (this.name = a),
         (this.messageMap = {}),
         (this.messageCount = 0),
-        (this.subscribe = function(a, c) {
+        (this.subscribe = function (a, c) {
           // 信息注册 a是键 c是信息内容（方法）
           let d = b.messageMap[a];
           null == d && (b.messageMap[a] = []), b.messageMap[a].push(c), b.messageCount++;
         }),
-        (this.unsubscribe = function(a) {
+        (this.unsubscribe = function (a) {
           // 信息注销 a是键
           let c = b.messageMap[a];
           null != c && ((b.messageMap[a] = null), delete b.messageMap[a], b.messageCount--);
         }),
-        (this.publish = function(a, c, d) {
+        (this.publish = function (a, c, d) {
           // 调用某指定公开方法
           let e = b.messageMap[a];
           if (null != e) {
@@ -226,9 +226,9 @@
               f++ // 遍历信息内容
             ) {
               d
-                ? !(function(a, b) {
+                ? !(function (a, b) {
                     // 若参数d为真（true或者1）异步10毫秒秒执行方法调用（多线程异步处理）否则直接执行调用
-                    setTimeout(function() {
+                    setTimeout(function () {
                       a(b);
                     }, 10);
                   })(e[f], c)
@@ -336,7 +336,7 @@
       function d(e) {
         e != a.length &&
           (b(a[e]),
-          setTimeout(function() {
+          setTimeout(function () {
             d(++linte);
           }, c));
       }
@@ -359,7 +359,7 @@
       function e(a) {
         a != b &&
           (c(b),
-          setTimeout(function() {
+          setTimeout(function () {
             e(++linta);
           }, d));
       }
@@ -713,14 +713,14 @@
       window.webkitRequestAnimationFrame ||
       window.msRequestAnimationFrame ||
       window.oRequestAnimationFrame ||
-      function(a) {
+      function (a) {
         setTimeout(a, 1e3 / 24);
       }),
       /**
        * 扩展组数对象 del删除方法
        * a是数组元素下标
        */
-      (Array.prototype.del = function(a) {
+      (Array.prototype.del = function (a) {
         if ('number' != typeof a) {
           for (let b = 0; b < this.length; b++) {
             if (this[b] === a) {
@@ -737,7 +737,7 @@
        * 存在返回下标 否则返回-1
        */
       [].indexOf ||
-        (Array.prototype.indexOf = function(a) {
+        (Array.prototype.indexOf = function (a) {
           for (let b = 0; b < this.length; b++) {
             if (this[b] === a) {
               return b;
@@ -750,11 +750,11 @@
        */
       window.console ||
         (window.console = {
-          log: function() {},
-          info: function() {},
-          debug: function() {},
-          warn: function() {},
-          error: function() {},
+          log: function () {},
+          info: function () {},
+          debug: function () {},
+          warn: function () {},
+          error: function () {},
         });
     var canvas = document.createElement('canvas'), // 临时canvas
       graphics = canvas.getContext('2d'), // 临时canvas的2D上下文信息，便于调用HTML5图形处理方法
@@ -793,14 +793,14 @@
   /**
    * JTopo 对stage、鹰眼进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     // 方法b是定义eagleEye鹰眼对象 参数a是Jtopo对象
     function b(a) {
       return {
         hgap: 16,
         visible: !1, // 可见性 默认 false
         exportCanvas: document.createElement('canvas'), // 导出时使用的临时canvas对象
-        getImage: function(b, c) {
+        getImage: function (b, c) {
           // 将当前显示的信息使用exportCanvas将其转换成图片然后导出 返回值是url
           let d = a.getBound(),
             e = 1,
@@ -819,7 +819,7 @@
             a.childs.length > 0 &&
               (g.save(),
               g.clearRect(0, 0, this.exportCanvas.width, this.exportCanvas.height),
-              a.childs.forEach(function(a) {
+              a.childs.forEach(function (a) {
                 1 == a.visible &&
                   (a.save(),
                   (a.translateX = 0),
@@ -839,17 +839,17 @@
           );
         },
         canvas: document.createElement('canvas'), // 鹰眼canvas对象
-        update: function(mouse) {
+        update: function (mouse) {
           // 更新鹰眼数据
           this.eagleImageDatas = this.getData(mouse);
         },
         // 改:鹰眼大小调整乘二来适应外部的两倍变化
-        setSize: function(a, b) {
+        setSize: function (a, b) {
           // 设置临时canvas对象的宽高
           (this.width = this.canvas.width = a * 2), (this.height = this.canvas.height = b * 2);
         },
         // 改
-        getData: function(mouseNum, c) {
+        getData: function (mouseNum, c) {
           // 获得指定大小（b是宽度c是高度）图片数据 通过鹰眼canvas对象缩放返回图片
           function d(a) {
             // 获得图形的偏移量（修正后） a是Jtopo的实例对象
@@ -873,7 +873,7 @@
           if (a.childs.length > 0) {
             e.save(),
               e.clearRect(0, 0, this.canvas.width, this.canvas.height),
-              a.childs.forEach(function(a) {
+              a.childs.forEach(function (a) {
                 1 == a.visible &&
                   (a.save(), a.centerAndZoom(null, null, e), a.repaint(e), a.restore());
               });
@@ -903,7 +903,7 @@
           }
           return null;
         },
-        paint: function() {
+        paint: function () {
           // 绘制鹰眼图片
           if (null != this.eagleImageDatas) {
             let b = a.graphics;
@@ -932,7 +932,7 @@
             this.eagleImageDatas = this.getData(a);
           }
         },
-        eventHandler: function(a, b, c) {
+        eventHandler: function (a, b, c) {
           // 事件动态绑定句柄 a是事件名称,b是位置对象,c是Jtopo实例对象
           let d = b.x,
             e = b.y;
@@ -983,7 +983,7 @@
        * 为Stage a添加mouseover事件处理
        */
       function e(a) {
-        (document.onselectstart = function() {
+        (document.onselectstart = function () {
           return !1;
         }),
           (this.mouseOver = !0);
@@ -995,10 +995,10 @@
        * 为Stage a添加mouseout事件处理
        */
       function f(a) {
-        (p = setTimeout(function() {
+        (p = setTimeout(function () {
           o = !0;
         }, 500)),
-          (document.onselectstart = function() {
+          (document.onselectstart = function () {
             return !0;
           });
         let b = d(a);
@@ -1108,7 +1108,7 @@
           window.addEventListener &&
             (window.addEventListener(
               'keydown',
-              function(b) {
+              function (b) {
                 let lintb = b;
                 n.dispatchEventToScenes('keydown', a.util.cloneEvent(lintb));
                 let c = lintb.keyCode;
@@ -1121,7 +1121,7 @@
             ),
             window.addEventListener(
               'keyup',
-              function(b) {
+              function (b) {
                 let lintb = b;
                 n.dispatchEventToScenes('keyup', a.util.cloneEvent(lintb));
                 let c = lintb.keyCode;
@@ -1145,7 +1145,7 @@
       /**
        * Stage 初始化
        */
-      (this.initialize = function(c) {
+      (this.initialize = function (c) {
         m(c),
           (this.canvas = c),
           (this.graphics = c.getContext('2d')),
@@ -1175,13 +1175,13 @@
 
       var o = !0,
         p = null;
-      (document.oncontextmenu = function() {
+      (document.oncontextmenu = function () {
         return o;
       }),
         /**
          * 为场景对象 动态调用一个名称为a参数为b的事件
          */
-        (this.dispatchEventToScenes = function(a, b) {
+        (this.dispatchEventToScenes = function (a, b) {
           if (
             (0 != this.frames && (this.needRepaint = !0),
             1 == this.eagleEye.visible && -1 != a.indexOf('mouse'))
@@ -1192,7 +1192,7 @@
               return void this.eagleEye.eventHandler(a, b, this);
             }
           }
-          this.childs.forEach(function(c) {
+          this.childs.forEach(function (c) {
             if (1 == c.visible) {
               let d = c[a + 'Handler'];
               if (null == d) {
@@ -1206,7 +1206,7 @@
          *  添加对象（存在则不添加）
          *  a为目标对象（场景）
          */
-        (this.add = function(a) {
+        (this.add = function (a) {
           for (let b = 0; b < this.childs.length; b++) {
             if (this.childs[b] === a) {
               return;
@@ -1218,7 +1218,7 @@
          *  移除指定对象
          *  a为指定对象（场景）
          */
-        (this.remove = function(a) {
+        (this.remove = function (a) {
           if (null == a) {
             throw new Error('Stage.remove出错: 参数为null!');
           }
@@ -1232,16 +1232,16 @@
         /**
          *  清除所有子对象（场景）
          */
-        (this.clear = function() {
+        (this.clear = function () {
           this.childs = [];
         }),
         /**
          *  增加事件监听
          *  向方法存储管理器注册一个键为a值为b的方法（b是方法）
          */
-        (this.addEventListener = function(a, b) {
+        (this.addEventListener = function (a, b) {
           let c = this,
-            d = function(a) {
+            d = function (a) {
               b.call(c, a);
             };
           return this.messageBus.subscribe(a, d), this;
@@ -1250,19 +1250,19 @@
          *  移除事件监听
          *  向方法存储管理器移除一个键为a的方法
          */
-        (this.removeEventListener = function(a) {
+        (this.removeEventListener = function (a) {
           this.messageBus.unsubscribe(a);
         }),
         /**
          *  清除所有方法存储管理器中事件
          */
-        (this.removeAllEventListener = function() {
+        (this.removeAllEventListener = function () {
           this.messageBus = new a.util.MessageBus();
         }),
         /**
          *  动态顺序调用键为a参数为b的公开方法
          */
-        (this.dispatchEvent = function(a, b) {
+        (this.dispatchEvent = function (a, b) {
           return this.messageBus.publish(a, b), this;
         });
 
@@ -1275,8 +1275,8 @@
           ',',
         ),
         r = this;
-      q.forEach(function(a) {
-        r[a] = function(b) {
+      q.forEach(function (a) {
+        r[a] = function (b) {
           null != b ? this.addEventListener(a, b) : this.dispatchEvent(a);
         };
       }),
@@ -1284,7 +1284,7 @@
          *  保存一个图片
          *  将图片放在新窗口的 document元素中
          */
-        (this.saveImageInfo = function(a, b) {
+        (this.saveImageInfo = function (a, b) {
           let c = this.eagleEye.getImage(a, b),
             d = window.open('about:blank');
           return d.document.write("<img src='" + c + "' alt='from canvas'/>"), this;
@@ -1293,19 +1293,19 @@
          *  保存一个图片
          *  并进行本地跳转
          */
-        (this.saveAsLocalImage = function(a, b) {
+        (this.saveAsLocalImage = function (a, b) {
           let c = this.eagleEye.getImage(a, b);
           return c.replace('image/png', 'image/octet-stream'), (window.location.href = c), this;
         }),
         /**
          *  绘制图形
          */
-        (this.paint = function() {
+        (this.paint = function () {
           // this.eagleEye.getImage(a, b);
           null != this.canvas &&
             (this.graphics.save(),
             this.graphics.clearRect(0, 0, this.width, this.height),
-            this.childs.forEach(function(a) {
+            this.childs.forEach(function (a) {
               1 == a.visible && a.repaint(n.graphics);
             }),
             1 == this.eagleEye.visible && this.eagleEye.paint(this),
@@ -1315,7 +1315,7 @@
         /**
          *  重新绘制图形
          */
-        (this.repaint = function() {
+        (this.repaint = function () {
           0 != this.frames &&
             ((this.frames < 0 && 0 == this.needRepaint) ||
               (this.paint(), this.frames < 0 && (this.needRepaint = !1)));
@@ -1323,41 +1323,41 @@
         /**
          *  鹰眼摄像头缩放
          */
-        (this.zoom = function(a) {
-          this.childs.forEach(function(b) {
+        (this.zoom = function (a) {
+          this.childs.forEach(function (b) {
             0 != b.visible && b.zoom(a);
           });
         }),
         /**
          *  鹰眼摄像头放大
          */
-        (this.zoomOut = function(a) {
-          this.childs.forEach(function(b) {
+        (this.zoomOut = function (a) {
+          this.childs.forEach(function (b) {
             0 != b.visible && b.zoomOut(a);
           });
         }),
         /**
          *  鹰眼摄像头缩小
          */
-        (this.zoomIn = function(a) {
-          this.childs.forEach(function(b) {
+        (this.zoomIn = function (a) {
+          this.childs.forEach(function (b) {
             0 != b.visible && b.zoomIn(a);
           });
         }),
         /**
          *  鹰眼摄像头居中
          */
-        (this.centerAndZoom = function() {
-          this.childs.forEach(function(a) {
+        (this.centerAndZoom = function () {
+          this.childs.forEach(function (a) {
             0 != a.visible && a.centerAndZoom();
           });
         }),
         /**
          *  鹰眼摄像头居中
          */
-        (this.setCenter = function(a, b) {
+        (this.setCenter = function (a, b) {
           let c = this;
-          this.childs.forEach(function(d) {
+          this.childs.forEach(function (d) {
             let e = a - c.canvas.width / 2,
               f = b - c.canvas.height / 2;
             (d.translateX = -e), (d.translateY = -f);
@@ -1366,7 +1366,7 @@
         /**
          *  获得Stage舞台大小
          */
-        (this.getBound = function() {
+        (this.getBound = function () {
           let a = {
             left: Number.MAX_VALUE,
             right: Number.MIN_VALUE,
@@ -1374,7 +1374,7 @@
             bottom: Number.MIN_VALUE,
           };
           return (
-            this.childs.forEach(function(b) {
+            this.childs.forEach(function (b) {
               let c = b.getElementsBound();
               c.left < a.left && ((a.left = c.left), (a.leftNode = c.leftNode)),
                 c.top < a.top && ((a.top = c.top), (a.topNode = c.topNode)),
@@ -1389,19 +1389,19 @@
         /**
          *  Stage舞台对象序列化
          */
-        (this.toJson = function() {
+        (this.toJson = function () {
           {
             var b = this,
               c = '{"version":"' + a.version + '",';
             this.serializedProperties.length;
           }
           return (
-            this.serializedProperties.forEach(function(a) {
+            this.serializedProperties.forEach(function (a) {
               let d = b[a];
               'string' == typeof d && (d = '"' + d + '"'), (c += '"' + a + '":' + d + ',');
             }),
             (c += '"childs":['),
-            this.childs.forEach(function(a) {
+            this.childs.forEach(function (a) {
               c += a.toJson();
             }),
             (c += ']'),
@@ -1411,7 +1411,7 @@
         /**
          *  无线递归调用绘图 重绘频率为 每秒 n.frames帧
          */
-        (function() {
+        (function () {
           0 == n.frames
             ? setTimeout(arguments.callee, 100)
             : n.frames < 0
@@ -1422,8 +1422,8 @@
          *  鼠标滚轮事件处理
          *  异步延迟300毫秒执行
          */
-        setTimeout(function() {
-          n.mousewheel(function(a) {
+        setTimeout(function () {
+          n.mousewheel(function (a) {
             let b = null == a.wheelDelta ? a.detail : a.wheelDelta;
             null != this.wheelZoom &&
               (b > 0 ? this.zoomIn(this.wheelZoom) : this.zoomOut(this.wheelZoom));
@@ -1434,7 +1434,7 @@
          *  首次执行绘制图形
          *  异步延迟1秒执行
          */
-        setTimeout(function() {
+        setTimeout(function () {
           n.paint();
         }, 1e3);
 
@@ -1443,7 +1443,7 @@
        *  异步延迟3秒执行
        *  上面都已经初始执行一次了这里又延迟3秒在执行不知道有什么用途
        */
-      setTimeout(function() {
+      setTimeout(function () {
         n.paint();
       }, 3e3);
     }
@@ -1465,7 +1465,7 @@
         return this.canvas.style.cursor;
       },
       set mode(a) {
-        this.childs.forEach(function(b) {
+        this.childs.forEach(function (b) {
           b.mode = a;
         });
       },
@@ -1475,11 +1475,11 @@
   /**
    * JTopo 对scene进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     // 针对JTopo对象中的scene的定义 参数c是stage对象
     function b(c) {
       function d(a, b, c, d) {
-        return function(e) {
+        return function (e) {
           e.beginPath(),
             (e.strokeStyle = 'rgba(0,0,236,0.5)'),
             (e.fillStyle = 'rgba(0,0,236,0.1)'),
@@ -1495,7 +1495,7 @@
       /**
        * JTopo对象中的scene的初始化
        */
-      (this.initialize = function() {
+      (this.initialize = function () {
         b.prototype.initialize.apply(this, arguments),
           (this.messageBus = new a.util.MessageBus()),
           (this.elementType = 'scene'),
@@ -1530,13 +1530,13 @@
         /**
          * scene的实例背景颜色设置
          */
-        (this.setBackground = function(a) {
+        (this.setBackground = function (a) {
           this.background = a;
         }),
         /**
          * scene的实例加入到新的舞台对象中
          */
-        (this.addTo = function(a) {
+        (this.addTo = function (a) {
           this.stage !== a && null != a && (this.stage = a);
         }),
         // 若舞台参数存在 则将实例场景关联到 场景c上
@@ -1544,20 +1544,20 @@
         /**
          * scene场景显示可见
          */
-        (this.show = function() {
+        (this.show = function () {
           this.visible = !0;
         }),
         /**
          * scene场景影藏不可见
          */
-        (this.hide = function() {
+        (this.hide = function () {
           this.visible = !1;
         }),
         /**
          * 绘制scene场景
          * a是Html5画布2d上下文基础对象
          */
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           if (0 != this.visible && null != this.stage) {
             if (
               (a.save(),
@@ -1581,14 +1581,14 @@
          * 重新绘制scene场景
          * a是Html5画布2d上下文基础对象
          */
-        (this.repaint = function(a) {
+        (this.repaint = function (a) {
           0 != this.visible && this.paint(a);
         }),
         /**
          * scene场景的背景绘制
          * a是Html5画布2d上下文基础对象
          */
-        (this.paintBackgroud = function(a) {
+        (this.paintBackgroud = function (a) {
           null != this.background
             ? a.drawImage(this.background, 0, 0, a.canvas.width, a.canvas.height)
             : (a.beginPath(),
@@ -1599,7 +1599,7 @@
         /**
          * 获取scene场景中可见并绘制出来的元素
          */
-        (this.getDisplayedElements = function() {
+        (this.getDisplayedElements = function () {
           for (var a = [], b = 0; b < this.zIndexArray.length; b++) {
             for (let c = this.zIndexArray[b], d = this.zIndexMap[c], e = 0; e < d.length; e++) {
               let f = d[e];
@@ -1611,7 +1611,7 @@
         /**
          * 获取scene场景中可见并绘制出来的元素
          */
-        (this.getDisplayedNodes = function() {
+        (this.getDisplayedNodes = function () {
           for (var b = [], c = 0; c < this.childs.length; c++) {
             let d = this.childs[c];
             d instanceof a.Node && this.isVisiable(d) && b.push(d);
@@ -1622,7 +1622,7 @@
          * 绘制scene场景中子元素
          * b是Html5画布2d上下文基础对象
          */
-        (this.paintChilds = function(b) {
+        (this.paintChilds = function (b) {
           for (let c = 0; c < this.zIndexArray.length; c++) {
             for (let d = this.zIndexArray[c], e = this.zIndexMap[d], f = 0; f < e.length; f++) {
               let g = e[f];
@@ -1655,7 +1655,7 @@
          * 获得scene场景偏移量
          * a是Html5画布2d上下文基础对象
          */
-        (this.getOffsetTranslate = function(a) {
+        (this.getOffsetTranslate = function (a) {
           let b = this.stage.canvas.width,
             c = this.stage.canvas.height;
           null != a && 'move' != a && ((b = a.canvas.width), (c = a.canvas.height));
@@ -1671,7 +1671,7 @@
          * 获得scene场景下某元素是否可见
          * b是scene场景下某元素
          */
-        (this.isVisiable = function(b) {
+        (this.isVisiable = function (b) {
           if (1 != b.visible) {
             return !1;
           }
@@ -1692,7 +1692,7 @@
          * scene场景下元素绘制
          * b是scene场景下元素的绘制方法集合
          */
-        (this.paintOperations = function(a, b) {
+        (this.paintOperations = function (a, b) {
           for (let c = 0; c < b.length; c++) {
             b[c](a);
           }
@@ -1701,7 +1701,7 @@
          * scene场景找到符合条件的子元素
          * a是loop每次执行的判断方法
          */
-        (this.findElements = function(a) {
+        (this.findElements = function (a) {
           for (var b = [], c = 0; c < this.childs.length; c++) {
             1 == a(this.childs[c]) && b.push(this.childs[c]);
           }
@@ -1711,8 +1711,8 @@
          * scene场景找到符合类型的元素
          * a是元素类型
          */
-        (this.getElementsByClass = function(a) {
-          return this.findElements(function(b) {
+        (this.getElementsByClass = function (a) {
+          return this.findElements(function (b) {
             return b instanceof a;
           });
         }),
@@ -1720,19 +1720,19 @@
          * scene场景加入一个操作
          * a是操作方法
          */
-        (this.addOperation = function(a) {
+        (this.addOperation = function (a) {
           return this.operations.push(a), this;
         }),
         /**
          * scene场景重置操作方法集合
          */
-        (this.clearOperations = function() {
+        (this.clearOperations = function () {
           return (this.operations = []), this;
         }),
         /**
          * 根据坐标获得scene场景内的可见元素（最高层级的）
          */
-        (this.getElementByXY = function(b, c) {
+        (this.getElementByXY = function (b, c) {
           for (var d = null, e = this.zIndexArray.length - 1; e >= 0; e--) {
             for (
               let f = this.zIndexArray[e], g = this.zIndexMap[f], h = g.length - 1;
@@ -1750,12 +1750,12 @@
         /**
          * 向scene场景内添加一个子元素
          */
-        (this.add = function(a) {
+        (this.add = function (a) {
           this.childs.push(a),
             null == this.zIndexMap[a.zIndex] &&
               ((this.zIndexMap[a.zIndex] = []),
               this.zIndexArray.push(a.zIndex),
-              this.zIndexArray.sort(function(a, b) {
+              this.zIndexArray.sort(function (a, b) {
                 return a - b;
               })),
             this.zIndexMap['' + a.zIndex].push(a);
@@ -1763,7 +1763,7 @@
         /**
          * 在scene场景内移除一个子元素
          */
-        (this.remove = function(b) {
+        (this.remove = function (b) {
           this.childs = a.util.removeFromArray(this.childs, b);
           let c = this.zIndexMap[b.zIndex];
           c && (this.zIndexMap[b.zIndex] = a.util.removeFromArray(c, b)), b.removeHandler(this);
@@ -1771,9 +1771,9 @@
         /**
          * 清除scene场景内的所有元素
          */
-        (this.clear = function() {
+        (this.clear = function () {
           let a = this;
-          this.childs.forEach(function(b) {
+          this.childs.forEach(function (b) {
             b.removeHandler(a);
           }),
             (this.childs = []),
@@ -1784,13 +1784,13 @@
         /**
          * scene场景内元素a加入选中元素数组（缓存）
          */
-        (this.addToSelected = function(a) {
+        (this.addToSelected = function (a) {
           this.selectedElements.push(a);
         }),
         /**
          * scene场景内取消选择元素a 并重置选中元素数组（缓存）
          */
-        (this.cancleAllSelected = function(a) {
+        (this.cancleAllSelected = function (a) {
           for (let b = 0; b < this.selectedElements.length; b++) {
             this.selectedElements[b].unselectedHandler(a);
           }
@@ -1799,7 +1799,7 @@
         /**
          * scene场景内验证元素a是否被选中
          */
-        (this.notInSelectedNodes = function(a) {
+        (this.notInSelectedNodes = function (a) {
           for (let b = 0; b < this.selectedElements.length; b++) {
             if (a === this.selectedElements[b]) {
               return !1;
@@ -1810,7 +1810,7 @@
         /**
          * scene场景内选中元素数组（缓存）移除元素a
          */
-        (this.removeFromSelected = function(a) {
+        (this.removeFromSelected = function (a) {
           for (let b = 0; b < this.selectedElements.length; b++) {
             let c = this.selectedElements[b];
             a === c && (this.selectedElements = this.selectedElements.del(b));
@@ -1819,7 +1819,7 @@
         /**
          * scene场景在事件调用时获得触发对象（封装坐标修正、目标替换）
          */
-        (this.toSceneEvent = function(b) {
+        (this.toSceneEvent = function (b) {
           let c = a.util.clone(b);
           if (((c.x /= this.scaleX), (c.y /= this.scaleY), 1 == this.translate)) {
             let d = this.getOffsetTranslate();
@@ -1835,7 +1835,7 @@
         /**
          * scene场景内选择一个元素a
          */
-        (this.selectElement = function(a) {
+        (this.selectElement = function (a) {
           let b = e.getElementByXY(a.x, a.y);
           if (null != b) {
             if (
@@ -1862,7 +1862,7 @@
          * scene场景鼠标按下处理句柄
          * 参数b为子元素
          */
-        (this.mousedownHandler = function(b) {
+        (this.mousedownHandler = function (b) {
           let c = this.toSceneEvent(b);
           // 触发属性重新赋值，若SceneMode（场景类型）值为normal
           if (
@@ -1900,7 +1900,7 @@
          * scene场景鼠标松开处理句柄
          * 参数b为子元素
          */
-        (this.mouseupHandler = function(b) {
+        (this.mouseupHandler = function (b) {
           // 取消鼠标按下样式 使用默认样式
           this.stage.cursor != a.MouseCursor.normal && (this.stage.cursor = a.MouseCursor.normal),
             // 清空所有操作
@@ -1918,7 +1918,7 @@
          * scene场景拖拽元素（会将所有被选中的元素进行同样拖拽处理）
          * 参数b为子元素
          */
-        (this.dragElements = function(b) {
+        (this.dragElements = function (b) {
           if (null != this.currentElement && 1 == this.currentElement.dragable) {
             for (let c = 0; c < this.selectedElements.length; c++) {
               let d = this.selectedElements[c];
@@ -1933,7 +1933,7 @@
          * scene场景拖拽元素（会将所有被选中的元素进行同样拖拽处理）
          * 参数b为子元素
          */
-        (this.mousedragHandler = function(b) {
+        (this.mousedragHandler = function (b) {
           let c = this.toSceneEvent(b);
           this.mode == a.SceneMode.normal
             ? null == this.currentElement || this.currentElement instanceof a.Link
@@ -1963,7 +1963,7 @@
         /**
          * scene场景拖拽区域框选元素
          */
-        (this.areaSelectHandle = function(a) {
+        (this.areaSelectHandle = function (a) {
           let b = a.offsetLeft,
             c = a.offsetTop,
             f = this.mouseDownEvent.offsetLeft,
@@ -1992,7 +1992,7 @@
               (p.selectedHandler(a), e.addToSelected(p));
           }
         }),
-        (this.mousemoveHandler = function(b) {
+        (this.mousemoveHandler = function (b) {
           this.mousecoord = {
             x: b.x,
             y: b.y,
@@ -2020,54 +2020,54 @@
               e.dispatchEvent('mouseout', c))
             : ((c.target = null), e.dispatchEvent('mousemove', c));
         }),
-        (this.mouseoverHandler = function(a) {
+        (this.mouseoverHandler = function (a) {
           let b = this.toSceneEvent(a);
           this.dispatchEvent('mouseover', b);
         }),
-        (this.mouseoutHandler = function(a) {
+        (this.mouseoutHandler = function (a) {
           let b = this.toSceneEvent(a);
           this.dispatchEvent('mouseout', b);
         }),
-        (this.clickHandler = function(a) {
+        (this.clickHandler = function (a) {
           let b = this.toSceneEvent(a);
           this.currentElement &&
             ((b.target = this.currentElement), this.currentElement.clickHandler(b)),
             this.dispatchEvent('click', b);
         }),
-        (this.dbclickHandler = function(a) {
+        (this.dbclickHandler = function (a) {
           let b = this.toSceneEvent(a);
           this.currentElement
             ? ((b.target = this.currentElement), this.currentElement.dbclickHandler(b))
             : e.cancleAllSelected(),
             this.dispatchEvent('dbclick', b);
         }),
-        (this.mousewheelHandler = function(a) {
+        (this.mousewheelHandler = function (a) {
           let b = this.toSceneEvent(a);
           this.dispatchEvent('mousewheel', b);
         }),
         (this.touchstart = this.mousedownHander),
         (this.touchmove = this.mousedragHandler),
         (this.touchend = this.mousedownHander),
-        (this.keydownHandler = function(a) {
+        (this.keydownHandler = function (a) {
           this.dispatchEvent('keydown', a);
         }),
-        (this.keyupHandler = function(a) {
+        (this.keyupHandler = function (a) {
           this.dispatchEvent('keyup', a);
         }),
-        (this.addEventListener = function(a, b) {
+        (this.addEventListener = function (a, b) {
           let c = this,
-            d = function(a) {
+            d = function (a) {
               b.call(c, a);
             };
           return this.messageBus.subscribe(a, d), this;
         }),
-        (this.removeEventListener = function(a) {
+        (this.removeEventListener = function (a) {
           this.messageBus.unsubscribe(a);
         }),
-        (this.removeAllEventListener = function() {
+        (this.removeAllEventListener = function () {
           this.messageBus = new a.util.MessageBus();
         }),
-        (this.dispatchEvent = function(a, b) {
+        (this.dispatchEvent = function (a, b) {
           return this.messageBus.publish(a, b), this;
         });
       let f = 'click,dbclick,mousedown,mouseup,mouseover,mouseout,mousemove,mousedrag,mousewheel,touchstart,touchmove,touchend,keydown,keyup'.split(
@@ -2075,25 +2075,25 @@
         ),
         g = this;
       return (
-        f.forEach(function(a) {
-          g[a] = function(b) {
+        f.forEach(function (a) {
+          g[a] = function (b) {
             null != b ? this.addEventListener(a, b) : this.dispatchEvent(a);
           };
         }),
-        (this.zoom = function(a, b) {
+        (this.zoom = function (a, b) {
           null != a && 0 != a && (this.scaleX = a), null != b && 0 != b && (this.scaleY = b);
         }),
-        (this.zoomOut = function(a) {
+        (this.zoomOut = function (a) {
           let linta = a;
           0 != linta &&
             (null == linta && (linta = 0.8), (this.scaleX /= linta), (this.scaleY /= linta));
         }),
-        (this.zoomIn = function(a) {
+        (this.zoomIn = function (a) {
           let linta = a;
           0 != linta &&
             (null == linta && (linta = 0.8), (this.scaleX *= linta), (this.scaleY *= linta));
         }),
-        (this.getBound = function() {
+        (this.getBound = function () {
           return {
             left: 0,
             top: 0,
@@ -2103,10 +2103,10 @@
             height: this.stage.canvas.height,
           };
         }),
-        (this.getElementsBound = function() {
+        (this.getElementsBound = function () {
           return a.util.getElementsBound(this.childs);
         }),
-        (this.translateToCenter = function(a) {
+        (this.translateToCenter = function (a) {
           let b = this.getElementsBound(),
             c = this.stage.canvas.width / 2 - (b.left + b.right) / 2,
             d = this.stage.canvas.height / 2 - (b.top + b.bottom) / 2;
@@ -2116,12 +2116,12 @@
             (this.translateX = c),
             (this.translateY = d);
         }),
-        (this.setCenter = function(a, b) {
+        (this.setCenter = function (a, b) {
           let c = a - this.stage.canvas.width / 2,
             d = b - this.stage.canvas.height / 2;
           (this.translateX = -c), (this.translateY = -d);
         }),
-        (this.centerAndZoom = function(a, b, c) {
+        (this.centerAndZoom = function (a, b, c) {
           if ((this.translateToCenter(c), null == a || null == b)) {
             let d = this.getElementsBound(),
               e = d.right - d.left,
@@ -2137,22 +2137,22 @@
           }
           this.zoom(a, b);
         }),
-        (this.getCenterLocation = function() {
+        (this.getCenterLocation = function () {
           return {
             x: e.stage.canvas.width / 2,
             y: e.stage.canvas.height / 2,
           };
         }),
-        (this.doLayout = function(a) {
+        (this.doLayout = function (a) {
           a && a(this, this.childs);
         }),
-        (this.toJson = function() {
+        (this.toJson = function () {
           {
             var a = this,
               b = '{';
             this.serializedProperties.length;
           }
-          this.serializedProperties.forEach(function(c) {
+          this.serializedProperties.forEach(function (c) {
             let d = a[c];
             'background' == c && (d = a._background.src),
               'string' == typeof d && (d = '"' + d + '"'),
@@ -2161,7 +2161,7 @@
             (b += '"childs":[');
           let c = this.childs.length;
           return (
-            this.childs.forEach(function(a, d) {
+            this.childs.forEach(function (a, d) {
               (b += a.toJson()), c > d + 1 && (b += ',');
             }),
             (b += ']'),
@@ -2176,16 +2176,16 @@
     let c = {};
     Object.defineProperties(b.prototype, {
       background: {
-        get: function() {
+        get: function () {
           return this._background;
         },
-        set: function(a) {
+        set: function (a) {
           if ('string' == typeof a) {
             let b = c[a];
             null == b &&
               ((b = new Image()),
               (b.src = a),
-              (b.onload = function() {
+              (b.onload = function () {
                 c[a] = b;
               })),
               (this._background = b);
@@ -2200,10 +2200,10 @@
   /**
    * Jtopo 对可见元素 可交互元素 可编辑元素进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     // 对可见元素的定义
     function b() {
-      (this.initialize = function() {
+      (this.initialize = function () {
         b.prototype.initialize.apply(this, arguments),
           (this.elementType = 'displayElement'),
           (this.x = 0),
@@ -2231,7 +2231,7 @@
         this.serializedProperties = this.serializedProperties.concat(a);
       }),
         this.initialize(),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           a.beginPath(),
             (a.fillStyle = 'rgba(' + this.fillColor + ',' + this.alpha + ')'),
             a.rect(-this.width / 2, -this.height / 2, this.width, this.height),
@@ -2239,35 +2239,35 @@
             a.stroke(),
             a.closePath();
         }),
-        (this.getLocation = function() {
+        (this.getLocation = function () {
           return {
             x: this.x,
             y: this.y,
           };
         }),
-        (this.setLocation = function(a, b) {
+        (this.setLocation = function (a, b) {
           return (this.x = a), (this.y = b), this;
         }),
-        (this.getCenterLocation = function() {
+        (this.getCenterLocation = function () {
           return {
             x: this.x + this.width / 2,
             y: this.y + this.height / 2,
           };
         }),
-        (this.setCenterLocation = function(a, b) {
+        (this.setCenterLocation = function (a, b) {
           return (this.x = a - this.width / 2), (this.y = b - this.height / 2), this;
         }),
-        (this.getSize = function() {
+        (this.getSize = function () {
           /* 调整 this.height 拼写错误*/
           return {
             width: this.width,
             height: this.height,
           };
         }),
-        (this.setSize = function(a, b) {
+        (this.setSize = function (a, b) {
           return (this.width = a), (this.height = b), this;
         }),
-        (this.getBound = function() {
+        (this.getBound = function () {
           return {
             left: this.x,
             top: this.y,
@@ -2277,10 +2277,10 @@
             height: this.height,
           };
         }),
-        (this.setBound = function(a, b, c, d) {
+        (this.setBound = function (a, b, c, d) {
           return this.setLocation(a, b), this.setSize(c, d), this;
         }),
-        (this.getDisplayBound = function() {
+        (this.getDisplayBound = function () {
           return {
             left: this.x,
             top: this.y,
@@ -2288,13 +2288,13 @@
             bottom: this.y + this.height * this.scaleY,
           };
         }),
-        (this.getDisplaySize = function() {
+        (this.getDisplaySize = function () {
           return {
             width: this.width * this.scaleX,
             height: this.height * this.scaleY,
           };
         }),
-        (this.getPosition = function(a) {
+        (this.getPosition = function (a) {
           let b,
             c = this.getBound();
           return (
@@ -2350,7 +2350,7 @@
 
     // 对能交互的元素的定义
     function c() {
-      (this.initialize = function() {
+      (this.initialize = function () {
         c.prototype.initialize.apply(this, arguments),
           (this.elementType = 'interactiveElement'),
           (this.dragable = !1),
@@ -2362,7 +2362,7 @@
         this.serializedProperties = this.serializedProperties.concat(a);
       }),
         this.initialize(),
-        (this.paintSelected = function(a) {
+        (this.paintSelected = function (a) {
           0 != this.showSelected &&
             (a.save(),
             a.beginPath(),
@@ -2374,10 +2374,10 @@
             a.closePath(),
             a.restore());
         }),
-        (this.paintMouseover = function(a) {
+        (this.paintMouseover = function (a) {
           0 != this.showSelected && this.paintSelected(a);
         }),
-        (this.isInBound = function(a, b) {
+        (this.isInBound = function (a, b) {
           return (
             a > this.x &&
             a < this.x + this.width * Math.abs(this.scaleX) &&
@@ -2385,45 +2385,45 @@
             b < this.y + this.height * Math.abs(this.scaleY)
           );
         }),
-        (this.selectedHandler = function() {
+        (this.selectedHandler = function () {
           (this.selected = !0),
             (this.selectedLocation = {
               x: this.x,
               y: this.y,
             });
         }),
-        (this.unselectedHandler = function() {
+        (this.unselectedHandler = function () {
           (this.selected = !1), (this.selectedLocation = null);
         }),
-        (this.dbclickHandler = function(a) {
+        (this.dbclickHandler = function (a) {
           this.dispatchEvent('dbclick', a);
         }),
-        (this.clickHandler = function(a) {
+        (this.clickHandler = function (a) {
           this.dispatchEvent('click', a);
         }),
-        (this.mousedownHander = function(a) {
+        (this.mousedownHander = function (a) {
           this.dispatchEvent('mousedown', a);
         }),
-        (this.mouseupHandler = function(a) {
+        (this.mouseupHandler = function (a) {
           this.dispatchEvent('mouseup', a);
         }),
-        (this.mouseoverHandler = function(a) {
+        (this.mouseoverHandler = function (a) {
           (this.isMouseOver = !0), this.dispatchEvent('mouseover', a);
         }),
-        (this.mousemoveHandler = function(a) {
+        (this.mousemoveHandler = function (a) {
           this.dispatchEvent('mousemove', a);
         }),
-        (this.mouseoutHandler = function(a) {
+        (this.mouseoutHandler = function (a) {
           (this.isMouseOver = !1), this.dispatchEvent('mouseout', a);
         }),
-        (this.mousedragHandler = function(a) {
+        (this.mousedragHandler = function (a) {
           let b = this.selectedLocation.x + a.dx,
             c = this.selectedLocation.y + a.dy;
           this.setLocation(b, c), this.dispatchEvent('mousedrag', a);
         }),
-        (this.addEventListener = function(b, c) {
+        (this.addEventListener = function (b, c) {
           let d = this,
-            e = function(a) {
+            e = function (a) {
               c.call(d, a);
             };
           return (
@@ -2432,21 +2432,21 @@
             this
           );
         }),
-        (this.dispatchEvent = function(a, b) {
+        (this.dispatchEvent = function (a, b) {
           return this.messageBus ? (this.messageBus.publish(a, b), this) : null;
         }),
-        (this.removeEventListener = function(a) {
+        (this.removeEventListener = function (a) {
           this.messageBus.unsubscribe(a);
         }),
-        (this.removeAllEventListener = function() {
+        (this.removeAllEventListener = function () {
           this.messageBus = new a.util.MessageBus();
         });
       let b = 'click,dbclick,mousedown,mouseup,mouseover,mouseout,mousemove,mousedrag,touchstart,touchmove,touchend'.split(
           ',',
         ),
         d = this;
-      b.forEach(function(a) {
-        d[a] = function(b) {
+      b.forEach(function (a) {
+        d[a] = function (b) {
           null != b ? this.addEventListener(a, b) : this.dispatchEvent(a);
         };
       });
@@ -2454,12 +2454,12 @@
 
     // 对可编辑元素的定义
     function d() {
-      (this.initialize = function() {
+      (this.initialize = function () {
         d.prototype.initialize.apply(this, arguments),
           (this.editAble = !1),
           (this.selectedPoint = null);
       }),
-        (this.getCtrlPosition = function(a) {
+        (this.getCtrlPosition = function (a) {
           let b = 5,
             c = 5,
             d = this.getPosition(a);
@@ -2470,7 +2470,7 @@
             bottom: d.y + c,
           };
         }),
-        (this.selectedHandler = function(b) {
+        (this.selectedHandler = function (b) {
           d.prototype.selectedHandler.apply(this, arguments),
             (this.selectedSize = {
               width: this.width,
@@ -2478,7 +2478,7 @@
             }),
             b.scene.mode == a.SceneMode.edit && (this.editAble = !0);
         }),
-        (this.unselectedHandler = function() {
+        (this.unselectedHandler = function () {
           d.prototype.unselectedHandler.apply(this, arguments),
             (this.selectedSize = null),
             (this.editAble = !1);
@@ -2493,7 +2493,7 @@
         'Bottom_Center',
         'Bottom_Right',
       ];
-      (this.paintCtrl = function(a) {
+      (this.paintCtrl = function (a) {
         if (0 != this.editAble) {
           a.save();
           // 节点大小编辑区域绘制
@@ -2518,7 +2518,7 @@
           a.restore();
         }
       }),
-        (this.isInBound = function(a, c) {
+        (this.isInBound = function (a, c) {
           if (((this.selectedPoint = null), 1 == this.editAble)) {
             for (let e = 0; e < b.length; e++) {
               let f = this.getCtrlPosition(b[e]);
@@ -2529,7 +2529,7 @@
           }
           return d.prototype.isInBound.apply(this, arguments);
         }),
-        (this.mousedragHandler = function(a) {
+        (this.mousedragHandler = function (a) {
           if (null == this.selectedPoint) {
             var b = this.selectedLocation.x + a.dx,
               c = this.selectedLocation.y + a.dy;
@@ -2583,18 +2583,18 @@
     (b.prototype = new a.Element()),
       Object.defineProperties(b.prototype, {
         cx: {
-          get: function() {
+          get: function () {
             return this.x + this.width / 2;
           },
-          set: function(a) {
+          set: function (a) {
             this.x = a - this.width / 2;
           },
         },
         cy: {
-          get: function() {
+          get: function () {
             return this.y + this.height / 2;
           },
-          set: function(a) {
+          set: function (a) {
             this.y = a - this.height / 2;
           },
         },
@@ -2608,11 +2608,11 @@
   /**
    * Jtopo 对节点Node进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     // 对node的定义
     function b(c) {
       // 初始化方法
-      (this.initialize = function(c) {
+      (this.initialize = function (c) {
         b.prototype.initialize.apply(this, arguments),
           (this.elementType = 'node'),
           (this.zIndex = a.zIndex_Node),
@@ -2639,7 +2639,7 @@
         // 初始化行为
         this.initialize(c),
         // 节点绘制
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           if (this.image) {
             let b = a.globalAlpha;
             (a.globalAlpha = this.alpha),
@@ -2677,7 +2677,7 @@
           this.paintText(a), this.paintBorder(a), this.paintCtrl(a), this.paintAlarmText(a);
         }),
         // 绘制节点告警
-        (this.paintAlarmText = function(a) {
+        (this.paintAlarmText = function (a) {
           if (null != this.alarm && '' != this.alarm) {
             let b = this.alarmColor || '255,0,0',
               c = this.alarmAlpha || 0.5;
@@ -2709,7 +2709,7 @@
           }
         }),
         // 绘制节点文本信息
-        (this.paintText = function(a) {
+        (this.paintText = function (a) {
           let b = this.text;
           if (null != b && '' != b) {
             a.beginPath(), (a.font = this.font);
@@ -2721,7 +2721,7 @@
           }
         }),
         // 绘制节点边缘
-        (this.paintBorder = function(a) {
+        (this.paintBorder = function (a) {
           if (0 != this.borderWidth) {
             a.beginPath(),
               (a.lineWidth = this.borderWidth),
@@ -2746,7 +2746,7 @@
           }
         }),
         // 计算并获得节点文本的位置
-        (this.getTextPostion = function(a, b, c) {
+        (this.getTextPostion = function (a, b, c) {
           let d = null;
           return (
             null == a || 'Bottom_Center' == a
@@ -2800,7 +2800,7 @@
           );
         }),
         // 设置节点的图片背景
-        (this.setImage = function(b, c) {
+        (this.setImage = function (b, c) {
           if (null == b) {
             throw new Error('Node.setImage(): 参数Image对象为空!');
           }
@@ -2811,7 +2811,7 @@
               ? ((e = new Image()),
                 (e.src = b),
                 (this.imagesrc = b),
-                (e.onload = function() {
+                (e.onload = function () {
                   j[b] = e;
                   1 == c && d.setSize(e.width, e.height);
                   if (
@@ -2830,15 +2830,15 @@
           }
         }),
         // 节点移除处理（删除节点时将与之相关的线也删除）
-        (this.removeHandler = function(a) {
+        (this.removeHandler = function (a) {
           let b = this;
           this.outLinks &&
-            (this.outLinks.forEach(function(c) {
+            (this.outLinks.forEach(function (c) {
               c.nodeA === b && a.remove(c);
             }),
             (this.outLinks = null)),
             this.inLinks &&
-              (this.inLinks.forEach(function(c) {
+              (this.inLinks.forEach(function (c) {
                 c.nodeZ === b && a.remove(c);
               }),
               (this.inLinks = null));
@@ -2855,7 +2855,7 @@
       this.initialize(),
         (this.text = a),
         (this.elementType = 'TextNode'),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           a.beginPath(),
             (a.font = this.font),
             (this.width = a.measureText(this.text).width),
@@ -2879,7 +2879,7 @@
         (this.elementType = 'LinkNode'),
         (this.isVisited = !1),
         (this.visitedColor = null),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           a.beginPath(),
             (a.font = this.font),
             (this.width = a.measureText(this.text).width),
@@ -2899,7 +2899,7 @@
             this.paintCtrl(a),
             this.paintAlarmText(a);
         }),
-        this.mousemove(function() {
+        this.mousemove(function () {
           let a = document.getElementsByTagName('canvas');
           if (a && a.length > 0) {
             for (let b = 0; b < a.length; b++) {
@@ -2907,7 +2907,7 @@
             }
           }
         }),
-        this.mouseout(function() {
+        this.mouseout(function () {
           let a = document.getElementsByTagName('canvas');
           if (a && a.length > 0) {
             for (let b = 0; b < a.length; b++) {
@@ -2915,7 +2915,7 @@
             }
           }
         }),
-        this.click(function() {
+        this.click(function () {
           '_blank' == this.target ? window.open(this.href) : (location = this.href),
             (this.isVisited = !0);
         });
@@ -2928,7 +2928,7 @@
         (this.beginDegree = 0),
         (this.endDegree = 2 * Math.PI),
         (this.text = a),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           a.save(),
             a.beginPath(),
             (a.fillStyle = 'rgba(' + this.fillColor + ',' + this.alpha + ')'),
@@ -2941,7 +2941,7 @@
             this.paintCtrl(a),
             this.paintAlarmText(a);
         }),
-        (this.paintSelected = function(a) {
+        (this.paintSelected = function (a) {
           a.save(),
             a.beginPath(),
             (a.strokeStyle = 'rgba(168,202,255, 0.9)'),
@@ -2960,7 +2960,7 @@
       let d = b || 1e3;
       this.repeatPlay = !1;
       let e = this;
-      this.nextFrame = function() {
+      this.nextFrame = function () {
         if (!this.isStop && null != this.frameImages.length) {
           if ((this.frameIndex++, this.frameIndex >= this.frameImages.length)) {
             if (!this.repeatPlay) {
@@ -2969,7 +2969,7 @@
             this.frameIndex = 0;
           }
           this.setImage(this.frameImages[this.frameIndex], c),
-            setTimeout(function() {
+            setTimeout(function () {
               e.nextFrame();
             }, d / a.length);
         }
@@ -2984,7 +2984,7 @@
       this.setImage(a), (this.frameIndex = 0), (this.isPause = !0), (this.repeatPlay = !1);
       let g = d || 1e3;
       (linte = linte || 0),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           if (this.image) {
             let b = this.width,
               d = this.height;
@@ -3003,7 +3003,7 @@
               this.paintAlarmText(a);
           }
         }),
-        (this.nextFrame = function() {
+        (this.nextFrame = function () {
           if (!this.isStop) {
             if ((this.frameIndex++, this.frameIndex >= b * c)) {
               if (!this.repeatPlay) {
@@ -3011,7 +3011,7 @@
               }
               this.frameIndex = 0;
             }
-            setTimeout(function() {
+            setTimeout(function () {
               f.isStop || f.nextFrame();
             }, g / (b * c));
           }
@@ -3033,10 +3033,10 @@
                 arguments[4],
                 arguments[5],
               )),
-        (a.stop = function() {
+        (a.stop = function () {
           a.isStop = !0;
         }),
-        (a.play = function() {
+        (a.play = function () {
           (a.isStop = !1), (a.frameIndex = 0), a.nextFrame();
         }),
         a
@@ -3052,10 +3052,10 @@
       // 针对圆形节点的 属性扩展
       Object.defineProperties(f.prototype, {
         radius: {
-          get: function() {
+          get: function () {
             return this._radius;
           },
-          set: function(a) {
+          set: function (a) {
             this._radius = a;
             let b = 2 * this.radius,
               c = 2 * this.radius;
@@ -3063,18 +3063,18 @@
           },
         },
         width: {
-          get: function() {
+          get: function () {
             return this._width;
           },
-          set: function(a) {
+          set: function (a) {
             (this._radius = a / 2), (this._width = a);
           },
         },
         height: {
-          get: function() {
+          get: function () {
             return this._height;
           },
-          set: function(a) {
+          set: function (a) {
             (this._radius = a / 2), (this._height = a);
           },
         },
@@ -3091,7 +3091,7 @@
   /**
    * Jtopo 对连线Link进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     // 从nodeA到nodeB之间的所有线
     function b(a, b) {
       let c = [];
@@ -3120,7 +3120,7 @@
     // nodeA与nodeB之间除去a的所有线
     function d(a) {
       let b = c(a.nodeA, a.nodeZ);
-      return (b = b.filter(function(b) {
+      return (b = b.filter(function (b) {
         return a !== b;
       }));
     }
@@ -3140,7 +3140,7 @@
       }
 
       // 线初始化方法
-      (this.initialize = function(b, c, d) {
+      (this.initialize = function (b, c, d) {
         if (
           (f.prototype.initialize.apply(this, arguments),
           (this.elementType = 'link'),
@@ -3179,31 +3179,31 @@
         }
       }),
         // 获得点之间线的条数最大下标
-        (this.caculateIndex = function() {
+        (this.caculateIndex = function () {
           let a = e(this.nodeA, this.nodeZ);
           a > 0 && (this.nodeIndex = a - 1);
         }),
         this.initialize(b, c, g),
         // 删除线 句柄方法
-        (this.removeHandler = function() {
+        (this.removeHandler = function () {
           let a = this;
           this.nodeA &&
             this.nodeA.outLinks &&
-            (this.nodeA.outLinks = this.nodeA.outLinks.filter(function(b) {
+            (this.nodeA.outLinks = this.nodeA.outLinks.filter(function (b) {
               return b !== a;
             })),
             this.nodeZ &&
               this.nodeZ.inLinks &&
-              (this.nodeZ.inLinks = this.nodeZ.inLinks.filter(function(b) {
+              (this.nodeZ.inLinks = this.nodeZ.inLinks.filter(function (b) {
                 return b !== a;
               }));
           let b = d(this);
-          b.forEach(function(a, b) {
+          b.forEach(function (a, b) {
             a.nodeIndex = b;
           });
         }),
         // 获得出发节点的坐标
-        (this.getStartPosition = function() {
+        (this.getStartPosition = function () {
           let a = {
             x: this.nodeA.cx,
             y: this.nodeA.cy,
@@ -3211,7 +3211,7 @@
           return a;
         }),
         // 获得终止节点的坐标
-        (this.getEndPosition = function() {
+        (this.getEndPosition = function () {
           let a;
           return (
             null != this.arrowsRadius && (a = h(this.nodeZ, this.nodeA)),
@@ -3230,7 +3230,7 @@
                  所以当f为负数时 应该交换 b与c的坐标
                  */
         // 获得线的路线 返回 顶点按顺序排列的坐标数组
-        (this.getPath = function() {
+        (this.getPath = function () {
           let a = [],
             b = this.getStartPosition(),
             c = this.getEndPosition();
@@ -3296,7 +3296,7 @@
           return a;
         }),
         // 画线 b是线路径
-        (this.paintPath = function(a, b) {
+        (this.paintPath = function (a, b) {
           if (this.nodeA === this.nodeZ) {
             return void this.paintLoop(a);
           }
@@ -3314,7 +3314,7 @@
           }
         }),
         // 画自身循环线
-        (this.paintLoop = function(a) {
+        (this.paintLoop = function (a) {
           a.beginPath();
           {
             var b = (this.bundleGap * (this.nodeIndex + 1)) / 2;
@@ -3323,7 +3323,7 @@
           a.arc(this.nodeA.x, this.nodeA.y, b, Math.PI / 2, 2 * Math.PI), a.stroke(), a.closePath();
         }),
         // 画箭头 b是2d画笔 c是倒数第二个坐标（没拐点时就是起点坐标） d是终点坐标
-        (this.paintArrow = function(b, c, d) {
+        (this.paintArrow = function (b, c, d) {
           let e = this.arrowsOffset,
             f = this.arrowsRadius / 2,
             g = c,
@@ -3352,7 +3352,7 @@
             b.closePath();
         }),
         // 线绘制（包括文本）
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           if (null != this.nodeA && null != !this.nodeZ) {
             let b = this.getPath(this.nodeIndex);
             (this.path = b),
@@ -3364,7 +3364,7 @@
         });
       let i = -(Math.PI / 2 + Math.PI / 4);
       // 绘制文本
-      (this.paintText = function(a, b) {
+      (this.paintText = function (a, b) {
         let c = b[0],
           d = b[b.length - 1];
         if ((4 == b.length && ((c = b[1]), (d = b[2])), this.text && this.text.length > 0)) {
@@ -3388,14 +3388,14 @@
         }
       }),
         // 被选择时样式绘制
-        (this.paintSelected = function(a) {
+        (this.paintSelected = function (a) {
           (a.shadowBlur = 10),
             (a.shadowColor = 'rgba(0,0,0,1)'),
             (a.shadowOffsetX = 0),
             (a.shadowOffsetY = 0);
         }),
         // 判断坐标b,c是否在线上
-        (this.isInBound = function(b, c) {
+        (this.isInBound = function (b, c) {
           if (this.nodeA === this.nodeZ) {
             let d = (this.bundleGap * (this.nodeIndex + 1)) / 2,
               e =
@@ -3429,11 +3429,11 @@
 
     // 一次折线
     function g(a, b, c) {
-      (this.initialize = function() {
+      (this.initialize = function () {
         g.prototype.initialize.apply(this, arguments), (this.direction = 'horizontal');
       }),
         this.initialize(a, b, c),
-        (this.getStartPosition = function() {
+        (this.getStartPosition = function () {
           let a = {
             x: this.nodeA.cx,
             y: this.nodeA.cy,
@@ -3449,7 +3449,7 @@
             a
           );
         }),
-        (this.getEndPosition = function() {
+        (this.getEndPosition = function () {
           let a = {
             x: this.nodeZ.cx,
             y: this.nodeZ.cy,
@@ -3463,7 +3463,7 @@
             a
           );
         }),
-        (this.getPath = function(a) {
+        (this.getPath = function (a) {
           let b = [],
             c = this.getStartPosition(),
             d = this.getEndPosition();
@@ -3508,7 +3508,7 @@
             b
           );
         }),
-        (this.paintText = function(a, b) {
+        (this.paintText = function (a, b) {
           if (this.text && this.text.length > 0) {
             let c = b[1],
               d = c.x + this.textOffsetX,
@@ -3527,13 +3527,13 @@
 
     // 二次折线
     function h(a, b, c) {
-      (this.initialize = function() {
+      (this.initialize = function () {
         h.prototype.initialize.apply(this, arguments),
           (this.direction = 'vertical'),
           (this.offsetGap = 44);
       }),
         this.initialize(a, b, c),
-        (this.getStartPosition = function() {
+        (this.getStartPosition = function () {
           let a = {
             x: this.nodeA.cx,
             y: this.nodeA.cy,
@@ -3545,7 +3545,7 @@
             a
           );
         }),
-        (this.getEndPosition = function() {
+        (this.getEndPosition = function () {
           let a = {
             x: this.nodeZ.cx,
             y: this.nodeZ.cy,
@@ -3557,7 +3557,7 @@
             a
           );
         }),
-        (this.getPath = function(a) {
+        (this.getPath = function (a) {
           let b = this.getStartPosition(),
             c = this.getEndPosition();
           if (this.nodeA === this.nodeZ) {
@@ -3611,11 +3611,11 @@
 
     // 曲线
     function i(a, b, c) {
-      (this.initialize = function() {
+      (this.initialize = function () {
         i.prototype.initialize.apply(this, arguments);
       }),
         this.initialize(a, b, c),
-        (this.paintPath = function(a, b) {
+        (this.paintPath = function (a, b) {
           if (this.nodeA === this.nodeZ) {
             return void this.paintLoop(a);
           }
@@ -3652,9 +3652,9 @@
   /**
    * Jtopo 对容器container进行定义扩展
    */
-  (function(a) {
+  (function (a) {
     function b(c) {
-      (this.initialize = function(c) {
+      (this.initialize = function (c) {
         b.prototype.initialize.apply(this, null),
           (this.elementType = 'container'),
           (this.zIndex = a.zIndex_Container),
@@ -3678,10 +3678,10 @@
           (this.layout = new a.layout.AutoBoundLayout());
       }),
         this.initialize(c),
-        (this.add = function(a) {
+        (this.add = function (a) {
           this.childs.push(a), (a.dragable = this.childDragble);
         }),
-        (this.remove = function(a) {
+        (this.remove = function (a) {
           for (let b = 0; b < this.childs.length; b++) {
             if (this.childs[b] === a) {
               (a.parentContainer = null),
@@ -3691,10 +3691,10 @@
             }
           }
         }),
-        (this.removeAll = function() {
+        (this.removeAll = function () {
           this.childs = [];
         }),
-        (this.setLocation = function(a, b) {
+        (this.setLocation = function (a, b) {
           let c = a - this.x,
             d = b - this.y;
           (this.x = a), (this.y = b);
@@ -3703,10 +3703,10 @@
             f.setLocation(f.x + c, f.y + d);
           }
         }),
-        (this.doLayout = function(a) {
+        (this.doLayout = function (a) {
           a && a(this, this.childs);
         }),
-        (this.paint = function(a) {
+        (this.paint = function (a) {
           this.visible &&
             (this.layout && this.layout(this, this.childs),
             a.beginPath(),
@@ -3719,7 +3719,7 @@
             this.paintText(a),
             this.paintBorder(a));
         }),
-        (this.paintBorder = function(a) {
+        (this.paintBorder = function (a) {
           if (0 != this.borderWidth) {
             a.beginPath(),
               (a.lineWidth = this.borderWidth),
@@ -3743,7 +3743,7 @@
               a.closePath();
           }
         }),
-        (this.paintText = function(a) {
+        (this.paintText = function (a) {
           let b = this.text;
           if (null != b && '' != b) {
             a.beginPath(), (a.font = this.font);
@@ -3754,7 +3754,7 @@
             a.fillText(b, e.x, e.y), a.closePath();
           }
         }),
-        (this.getTextPostion = function(a, b, c) {
+        (this.getTextPostion = function (a, b, c) {
           let d = null;
           return (
             null == a || 'Bottom_Center' == a
@@ -3807,8 +3807,8 @@
             d
           );
         }),
-        (this.paintMouseover = function() {}),
-        (this.paintSelected = function(a) {
+        (this.paintMouseover = function () {}),
+        (this.paintSelected = function (a) {
           (a.shadowBlur = 10),
             (a.shadowColor = 'rgba(0,0,0,1)'),
             (a.shadowOffsetX = 0),
@@ -3823,11 +3823,11 @@
    *
    * 使用Jtopo的自动布局是先画出节点 在对节点进行位置计算这是方式一
    */
-  (function(a) {
+  (function (a) {
     function b(a) {
       let b = 0,
         c = 0;
-      a.forEach(function(a) {
+      a.forEach(function (a) {
         (b += a.cx), (c += a.cy);
       });
       let d = {
@@ -3856,7 +3856,7 @@
       let l = 0,
         m = [],
         n = [];
-      c.forEach(function(a) {
+      c.forEach(function (a) {
         null == lintd.nodeDiameter
           ? (a.diameter && (h = a.diameter),
             (h = a.radius ? 2 * a.radius : Math.sqrt(2 * a.width * a.height)),
@@ -3864,7 +3864,7 @@
           : n.push(h),
           (l += h);
       }),
-        c.forEach(function(a, b) {
+        c.forEach(function (a, b) {
           let c = n[b] / l;
           m.push(Math.PI * c);
         });
@@ -3878,7 +3878,7 @@
       if (t) {
         var u = t.time || 1e3,
           v = 0;
-        c.forEach(function(b, c) {
+        c.forEach(function (b, c) {
           v += 0 == c ? m[c] : m[c - 1] + m[c];
           let lintd = e + Math.cos(v) * r,
             g = f + Math.sin(v) * s;
@@ -3893,7 +3893,7 @@
         });
       } else {
         var v = 0;
-        c.forEach(function(a, b) {
+        c.forEach(function (a, b) {
           v += 0 == b ? m[b] : m[b - 1] + m[b];
           let c = e + Math.cos(v) * r,
             lintd = f + Math.sin(v) * s;
@@ -3910,7 +3910,7 @@
     }
 
     function d(a, b) {
-      return function(c) {
+      return function (c) {
         let d = c.childs;
         if (!(d.length <= 0)) {
           for (
@@ -3942,7 +3942,7 @@
       return (
         null == linta && (linta = 0),
         null == lintb && (lintb = 0),
-        function(c) {
+        function (c) {
           let d = c.childs;
           if (!(d.length <= 0)) {
             for (let e = c.getBound(), f = e.left, g = e.top, h = 0; h < d.length; h++) {
@@ -3957,7 +3957,7 @@
     }
 
     function f() {
-      return function(a, b) {
+      return function (a, b) {
         if (b.length > 0) {
           for (
             var c = 1e7, d = -1e7, e = 1e7, f = -1e7, g = d - c, h = f - e, i = 0;
@@ -3980,11 +3980,11 @@
     function g(b) {
       let lintb = b;
       let c = [],
-        d = lintb.filter(function(lintb) {
+        d = lintb.filter(function (lintb) {
           return lintb instanceof a.Link ? !0 : (c.push(lintb), !1);
         });
       return (
-        (lintb = c.filter(function(a) {
+        (lintb = c.filter(function (a) {
           for (let lintb = 0; lintb < d.length; lintb++) {
             if (d[lintb].nodeZ === a) {
               return !1;
@@ -3992,7 +3992,7 @@
           }
           return !0;
         })),
-        (lintb = lintb.filter(function(a) {
+        (lintb = lintb.filter(function (a) {
           for (let lintb = 0; lintb < d.length; lintb++) {
             if (d[lintb].nodeA === a) {
               return !0;
@@ -4007,7 +4007,7 @@
       let b = 0,
         c = 0;
       return (
-        a.forEach(function(a) {
+        a.forEach(function (a) {
           (b += a.width), (c += a.height);
         }),
         {
@@ -4040,7 +4040,7 @@
     }
 
     function k(b, c, d) {
-      return function(e) {
+      return function (e) {
         function f(f, g) {
           for (
             var h = a.layout.getTreeDeep(f, g), k = j(f, g), l = k['' + h].nodes, m = 0;
@@ -4121,7 +4121,7 @@
             m = e.getCenterLocation(),
             n = m.x - (l.left + l.right) / 2,
             o = m.y - (l.top + l.bottom) / 2;
-          e.childs.forEach(function(lintb) {
+          e.childs.forEach(function (lintb) {
             lintb instanceof a.Node && ((lintb.x += n), (lintb.y += o));
           });
         }
@@ -4129,14 +4129,14 @@
     }
 
     function l(b) {
-      return function(c) {
+      return function (c) {
         function d(a, c, e) {
           let linte = e;
           let f = q(a, c);
           if (0 != f.length) {
             null == linte && (linte = b);
             let g = (2 * Math.PI) / f.length;
-            f.forEach(function(b, f) {
+            f.forEach(function (b, f) {
               let h = c.x + linte * Math.cos(g * f),
                 i = c.y + linte * Math.sin(g * f);
               b.setLocation(h, i);
@@ -4153,7 +4153,7 @@
             g = c.getCenterLocation(),
             h = g.x - (f.left + f.right) / 2,
             i = g.y - (f.top + f.bottom) / 2;
-          c.childs.forEach(function(b) {
+          c.childs.forEach(function (b) {
             b instanceof a.Node && ((b.x += h), (b.y += i));
           });
         }
@@ -4366,7 +4366,7 @@
   /**
    * Jtopo 图表扩展
    */
-  (function(a) {
+  (function (a) {
     function b() {
       let b = new a.CircleNode();
       return (
@@ -4374,7 +4374,7 @@
         (b.colors = ['#3666B0', '#2CA8E0', '#77D1F6']),
         (b.datas = [0.3, 0.3, 0.4]),
         (b.titles = ['A', 'B', 'C']),
-        (b.paint = function(a) {
+        (b.paint = function (a) {
           let c = 2 * b.radius,
             d = 2 * b.radius;
           (b.width = c), (b.height = d);
@@ -4424,7 +4424,7 @@
         (b.colors = ['#3666B0', '#2CA8E0', '#77D1F6']),
         (b.datas = [0.3, 0.3, 0.4]),
         (b.titles = ['A', 'B', 'C']),
-        (b.paint = function(a) {
+        (b.paint = function (a) {
           let c = 3,
             d = (this.width - c) / this.datas.length;
           a.save(),
@@ -4463,24 +4463,24 @@
   /**
    * Jtopo 动画处理扩展
    */
-  (function(a) {
+  (function (a) {
     function b(b, c) {
       let d,
         e = null;
       return {
-        stop: function() {
+        stop: function () {
           return d ? (window.clearInterval(d), e && e.publish('stop'), this) : this;
         },
-        start: function() {
+        start: function () {
           let a = this;
           return (
-            (d = setInterval(function() {
+            (d = setInterval(function () {
               b.call(a);
             }, c)),
             this
           );
         },
-        onStop: function(b) {
+        onStop: function (b) {
           return null == e && (e = new a.util.MessageBus()), e.subscribe('stop', b), this;
         },
       };
@@ -4494,7 +4494,7 @@
         f = lintc.dy || 5,
         g = lintc.stop,
         h = lintc.interval || 30,
-        i = new b(function() {
+        i = new b(function () {
           g && g() ? ((f = 0.5), this.stop()) : ((f += d), a.setLocation(a.x + e, a.y + f));
         }, h);
       return i;
@@ -4510,7 +4510,7 @@
           oldValue: a[i],
           targetValue: j,
           step: (k / d) * g,
-          isDone: function(b) {
+          isDone: function (b) {
             let c =
               (this.step > 0 && a[b] >= this.targetValue) ||
               (this.step < 0 && a[b] <= this.targetValue);
@@ -4518,7 +4518,7 @@
           },
         };
       }
-      let l = new b(function() {
+      let l = new b(function () {
         let b = !0;
         for (var d in c) {
           h[d].isDone(d) || ((a[d] += h[d].step), (b = !1));
@@ -4552,7 +4552,7 @@
         items: [],
         timer: null,
         isPause: !1,
-        addNode: function(linta, b) {
+        addNode: function (linta, b) {
           let c = {
             node: linta,
             target: b,
@@ -4561,18 +4561,18 @@
           };
           return this.items.push(c), this;
         },
-        play: function(a) {
+        play: function (a) {
           let linta = a;
           this.stop(), (linta = null == linta ? 1e3 / 24 : linta);
           let b = this;
-          this.timer = setInterval(function() {
+          this.timer = setInterval(function () {
             b.nextFrame();
           }, linta);
         },
-        stop: function() {
+        stop: function () {
           null != this.timer && window.clearInterval(this.timer);
         },
-        nextFrame: function() {
+        nextFrame: function () {
           for (let a = 0; a < this.items.length; a++) {
             let f = this.items[a],
               g = f.node,
@@ -4598,7 +4598,7 @@
     function f(a, b) {
       function c() {
         return (
-          (e = setInterval(function() {
+          (e = setInterval(function () {
             return o
               ? void f.stop()
               : ((a.rotate += g || 0.2), void (a.rotate > 2 * Math.PI && (a.rotate = 0)));
@@ -4617,7 +4617,7 @@
       return (
         (f.run = c),
         (f.stop = d),
-        (f.onStop = function(a) {
+        (f.onStop = function (a) {
           return (f.onStop = a), f;
         }),
         f
@@ -4633,7 +4633,7 @@
         let d = b.dx || 0,
           i = b.dy || 2;
         return (
-          (g = setInterval(function() {
+          (g = setInterval(function () {
             return o
               ? void h.stop()
               : ((i += f),
@@ -4652,7 +4652,7 @@
       return (
         (h.run = d),
         (h.stop = c),
-        (h.onStop = function(a) {
+        (h.onStop = function (a) {
           return (h.onStop = a), h;
         }),
         h
@@ -4668,7 +4668,7 @@
           h.setLocation(c, d),
           (h.showSelected = !1),
           (h.dragable = !1),
-          (h.paint = function(a) {
+          (h.paint = function (a) {
             a.save(),
               a.arc(0, 0, e, f, g),
               a.clip(),
@@ -4698,7 +4698,7 @@
             dx: 0.3,
           })
             .run()
-            .onStop(function() {
+            .onStop(function () {
               e.remove(h), e.remove(j), i.stop();
             }),
           a.Animate.gravity(j, {
@@ -4718,7 +4718,7 @@
       var h = c.context,
         i = (b.style, {});
       return (
-        (i.onStop = function(a) {
+        (i.onStop = function (a) {
           return (i.onStop = a), i;
         }),
         (i.run = f),
@@ -4740,7 +4740,7 @@
       function d() {
         return (
           c(a),
-          (h = setInterval(function() {
+          (h = setInterval(function () {
             return o
               ? void i.stop()
               : ((a.vy += f),
@@ -4764,7 +4764,7 @@
         h = null,
         i = {};
       return (
-        (i.onStop = function(a) {
+        (i.onStop = function (a) {
           return (i.onStop = a), i;
         }),
         (i.run = d),
@@ -4784,7 +4784,7 @@
     function l(b, c) {
       function d() {
         return (
-          (n = setInterval(function() {
+          (n = setInterval(function () {
             if (o) {
               return void m.stop();
             }
@@ -4814,7 +4814,7 @@
     function m(a, b) {
       function c() {
         return (
-          (h = setInterval(function() {
+          (h = setInterval(function () {
             if (o) {
               return void g.stop();
             }
@@ -4837,7 +4837,7 @@
         g = {},
         h = null;
       return (
-        (g.onStop = function(a) {
+        (g.onStop = function (a) {
           return (g.onStop = a), g;
         }),
         (g.run = c),
@@ -4849,7 +4849,7 @@
     function n(a, b) {
       function c() {
         return (
-          (j = setInterval(function() {
+          (j = setInterval(function () {
             (a.scaleX += f), (a.scaleY += f), a.scaleX >= e && d();
           }, 100)),
           i
@@ -4867,7 +4867,7 @@
         i = {},
         j = null;
       return (
-        (i.onStop = function(a) {
+        (i.onStop = function (a) {
           return (i.onStop = a), i;
         }),
         (i.run = c),
@@ -4896,7 +4896,7 @@
    * 这里的表达式识别 是用正则写的 等式逻辑暂时只支持  = > < <= >= != 几种逻辑关系
    * 可扩展 * ^ $ 的支持 完成前、后搜索 模糊匹配
    */
-  (function(a) {
+  (function (a) {
     function b(a, b) {
       let c = [];
       if (0 == a.length) {
@@ -4904,7 +4904,7 @@
       }
       let d = b.match(/^\s*(\w+)\s*$/);
       if (null != d) {
-        var e = a.filter(function(a) {
+        var e = a.filter(function (a) {
           return a.elementType == d[1];
         });
         null != e && e.length > 0 && (c = c.concat(e));
@@ -4920,7 +4920,7 @@
             h = d[2],
             i = d[3],
             j = d[4];
-          (e = a.filter(function(a) {
+          (e = a.filter(function (a) {
             if (a.elementType != g) {
               return !1;
             }
@@ -4950,11 +4950,11 @@
 
     function c(a) {
       if (
-        ((a.find = function(a) {
+        ((a.find = function (a) {
           return d.call(this, a);
         }),
-        e.forEach(function(b) {
-          a[b] = function(a) {
+        e.forEach(function (b) {
+          a[b] = function (a) {
             for (let c = 0; c < this.length; c++) {
               this[c][b](a);
             }
@@ -4967,8 +4967,8 @@
         for (var c in b) {
           let f = b[c];
           'function' == typeof f &&
-            !(function(b) {
-              a[c] = function() {
+            !(function (b) {
+              a[c] = function () {
                 for (var c = [], d = 0; d < a.length; d++) {
                   c.push(b.apply(a[d], arguments));
                 }
@@ -4978,7 +4978,7 @@
         }
       }
       return (
-        (a.attr = function(a, b) {
+        (a.attr = function (a, b) {
           if (null != a && null != b) {
             for (var c = 0; c < this.length; c++) {
               this[c][a] = b;
@@ -5012,7 +5012,7 @@
         : this instanceof a.Scene
         ? (e = [this])
         : (f = this),
-        e.forEach(function(a) {
+        e.forEach(function (a) {
           f = f.concat(a.childs);
         });
       let g = null;
@@ -5027,7 +5027,7 @@
    * 绑定到window.Logo（中不知道作者为啥要这么做）
    * 游戏相关、动态图相关可能用到里面的方法
    */
-  (function(a) {
+  (function (a) {
     function b(a, b) {
       (this.x = a), (this.y = b);
     }
@@ -5037,7 +5037,7 @@
     }
 
     function d(a, b, c) {
-      return function(d) {
+      return function (d) {
         for (let e = 0; b > e; e++) {
           a(), c && d.turn(c), d.move(3);
         }
@@ -5046,7 +5046,7 @@
 
     function e(a, b) {
       let c = 2 * Math.PI;
-      return function(d) {
+      return function (d) {
         for (let e = 0; b > e; e++) {
           a(), d.turn(c / b);
         }
@@ -5054,7 +5054,7 @@
     }
 
     function f(a, b, c) {
-      return function(d) {
+      return function (d) {
         for (let e = 0; b > e; e++) {
           a(), d.resize(c);
         }
@@ -5063,7 +5063,7 @@
 
     function g(a) {
       let b = 2 * Math.PI;
-      return function(c) {
+      return function (c) {
         for (let d = 0; a > d; d++) {
           c.forward(1), c.turn(b / a);
         }
@@ -5072,7 +5072,7 @@
 
     function h(a) {
       let b = 4 * Math.PI;
-      return function(c) {
+      return function (c) {
         for (let d = 0; a > d; d++) {
           c.forward(1), c.turn(b / a);
         }
@@ -5080,7 +5080,7 @@
     }
 
     function i(a, b, c, d) {
-      return function(e) {
+      return function (e) {
         for (let f = 0; b > f; f++) {
           a(), e.forward(1), e.turn(c), e.resize(d);
         }
@@ -5088,33 +5088,33 @@
     }
 
     let j = {};
-    (c.prototype.forward = function(a) {
+    (c.prototype.forward = function (a) {
       let b = this.p,
         c = this.w;
       return (b.x = b.x + a * c.x), (b.y = b.y + a * c.y), this.paint && this.paint(b.x, b.y), this;
     }),
-      (c.prototype.move = function(a) {
+      (c.prototype.move = function (a) {
         let b = this.p,
           c = this.w;
         return (b.x = b.x + a * c.x), (b.y = b.y + a * c.y), this;
       }),
-      (c.prototype.moveTo = function(a, b) {
+      (c.prototype.moveTo = function (a, b) {
         return (this.p.x = a), (this.p.y = b), this;
       }),
-      (c.prototype.turn = function(a) {
+      (c.prototype.turn = function (a) {
         let b = (this.p, this.w),
           c = Math.cos(a) * b.x - Math.sin(a) * b.y,
           d = Math.sin(a) * b.x + Math.cos(a) * b.y;
         return (b.x = c), (b.y = d), this;
       }),
-      (c.prototype.resize = function(a) {
+      (c.prototype.resize = function (a) {
         let b = this.w;
         return (b.x = b.x * a), (b.y = b.y * a), this;
       }),
-      (c.prototype.save = function() {
+      (c.prototype.save = function () {
         return null == this._stack && (this._stack = []), this._stack.push([this.p, this.w]), this;
       }),
-      (c.prototype.restore = function() {
+      (c.prototype.restore = function () {
         if (null != this._stack && this._stack.length > 0) {
           let a = this._stack.pop();
           (this.p = a[0]), (this.w = a[1]);
@@ -5145,12 +5145,12 @@
  *                  }
  *
  */
-!(function(a) {
+!(function (a) {
   /**
    * 针对Html5 Canvas2D绘制方法扩展
    * 换行文字
    */
-  CanvasRenderingContext2D.prototype.wrapText = function(a, b, c) {
+  CanvasRenderingContext2D.prototype.wrapText = function (a, b, c) {
     if (undefined == a || null == a) {
       return;
     }
@@ -5415,11 +5415,11 @@
    * 根据布局参数在循环创建节点同时设置位置完成布局（原 创建节点一次循环、分析一次循环（递归）、布局一次循环减少为分析一次循环、创建及布局一次循环）
    * 达到最大效率
    */
-  (function(a) {
+  (function (a) {
     let elementType = a.Link;
 
     function autoLayout(scene, root, maxdeep, layout, start, end) {
-      (this.doLayout = function(startCallBak, endCallBak) {
+      (this.doLayout = function (startCallBak, endCallBak) {
         let scene = this.scene;
         let graph = new Springy.Graph();
         graph.loadJSON(this.graph);
@@ -5444,7 +5444,7 @@
           };
           Springy.requestAnimationFrame(adjust);
         });
-        let toScreen = function(p) {
+        let toScreen = function (p) {
           let size = currentBB.topright.subtract(currentBB.bottomleft);
           let sx = p.subtract(currentBB.bottomleft).divide(size.x).x * boundX;
           let sy = p.subtract(currentBB.bottomleft).divide(size.y).y * boundY;
@@ -5467,7 +5467,7 @@
             let s = toScreen(position);
             let jNode = store[point.id]
               ? store[point.id]
-              : scene.findElements(function(e) {
+              : scene.findElements(function (e) {
                   return e._id == point.id;
                 })[0];
             jNode.setLocation(s.x, s.y);
@@ -5477,7 +5477,7 @@
         );
         renderer.start();
       }),
-        (this.getChildren = function(a) {
+        (this.getChildren = function (a) {
           let b = this.scene.childs,
             d = [],
             e = 0,
@@ -5511,7 +5511,7 @@
           }
           return d;
         }),
-        (this.analysisNode = function(b, deep) {
+        (this.analysisNode = function (b, deep) {
           let lintdeep = deep;
           if (!lintdeep || null == lintdeep || typeof lintdeep !== 'number') {
             lintdeep = 0;
@@ -5544,7 +5544,7 @@
             this.analysisNode(c[d], lintdeep);
           }
         }),
-        (this.removeUnVisited = function() {
+        (this.removeUnVisited = function () {
           let nodes = this.scene.getDisplayedNodes();
           if (nodes && nodes instanceof Array) {
             let links = this.graph.edges;
@@ -5563,7 +5563,7 @@
             }
           }
         }),
-        (this.initialize = function(a, b, c, d, e, f) {
+        (this.initialize = function (a, b, c, d, e, f) {
           (this.scene = a), // 场景
             (this.visited = { val: '' }), // 访问过的节点
             (this.root = b), // 根节点
@@ -5602,11 +5602,11 @@
   /**
    * Jtopo 针对Json数据的序列化、反序列化完善 S_Autumn扩展
    */
-  (function(a) {
+  (function (a) {
     // 递归获得数据构造 每个成员都存在_id（描述自己） elementType（描述自己） structType（针对node、link描述自己） masterKey（描述父）属性
     function buildDataForSeriailze(stage, selfPopSave) {
       (this.data = []),
-        (this.get = function(key) {
+        (this.get = function (key) {
           if (undefined == key || null == key || '' == key) {
             return null;
           }
@@ -5619,13 +5619,13 @@
           }
           return null;
         }),
-        (this.add = function(obj) {
+        (this.add = function (obj) {
           if (undefined == obj || null == obj) {
             return null;
           }
           this.data.push(obj);
         }),
-        (this.update = function(obj) {
+        (this.update = function (obj) {
           if (undefined == obj || null == obj) {
             return null;
           }
@@ -5638,7 +5638,7 @@
             }
           }
         }),
-        (this.loop = function(obj, masterKey, dataBuild) {
+        (this.loop = function (obj, masterKey, dataBuild) {
           let _obj = new Object();
           let containObj = this.get(obj._id);
           if (null != containObj) {
@@ -5743,7 +5743,7 @@
             }
           }
         }),
-        (this.initialize = function(stage, selfPopSave) {
+        (this.initialize = function (stage, selfPopSave) {
           this.loop(stage, null, selfPopSave);
           return this.data;
         });
@@ -5751,7 +5751,7 @@
     }
 
     function analyseDataForDeSeriailze(data, canvas) {
-      (this.find = function(callback) {
+      (this.find = function (callback) {
         if (typeof callback !== 'function') {
           return null;
         }
@@ -5766,7 +5766,7 @@
         }
         return _data;
       }),
-        (this.analyseData = function() {
+        (this.analyseData = function () {
           let i = 0,
             imax = this.data.length;
           for (; i < imax; i++) {
@@ -5792,7 +5792,7 @@
             }
           }
         }),
-        (this.loadStage = function() {
+        (this.loadStage = function () {
           let stage = new JTopo.Stage(this.canvas);
           if (this.stages.length > 0) {
             // 因为stage只有一个并且从stage开始递归的数据
@@ -5805,7 +5805,7 @@
 
           return stage;
         }),
-        (this.loadScenes = function(stage) {
+        (this.loadScenes = function (stage) {
           let scenes = [];
           if (this.scenes.length > 0) {
             let i = 0,
@@ -5822,7 +5822,7 @@
           }
           return scenes;
         }),
-        (this.loadContainers = function(scenes) {
+        (this.loadContainers = function (scenes) {
           let containers = [];
           if (this.containers.length > 0) {
             let i = 0,
@@ -5859,7 +5859,7 @@
           }
           return containers;
         }),
-        (this.loadNodes = function(scenes, containers) {
+        (this.loadNodes = function (scenes, containers) {
           let nodes = [];
           if (this.nodes.length > 0) {
             let i = 0,
@@ -5909,7 +5909,7 @@
           }
           return nodes;
         }),
-        (this.loadLinks = function(scenes, nodes) {
+        (this.loadLinks = function (scenes, nodes) {
           let links = [];
           if (this.links.length > 0) {
             let i = 0,
@@ -5965,7 +5965,7 @@
           }
           return links;
         }),
-        (this.loadForJTopo = function() {
+        (this.loadForJTopo = function () {
           let stage = this.loadStage();
           let scenes = this.loadScenes(stage);
           let containers = this.loadContainers(scenes);
@@ -5979,7 +5979,7 @@
             links: links,
           };
         }),
-        (this.initialize = function(data, canvas) {
+        (this.initialize = function (data, canvas) {
           if (undefined == data || null == data || !(data instanceof Array) || data.length <= 0) {
             return false;
           }
@@ -6075,11 +6075,11 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-var Springy = (function() {
+var Springy = (function () {
   let Springy = {};
 
   /* Springy.Graph定义*/
-  let Graph = (Springy.Graph = function() {
+  let Graph = (Springy.Graph = function () {
     this.nodeSet = {}; // 节点id唯一标识set
     this.nodes = []; // 节点数组容器
     this.edges = []; // 连线数组容器
@@ -6091,7 +6091,7 @@ var Springy = (function() {
   });
 
   /* 节点定义*/
-  let Node = (Springy.Node = function(id, data) {
+  let Node = (Springy.Node = function (id, data) {
     this.id = id;
     this.data = data !== undefined ? data : {};
 
@@ -6102,7 +6102,7 @@ var Springy = (function() {
   });
 
   /* 连线定义*/
-  let Edge = (Springy.Edge = function(id, source, target, data) {
+  let Edge = (Springy.Edge = function (id, source, target, data) {
     this.id = id;
     this.source = source;
     this.target = target;
@@ -6114,7 +6114,7 @@ var Springy = (function() {
   });
 
   /* 添加一个节点*/
-  Graph.prototype.addNode = function(node) {
+  Graph.prototype.addNode = function (node) {
     if (!(node.id in this.nodeSet)) {
       this.nodes.push(node);
     }
@@ -6126,7 +6126,7 @@ var Springy = (function() {
   };
 
   /* 添加多个节点 参数个数*/
-  Graph.prototype.addNodes = function() {
+  Graph.prototype.addNodes = function () {
     // accepts variable number of arguments, where each argument
     // is a string that becomes both node identifier and label
     for (let i = 0; i < arguments.length; i++) {
@@ -6137,9 +6137,9 @@ var Springy = (function() {
   };
 
   /* 添加一个连线*/
-  Graph.prototype.addEdge = function(edge) {
+  Graph.prototype.addEdge = function (edge) {
     let exists = false;
-    this.edges.forEach(function(e) {
+    this.edges.forEach(function (e) {
       if (edge.id === e.id) {
         exists = true;
       }
@@ -6160,7 +6160,7 @@ var Springy = (function() {
     }
 
     exists = false;
-    this.adjacency[edge.source.id][edge.target.id].forEach(function(e) {
+    this.adjacency[edge.source.id][edge.target.id].forEach(function (e) {
       if (edge.id === e.id) {
         exists = true;
       }
@@ -6176,7 +6176,7 @@ var Springy = (function() {
   };
 
   /* 添加多个连线*/
-  Graph.prototype.addEdges = function() {
+  Graph.prototype.addEdges = function () {
     // accepts variable number of arguments, where each argument
     // is a triple [nodeid1, nodeid2, attributes]
     for (let i = 0; i < arguments.length; i++) {
@@ -6196,14 +6196,14 @@ var Springy = (function() {
   };
 
   /* 创建一个节点*/
-  Graph.prototype.newNode = function(data) {
+  Graph.prototype.newNode = function (data) {
     let node = new Node(this.nextNodeId++, data);
     this.addNode(node);
     return node;
   };
 
   /* 新建一个节点*/
-  Graph.prototype.newEdge = function(source, target, data) {
+  Graph.prototype.newEdge = function (source, target, data) {
     let edge = new Edge(this.nextEdgeId++, source, target, data);
     this.addEdge(edge);
     return edge;
@@ -6230,7 +6230,7 @@ var Springy = (function() {
          }
 
          **/
-  Graph.prototype.loadJSON = function(json) {
+  Graph.prototype.loadJSON = function (json) {
     let lintjson = json;
     // parse if a string is passed (EC5+ browsers)
     if (typeof lintjson == 'string' || lintjson instanceof String) {
@@ -6245,7 +6245,7 @@ var Springy = (function() {
 
   // find the edges from node1 to node2
   /* 获得node1与node2的连线组*/
-  Graph.prototype.getEdges = function(node1, node2) {
+  Graph.prototype.getEdges = function (node1, node2) {
     if (node1.id in this.adjacency && node2.id in this.adjacency[node1.id]) {
       return this.adjacency[node1.id][node2.id];
     }
@@ -6254,7 +6254,7 @@ var Springy = (function() {
   };
 
   /* 移除一个节点*/
-  Graph.prototype.removeNode = function(node) {
+  Graph.prototype.removeNode = function (node) {
     if (node.id in this.nodeSet) {
       delete this.nodeSet[node.id];
     }
@@ -6270,9 +6270,9 @@ var Springy = (function() {
 
   // removes edges associated with a given node
   /* 注销一个节点*/
-  Graph.prototype.detachNode = function(node) {
+  Graph.prototype.detachNode = function (node) {
     let tmpEdges = this.edges.slice();
-    tmpEdges.forEach(function(e) {
+    tmpEdges.forEach(function (e) {
       if (e.source.id === node.id || e.target.id === node.id) {
         this.removeEdge(e);
       }
@@ -6283,7 +6283,7 @@ var Springy = (function() {
 
   // remove a node and it's associated edges from the graph
   /* 移除一个连线*/
-  Graph.prototype.removeEdge = function(edge) {
+  Graph.prototype.removeEdge = function (edge) {
     for (let i = this.edges.length - 1; i >= 0; i--) {
       if (this.edges[i].id === edge.id) {
         this.edges.splice(i, 1);
@@ -6326,13 +6326,13 @@ var Springy = (function() {
          ]
          }
          */
-  Graph.prototype.merge = function(data) {
+  Graph.prototype.merge = function (data) {
     let nodes = [];
-    data.nodes.forEach(function(n) {
+    data.nodes.forEach(function (n) {
       nodes.push(this.addNode(new Node(n.id, n.data)));
     }, this);
 
-    data.edges.forEach(function(e) {
+    data.edges.forEach(function (e) {
       let from = nodes[e.from];
       let to = nodes[e.to];
 
@@ -6348,9 +6348,9 @@ var Springy = (function() {
   };
 
   // 筛选节点
-  Graph.prototype.filterNodes = function(fn) {
+  Graph.prototype.filterNodes = function (fn) {
     let tmpNodes = this.nodes.slice();
-    tmpNodes.forEach(function(n) {
+    tmpNodes.forEach(function (n) {
       if (!fn(n)) {
         this.removeNode(n);
       }
@@ -6358,9 +6358,9 @@ var Springy = (function() {
   };
 
   // 筛选连线
-  Graph.prototype.filterEdges = function(fn) {
+  Graph.prototype.filterEdges = function (fn) {
     let tmpEdges = this.edges.slice();
-    tmpEdges.forEach(function(e) {
+    tmpEdges.forEach(function (e) {
       if (!fn(e)) {
         this.removeEdge(e);
       }
@@ -6368,13 +6368,13 @@ var Springy = (function() {
   };
 
   // 图片行为监听
-  Graph.prototype.addGraphListener = function(obj) {
+  Graph.prototype.addGraphListener = function (obj) {
     this.eventListeners.push(obj);
   };
 
   // 通知进行更新行为
-  Graph.prototype.notify = function() {
-    this.eventListeners.forEach(function(obj) {
+  Graph.prototype.notify = function () {
+    this.eventListeners.forEach(function (obj) {
       obj.graphChanged();
     });
   };
@@ -6383,7 +6383,7 @@ var Springy = (function() {
   let Layout = (Springy.Layout = {});
 
   // 物理力学模型定义
-  Layout.ForceDirected = function(graph, stiffness, repulsion, damping, minEnergyThreshold) {
+  Layout.ForceDirected = function (graph, stiffness, repulsion, damping, minEnergyThreshold) {
     this.graph = graph;
     this.stiffness = stiffness; // spring stiffness constant 吸引度(力矩 对应画布x轴大小)
     this.repulsion = repulsion; // repulsion constant 排斥度(力矩  对应画布y轴大小)
@@ -6395,7 +6395,7 @@ var Springy = (function() {
   };
 
   // 节点数据 转换为 顶点
-  Layout.ForceDirected.prototype.point = function(node) {
+  Layout.ForceDirected.prototype.point = function (node) {
     if (!(node.id in this.nodePoints)) {
       let mass = node.data.mass !== undefined ? node.data.mass : 1.0;
       this.nodePoints[node.id] = new Layout.ForceDirected.Point(Vector.random(), mass);
@@ -6405,14 +6405,14 @@ var Springy = (function() {
   };
 
   // 连线数据 转换为 弹簧
-  Layout.ForceDirected.prototype.spring = function(edge) {
+  Layout.ForceDirected.prototype.spring = function (edge) {
     if (!(edge.id in this.edgeSprings)) {
       let length = edge.data.length !== undefined ? edge.data.length : 1.0;
 
       let existingSpring = false;
 
       let from = this.graph.getEdges(edge.source, edge.target);
-      from.forEach(function(e) {
+      from.forEach(function (e) {
         if (existingSpring === false && e.id in this.edgeSprings) {
           existingSpring = this.edgeSprings[e.id];
         }
@@ -6428,7 +6428,7 @@ var Springy = (function() {
       }
 
       let to = this.graph.getEdges(edge.target, edge.source);
-      from.forEach(function(e) {
+      from.forEach(function (e) {
         if (existingSpring === false && e.id in this.edgeSprings) {
           existingSpring = this.edgeSprings[e.id];
         }
@@ -6455,25 +6455,25 @@ var Springy = (function() {
   };
 
   // callback should accept two arguments: Node, Point 点遍历
-  Layout.ForceDirected.prototype.eachNode = function(callback) {
+  Layout.ForceDirected.prototype.eachNode = function (callback) {
     let t = this;
-    this.graph.nodes.forEach(function(n) {
+    this.graph.nodes.forEach(function (n) {
       callback.call(t, n, t.point(n));
     });
   };
 
   // callback should accept two arguments: Edge, Spring 线遍历
-  Layout.ForceDirected.prototype.eachEdge = function(callback) {
+  Layout.ForceDirected.prototype.eachEdge = function (callback) {
     let t = this;
-    this.graph.edges.forEach(function(e) {
+    this.graph.edges.forEach(function (e) {
       callback.call(t, e, t.spring(e));
     });
   };
 
   // callback should accept one argument: Spring 弹簧遍历
-  Layout.ForceDirected.prototype.eachSpring = function(callback) {
+  Layout.ForceDirected.prototype.eachSpring = function (callback) {
     let t = this;
-    this.graph.edges.forEach(function(e) {
+    this.graph.edges.forEach(function (e) {
       callback.call(t, t.spring(e));
     });
   };
@@ -6481,9 +6481,9 @@ var Springy = (function() {
   // Physics stuff 物理模型算法
 
   // 库伦定律
-  Layout.ForceDirected.prototype.applyCoulombsLaw = function() {
-    this.eachNode(function(n1, point1) {
-      this.eachNode(function(n2, point2) {
+  Layout.ForceDirected.prototype.applyCoulombsLaw = function () {
+    this.eachNode(function (n1, point1) {
+      this.eachNode(function (n2, point2) {
         if (point1 !== point2) {
           let d = point1.p.subtract(point2.p);
           let distance = d.magnitude() + 0.1; // avoid massive forces at small distances (and divide by zero)
@@ -6498,8 +6498,8 @@ var Springy = (function() {
   };
 
   // 弹力  胡克定律
-  Layout.ForceDirected.prototype.applyHookesLaw = function() {
-    this.eachSpring(function(spring) {
+  Layout.ForceDirected.prototype.applyHookesLaw = function () {
+    this.eachSpring(function (spring) {
       let d = spring.point2.p.subtract(spring.point1.p); // the direction of the spring
       let displacement = spring.length - d.magnitude();
       let direction = d.normalise();
@@ -6511,16 +6511,16 @@ var Springy = (function() {
   };
 
   // 吸引力
-  Layout.ForceDirected.prototype.attractToCentre = function() {
-    this.eachNode(function(node, point) {
+  Layout.ForceDirected.prototype.attractToCentre = function () {
+    this.eachNode(function (node, point) {
       let direction = point.p.multiply(-1.0);
       point.applyForce(direction.multiply(this.repulsion / 50.0));
     });
   };
 
   // 修改节点点的位置
-  Layout.ForceDirected.prototype.updateVelocity = function(timestep) {
-    this.eachNode(function(node, point) {
+  Layout.ForceDirected.prototype.updateVelocity = function (timestep) {
+    this.eachNode(function (node, point) {
       // Is this, along with updatePosition below, the only places that your
       // integration code exist?
       point.v = point.v.add(point.a.multiply(timestep)).multiply(this.damping);
@@ -6529,8 +6529,8 @@ var Springy = (function() {
   };
 
   // 修改节点点的位置
-  Layout.ForceDirected.prototype.updatePosition = function(timestep) {
-    this.eachNode(function(node, point) {
+  Layout.ForceDirected.prototype.updatePosition = function (timestep) {
+    this.eachNode(function (node, point) {
       // Same question as above; along with updateVelocity, is this all of
       // your integration code?
       point.p = point.p.add(point.v.multiply(timestep));
@@ -6538,9 +6538,9 @@ var Springy = (function() {
   };
 
   // Calculate the total kinetic energy of the system 系统中的总热量
-  Layout.ForceDirected.prototype.totalEnergy = function(timestep) {
+  Layout.ForceDirected.prototype.totalEnergy = function (timestep) {
     let energy = 0.0;
-    this.eachNode(function(node, point) {
+    this.eachNode(function (node, point) {
       let speed = point.v.magnitude();
       energy += 0.5 * point.m * speed * speed;
     });
@@ -6549,8 +6549,8 @@ var Springy = (function() {
   };
 
   /** 异步延迟执行 requestAnimationFrame 并且把 参数me 替换到fn this中*/
-  let __bind = function(fn, me) {
-    return function() {
+  let __bind = function (fn, me) {
+    return function () {
       return fn.apply(me, arguments);
     };
   }; // stolen from coffeescript, thanks jashkenas! ;-)
@@ -6560,7 +6560,7 @@ var Springy = (function() {
       this.mozRequestAnimationFrame ||
       this.oRequestAnimationFrame ||
       this.msRequestAnimationFrame ||
-      function(callback, element) {
+      function (callback, element) {
         this.setTimeout(callback, 10);
       },
     this,
@@ -6572,7 +6572,7 @@ var Springy = (function() {
    * In case it's running then the call is ignored,
    * and none of the callbacks passed is ever executed.
    */
-  Layout.ForceDirected.prototype.start = function(render, onRenderStop, onRenderStart) {
+  Layout.ForceDirected.prototype.start = function (render, onRenderStop, onRenderStart) {
     let t = this;
 
     if (this._started) {
@@ -6605,12 +6605,12 @@ var Springy = (function() {
   };
 
   // 力学作用标识
-  Layout.ForceDirected.prototype.stop = function() {
+  Layout.ForceDirected.prototype.stop = function () {
     this._stop = true;
   };
 
   // 单次运行 内容
-  Layout.ForceDirected.prototype.tick = function(timestep) {
+  Layout.ForceDirected.prototype.tick = function (timestep) {
     this.applyCoulombsLaw();
     this.applyHookesLaw();
     this.attractToCentre();
@@ -6619,10 +6619,10 @@ var Springy = (function() {
   };
 
   // Find the nearest point to a particular position 找到与当前节点最近的另一个节点信息
-  Layout.ForceDirected.prototype.nearest = function(pos) {
+  Layout.ForceDirected.prototype.nearest = function (pos) {
     let min = { node: null, point: null, distance: null };
     let t = this;
-    this.graph.nodes.forEach(function(n) {
+    this.graph.nodes.forEach(function (n) {
       let point = t.point(n);
       let distance = point.p.subtract(pos).magnitude();
 
@@ -6635,11 +6635,11 @@ var Springy = (function() {
   };
 
   // returns [bottomleft, topright] 获得边界范围
-  Layout.ForceDirected.prototype.getBoundingBox = function() {
+  Layout.ForceDirected.prototype.getBoundingBox = function () {
     let bottomleft = new Vector(-2, -2);
     let topright = new Vector(2, 2);
 
-    this.eachNode(function(n, point) {
+    this.eachNode(function (n, point) {
       if (point.p.x < bottomleft.x) {
         bottomleft.x = point.p.x;
       }
@@ -6660,53 +6660,53 @@ var Springy = (function() {
   };
 
   // Vector 矢量定义
-  var Vector = (Springy.Vector = function(x, y) {
+  var Vector = (Springy.Vector = function (x, y) {
     this.x = x;
     this.y = y;
   });
 
   // 矢量方向随机
-  Vector.random = function() {
+  Vector.random = function () {
     return new Vector(10.0 * (Math.random() - 0.5), 10.0 * (Math.random() - 0.5));
   };
 
   // 矢量力 增加 y2矢量的力
-  Vector.prototype.add = function(v2) {
+  Vector.prototype.add = function (v2) {
     return new Vector(this.x + v2.x, this.y + v2.y);
   };
 
   // 矢量力 减少 y2矢量的力
-  Vector.prototype.subtract = function(v2) {
+  Vector.prototype.subtract = function (v2) {
     return new Vector(this.x - v2.x, this.y - v2.y);
   };
 
   // 矢量力 沿原方向放大 n倍
-  Vector.prototype.multiply = function(n) {
+  Vector.prototype.multiply = function (n) {
     return new Vector(this.x * n, this.y * n);
   };
 
   // /矢量力 沿原方向缩小 n倍
-  Vector.prototype.divide = function(n) {
+  Vector.prototype.divide = function (n) {
     return new Vector(this.x / n || 0, this.y / n || 0); // Avoid divide by zero errors..
   };
 
   // 求矢量的 力度
-  Vector.prototype.magnitude = function() {
+  Vector.prototype.magnitude = function () {
     return Math.sqrt(this.x * this.x + this.y * this.y);
   };
 
   // 求矢量的 反作用力
-  Vector.prototype.normal = function() {
+  Vector.prototype.normal = function () {
     return new Vector(-this.y, this.x);
   };
 
   // 矢量的 余弦和正弦
-  Vector.prototype.normalise = function() {
+  Vector.prototype.normalise = function () {
     return this.divide(this.magnitude());
   };
 
   // 顶点描述
-  Layout.ForceDirected.Point = function(position, mass) {
+  Layout.ForceDirected.Point = function (position, mass) {
     this.p = position; // position 位置
     this.m = mass; // mass 质量（顶点的边数）
     this.v = new Vector(0, 0); // velocity     速度（匀速力）
@@ -6714,12 +6714,12 @@ var Springy = (function() {
   };
 
   // 顶点 接受一个力影响
-  Layout.ForceDirected.Point.prototype.applyForce = function(force) {
+  Layout.ForceDirected.Point.prototype.applyForce = function (force) {
     this.a = this.a.add(force.divide(this.m));
   };
 
   // 弹簧描述定义
-  Layout.ForceDirected.Spring = function(point1, point2, length, k) {
+  Layout.ForceDirected.Spring = function (point1, point2, length, k) {
     this.point1 = point1; // 出发顶点
     this.point2 = point2; // 终止顶点
     this.length = length; // spring length at rest 之间长度
@@ -6732,7 +6732,7 @@ var Springy = (function() {
    * @param onRenderStop optional callback function that gets executed whenever rendering stops.
    * @param onRenderStart optional callback function that gets executed whenever rendering starts.
    */
-  let Renderer = (Springy.Renderer = function(
+  let Renderer = (Springy.Renderer = function (
     layout,
     clear,
     drawEdge,
@@ -6750,7 +6750,7 @@ var Springy = (function() {
     this.layout.graph.addGraphListener(this);
   });
 
-  Renderer.prototype.graphChanged = function(e) {
+  Renderer.prototype.graphChanged = function (e) {
     this.start();
   };
 
@@ -6764,17 +6764,17 @@ var Springy = (function() {
    * @param done An optional callback function that gets executed when the springy algorithm stops,
    * either because it ended or because stop() was called.
    */
-  Renderer.prototype.start = function(done) {
+  Renderer.prototype.start = function (done) {
     let t = this;
     this.layout.start(
       function render() {
         t.clear();
 
-        t.layout.eachEdge(function(edge, spring) {
+        t.layout.eachEdge(function (edge, spring) {
           t.drawEdge(edge, spring.point1.p, spring.point2.p);
         });
 
-        t.layout.eachNode(function(node, point) {
+        t.layout.eachNode(function (node, point) {
           t.drawNode(node, point.p);
         });
       },
@@ -6783,7 +6783,7 @@ var Springy = (function() {
     );
   };
 
-  Renderer.prototype.stop = function() {
+  Renderer.prototype.stop = function () {
     this.layout.stop();
   };
 
@@ -6791,7 +6791,7 @@ var Springy = (function() {
   // https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Array/forEach
   // 基础方法定义
   if (!Array.prototype.forEach) {
-    Array.prototype.forEach = function(callback, thisArg) {
+    Array.prototype.forEach = function (callback, thisArg) {
       let T, k;
       if (this == null) {
         throw new TypeError(' this is null or not defined');
@@ -6816,7 +6816,7 @@ var Springy = (function() {
     };
   }
 
-  var isEmpty = function(obj) {
+  var isEmpty = function (obj) {
     for (let k in obj) {
       if (obj.hasOwnProperty(k)) {
         return false;
@@ -6830,7 +6830,7 @@ var Springy = (function() {
 
 // ------------ let、调整： $extend 来自 $.extend -----------------
 
-var $extend = function() {
+var $extend = function () {
   let options,
     name,
     src,

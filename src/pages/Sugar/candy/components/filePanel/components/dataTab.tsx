@@ -1,0 +1,205 @@
+import type { PropsWithChildren } from 'react';
+import React from 'react';
+import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
+import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
+import { Input, Table, Tag } from 'antd';
+import type { Pen } from '@topology/core';
+import _ from 'lodash';
+import { useClickAway } from 'ahooks';
+import { describe } from '../helper';
+import TableModal from './tableModal';
+import ReactTableConfig from './reactTableConfig';
+interface TrPen extends Pen {
+  data?: any;
+  cType?: string;
+}
+
+export default function (props: PropsWithChildren<PanelProps>) {
+  const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
+  const [dataList, setDataList] = React.useState<any>([]);
+  const [dataStr, setDataStr] = React.useState<string>('');
+  const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
+  const [tagsValue, setTagValue] = React.useState<any>('');
+  let count = 1;
+  const antdTableCount = 400;
+  React.useEffect(() => {
+    props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
+  }, [tags]);
+  React.useEffect(() => {
+    if (activePen.cType === 'tianrun') {
+      if (_.isObject(activePen.data)) {
+        const array: { likely: string; lvalue: any }[] = [];
+        Object.keys(activePen.data).forEach((value: string) => {
+          array.push({ likely: value, lvalue: activePen.data[value] || '' });
+        });
+        setDataList(array);
+      }
+    } else if (activePen.name === 'antdTable') {
+      setDataList(activePen.data.dataSource);
+    } else {
+      setDataStr(
+        _.isObject(activePen.data)
+          ? JSON.stringify(activePen.data, null, 2)
+          : String(activePen?.data || ''),
+      );
+    }
+    setTags(activePen.tags || []);
+    setTagValue('');
+  }, [activePen.data]);
+  useClickAway(
+    () => {
+      try {
+        props.config.getTopology()?.setValue({ id: activePen.id, data: JSON.parse(dataStr) });
+      } catch {
+        props.config.getTopology()?.setValue({ id: activePen.id, data: dataStr });
+      }
+    },
+    () => document.getElementById('use-click-away-button'),
+  );
+
+  const TableRowClick = async () => {
+    const key = new Date().getTime() + '';
+    const result = await TableModal.show(
+      {
+        dataSource: dataList,
+      },
+      key,
+    );
+    if (result) {
+      setDataList(result);
+      const resultObj = handleArrToObj(result);
+      props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
+      props.config.onForceUpdate();
+    }
+    TableModal.dismiss(key);
+  };
+
+  const reactTableRowClick = async () => {
+    const key = new Date().getTime() + '';
+    const result = await ReactTableConfig.show(
+      {
+        dataSource: activePen.data.dataSource,
+        columns: activePen.data.columns,
+      },
+      key,
+    );
+    if (result) {
+      // @ts-ignore
+      props.config
+        .getTopology()
+        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...result } });
+      props.config.onForceUpdate();
+    }
+    TableModal.dismiss(key);
+  };
+
+  const handleArrToObj = (array) => {
+    const obj = {};
+    array.forEach((n) => {
+      obj[n.likely] = n.lvalue;
+    });
+    return obj;
+  };
+
+  const dateRender = () => {
+    if (activePen.cType === 'tianrun') {
+      return (
+        <div className={styles.table}>
+          <Table
+            dataSource={dataList}
+            size={'small'}
+            rowKey={() => {
+              count++;
+              return count;
+            }}
+            pagination={false}
+            onRow={() => {
+              return {
+                onClick: TableRowClick,
+              };
+            }}
+            columns={[
+              {
+                title: '属性名',
+                dataIndex: 'likely',
+                render: (val, record) => {
+                  return <div>{describe[record.likely || ''] || val}</div>;
+                },
+              },
+              { title: '属性值', dataIndex: 'lvalue' },
+            ]}
+          />
+        </div>
+      );
+    }
+    if (activePen.name === 'antdTable') {
+      return (
+        <div className={styles.table}>
+          <Table
+            size={'small'}
+            onRow={() => {
+              return {
+                onClick: reactTableRowClick,
+              };
+            }}
+            rowKey={(record, index?) => {
+              return `${index}er`;
+            }}
+            pagination={false}
+            {...activePen.data}
+          />
+        </div>
+      );
+    }
+    return (
+      <Input.TextArea
+        id={'use-click-away-button'}
+        className={styles.textarea}
+        value={dataStr}
+        onChange={(event) => {
+          setDataStr(event.target.value);
+        }}
+      />
+    );
+  };
+  const onPressEnter = (e) => {
+    const array = [...tags];
+    array.push(e.target.value);
+    setTags(array);
+  };
+  const onClose = (index) => {
+    setTags(tags.filter((n, j) => j !== index));
+  };
+  return (
+    <React.Fragment>
+      <div className={styles.cell}>
+        <label>{`ID：`}</label>
+        <Input value={activePen.id} size={'small'} />
+      </div>
+      <div className={styles.cell}>
+        <label>{`Tag标签：`}</label>
+        <Input
+          onChange={(e) => {
+            setTagValue(e.target.value);
+          }}
+          onPressEnter={onPressEnter}
+          value={tagsValue}
+          placeholder={'按回车键添加'}
+          size={'small'}
+        />
+      </div>
+      <div className={styles.dataTabTags}>
+        {tags?.map((item, index) => {
+          return (
+            <Tag key={index} closable onClose={() => onClose(index)}>
+              {item}
+            </Tag>
+          );
+        })}
+      </div>
+
+      <div className={`${styles.title} ${styles.data_title}`}>数据</div>
+      {dateRender()}
+    </React.Fragment>
+  );
+}
