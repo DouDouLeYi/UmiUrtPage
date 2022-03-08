@@ -273,7 +273,7 @@ const TRDraught = props => {
   };
   return (
     <div className={`${styles.container} ${isFit ? styles.fit : ''}`}>
-      {store.isFist ? null : (
+      {store.isFist || !size ? null : (
         <Header
           totalNumber={dataList.length}
           handelNum={handelNum}
@@ -285,7 +285,7 @@ const TRDraught = props => {
         />
       )}
       <div className={styles.draught_container} ref={boxRef}>
-        <div className={styles.draught_wrap}>{!store.isFist && tanglerRender(size)}</div>
+        <div className={styles.draught_wrap}>{!store.isFist && size && tanglerRender(size)}</div>
       </div>
     </div>
   );
