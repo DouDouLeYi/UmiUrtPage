@@ -106,7 +106,7 @@ export default function MartBody({
   isSelect,
 }) {
   const contentRender = () => {
-    if (arr.every(val => val.children?.length === 0))
+    if (arr.every((val) => val.children?.length === 0))
       return (
         <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
       );

@@ -13,7 +13,7 @@ import { STATIONTYPE_ENUM } from '@/pages/helper';
 import { stationInformation } from '@/services/centralized';
 
 const getStionInfo = (array, selectId) => {
-  let arr = array.filter(n => n.deptNum === selectId);
+  let arr = array.filter((n) => n.deptNum === selectId);
   if (arr.length > 0) {
     return { ...arr[0] };
   }
@@ -70,7 +70,7 @@ class Centralized extends controlMainBasePage {
         let selectId = deptList[0]?.deptNum || '';
         let queryUNum = this.props.history?.location?.query?.qid || '',
           queryUid = this.props.history?.location?.query?.qn || '';
-        const isShow = deptList?.filter(_d => _d?.deptNum === queryUNum);
+        const isShow = deptList?.filter((_d) => _d?.deptNum === queryUNum);
         queryUNum = isShow?.length ? queryUNum : selectId;
         queryUid = isShow?.length ? queryUid : selectDeptId;
         this.setDeptNumAndId(queryUNum, queryUid);
@@ -84,7 +84,7 @@ class Centralized extends controlMainBasePage {
   setDeptNumAndId = async (selectId, selectDeptId, upDate = false) => {
     let selectDeptIdTemp = selectDeptId;
     if (selectDeptId === 'undefined') {
-      let arr = this.state.deptList.filter(n => n.deptNum === String(selectId));
+      let arr = this.state.deptList.filter((n) => n.deptNum === String(selectId));
       selectDeptIdTemp = arr[0]?.deptId;
     }
     this.props.dispatch({
@@ -123,7 +123,7 @@ class Centralized extends controlMainBasePage {
         globalProps:
           JSON.stringify(this.state.globalProps) === '{}'
             ? response.dataList[0]
-            : response.dataList.filter(_d => _d?.deptViewType === this.state.pageOperate)[0],
+            : response.dataList.filter((_d) => _d?.deptViewType === this.state.pageOperate)[0],
       });
     } else {
       if (isFist) {
@@ -137,7 +137,7 @@ class Centralized extends controlMainBasePage {
     }
   }
 
-  handelSwitchStatus = val => {
+  handelSwitchStatus = (val) => {
     this.setState({
       switchStatus: val,
     });
@@ -155,20 +155,20 @@ class Centralized extends controlMainBasePage {
     this.onGetStationInformation(kid[0]);
   }
 
-  handelStatus = e => {
+  handelStatus = (e) => {
     this.siderRef.current?.updateStatus(e);
     !e?.fanId && e?.operateKey && this.monitorRef.current?.updateOperateKey(e?.operateKey || '');
   };
 
-  changeOverView = e => {
+  changeOverView = (e) => {
     this.siderRef.current?._changeOverView(e);
   };
 
-  getAMapInfo = e => {
+  getAMapInfo = (e) => {
     this.siderRef.current?._getAMapInfo(e);
   };
 
-  setAMapData = list => {
+  setAMapData = (list) => {
     this.siderRef.current?._setAMapData(list);
   };
 
@@ -201,7 +201,7 @@ class Centralized extends controlMainBasePage {
     if (deptList.length === 0) {
       return this._onEmptyRender(false, true);
     }
-    const diagramObj = tabs.filter(n => n.deptViewType === OPERATE_ENUM.OPERATE_DIAGRAM)[0];
+    const diagramObj = tabs.filter((n) => n.deptViewType === OPERATE_ENUM.OPERATE_DIAGRAM)[0];
     return (
       <div
         className={`${style.containerAll} ${

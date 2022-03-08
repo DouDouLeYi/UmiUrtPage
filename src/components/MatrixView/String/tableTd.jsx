@@ -16,7 +16,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
   const _flotationRender = () => {
     const { column = {}, row = {} } = val;
     const stringSlide = (row?.assetList || []).filter(
-      _a => column?.code === _a?.assetInfo?.indexNum,
+      (_a) => column?.code === _a?.assetInfo?.indexNum,
     )[0];
     const { assetInfo = {}, modelInfo = [] } = stringSlide || {};
     const { assetName = emptyText, statusDesc = emptyText } = assetInfo || {};
@@ -29,7 +29,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
           </span>
         </div>
         <div className={styles.tooltip_bottom}>
-          {_.map(modelInfo?.sort((a, b) => a?.sort - b?.sort) || [], _m => {
+          {_.map(modelInfo?.sort((a, b) => a?.sort - b?.sort) || [], (_m) => {
             return (
               <div className={styles.tooltip_bottom_slide} key={_m?.key}>
                 <span>{_m?.name || emptyText}:</span>
@@ -49,10 +49,10 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
     clearTimeout(timeOut);
     const { column = {}, row = {} } = val;
     const stringSlide = (row?.assetList || []).filter(
-      _a => column?.code === _a?.assetInfo?.indexNum,
+      (_a) => column?.code === _a?.assetInfo?.indexNum,
     )[0];
     const assetInfo = {
-      ...(val?.row?.assetList.filter(_a => _a?.assetInfo?.indexNum === val?.column?.code)[0]
+      ...(val?.row?.assetList.filter((_a) => _a?.assetInfo?.indexNum === val?.column?.code)[0]
         ?.assetInfo || {}),
     };
     if (stringSlide && val?.column?.isClick) {
@@ -60,7 +60,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
         tdClick({
           ...(val || {}),
           assetInfo: {
-            ...(val?.row?.assetList.filter(_a => _a?.assetInfo?.indexNum === val?.column?.code)[0]
+            ...(val?.row?.assetList.filter((_a) => _a?.assetInfo?.indexNum === val?.column?.code)[0]
               ?.assetInfo || {}),
           },
         });
@@ -71,7 +71,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
         },
       });
       const { deptNum = '', assetNum = '', assetType = '', assetName = '' } = assetInfo;
-      const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
+      const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
       const response = await getChildAsset(STATION_URL_ENUM[stationType], {
         assetNum,
         systemType: assetType,
@@ -80,7 +80,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
       const firstParent = response.parentMessage[0].assetName || ''; //第一个父级
 
       const crumbsArr = response.parentMessage?.length
-        ? _.map(response.parentMessage, item => ({
+        ? _.map(response.parentMessage, (item) => ({
             name: item.assetName,
             id: item.assetNum,
             data: item,
@@ -120,7 +120,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
     timeOut = setTimeout(() => {
       if (count === 1) {
         const stringSlide = (row?.assetList || []).filter(
-          _a => column?.code === _a?.assetInfo?.indexNum,
+          (_a) => column?.code === _a?.assetInfo?.indexNum,
         )[0];
         if (stringSlide && val?.column?.isClick) {
           tdClick &&
@@ -128,7 +128,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
               ...(val || {}),
               assetInfo: {
                 ...(val?.row?.assetList.filter(
-                  _a => _a?.assetInfo?.indexNum === val?.column?.code,
+                  (_a) => _a?.assetInfo?.indexNum === val?.column?.code,
                 )[0]?.assetInfo || {}),
               },
             });
@@ -145,7 +145,7 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
       title={titleRender()} //浮窗展示内容 未选中状态不允许展示弹窗
       color="#323539"
       overlayClassName={styles.overtooltip} //类名显示
-      getPopupContainer={triggerNode => triggerNode.parentNode} //是浮窗显示于父节点
+      getPopupContainer={(triggerNode) => triggerNode.parentNode} //是浮窗显示于父节点
       destroyTooltipOnHide={true} //关闭销毁元素
       placement="rightTop"
     >
@@ -182,8 +182,10 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
           <span
             className={styles.stt_bigCircular}
             style={{
-              background: `${EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]
-                ?.statusColor || EQUIPMENT_STATUS_INFO.run.statusColor}80`,
+              background: `${
+                EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]?.statusColor ||
+                EQUIPMENT_STATUS_INFO.run.statusColor
+              }80`,
             }}
           >
             <span
@@ -200,25 +202,27 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
           style={{
             color:
               EQUIPMENT_STATUS_INFO[
-                val?.row?.assetList.filter(_a => _a?.assetInfo?.indexNum === val?.column?.code)[0]
+                val?.row?.assetList.filter((_a) => _a?.assetInfo?.indexNum === val?.column?.code)[0]
                   ?.assetInfo?.status
               ]?.statusColor || '#FFFFFF',
             background:
               clickObj?.row === val?.rowIndex &&
               clickObj?.col === val?.column?.code &&
               val?.row?.assetInfo?.deptNum === clickObj?.deptNum
-                ? `${EQUIPMENT_STATUS_INFO[
-                    val?.row?.assetList.filter(
-                      _a => _a?.assetInfo?.indexNum === val?.column?.code,
-                    )[0]?.assetInfo?.status
-                  ]?.statusColor || '#FFFFFF'}40`
+                ? `${
+                    EQUIPMENT_STATUS_INFO[
+                      val?.row?.assetList.filter(
+                        (_a) => _a?.assetInfo?.indexNum === val?.column?.code,
+                      )[0]?.assetInfo?.status
+                    ]?.statusColor || '#FFFFFF'
+                  }40`
                 : '',
           }}
         >
           {val?.column?.code === 'assetName'
             ? val?.row[val?.column?.code]
             : (val?.row?.assetList || []).filter(
-                _a => val?.column?.code === _a?.assetInfo?.indexNum,
+                (_a) => val?.column?.code === _a?.assetInfo?.indexNum,
               )[0]?.assetInfo?.current || '-'}
         </span>
       </td>

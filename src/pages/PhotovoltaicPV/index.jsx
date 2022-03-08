@@ -114,7 +114,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
   monitorMqtt = () => {
     clientMqtt({
       list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
-      callBack: res =>
+      callBack: (res) =>
         this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
       prefix,
     });
@@ -132,9 +132,9 @@ class PhotovoltaicPV extends TControlMainBasePage {
     );
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj = new window.Map();
-      Object.keys(res?.data || {}).map(_t => {
+      Object.keys(res?.data || {}).map((_t) => {
         const deptSlide = res?.data[_t] || {};
-        (deptSlide?.list || []).map(_s => {
+        (deptSlide?.list || []).map((_s) => {
           if (!alertObj.has(_s?.id)) {
             alertObj.set(_s?.id, { ...(_s || {}) });
           }
@@ -171,7 +171,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
     if (slide?.assetInfo?.assetType === 'G') {
       let res = await stationInformation(slide?.assetInfo?.deptNum || 0);
       this.setState({
-        viewId: res?.dataList?.filter(_d => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
+        viewId: res?.dataList?.filter((_d) => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
       });
       this.cebSideRef?.current?.updateStatus(
         slide?.assetInfo?.assetNum

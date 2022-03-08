@@ -1,6 +1,6 @@
 class TransWorker {}
 
-TransWorker.prototype.transToAudioData = function(audioDataStr, fromRate = 16000, toRate = 22505) {
+TransWorker.prototype.transToAudioData = function (audioDataStr, fromRate = 16000, toRate = 22505) {
   let outputS16 = this.base64ToS16(audioDataStr);
   let output = this.transS16ToF32(outputS16);
   output = this.transSamplingRate(output, fromRate, toRate);
@@ -8,7 +8,7 @@ TransWorker.prototype.transToAudioData = function(audioDataStr, fromRate = 16000
   return output;
 };
 
-TransWorker.prototype.transSamplingRate = function(data, fromRate = 44100, toRate = 16000) {
+TransWorker.prototype.transSamplingRate = function (data, fromRate = 44100, toRate = 16000) {
   let fitCount = Math.round(data.length * (toRate / fromRate));
   let newData = new Float32Array(fitCount);
   let springFactor = (data.length - 1) / (fitCount - 1);
@@ -24,7 +24,7 @@ TransWorker.prototype.transSamplingRate = function(data, fromRate = 44100, toRat
   return newData;
 };
 
-TransWorker.prototype.transS16ToF32 = function(input) {
+TransWorker.prototype.transS16ToF32 = function (input) {
   let tmpData = [];
   for (let i = 0; i < input.length; i++) {
     let d = input[i] < 0 ? input[i] / 0x8000 : input[i] / 0x7fff;
@@ -33,7 +33,7 @@ TransWorker.prototype.transS16ToF32 = function(input) {
   return new Float32Array(tmpData);
 };
 
-TransWorker.prototype.base64ToS16 = function(base64AudioData) {
+TransWorker.prototype.base64ToS16 = function (base64AudioData) {
   const temp = atob(base64AudioData);
   const outputArray = new Uint8Array(temp.length);
   for (let i = 0; i < temp.length; ++i) {
@@ -42,9 +42,9 @@ TransWorker.prototype.base64ToS16 = function(base64AudioData) {
   return new Int16Array(new DataView(outputArray.buffer).buffer);
 };
 
-TransWorker.getInstance = (function() {
+TransWorker.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new TransWorker();
     return instance;
   };

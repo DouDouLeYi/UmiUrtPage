@@ -36,7 +36,7 @@ export default class TabHandel extends Component {
           }}
         >
           {brr.length &&
-            brr.map(val => {
+            brr.map((val) => {
               const ItemComponent = val?.Comp;
               return (
                 <TabPane

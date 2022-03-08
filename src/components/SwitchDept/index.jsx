@@ -12,8 +12,8 @@ import SearchPage from '@/components/SearchPage/newIndex';
 
 const { Option } = Select;
 
-const filterList = dataList => {
-  return _.map(dataList || [], m => {
+const filterList = (dataList) => {
+  return _.map(dataList || [], (m) => {
     return {
       label: m.deptName,
       value: m.deptNum,
@@ -25,7 +25,7 @@ const filterList = dataList => {
 };
 
 const getStionLable = (array, selectId) => {
-  let arr = array.filter(n => n.value === selectId);
+  let arr = array.filter((n) => n.value === selectId);
   if (arr.length > 0) return arr[0]?.label || '';
   return '';
 };
@@ -81,11 +81,11 @@ const SwitchDept = forwardRef((props, ref) => {
     if (deptNum === 'all') {
       setActiveDept();
     } else {
-      const checkDept = deptList?.filter(_d => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
+      const checkDept = deptList?.filter((_d) => _d?.deptNum !== 'all' && _d?.deptNum === deptNum);
       let projectData = {},
         classificationPreselectedType = { xiangmu: {}, projectType: {}, shengfen: {}, kehu: {} };
 
-      _.forEach(checkDept, _c => {
+      _.forEach(checkDept, (_c) => {
         projectData[_c?.deptNum] = { ...(_c || {}) };
         classificationPreselectedType.xiangmu[_c?.deptNum] = { ...(_c || {}) };
       });
@@ -194,16 +194,16 @@ const SwitchDept = forwardRef((props, ref) => {
               } else {
                 deptInfo.disPlay = '';
               }
-              _.forEach(Object.keys(classificationData || {}), _c => {
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${classificationData[
-                  _c
-                ]?.val || ''}`;
+              _.forEach(Object.keys(classificationData || {}), (_c) => {
+                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${
+                  classificationData[_c]?.val || ''
+                }`;
               });
-              _.forEach(Object.keys(projectData || {}), _c => {
+              _.forEach(Object.keys(projectData || {}), (_c) => {
                 const slide = projectData[_c];
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${slide?.val ||
-                  slide?.deptName ||
-                  ''}`;
+                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${
+                  slide?.val || slide?.deptName || ''
+                }`;
                 deptInfo.deptNum.push(slide?.code || slide?.deptNum || '');
                 deptInfo.label.push(slide?.code || slide?.deptNum || '');
               });
@@ -218,7 +218,7 @@ const SwitchDept = forwardRef((props, ref) => {
             } else if (!deptInfo?.disPlay) {
               _deptList = [].concat(
                 [deptAll],
-                deptList.filter(_d => _d?.deptNum === deptInfo?.deptNum[0]),
+                deptList.filter((_d) => _d?.deptNum === deptInfo?.deptNum[0]),
               );
             } else {
               _deptList = [].concat(
@@ -228,7 +228,7 @@ const SwitchDept = forwardRef((props, ref) => {
                     deptNum: deptInfo?.disPlay === 'all' ? 'all' : deptInfo?.deptNum[0] || '',
                   },
                 ],
-                deptList.filter(_d => _d?.deptNum !== 'all'),
+                deptList.filter((_d) => _d?.deptNum !== 'all'),
               );
             }
             upDataPage(deptInfo, _deptList);
@@ -301,7 +301,7 @@ const SwitchDept = forwardRef((props, ref) => {
       <QueueAnim className={styles.headerContainer_QueueAnim} type={['top', 'top']} duration={200}>
         {isShowTabs ? (
           <div className={styles.headerContainer_dept_tabs} key="switchDept">
-            {_.map(deptOptionTabs || [], item => {
+            {_.map(deptOptionTabs || [], (item) => {
               const { deptViewType = '' } = item;
               const isDeptView = optionPageType === deptViewType;
               return (

@@ -26,7 +26,7 @@ class Voice {
     this.callBack = null;
   }
   getWebsocketUrl() {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       let apiKey = API_KEY,
         apiSecret = API_SECRET,
         url = 'wss://tts-api.xfyun.cn/v2/tts',
@@ -104,7 +104,7 @@ class Voice {
     if (!this.speakList.size) {
       this.ready({ ...list[0] });
     }
-    _.map(list || [], _t => {
+    _.map(list || [], (_t) => {
       this.speakList.set(_t?.text, { ..._t });
     });
   }
@@ -130,16 +130,16 @@ class Voice {
   }
 }
 
-Voice.getInstance = (function() {
+Voice.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new Voice();
     return instance;
   };
 })();
 
 // 准备
-Voice.prototype.ready = function(_slide = {}) {
+Voice.prototype.ready = function (_slide = {}) {
   this.speakSlide = _slide;
   this.setParams({
     text: _slide?.text || '',
@@ -148,7 +148,7 @@ Voice.prototype.ready = function(_slide = {}) {
 };
 
 // 开始
-Voice.prototype.start = function() {
+Voice.prototype.start = function () {
   if (this.audioData.length) {
     this.audioPlay();
   } else {
@@ -164,7 +164,7 @@ Voice.prototype.start = function() {
 };
 
 // 音频播放结束
-Voice.prototype.audioStop = function() {
+Voice.prototype.audioStop = function () {
   this.setStatus('endPlay');
   clearTimeout(this.playTimeout);
   this.audioDataOffset = 0;
@@ -178,9 +178,9 @@ Voice.prototype.audioStop = function() {
 };
 
 // 连接websocket
-Voice.prototype.connectWebSocket = function() {
+Voice.prototype.connectWebSocket = function () {
   this.setStatus('ttsing');
-  return this.getWebsocketUrl().then(url => {
+  return this.getWebsocketUrl().then((url) => {
     let ttsWS;
     if ('WebSocket' in window) {
       ttsWS = new WebSocket(url);
@@ -199,7 +199,7 @@ Voice.prototype.connectWebSocket = function() {
       //   }
       // }, 1000)
     };
-    ttsWS.onmessage = e => {
+    ttsWS.onmessage = (e) => {
       this.result(e.data);
     };
     ttsWS.onerror = () => {
@@ -218,7 +218,7 @@ Voice.prototype.connectWebSocket = function() {
 };
 
 // websocket接收数据的处理
-Voice.prototype.result = function(resultData) {
+Voice.prototype.result = function (resultData) {
   let jsonData = JSON.parse(resultData);
   // 合成失败
   if (jsonData.code !== 0) {
@@ -236,7 +236,7 @@ Voice.prototype.result = function(resultData) {
 };
 
 // websocket发送数据
-Voice.prototype.webSocketSend = function() {
+Voice.prototype.webSocketSend = function () {
   let params = {
     common: {
       app_id: APP_ID,
@@ -259,7 +259,7 @@ Voice.prototype.webSocketSend = function() {
   this.ttsWS.send(JSON.stringify(params));
 };
 
-Voice.prototype.encodeText = function(text, encoding) {
+Voice.prototype.encodeText = function (text, encoding) {
   switch (encoding) {
     case 'utf16le': {
       let buf = new ArrayBuffer(text.length * 4);
@@ -288,7 +288,7 @@ Voice.prototype.encodeText = function(text, encoding) {
 };
 
 // 音频播放
-Voice.prototype.audioPlay = function() {
+Voice.prototype.audioPlay = function () {
   if (this.isMute) {
     this.speakList.delete(this.speakSlide?.text);
     this.promiseFun(this.speakList.has(this.speakSlide?.text));
@@ -315,7 +315,7 @@ Voice.prototype.audioPlay = function() {
   bufferSource.buffer = audioBuffer;
   bufferSource.connect(this.audioContext.destination);
   bufferSource.start();
-  bufferSource.onended = event => {
+  bufferSource.onended = (event) => {
     if (this.status !== 'play') {
       return;
     }
@@ -337,7 +337,7 @@ Voice.prototype.audioPlay = function() {
   };
 };
 
-Voice.prototype.onChangeMute = function() {
+Voice.prototype.onChangeMute = function () {
   this.isMute = !this.isMute;
 };
 

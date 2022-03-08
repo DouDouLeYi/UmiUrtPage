@@ -16,12 +16,12 @@ const TIME_FORMAT = 'YYYY/MM/DD HH:mm';
 export const getOption = (data, showTick, rightData, left, bottom, right = 15, isXshow = true) => {
   let lastData =
     data &&
-    data.map(val => {
+    data.map((val) => {
       return {
         name: val.name,
         type: 'line',
         showSymbol: false,
-        data: val.list.map(bal => {
+        data: val.list.map((bal) => {
           let nameStr = isTRDate(Number(bal.title))
             ? moment(Number(bal.title)).format(TIME_FORMAT)
             : bal.title;
@@ -101,14 +101,14 @@ export const getOption = (data, showTick, rightData, left, bottom, right = 15, i
       },
       borderWidth: 0,
       padding: 0,
-      formatter: function(params) {
+      formatter: function (params) {
         let nameStr = params[0]?.axisValue;
         if (nameStr && isTRDate(Number(nameStr))) {
           nameStr = moment(Number(nameStr)).format(TIME_FORMAT);
         }
         let str = `<div style="padding-left:5px;padding-right:5px;padding-top:5px;padding-bottom:5px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px;background-color: #383B3E">
             <div style="color:#ffffff;"><img src=${ImageRes.time_block} style="margin-right:4px;width:14px;height:auto;" />${nameStr}</div>`;
-        params.forEach(val => {
+        params.forEach((val) => {
           str += `<div><span style="width:8px;height:8px;background-color:${val.color};border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span><span style="margin-left:5px;color:#ffffff;">${val.seriesName} ${val.value[1]}</span></div>`;
         });
         str += `</div>`;
@@ -122,13 +122,8 @@ export const getOption = (data, showTick, rightData, left, bottom, right = 15, i
     xAxis: {
       type: 'time',
       boundaryGap: false,
-      min: moment()
-        .startOf('day')
-        .format(formatVal),
-      max: moment()
-        .add(1, 'days')
-        .startOf('day')
-        .format(formatVal),
+      min: moment().startOf('day').format(formatVal),
+      max: moment().add(1, 'days').startOf('day').format(formatVal),
       splitNumber: 3,
       splitLine: {
         show: isXshow,

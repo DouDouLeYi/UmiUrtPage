@@ -148,9 +148,9 @@ class PV extends React.Component {
     this.MQTTStatusCountKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_STATUS_COUNT.key}`;
     this.MQTTDeptSumKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_NUM.key}`;
     this.MQTTDataObj[key] = { ...(this.MQTTDataObj[key] || {}) };
-    _.map(res || [], _d => {
+    _.map(res || [], (_d) => {
       if ((this.props.checkDeptList || []).includes(_d?.deptNum)) {
-        _.map(_d?.dataList || [], _l => {
+        _.map(_d?.dataList || [], (_l) => {
           let _code = '';
           switch (key) {
             case this.MQTTDeptMessageKey:
@@ -236,10 +236,10 @@ class PV extends React.Component {
     this.props?.setOptionChoice(false);
     let res = await getDeptSiteData('/pv-control/dept/list/dept/asset', params);
     if (res?.statusCode === HttpCode?.SUCCESS) {
-      Object.values(res?.data || {}).forEach(_d => {
+      Object.values(res?.data || {}).forEach((_d) => {
         if (_d?.projectType === '风电') {
           _d.treeData = {};
-          (_d?.dataList || []).forEach(v => {
+          (_d?.dataList || []).forEach((v) => {
             if (_d.treeData[v?.assetInfo?.jiDianXianLu]) {
               _d.treeData[v?.assetInfo?.jiDianXianLu].children.push(v?.assetInfo?.assetNum || '');
             } else {
@@ -299,16 +299,16 @@ class PV extends React.Component {
     let res = await getDeptNum(params),
       deptSum = {};
     if (res?.statusCode === HttpCode?.SUCCESS) {
-      _.map(res?.data || [], _d => {
+      _.map(res?.data || [], (_d) => {
         deptSum[_d?.deptNum] = { ...(_d || {}), treeData: {} };
         if (siteRes[_d?.deptNum] && siteRes[_d?.deptNum]?.projectType === '风电') {
-          (siteRes[_d?.deptNum]?.dataList || [])?.filter(v =>
-            Object.values(siteRes[_d?.deptNum]?.treeData || {})?.filter(_t => {
+          (siteRes[_d?.deptNum]?.dataList || [])?.filter((v) =>
+            Object.values(siteRes[_d?.deptNum]?.treeData || {})?.filter((_t) => {
               if (_t?.children?.includes(v?.assetInfo?.assetNum)) {
                 deptSum[_d?.deptNum].treeData[_t?.code] = {
                   ...(deptSum[_d?.deptNum].treeData[_t?.code] || {}),
                 };
-                Object.keys(_d?.dataInfo || {}).forEach(info => {
+                Object.keys(_d?.dataInfo || {}).forEach((info) => {
                   if (deptSum[_d?.deptNum].treeData[_t?.code][info]) {
                     deptSum[_d?.deptNum].treeData[_t?.code][info] += Number(
                       v?.assetInfo[ALL_ENUM[info]] || 0,
@@ -325,9 +325,9 @@ class PV extends React.Component {
         }
       });
     }
-    Object.values(deptSum || {}).forEach(_d => {
-      _.forEach(Object.keys(_d?.treeData || {}), _t => {
-        _.forEach(Object.keys(_d?.treeData[_t] || {}), _tr => {
+    Object.values(deptSum || {}).forEach((_d) => {
+      _.forEach(Object.keys(_d?.treeData || {}), (_t) => {
+        _.forEach(Object.keys(_d?.treeData[_t] || {}), (_tr) => {
           if (_tr !== 'total_daily_power') {
             deptSum[_d?.deptNum].treeData[_t][_tr] = getDecimals(
               deptSum[_d?.deptNum].treeData[_t][_tr] / 1000,
@@ -371,7 +371,7 @@ class PV extends React.Component {
         siteLoading: true,
         filterObj: {
           typeKey: obj?.activeParts?.typeKey || '',
-          states: [...obj?._activeStatus.values()].map(_s => _s?.status || ''),
+          states: [...obj?._activeStatus.values()].map((_s) => _s?.status || ''),
         },
       },
       async () => {

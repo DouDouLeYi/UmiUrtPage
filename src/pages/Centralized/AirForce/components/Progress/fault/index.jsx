@@ -63,16 +63,16 @@ export class ServicePerson extends PureComponent {
   setTime = (data = {}, bracket = true) => {
     const updateTime = data?.endTime ? moment(data?.endTime) : moment();
     const createTime = moment(data?.startTime);
-    const checkTime = Object.keys(TIME).find(item =>
+    const checkTime = Object.keys(TIME).find((item) =>
       moment.duration(updateTime.diff(createTime)).get(item || 'minutes'),
     );
     const timeStr =
       TIME[checkTime]?.length &&
       TIME[checkTime].map(
-        item =>
-          `${moment
-            .duration(updateTime.diff(createTime))
-            .get(item?.code || 'minutes')}${item?.value || ''}`,
+        (item) =>
+          `${moment.duration(updateTime.diff(createTime)).get(item?.code || 'minutes')}${
+            item?.value || ''
+          }`,
       );
     if (bracket === false) {
       //这个if是检修人判断的
@@ -81,16 +81,12 @@ export class ServicePerson extends PureComponent {
     return timeStr ? `(${timeStr?.join('')})` : '(0分钟)';
   };
 
-  _timeRender = data => {
+  _timeRender = (data) => {
     const { keyIndex } = this.props;
     return (
       <p>
         <span>{moment(data.endTime).format('MM.DD')}</span>
-        <span>
-          {moment(data.endTime)
-            .local()
-            .format('HH:mm')}
-        </span>
+        <span>{moment(data.endTime).local().format('HH:mm')}</span>
         <span>{keyIndex === 0 ? null : this.setTime(data)}</span>
       </p>
     );
@@ -110,7 +106,7 @@ export class ServicePerson extends PureComponent {
                       ? `https://api-${env}.gw-greenenergy.com//annex//${data?.userPhoto}`
                       : this._imgUrl.src
                   }
-                  onError={event => {
+                  onError={(event) => {
                     event.target.src = ImageRes.default_head;
                   }}
                 />

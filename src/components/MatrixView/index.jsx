@@ -86,16 +86,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       _siteDataSet = siteDataSet?.size ? new window.Map([...siteDataSet]) : new window.Map(),
       selectDept = data?.listObj?.get(_props?.disPlay || 'all') || {};
 
-    _.map(Object.keys(selectDept) || [], _dn => {
+    _.map(Object.keys(selectDept) || [], (_dn) => {
       if (!_siteIDSet.has(_dn)) {
         _siteIDSet.set(_dn, { ...(selectDept[_dn] || {}) });
       }
     });
-    _.map(Object.keys(data?.dataObj) || [], _d => {
+    _.map(Object.keys(data?.dataObj) || [], (_d) => {
       if (!_siteDataSet.has(_d)) {
         let eventObj = {};
         const slide = data?.dataObj[_d] || {};
-        (slide?.assetInfo?.eventInfo || []).forEach(_e => {
+        (slide?.assetInfo?.eventInfo || []).forEach((_e) => {
           if (eventObj[_e?.eventType]) {
             eventObj[_e?.eventType][_e?.id] = { ...(_e || {}) };
           } else {
@@ -157,8 +157,8 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       _sumObj = { ...(sumObj || {}) };
     if (!Object.keys(obj)?.length) return;
 
-    _.map(Object.keys(obj || {}) || [], _d => {
-      _.map(Object.keys(obj[_d] || {}) || [], _t => {
+    _.map(Object.keys(obj || {}) || [], (_d) => {
+      _.map(Object.keys(obj[_d] || {}) || [], (_t) => {
         const _deptSlide = obj[_d][_t] || {},
           assetSlide = _siteDataSet.get(_deptSlide?.assetNum) || {},
           MQTTSlide = !activeStatus?.size ? true : activeStatus?.has(_deptSlide?.value);
@@ -240,13 +240,13 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           if (!partData[_deptSlide.deptNum][_deptSlide.assetType]) return;
           _.map(
             Object.keys(partData[_deptSlide.deptNum][_deptSlide.assetType]?.status || {}) || [],
-            _sd => {
+            (_sd) => {
               _partsSlide.status[_sd].count -=
                 partData[_deptSlide?.deptNum][_deptSlide?.assetType]?.status[_sd]?.count || 0;
               partData[_deptSlide.deptNum][_deptSlide.assetType].status[_sd].count = 0;
             },
           );
-          _.map(_deptSlide?.stateData || [], _s => {
+          _.map(_deptSlide?.stateData || [], (_s) => {
             _partsSlide.status[_s?.status].count += _s?.count || 0;
             partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status].count =
               _s?.count || 0;
@@ -274,9 +274,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       allSiteIDObj = state?.allSiteIDObj?.size
         ? new window.Map([...state.allSiteIDObj])
         : new window.Map();
-    _.map(Object.keys(res?.data) || [], _d => {
+    _.map(Object.keys(res?.data) || [], (_d) => {
       allSiteIDObj.set(_d, { ...(res?.data[_d] || {}) });
-      _.map(res?.data[_d]?.dataList || [], _l => {
+      _.map(res?.data[_d]?.dataList || [], (_l) => {
         allSiteDataObj.set(_l?.assetInfo?.assetNum, { ...(_l || {}) });
       });
     });
@@ -346,7 +346,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     let activeParts = {};
 
     if (_props?.isShowImg && _props?.disPlay !== 'all') {
-      _.map(partsDataSet || [], _t => {
+      _.map(partsDataSet || [], (_t) => {
         activeParts[_t?.code] = { ...(_t || {}) };
       });
     } else {
@@ -499,7 +499,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       firstParent = (response?.parentMessage?.length && response?.parentMessage[0].assetName) || ''; //第一个父级
 
       crumbsArr = response?.parentMessage?.length
-        ? _.map(response?.parentMessage, item => ({
+        ? _.map(response?.parentMessage, (item) => ({
             name: item.assetName,
             id: item.assetNum,
             data: item,
@@ -569,7 +569,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   };
   const pushFan = (slide = {}) => {
     if (!slide?.deptNum) return;
-    const qn = _props?.deptList?.filter(_d => _d?.deptNum === slide?.deptNum)[0]?.deptId || 0;
+    const qn = _props?.deptList?.filter((_d) => _d?.deptNum === slide?.deptNum)[0]?.deptId || 0;
     OnHistory({
       path:
         slide?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
@@ -578,7 +578,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     });
   };
   const { run } = useDebounceFn(
-    data => {
+    (data) => {
       pushFan(data);
     },
     {
@@ -674,7 +674,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   };
 
   // 每一个场
-  const renderRow = obj => {
+  const renderRow = (obj) => {
     const { index, key, parent, style, isVisible } = obj;
     const { siteDataSet, siteIDSet, activeParts, checkData, sumObj } = state;
     const _slide = [...(siteIDSet.values() || [])][index] || {},
@@ -719,7 +719,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   {isAway ? '收起' : '展开'}({(isGroup ? tableData?.length : list?.size) || 0})
                 </span>
                 <div className={styles.pss_header_sum}>
-                  {_.map(sumObj[deptNum]?.modelInfo || [], _s => {
+                  {_.map(sumObj[deptNum]?.modelInfo || [], (_s) => {
                     return (
                       <span className={styles.phs_inner} key={_s?.key}>
                         {_s?.name || ''}：
@@ -762,14 +762,14 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                       modelInfo = {};
                     if (siteSlide?.assetInfo?.assetType === 'G') {
                       let array =
-                        siteSlide.assetInfo?.eventInfo?.map(n => {
+                        siteSlide.assetInfo?.eventInfo?.map((n) => {
                           //获取单个风机有哪些事件类型
                           draught._onChangeNumber(n.eventType); //计算风机事件维度下的数量
                           return n.eventType;
                         }) || [];
                       //获取属性展示
                       if (siteSlide?.modelInfo?.length) {
-                        _.forEach(siteSlide?.modelInfo, n => {
+                        _.forEach(siteSlide?.modelInfo, (n) => {
                           modelInfo[n.key] = { ...n };
                         });
                       }
@@ -842,7 +842,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             style={style}
             onLoad={measure}
           >
-            {Object.values(slide?.treeData || {}).map(_t => {
+            {Object.values(slide?.treeData || {}).map((_t) => {
               return (
                 <div key={_t?.code} className={styles.dss_slide}>
                   <div className={styles.dss_slide_header}>
@@ -856,7 +856,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                       {_t?.isAway ? '收起' : '展开'}({_t?.children?.length || 0})
                     </span>
                     <div className={styles.pss_header_sum}>
-                      {_.map(sumObj[_t?.deptNum]?.modelInfo || [], _s => {
+                      {_.map(sumObj[_t?.deptNum]?.modelInfo || [], (_s) => {
                         return (
                           <span className={styles.phs_inner} key={_s?.key}>
                             {_s?.name || ''}：
@@ -887,14 +887,14 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                           const siteSlide = siteDataSet.get(l) || {};
                           let modelInfo = {};
                           let array =
-                            siteSlide.assetInfo?.eventInfo?.map(n => {
+                            siteSlide.assetInfo?.eventInfo?.map((n) => {
                               //获取单个风机有哪些事件类型
                               draught._onChangeNumber(n.eventType); //计算风机事件维度下的数量
                               return n.eventType;
                             }) || [];
                           //获取属性展示
                           if (siteSlide?.modelInfo?.length) {
-                            _.forEach(siteSlide?.modelInfo, n => {
+                            _.forEach(siteSlide?.modelInfo, (n) => {
                               modelInfo[n.key] = { ...n };
                             });
                           }
@@ -935,7 +935,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     );
   };
 
-  const renderSingleDept = obj => {
+  const renderSingleDept = (obj) => {
     const { activeParts, checkData, sumObj, siteIDSet } = state;
     const { siteSingleData } = _props?.response,
       { index, key, parent, style } = obj,
@@ -971,7 +971,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   {isAway ? '收起' : '展开'}({ids?.length || 0})
                 </span>
                 <div className={styles.pss_header_sum}>
-                  {_.map(sumObj[deptNum]?.modelInfo || [], _s => {
+                  {_.map(sumObj[deptNum]?.modelInfo || [], (_s) => {
                     return (
                       <span className={styles.phs_inner} key={_s?.key}>
                         {_s?.name || ''}：
@@ -1050,7 +1050,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 ? renderSingleDept
                 : renderRow
             }
-            onScroll={obj => {
+            onScroll={(obj) => {
               if (_props?.disPlay !== 'all' || obj?.scrollHeight < obj?.clientHeight) return;
               scrollObj = { ...(obj || {}) };
               scrollChange();

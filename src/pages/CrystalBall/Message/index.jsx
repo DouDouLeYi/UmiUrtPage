@@ -112,7 +112,7 @@ export default class Message extends Component {
       meteorologicalModal.show(res, weatherData, nowTime);
     }
   };
-  _onShowAssetMessageModal = async isMonitor => {
+  _onShowAssetMessageModal = async (isMonitor) => {
     let res;
     if (isMonitor) {
       res = await getNBQWindowMessage('4');
@@ -218,7 +218,7 @@ export default class Message extends Component {
             </div>
           </div>
           <div className={styles.message_body}>
-            {ALL_msg.map(item => {
+            {ALL_msg.map((item) => {
               return (
                 <div key={item.name}>
                   <div>{item.name}</div>
@@ -284,7 +284,7 @@ export default class Message extends Component {
               <WeatherEchart weatherData={{ weatherData, nowTime, id }} />
             </div>
             <div className={styles.weather_msg}>
-              {WEATHER_msg.map(item => {
+              {WEATHER_msg.map((item) => {
                 return (
                   <div key={item.name}>
                     <div>{item.name}</div>

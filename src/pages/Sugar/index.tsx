@@ -1,0 +1,50 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Container, LeftConfig, RightConfig } from '@/pages/Sugar/candy';
+import styles from './index.less';
+import { ConfigContext } from '@/layouts/SugarLayout';
+import Header from './candy/components/Header';
+import type { IPageProps } from './helper';
+import { previewData, savePreviewData, PAGE_TYPE } from './helper';
+export const HeaderHeight = '40px';
+
+export default function IndexPage(props: IPageProps) {
+  const config = useContext(ConfigContext);
+  config.setContext('edit');
+  const [force, setForce] = useState(0);
+  useMemo(() => {
+    config.onForceUpdate = () => {
+      setForce((v) => v + 1);
+    };
+  }, [config]);
+  useEffect(() => {
+    if (previewData) {
+      config.onInitTopologyData(previewData);
+      savePreviewData(undefined);
+    }
+  }, []);
+  const changePageState = () => {
+    config.onChangeTopologyData();
+    savePreviewData(config.onCacheData());
+    props.history.push('/sugar/preview');
+  };
+  return (
+    <div className={styles.container}>
+      <Header
+        HeaderHeight={HeaderHeight}
+        config={config}
+        pageState={PAGE_TYPE.EDIT}
+        changePageState={changePageState}
+      />
+      <div className={styles.container_diagram} style={{ height: `calc(100vh - ${HeaderHeight})` }}>
+        <LeftConfig />
+        <Container
+          config={config}
+          context={PAGE_TYPE.EDIT}
+          previewContainerStyle={{ width: '100vw' }}
+          editContainerStyle={{ width: `calc(100vw - 500px)` }}
+        />
+        <RightConfig config={config} />
+      </div>
+    </div>
+  );
+}

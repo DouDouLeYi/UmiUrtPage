@@ -85,7 +85,7 @@ class ScreenMonitoring extends controlMainBasePage {
       viewId: 1,
     };
     let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
-    let equipmentList = _.map(res?.data[deptNum]?.dataList || [], _t => {
+    let equipmentList = _.map(res?.data[deptNum]?.dataList || [], (_t) => {
       return {
         ..._t,
         value: _t?.assetInfo?.assetName || '',
@@ -204,7 +204,7 @@ class ScreenMonitoring extends controlMainBasePage {
 
   renderHeader = () => {
     let { deptList = [], equipmentList = [], contentSpinLoading, contentErrorMsg } = this.state;
-    const _deptList = _.map(deptList || [], _t => {
+    const _deptList = _.map(deptList || [], (_t) => {
       return {
         ...(_t || {}),
         code: _t?.deptNum || '',
@@ -223,7 +223,7 @@ class ScreenMonitoring extends controlMainBasePage {
               <AloneSelect
                 data={_deptList}
                 isClick={contentSpinLoading}
-                callBack={ele => this.selectHandChange(ele, 'dept')}
+                callBack={(ele) => this.selectHandChange(ele, 'dept')}
                 styles={{ minWidth: 100 }}
               />
             </div>
@@ -232,7 +232,7 @@ class ScreenMonitoring extends controlMainBasePage {
                 ref={this.equipmentRef}
                 data={equipmentList}
                 isClick={contentSpinLoading}
-                callBack={ele => this.selectHandChange(ele, 'equipment')}
+                callBack={(ele) => this.selectHandChange(ele, 'equipment')}
                 styles={{ minWidth: 100 }}
               />
             </div>

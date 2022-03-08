@@ -9,7 +9,7 @@ import { pvStationInformation } from '@/services/pvControl.js';
 import SwitchDept from '@/components/SwitchDept';
 
 const getStionInfo = (array, deptNum) => {
-  let arr = array.filter(n => n.deptNum === deptNum);
+  let arr = array.filter((n) => n.deptNum === deptNum);
   if (arr.length > 0) {
     return { ...arr[0] };
   }
@@ -80,7 +80,7 @@ class TControlMainBasePage extends controlMainBasePage {
       let { deptList = [] } = this.state;
       const _list = [].concat(
         type === 'all' ? [_deptAll] : [],
-        type === 'all' ? deptList : deptList?.filter(_d => _d?.deptNum === obj?.deptNum) || [],
+        type === 'all' ? deptList : deptList?.filter((_d) => _d?.deptNum === obj?.deptNum) || [],
       );
       if (deptList.length > 0) {
         this.setState(
@@ -115,13 +115,13 @@ class TControlMainBasePage extends controlMainBasePage {
     let checkDeptList = Array.isArray(deptNum) ? [...(deptNum || [])] : [deptNum];
     if (deptNum === 'all') {
       checkDeptList = [];
-      _.map(this.state.deptList || [], _d => {
+      _.map(this.state.deptList || [], (_d) => {
         if (_d?.deptNum === 'all') return;
         checkDeptList.push(_d?.deptNum || '');
         this.allDeptList.push(_d?.deptNum || '');
       });
     } else {
-      let deptS = _.filter(this.state.deptList || [], _d => _d?.deptNum === checkDeptList[0])[0];
+      let deptS = _.filter(this.state.deptList || [], (_d) => _d?.deptNum === checkDeptList[0])[0];
       this.props.dispatch({
         type: 'centralized/onChangeData',
         payload: {

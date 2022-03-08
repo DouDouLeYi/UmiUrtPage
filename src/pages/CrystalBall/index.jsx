@@ -109,14 +109,15 @@ export default class CrystalBall extends controlMainBasePage {
         if (arr1.length > 0) {
           _defaultMenu = arr1[0].deptId;
         }
-        let ifnum = arr1.some(function(item) {
+        let ifnum = arr1.some(function (item) {
           if (item.deptId === 291) {
             return true;
           }
         });
         if (
           arr1.filter(
-            n => String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
+            (n) =>
+              String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
           ).length > 0
         ) {
           ifnum = false;
@@ -273,19 +274,19 @@ export default class CrystalBall extends controlMainBasePage {
           breakArr = [];
         let CrystalBallData = response.positionStatusBodyList;
         if (CrystalBallData) {
-          normalArr = CrystalBallData.filter(item => {
+          normalArr = CrystalBallData.filter((item) => {
             return item.status == '0';
           });
-          errorArr = CrystalBallData.filter(item => {
+          errorArr = CrystalBallData.filter((item) => {
             return item.status == '1';
           });
-          planArr = CrystalBallData.filter(item => {
+          planArr = CrystalBallData.filter((item) => {
             return item.status == '2';
           });
-          awaitArr = CrystalBallData.filter(item => {
+          awaitArr = CrystalBallData.filter((item) => {
             return item.status == '3';
           });
-          breakArr = CrystalBallData.filter(item => {
+          breakArr = CrystalBallData.filter((item) => {
             return item.status == '4';
           });
         }
@@ -380,19 +381,19 @@ export default class CrystalBall extends controlMainBasePage {
       planArr1 = [],
       breakArr1 = [];
 
-    normalArr1 = normalArr.filter(item => {
+    normalArr1 = normalArr.filter((item) => {
       return item.smaClass == equipment;
     });
-    errorArr1 = errorArr.filter(item => {
+    errorArr1 = errorArr.filter((item) => {
       return item.smaClass == equipment;
     });
-    awaitArr1 = awaitArr.filter(item => {
+    awaitArr1 = awaitArr.filter((item) => {
       return item.smaClass == equipment;
     });
-    planArr1 = planArr.filter(item => {
+    planArr1 = planArr.filter((item) => {
       return item.smaClass == equipment;
     });
-    breakArr1 = breakArr.filter(item => {
+    breakArr1 = breakArr.filter((item) => {
       return item.smaClass == equipment;
     });
     if (!showNode) {
@@ -476,7 +477,7 @@ export default class CrystalBall extends controlMainBasePage {
       }
     }
     let _DETAIL = <Empty />;
-    _DETAIL = DIFFNODE.map(item => {
+    _DETAIL = DIFFNODE.map((item) => {
       if (item.name == nodeType) {
         let Detail = item.component;
         return (
@@ -528,7 +529,7 @@ export default class CrystalBall extends controlMainBasePage {
   _ListByCode() {
     let { ListByCode } = this.state;
     if (ListByCode) {
-      return ListByCode.map(item => {
+      return ListByCode.map((item) => {
         return (
           <Option value={item.value} key={item.value}>
             {item.description}
@@ -556,7 +557,7 @@ export default class CrystalBall extends controlMainBasePage {
   _MenuByCode() {
     let { menulist } = this.state;
     if (menulist) {
-      return menulist.map(item => {
+      return menulist.map((item) => {
         return (
           <Option value={item.deptId} key={item.deptId}>
             {item.deptName}
@@ -637,7 +638,7 @@ export default class CrystalBall extends controlMainBasePage {
                 className={styles.head_select_1}
                 onChange={this._onCascaderChange.bind(this)}
                 key={menuDefault}
-                getPopupContainer={triggerNode => triggerNode.parentNode}
+                getPopupContainer={(triggerNode) => triggerNode.parentNode}
               >
                 {this._MenuByCode.call(this)}
               </Select>
@@ -651,12 +652,12 @@ export default class CrystalBall extends controlMainBasePage {
               className={styles.head_select_1}
               onChange={this._equipmentChange.bind(this)}
               key={defaultVal}
-              getPopupContainer={triggerNode => triggerNode.parentNode}
+              getPopupContainer={(triggerNode) => triggerNode.parentNode}
             >
               {this._ListByCode.call(this)}
             </Select>
 
-            {BUTTON.map(item => {
+            {BUTTON.map((item) => {
               return (
                 <Button
                   className={styles.head_button}
@@ -689,7 +690,7 @@ export default class CrystalBall extends controlMainBasePage {
               defaultValue="电流视图"
               className={ifmessage ? styles.head_select_2 : styles.head_select_2_null}
               onChange={this._viewHandler.bind(this)}
-              getPopupContainer={triggerNode => triggerNode.parentNode}
+              getPopupContainer={(triggerNode) => triggerNode.parentNode}
             >
               <Option value="电流视图">电流视图</Option>
               <Option value="电流数值">电流数值</Option>

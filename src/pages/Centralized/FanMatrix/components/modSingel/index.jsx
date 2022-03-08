@@ -26,7 +26,7 @@ class ModSingel extends Component {
     this.state = {};
   }
 
-  _flotationRender = slide => {
+  _flotationRender = (slide) => {
     const _slide = slide;
 
     const EVENT_FLOAT_ENUM = {
@@ -38,7 +38,7 @@ class ModSingel extends Component {
     let eventPerson = {}; //处理人
     let eventNum = {}; //事件对象关系-事件数量
     if (eventInfo.length > 0) {
-      eventInfo.forEach(_element => {
+      eventInfo.forEach((_element) => {
         if (
           EVENT_FLOAT_ENUM[_element.eventType] &&
           !EVENT_FLOAT_ENUM[_element.eventType]?.name &&
@@ -62,7 +62,7 @@ class ModSingel extends Component {
               {_slide?.name || ''}
             </span>
             {_slide?.eventInfo &&
-            _slide?.eventInfo.find(_e => _e.eventType === EVENT_ENUM.ENUM_XDYX) ? (
+            _slide?.eventInfo.find((_e) => _e.eventType === EVENT_ENUM.ENUM_XDYX) ? (
               <MyIcon
                 type={MOLD_ENUM[EVENT_ENUM.ENUM_XDYX]?.iconType || ''}
                 className={MOLD_ENUM[EVENT_ENUM.ENUM_XDYX]?.styleText || ''}

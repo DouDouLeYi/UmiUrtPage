@@ -2,7 +2,7 @@ import { STATIC_PARAMS, EVENT_ENUM } from '@/pages/Centralized/helper';
 
 export const handelParentType = (data = [], type, root, parentName, tagName, ancestorsName) => {
   const arr = JSON.parse(JSON.stringify(data));
-  return arr.map(item => {
+  return arr.map((item) => {
     if (type) {
       item.parentType = type;
     }
@@ -27,7 +27,7 @@ export const handelParentType = (data = [], type, root, parentName, tagName, anc
         item.tagName,
         tagName || item.tagName,
       );
-      item.childrenType = item.children.map(n => n.tagName) || [];
+      item.childrenType = item.children.map((n) => n.tagName) || [];
 
       item.childrenCheckOp = item.children[0].checkOp;
     }
@@ -37,7 +37,7 @@ export const handelParentType = (data = [], type, root, parentName, tagName, anc
 
 export const handelChoiceData = (data, select) => {
   let _data = JSON.parse(JSON.stringify(data));
-  _data.forEach(item => {
+  _data.forEach((item) => {
     if (select.includes(item.tagName) || item.root) {
       if (item.children) {
         item.children = handelChoiceData(item.children, select);
@@ -48,10 +48,10 @@ export const handelChoiceData = (data, select) => {
   return _data;
 };
 
-export const handelDefaultClick = data => {
+export const handelDefaultClick = (data) => {
   let choiceData = [],
     showData = [];
-  data.forEach(item => {
+  data.forEach((item) => {
     if (item.defaultClick) {
       choiceData.push(item.tagName);
     }

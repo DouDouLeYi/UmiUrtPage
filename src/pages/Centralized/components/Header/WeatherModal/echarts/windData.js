@@ -713,7 +713,7 @@ export const option_power = {
       textStyle: {
         color: '#959799',
       },
-      formatter: a => `${a}\n{sunStyle|}`, // b即是样式
+      formatter: (a) => `${a}\n{sunStyle|}`, // b即是样式
       rich: {
         sunStyle: {
           fontSize: 30,

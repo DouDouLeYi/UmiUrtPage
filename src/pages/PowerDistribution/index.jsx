@@ -7,7 +7,7 @@ import { Tooltip, Spin, Empty, Select } from 'antd';
 import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
-import WiringCom from '@/components/Wiring';
+import NewWiringCom from '@/pages/Sugar/WiringCom';
 
 const { Option } = Select,
   MQTT_LIST = [{ key: '', value: '', side: '', mqttType: 'power' }],
@@ -86,7 +86,7 @@ class Tr_topology extends controlMainBasePage {
           deptId,
           deptNum,
           main_select: this.state.deptList?.filter(
-            _d => _d?.deptId === deptId && _d?.deptNum === deptNum,
+            (_d) => _d?.deptId === deptId && _d?.deptNum === deptNum,
           ),
         },
         () => {
@@ -113,7 +113,7 @@ class Tr_topology extends controlMainBasePage {
         data: response,
       });
       if (type) {
-        this.wiringRef?.current?.updateCanvas(response);
+        this.wiringRef?.current?.createCanvas(response);
       }
     } else {
       this.setState({
@@ -131,7 +131,7 @@ class Tr_topology extends controlMainBasePage {
   _MenuByCode() {
     let { main_select } = this.state;
     if (main_select) {
-      return main_select.map(item => {
+      return main_select.map((item) => {
         return (
           <Option value={item.deptId} key={item.deptId}>
             {item?.deptName || ''}
@@ -195,7 +195,7 @@ class Tr_topology extends controlMainBasePage {
           <Empty style={{ margin: 'auto' }} />
         ) : (
           <div className={styles.full}>
-            {data?.statusCode ? <WiringCom response={data} ref={this.wiringRef} /> : null}
+            {data?.statusCode ? <NewWiringCom response={data} ref={this.wiringRef} /> : null}
             <div className={styles.main_select}>
               {
                 <Select

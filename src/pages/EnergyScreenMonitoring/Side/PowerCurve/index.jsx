@@ -42,7 +42,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   const setEcharts = () => {
     const { list = [] } = state;
     const { selectResult } = state;
-    let resultData = list.filter(val => !selectResult.includes(val.name));
+    let resultData = list.filter((val) => !selectResult.includes(val.name));
     let option = myChart
       ? getOption([...resultData], data[0]?.nodeList || [], true, 30, 10, 35)
       : {};
@@ -61,7 +61,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         //如果当前是所有场站
         const sumObj = {};
         _.forEach(mqttData, ({ list = [] }) => {
-          _.forEach(list, item => {
+          _.forEach(list, (item) => {
             const _code = item.code;
             if (sumObj[_code]) {
               sumObj[_code] += item.value * 1; //求每个场的和
@@ -90,7 +90,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         state.list = list;
       } else {
         //单个场站
-        _.forEach(mqttData, mqttSlide => {
+        _.forEach(mqttData, (mqttSlide) => {
           if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
             _.forEach(mqttSlide?.list || [], (item, index) => {
@@ -104,7 +104,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       //mqtt推来的标题
       if (deptNum === 'all') {
         //如果当前是所有场站
-        _.forEach(mqttData, mqttSlide => {
+        _.forEach(mqttData, (mqttSlide) => {
           const _old = mapObj.get(mqttSlide?.deptNum);
           if (_old) {
             _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
@@ -120,7 +120,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         setTitleMapObj(new window.Map([...titleMapObj]));
       } else {
         //单个场站
-        _.forEach(mqttData, mqttSlide => {
+        _.forEach(mqttData, (mqttSlide) => {
           if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
             _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
@@ -138,7 +138,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   };
 
   useEffect(() => {
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       //初始化存储每个场站
       item.nodeList?.length &&
         mapObj.set(item.deptNum, {
@@ -164,7 +164,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       _.cloneDeep(data[0]?.nodeList || []),
     );
 
-    _.forEach(_titleTotal, item => {
+    _.forEach(_titleTotal, (item) => {
       state.codeArr.push(item.key);
       titleMapObj.set(item.key, { ...item });
     });
@@ -215,10 +215,10 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     });
   }, [state.list]);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     let arr = [...state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }

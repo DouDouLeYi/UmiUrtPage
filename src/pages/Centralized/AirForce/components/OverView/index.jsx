@@ -75,8 +75,8 @@ export default class OverView extends React.Component {
     }, 300);
   };
 
-  handelReset = data => {
-    _.map(data || [], _t => {
+  handelReset = (data) => {
+    _.map(data || [], (_t) => {
       const _assetNum = _t?.deviceData?.assetNum;
       const _markerSlide = this.markers?.get(_assetNum);
       if (_assetNum === _markerSlide?.getExtData()?.id) {
@@ -85,7 +85,7 @@ export default class OverView extends React.Component {
     });
   };
 
-  ovSetBounds = bounds => {
+  ovSetBounds = (bounds) => {
     this.polygon && this.polygon?.setPath(bounds?.path || []);
   };
 
@@ -116,7 +116,7 @@ export default class OverView extends React.Component {
       draggable: true,
     });
 
-    this.polygon.on('dragging', e => {
+    this.polygon.on('dragging', (e) => {
       this.props.sendLnglat(e.lnglat, true);
     });
 
@@ -133,7 +133,7 @@ export default class OverView extends React.Component {
     // });
 
     this.aMap &&
-      this.aMap.on('click', e => {
+      this.aMap.on('click', (e) => {
         let lng = e.lnglat.getLng(),
           lat = e.lnglat.getLat();
         this.props.sendLnglat({
@@ -158,7 +158,7 @@ export default class OverView extends React.Component {
   _setMarkersAttribute = () => {
     let data = [...Object.values(this.props.AMapData?.allData || {})];
 
-    _.map(data || [], _t => {
+    _.map(data || [], (_t) => {
       const _assetNum = _t?.deviceData?.assetNum;
       let lnglat = [_t?.deviceData?.longitude || '0', _t?.deviceData?.latitude || '0'];
       let marker = new AMap.Marker({
@@ -179,9 +179,10 @@ export default class OverView extends React.Component {
   };
 
   _renderMarkerContent = (slide = {}) => {
-    let domStr = `<div class="${style.marker}" style="background: ${(slide?.deviceData?.state &&
-      REVEAL_DATA[slide?.deviceData?.state]?.color) ||
-      REVEAL_DATA.run.color};"></div>`;
+    let domStr = `<div class="${style.marker}" style="background: ${
+      (slide?.deviceData?.state && REVEAL_DATA[slide?.deviceData?.state]?.color) ||
+      REVEAL_DATA.run.color
+    };"></div>`;
     return domStr;
   };
 

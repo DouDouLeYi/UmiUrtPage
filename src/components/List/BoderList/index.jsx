@@ -22,7 +22,7 @@ export default function BoderList({
 }) {
   const [sortArr, setSorter] = React.useState([]);
 
-  const setLocData = list => {
+  const setLocData = (list) => {
     if (locStr.length === 0) return;
     try {
       localStorage.setItem(locStr, JSON.stringify([...list]));
@@ -36,18 +36,18 @@ export default function BoderList({
       if (_.isArray(locCache) && locCache.length > 0) {
         setSorter(locCache);
       } else {
-        const array = arr.map(n => n.code);
+        const array = arr.map((n) => n.code);
         setSorter(array);
         setLocData(array);
       }
     } catch (e) {
-      const array = arr.map(n => n.code);
+      const array = arr.map((n) => n.code);
       setSorter(array);
       setLocData(array);
     }
   }, []);
 
-  const handelBool = value => {
+  const handelBool = (value) => {
     const { status, statusValue, val } = value;
     if (status === 'switch') {
       const _flag = statusValue === val;
@@ -80,7 +80,7 @@ export default function BoderList({
       return isEmptyString(value);
     }
   };
-  const onSorter = item => {
+  const onSorter = (item) => {
     if (locStr.length === 0) return;
     let array = [...sortArr];
     array = _.uniq([item.code, ...array]);
@@ -104,8 +104,8 @@ export default function BoderList({
           <Spin spinning={isLoading} className={styles.spin} />
         </div>
       ) : arr?.length ? (
-        _.sortBy(arr, m => {
-          return _.findIndex(sortArr, n => n === m.code);
+        _.sortBy(arr, (m) => {
+          return _.findIndex(sortArr, (n) => n === m.code);
         }).map((value, index) => {
           const {
             name,

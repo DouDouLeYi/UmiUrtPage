@@ -5,7 +5,7 @@ import request from '#/utils/request';
 const { NODE_ENV } = process.env;
 const OVER_TIME = NODE_ENV === 'development' ? 60 : 10;
 export async function getWeather(params) {
-  return new Promise(async resolve => {
+  return new Promise(async (resolve) => {
     const loc = params.location || '';
     if (loc?.length < 1) return resolve({ code: 400 });
     let locCache = {};

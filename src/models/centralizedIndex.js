@@ -7,7 +7,7 @@ const centralizedModel = {
   },
   effects: {
     *onEventSeletData({ payload }, { select, put }) {
-      const { eventSeletData } = yield select(_ => _.centralized);
+      const { eventSeletData } = yield select((_) => _.centralized);
       yield put({
         type: 'onSaveData',
         payload: {

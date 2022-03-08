@@ -197,10 +197,10 @@ export const handelSelectData = (data = []) => {
     EN_TYPE = {},
     selectIsClick = {};
   data?.length &&
-    data?.forEach(item => {
+    data?.forEach((item) => {
       if (item?.tagName === 'EventEn') {
         item?.children?.length &&
-          item?.children?.forEach(val => {
+          item?.children?.forEach((val) => {
             selectIsClick[val?.tagName || ''] = {
               clickStatus: !!val?.clickStatus,
               key: [val?.tagName || ''],
@@ -210,7 +210,7 @@ export const handelSelectData = (data = []) => {
               EN_TYPE[val?.tagName || ''] = val?.tagName || '';
             }
             val?.children?.length &&
-              val?.children?.forEach(v => {
+              val?.children?.forEach((v) => {
                 selectIsClick[val?.tagName || ''].children.push({
                   clickStatus: !!v.clickStatus,
                   key: v.tagName,

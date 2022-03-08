@@ -44,10 +44,10 @@ class LoadData extends Component {
   _onResize = () => {
     myChart && myChart.resize();
   };
-  legendClick = val => {
+  legendClick = (val) => {
     let arr = [...this.state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }
@@ -60,7 +60,7 @@ class LoadData extends Component {
     const { data } = this.props;
     const result = data?.list || [];
     if (isReceive) {
-      const filterList = result.map(n => {
+      const filterList = result.map((n) => {
         const arr1 = n.list;
         return arr1[arr1.length - 1];
       });
@@ -71,7 +71,7 @@ class LoadData extends Component {
     }
     const { selectResult } = this.state;
     const rightData = data?.nowNodeList || [];
-    let resultData = result.filter(val => !(arr ? arr : selectResult).includes(val.name));
+    let resultData = result.filter((val) => !(arr ? arr : selectResult).includes(val.name));
     let option = myChart ? getOption([...resultData], true, rightData, 20, 10, 30) : {};
     myChart && myChart.setOption(option, true);
   };
@@ -99,7 +99,7 @@ class LoadData extends Component {
               );
             })}
           </div>
-          <div ref={v => (this.ref = v)} style={{ flex: 1, height: '250px' }} />
+          <div ref={(v) => (this.ref = v)} style={{ flex: 1, height: '250px' }} />
         </div>
       </div>
     );
@@ -171,7 +171,7 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
   const [errorMsg, setError] = useState('');
 
   //请求场站信息数据
-  const getRequest = async _type => {
+  const getRequest = async (_type) => {
     setLoding(true);
     let obj = {
       deptId,
@@ -208,15 +208,15 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
     //监听运行指标mqtt
     if (key === `${prefix}${MQTT_KEY}` && data?.data?.length) {
       let obj = {};
-      _.map(operationList || [], n => {
+      _.map(operationList || [], (n) => {
         obj[n.code] = n;
       });
-      _.map(data?.data || [], n => {
+      _.map(data?.data || [], (n) => {
         if (obj[n.code] && n.val) {
           obj[n.code] = { ...obj[n.code], ...n };
         }
       });
-      let _operationList = Object.keys(obj).map(n => {
+      let _operationList = Object.keys(obj).map((n) => {
         return obj[n];
       });
       setOperation(_operationList);
@@ -242,7 +242,7 @@ function SecondDetails({ type, deptNum, Message, deptId }) {
   }, [Message]);
 
   const keyRef = useRef(null);
-  const tabsChangeFn = t => {
+  const tabsChangeFn = (t) => {
     //右侧tabs切换
     if (keyRef.current !== t) {
       //防止tabs重复点击

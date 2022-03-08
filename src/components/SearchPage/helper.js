@@ -27,7 +27,7 @@ export const CLASSIFICATION_ENUM = {
 const handleNodes1 = (s = {}) => {
   const { item, mes = [], nodes = [], obj = {}, showDataSets = {}, child = [] } = s;
   let level = [];
-  return item.map(m => {
+  return item.map((m) => {
     let array = [];
     let node = [...nodes];
     let q = [];
@@ -39,7 +39,7 @@ const handleNodes1 = (s = {}) => {
     }
     if (m?.dataList?.length > 0) {
       array = handleNodes1({ item: m.dataList, mes, nodes: node, obj, showDataSets, child: q });
-      q = q.concat(_.flattenDeep(array.map(p => p.child)));
+      q = q.concat(_.flattenDeep(array.map((p) => p.child)));
     }
     const defaultObj = { ...m, menus: mes, nodes: node, child: q, level };
     if (!showDataSets[m?.code]) {
@@ -51,18 +51,18 @@ const handleNodes1 = (s = {}) => {
         dataList: [{ ...(defaultObj || {}) }],
       };
     } else {
-      if (!obj[m?.role].dataList.filter(_d => _d?.code === defaultObj?.code)?.length)
+      if (!obj[m?.role].dataList.filter((_d) => _d?.code === defaultObj?.code)?.length)
         obj[m?.role].dataList.push({ ...(defaultObj || {}) });
     }
     return { ...m, dataList: array, menus: mes, level: level, nodes: node, child: q };
   });
 };
 
-export const handleNodes = item => {
+export const handleNodes = (item) => {
   let obj = {},
     showDataSets = {};
   let level = [];
-  let list = item.map(m => {
+  let list = item.map((m) => {
     let array = [];
     let menus = [];
     let nodes = [];
@@ -97,7 +97,7 @@ export const handleNodes = item => {
 };
 
 const handleCheck1 = (dataList, o) => {
-  dataList.forEach(_l => {
+  dataList.forEach((_l) => {
     if (_l.code) {
       o?.list.push(_l);
     }
@@ -109,7 +109,7 @@ export const handleCheck = (obj = {}) => {
   let { list = [], tmp = {}, showCheckList } = obj;
   let _obj = { list: [], role: '' };
 
-  list.forEach(_l => {
+  list.forEach((_l) => {
     if (_l?.dataList?.length) {
       handleCheck1(_l?.dataList || [], _obj);
     }
@@ -117,9 +117,9 @@ export const handleCheck = (obj = {}) => {
 
   if (_obj?.list?.length === 0) return;
   let rC = _obj?.list;
-  let rcs = rC.map(m => m.code);
+  let rcs = rC.map((m) => m.code);
   tmp[_obj.role] = rcs;
-  Object.values(showCheckList[_obj.role] || {})?.filter(_r => {
+  Object.values(showCheckList[_obj.role] || {})?.filter((_r) => {
     if (rcs?.includes(_r?.code)) {
       showCheckList[_obj.role][_r?.code] = { ...(_r || {}) };
     } else {
@@ -129,7 +129,7 @@ export const handleCheck = (obj = {}) => {
   handleCheck({
     list: !Object.keys(showCheckList[_obj.role] || {})?.length
       ? rC
-      : rC.filter(_rc => showCheckList[_obj.role][_rc?.code]),
+      : rC.filter((_rc) => showCheckList[_obj.role][_rc?.code]),
     tmp: tmp,
     showCheckList,
   });

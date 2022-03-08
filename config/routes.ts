@@ -14,6 +14,25 @@ export default [
     ],
   },
   {
+    path: '/sugar',
+    component: '../layouts/SugarLayout',
+    title: '一次接线图',
+    routes: [
+      {
+        name: 'draw',
+        path: '/sugar/draw',
+        title: '画图',
+        component: '@/pages/Sugar/index',
+      },
+      {
+        name: 'draw',
+        path: '/sugar/preview',
+        component: '@/pages/Sugar/preview',
+      },
+      { path: '/404', component: './404' },
+    ],
+  },
+  {
     path: '/', component: '../layouts/BasicLayout',title: '业务页面',
     routes: [
       { path: '/', component: '@/pages/index' },

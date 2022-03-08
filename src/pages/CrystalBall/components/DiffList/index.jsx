@@ -59,7 +59,7 @@ export default class DiffList extends Component {
   }
   _difError() {
     let { btnCol } = this.props.Arr;
-    return BUTTON.map(item => {
+    return BUTTON.map((item) => {
       if (btnCol == item.name) {
         return (
           <h3
@@ -90,7 +90,7 @@ export default class DiffList extends Component {
     return (
       <div className={styles.sortTip}>
         <div className={styles.sortTip_name}>
-          {NAMEARR.map(item => {
+          {NAMEARR.map((item) => {
             return (
               <div onClick={this._sortTipClick.bind(this, item)} key={item}>
                 {item} {name_checkshow == item ? <CheckOutlined /> : ''}
@@ -99,7 +99,7 @@ export default class DiffList extends Component {
           })}
         </div>
         <div className={styles.sortTip_sort}>
-          {SORTARR.map(item => {
+          {SORTARR.map((item) => {
             return (
               <div onClick={this._sortTipClick.bind(this, item)} key={item}>
                 {item} {sort_checkshgow == item ? <CheckOutlined /> : ''}
@@ -111,7 +111,7 @@ export default class DiffList extends Component {
     );
   }
   _compare(property) {
-    return function(a, b) {
+    return function (a, b) {
       var value1 = a[property];
       var value2 = b[property];
       return value1 - value2;

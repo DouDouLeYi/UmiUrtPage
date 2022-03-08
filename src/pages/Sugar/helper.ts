@@ -1,0 +1,75 @@
+import { getCanvas } from '@/pages/Sugar/candy/utils';
+import type { History } from 'history-with-query';
+export enum PAGE_TYPE {
+  EDIT = 'edit',
+  PREVIEW = 'preview',
+}
+
+export const EMIT_TYPE = {
+  OPEN_MODAL: 'openModal',
+  CALL_BACK: 'callBack',
+};
+
+export const EMIT_LABEL = {
+  [EMIT_TYPE.OPEN_MODAL]: '打开弹框',
+  [EMIT_TYPE.CALL_BACK]: '返回',
+};
+export interface IPageProps {
+  history: History;
+  response: any;
+}
+interface IPensDataProps {
+  typeName: string;
+}
+export interface IPensSlideProps {
+  id: number;
+  data: IPensDataProps;
+  name: string;
+  icon: string;
+  text: string;
+  iconColor?: string;
+  value?: string;
+}
+
+export let previewData: undefined | object = undefined;
+export const savePreviewData = (data: undefined | object) => {
+  previewData = data;
+};
+export const handleTopologyData = (obj: any) => {
+  const canvasTopology = getCanvas();
+  canvasTopology?.open(obj);
+};
+
+export const ICON_ENUM = {
+  icondianyahuganqi: '\ue801',
+  iconbaoxiankaiguan: '\ue815',
+  'iconjiedikaiguan-duankai': '\ue808',
+  'iconjiedikaiguan-bihe': '\ue809',
+  'icondaozha-duankai': '\ue810',
+  'icondaozha-bihe': '\ue811',
+  'iconshoucheshiduanluqi-duankai': '\ue806',
+  'iconshoucheshiduanluqi-bihe': '\ue807',
+  'icongudingshiduanluqi-duankai': '\ue804',
+  'icongudingshiduanluqi-bihe': '\ue805',
+  'icongelishouche-kaiwei': '\ue817',
+  iconfangdianjiange: '\ue816',
+  'icongelishouche-hewei': '\ue818',
+  icondianrongqi: '\ue819',
+  icondiankangqi: '\ue820',
+  iconjiedibian: '\ue821',
+  icondianyahuganqi2: '\ue822',
+  iconSVG: '\ue823',
+  iconbileiqi2: '\ue824',
+  icongaojing: '\ue825',
+  iconzhubian1: '\ue826',
+  iconzhubian2: '\ue827',
+  iconyouzaitiaoyabianyaqixia: '\ue641',
+  iconyouzaitiaoyabianyaqishang: '\ue640',
+  x: 123,
+};
+
+export const ICON_COLOR_ENUM = {
+  true: '#FF0000',
+  false: '#00FF00',
+  null: '#808080',
+};

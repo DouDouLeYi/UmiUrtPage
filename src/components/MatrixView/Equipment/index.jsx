@@ -45,7 +45,7 @@ const Equipment = forwardRef(
             </div>
             {Object.keys(val?.eventObj || {}) ? (
               <div className={styles.tooltip_top_event}>
-                {Object.keys(val?.eventObj || {}).map(_e => {
+                {Object.keys(val?.eventObj || {}).map((_e) => {
                   const eventSlide = val?.eventObj[_e] || {};
                   const newSlide =
                     Object.values(eventSlide).sort((a, b) => a?.upDataAt - b?.updateAt)[0] || {};
@@ -54,8 +54,9 @@ const Equipment = forwardRef(
                       <div className={styles.tte_slide_type}>
                         <span
                           style={{
-                            background: `${EQUIPMENT_STATUS_INFO[_e]?.bgColor ||
-                              ''}${EQUIPMENT_STATUS_INFO[_e]?.modalOpacity || 80}`,
+                            background: `${EQUIPMENT_STATUS_INFO[_e]?.bgColor || ''}${
+                              EQUIPMENT_STATUS_INFO[_e]?.modalOpacity || 80
+                            }`,
                           }}
                         >
                           {EQUIPMENT_STATUS_INFO[_e]?.name || ''}
@@ -73,7 +74,7 @@ const Equipment = forwardRef(
                       <img
                         className={styles.tte_schedule_img}
                         src={scheduleInfo?.avatar || ''}
-                        onError={event => (event.target.src = ImageRes.default_head)}
+                        onError={(event) => (event.target.src = ImageRes.default_head)}
                       />
                       <span className={styles.tte_schedule_name}>
                         处理人：{scheduleInfo?.name || ''}
@@ -85,7 +86,7 @@ const Equipment = forwardRef(
             ) : null}
           </div>
           <div className={styles.tooltip_bottom}>
-            {_.map(val?.modelInfo?.sort((a, b) => a?.sort - b?.sort) || [], _m => {
+            {_.map(val?.modelInfo?.sort((a, b) => a?.sort - b?.sort) || [], (_m) => {
               return (
                 <div className={styles.tooltip_bottom_slide} key={_m?.key}>
                   <span>{_m?.name || ''}:</span>
@@ -167,7 +168,7 @@ const Equipment = forwardRef(
                   {!isBoxChange && isStateusTag ? (
                     assetInfo?.childAssetList?.length ? (
                       <div className={styles.eci_line}>
-                        {_.map(assetInfo?.childAssetList || [], _c => {
+                        {_.map(assetInfo?.childAssetList || [], (_c) => {
                           return (
                             <span
                               className={styles.eci_line_slide}

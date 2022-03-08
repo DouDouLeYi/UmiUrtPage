@@ -81,7 +81,7 @@ export default class WiringRegion extends React.Component {
       this.canvas.isTROverflow = true;
       let Data = JSON.parse(this.draw_data.draw || {}),
         _pens = [...(this.props?._props?.pens || [])];
-      Data.pens = _.map(_pens, _p => {
+      Data.pens = _.map(_pens, (_p) => {
         _p.visible = true;
         return _p;
       });
