@@ -111,7 +111,18 @@ export default class Pdf_bar_column extends Component {
           },
         },
       },
-      yAxis: Object.values(yAxis || {}),
+      yAxis: loadCure[0]
+        ? Object.values(yAxis || {})
+        : [
+            {
+              type: 'value',
+              show: false,
+            },
+            {
+              type: 'value',
+              show: false,
+            },
+          ],
       series: lastData,
     };
     return option;
