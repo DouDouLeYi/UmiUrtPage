@@ -91,18 +91,6 @@ export default class Pdf_bar_column extends Component {
         right: 10,
         bottom: 4,
       },
-      tooltip: {
-        show: true,
-        backgroundColor: 'rgba(0,0,0,.7)',
-        borderWidth: 0,
-        trigger: 'axis',
-        textStyle: { color: 'rgba(255,255,255,.7)' },
-        axisPointer: {
-          lineStyle: {
-            type: 'solid',
-          },
-        },
-      },
       xAxis: {
         type: 'time',
         nameGap: 10,
