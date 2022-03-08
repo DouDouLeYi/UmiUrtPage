@@ -183,6 +183,7 @@ const TRDraught = (props) => {
 
   //矩阵列表渲染
   const tanglerRender = (s) => {
+    if (!s) return null;
     draught.onChangeSize(s);
     const { height, width } = itemSize(s);
     const { filterRectangleList } = draught;
@@ -277,7 +278,7 @@ const TRDraught = (props) => {
         <Header
           totalNumber={dataList.length}
           handelNum={handelNum}
-          width={size.width}
+          width={size?.width || 800}
           onChange={onChange}
           dataObj={quantumObj}
           selectArray={store.filterArray}

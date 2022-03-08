@@ -166,6 +166,7 @@ export default class Wiring extends controlMainBasePage {
       this.isGetMqtt = true;
       this.setState({
         data: res,
+        errMessage: '',
       });
     } else {
       this.setState({
