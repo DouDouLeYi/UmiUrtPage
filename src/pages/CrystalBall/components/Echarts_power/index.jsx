@@ -19,9 +19,9 @@ export default class Pdf_bar_column extends Component {
       yAxis = {},
       formatVal = 'YYYY/M/D HH:mm:ss',
       TIME_FORMAT = 'YYYY/MM/DD HH:mm';
-    let lastData = loadCure[0]?.dataList?.map(val => {
+    let lastData = loadCure[0]?.dataList?.map((val) => {
       let data = {};
-      val?.list?.map(bal => {
+      val?.list?.map((bal) => {
         let nameStr = isTRDate(Number(bal.time))
           ? moment(Number(bal.time)).format(TIME_FORMAT)
           : bal.time;
@@ -52,7 +52,7 @@ export default class Pdf_bar_column extends Component {
       };
     });
 
-    loadCure[0]?.nodeList?.forEach(n => {
+    loadCure[0]?.nodeList?.forEach((n) => {
       if (!yAxis[n?.unit]) {
         yAxis[n?.unit] = {
           type: 'value',
@@ -95,13 +95,8 @@ export default class Pdf_bar_column extends Component {
         type: 'time',
         nameGap: 10,
         boundaryGap: false,
-        min: moment()
-          .startOf('day')
-          .format(formatVal),
-        max: moment()
-          .add(1, 'days')
-          .startOf('day')
-          .format(formatVal),
+        min: moment().startOf('day').format(formatVal),
+        max: moment().add(1, 'days').startOf('day').format(formatVal),
         splitNumber: 3,
         axisLine: {
           lineStyle: {

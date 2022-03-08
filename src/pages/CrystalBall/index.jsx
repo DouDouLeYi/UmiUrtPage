@@ -540,7 +540,7 @@ export default class CrystalBall extends controlMainBasePage {
   }
   // 菜单切换 重新请求数据
   _onCascaderChange(option) {
-    const selectDept = this.state.deptList?.filter(d => d?.deptId === option)[0] || {};
+    const selectDept = this.state.deptList?.filter((d) => d?.deptId === option)[0] || {};
     this.setState(
       {
         menuDefault: option,
