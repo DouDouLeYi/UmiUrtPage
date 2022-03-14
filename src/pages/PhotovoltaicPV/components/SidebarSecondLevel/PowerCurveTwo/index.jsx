@@ -370,7 +370,7 @@ function PowerCurveTwo(props) {
       arr.push(val.name);
     }
     state.selectResult = arr;
-    setEcharts();
+    setEcharts(state.activeKey);
   };
 
   const changeEcharts = (_deptNum) => {
