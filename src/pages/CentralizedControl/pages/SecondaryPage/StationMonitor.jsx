@@ -21,6 +21,7 @@ class StationMonitor extends TRTabsBaseComponent {
 
   init = async () => {
     const assetNum = currency?.activeAsset?.assetNum || '';
+    if (!assetNum) return;
     let res = await (currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
       ? getFanImgAndAssetPart(assetNum)
       : getFanImgAndAssetPart(assetNum));
@@ -39,10 +40,14 @@ class StationMonitor extends TRTabsBaseComponent {
   partsChange = (obj = {}) => {
     const { activeParts = {} } = this.state;
     const isT = obj?.partCode === activeParts?.partCode;
-    this.getPartsData(isT ? {} : obj);
-    this.setState({
-      activeParts: isT ? {} : obj,
-    });
+    this.setState(
+      {
+        activeParts: isT ? {} : obj,
+      },
+      () => {
+        this.getPartsData();
+      },
+    );
   };
 
   renderG = () => {
@@ -54,9 +59,7 @@ class StationMonitor extends TRTabsBaseComponent {
           return (
             <div
               onClick={this.partsChange.bind(this, p)}
-              className={`${styles.sli_s} ${
-                activeParts?.partCode === p?.partCode ? styles.active_parts_g : ''
-              }`}
+              className={styles.sli_s}
               key={p?.partCode}
               style={{
                 top: p?.topDistance || 0,
@@ -65,7 +68,13 @@ class StationMonitor extends TRTabsBaseComponent {
                 right: p?.rightDistance || 0,
               }}
             >
-              <span className={styles.sli_s_name}>{p?.partName || ''}</span>
+              <span
+                className={`${styles.sli_s_name} ${
+                  activeParts?.partCode === p?.partCode ? styles.active_parts_g : ''
+                }`}
+              >
+                {p?.partName || ''}
+              </span>
               <span className={styles.sli_s_line} />
               <span className={styles.sli_s_c} />
             </div>
@@ -109,7 +118,8 @@ class StationMonitor extends TRTabsBaseComponent {
               <SpinLoading />
             ) : (
               <>
-                {currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001 ? this.renderS() : null}
+                {currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001 ? this.renderG() : null}
+                {/* TOTO 曲线 */}
                 {currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.SYZ01 ? this.renderS() : null}
               </>
             )}

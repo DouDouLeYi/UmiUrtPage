@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './style.less';
+import { sideModularCodeModal, SIDE_CODE_ENUM } from '@/pages/CentralizedControl/pages/Side/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
 class TabsBase extends React.Component {
@@ -12,11 +13,13 @@ class TabsBase extends React.Component {
     };
   }
 
-  getPartsData = (obj = {}) => {
+  getPartsData = () => {
+    const obj = { ...(this.state.activeParts || {}) };
     const assetNum = currency?.activeAsset?.assetNum || '';
     this.comRef?.current?.init([assetNum], [], {
-      modularCode: `${obj?.partCode || ''}${this.props?.apiParams[this.state.activeTab?.key] ||
-        ''}`,
+      modularCode: `${obj?.partCode ||
+        currency?.activeAsset?.thirdClass ||
+        ''}${sideModularCodeModal.er[this.state.activeTab?.key] || ''}`,
     });
   };
 
@@ -27,7 +30,7 @@ class TabsBase extends React.Component {
   };
 
   renderTabs = () => {
-    const { tabs = {}, activeTab = {} } = this.state;
+    const { tabs = {}, activeTab = {}, activeParts = {} } = this.state;
     const ChildCom = activeTab?.Com || null;
 
     return (
@@ -53,11 +56,11 @@ class TabsBase extends React.Component {
             <ChildCom
               apiParams={{
                 modularCode:
-                  activeTab?.key === 'zcxx'
-                    ? `${currency?.activeAsset?.thirdClass || ''}${this.props?.apiParams[
-                        activeTab?.key
-                      ] || ''}`
-                    : this.props?.apiParams[activeTab?.key] || '',
+                  activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_ZCXX
+                    ? `${activeParts?.partCode ||
+                        currency?.activeAsset?.thirdClass ||
+                        ''}${sideModularCodeModal.er[activeTab?.key] || ''}`
+                    : sideModularCodeModal.er[activeTab?.key] || '',
               }}
               ref={this.comRef}
             />
