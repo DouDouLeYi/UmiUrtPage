@@ -46,7 +46,7 @@ class Echarts extends React.Component {
   };
 
   initEcharts = () => {
-    const { showPageDeptObj = {} } = this.context;
+    const { showPageDeptObj = {} } = this.context || {};
     const { loadCureData = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
@@ -64,7 +64,7 @@ class Echarts extends React.Component {
   };
 
   getLoadCures = async () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.context;
+    const { selectDeptObj = {}, menuCode = '' } = this.context || {};
     let params = {
       modularCode: 'loadCure',
       deptNumList: Object.keys(selectDeptObj || {}),
@@ -126,7 +126,7 @@ class Echarts extends React.Component {
   };
 
   echartsChange = (slide = {}) => {
-    const { showPageDeptObj = {} } = this.context;
+    const { showPageDeptObj = {} } = this.context || {};
     let activeTabs = { ...this.state.activeTabs },
       deptN = '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
@@ -149,7 +149,7 @@ class Echarts extends React.Component {
 
   render() {
     const { loadCureTabs = {}, spinLoading, activeTabs = {} } = this.state;
-    const { showPageDeptObj = {} } = this.context;
+    const { showPageDeptObj = {} } = this.context || {};
     if (spinLoading) return <SpinLoading />;
     return (
       <div className={styles.container}>

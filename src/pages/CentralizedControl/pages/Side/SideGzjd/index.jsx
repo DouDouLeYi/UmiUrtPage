@@ -82,7 +82,7 @@ function DishCom(props) {
 
 function SideGzgz() {
   const contextValue = React.useContext(ThemeContext);
-  const { selectDeptObj = {}, menuCode = '' } = contextValue;
+  const { selectDeptObj = {}, menuCode = '' } = contextValue || {};
   const state = useReactive({
     planObj: {},
     interval: 60000,

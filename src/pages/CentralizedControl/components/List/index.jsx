@@ -7,6 +7,7 @@ import { currency } from '@/pages/CentralizedControl/js/currency';
 import { ThemeContext, DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Empty } from 'antd';
+// import { ModalThemeContext } from '@/components/ModalHoc';
 React.createContext(ThemeContext);
 
 class List extends React.Component {
@@ -110,7 +111,7 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading } = this.state;
-    const { showPageDeptObj = {} } = this.context;
+    const { showPageDeptObj = {} } = this.context || {};
     let deptN = '';
     if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
     else deptN = showPageDeptObj?.deptNum || '';
