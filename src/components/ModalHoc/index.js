@@ -9,6 +9,7 @@ import { URL_REQUEST_ENUM } from '@/pages/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
 import TRNotification from '#/utils/notification';
+import { ThemeContext } from '@/pages/CentralizedControl/helper';
 
 const ModalHoc = function(WarpComComponent) {
   return function HOCComponent(props) {
@@ -134,16 +135,18 @@ class dModal {
         key: this.__key__,
         dismiss: this.dismiss,
         content: (
-          <Provider store={getDvaApp()._store}>
-            <Child
-              {...params}
-              onPress={result => {
-                TRNotification.remove(this.__key__);
-                this.__key__ = '';
-                resolve(result);
-              }}
-            />
-          </Provider>
+          <ThemeContext.Provider value={{ ...params }}>
+            <Provider store={getDvaApp()._store}>
+              <Child
+                {...params}
+                onPress={result => {
+                  TRNotification.remove(this.__key__);
+                  this.__key__ = '';
+                  resolve(result);
+                }}
+              />
+            </Provider>
+          </ThemeContext.Provider>
         ),
       });
     });

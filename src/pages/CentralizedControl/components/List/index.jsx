@@ -1,0 +1,144 @@
+import React from 'react';
+import styles from './index.less';
+import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
+import { listBusinessValues } from '@/services/centralizedControl';
+import { HttpCode } from '#/utils/contacts';
+import { currency } from '@/pages/CentralizedControl/js/currency';
+import { ThemeContext, DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import { ImageRes } from '@/assets/img/control';
+import { Empty } from 'antd';
+React.createContext(ThemeContext);
+
+class List extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      spinLoading: true,
+      errorMessage: '',
+      flex: this.props?.flex || 'initial',
+      data: [...(this.props.data || [])],
+    };
+  }
+
+  componentDidMount() {
+    if (!this.props?.data) {
+      this.getDeptMqttData();
+    }
+  }
+
+  componentWillUnmount() {}
+
+  getDeptMqttData = () => {
+    let assetNumList = [],
+      deptNumList = [];
+    if (this.props?.asset) {
+      assetNumList = [currency?.activeAsset?.assetNum];
+    } else {
+      deptNumList = Object.keys(this.context?.selectDeptObj || {});
+    }
+    this.init(assetNumList, deptNumList);
+  };
+
+  init = async (assetNumList, deptNumList, obj = {}) => {
+    const params = {
+      modularCode: this.props?.apiParams?.modularCode || '',
+      assetNumList,
+      deptNumList,
+      menuCode: this.context?.menuCode || '',
+      ...obj,
+    };
+
+    let res = await listBusinessValues(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      let objd = { all: {} };
+      res?.dataList?.forEach(d => {
+        let o = {};
+        d?.deptDataList?.forEach(s => {
+          o[s?.businessKey] = { ...s };
+          if (this.props?.apiParams?.modularCode === 'operationIndex') {
+            if (objd.all[s?.businessKey]) {
+              objd.all[s?.businessKey].value += Number(s?.value);
+            } else {
+              objd.all[s?.businessKey] = { ...s, value: Number(s?.value || 0) };
+            }
+          }
+        });
+        objd[d?.deptNum] = { ...o };
+      });
+
+      this.setState({
+        spinLoading: false,
+        data: objd,
+      });
+    } else {
+      this.setState({
+        spinLoading: false,
+        errorMessage: res?.message || '请求接口失败',
+      });
+    }
+  };
+
+  renderSlide = (slide = {}) => {
+    const { flex = '' } = this.state;
+    return (
+      <>
+        <span className={styles.list_slide_tit}>
+          {slide?.name || ''}
+          {flex !== 'column-reverse' || slide?.businessKey !== DEPT_CODE_ENUM.state
+            ? `(${slide?.unitName || ''})`
+            : null}
+        </span>
+        {/* TODO*/}
+        {slide.state === 'lamp' ? (
+          <img
+            src={slide?.deFaultVvalue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
+            className={styles.img}
+          />
+        ) : null}
+        <span className={styles.list_slide_val}>
+          {slide?.businessKey === DEPT_CODE_ENUM.status ? (
+            <span
+              className={styles.lsv_c}
+              style={{ background: REVEAL_DATA[slide?.state]?.color || REVEAL_DATA.run.color }}
+            />
+          ) : null}
+          {slide?.value || '--'}
+        </span>
+      </>
+    );
+  };
+
+  render() {
+    const { data = {}, flex = '', spinLoading } = this.state;
+    const { showPageDeptObj = {} } = this.context;
+    let deptN = '';
+    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
+    else deptN = showPageDeptObj?.deptNum || '';
+    if (spinLoading) return <SpinLoading />;
+    const showData = Object.keys(data[deptN] || {});
+    return (
+      <div className={`${styles.list} ${!showData?.length ? styles.centerList : ''}`}>
+        {showData?.length ? (
+          showData?.map(d => {
+            const slide = data[deptN][d] || {},
+              styleName = `list_slide${flex}`;
+            return (
+              <div key={d} className={styles[styleName]} style={{ flexDirection: flex }}>
+                {this.renderSlide(slide)}
+              </div>
+            );
+          })
+        ) : (
+          <Empty
+            imageStyle={{ height: '80px' }}
+            image={ImageRes.work_empty}
+            description="暂无数据"
+          />
+        )}
+      </div>
+    );
+  }
+}
+
+List.contextType = ThemeContext;
+export default List;

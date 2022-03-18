@@ -1,0 +1,60 @@
+@margin-number: 20px;
+@back_color: #222629;
+
+.centralizedControl {
+  display: flex;
+  flex-direction: row;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 1200px;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  color: #fff;
+  background: #161a1d;
+  user-select: none;
+  &_left {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 26vw;
+    min-width: 300px;
+    margin: 20px 10px 20px 20px;
+    &_header {
+      display: flex;
+      .alertSpin {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin-left: 10px;
+        background: @back_color;
+        border-radius: 5px;
+      }
+    }
+    &_container {
+      height: 100%;
+      margin-top: 10px;
+      overflow: hidden;
+      background: #222629;
+      border-radius: 5px;
+    }
+  }
+  &_side {
+    display: flex;
+    flex-direction: column;
+    width: 26vw;
+    min-width: 300px;
+    height: calc(100% - @margin-number*2);
+    margin: @margin-number @margin-number @margin-number 0;
+  }
+  div::-webkit-scrollbar {
+    width: 5px;
+    opacity: 0;
+  }
+  div::-webkit-scrollbar-thumb {
+    height: 10px;
+    background: #3b414d;
+    border-radius: 8px;
+  }
+}

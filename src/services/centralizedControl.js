@@ -1,0 +1,95 @@
+import request from '#/utils/request';
+import { HttpCode } from '#/utils/contacts';
+
+// 头部告警
+export async function getDeptHeaderAlertData(params) {
+  return request('/common-monitor/common/alert/listAlerts', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 页面视图
+export async function getStationInformation(params) {
+  return request('/common-monitor/deptView/getDeptView', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 功率曲线
+export async function listLoadCures(params) {
+  return request('/common-monitor/common/listLoadCurves', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 通用接口
+export async function listBusinessValues(params) {
+  return request('/common-monitor/common/listCommonBussinessDatas', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 场站信息
+export async function getMatrixData(params) {
+  return request(`/common-monitor/common/listAssetBusinessDatas`, {
+    method: 'post',
+    data: params,
+  });
+}
+
+// 设备状态
+export async function getDeviceStatusInfo(params) {
+  return request(`/common-monitor/common/deviceStatus/deviceStatusInfo`, {
+    method: 'post',
+    data: params,
+  });
+}
+
+// 获取设备图片
+export async function getFanImgAndAssetPart(assetNum) {
+  return request(`/station-monitor/partsAsset/getFanImgAndAssetPart/${assetNum}`, {
+    method: 'GET',
+  });
+}
+
+// 控制台数据
+export async function getDeptMenuTreeData(deptNum) {
+  return request(`/station-monitor/deptMenu/getDeptMenuTreeData/${deptNum}`, {
+    method: 'GET',
+  });
+}
+
+//获取布局信息json
+export async function getDrawJson(deptNum) {
+  return request('/draw-info/drawInfo/findJson/' + deptNum, {
+    method: 'GET',
+  });
+}
+//获取布局数据
+export async function getDrawData(params) {
+  return request('/draw-info/drawInfo/find', {
+    method: 'POST',
+    data: params,
+  });
+}
+export async function getInitDrawInfo({ deptId, deptNum }) {
+  return new Promise(async resolve => {
+    let [res, res1] = await Promise.all([getDrawJson(deptNum), getDrawData({ deptId: deptId })]);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
+    }
+    if (res1?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res1.statusCode, message: res1.message || '发生未知错误' });
+    }
+    return resolve({
+      statusCode: HttpCode.SUCCESS,
+      draw: res.data,
+      data: res1.data,
+      list: res1.list,
+    });
+  });
+}

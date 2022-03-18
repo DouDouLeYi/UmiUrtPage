@@ -1,0 +1,137 @@
+import moment from 'moment';
+import { ImageRes } from '@/assets/img/control';
+import { isTRDate } from '#/utils/attribute';
+
+export const getOptions = function(obj = {}) {
+  const seriesOpt = {
+    lineStyle: {
+      width: 1,
+    },
+    symbolSize: 2,
+    itemStyle: {
+      emphasis: {
+        // 鼠标经过时：
+        padding: 1,
+        borderWidth: 2.5,
+      },
+    },
+    smooth: true,
+    type: 'line',
+    showSymbol: false,
+  };
+
+  let yAxis = {},
+    seriesData = [],
+    isD = Object.keys(obj)?.length,
+    formatVal = 'YYYY/MM/DD HH:mm:ss',
+    TIME_FORMAT = 'YYYY/MM/DD HH:mm';
+
+  if (!isD) yAxis = { 1: { type: 'value' } };
+  Object.values(obj)?.forEach(val => {
+    if (!yAxis[val?.businessKey]) {
+      yAxis[val?.businessKey] = {
+        type: 'value',
+        splitLine: {
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+      };
+    }
+    seriesData.push({
+      ...seriesOpt,
+      name: val?.name || '',
+      data: Object.values(val?.listObj)?.map(bal => {
+        let nameStr = isTRDate(Number(bal.title))
+          ? moment(Number(bal.title)).format(TIME_FORMAT)
+          : bal.title;
+        return { name: nameStr, value: [nameStr, bal.value] };
+      }),
+      ...(val?.curveStyle || {}),
+    });
+  });
+
+  return {
+    grid: {
+      containLabel: true,
+      left: !isD ? '6%' : 0,
+      right: !isD || isD === 1 ? '6%' : 0,
+      top: '10%',
+      bottom: '5%',
+    },
+    splitLine: {
+      show: true,
+      interval: 'auto',
+    },
+    xAxis: {
+      type: 'time',
+      boundaryGap: false,
+      min: moment()
+        .startOf('day')
+        .format(formatVal),
+      max: moment()
+        .add(1, 'days')
+        .startOf('day')
+        .format(formatVal),
+      splitNumber: 3,
+      splitLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        showMaxLabel: true,
+        formatter(val) {
+          return moment().isSame(moment(val), 'd') ? moment(val).format('HH:mm') : '24:00';
+        },
+      },
+      axisLine: {
+        show: false,
+        lineStyle: {
+          color: '#9DA0A6',
+          width: 1,
+        },
+      },
+    },
+    dataZoom: [
+      {
+        type: 'inside',
+        start: 0,
+        end: 100,
+        minSpan: 10,
+        throttle: 300,
+        filterMode: 'empty',
+      },
+    ],
+    yAxis: Object.values(yAxis || {}),
+    tooltip: {
+      // 当trigger为’item’时只会显示该点的数据 为’axis’时显示该列下所有坐标轴所对应的数据
+      trigger: 'axis',
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      confine: true,
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          type: 'solid',
+          color: '#2AA6FF',
+          width: 2,
+        },
+      },
+      borderWidth: 0,
+      padding: 0,
+      formatter: function(params) {
+        let nameStr = params[0]?.axisValue;
+        if (nameStr && isTRDate(Number(nameStr))) {
+          nameStr = moment(Number(nameStr)).format(TIME_FORMAT);
+        }
+        let str = `<div style="padding-left:5px;padding-right:5px;padding-top:5px;padding-bottom:5px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px;background-color: #383B3E">
+            <div style="color:#ffffff"><img src=${ImageRes.time_block} style="margin-right:4px;margin-top:-2px;width:14px;height:auto;" />${nameStr}</div>`;
+        params.forEach(val => {
+          str += `<div><span style="width:8px;height:8px;background-color:${val.color};border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span>
+          <span style="margin-left:5px;color:#ffffff">${val.seriesName} ${val.value[1]}</span></div>`;
+        });
+        str += `</div>`;
+        return str;
+      },
+    },
+    series: seriesData,
+  };
+};
