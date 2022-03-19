@@ -1,4 +1,3 @@
-import { DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper.jsx';
 import SideYxzb from './SideYxzb'; //运行指标
 import SideGlqx from './SideGlqx'; //功率曲线
 import SideCzxx from './SideCzxx'; //场站信息
@@ -41,7 +40,7 @@ export const sideModularCodeModal = {
 
 // 侧边栏组件
 export const sideCodeModal = {
-  [DEPT_CODE_ENUM.StationMonitor]: {
+  StationMonitor: {
     [SIDE_CODE_ENUM.ENUM_SIDE_YXZB]: {
       title: '运行指标',
       key: SIDE_CODE_ENUM.ENUM_SIDE_YXZB,
@@ -58,7 +57,7 @@ export const sideCodeModal = {
       Com: SideCzxx,
     },
   },
-  [DEPT_CODE_ENUM.CenterMonitor]: {
+  CenterMonitor: {
     [SIDE_CODE_ENUM.ENUM_SIDE_YXZB]: {
       title: '运行指标',
       key: SIDE_CODE_ENUM.ENUM_SIDE_YXZB,
@@ -75,7 +74,7 @@ export const sideCodeModal = {
       Com: SideGzjd,
     },
   },
-  [DEPT_CODE_ENUM.asset]: {
+  asset: {
     [SIDE_CODE_ENUM.ENUM_SIDE_SSSJ]: {
       title: '实时数据',
       key: SIDE_CODE_ENUM.ENUM_SIDE_SSSJ,

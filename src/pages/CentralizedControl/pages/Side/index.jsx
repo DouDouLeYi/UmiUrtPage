@@ -1,14 +1,13 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './style.less';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
-import { connect } from 'dva';
 import { sideCodeModal, sideModularCodeModal } from './helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { DEPT_CODE_ENUM, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 
-const Side = forwardRef(props => {
+const Side = props => {
   const [state, setState] = useState({
     menuCode: props?.menuCode || '',
   });
@@ -42,7 +41,6 @@ const Side = forwardRef(props => {
         style: SecondPagesCodeStyleModal[state.menuCode]?.style || {},
         activeTab: { ...slide },
         tabs: { ...(sideCodeModal[state.menuCode] || {}) },
-        apiParams: sideModularCodeModal.er || {},
       },
       SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
     );
@@ -76,6 +74,6 @@ const Side = forwardRef(props => {
       {Object.keys(sideCodeModal[state.menuCode])?.map(m => renderSideCom(m))}
     </div>
   );
-});
+};
 
-export default connect(({}) => {}, null, null, { forwardRef: true })(Side);
+export default Side;

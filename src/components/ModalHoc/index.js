@@ -9,7 +9,7 @@ import { URL_REQUEST_ENUM } from '@/pages/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
 import TRNotification from '#/utils/notification';
-import { ThemeContext } from '@/pages/CentralizedControl/helper';
+export const ModalThemeContext = React.createContext(null);
 
 const ModalHoc = function(WarpComComponent) {
   return function HOCComponent(props) {
@@ -135,7 +135,7 @@ class dModal {
         key: this.__key__,
         dismiss: this.dismiss,
         content: (
-          <ThemeContext.Provider value={{ ...params }}>
+          <ModalThemeContext.Provider value={{ ...params }}>
             <Provider store={getDvaApp()._store}>
               <Child
                 {...params}
@@ -146,7 +146,7 @@ class dModal {
                 }}
               />
             </Provider>
-          </ThemeContext.Provider>
+          </ModalThemeContext.Provider>
         ),
       });
     });

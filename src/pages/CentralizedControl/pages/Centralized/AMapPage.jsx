@@ -2,10 +2,13 @@ import React from 'react';
 import styles from './style.less';
 import VisualMap from '#/components/VisualMap';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import { REVEAL_DATA, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
 import { _renderMarkerContent, _renderMarkerInfo } from '@/pages/CentralizedControl/js/amap';
 import ControlBooth from '@/pages/CentralizedControl/pages/ControlBooth';
 import emitter from '#/utils/events';
+import hocModal from '@/components/ModalHoc';
+import { ImageRes } from '@/assets/img/control';
+import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 class AMapPage extends React.Component {
   VisualMapRef = React.createRef();
@@ -50,8 +53,20 @@ class AMapPage extends React.Component {
     this.pushAllAsset(false);
   };
 
-  dblclick = (curData = {}) => {
-    console.log(curData);
+  dblclick = () => {
+    const { menuCode = '' } = this.props;
+    hocModal.show(
+      {
+        title: ' ',
+        closeIcon: ImageRes.close,
+        type: '',
+        ...this.props,
+        style: SecondPagesCodeStyleModal?.asset?.style || {},
+        activeTab: { ...(sideCodeModal?.asset?.sssj || {}) },
+        tabs: { ...(sideCodeModal?.asset || {}) },
+      },
+      SecondPagesCodeStyleModal[menuCode]?.Com || null,
+    );
   };
 
   pushAllAsset = (curData = {}) => {
