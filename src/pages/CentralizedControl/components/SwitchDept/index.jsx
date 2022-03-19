@@ -8,17 +8,19 @@ import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
-import SearchPage from '@/components/SearchPage/newIndex';
+import SearchPage from '@/components/SearchPage/cindex';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
 const SwitchDept = forwardRef((props, ref) => {
   const {
     deptOptionTabs,
     optionPageInfo,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     deptList,
     showPageDeptObj,
     selectDeptObj,
     isChoice,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     upDataPage,
     handleTabView,
   } = props;
@@ -53,118 +55,19 @@ const SwitchDept = forwardRef((props, ref) => {
         ...(props || {}),
         closeModal: (obj = {}) => {
           const {
-            renderFilterList = [],
-            projectData = {},
-            classificationData = {},
-            classification = {},
-            classificationPreselectedType = {},
-            allProject = {},
-            projectListNum,
-            activeProjectType = {},
-            allDataObj = {},
+            cIds,
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            checkList, //选中的数据
+            selectFiltrate,
           } = obj;
-          let deptInfo = { ...(state.selectDept || {}) };
-
-          if (checkType === 'all') {
-            if (allProject?.deptNum === 'all') {
-              deptInfo = { ...(allProject || {}) };
-            } else {
-              deptInfo.deptName = '';
-              deptInfo.deptNum = [];
-              deptInfo.label = [];
-              if (Object.keys(classificationData)?.length || Object.keys(projectData)?.length > 1) {
-                deptInfo.disPlay = 'all';
-              } else {
-                deptInfo.disPlay = '';
-              }
-              _.forEach(Object.keys(classificationData || {}), _c => {
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${classificationData[
-                  _c
-                ]?.val || ''}`;
-              });
-              _.forEach(Object.keys(projectData || {}), _c => {
-                const slide = projectData[_c];
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${slide?.val ||
-                  slide?.deptName ||
-                  ''}`;
-                deptInfo.deptNum.push(slide?.code || slide?.deptNum || '');
-                deptInfo.label.push(slide?.code || slide?.deptNum || '');
-              });
-            }
-            if (!Object.keys(projectData)?.length) {
-              deptInfo.label = [...(renderFilterList || {})];
-              deptInfo.deptNum = [...(renderFilterList || {})];
-            }
-            let _deptList = [];
-            if (deptInfo?.deptNum === 'all' && deptList?.length === allDeptList?.length) {
-              _deptList = [].concat([{ ...(deptInfo || {}) }], deptList);
-            } else if (!deptInfo?.disPlay) {
-              _deptList = [].concat(
-                [deptAll],
-                deptList.filter(_d => _d?.deptNum === deptInfo?.deptNum[0]),
-              );
-            } else {
-              _deptList = [].concat(
-                [
-                  {
-                    ...(deptInfo || {}),
-                    deptNum: deptInfo?.disPlay === 'all' ? 'all' : deptInfo?.deptNum[0] || '',
-                  },
-                ],
-                deptList.filter(_d => _d?.deptNum !== 'all'),
-              );
-            }
-            upDataPage(deptInfo, _deptList);
-          } else {
-            const _deptInfo = Object.values(projectData)[0];
-            let _deptAll = { ...deptAll, disPlay: '' };
-            if (state.selectDept?.deptNum !== _deptInfo?.code) {
-              deptInfo = {
-                ...(_deptInfo || {}),
-                deptNum: [_deptInfo?.code || ''],
-                label: [_deptInfo?.code || ''],
-                deptName: _deptInfo?.val || '',
-                fullName: _deptInfo?.val || '',
-                disPlay: '',
-              };
-              setState({
-                activeProjectType,
-              });
-            }
-            if (isReset && !Object.keys(projectData)?.length) {
-              _deptAll.deptNum = 'all';
-              _deptAll.label = 'all';
-              deptInfo = { ..._deptAll };
-            }
-            upDataPage(
-              isReset && !Object.keys(projectData)?.length ? _deptAll : deptInfo,
-              deptList,
-            );
-          }
           setState({
-            selectDept: deptInfo,
-            renderFilterList,
-            projectData,
-            classificationData,
-            classification,
-            classificationPreselectedType,
-            allProject,
-            allDataObj,
-            projectListNum,
+            cIds: cIds,
+            selectFiltrate: selectFiltrate,
           });
           hocModal.dismiss();
         },
-        checkType: checkType || 'all',
-        renderFilterList: state.renderFilterList,
-        projectData: state.projectData,
-        classificationData: state.classificationData,
-        classification: state.classification,
-        classificationPreselectedType: state.classificationPreselectedType,
-        allProject: state.allProject,
-        projectListNum: state.projectListNum || deptList?.length,
-        allDataObj: state.allDataObj,
-        activeProjectType: state.activeProjectType,
-        isReset,
+        cIds: state.cIds,
+        selectFiltrate: state.selectFiltrate,
         requestAddress: {
           data: '/energystorage/historyData/item/show',
           type: '/energystorage/historyData/dept/type',
