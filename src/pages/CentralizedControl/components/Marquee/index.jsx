@@ -5,7 +5,6 @@ import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import message from '#/components/Message';
 import hocModal from '@/components/ModalHoc';
-import { connect } from 'dva';
 import { WEIGHT_ENUM } from '@/pages/helper';
 import { useSetState, useInterval } from 'ahooks';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
@@ -183,11 +182,4 @@ const Marquee = forwardRef((props = {}, ref) => {
   );
 });
 
-export default connect(
-  ({ centralizedControl }) => ({
-    selectDeptObj: centralizedControl?.selectDeptObj || {},
-  }),
-  null,
-  null,
-  { forwardRef: true },
-)(Marquee);
+export default Marquee;

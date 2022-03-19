@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './index.less';
-import { connect } from 'dva';
 
 class EnergyStorage extends React.Component {
   constructor(props) {
@@ -20,6 +19,4 @@ class EnergyStorage extends React.Component {
   }
 }
 
-export default connect(({ centralizedControl }) => ({
-  selectDeptObj: centralizedControl?.selectDeptObj || {},
-}))(EnergyStorage);
+export default EnergyStorage;

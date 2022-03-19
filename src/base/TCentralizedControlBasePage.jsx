@@ -16,7 +16,7 @@ const deptAllInfo = {
 /**
  * @state isChoice boolean 页面是否可点击
  * @state deptSelectType string 场站选择方式
- * @state showPageDeptObj Object 选中的场
+ * @state showPageDeptObj Object 右上角展示的场
  * @state deptOptionTabs Array 场站视图
  * @state optionPageInfo Object 当前展示视图
  */
@@ -29,6 +29,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
     this.state.showPageDeptObj = {};
     this.state.deptOptionTabs = [];
     this.state.optionPageInfo = {};
+    this.state.selectDeptObj = {};
   }
 
   // 初始化
@@ -56,14 +57,23 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
           });
         }
         const _deptList = isRadio
-          ? deptList
-          : [].concat(
-              [{ ...deptAllInfo, deptNum: [...(deptNums || [])], deptId: [...(deptIds || [])] }],
-              deptList,
-            );
+            ? deptList
+            : [].concat(
+                [{ ...deptAllInfo, deptNum: [...(deptNums || [])], deptId: [...(deptIds || [])] }],
+                deptList,
+              ),
+          checkDept = isRadio ? [deptList[0]] : deptList;
+
+        let selectDeptObj = {};
+
+        _.forEach(checkDept || [], d => {
+          if (!selectDeptObj[d?.deptNum]) selectDeptObj[d?.deptNum] = { ...(d || {}) };
+        });
+
         this.setState(
           {
             deptList: _deptList,
+            selectDeptObj,
             deptSelectType,
             optionPageInfo: obj?.optionPageInfo || {},
           },
@@ -71,7 +81,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
             callback && callback();
           },
         );
-        await this.setDeptInfo(isRadio ? [deptList[0]] : deptList, _deptList[0]);
+        await this.setDeptInfo(selectDeptObj, _deptList[0]);
       } else {
         this.setState({
           deptList: [],
@@ -84,22 +94,10 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
   /**
    * 当前选中的场
    *
-   * @param selectDeptList 场列表
+   * @param selectDeptObj 场列表
    * @param dept 展示在页面的场
    */
-  setDeptInfo = async (selectDeptList = [], dept = {}) => {
-    let selectDeptObj = {};
-
-    _.forEach(selectDeptList || [], d => {
-      if (!selectDeptObj[d?.deptNum]) selectDeptObj[d?.deptNum] = { ...(d || {}) };
-    });
-
-    this.props.dispatch({
-      type: 'centralizedControl/onChangeData',
-      payload: {
-        selectDeptObj,
-      },
-    });
+  setDeptInfo = async (selectDeptObj = {}, dept = {}) => {
     const selectDeptKeysList = Object.keys(selectDeptObj || {});
     if (selectDeptKeysList?.length === 1) {
       await this.onGetStationInformation(selectDeptObj[selectDeptKeysList[0]]);
@@ -163,7 +161,14 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
   };
 
   renderContent = () => {
-    let { deptOptionTabs, deptList, isChoice, showPageDeptObj, optionPageInfo } = this.state;
+    let {
+      deptOptionTabs,
+      deptList,
+      isChoice,
+      showPageDeptObj,
+      optionPageInfo,
+      selectDeptObj,
+    } = this.state;
     return Object.keys(showPageDeptObj)?.length ? (
       <SwitchDept
         deptOptionTabs={deptOptionTabs}
@@ -171,6 +176,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         deptList={deptList}
         showPageDeptObj={showPageDeptObj}
         optionPageInfo={optionPageInfo}
+        selectDeptObj={selectDeptObj}
         upDataPage={this.upDataPage.bind(this)}
         handleTabView={this.handleTabView.bind(this)}
       />

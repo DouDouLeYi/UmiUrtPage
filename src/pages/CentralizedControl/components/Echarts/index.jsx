@@ -46,7 +46,7 @@ class Echarts extends React.Component {
   };
 
   initEcharts = () => {
-    const { showPageDeptObj = {} } = this.context || {};
+    const { showPageDeptObj = {} } = this.props || {};
     const { loadCureData = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
@@ -64,7 +64,7 @@ class Echarts extends React.Component {
   };
 
   getLoadCures = async () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.context || {};
+    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
     let params = {
       modularCode: 'loadCure',
       deptNumList: Object.keys(selectDeptObj || {}),
@@ -126,7 +126,7 @@ class Echarts extends React.Component {
   };
 
   echartsChange = (slide = {}) => {
-    const { showPageDeptObj = {} } = this.context || {};
+    const { showPageDeptObj = {} } = this.props || {};
     let activeTabs = { ...this.state.activeTabs },
       deptN = '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
@@ -149,12 +149,15 @@ class Echarts extends React.Component {
 
   render() {
     const { loadCureTabs = {}, spinLoading, activeTabs = {} } = this.state;
-    const { showPageDeptObj = {} } = this.context || {};
+    const { showPageDeptObj = {} } = this.props || {};
+    let deptN = '';
+    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
+    else deptN = showPageDeptObj?.deptNum || '';
     if (spinLoading) return <SpinLoading />;
     return (
       <div className={styles.container}>
         <div className={styles.container_tabs}>
-          {_.map(Object.values(loadCureTabs[showPageDeptObj?.deptNum] || {}), l => {
+          {_.map(Object.values(loadCureTabs[deptN] || {}), l => {
             return (
               <div
                 className={`${styles.container_tabs_slide} ${

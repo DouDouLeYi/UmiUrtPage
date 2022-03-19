@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import styles from './index.less';
 import _ from 'lodash';
 import message from '#/components/Message';
@@ -62,13 +62,14 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   initData = async () => {
-    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { menuCode = '' } = this.props;
+    const { selectDeptObj = {} } = this.state;
     // const {
     //   optionPageInfo = {}
     // } = this.state;
     let deptRes = {}; // statusRes = {}, controlRes = {};
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
-      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0]);
+      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
     deptRes = await currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj),
@@ -88,7 +89,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   getAlertList = async () => {
-    const { selectDeptObj } = this.props;
+    const { selectDeptObj } = this.state;
     let params = {
       deptNumList: Object.keys(selectDeptObj || {}),
       currentPage: 1,
@@ -118,7 +119,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   renderHeader = () => {
-    const { alertLoading } = this.state;
+    const { alertLoading, selectDeptObj = {} } = this.state;
     return (
       <div className={styles.centralizedControl_left_header}>
         {this.renderContent()}
@@ -128,6 +129,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
             modal={AlertModal}
             dataEnum={ALERT_SHOW_ENUM}
             ref={this.marqueeRef}
+            selectDeptObj={selectDeptObj}
           />
         ) : (
           <div className={styles.alertSpin}>
@@ -146,6 +148,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     const ComPage =
       pageViewCodeModal[menuCode][this.state.optionPageInfo?.deptViewType] ||
       pageViewCodeModal.StationMonitor.DeptView;
+    const Son = memo(() => <ComPage />);
     return (
       <>
         <div className={styles.centralizedControl_left}>
@@ -154,7 +157,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
             {this.state?.comLoading ? (
               <SpinLoading />
             ) : (
-              <ComPage {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
+              <Son {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
             )}
           </div>
         </div>
@@ -179,7 +182,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
   }
 }
 
-export default connect(({ global, centralizedControl }) => ({
+export default connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
-  selectDeptObj: centralizedControl?.selectDeptObj || {},
 }))(CentralizedControl);

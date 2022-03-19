@@ -2,7 +2,6 @@ import React, { useRef, forwardRef, useImperativeHandle, useEffect } from 'react
 import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
-import { connect } from 'dva';
 import { Tooltip } from 'antd';
 import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
@@ -16,12 +15,10 @@ const SwitchDept = forwardRef((props, ref) => {
     deptOptionTabs,
     optionPageInfo,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    deptList,
     showPageDeptObj,
     selectDeptObj,
     isChoice,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    upDataPage,
     handleTabView,
   } = props;
   const [state, setState] = useSetState({
@@ -204,11 +201,4 @@ const SwitchDept = forwardRef((props, ref) => {
   );
 });
 
-export default connect(
-  ({ centralizedControl }) => ({
-    selectDeptObj: centralizedControl?.selectDeptObj || {},
-  }),
-  null,
-  null,
-  { forwardRef: true },
-)(SwitchDept);
+export default SwitchDept;

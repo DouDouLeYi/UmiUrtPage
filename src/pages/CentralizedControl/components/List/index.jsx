@@ -4,11 +4,9 @@ import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import { listBusinessValues } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { ThemeContext, DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import { DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Empty } from 'antd';
-// import { ModalThemeContext } from '@/components/ModalHoc';
-React.createContext(ThemeContext);
 
 class List extends React.Component {
   constructor(props) {
@@ -35,7 +33,7 @@ class List extends React.Component {
     if (this.props?.asset) {
       assetNumList = [currency?.activeAsset?.assetNum];
     } else {
-      deptNumList = Object.keys(this.context?.selectDeptObj || {});
+      deptNumList = Object.keys(this.props?.selectDeptObj || {});
     }
     this.init(assetNumList, deptNumList);
   };
@@ -45,7 +43,7 @@ class List extends React.Component {
       modularCode: this.props?.apiParams?.modularCode || '',
       assetNumList,
       deptNumList,
-      menuCode: this.context?.menuCode || '',
+      menuCode: this.props?.menuCode || '',
       ...obj,
     };
 
@@ -111,7 +109,7 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading } = this.state;
-    const { showPageDeptObj = {} } = this.context || {};
+    const { showPageDeptObj = {} } = this.props || {};
     let deptN = '';
     if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
     else deptN = showPageDeptObj?.deptNum || '';
@@ -140,6 +138,4 @@ class List extends React.Component {
     );
   }
 }
-
-List.contextType = ThemeContext;
 export default List;

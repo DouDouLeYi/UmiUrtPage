@@ -104,7 +104,10 @@ class AMapPage extends React.Component {
   render() {
     const { showPageDeptObj = {} } = this.props;
     const { activeStatus = {} } = this.state;
-    const statusObj = currency?.statusObj[showPageDeptObj?.deptNum]?.G0001?.stateObj || {};
+    let deptN = '';
+    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
+    else deptN = showPageDeptObj?.deptNum || '';
+    const statusObj = currency?.statusObj[deptN]?.G0001?.stateObj || {};
     return (
       <div className={styles.container}>
         <ControlBooth />

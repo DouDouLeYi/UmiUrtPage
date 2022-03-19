@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './style.less';
-import { connect } from 'dva';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { EQUIPMENT_STATUS_INFO } from '@/pages/helper';
 import _ from 'lodash';
@@ -139,6 +138,4 @@ class Photovoltaic extends React.Component {
   }
 }
 
-export default connect(({ centralizedControl }) => ({
-  selectDeptObj: centralizedControl?.selectDeptObj || {},
-}))(Photovoltaic);
+export default Photovoltaic;
