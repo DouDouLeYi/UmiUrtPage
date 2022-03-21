@@ -3,7 +3,7 @@ import _ from 'lodash';
 import styles from './index.less';
 import ToolTipHoc from '@/pages/PhotovoltaicPV/components/Tooltip';
 import ScheduleStip from '@/pages/Centralized/AirForce/components/ScheduleStip';
-import { useMount, useUnmount, useSetState } from 'ahooks';
+import { useMount, useUnmount, useSetState, useDebounceFn } from 'ahooks';
 import { STATUS_ENUM, EQUIMENT_ENUM_IMG, ELECTRIX_ENUM } from './helper';
 import { EQUIPMENT_STATUS_ENUM, EQUIPMENT_STATUS_INFO, PARTS_ENUM } from '@/pages/helper';
 import { BREAKER_STATUS_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
@@ -27,10 +27,8 @@ const Equipment = forwardRef(
     const [state, setState] = useSetState({
       activeEquipment: false,
     });
+    const countRef = React.useRef({ number: 0 });
     const emptyText = '- -';
-    let clickCount = 0;
-    var timeOut = null;
-
     const _flotationRender = () => {
       const { assetName = emptyText, statusDesc = emptyText } = val?.assetInfo || {};
       const scheduleInfo = Object.values(val?.eventObj || {})[0] || {};
@@ -218,21 +216,23 @@ const Equipment = forwardRef(
       );
     };
 
-    const clickFun = ({ slide, deptInfo }) => {
+    const clickFun = ({ slide, deptInfo, isDouble = false }) => {
       //设备单击事件
-      clickCount++;
-      timeOut = setTimeout(() => {
-        if (clickCount === 1) {
-          //单击
-          handelTab({ slide, deptInfo });
-        } else {
-          //双击
-          handelDoubleTab({ slide, deptInfo });
-          clickCount = 0;
-          clearTimeout(timeOut);
-        }
-      }, 300);
+      if (isDouble) {
+        handelDoubleTab({ slide, deptInfo });
+      } else {
+        handelTab({ slide, deptInfo });
+      }
     };
+    const useClick = useDebounceFn(
+      ({ slide, deptInfo }) => {
+        clickFun({ slide: slide, deptInfo: deptInfo, isDouble: countRef.current.number > 1 });
+        countRef.current.number = 0;
+      },
+      {
+        wait: 500,
+      },
+    );
 
     return (
       <div
@@ -256,7 +256,16 @@ const Equipment = forwardRef(
             ? `${STATUS_ENUM[val?.assetInfo?.status]?.color}50`
             : '',
         }}
-        onClick={() => clickFun({ slide: val, deptInfo: dept })}
+        onDoubleClick={() => {
+          countRef.current.number += 1;
+          useClick.run({ slide: val, deptInfo: dept });
+        }}
+        onClick={() => {
+          if (countRef.current.number === 0) {
+            countRef.current.number += 1;
+          }
+          useClick.run({ slide: val, deptInfo: dept });
+        }}
       >
         {STATUS_ENUM[val?.assetInfo?.status]?.leftBorder ? (
           <div

@@ -476,18 +476,19 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       { assetName = '', assetType = '', assetNum = '' } = assetInfo;
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
     let _slide = _assetNum ? {} : slide || {};
-    setState({
-      checkData: _slide,
-    });
-    _props?.equipmentData &&
-      _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
-
-    _props.dispatch({
-      type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
-      payload: {
-        firstEquipment: assetInfo,
-      },
-    });
+    if (!_assetNum) {
+      setState({
+        checkData: _slide,
+      });
+      _props?.equipmentData &&
+        _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
+      _props.dispatch({
+        type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
+        payload: {
+          firstEquipment: assetInfo,
+        },
+      });
+    }
     let crumbsArr, firstParent;
     if (!_assetNum) {
       //根据场站类型获取url接口前缀
@@ -691,6 +692,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     if (isVisible && !weatherInformationList.includes(deptNum)) {
       weatherInformationList.push(deptNum);
     }
+    const disableDept = _props.disableDept ?? true;
     return (
       <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
         {({ measure, registerChild }) => (
@@ -703,14 +705,24 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             <div className={styles.pss_header}>
               <div className={styles.pss_header_left}>
                 <span
-                  className={styles.pss_header_title}
-                  onClick={() => {
+                  className={`${styles.pss_header_title} ${
+                    !disableDept ? styles.pss_header_title_disable : ''
+                  }`}
+                  onClick={e => {
+                    e.stopPropagation();
+                    if (!disableDept) return;
                     run(_slide);
                   }}
                 >
                   {deptNumDesc || ''}
                 </span>
-                <span className={styles.pss_header_away} onClick={() => onAway(_slide, index)}>
+                <span
+                  className={styles.pss_header_away}
+                  onClick={e => {
+                    e.stopPropagation();
+                    onAway(_slide, index);
+                  }}
+                >
                   <i
                     className={`${isAway ? styles.pss_header_sq : styles.pss_header_zk} ${
                       styles.pss_header_icon
