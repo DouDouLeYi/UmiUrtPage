@@ -4,7 +4,9 @@ import routes from "./config/routes";
 import proxy from "./config/proxy";
 import {webpackPlugin} from "./config/webpackPlugin";
 
-const { TERMINAL_ENV, CLIENT_ENV } = process.env;
+const { NODE_ENV, TERMINAL_ENV, CLIENT_ENV } = process.env;
+
+const IS_PRODUCTION =  NODE_ENV === 'production';
 
 export default defineConfig({
   qiankun: {
@@ -73,4 +75,16 @@ export default defineConfig({
   esbuild: {},
   outputPath: `/${packageName}`,
   // chainWebpack:webpackPlugin
+  externals:IS_PRODUCTION?{
+    'jspdf':'jspdf',
+    'react': 'React',
+    'react-dom': 'ReactDOM',
+    'echarts':'echarts'
+  }:{},
+  scripts: IS_PRODUCTION?[
+    'https://static-pre.gw-greenenergy.com/react.production.min.js',
+    'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',
+    'https://static-pre.gw-greenenergy.com/react-router-dom.min.js',
+    'https://static-pre.gw-greenenergy.com/echarts.min.js'
+  ]:[]
 });
