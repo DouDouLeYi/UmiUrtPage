@@ -6,8 +6,6 @@ import * as echarts from 'echarts';
 import { getOptions } from './helper';
 import { listLoadCures } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
-import { ThemeContext } from '@/pages/CentralizedControl/helper';
-React.createContext(ThemeContext);
 
 class Echarts extends React.Component {
   echartsRef = React.createRef();
@@ -36,6 +34,7 @@ class Echarts extends React.Component {
   componentWillUnmount() {
     window.removeEventListener('resize', this.onResizeChange, false);
     clearTimeout(this.timer);
+    this.myChart?.dispose();
   }
 
   onResizeChange = () => {
@@ -180,6 +179,5 @@ class Echarts extends React.Component {
     );
   }
 }
-Echarts.contextType = ThemeContext;
 
 export default Echarts;

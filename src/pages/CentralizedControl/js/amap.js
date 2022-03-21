@@ -1,5 +1,11 @@
-import { REVEAL_DATA, assetCodeModal, MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
+import {
+  REVEAL_DATA,
+  assetCodeModal,
+  MARKER_LABEL_ICON,
+  eventCodeModal,
+} from '@/pages/CentralizedControl/helper';
 import styles from './amap.less';
+import { ImageRes } from '@/assets/img/control';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
 /**
@@ -59,21 +65,49 @@ ${Object.keys(asset?.eventObj || {})
 // 信息窗体
 export function _renderMarkerInfo(curData = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
+  let scheduleInfo =
+    currency?.eventObj[curData?.eventObj?.fault[curData?.eventObj?.fault?.length - 1]] || {}; //处理人
   let dom = `<div class=${styles.marker_content_info}>
 <div class=${styles.mci_top}>
 <div class=${styles.mci_top_name}>
-<span style='color: ${REVEAL_DATA[asset?.state]?.color || REVEAL_DATA.run.color}'>${curData?.name ||
-    ''}</span>
+<span style='color: ${REVEAL_DATA[asset?.state]?.color || REVEAL_DATA.run.color}'>
+${curData?.name || ''}
+${
+  asset?.eventObj[eventCodeModal.limitRun]?.length
+    ? `<img class="${styles.mtn_xdyx}" src=${MARKER_LABEL_ICON[eventCodeModal.limitRun]?.icon ||
+        ''} />`
+    : ''
+}
+</span>
 <span>(${asset?.realState || ''})</span>
 </div>
 <div class=${styles.mci_top_event}>
 ${Object.keys(asset?.eventObj || {})
   .map(e => {
-    return `<div class=${styles.mte_slide} key=${e}>${currency?.eventObj[
+    return `<div class=${styles.mte_slide} key=${e}>
+<div class=${styles.mte_slide_type}><span class=${
+      styles.mst_event
+    } style="background: ${MARKER_LABEL_ICON[e]?.bg || ''}">${MARKER_LABEL_ICON[e]?.name ||
+      ''}</span>${asset?.eventObj[e]?.length || 0}</div>
+<span class=${styles.mte_slide_content}>${currency?.eventObj[
       asset?.eventObj[e][asset?.eventObj[e]?.length - 1]
-    ]?.content || ''}</div>`;
+    ]?.content || ''}</span>
+</div>`;
   })
   .join('')}
+               ${
+                 scheduleInfo?.name
+                   ? `<div class="${styles.mte_schedule}">
+                  <span></span>
+                  <span>
+                    <img class="${styles.mte_schedule_img}" src=${scheduleInfo?.avatar ||
+                       ''} onerror="${event => (event.target.src = ImageRes.default_head)}" />
+                    <span class="${styles.mte_schedule_name}">处理人：${scheduleInfo?.name ||
+                       ''}</span>
+                  </span>
+                </div>`
+                   : ''
+               }
 </div>
 </div>
 ${curData?.modelInfo

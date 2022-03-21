@@ -148,21 +148,20 @@ class CentralizedControl extends TCentralizedControlBasePage {
     const ComPage =
       pageViewCodeModal[menuCode][this.state.optionPageInfo?.deptViewType] ||
       pageViewCodeModal.StationMonitor.DeptView;
-    const Son = memo(() => <ComPage />);
+    const Son = memo(() => (
+        <ComPage {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
+      )),
+      SideSon = memo(() => <Side {...this.props} {...this.state} />);
     return (
       <>
         <div className={styles.centralizedControl_left}>
           {this.renderHeader()}
           <div className={styles.centralizedControl_left_container}>
-            {this.state?.comLoading ? (
-              <SpinLoading />
-            ) : (
-              <Son {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
-            )}
+            {this.state?.comLoading ? <SpinLoading /> : <Son />}
           </div>
         </div>
         <div className={styles.centralizedControl_side}>
-          <Side {...this.props} {...this.state} />
+          <SideSon />
         </div>
       </>
     );

@@ -22,13 +22,19 @@ class Currency {
     this.activeAsset = null; // 选中的设备
   }
 
-  /**
+  /** TODO keyList
    * 获取场列表
    * @param params 接口入参
    * @param keyList 集电线路总值计算需要的code
    * @returns {Promise<{comLoading: boolean}>}
    */
-  getDeptList = async (params = {}, keyList = ['daily_power', 'active_power']) => {
+  getDeptList = async (
+    params = {},
+    keyList = [
+      { key: 'daily_power', name: '电量', unit: 'kw' },
+      { key: 'active_power', name: '风速', unit: 'kWh' },
+    ],
+  ) => {
     this.spinLoading = true;
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -61,8 +67,12 @@ class Currency {
           // 计算总值↓↓↓↓↓↓↓↓↓↓
           let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
           keyList?.forEach(k => {
-            if (theSum[k]) theSum[k] += Number(s?.deviceData[k] || 0);
-            else theSum[k] = Number(s?.deviceData[k] || 0);
+            if (theSum[k?.key]) theSum[k?.key].sum += Number(s?.deviceData[k?.key] || 0);
+            else
+              theSum[k?.key] = {
+                sum: Number(s?.deviceData[k?.key] || 0),
+                ...k,
+              };
           });
           // 计算总值↑↑↑↑↑↑↑↑↑↑
           // 算集电线路↓↓↓↓↓↓↓↓↓↓
@@ -73,6 +83,8 @@ class Currency {
             line[jiDianXianLu] = {
               name: jiDianXianLuDesc || '',
               theSum,
+              isOpen: true,
+              key: jiDianXianLu,
               children: [assetNum],
             };
           }

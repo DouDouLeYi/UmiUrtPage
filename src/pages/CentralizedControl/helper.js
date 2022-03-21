@@ -225,6 +225,7 @@ export const MARKER_LABEL_ICON = {
     bg: '#EB5757',
     key: eventCodeModal.fault,
     icon: icon_gjICON,
+    iconName: 'iconguzhang',
     name: '故障',
   },
   [eventCodeModal.alert]: {
@@ -233,6 +234,7 @@ export const MARKER_LABEL_ICON = {
     key: eventCodeModal.alert,
     icon: icon_gzICON,
     name: '告警',
+    eventIcon: 'icongaojing',
   },
   [eventCodeModal.defect]: {
     color: '#EA786D',
@@ -240,20 +242,23 @@ export const MARKER_LABEL_ICON = {
     key: eventCodeModal.defect,
     icon: icon_qxICON,
     name: '缺陷',
+    eventIcon: 'iconquexian',
   },
   [eventCodeModal.workTicket]: {
     color: 'rgba(24, 160, 251, 0.8)',
     bg: 'rgba(24, 160, 251, 0.8)',
     key: eventCodeModal.workTicket,
     icon: icon_gzpICON,
+    eventIcon: 'icongongzuopiao',
     name: '工作票',
   },
-  [eventCodeModal.ENUM_XDYX]: {
+  [eventCodeModal.limitRun]: {
     color: '#BF5AF2',
     bg: '#BF5AF2',
     key: eventCodeModal.limitRun,
     icon: icon_cxdyxICON,
     name: '限功率运行',
+    eventIcon: 'iconxiandianyunhang',
   },
 };
 

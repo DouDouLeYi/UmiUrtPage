@@ -11,8 +11,8 @@ class Photovoltaic extends React.Component {
     const partsData =
       Object.values(
         Array.isArray(props.showPageDeptObj?.deptNum)
-          ? currency.statusObj?.all
-          : currency.statusObj[props.showPageDeptObj?.deptNum],
+          ? currency.statusObj?.all || {}
+          : currency.statusObj[props.showPageDeptObj?.deptNum] || {},
       )?.sort((a, b) => a?.sort - b?.sort) || [];
     this.state = {
       activeParts: { code: partsData[0]?.assetType || '', statusObj: {} },

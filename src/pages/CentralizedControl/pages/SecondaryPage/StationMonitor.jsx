@@ -12,7 +12,6 @@ class StationMonitor extends TRTabsBaseComponent {
     super(props);
     this.state.spinLoading = true;
     this.state.assetData = {};
-    this.state.activeParts = {};
   }
 
   componentDidMount() {
@@ -35,19 +34,6 @@ class StationMonitor extends TRTabsBaseComponent {
         spinLoading: false,
       });
     }
-  };
-
-  partsChange = (obj = {}) => {
-    const { activeParts = {} } = this.state;
-    const isT = obj?.partCode === activeParts?.partCode;
-    this.setState(
-      {
-        activeParts: isT ? {} : obj,
-      },
-      () => {
-        this.getPartsData();
-      },
-    );
   };
 
   renderG = () => {

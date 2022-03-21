@@ -61,12 +61,21 @@
     border-radius: 5px;
     box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.25);
     .mci_top {
-      padding: 5px 0 10px;
+      padding: 5px 0 2px;
       border-bottom: solid 0.5px #6c717a;
       &_name {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        .mtn_xdyx {
+          box-sizing: border-box;
+          width: 12px;
+          height: 12px;
+          margin-left: 4px;
+          padding: 1px;
+          border: solid 1px #bf5af2;
+          border-radius: 2px;
+        }
       }
       &_event {
         max-height: 46px;
@@ -74,6 +83,54 @@
         overflow: hidden;
         overflow-y: auto;
         font-size: 12px;
+        .mte_slide {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 4px;
+          color: #9da0a6;
+          &_type {
+            display: flex;
+            flex-shrink: 0;
+            .mst_event {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin-right: 4px;
+              padding: 0 4px;
+              color: #fff;
+              border-radius: 2px;
+            }
+          }
+          &_content {
+            flex-grow: 1;
+            margin-left: 10px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-align: right;
+            text-overflow: ellipsis;
+          }
+        }
+        .mte_schedule {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          padding-right: 8px;
+          &_img {
+            width: 14px;
+            height: 14px;
+            margin-right: 7px;
+            overflow: hidden;
+            border: solid 1px #fff;
+            border-radius: 50%;
+          }
+          &_name {
+            color: #9da0a6;
+            font-size: 12px;
+            zoom: 0.83;
+          }
+        }
       }
       > span:last-child {
         color: #ced0d3;

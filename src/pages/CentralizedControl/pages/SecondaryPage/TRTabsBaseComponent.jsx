@@ -1,5 +1,7 @@
 import React from 'react';
 import styles from './style.less';
+import Echarts from '@/pages/CentralizedControl/components/Echarts';
+import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 import { sideModularCodeModal, SIDE_CODE_ENUM } from '@/pages/CentralizedControl/pages/Side/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
@@ -10,6 +12,7 @@ class TabsBase extends React.Component {
     this.state = {
       activeTab: props?.activeTab || {},
       tabs: props?.tabs || {},
+      activeParts: {},
     };
   }
 
@@ -29,12 +32,39 @@ class TabsBase extends React.Component {
     });
   };
 
+  partsChange = (obj = {}) => {
+    const { activeParts = {} } = this.state;
+    const isT = obj?.partCode === activeParts?.partCode;
+    this.setState(
+      {
+        activeParts: isT ? {} : obj,
+      },
+      () => {
+        this.getPartsData();
+      },
+    );
+  };
+
   renderTabs = () => {
     const { tabs = {}, activeTab = {}, activeParts = {} } = this.state;
     const ChildCom = activeTab?.Com || null;
 
     return (
       <div className={styles.tabsContainer} style={this.props?.style || {}}>
+        <div className={styles.tabsContainer_parts}>
+          {activeParts?.partCode ? (
+            <>
+              <span
+                className={styles.tabsContainer_parts_parentName}
+                onClick={this.partsChange.bind(this)}
+              >
+                {activeTab?.title || ''}/
+              </span>
+              <span className={styles.tabsContainer_parts_name}>{activeParts?.partName || ''}</span>
+            </>
+          ) : null}
+        </div>
+
         <div className={styles.tabsContainer_tabs}>
           {Object.keys(tabs || {}).map(t => {
             const slide = tabs[t] || {};
@@ -64,6 +94,13 @@ class TabsBase extends React.Component {
               }}
               ref={this.comRef}
             />
+          ) : null}
+          {currency?.activeAsset?.assetNum &&
+          activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_SSSJ &&
+          !activeParts?.partCode ? (
+            <div className={styles.tabsContainer_inner_line}>
+              {TRContextBase(Echarts, { ...this.props })}
+            </div>
           ) : null}
         </div>
       </div>

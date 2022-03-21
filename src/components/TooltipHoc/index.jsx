@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Tooltip } from 'antd';
 import style from './index.less';
+import { useSetState } from 'ahooks';
 
 /**
  *
@@ -9,6 +10,9 @@ import style from './index.less';
  */
 export default function ToolTipHoc(WarpComComponent, styles) {
   return function HOCComponent(props) {
+    const [state, setState] = useSetState({
+      a: 1,
+    });
     const { val = {}, width, height, singelShow, isShowFloat = true, color = '#323539' } = props;
     const wrapRef = useRef();
     //浮窗渲染
@@ -27,6 +31,12 @@ export default function ToolTipHoc(WarpComComponent, styles) {
         </div>
       );
     };
+    React.useEffect(() => {
+      setState({
+        a: state.a++,
+      });
+    }, []);
+
     //矩阵块渲染
     const contentRender = () => {
       if (isShowFloat) {

@@ -61,6 +61,55 @@
     height: 44px;
     padding: 0 15px;
     &_left {
+      display: flex;
+      align-items: center;
+      .chl_status {
+        display: flex;
+        align-items: center;
+        &_slide {
+          display: flex;
+          align-items: center;
+          height: 24px;
+          margin-right: 5px;
+          margin-left: 17px;
+          padding: 0 6px;
+          color: #9da0a6;
+          font-size: 12px;
+          border: 1px solid #3b414d;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: 0.2s;
+          .csa_status {
+            width: 8px;
+            height: 8px;
+            margin-right: 6px;
+            background: #fff;
+            border-radius: 50%;
+          }
+          .csa_num {
+            margin-left: 4px;
+          }
+          > span {
+            flex-shrink: 0;
+          }
+          &:hover {
+            transform: scale(1.06, 1.06);
+          }
+          &:first-child {
+            margin-left: 0;
+          }
+        }
+        &_activeslide {
+          transform: scale(1.06, 1.06);
+          .csa_num,
+          .csa_name {
+            color: #fff;
+          }
+        }
+        &_noslide {
+          opacity: 0.3;
+        }
+      }
       .chl_name {
         margin-right: 15px;
         color: #9da0a6;
@@ -101,5 +150,45 @@
   &_list {
     flex-grow: 1;
     width: 100%;
+    &_line {
+      .cll_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+        &_name {
+          display: flex;
+          align-items: center;
+          color: #9da0a6;
+          font-size: 14px;
+          > span {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            .chn_img {
+              width: 14px;
+              margin: 0 10px;
+            }
+          }
+        }
+        &_count {
+          display: flex;
+          align-items: center;
+          .chc_slide {
+            margin-left: 16px;
+            color: #ced0d3;
+            font-size: 12px;
+            &_num {
+              color: transparent;
+              background: linear-gradient(0deg, #20afff, #2ff3ff, #2ff3ff);
+              -webkit-background-clip: text;
+            }
+            &:last-child {
+              margin-right: 0;
+            }
+          }
+        }
+      }
+    }
   }
 }

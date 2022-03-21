@@ -39,6 +39,11 @@ class List extends React.Component {
   };
 
   init = async (assetNumList, deptNumList, obj = {}) => {
+    if (Object.keys(obj)?.length) {
+      this.setState({
+        spinLoading: true,
+      });
+    }
     const params = {
       modularCode: this.props?.apiParams?.modularCode || '',
       assetNumList,
