@@ -1,12 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import styles from './index.less';
-import * as echarts from 'echarts/lib/echarts';
-import 'echarts/lib/component/tooltip';
-import 'echarts/lib/component/title';
-import 'echarts/lib/component/grid';
-import 'echarts/lib/chart/line';
-import 'echarts/lib/component/legend';
+import * as echarts from 'echarts';
 import { getOptionF } from './helper';
 import { useSetState } from 'ahooks';
 
