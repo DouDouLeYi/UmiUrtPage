@@ -404,7 +404,9 @@ class Matrix extends React.Component {
           ref={this.matrixRef}
           crumbsColor="#6CF9F9" //储能设备二级页面，面包屑字体颜色
           modalCom={EquipmentSecondLevel} //储能的设备二级弹窗组件
+          fanModalCom={EquipmentSecondLevel}
           response={response}
+          disableDept={false}
           page={this.page}
           _onLoadData={this._onLoadData.bind(this)}
           upSiteRes={this.upSiteRes.bind(this)}
