@@ -14,19 +14,19 @@ export default [
     ],
   },
   {
-    path: '/sugar',
+    path: '/powerDistributionConfig',
     component: '../layouts/SugarLayout',
     title: '一次接线图',
     routes: [
       {
         name: 'draw',
-        path: '/sugar/draw',
+        path: '/powerDistributionConfig',
         title: '画图',
         component: '@/pages/Sugar/index',
       },
       {
         name: 'draw',
-        path: '/sugar/preview',
+        path: '/powerDistributionConfig/preview',
         component: '@/pages/Sugar/preview',
       },
       { path: '/404', component: './404' },
