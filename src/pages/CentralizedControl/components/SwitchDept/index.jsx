@@ -66,8 +66,8 @@ const SwitchDept = forwardRef((props, ref) => {
         },
         cIds: state.cIds,
         selectFiltrate: state.selectFiltrate,
-        searchParams:{
-          menuCode:getDvaApp()?._store?.getState()?.global?.configure?.menuCode || ''
+        searchParams: {
+          menuCode: getDvaApp()?._store?.getState()?.global?.configure?.menuCode || '',
         },
         requestAddress: {
           data: '/energystorage/historyData/item/show',

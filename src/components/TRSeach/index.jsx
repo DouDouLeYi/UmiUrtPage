@@ -27,7 +27,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
   const onFocus = async () => {
     const params = {
       scn: 1,
-      ...props.globalParams??{}
+      ...(props.globalParams ?? {}),
     };
     let res = await getHistoryRecord(params, props?.requestObj?.his || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -98,7 +98,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
       createTime: moment().unix() * 1000,
       record: record || '',
       scn: 1,
-      ...props.globalParams??{}
+      ...(props.globalParams ?? {}),
     };
     let res = await insertHistoryRecord(params, props?.requestObj?.sea || '');
     if (res?.statusCode !== HttpCode.SUCCESS) {
@@ -119,7 +119,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
     const params = {
       id: slide?.id || '',
       scn: 1,
-      ...props.globalParams??{}
+      ...(props.globalParams ?? {}),
     };
     let res = await deleteHistoryRecord(params, props?.requestObj?.del || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
