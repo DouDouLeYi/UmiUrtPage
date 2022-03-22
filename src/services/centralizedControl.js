@@ -9,6 +9,14 @@ export async function getDeptHeaderAlertData(params) {
   });
 }
 
+// 告警类型
+export async function getAlertType(params) {
+  return request('/common-monitor/common/alert/system/alert/type', {
+    method: 'POST',
+    data: params,
+  });
+}
+
 // 页面视图
 export async function getStationInformation(params) {
   return request('/common-monitor/deptView/getDeptView', {

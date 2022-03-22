@@ -6,6 +6,7 @@ import * as echarts from 'echarts';
 import { getOptions } from './helper';
 import { listLoadCures } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
+import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 
 class Echarts extends React.Component {
   echartsRef = React.createRef();
@@ -45,15 +46,15 @@ class Echarts extends React.Component {
   };
 
   initEcharts = () => {
-    const { showPageDeptObj = {} } = this.props || {};
+    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
     const { loadCureData = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
     }
     this.myChart = echarts.init(this.echartsRef?.current);
-    let deptN = '';
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
+    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : showPageDeptObj?.deptNum[0] || '';
     this.setOption(loadCureData[deptN] || {});
   };
 
@@ -125,12 +126,12 @@ class Echarts extends React.Component {
   };
 
   echartsChange = (slide = {}) => {
-    const { showPageDeptObj = {} } = this.props || {};
+    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
     let activeTabs = { ...this.state.activeTabs },
-      deptN = '',
+      deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+        ? 'all'
+        : showPageDeptObj?.deptNum[0] || '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
 
     if (activeTabs[slide?.businessKey]) {
       delete activeTabs[slide?.businessKey];
@@ -148,10 +149,10 @@ class Echarts extends React.Component {
 
   render() {
     const { loadCureTabs = {}, spinLoading, activeTabs = {} } = this.state;
-    const { showPageDeptObj = {} } = this.props || {};
-    let deptN = '';
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
+    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : showPageDeptObj?.deptNum[0] || '';
     if (spinLoading) return <SpinLoading />;
     return (
       <div className={styles.container}>

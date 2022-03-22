@@ -5,7 +5,7 @@ import { EQUIPMENT_STATUS_INFO } from '@/pages/helper';
 import _ from 'lodash';
 import emitter from '#/utils/events';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
-import { itemSize } from '@/pages/CentralizedControl/helper';
+import { itemSize, selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import Empty from '#/components/Empty';
 
@@ -14,15 +14,16 @@ class Photovoltaic extends React.Component {
   photovoltaicListRef = React.createRef();
   constructor(props) {
     super(props);
-    const { showPageDeptObj = {} } = this.props;
+    const { showPageDeptObj = {}, menuCode = '' } = this.props,
+      isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
     const partsData =
       Object.values(
-        Array.isArray(props.showPageDeptObj?.deptNum)
+        isAll
           ? currency.statusObj?.all || {}
-          : currency.statusObj[props.showPageDeptObj?.deptNum] || {},
+          : currency.statusObj[props.showPageDeptObj?.deptNum[0]] || {},
       )?.sort((a, b) => a?.sort - b?.sort) || [];
     let deptObj = {};
-    if (Array.isArray(showPageDeptObj?.deptNum)) {
+    if (selectDeptMenuCodeModal.checkbox?.includes(menuCode)) {
       showPageDeptObj?.deptNum?.forEach(d => (deptObj[d] = currency?.deptObj[d] || {}));
     } else {
       deptObj[d] = currency?.deptObj[d] || {};

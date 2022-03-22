@@ -47,13 +47,13 @@ export default class Topology extends controlMainBasePage {
       let res;
       if (this.draw) {
         res = await getDrawData({
-          deptId: showPageDeptObj?.deptId || 0,
+          deptId: showPageDeptObj?.deptId[0] || 0,
         });
         res.draw = this.draw;
       } else {
         res = await getInitDrawInfo({
-          deptId: showPageDeptObj?.deptId || 0,
-          deptNum: showPageDeptObj?.deptNum || '',
+          deptId: showPageDeptObj?.deptId[0] || 0,
+          deptNum: showPageDeptObj?.deptNum[0] || '',
         });
         this.draw = res.draw;
       }
@@ -77,7 +77,7 @@ export default class Topology extends controlMainBasePage {
     const { showPageDeptObj = {} } = this.props;
     clientMqtt({
       list: this.mqttList,
-      deptNum: showPageDeptObj.deptNum,
+      deptNum: showPageDeptObj.deptNum[0] || '',
       callBack: this.clientMessage.bind(this),
       prefix: this.prefix,
     });
@@ -149,8 +149,8 @@ export default class Topology extends controlMainBasePage {
   getDraw = async () => {
     const { showPageDeptObj = {} } = this.props;
     let res = await getInitDrawInfo({
-      deptId: showPageDeptObj.deptId,
-      deptNum: showPageDeptObj.deptNum,
+      deptId: showPageDeptObj.deptId[0] || 0,
+      deptNum: showPageDeptObj.deptNum[0] || '',
     });
     if (res && res.statusCode === HttpCode.SUCCESS) {
       this.draw = res?.draw || '{}';

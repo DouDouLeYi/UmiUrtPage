@@ -8,6 +8,7 @@ import hocModal from '@/components/ModalHoc';
 import { WEIGHT_ENUM } from '@/pages/helper';
 import { useSetState, useInterval } from 'ahooks';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
+import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 
 const Marquee = forwardRef((props = {}, ref) => {
   const { time = 3000, modal, modalInfo = {}, selectDeptObj = {}, dataEnum = [] } = props;
@@ -71,15 +72,12 @@ const Marquee = forwardRef((props = {}, ref) => {
     // 告警弹框
     hocModal.show(
       {
-        title: '',
-        fanSlide: {},
-        type: '',
-        _eventSelectData: {},
-        _otherParams: { deptNum: '' },
-        _props: { ...props },
         ...(modalInfo || {}),
+        ...props,
       },
-      modal,
+      () => {
+        return TRContextBase(modal);
+      },
     );
   };
 
