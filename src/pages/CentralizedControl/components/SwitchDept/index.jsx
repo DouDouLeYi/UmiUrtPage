@@ -46,7 +46,7 @@ const SwitchDept = forwardRef(props => {
     }
     return setState({ deptName: array.map(n => n.deptName).join('+') });
   }, [selectDeptObj]);
-  con;
+
   const openSearch = () => {
     if (!isChoice) return;
     // 搜索弹框

@@ -339,9 +339,11 @@ class EnergySearchPage extends React.Component {
   onDone() {
     const { pageType = '', selectIds, searchSelectIds, selectFiltrate } = this.state;
     let cIds = pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? searchSelectIds : selectIds;
+    let isTempAll = false;
     if (!this._isAll && cIds.length === 0) return;
     if (this._isAll && cIds.length === 0) {
       cIds = _.uniq(this.props.deptList.map(n => n[this.UniqueKey]));
+      isTempAll = true;
     }
     let params = {};
     params.checkList = _.uniqBy(
@@ -349,7 +351,7 @@ class EnergySearchPage extends React.Component {
       this.UniqueKey,
     );
     params.selectFiltrate = _.cloneDeep(selectFiltrate);
-    params.cIds = _.cloneDeep(cIds);
+    params.cIds = isTempAll ? [] : _.cloneDeep(cIds);
     this.props?.closeModal && this.props?.closeModal(params);
   }
   render() {
