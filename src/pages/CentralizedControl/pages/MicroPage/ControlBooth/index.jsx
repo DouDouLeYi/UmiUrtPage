@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import styles from './index.less';
 import { useSetState } from 'ahooks';
 import { iconUrl } from '@/pages/helper';
-// import { statistical } from '@/utils/statistical';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { controlCodeHocModal, columns } from './helper';
@@ -36,7 +35,7 @@ const ControlSlide = (props = {}) => {
     if (Comps) {
       hocModal.show(
         {
-          title: '风机',
+          title: obj?.name || '风机',
           closeIcon: ImageRes.close,
           type: '',
           columns,

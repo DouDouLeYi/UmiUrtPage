@@ -1,10 +1,11 @@
 import React from 'react';
 import styles from './style.less';
 import VisualMap from '#/components/VisualMap';
+import Empty from '#/components/Empty/index';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { REVEAL_DATA, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
 import { _renderMarkerContent, _renderMarkerInfo } from '@/pages/CentralizedControl/js/amap';
-import ControlBooth from '@/pages/CentralizedControl/pages/ControlBooth';
+import ControlBooth from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
 import { ImageRes } from '@/assets/img/control';
@@ -12,11 +13,17 @@ import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 class AMapPage extends React.Component {
   VisualMapRef = React.createRef();
+  deptN = '';
   constructor(props) {
     super(props);
+    const { showPageDeptObj = {} } = this.props;
+    if (Array.isArray(showPageDeptObj?.deptNum)) this.deptN = 'all';
+    else this.deptN = showPageDeptObj?.deptNum || '';
+    const statusObj = currency?.statusObj[this.deptN]?.G0001?.stateObj || {};
     this.state = {
       alertLoading: true,
       alertObj: {},
+      statusObj,
       activeStatus: {}, // 选中的状态
       subComponents: {
         markersAttribute: {
@@ -41,7 +48,9 @@ class AMapPage extends React.Component {
   }
 
   getDeptDatas = () => {
-    // console.log(currency, 1)
+    this.setState({
+      statusObj: currency?.statusObj[this.deptN]?.G0001?.stateObj || {},
+    });
   };
 
   AMapClick = () => {
@@ -102,15 +111,10 @@ class AMapPage extends React.Component {
   };
 
   render() {
-    const { showPageDeptObj = {} } = this.props;
-    const { activeStatus = {} } = this.state;
-    let deptN = '';
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
-    const statusObj = currency?.statusObj[deptN]?.G0001?.stateObj || {};
-    return (
+    const { activeStatus = {}, statusObj = {} } = this.state;
+    return Object.keys(currency?.assetObj || {})?.length ? (
       <div className={styles.container}>
-        <ControlBooth />
+        {currency?.controlBoothData?.length ? <ControlBooth /> : null}
         <VisualMap
           subComponents={Object.values(this.state.subComponents)}
           viewMode={'2D'}
@@ -146,6 +150,8 @@ class AMapPage extends React.Component {
           })}
         </div>
       </div>
+    ) : (
+      <Empty icon={ImageRes.work_empty} description="暂无数据" />
     );
   }
 }

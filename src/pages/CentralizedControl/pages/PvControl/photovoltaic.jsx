@@ -1,31 +1,60 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import styles from './style.less';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { EQUIPMENT_STATUS_INFO } from '@/pages/helper';
 import _ from 'lodash';
+import emitter from '#/utils/events';
+import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
+import { itemSize } from '@/pages/CentralizedControl/helper';
+import { ImageRes } from '@/assets/img/control';
+import Empty from '#/components/Empty';
 
 class Photovoltaic extends React.Component {
   size = 10;
+  photovoltaicListRef = React.createRef();
   constructor(props) {
     super(props);
+    const { showPageDeptObj = {} } = this.props;
     const partsData =
       Object.values(
         Array.isArray(props.showPageDeptObj?.deptNum)
           ? currency.statusObj?.all || {}
           : currency.statusObj[props.showPageDeptObj?.deptNum] || {},
       )?.sort((a, b) => a?.sort - b?.sort) || [];
+    let deptObj = {};
+    if (Array.isArray(showPageDeptObj?.deptNum)) {
+      showPageDeptObj?.deptNum?.forEach(d => (deptObj[d] = currency?.deptObj[d] || {}));
+    } else {
+      deptObj[d] = currency?.deptObj[d] || {};
+    }
     this.state = {
       activeParts: { code: partsData[0]?.assetType || '', statusObj: {} },
       partsData,
       currentPage: 1,
+      assetObj: currency?.assetObj || {},
+      deptObj,
+      size: {},
     };
   }
 
   async componentDidMount() {
+    emitter.on('onDeptDatas', this.photovoltaicGetData.bind(this));
+    const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
+    this.setState({
+      size: { width: clientWidth, height: clientHeight },
+    });
     await this.onInit();
   }
 
-  componentWillUnmount() {}
+  componentWillUnmount() {
+    emitter.off('onDeptDatas', this.photovoltaicGetData.bind(this));
+  }
+
+  photovoltaicGetData = () => {
+    this.setState({
+      assetObj: currency?.assetObj || {},
+    });
+  };
 
   onInit = () => {};
 
@@ -65,6 +94,18 @@ class Photovoltaic extends React.Component {
     });
     this.setState({
       activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
+    });
+  };
+
+  handelDoubleTab = () => {};
+
+  handelTab = () => {};
+
+  showFun = (obj = {}) => {
+    const deptObj = { ...this.state.deptObj };
+    deptObj[obj?.deptNum].isOpen = !deptObj[obj?.deptNum].isOpen;
+    this.setState({
+      deptObj,
     });
   };
 
@@ -132,9 +173,77 @@ class Photovoltaic extends React.Component {
     );
   };
 
+  renderDept = () => {
+    const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state;
+    const { height, width } = itemSize({ ...size, oW: 210 });
+
+    return (
+      <div className={styles.photovoltaic_dept}>
+        {Object.keys(deptObj || {})?.map(d => {
+          const dSlide = deptObj[d] || {};
+          if (!dSlide?.children?.length) return null;
+          return (
+            <div key={d} className={styles.photovoltaic_dept_slide}>
+              <div className={styles.pds_header}>
+                <div className={styles.pds_header_title}>
+                  <div className={styles.phd_name}>{d}</div>
+                  <span onClick={this.showFun.bind(this, dSlide)}>
+                    <img
+                      className={styles.chn_img}
+                      src={dSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+                    />
+                    {dSlide?.isOpen ? '收起' : '展开'} ({dSlide?.children?.length || 0})
+                  </span>
+                </div>
+                <div />
+              </div>
+              <div className={styles.pds_list}>
+                {dSlide?.isOpen
+                  ? dSlide?.children?.map(c => {
+                      const itemData = assetObj[c] || {};
+                      return (
+                        <Fragment key={c}>
+                          <ModSingel
+                            val={itemData}
+                            height={height}
+                            width={width}
+                            handelDoubleTab={this.handelDoubleTab.bind(this)}
+                            key={c}
+                            handelTab={this.handelTab.bind(this)}
+                            isShowFloat={true}
+                            singelShow={selectAsset}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   render() {
-    const {} = this.state;
-    return <div className={styles.photovoltaic}>{this.renderStatus()}</div>;
+    const { size = {}, assetObj = {} } = this.state;
+    return (
+      <div className={styles.photovoltaic}>
+        {this.renderStatus()}
+        {Object.keys(assetObj || {})?.length ? (
+          <div ref={this.photovoltaicListRef} className={styles.photovoltaic_list}>
+            {size?.width ? this.renderDept() : null}
+          </div>
+        ) : (
+          <Empty
+            isLight={true}
+            isBorder={false}
+            icon={ImageRes.work_empty}
+            description="暂无数据"
+          />
+        )}
+      </div>
+    );
   }
 }
 

@@ -98,6 +98,7 @@ class Currency {
           this.deptObj[d?.deptNum] = {
             ...rest,
             children: [...obj],
+            isOpen: true,
             line,
           };
         }
@@ -105,7 +106,6 @@ class Currency {
       });
     } else {
       this.errorMessage = '请求数据失败';
-      this.destroy();
     }
     this.spinLoading = false;
     return { comLoading: this.spinLoading };
@@ -139,13 +139,12 @@ class Currency {
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.data?.forEach(d => {
-        this.statusObj[d?.deptNum] = { count: 0 };
+        this.statusObj[d?.deptNum] = {};
         d?.dataList?.forEach(s => {
           let stateObj = {},
             count = 0;
           s?.stateData?.forEach(t => {
             stateObj[t?.status] = { ...t };
-            this.statusObj[d?.deptNum].count += t?.count || 0;
             count += t?.count || 0;
           });
           this.statusObj[d?.deptNum][s?.assetType] = { ...s, stateObj, count };
@@ -162,6 +161,7 @@ class Currency {
     } else {
       message.error(res?.message || '请求设备状态数据失败');
     }
+    return this.statusObj;
   };
 }
 

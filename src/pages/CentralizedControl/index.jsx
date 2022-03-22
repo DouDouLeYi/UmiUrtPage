@@ -63,25 +63,26 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   initData = async () => {
     const { menuCode = '' } = this.props;
-    const { selectDeptObj = {} } = this.state;
-    // const {
-    //   optionPageInfo = {}
-    // } = this.state;
-    let deptRes = {}; // statusRes = {}, controlRes = {};
+    const { selectDeptObj = {}, showPageDeptObj = {} } = this.state;
+    let deptN = '';
+    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
+    else deptN = showPageDeptObj?.deptNum || '';
+    let deptRes = {},
+      statusRes = {};
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
-    deptRes = await currency?.getDeptList({
-      deptNumList: Object.keys(selectDeptObj),
-      thirdClassList: ['G0001'],
-      menuCode,
-      size: 1,
-      modularCode: 'assetMatrix',
-    });
-    await currency?.getDeviceStatus({
+    statusRes = await currency?.getDeviceStatus({
       deptNums: Object.keys(selectDeptObj),
       modularCode:
         modularCodeModal.assetStatus[menuCode] || modularCodeModal.assetStatus.StationMonitor,
+    });
+    deptRes = await currency?.getDeptList({
+      deptNumList: Object.keys(selectDeptObj || {}),
+      thirdClassList: Object.keys(statusRes[deptN] || {}),
+      menuCode,
+      size: 1,
+      modularCode: 'assetMatrix',
     });
     this.setState({
       ...deptRes,
@@ -142,9 +143,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   renderSon = () => {
     const { menuCode = '' } = this.props;
-    // const {
-    //   optionPageInfo = {}
-    // } = this.state;
     const ComPage =
       pageViewCodeModal[menuCode][this.state.optionPageInfo?.deptViewType] ||
       pageViewCodeModal.StationMonitor.DeptView;

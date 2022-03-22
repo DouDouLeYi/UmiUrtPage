@@ -149,16 +149,11 @@ const Matrix = (props = {}) => {
     const { assetObj = {} } = state;
     const { height, width } = itemSize(s);
     const assetList = Object.keys(assetObj || {});
+    if (!assetList?.length)
+      return (
+        <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
+      );
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
-      if (!assetList?.length)
-        return (
-          <Empty
-            isLight={true}
-            isBorder={false}
-            icon={ImageRes.work_empty}
-            description="暂无数据"
-          />
-        );
       return assetList?.map(val => {
         const itemData = assetObj[val] || {};
         return (
