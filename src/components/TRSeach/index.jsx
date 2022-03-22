@@ -88,6 +88,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
 
   const searchData = async (record = '') => {
     if (!record) return;
+    if (record?.length === 0) return;
     props?.searchDataFun &&
       props?.searchDataFun({ ...(state.activeSearchRecords || {}), record: record || '' });
     isSearch = true;
@@ -121,6 +122,13 @@ const TRSearch = forwardRef((props = {}, ref) => {
       scn: 1,
       ...(props.globalParams ?? {}),
     };
+    if (props.isV2) {
+      if (slide?.id) {
+        params.ids = [slide?.id];
+      } else {
+        params.ids = [...state.searchRecordsList.keys()];
+      }
+    }
     let res = await deleteHistoryRecord(params, props?.requestObj?.del || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
       // onFocus(); // TODO

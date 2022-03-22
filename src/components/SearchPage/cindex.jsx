@@ -390,6 +390,7 @@ class EnergySearchPage extends React.Component {
               }}
               searchDataFun={this.searchCallBack.bind(this)}
               showSearch={this.showSearch.bind(this)}
+              isV2={true}
               isFocus={true}
             />
           )}

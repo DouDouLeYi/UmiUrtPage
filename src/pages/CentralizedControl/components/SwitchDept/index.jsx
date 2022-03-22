@@ -81,7 +81,7 @@ const SwitchDept = forwardRef(props => {
           data: '/energystorage/historyData/item/show',
           type: '/energystorage/historyData/dept/type',
           his: '/common-monitor/config/searchHistory/listSearchHistory',
-          del: '/energystorage/alert/deleteHistoryRecord',
+          del: '/common-monitor/config/searchHistory/removeHistory',
           sea: '/common-monitor/config/searchHistory/insertSearchHistory',
         },
       },

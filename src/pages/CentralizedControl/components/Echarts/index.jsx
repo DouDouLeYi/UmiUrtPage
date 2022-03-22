@@ -58,11 +58,13 @@ class Echarts extends React.Component {
     if (this.myChart) {
       this.myChart?.dispose();
     }
-    this.myChart = echarts.init(this.echartsRef?.current);
-    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-      ? 'all'
-      : Object.keys(selectDeptObj)[0] || '';
-    this.setOption(loadCureData[deptN] || {});
+    if (this?.echartsRef?.current) {
+      this.myChart = echarts.init(this.echartsRef?.current);
+      let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+        ? 'all'
+        : Object.keys(selectDeptObj)[0] || '';
+      this.setOption(loadCureData[deptN] || {});
+    }
   };
 
   setOption = (obj = {}) => {
