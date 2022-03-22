@@ -55,4 +55,15 @@ export default defineConfig({
     'react-dom': 'ReactDOM',
     'echarts':'echarts'
   }:{},
+  scripts:IS_PRODUCTION?["if(!window.__POWERED_BY_QIANKUN__){const scripts = [\n" +
+  "    'https://static-pre.gw-greenenergy.com/react.production.min.js',\n" +
+  "    'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',\n" +
+  "    'https://static-pre.gw-greenenergy.com/react-router-dom.min.js',\n" +
+  "  ];\n" +
+  "  scripts.forEach((m) => {\n" +
+  "    const script = document.createElement('script');\n" +
+  "    script.src = m;\n" +
+  "    script.type = 'text/javascript';\n" +
+  "    document.body.appendChild(script);\n" +
+  "  });}","https://static-pre.gw-greenenergy.com/echarts.min.js"]:[]
 });
