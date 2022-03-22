@@ -3,7 +3,11 @@ import styles from './style.less';
 import VisualMap from '#/components/VisualMap';
 import Empty from '#/components/Empty/index';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { REVEAL_DATA, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
+import {
+  REVEAL_DATA,
+  SecondPagesCodeStyleModal,
+  selectDeptMenuCodeModal,
+} from '@/pages/CentralizedControl/helper';
 import { _renderMarkerContent, _renderMarkerInfo } from '@/pages/CentralizedControl/js/amap';
 import ControlBooth from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth';
 import emitter from '#/utils/events';
@@ -16,9 +20,10 @@ class AMapPage extends React.Component {
   deptN = '';
   constructor(props) {
     super(props);
-    const { showPageDeptObj = {} } = this.props;
-    if (Array.isArray(showPageDeptObj?.deptNum)) this.deptN = 'all';
-    else this.deptN = showPageDeptObj?.deptNum || '';
+    const { showPageDeptObj = {}, menuCode = '' } = this.props;
+    this.deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : showPageDeptObj?.deptNum[0] || '';
     const statusObj = currency?.statusObj[this.deptN]?.G0001?.stateObj || {};
     this.state = {
       alertLoading: true,

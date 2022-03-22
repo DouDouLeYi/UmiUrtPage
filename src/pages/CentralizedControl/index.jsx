@@ -20,6 +20,7 @@ import {
   ThemeContext,
   DEPT_CODE_ENUM,
   modularCodeModal,
+  selectDeptMenuCodeModal,
 } from './helper';
 
 class CentralizedControl extends TCentralizedControlBasePage {
@@ -64,9 +65,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
   initData = async () => {
     const { menuCode = '' } = this.props;
     const { selectDeptObj = {}, showPageDeptObj = {} } = this.state;
-    let deptN = '';
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
+    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : showPageDeptObj?.deptNum[0] || '';
     let deptRes = {},
       statusRes = {};
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
@@ -131,6 +132,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
             dataEnum={ALERT_SHOW_ENUM}
             ref={this.marqueeRef}
             selectDeptObj={selectDeptObj}
+            {...this.props}
+            {...this.state}
           />
         ) : (
           <div className={styles.alertSpin}>

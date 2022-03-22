@@ -3,7 +3,12 @@ import styles from './style.less';
 import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { MATRIX_FAN_OPERATE_ENUM, itemSize, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import {
+  MATRIX_FAN_OPERATE_ENUM,
+  itemSize,
+  REVEAL_DATA,
+  selectDeptMenuCodeModal,
+} from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { useSetState, useSize } from 'ahooks';
 import Empty from '#/components/Empty';
@@ -15,10 +20,10 @@ const MyIcon = createFromIconfontCN({
 });
 
 const Matrix = (props = {}) => {
-  const { showPageDeptObj = {} } = props;
-  let deptN = '';
-  if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-  else deptN = showPageDeptObj?.deptNum || '';
+  const { showPageDeptObj = {}, menuCode = '' } = props;
+  let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+    ? 'all'
+    : showPageDeptObj?.deptNum[0] || '';
   const TAB_ARRAY = [
     { type: MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE, icon: 'iconFrame' },
     { type: MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_LINE, icon: 'iconGroup1639' },

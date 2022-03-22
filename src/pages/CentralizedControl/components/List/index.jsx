@@ -4,7 +4,11 @@ import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import { listBusinessValues } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import {
+  DEPT_CODE_ENUM,
+  REVEAL_DATA,
+  selectDeptMenuCodeModal,
+} from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Empty } from 'antd';
 
@@ -114,10 +118,10 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading } = this.state;
-    const { showPageDeptObj = {} } = this.props || {};
-    let deptN = '';
-    if (Array.isArray(showPageDeptObj?.deptNum)) deptN = 'all';
-    else deptN = showPageDeptObj?.deptNum || '';
+    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : showPageDeptObj?.deptNum[0] || '';
     if (spinLoading) return <SpinLoading />;
     const showData = Object.keys(data[deptN] || {});
     return (
