@@ -55,11 +55,11 @@ export default defineConfig({
   }:{},
   scripts:IS_PRODUCTION?["var isHasEchart= false;" +
   "document.getElementsByTagName(\"script\")." +
-  "forEach(m=>{if(m.src===\"https://static-pre.gw-gr…nergy.com/echarts.min.js\")" +
-  "{isHasEchart===true;}});" +
+  "forEach(m=>{if(m.src===\"https://static-pre.gw-greenenergy.com/echarts.min.js\")" +
+  "{isHasEchart=true;}});" +
   "if(!isHasEchart){" +
   "    const script = document.createElement('script');\n" +
-  "    script.src = \"https://static-pre.gw-gr…nergy.com/echarts.min.js;\"\n" +
+  "    script.src = \"https://static-pre.gw-greenenergy.com/echarts.min.js\"\n" +
   "    script.type = 'text/javascript';\n" +
   "    document.body.appendChild(script);\n" +
   "}"]:[]
