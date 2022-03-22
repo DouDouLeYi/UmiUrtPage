@@ -1,6 +1,6 @@
 const { NODE_ENV } = process.env;
 
-if (NODE_ENV === 'production' && window.__POWERED_BY_QIANKUN__) {
+if (NODE_ENV === 'production' && !window.__POWERED_BY_QIANKUN__) {
   const scripts = [
     'https://static-pre.gw-greenenergy.com/react.production.min.js',
     'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',
