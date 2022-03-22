@@ -1,4 +1,4 @@
-import React, { useRef, forwardRef, useImperativeHandle, useEffect } from 'react';
+import React, { useRef, forwardRef, useEffect } from 'react';
 import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
@@ -10,12 +10,11 @@ import hocModal from '@/components/ModalHoc';
 import SearchPage from '@/components/SearchPage/cindex';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
-const SwitchDept = forwardRef((props, ref) => {
+const SwitchDept = forwardRef(props => {
   const {
     deptOptionTabs,
     optionPageInfo,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    showPageDeptObj,
     selectDeptObj,
     isChoice,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -23,7 +22,7 @@ const SwitchDept = forwardRef((props, ref) => {
   } = props;
   const [state, setState] = useSetState({
     isShowTabs: false,
-    selectDept: { ...(showPageDeptObj || {}) },
+    selectDept: {},
 
     renderFilterList: [],
     projectData: {},
@@ -53,7 +52,6 @@ const SwitchDept = forwardRef((props, ref) => {
         closeModal: (obj = {}) => {
           const {
             cIds,
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             checkList, //选中的数据
             selectFiltrate,
           } = obj;
@@ -61,6 +59,7 @@ const SwitchDept = forwardRef((props, ref) => {
             cIds: cIds,
             selectFiltrate: selectFiltrate,
           });
+          props?.upDataPage && props?.upDataPage(checkList);
           hocModal.dismiss();
         },
         cIds: state.cIds,
@@ -94,12 +93,6 @@ const SwitchDept = forwardRef((props, ref) => {
       classificationPreselectedType,
     });
   };
-
-  useImperativeHandle(ref, () => {
-    return {
-      _onInit,
-    };
-  });
 
   useEffect(() => {
     _onInit();

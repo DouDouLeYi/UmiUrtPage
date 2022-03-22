@@ -64,10 +64,10 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   initData = async () => {
     const { menuCode = '' } = this.props;
-    const { selectDeptObj = {}, showPageDeptObj = {} } = this.state;
+    const { selectDeptObj = {} } = this.state;
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
-      : showPageDeptObj?.deptNum[0] || '';
+      : Object.keys(selectDeptObj)[0] || '';
     let deptRes = {},
       statusRes = {};
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {

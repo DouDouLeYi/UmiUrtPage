@@ -46,7 +46,7 @@ class Echarts extends React.Component {
   };
 
   initEcharts = () => {
-    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
     const { loadCureData = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
@@ -54,7 +54,7 @@ class Echarts extends React.Component {
     this.myChart = echarts.init(this.echartsRef?.current);
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
-      : showPageDeptObj?.deptNum[0] || '';
+      : Object.keys(selectDeptObj)[0] || '';
     this.setOption(loadCureData[deptN] || {});
   };
 
@@ -126,11 +126,11 @@ class Echarts extends React.Component {
   };
 
   echartsChange = (slide = {}) => {
-    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
     let activeTabs = { ...this.state.activeTabs },
       deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'all'
-        : showPageDeptObj?.deptNum[0] || '',
+        : Object.keys(selectDeptObj)[0] || '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
 
     if (activeTabs[slide?.businessKey]) {
@@ -149,10 +149,10 @@ class Echarts extends React.Component {
 
   render() {
     const { loadCureTabs = {}, spinLoading, activeTabs = {} } = this.state;
-    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
-      : showPageDeptObj?.deptNum[0] || '';
+      : Object.keys(selectDeptObj)[0] || '';
     if (spinLoading) return <SpinLoading />;
     return (
       <div className={styles.container}>

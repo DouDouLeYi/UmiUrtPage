@@ -118,10 +118,10 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading } = this.state;
-    const { showPageDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
-      : showPageDeptObj?.deptNum[0] || '';
+      : Object.keys(selectDeptObj)[0] || '';
     if (spinLoading) return <SpinLoading />;
     const showData = Object.keys(data[deptN] || {});
     return (

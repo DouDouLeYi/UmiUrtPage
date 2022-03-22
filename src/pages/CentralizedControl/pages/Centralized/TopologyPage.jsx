@@ -40,20 +40,21 @@ export default class Topology extends controlMainBasePage {
   onInit = async () => {
     await this.getDraw();
     await this.monitorMqtt();
-    const { showPageDeptObj = {} } = this.props;
+    const { selectDeptObj = {} } = this.props;
+    const deptInfo = Object.values(selectDeptObj)[0] || {};
 
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
       this.receiveMqttMessage = false;
       let res;
       if (this.draw) {
         res = await getDrawData({
-          deptId: showPageDeptObj?.deptId[0] || 0,
+          deptId: deptInfo?.deptId || 0,
         });
         res.draw = this.draw;
       } else {
         res = await getInitDrawInfo({
-          deptId: showPageDeptObj?.deptId[0] || 0,
-          deptNum: showPageDeptObj?.deptNum[0] || '',
+          deptId: deptInfo?.deptId || 0,
+          deptNum: deptInfo?.deptNum || '',
         });
         this.draw = res.draw;
       }
@@ -74,10 +75,10 @@ export default class Topology extends controlMainBasePage {
   };
 
   monitorMqtt = () => {
-    const { showPageDeptObj = {} } = this.props;
+    const { selectDeptObj = {} } = this.props;
     clientMqtt({
       list: this.mqttList,
-      deptNum: showPageDeptObj.deptNum[0] || '',
+      deptNum: Object.keys(selectDeptObj)[0] || '',
       callBack: this.clientMessage.bind(this),
       prefix: this.prefix,
     });
@@ -147,10 +148,12 @@ export default class Topology extends controlMainBasePage {
   };
 
   getDraw = async () => {
-    const { showPageDeptObj = {} } = this.props;
+    const { selectDeptObj = {} } = this.props;
+    const deptInfo = Object.values(selectDeptObj)[0] || {};
+
     let res = await getInitDrawInfo({
-      deptId: showPageDeptObj.deptId[0] || 0,
-      deptNum: showPageDeptObj.deptNum[0] || '',
+      deptId: deptInfo?.deptId || 0,
+      deptNum: deptInfo?.deptNum || '',
     });
     if (res && res.statusCode === HttpCode.SUCCESS) {
       this.draw = res?.draw || '{}';

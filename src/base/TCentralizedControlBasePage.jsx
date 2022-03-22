@@ -16,7 +16,6 @@ const deptAllInfo = {
 /**
  * @state isChoice boolean 页面是否可点击
  * @state deptSelectType string 场站选择方式
- * @state showPageDeptObj Object 右上角展示的场
  * @state deptOptionTabs Array 场站视图
  * @state optionPageInfo Object 当前展示视图
  */
@@ -26,7 +25,6 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
     this.state.spinLoading = true;
     this.state.isChoice = false;
     this.state.deptSelectType = DEPT_CODE_ENUM.radio;
-    this.state.showPageDeptObj = {};
     this.state.deptOptionTabs = [];
     this.state.optionPageInfo = {};
     this.state.selectDeptObj = {};
@@ -81,7 +79,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
             callback && callback();
           },
         );
-        await this.setDeptInfo(selectDeptObj, _deptList[0]);
+        await this.setDeptInfo(selectDeptObj);
       } else {
         this.setState({
           deptList: [],
@@ -97,7 +95,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
    * @param selectDeptObj 场列表
    * @param dept 展示在页面的场
    */
-  setDeptInfo = async (selectDeptObj = {}, dept = {}) => {
+  setDeptInfo = async (selectDeptObj = {}) => {
     const selectDeptKeysList = Object.keys(selectDeptObj || {});
     if (selectDeptKeysList?.length === 1) {
       await this.onGetStationInformation(selectDeptObj[selectDeptKeysList[0]]);
@@ -105,7 +103,6 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
 
     this.setState({
       spinLoading: false,
-      showPageDeptObj: dept,
     });
   };
 
@@ -150,32 +147,32 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
   };
 
   // 切换场站更新视图
-  upDataPage = async (obj = {}, dList = []) => {
-    if (dList?.length) {
-      this.setState({
-        deptList: dList,
-      });
-    }
-    await this.setDeptInfo(obj);
-    this._upDataPage(this.state.optionPageInfo); // TODO
+  upDataPage = async (dList = []) => {
+    console.log(dList);
+    let obj = {};
+    dList.forEach(d => {
+      obj[d?.deptNum] = { ...d };
+    });
+    this.setState({
+      selectDeptObj: obj,
+    });
+    // if (dList?.length) {
+    //   this.setState({
+    //     deptList: dList,
+    //   });
+    // }
+    // await this.setDeptInfo(obj);
+    // this._upDataPage(this.state.optionPageInfo); // TODO
   };
 
   renderContent = () => {
-    let {
-      deptOptionTabs,
-      deptList,
-      isChoice,
-      showPageDeptObj,
-      optionPageInfo,
-      selectDeptObj,
-    } = this.state;
-    return Object.keys(showPageDeptObj)?.length ? (
+    let { deptOptionTabs, deptList, isChoice, optionPageInfo, selectDeptObj } = this.state;
+    return Object.keys(selectDeptObj)?.length ? (
       <SwitchDept
         deptOptionTabs={deptOptionTabs}
         isChoice={isChoice}
         isMultiple={selectDeptMenuCodeModal.checkbox?.includes(this.props?.menuCode)}
         deptList={deptList}
-        showPageDeptObj={showPageDeptObj}
         optionPageInfo={optionPageInfo}
         selectDeptObj={selectDeptObj}
         upDataPage={this.upDataPage.bind(this)}

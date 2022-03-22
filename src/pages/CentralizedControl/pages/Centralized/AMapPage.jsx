@@ -20,10 +20,10 @@ class AMapPage extends React.Component {
   deptN = '';
   constructor(props) {
     super(props);
-    const { showPageDeptObj = {}, menuCode = '' } = this.props;
+    const { selectDeptObj = {}, menuCode = '' } = this.props;
     this.deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
-      : showPageDeptObj?.deptNum[0] || '';
+      : Object.keys(selectDeptObj)[0] || '';
     const statusObj = currency?.statusObj[this.deptN]?.G0001?.stateObj || {};
     this.state = {
       alertLoading: true,

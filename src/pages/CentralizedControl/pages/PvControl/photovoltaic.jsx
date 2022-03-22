@@ -14,17 +14,17 @@ class Photovoltaic extends React.Component {
   photovoltaicListRef = React.createRef();
   constructor(props) {
     super(props);
-    const { showPageDeptObj = {}, menuCode = '' } = this.props,
+    const { menuCode = '', selectDeptObj = {} } = this.props,
       isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
     const partsData =
       Object.values(
         isAll
           ? currency.statusObj?.all || {}
-          : currency.statusObj[props.showPageDeptObj?.deptNum[0]] || {},
+          : currency.statusObj[Object.keys(selectDeptObj)[0] || ''] || {},
       )?.sort((a, b) => a?.sort - b?.sort) || [];
     let deptObj = {};
     if (selectDeptMenuCodeModal.checkbox?.includes(menuCode)) {
-      showPageDeptObj?.deptNum?.forEach(d => (deptObj[d] = currency?.deptObj[d] || {}));
+      Object.keys(selectDeptObj)?.forEach(d => (deptObj[d] = currency?.deptObj[d] || {}));
     } else {
       deptObj[d] = currency?.deptObj[d] || {};
     }

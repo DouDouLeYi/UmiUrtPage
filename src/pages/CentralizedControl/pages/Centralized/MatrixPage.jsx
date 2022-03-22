@@ -20,10 +20,10 @@ const MyIcon = createFromIconfontCN({
 });
 
 const Matrix = (props = {}) => {
-  const { showPageDeptObj = {}, menuCode = '' } = props;
+  const { selectDeptObj = {}, menuCode = '' } = props;
   let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
     ? 'all'
-    : showPageDeptObj?.deptNum[0] || '';
+    : Object.keys(selectDeptObj)[0] || '';
   const TAB_ARRAY = [
     { type: MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE, icon: 'iconFrame' },
     { type: MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_LINE, icon: 'iconGroup1639' },
