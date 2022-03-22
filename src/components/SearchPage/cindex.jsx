@@ -344,7 +344,7 @@ class EnergySearchPage extends React.Component {
   }
   render() {
     const { pageType = '', selectIds, isShowSearch, selectFiltrate, renderFilterList } = this.state;
-    const { requestAddress = {} } = this.props;
+    const { requestAddress = {},searchParams={} } = this.props;
     return (
       <div className={styles.search_container}>
         <div className={styles.search_container_header}>
@@ -370,6 +370,7 @@ class EnergySearchPage extends React.Component {
             </React.Fragment>
           ) : (
             <TRSearch
+              globalParams={searchParams}
               requestObj={{
                 his: requestAddress?.his || '',
                 del: requestAddress?.del || '',

@@ -3,6 +3,7 @@ import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import { Tooltip } from 'antd';
+import { getDvaApp } from 'umi';
 import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW } from '@/pages/helper';
@@ -65,12 +66,15 @@ const SwitchDept = forwardRef((props, ref) => {
         },
         cIds: state.cIds,
         selectFiltrate: state.selectFiltrate,
+        searchParams:{
+          menuCode:getDvaApp()?._store?.getState()?.global?.configure?.menuCode || ''
+        },
         requestAddress: {
           data: '/energystorage/historyData/item/show',
           type: '/energystorage/historyData/dept/type',
-          his: '/energystorage/alert/getHistoryRecord',
+          his: '/common-monitor/config/searchHistory/listSearchHistory',
           del: '/energystorage/alert/deleteHistoryRecord',
-          sea: '/energystorage/alert/insertHistoryRecord',
+          sea: '/common-monitor/config/searchHistory/insertSearchHistory',
         },
       },
       SearchPage,
