@@ -1,4 +1,4 @@
-import React, { useRef, forwardRef, useEffect } from 'react';
+import React, { useRef, forwardRef } from 'react';
 import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
@@ -23,8 +23,7 @@ const SwitchDept = forwardRef(props => {
   } = props;
   const [state, setState] = useSetState({
     isShowTabs: false,
-    selectDept: {},
-
+    deptName: '',
     renderFilterList: [],
     projectData: {},
     classificationData: {},
@@ -36,8 +35,18 @@ const SwitchDept = forwardRef(props => {
     activeProjectType: {},
   });
   const headerRef = useRef();
-
-  // TODO
+  React.useEffect(() => {
+    let allList = _.uniqBy(props?.deptList ?? [], 'deptNum');
+    let array = Object.values(selectDeptObj ?? {});
+    if (allList.length > 0 && array.length === allList.length) {
+      return setState({ deptName: '全部项目' });
+    }
+    if (array.length === 1) {
+      return setState({ deptName: array[0]?.deptName });
+    }
+    return setState({ deptName: array.map(n => n.deptName).join('+') });
+  }, [selectDeptObj]);
+  con;
   const openSearch = () => {
     if (!isChoice) return;
     // 搜索弹框
@@ -79,28 +88,6 @@ const SwitchDept = forwardRef(props => {
       SearchPage,
     );
   };
-
-  const _onInit = async () => {
-    setState({
-      isShowTabs: false,
-    });
-    let projectData = {},
-      classificationPreselectedType = { xiangmu: {}, projectType: {}, shengfen: {}, kehu: {} };
-
-    _.forEach(Object.values(selectDeptObj), _c => {
-      projectData[_c?.deptNum] = { ...(_c || {}) };
-      classificationPreselectedType.xiangmu[_c?.deptNum] = { ...(_c || {}) };
-    });
-
-    setState({
-      projectData,
-      classificationPreselectedType,
-    });
-  };
-
-  useEffect(() => {
-    _onInit();
-  }, []);
 
   // 收起展开tabs
   const handleSwitchTabs = () => {
@@ -162,7 +149,7 @@ const SwitchDept = forwardRef(props => {
         className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
         onClick={openSearch}
       >
-        <div className={styles.hl_deptSearch_name}>{state?.selectDept?.deptName || ''}</div>
+        <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
         <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
       </div>
     );

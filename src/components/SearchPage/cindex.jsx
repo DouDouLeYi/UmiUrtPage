@@ -33,7 +33,7 @@ class EnergySearchPage extends React.Component {
       });
     }
     this.state = {
-      isSingle: true,
+      isMultiple: props.isMultiple ?? false,
       isShowSearch: false, // 是否展示搜索框
       pageType: CONTENT_ENUM.ENUM_PROJECT, // 页面展示的内容
       openKey: '',
@@ -55,6 +55,7 @@ class EnergySearchPage extends React.Component {
     if (props.selectFiltrate) {
       this.onFiltrateChange(props.selectFiltrate);
     }
+    this._isAll = props.isAll ?? false;
     this.CELL_TAGS = ['companyName', 'region'];
   }
   handleFiltrate(array) {
@@ -222,7 +223,7 @@ class EnergySearchPage extends React.Component {
     );
   };
   renderSearchList(obj) {
-    const { isSingle, pageType } = this.state;
+    const { isMultiple, pageType } = this.state;
     const list = obj.dataList ?? [];
     const checkList =
       pageType === CONTENT_ENUM.ENUM_PROJECT ? this.state.selectIds : this.state.searchSelectIds;
@@ -238,29 +239,34 @@ class EnergySearchPage extends React.Component {
           {list?.length ? (
             <div className={styles.csw_list}>
               {list.map(slide => {
+                const isHas = checkList.includes(slide[this.UniqueKey]);
                 return (
                   <div
                     key={slide[this.UniqueKey]}
-                    className={`${styles.csw_slide} ${
-                      checkList.includes(slide[this.UniqueKey]) ? styles.csw_activeSlide : ''
-                    }`}
+                    className={`${styles.csw_slide} ${isHas ? styles.csw_activeSlide : ''}`}
                     onClick={() => {
+                      let org = {};
                       if (pageType === CONTENT_ENUM.ENUM_PROJECT) {
-                        this.setState({
-                          selectIds: _.uniq([
-                            ...(isSingle ? [] : checkList),
-                            slide[this.UniqueKey],
-                          ]),
-                        });
+                        if (!isMultiple) {
+                          org.selectIds = [slide[this.UniqueKey]];
+                        } else {
+                          org.selectIds = isHas
+                            ? checkList.filter(n => n !== slide[this.UniqueKey])
+                            : [...checkList, slide[this.UniqueKey]];
+                        }
                       }
                       if (pageType === CONTENT_ENUM.ENUM_SEARCHLIST) {
-                        this.setState({
-                          searchSelectIds: _.uniq([
-                            ...(isSingle ? [] : checkList),
-                            slide[this.UniqueKey],
-                          ]),
-                        });
+                        if (!isMultiple) {
+                          org.searchSelectIds = [slide[this.UniqueKey]];
+                        } else {
+                          org.searchSelectIds = isHas
+                            ? checkList.filter(n => n !== slide[this.UniqueKey])
+                            : [...checkList, slide[this.UniqueKey]];
+                        }
                       }
+                      this.setState({
+                        ...org,
+                      });
                     }}
                   >
                     <span>{slide?.deptName || ''}</span>
@@ -332,7 +338,11 @@ class EnergySearchPage extends React.Component {
   };
   onDone() {
     const { pageType = '', selectIds, searchSelectIds, selectFiltrate } = this.state;
-    const cIds = pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? searchSelectIds : selectIds;
+    let cIds = pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? searchSelectIds : selectIds;
+    if (!this._isAll && cIds.length === 0) return;
+    if (this._isAll && cIds.length === 0) {
+      cIds = _.uniq(this.props.deptList.map(n => n[this.UniqueKey]));
+    }
     let params = {};
     params.checkList = _.uniqBy(
       this.props.deptList.filter(n => cIds.includes(n[this.UniqueKey])),

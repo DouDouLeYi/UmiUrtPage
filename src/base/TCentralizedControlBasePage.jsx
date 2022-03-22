@@ -7,12 +7,6 @@ import { HttpCode } from '#/utils/contacts';
 import { selectDeptMenuCodeModal, DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
 import { getStationInformation } from '@/services/centralizedControl.js';
 
-const deptAllInfo = {
-  deptId: [],
-  deptName: '全部',
-  deptNum: [],
-  fullName: '全部',
-};
 /**
  * @state isChoice boolean 页面是否可点击
  * @state deptSelectType string 场站选择方式
@@ -54,14 +48,8 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
             !deptIds?.includes(d?.deptId) && deptIds.push(d?.deptId || '');
           });
         }
-        const _deptList = isRadio
-            ? deptList
-            : [].concat(
-                [{ ...deptAllInfo, deptNum: [...(deptNums || [])], deptId: [...(deptIds || [])] }],
-                deptList,
-              ),
+        const _deptList = deptList,
           checkDept = isRadio ? [deptList[0]] : deptList;
-
         let selectDeptObj = {};
 
         _.forEach(checkDept || [], d => {
@@ -172,6 +160,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         deptOptionTabs={deptOptionTabs}
         isChoice={isChoice}
         isMultiple={selectDeptMenuCodeModal.checkbox?.includes(this.props?.menuCode)}
+        isAll={selectDeptMenuCodeModal.all?.includes(this.props?.menuCode)}
         deptList={deptList}
         optionPageInfo={optionPageInfo}
         selectDeptObj={selectDeptObj}

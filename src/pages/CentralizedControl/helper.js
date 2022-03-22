@@ -35,6 +35,7 @@ export const DEPT_CODE_ENUM = {
 
   radio: 'radio',
   checkbox: 'checkbox',
+  all: 'all',
   asset: 'asset',
   state: 'state',
   EnergyStorageDeviceMonitoring: 'EnergyStorageDeviceMonitoring',
@@ -69,6 +70,7 @@ export const modularCodeModal = {
 export const selectDeptMenuCodeModal = {
   [DEPT_CODE_ENUM.radio]: [DEPT_CODE_ENUM.StationMonitor],
   [DEPT_CODE_ENUM.checkbox]: [DEPT_CODE_ENUM.CenterMonitor],
+  [DEPT_CODE_ENUM.all]: [DEPT_CODE_ENUM.CenterMonitor],
 };
 
 // 按钮权限
