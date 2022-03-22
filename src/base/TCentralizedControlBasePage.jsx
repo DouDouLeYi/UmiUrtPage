@@ -6,7 +6,6 @@ import ControlMainBasePage from './controlMainBasePage';
 import { HttpCode } from '#/utils/contacts';
 import { selectDeptMenuCodeModal, DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
 import { getStationInformation } from '@/services/centralizedControl.js';
-
 /**
  * @state isChoice boolean 页面是否可点击
  * @state deptSelectType string 场站选择方式
@@ -136,21 +135,20 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
 
   // 切换场站更新视图
   upDataPage = async (dList = []) => {
-    console.log(dList);
     let obj = {};
     dList.forEach(d => {
       obj[d?.deptNum] = { ...d };
     });
-    this.setState({
-      selectDeptObj: obj,
-    });
-    // if (dList?.length) {
-    //   this.setState({
-    //     deptList: dList,
-    //   });
-    // }
-    // await this.setDeptInfo(obj);
-    // this._upDataPage(this.state.optionPageInfo); // TODO
+    this.setState(
+      {
+        selectDeptObj: obj,
+        comLoading: true,
+      },
+      async () => {
+        await this.getAlertList();
+        await this.initData();
+      },
+    );
   };
 
   renderContent = () => {

@@ -76,4 +76,4 @@ const Side = props => {
   );
 };
 
-export default Side;
+export default React.memo(Side);

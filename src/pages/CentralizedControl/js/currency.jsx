@@ -104,6 +104,7 @@ class Currency {
         }
         // 算场↑↑↑↑↑↑↑↑↑↑
       });
+      this.errorMessage = '';
     } else {
       this.errorMessage = '请求数据失败';
     }

@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 import styles from './index.less';
 import _ from 'lodash';
 import message from '#/components/Message';
@@ -149,20 +149,20 @@ class CentralizedControl extends TCentralizedControlBasePage {
     const ComPage =
       pageViewCodeModal[menuCode][this.state.optionPageInfo?.deptViewType] ||
       pageViewCodeModal.StationMonitor.DeptView;
-    const Son = memo(() => (
-        <ComPage {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
-      )),
-      SideSon = memo(() => <Side {...this.props} {...this.state} />);
     return (
       <>
         <div className={styles.centralizedControl_left}>
           {this.renderHeader()}
           <div className={styles.centralizedControl_left_container}>
-            {this.state?.comLoading ? <SpinLoading /> : <Son />}
+            {this.state?.comLoading ? (
+              <SpinLoading />
+            ) : (
+              <ComPage {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
+            )}
           </div>
         </div>
         <div className={styles.centralizedControl_side}>
-          <SideSon />
+          <Side {...this.props} {...this.state} />
         </div>
       </>
     );

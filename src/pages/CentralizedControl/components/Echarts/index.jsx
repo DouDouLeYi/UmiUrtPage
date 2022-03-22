@@ -21,15 +21,22 @@ class Echarts extends React.Component {
       loadCureData: {},
       loadCureTabs: {},
       activeTabs: {},
+      selectDeptObj: {},
     };
   }
-
+  shouldComponentUpdate(nextProps, nextState) {
+    if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
+      nextState.selectDeptObj = nextProps.selectDeptObj;
+      nextState.spinLoading = true;
+      this.getLoadCures();
+    }
+    return true;
+  }
   async componentDidMount() {
     window.addEventListener('resize', this.onResizeChange, false);
     if (!this.props.data) {
       await this.getLoadCures();
     }
-    this.initEcharts();
   }
 
   componentWillUnmount() {
@@ -112,11 +119,16 @@ class Echarts extends React.Component {
         loadCureData[l?.deptNum] = { ...dataObj };
       });
       this.loadCureData = loadCureData;
-      this.setState({
-        spinLoading: false,
-        loadCureTabs,
-        loadCureData,
-      });
+      this.setState(
+        {
+          spinLoading: false,
+          loadCureTabs,
+          loadCureData,
+        },
+        () => {
+          this.initEcharts();
+        },
+      );
     } else {
       this.setState({
         spinLoading: false,

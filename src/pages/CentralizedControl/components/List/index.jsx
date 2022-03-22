@@ -20,7 +20,17 @@ class List extends React.Component {
       errorMessage: '',
       flex: this.props?.flex || 'initial',
       data: [...(this.props.data || [])],
+      selectDeptObj: props.selectDeptObj ?? {},
     };
+  }
+
+  shouldComponentUpdate(nextProps, nextState) {
+    if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
+      nextState.selectDeptObj = nextProps.selectDeptObj;
+      nextState.spinLoading = true;
+      this.getDeptMqttData();
+    }
+    return true;
   }
 
   componentDidMount() {
@@ -43,11 +53,6 @@ class List extends React.Component {
   };
 
   init = async (assetNumList, deptNumList, obj = {}) => {
-    if (Object.keys(obj)?.length) {
-      this.setState({
-        spinLoading: true,
-      });
-    }
     const params = {
       modularCode: this.props?.apiParams?.modularCode || '',
       assetNumList,
