@@ -55,10 +55,4 @@ export default defineConfig({
     'react-dom': 'ReactDOM',
     'echarts':'echarts'
   }:{},
-  scripts: IS_PRODUCTION?[
-    'https://static-pre.gw-greenenergy.com/react.production.min.js',
-    'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',
-    'https://static-pre.gw-greenenergy.com/react-router-dom.min.js',
-    'https://static-pre.gw-greenenergy.com/echarts.min.js'
-  ]:[]
 });
