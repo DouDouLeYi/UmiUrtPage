@@ -59,7 +59,7 @@ export default defineConfig({
   "{isHasEchart===true;}});" +
   "if(!isHasEchart){" +
   "    const script = document.createElement('script');\n" +
-  "    script.src = https://static-pre.gw-gr…nergy.com/echarts.min.js;\n" +
+  "    script.src = \"https://static-pre.gw-gr…nergy.com/echarts.min.js;\"\n" +
   "    script.type = 'text/javascript';\n" +
   "    document.body.appendChild(script);\n" +
   "}"]:[]
