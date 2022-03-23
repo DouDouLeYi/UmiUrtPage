@@ -20,7 +20,7 @@ const flatArr = function(arr) {
   return rootarr;
 };
 
-const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global, location }) => {
+const BasicLayout = ({ globalData, onHandle, children, dispatch, global, location }) => {
   if (!isMain() && !isTRSingle()) return <Empty isBorder={false} />;
   const [isDev, setDev] = React.useState(() => {
     if (isMain()) return false;
@@ -80,7 +80,7 @@ const BasicLayout = ({ globalData, setGlobalState, children, dispatch, global, l
     }
   };
   const onInteractive = e => {
-    setGlobalState && setGlobalState(e);
+    onHandle && onHandle(e);
   };
   React.useEffect(() => {
     emitter.addListener('onSignal', onSignal);
