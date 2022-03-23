@@ -130,7 +130,11 @@ class List extends React.Component {
     if (spinLoading) return <SpinLoading />;
     const showData = Object.keys(data[deptN] || {});
     return (
-      <div className={`${styles.list} ${!showData?.length ? styles.centerList : ''}`}>
+      <div
+        className={`${styles.list} ${!showData?.length ? styles.centerList : ''} ${
+          showData?.length === 0 ? styles.list_empty : ''
+        }`}
+      >
         {showData?.length ? (
           showData?.map(d => {
             const slide = data[deptN][d] || {},
