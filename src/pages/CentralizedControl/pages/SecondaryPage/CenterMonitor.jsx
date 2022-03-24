@@ -5,11 +5,11 @@ import TRTabsBaseComponent from './TRTabsBaseComponent';
 class CenterMonitor extends TRTabsBaseComponent {
   constructor(props) {
     super(props);
-    this.state = {};
+    this.state.a = 1;
   }
 
   render() {
-    return <div className={styles.staticonContainer}>1</div>;
+    return <div className={styles.staticonContainer}>{this.renderTabs()}</div>;
   }
 }
 

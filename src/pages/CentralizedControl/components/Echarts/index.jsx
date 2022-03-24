@@ -1,12 +1,55 @@
-import React from 'react';
+import React, { forwardRef, useEffect, useRef } from 'react';
 import _ from 'lodash';
 import styles from './index.less';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import * as echarts from 'echarts';
-import { getOptions } from './helper';
+import { iconUrl } from '@/pages/helper';
+import { getOptions, getSwiperEcharts, projectTypeCodeModal, echartsMenuCodeModal } from './helper';
 import { listLoadCures } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
+import { createFromIconfontCN } from '#/utils/antdIcons';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
+import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
+import QueueAnim from 'rc-queue-anim';
+const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
+
+//每一个echarts
+const CurveEcharts = forwardRef(
+  ({ changeEcharts, data = {}, id = '', activeEchartsNum = '', activeDept = {} }) => {
+    const curveRef = useRef(null);
+    let myCurve = null;
+
+    const getOptionFun = async () => {
+      myCurve = echarts.init(curveRef.current);
+      let option = getSwiperEcharts(data, activeDept?.deptName || '全部');
+      myCurve.setOption(option);
+    };
+
+    const _onResize = () => {
+      setTimeout(() => {
+        myCurve && myCurve.resize();
+      }, 500);
+    };
+
+    useEffect(() => {
+      getOptionFun();
+      window.addEventListener('resize', _onResize, false);
+      return () => {
+        window.removeEventListener('resize', _onResize, false);
+      };
+    }, []);
+
+    return (
+      <div
+        className={`${styles.mar_slide} ${
+          activeEchartsNum === id ? styles.mar_activedslide : styles.mar_noslide
+        }`}
+      >
+        <div ref={curveRef} onClick={() => changeEcharts(id)} />
+      </div>
+    );
+  },
+);
 
 class Echarts extends React.Component {
   echartsRef = React.createRef();
@@ -18,10 +61,14 @@ class Echarts extends React.Component {
     this.state = {
       spinLoading: true,
       errorMessage: '',
-      loadCureData: {},
-      loadCureTabs: {},
-      activeTabs: {},
-      selectDeptObj: {},
+      loadCureData: {}, // echarts数据
+      loadCureTabs: {}, //
+      activeTabs: {}, // 选中的echarts线条
+      selectDeptObj: {}, // 选中的场
+      activeProject: {}, // 选中的场站类型
+      countProgress: 0, // echarts当前在第几页
+      projectEcharts: {}, // 按照场站类型分类，用来做echarts翻页
+      activeEchartsNum: '', // echarts翻页选中的曲线编码
     };
   }
   shouldComponentUpdate(nextProps, nextState) {
@@ -30,6 +77,9 @@ class Echarts extends React.Component {
       nextState.spinLoading = true;
       this.getLoadCures();
     }
+    if (nextProps.activeProject !== nextState.activeProject) {
+      nextState.activeProject = nextProps.activeProject;
+    }
     return true;
   }
   async componentDidMount() {
@@ -37,6 +87,7 @@ class Echarts extends React.Component {
     if (!this.props.data) {
       await this.getLoadCures();
     }
+    this.onInit();
   }
 
   componentWillUnmount() {
@@ -44,6 +95,29 @@ class Echarts extends React.Component {
     clearTimeout(this.timer);
     this.myChart?.dispose();
   }
+
+  onInit = () => {
+    const { loadCureData = {} } = this.state;
+    const { selectDeptObj = {} } = this.props;
+    let obj = { fd: [], gf: [] },
+      projectEcharts = {},
+      activeEchartsNum = '';
+    Object.keys(loadCureData || {})?.forEach(l => {
+      if (obj[l]) obj[l].unshift(l);
+      if (obj[projectTypeCodeModal[selectDeptObj[l]?.projectType]])
+        obj[projectTypeCodeModal[selectDeptObj[l]?.projectType]].push(l);
+    });
+    Object.keys(obj)?.forEach(o => {
+      if (obj[o]?.length) {
+        activeEchartsNum = o;
+        projectEcharts[o] = _.chunk(obj[o], 5);
+      }
+    });
+    this.setState({
+      projectEcharts,
+      activeEchartsNum,
+    });
+  };
 
   onResizeChange = () => {
     this.timer = setTimeout(() => {
@@ -54,7 +128,7 @@ class Echarts extends React.Component {
 
   initEcharts = () => {
     const { selectDeptObj = {}, menuCode = '' } = this.props || {};
-    const { loadCureData = {} } = this.state;
+    const { loadCureData = {}, activeProject = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
     }
@@ -63,7 +137,7 @@ class Echarts extends React.Component {
       let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'all'
         : Object.keys(selectDeptObj)[0] || '';
-      this.setOption(loadCureData[deptN] || {});
+      this.setOption(loadCureData[activeProject?.key || deptN] || {});
     }
   };
 
@@ -85,16 +159,22 @@ class Echarts extends React.Component {
       let loadCureTabs = { all: {} },
         loadCureData = { all: {} };
       res?.dataList?.forEach(l => {
-        const { nowNodeList = [], curvelist = [] } = l?.deptData;
+        const { nowNodeList = [], curvelist = [], projectType = '' } = l?.deptData || {};
+        loadCureTabs[projectTypeCodeModal[projectType]] = {};
+        loadCureData[projectTypeCodeModal[projectType]] = {};
         let nodeObj = {},
           dataObj = {};
         nowNodeList?.forEach(n => {
           const s = { ...n, value: Number(n?.value || 0) };
           nodeObj[n?.businessKey] = { ...s };
-          if (loadCureTabs.all[n?.businessKey]) {
-            loadCureTabs.all[n?.businessKey].value += s?.value || 0;
-          } else {
+          if (!loadCureTabs.all[n?.businessKey]) {
             loadCureTabs.all[n?.businessKey] = { ...s };
+          }
+          if (loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey]) {
+            loadCureTabs.all[n?.businessKey].value += s?.value || 0;
+            loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey].value += s?.value || 0;
+          } else {
+            loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey] = { ...s };
           }
         });
 
@@ -105,22 +185,40 @@ class Echarts extends React.Component {
           );
           const s = { ...n, listObj: { ...timeObj } };
           dataObj[n?.businessKey] = { ...s };
-          if (loadCureData.all[n?.businessKey]) {
+          if (!loadCureData.all[n?.businessKey]) {
+            loadCureData.all[n?.businessKey] = JSON.parse(JSON.stringify(s));
             n?.curveNodeDataList?.forEach(tl => {
-              if (loadCureData.all[n?.businessKey]?.listObj[tl?.title]) {
-                loadCureData.all[n?.businessKey].listObj[tl?.title].value += Number(tl?.value || 0);
-              } else {
+              if (!loadCureData.all[n?.businessKey]?.listObj[tl?.title]) {
                 loadCureData.all[n?.businessKey].listObj[tl?.title] = { ...n };
               }
             });
+          }
+          if (loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]) {
+            n?.curveNodeDataList?.forEach(tl => {
+              if (
+                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]?.listObj[tl?.title]
+              ) {
+                loadCureData.all[n?.businessKey].listObj[tl?.title].value += Number(tl?.value || 0);
+                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey].listObj[
+                  tl?.title
+                ].value += Number(tl?.value || 0);
+              } else {
+                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey].listObj[
+                  tl?.title
+                ] = { ...n };
+              }
+            });
           } else {
-            loadCureData.all[n?.businessKey] = JSON.parse(JSON.stringify(s));
+            loadCureData[projectTypeCodeModal[projectType]][n?.businessKey] = JSON.parse(
+              JSON.stringify(s),
+            );
           }
         });
         loadCureTabs[l?.deptNum] = { ...nodeObj };
         loadCureData[l?.deptNum] = { ...dataObj };
       });
       this.loadCureData = loadCureData;
+
       this.setState(
         {
           spinLoading: false,
@@ -141,55 +239,175 @@ class Echarts extends React.Component {
 
   echartsChange = (slide = {}) => {
     const { selectDeptObj = {}, menuCode = '' } = this.props || {};
-    let activeTabs = { ...this.state.activeTabs },
+    const { activeProject = {}, activeTabs = {}, activeEchartsNum = '' } = this.state;
+    let _activeTabs = { ...activeTabs },
       deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'all'
         : Object.keys(selectDeptObj)[0] || '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
 
-    if (activeTabs[slide?.businessKey]) {
-      delete activeTabs[slide?.businessKey];
-      loadCureData[deptN][slide?.businessKey] = this.state.loadCureData[deptN][slide?.businessKey];
+    if (_activeTabs[slide?.businessKey]) {
+      delete _activeTabs[slide?.businessKey];
+      loadCureData[activeEchartsNum || activeProject?.key || deptN][
+        slide?.businessKey
+      ] = this.state.loadCureData[activeEchartsNum || activeProject?.key || deptN][
+        slide?.businessKey
+      ];
     } else {
-      activeTabs[slide?.businessKey] = { ...slide };
-      delete loadCureData[deptN][slide?.businessKey];
+      _activeTabs[slide?.businessKey] = { ...slide };
+      delete loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.businessKey];
     }
     this.loadCureData = loadCureData;
-    this.setOption(loadCureData[deptN] || {});
+    this.setOption(loadCureData[activeEchartsNum || activeProject?.key || deptN] || {});
     this.setState({
-      activeTabs,
+      activeTabs: _activeTabs,
     });
   };
 
+  // 翻页
+  pageTurning = (m, s) => {
+    let { countProgress = 0 } = this.state;
+    if (!countProgress || countProgress === s) return;
+    this.setState({
+      countProgress: m ? countProgress++ : countProgress--,
+    });
+  };
+
+  // 切换echarts
+  activeEchartsChange = (deptNum = '') => {
+    if (deptNum === this.state.activeEchartsNum) return;
+    this.setOption(this.state.loadCureData[deptNum] || {});
+    this.setState({
+      activeEchartsNum: deptNum,
+      activeTabs: {},
+    });
+  };
+
+  // 切换场站类型
+  projectChange = (obj = {}) => {
+    if (obj?.key === this.state.activeProject?.key) return;
+    this.setState({
+      activeEchartsNum: obj?.key || '',
+      activeTabs: {},
+      activeProject: obj,
+    });
+  };
+
+  // 动画
+  renderQueueAnim = (list = [], ind) => {
+    const { loadCureData = {}, activeEchartsNum = '' } = this.state;
+    const { selectDeptObj = {} } = this.props;
+    return (
+      <QueueAnim
+        className={styles.marquee_animate_wrap}
+        type={['right', 'left']}
+        ease={['easeOutQuart', 'easeInOutQuart']}
+        key={ind}
+      >
+        {list?.map(l => {
+          const data = loadCureData[l] || {};
+          return (
+            <CurveEcharts
+              key={l}
+              changeEcharts={this.activeEchartsChange.bind(this)}
+              data={data}
+              id={l}
+              activeEchartsNum={activeEchartsNum}
+              activeDept={selectDeptObj[l] || {}}
+            />
+          );
+        })}
+      </QueueAnim>
+    );
+  };
+
+  renderEchartsTabs = (list = []) => {
+    const { countProgress = 0 } = this.state;
+    return (
+      <div className={styles.container_echartstabs_con}>
+        {this.renderQueueAnim(list[countProgress], countProgress)}
+      </div>
+    );
+  };
+
   render() {
-    const { loadCureTabs = {}, spinLoading, activeTabs = {} } = this.state;
-    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
+    const {
+      loadCureTabs = {},
+      spinLoading,
+      activeTabs = {},
+      activeProject = {},
+      countProgress = 0,
+      projectEcharts = {},
+      activeEchartsNum = '',
+    } = this.state;
+    const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
+      isCore = activeTab?.key === 'glqx' && echartsMenuCodeModal.includes(menuCode);
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-      ? 'all'
-      : Object.keys(selectDeptObj)[0] || '';
+        ? 'all'
+        : Object.keys(selectDeptObj)[0] || '',
+      renderProjectEcharts =
+        Object.values(projectEcharts)?.length === 1
+          ? Object.values(projectEcharts)[0]
+          : projectEcharts[activeProject?.key] || [];
     if (spinLoading) return <SpinLoading />;
     return (
       <div className={styles.container}>
+        {isCore && Object.keys(selectDeptObj)?.length > 1 ? (
+          <div className={styles.container_project}>
+            <ProjectType
+              projectChange={this.projectChange.bind(this)}
+              activeProject={activeProject}
+            />
+          </div>
+        ) : null}
         <div className={styles.container_tabs}>
-          {_.map(Object.values(loadCureTabs[deptN] || {}), l => {
-            return (
-              <div
-                className={`${styles.container_tabs_slide} ${
-                  activeTabs[l?.businessKey] ? styles.container_tabs_activeSlide : ''
-                }`}
-                key={l?.businessKey}
-                onClick={() => this.echartsChange(l)}
-              >
-                <div className={styles.cts_title}>
-                  <span style={{ background: l?.curveStyle?.color }} />
-                  {l?.name || ''}({l?.unitName || ''})
+          {_.map(
+            Object.values(loadCureTabs[activeEchartsNum || activeProject?.key || deptN] || {}),
+            l => {
+              return (
+                <div
+                  className={`${styles.container_tabs_slide} ${
+                    activeTabs[l?.businessKey] ? styles.container_tabs_activeSlide : ''
+                  }`}
+                  key={l?.businessKey}
+                  onClick={() => this.echartsChange(l)}
+                >
+                  <div className={styles.cts_title}>
+                    <span style={{ background: l?.curveStyle?.color }} />
+                    {l?.name || ''}({l?.unitName || ''})
+                  </div>
+                  <div className={styles.cts_val}>{l?.value?.toFixed(2)}</div>
                 </div>
-                <div className={styles.cts_val}>{l?.value?.toFixed(2)}</div>
-              </div>
-            );
-          })}
+              );
+            },
+          )}
         </div>
         <div className={styles.container_echarts} ref={this.echartsRef} />
+        {isCore ? (
+          <div className={styles.container_echartstabs}>
+            <div
+              className={`${styles.container_echartstabs_last} ${styles.container_echartstabs_icon}`}
+            >
+              <MyIcon
+                type="iconios-arrow-down"
+                className={`${styles.cutStyle} ${countProgress === 0 ? styles.disable : ''}`}
+                onClick={() => this.pageTurning(0)}
+              />
+            </div>
+            {this.renderEchartsTabs(renderProjectEcharts)}
+            <div
+              className={`${styles.container_echartstabs_next} ${styles.container_echartstabs_icon}`}
+            >
+              <MyIcon
+                type="iconios-arrow-down"
+                className={`${styles.cutStyle} ${
+                  countProgress === renderProjectEcharts?.length - 1 ? styles.disable : ''
+                }`}
+                onClick={() => this.pageTurning(1, renderProjectEcharts?.length - 1)}
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
     );
   }

@@ -4,11 +4,7 @@ import { iconUrl } from '@/pages/helper';
 import { STATUS_ENUM, isEmpty } from './helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import {
-  eventCodeModal,
-  FAN_STATUS_ENUM,
-  MARKER_LABEL_ICON,
-} from '@/pages/CentralizedControl/helper';
+import { FAN_STATUS_ENUM, MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
 import ToolTipHoc from '@/components/TooltipHoc';
 import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
 
@@ -23,22 +19,23 @@ class ModSingel extends Component {
   }
 
   _flotationRender = slide => {
-    let eventPerson =
-      currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]] || {}; //处理人
+    let eventPerson = slide?.eventObj?.fault
+      ? currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]]
+      : {}; //处理人
     return (
       <div className={styles.martFloat}>
         <div className={styles.martTitle}>
           <div>
-            <span style={{ color: STATUS_ENUM[slide?.state]?.color || '' }}>
+            <span style={{ color: STATUS_ENUM[slide?.status]?.color || '' }}>
               {slide?.name || ''}
             </span>
-            {slide?.eventObj[eventCodeModal.limitRun]?.length ? (
+            {slide?.eventObj?.limitRun?.length ? (
               <MyIcon
-                type={MARKER_LABEL_ICON[eventCodeModal.limitRun]?.iconName || ''}
+                type={MARKER_LABEL_ICON?.limitRun?.iconName || ''}
                 className={styles.allIcon}
                 style={{
-                  color: MARKER_LABEL_ICON[eventCodeModal.limitRun]?.color || '',
-                  border: `1px solid ${MARKER_LABEL_ICON[eventCodeModal.limitRun]?.color || ''}`,
+                  color: MARKER_LABEL_ICON?.limitRun?.color || '',
+                  border: `1px solid ${MARKER_LABEL_ICON?.limitRun?.color || ''}`,
                 }}
               />
             ) : null}
@@ -105,10 +102,10 @@ class ModSingel extends Component {
       <div
         className={[
           styles.contentList,
-          STATUS_ENUM[val?.state || '']?.name || '', //风机运行状态
+          STATUS_ENUM[val?.status || '']?.name || '', //风机运行状态
           singelShow && singelShow.length
             ? !isCheck
-              ? val?.state === FAN_STATUS_ENUM.FAN_STATUS_ENUM_WRONG_PLAN_SHUT_DOWN
+              ? val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_WRONG_PLAN_SHUT_DOWN
                 ? styles.unCheck
                 : styles.unSecond
               : ''
@@ -120,9 +117,9 @@ class ModSingel extends Component {
         }}
         id="ModSingel"
       >
-        {!STATUS_ENUM[val?.state || '']?.allBord ? (
+        {!STATUS_ENUM[val?.status || '']?.allBord ? (
           <div
-            style={{ background: STATUS_ENUM[val?.state]?.leftColor || '' }}
+            style={{ background: STATUS_ENUM[val?.status]?.leftColor || '' }}
             className={styles.contentLeft}
           />
         ) : null}
@@ -153,7 +150,7 @@ class ModSingel extends Component {
               <span>{val?.modelInfo?.WT51?.unit || val?.modelInfo?.active_power?.unit || ''}</span>
             </div>
           </div>
-          {val?.state === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN && (
+          {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN && (
             <ScheduleStip val={val?.powerPercentage || 0} size={'small'} />
           )}
         </div>

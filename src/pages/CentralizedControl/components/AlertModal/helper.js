@@ -86,44 +86,77 @@ export const TABLE_HEADER = [
   },
 ];
 
-export const SELECT_SUCCESS_LIST_ENUM = [
-  {
-    label: 'all',
-    value: '全部',
-    code: '',
-  },
-  {
-    label: 'success',
-    value: '已确认',
-    code: '1',
-  },
-  {
-    label: 'no',
-    value: '未确认',
-    code: '0',
-  },
-  {
-    label: 'clear',
-    value: '已清除',
-    code: '2',
-  },
-];
-
 export const SELECT_LIST_ENUM = {
-  ENUM_DEPT: {
-    code: 'dept',
-    name: '场站',
-    list: [],
+  dept: {
+    key: 'dept',
+    type: 'select',
+    defaultValue: 'whole',
+    list: [
+      {
+        label: 'whole',
+        value: '全部',
+        code: '',
+      },
+    ],
   },
-  ENUM_SUCCESS: {
-    code: 'success',
-    name: '确认',
-    list: SELECT_SUCCESS_LIST_ENUM,
+  success: {
+    key: 'success',
+    type: 'select',
+    defaultValue: 'whole',
+    list: [
+      {
+        label: 'whole',
+        value: '全部',
+        code: '',
+      },
+      {
+        label: 'success',
+        value: '已确认',
+        code: '1',
+      },
+      {
+        label: 'no',
+        value: '未确认',
+        code: '0',
+      },
+      {
+        label: 'clear',
+        value: '已清除',
+        code: '2',
+      },
+    ],
+  },
+  time: {
+    key: 'time',
+    type: 'time',
+    defaultBeginTime: null,
+    defaultEndTime: null,
+  },
+};
+
+export const menuCodeSelectModal = {
+  StationMonitor: [SELECT_LIST_ENUM.success, SELECT_LIST_ENUM.time],
+  CenterMonitor: Object.values(SELECT_LIST_ENUM),
+};
+export const menuCodeSelectDataModal = {
+  StationMonitor: {
+    success: {
+      label: 'no',
+      value: '未确认',
+      code: '0',
+    },
+  },
+  CenterMonitor: {
+    success: {
+      label: 'no',
+      value: '未确认',
+      code: '0',
+    },
   },
 };
 
 export const BTN_OBJ_ENUM = {
-  success: {
+  EDIT: {
     obj: {
       0: {
         text: '确认成功',
@@ -155,7 +188,7 @@ export const BTN_OBJ_ENUM = {
     },
     paramsType: 'EDIT',
   },
-  clear: {
+  DEL: {
     obj: {
       1: {
         text: '已清除',

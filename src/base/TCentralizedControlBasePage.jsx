@@ -105,7 +105,8 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
     };
     let response = await getStationInformation(params);
 
-    if (response?.statusCode === HttpCode.SUCCESS && response?.dataList?.length) {
+    if (response?.statusCode === HttpCode.SUCCESS) {
+      if (!response?.dataList?.length) return;
       this.setState({
         deptOptionTabs: response?.dataList || [],
         optionPageInfo: response?.dataList[0] || {},

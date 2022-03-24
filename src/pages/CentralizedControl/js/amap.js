@@ -1,9 +1,4 @@
-import {
-  REVEAL_DATA,
-  assetCodeModal,
-  MARKER_LABEL_ICON,
-  eventCodeModal,
-} from '@/pages/CentralizedControl/helper';
+import { REVEAL_DATA, assetCodeModal, MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
 import styles from './amap.less';
 import { ImageRes } from '@/assets/img/control';
 import { currency } from '@/pages/CentralizedControl/js/currency';
@@ -26,7 +21,7 @@ export function _renderMarkerContent(curData = {}, activeAsset) {
           }
         `}">
         <img
-          src=${REVEAL_DATA[curData?.state]?.url || REVEAL_DATA.run.url}
+          src=${REVEAL_DATA[curData?.status]?.url || REVEAL_DATA.run.url}
           class=${styles.marker_content_img}
         />
         <img
@@ -42,7 +37,7 @@ export function _renderMarkerContent(curData = {}, activeAsset) {
 
 export function _renderMarkerText(curData = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
-  let dom = `<div class=${styles.marker_content_text} style="color: ${REVEAL_DATA[asset?.state]
+  let dom = `<div class=${styles.marker_content_text} style="color: ${REVEAL_DATA[asset?.status]
     ?.color || '#ffffff'}">1</div>`;
   return dom;
 }
@@ -65,17 +60,17 @@ ${Object.keys(asset?.eventObj || {})
 // 信息窗体
 export function _renderMarkerInfo(curData = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
-  let scheduleInfo =
-    currency?.eventObj[curData?.eventObj?.fault[curData?.eventObj?.fault?.length - 1]] || {}; //处理人
+  let scheduleInfo = asset?.eventObj?.fault
+    ? currency?.eventObj[asset?.eventObj?.fault[asset?.eventObj?.fault?.length - 1] || 0]
+    : {}; //处理人
   let dom = `<div class=${styles.marker_content_info}>
 <div class=${styles.mci_top}>
 <div class=${styles.mci_top_name}>
-<span style='color: ${REVEAL_DATA[asset?.state]?.color || REVEAL_DATA.run.color}'>
+<span style='color: ${REVEAL_DATA[asset?.status]?.color || REVEAL_DATA.run.color}'>
 ${curData?.name || ''}
 ${
-  asset?.eventObj[eventCodeModal.limitRun]?.length
-    ? `<img class="${styles.mtn_xdyx}" src=${MARKER_LABEL_ICON[eventCodeModal.limitRun]?.icon ||
-        ''} />`
+  asset?.eventObj?.limitRun?.length
+    ? `<img class="${styles.mtn_xdyx}" src=${MARKER_LABEL_ICON?.limitRun?.icon || ''} />`
     : ''
 }
 </span>
@@ -110,13 +105,17 @@ ${Object.keys(asset?.eventObj || {})
                }
 </div>
 </div>
-${curData?.modelInfo
-  ?.map(m => {
-    return `<div class=${styles.mci_modal} key=${m?.unitName}>
+${
+  curData?.modelInfo?.length
+    ? curData?.modelInfo
+        ?.map(m => {
+          return `<div class=${styles.mci_modal} key=${m?.unitName}>
 <span>${m?.name || ''}</span>
 <span>${asset[m?.businessKey]}${m?.unitName || ''}</span>
 </div>`.split(',');
-  })
-  .join('')}</div>`;
+        })
+        .join('')
+    : ''
+}</div>`;
   return dom;
 }

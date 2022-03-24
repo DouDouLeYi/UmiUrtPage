@@ -136,8 +136,8 @@ class Photovoltaic extends React.Component {
                 <div className={styles.pss_parts_num}>({d?.count || 0})</div>
               </div>
               <div className={styles.pss_status}>
-                {_.map(Object.keys({ ...(d?.stateObj || {}) }) || [], s => {
-                  const slide = d?.stateObj[s],
+                {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], s => {
+                  const slide = d?.statusObj[s],
                     _enums = EQUIPMENT_STATUS_INFO[slide?.status];
                   return (
                     <div

@@ -98,7 +98,7 @@ class TableListCom extends React.Component {
                                     <>
                                       <span
                                         style={{
-                                          background: REVEAL_DATA[item?.state]?.color || '',
+                                          background: REVEAL_DATA[item?.status]?.color || '',
                                         }}
                                       />
                                       {item.realState || ''}

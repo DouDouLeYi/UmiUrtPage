@@ -88,7 +88,7 @@ const Matrix = (props = {}) => {
 
   const renderHeader = () => {
     const { viewType = '', activeStatus = {}, assetObj = {}, statusObj = {} } = state;
-    const showStatusObj = statusObj?.G0001?.stateObj || {};
+    const showStatusObj = statusObj?.G0001?.statusObj || {};
     return (
       <div className={styles.container_header}>
         <div className={styles.container_header_left}>
@@ -208,25 +208,27 @@ const Matrix = (props = {}) => {
                 })}
               </div>
             </div>
-            {lineSlide?.isOpen
-              ? lineSlide?.children?.map(val => {
-                  const itemData = assetObj[val] || {};
-                  return (
-                    <Fragment key={val}>
-                      <ModSingel
-                        val={itemData}
-                        height={height}
-                        width={width}
-                        handelDoubleTab={handelDoubleTab}
-                        key={val}
-                        handelTab={handelTab}
-                        isShowFloat={true}
-                        singelShow={state.selectAsset}
-                      />
-                    </Fragment>
-                  );
-                })
-              : null}
+            <div className={styles.cll_list}>
+              {lineSlide?.isOpen
+                ? lineSlide?.children?.map(val => {
+                    const itemData = assetObj[val] || {};
+                    return (
+                      <Fragment key={val}>
+                        <ModSingel
+                          val={itemData}
+                          height={height}
+                          width={width}
+                          handelDoubleTab={handelDoubleTab}
+                          key={val}
+                          handelTab={handelTab}
+                          isShowFloat={true}
+                          singelShow={state.selectAsset}
+                        />
+                      </Fragment>
+                    );
+                  })
+                : null}
+            </div>
           </div>
         );
       });

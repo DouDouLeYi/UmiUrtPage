@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, Fragment } from 'react';
+import React, { useEffect, useRef, Fragment, forwardRef } from 'react';
 import { getOption, FINISH_STATUS, PLAN_ENUM, PLAN_TEXT } from './helper';
 import { useReactive, useInterval } from 'ahooks';
 import hocModal from '@/components/ModalHoc';
@@ -80,7 +80,7 @@ function DishCom(props) {
   );
 }
 
-function SideGzgz() {
+const SideGzgz = forwardRef(() => {
   const contextValue = React.useContext(ThemeContext);
   const { selectDeptObj = {}, menuCode = '' } = contextValue || {};
   const state = useReactive({
@@ -88,7 +88,20 @@ function SideGzgz() {
     interval: 60000,
   });
 
+  const getData = async () => {
+    const response = await listBusinessValues({
+      modularCode: 'loadCure',
+      assetNumList: [],
+      deptNumList: [...Object.keys(selectDeptObj || {})],
+      menuCode: menuCode || '',
+    });
+    if (response.statusCode === HttpCode.SUCCESS) {
+      state.planObj = response?.dataList || [];
+    }
+  };
+
   useEffect(() => {
+    getData();
     return () => {
       state.interval = null;
     };
@@ -96,22 +109,18 @@ function SideGzgz() {
 
   useInterval(
     async () => {
-      const response = await listBusinessValues({
-        modularCode: 'loadCure',
-        assetNumList: [],
-        deptNumList: [...Object.keys(selectDeptObj || {})],
-        menuCode: menuCode || '',
-      });
-      if (response.statusCode === HttpCode.SUCCESS) {
-        state.planObj = response?.dataList || [];
-      }
+      await getData();
     },
     state.interval,
     { immediate: false },
   );
 
   return (
-    <div className={styles.WorkProgress_wrap}>
+    <div
+      className={`${styles.WorkProgress_wrap} ${
+        !state.planObj?.plan ? styles.WorkProgress_empty : ''
+      }`}
+    >
       {state.planObj?.plan ? (
         <Fragment>
           <DishCom planObj={state.planObj?.plan || {}} planText={PLAN_ENUM.PLAN} />
@@ -122,6 +131,6 @@ function SideGzgz() {
       )}
     </div>
   );
-}
+});
 
 export default SideGzgz;

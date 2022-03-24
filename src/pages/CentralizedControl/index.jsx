@@ -28,7 +28,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
     super(props);
     this.state.alertObj = {};
     this.state.alertLoading = {};
-    this.state.choice = true;
     this.state.comLoading = true;
   }
 
@@ -56,12 +55,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
     currency.destroy();
   }
 
-  setChoice = bol => {
-    this.setState({
-      choice: bol,
-    });
-  };
-
   initData = async () => {
     const { menuCode = '' } = this.props;
     const { selectDeptObj = {} } = this.state;
@@ -80,11 +73,12 @@ class CentralizedControl extends TCentralizedControlBasePage {
     });
     deptRes = await currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj || {}),
-      thirdClassList: Object.keys(statusRes[deptN] || {}),
+      thirdClassList: [Object.keys(statusRes[deptN] || {})[0]],
       menuCode,
       size: 1,
       modularCode: 'assetMatrix',
     });
+    this.setOptionChoice(true);
     this.setState({
       ...deptRes,
     });
@@ -157,7 +151,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
             {this.state?.comLoading ? (
               <SpinLoading />
             ) : (
-              <ComPage {...this.props} {...this.state} setChoice={this.setChoice.bind(this)} />
+              <ComPage
+                {...this.props}
+                {...this.state}
+                setChoice={this.setOptionChoice.bind(this)}
+              />
             )}
           </div>
         </div>
@@ -184,4 +182,5 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
 export default connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
+  buttonPermissions: global?.configure?.buttonPermissions || [],
 }))(CentralizedControl);

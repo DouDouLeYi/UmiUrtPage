@@ -17,6 +17,22 @@ export async function getAlertType(params) {
   });
 }
 
+// 告警导出
+export async function getAlertExport(params) {
+  return request('/common-monitor/common/alert/export', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 告警批量编辑
+export async function getAlertEdit(params) {
+  return request('/common-monitor/common/alert/batch/edit', {
+    method: 'POST',
+    data: params,
+  });
+}
+
 // 页面视图
 export async function getStationInformation(params) {
   return request('/common-monitor/deptView/getDeptView', {

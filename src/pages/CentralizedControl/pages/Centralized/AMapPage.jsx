@@ -24,7 +24,7 @@ class AMapPage extends React.Component {
     this.deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
-    const statusObj = currency?.statusObj[this.deptN]?.G0001?.stateObj || {};
+    const statusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
     this.state = {
       alertLoading: true,
       alertObj: {},
@@ -54,7 +54,7 @@ class AMapPage extends React.Component {
 
   getDeptDatas = () => {
     this.setState({
-      statusObj: currency?.statusObj[this.deptN]?.G0001?.stateObj || {},
+      statusObj: currency?.statusObj[this.deptN]?.G0001?.statusObj || {},
     });
   };
 

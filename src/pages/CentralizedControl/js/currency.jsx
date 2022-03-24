@@ -142,18 +142,18 @@ class Currency {
       res?.data?.forEach(d => {
         this.statusObj[d?.deptNum] = {};
         d?.dataList?.forEach(s => {
-          let stateObj = {},
+          let statusObj = {},
             count = 0;
           s?.stateData?.forEach(t => {
-            stateObj[t?.status] = { ...t };
+            statusObj[t?.status] = { ...t };
             count += t?.count || 0;
           });
-          this.statusObj[d?.deptNum][s?.assetType] = { ...s, stateObj, count };
+          this.statusObj[d?.deptNum][s?.assetType] = { ...s, statusObj, count };
           if (!this.statusObj.all[s?.assetType])
-            this.statusObj.all[s?.assetType] = { ...s, stateObj, count };
+            this.statusObj.all[s?.assetType] = { ...s, statusObj, count };
           else {
             s?.stateData?.forEach(t => {
-              this.statusObj.all[s?.assetType].stateObj[t?.status].count += t?.count || 0;
+              this.statusObj.all[s?.assetType].statusObj[t?.status].count += t?.count || 0;
               this.statusObj.all[s?.assetType].count += t?.count || 0;
             });
           }

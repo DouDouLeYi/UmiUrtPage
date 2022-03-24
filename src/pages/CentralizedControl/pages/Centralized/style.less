@@ -148,7 +148,10 @@
     }
   }
   &_list {
+    display: flex;
     flex-grow: 1;
+    flex-wrap: wrap;
+    align-content: flex-start;
     width: 100%;
     &_line {
       .cll_header {
@@ -188,6 +191,10 @@
             }
           }
         }
+      }
+      .cll_list {
+        display: flex;
+        flex-wrap: wrap;
       }
     }
   }

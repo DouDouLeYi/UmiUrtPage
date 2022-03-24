@@ -2,6 +2,17 @@ import moment from 'moment';
 import { ImageRes } from '@/assets/img/control';
 import { isTRDate } from '#/utils/attribute';
 
+export const projectTypeCodeModal = {
+  风电: 'fd',
+  光伏: 'gf',
+  储能: 'cn',
+};
+
+export const echartsMenuCodeModal = ['CenterMonitor'];
+
+const formatVal = 'YYYY/MM/DD HH:mm:ss',
+  TIME_FORMAT = 'YYYY/MM/DD HH:mm';
+
 export const getOptions = function(obj = {}) {
   const seriesOpt = {
     lineStyle: {
@@ -22,9 +33,7 @@ export const getOptions = function(obj = {}) {
 
   let yAxis = {},
     seriesData = [],
-    isD = Object.keys(obj)?.length,
-    formatVal = 'YYYY/MM/DD HH:mm:ss',
-    TIME_FORMAT = 'YYYY/MM/DD HH:mm';
+    isD = Object.keys(obj)?.length;
 
   if (!isD) yAxis = { 1: { type: 'value' } };
   Object.values(obj)?.forEach(val => {
@@ -132,6 +141,78 @@ export const getOptions = function(obj = {}) {
         return str;
       },
     },
+    series: seriesData,
+  };
+};
+
+export const getSwiperEcharts = function(obj = {}, text = '') {
+  const seriesOpt = {
+    lineStyle: {
+      width: 1,
+    },
+    symbolSize: 2,
+    itemStyle: {
+      emphasis: {
+        // 鼠标经过时：
+        padding: 1,
+        borderWidth: 2.5,
+      },
+    },
+    smooth: true,
+    type: 'line',
+    showSymbol: false,
+  };
+
+  let seriesData = [],
+    isD = Object.keys(obj)?.length;
+
+  Object.values(obj)?.forEach(val => {
+    seriesData.push({
+      ...seriesOpt,
+      name: val?.name || '',
+      data: Object.values(val?.listObj)?.map(bal => {
+        let nameStr = isTRDate(Number(bal.title))
+          ? moment(Number(bal.title)).format(TIME_FORMAT)
+          : bal.title;
+        return { name: nameStr, value: [nameStr, bal.value] };
+      }),
+      ...(val?.curveStyle || {}),
+    });
+  });
+
+  return {
+    title: {
+      text,
+      left: 'center',
+      bottom: 0,
+      textStyle: {
+        color: '#fff',
+        fontSize: 11,
+        fontWeight: 'normal',
+      },
+    },
+    grid: {
+      containLabel: true,
+      left: !isD ? '6%' : 0,
+      right: !isD || isD === 1 ? '6%' : 0,
+      top: '10%',
+      bottom: '5%',
+    },
+    xAxis: {
+      type: 'time',
+      boundaryGap: false,
+      show: false,
+    },
+    yAxis: [
+      {
+        type: 'value',
+        show: false,
+      },
+      {
+        type: 'value',
+        show: false,
+      },
+    ],
     series: seriesData,
   };
 };
