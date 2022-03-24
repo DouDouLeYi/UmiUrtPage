@@ -32,6 +32,7 @@ const ControlSlide = (props = {}) => {
 
   const countChange = (obj = {}) => {
     const Comps = controlCodeHocModal[obj?.businessKey]?.Comps || null;
+    console.log(obj, props);
     if (Comps) {
       hocModal.show(
         {
@@ -40,6 +41,20 @@ const ControlSlide = (props = {}) => {
           type: '',
           columns,
           controlActiveData: obj,
+          eventSelectData: {
+            assetNum: '',
+            assetType: 'generate',
+            eventState: 'notEliminated',
+            eventType: 'fault',
+          },
+          apiParams: {
+            eventState: 'notEliminated',
+            eventType: 'fault',
+            assetType: 'all',
+            deptNum: '01002039',
+            modularCode: 'CommonJobTrackingTwoPagesEvent',
+          },
+          ...(controlCodeHocModal[obj?.businessKey] || {}),
         },
         Comps,
       );

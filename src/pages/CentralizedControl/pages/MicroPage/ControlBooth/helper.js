@@ -1,5 +1,5 @@
 import { STATIC_PARAMS } from '@/pages/Centralized/helper';
-import EventFlow from '@/pages/Centralized/AirForce/components/EventFlow';
+import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
 import TableListCom from '@/pages/CentralizedControl/components/TableList';
 
 export const controlCodeHocModal = {
@@ -15,7 +15,7 @@ export const controlCodeHocModal = {
     Comps: EventFlow,
     SheBei: STATIC_PARAMS.STATIC_ALL,
     eventState: STATIC_PARAMS.STATIC_NOTELIMINATED,
-    dicUrl: '/new-control/secondary/console',
+    dicUrl: '/common-monitor/common/jobTracking/getAssetWorkTracking',
   },
 };
 
