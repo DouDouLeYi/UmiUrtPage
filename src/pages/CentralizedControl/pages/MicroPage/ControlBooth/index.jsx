@@ -4,12 +4,13 @@ import { useSetState } from 'ahooks';
 import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { controlCodeHocModal, columns } from './helper';
+import { controlCodeHocModal, columns, eventIdModal } from './helper';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import QueueAnim from 'rc-queue-anim';
 import hocModal from '@/components/ModalHoc';
 import emitter from '#/utils/events';
 import { ImageRes } from '@/assets/img/control';
+import { ThemeContext } from '@/pages/CentralizedControl/helper';
 
 const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
 
@@ -26,13 +27,21 @@ const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
 const ControlSlide = (props = {}) => {
   const { data, controlBoothObj = {} } = props;
 
-  const slideChange = (obj = {}) => {
-    props?.changeData && props?.changeData(obj);
+  const slideChangeName = (obj = {}, code) => {
+    if (obj?.disableOp) return;
+    let dataObj = { ...obj };
+
+    if ((!dataObj?.leftIcon && !dataObj?.root) || code === 2)
+      dataObj.defaultClick = !dataObj?.defaultClick;
+    if (code === 1) dataObj.defaultOpen = !dataObj?.defaultOpen;
+    props?.changeData && props?.changeData(dataObj, code);
   };
 
   const countChange = (obj = {}) => {
-    const Comps = controlCodeHocModal[obj?.businessKey]?.Comps || null;
-    console.log(obj, props);
+    const Comps = controlCodeHocModal[obj?.businessKey]?.Comps || null,
+      parentEventType = eventIdModal.eventType[obj?.parentId],
+      eventType = eventIdModal.eventType[obj?.id];
+
     if (Comps) {
       hocModal.show(
         {
@@ -41,22 +50,32 @@ const ControlSlide = (props = {}) => {
           type: '',
           columns,
           controlActiveData: obj,
-          eventSelectData: {
-            assetNum: '',
-            assetType: 'generate',
-            eventState: 'notEliminated',
-            eventType: 'fault',
-          },
-          apiParams: {
-            eventState: 'notEliminated',
-            eventType: 'fault',
-            assetType: 'all',
-            deptNum: '01002039',
-            modularCode: 'CommonJobTrackingTwoPagesEvent',
-          },
           ...(controlCodeHocModal[obj?.businessKey] || {}),
         },
         Comps,
+      );
+    } else if (eventType || parentEventType) {
+      hocModal.show(
+        {
+          title: '事件',
+          closeIcon: ImageRes.close,
+          controlActiveData: obj,
+          eventSelectData: {
+            assetNum: '',
+            assetType: parentEventType ? obj?.businessKey : 'all',
+            eventState: 'notEliminated',
+            eventType: eventType || parentEventType,
+          },
+          apiParams: {
+            eventState: 'notEliminated',
+            eventType: eventType || parentEventType,
+            assetType: parentEventType ? obj?.businessKey : 'all',
+            deptNum: Object.keys(props?.selectDeptObj || {})[0] || '',
+            modularCode: 'CommonJobTrackingTwoPagesEvent',
+          },
+          ...controlCodeHocModal.EventEn,
+        },
+        controlCodeHocModal.EventEn.children.Comps,
       );
     }
   };
@@ -64,7 +83,7 @@ const ControlSlide = (props = {}) => {
   return (
     <div className={styles.ccs}>
       {data?.map(d => {
-        const slide = controlBoothObj[d?.businessKey] || {};
+        const slide = d || controlBoothObj[d?.businessKey] || {}; // TODO
         return (
           <div
             className={`${styles.ccs_slide} ${slide?.parentId === -1 ? styles.ccs_line : ''}`}
@@ -74,40 +93,47 @@ const ControlSlide = (props = {}) => {
               className={`
               ${styles.ccs_slide_title}
               ${slide?.parentId === -1 ? styles.ccs_slide_bigtitle : ''}
-              ${slide.root ? styles.ccs_slide_padtitle : ''}
+              ${!slide.root ? styles.ccs_slide_padtitle : ''}
             `}
               style={{
-                color: slide?.defaultColor || '',
+                color: slide?.defaultClick ? slide?.clickColor : slide?.defaultColor || '',
               }}
             >
-              <div
-                className={styles.cst_left}
-                onClick={() => slideChange(slide)}
-                style={{
-                  cursor: slide.disableOp ? 'pointer' : 'initial',
-                }}
-              >
-                {slide?.leftIcon ? (
-                  <MyIcons style={{ fontSize: 14, marginRight: 10 }} type={slide?.leftIcon} />
-                ) : null}
-                {!slide?.leftIcon && !slide?.root ? (
-                  <span
-                    className={`${styles.circle} ${!slide?.disableOp ? styles.select : ''}`}
-                    style={{
-                      background:
-                        slide?.disableOp && slide?.defaultClick ? slide?.defaultColor : '',
-                      borderColor: slide?.defaultColor,
-                    }}
+              <div className={styles.cst_left}>
+                <div
+                  style={{
+                    cursor: slide.disableOp ? 'initial' : 'pointer',
+                  }}
+                  onClick={() => slideChangeName(slide, 2)}
+                >
+                  {slide?.leftIcon ? (
+                    <MyIcons style={{ fontSize: 14, marginRight: 10 }} type={slide?.leftIcon} />
+                  ) : null}
+                  {!slide?.leftIcon && !slide?.root ? (
+                    <span
+                      className={`${styles.circle} ${slide?.disableOp ? styles.select : ''}`}
+                      style={{
+                        background:
+                          !slide?.disableOp && slide?.defaultClick ? slide?.clickColor : '',
+                        borderColor: slide?.defaultClick ? slide?.clickColor : slide?.defaultColor,
+                      }}
+                    />
+                  ) : null}
+                  <span className={styles.cst_left_name}>{slide?.name || ''}</span>
+                </div>
+                {slide?.rightIcon ? (
+                  <MyIcons
+                    onClick={() => slideChangeName(slide, 1)}
+                    style={{ fontSize: 14, marginLeft: 10, cursor: 'pointer' }}
+                    type={slide?.rightIcon}
                   />
                 ) : null}
-                <span className={styles.cst_left_name}>{slide?.name || ''}</span>
-                {slide?.rightIcon ? (
-                  <MyIcons style={{ fontSize: 14, marginLeft: 10 }} type={slide?.rightIcon} />
-                ) : null}
               </div>
-              <div className={styles.cst_right} onClick={() => countChange(slide)}>
-                {controlBoothObj[slide?.businessKey]?.count || 0}
-              </div>
+              {slide?.defaultValue ? (
+                <div className={styles.cst_right} onClick={() => countChange(slide)}>
+                  {controlBoothObj[slide?.businessKey]?.count || 0}
+                </div>
+              ) : null}
             </div>
             {slide?.deptMenuTreeBodyList?.length && slide?.defaultOpen ? (
               <ControlSlide {...props} data={slide?.deptMenuTreeBodyList} />
@@ -120,6 +146,7 @@ const ControlSlide = (props = {}) => {
 };
 
 const ControlBooth = () => {
+  const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     collapsed: false,
     controlBoothObj: currency?.controlBoothObj || {},
@@ -144,13 +171,25 @@ const ControlBooth = () => {
     });
   };
 
-  const changeData = (obj = {}) => {
+  const changeData = (obj = {}, code) => {
     const controlBoothObj = { ...(state.controlBoothObj || {}) };
-    controlBoothObj[obj?.businessKey].disableOp = true;
-    if (!obj?.leftIcon && !obj?.root)
-      controlBoothObj[obj?.businessKey].defaultClick = !controlBoothObj[obj?.businessKey]
-        .defaultClick;
-    controlBoothObj[obj?.businessKey].defaultOpen = !controlBoothObj[obj?.businessKey].defaultOpen; // TODO else
+
+    if (JSON.stringify(obj) === JSON.stringify(controlBoothObj[obj?.businessKey])) return;
+    if (code === 2) {
+      Object.values(controlBoothObj || {})?.forEach(c => {
+        if (obj?.root && c?.parentId === obj?.id)
+          controlBoothObj[c?.businessKey].defaultClick = obj?.defaultClick;
+        if (!obj?.leftIcon && !obj?.root)
+          currency.setActiveControlInfo({
+            key: 'assetShowCode',
+            value: obj?.businessKey || '',
+            unitName: obj?.unitName || '',
+          });
+        if (!obj?.root && obj?.checkOp === 'single' && c?.parentId === obj?.parentId)
+          controlBoothObj[c?.businessKey].defaultClick = false;
+      });
+    }
+    controlBoothObj[obj?.businessKey] = { ...obj };
     setState({
       controlBoothObj,
     });
@@ -182,6 +221,7 @@ const ControlBooth = () => {
                   data={currency?.controlBoothData}
                   controlBoothObj={state.controlBoothObj || {}}
                   changeData={changeData}
+                  {...contextValue}
                 />
               ) : (
                 <SpinLoading />

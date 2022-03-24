@@ -11,6 +11,7 @@ import {
 } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Empty } from 'antd';
+import emitter from '#/utils/events';
 
 class List extends React.Component {
   constructor(props) {
@@ -21,6 +22,7 @@ class List extends React.Component {
       flex: this.props?.flex || 'initial',
       data: [...(this.props.data || [])],
       selectDeptObj: props.selectDeptObj ?? {},
+      assetNumList: currency?.activeAsset?.assetNum ? [currency?.activeAsset?.assetNum] : [],
     };
   }
 
@@ -34,28 +36,41 @@ class List extends React.Component {
   }
 
   componentDidMount() {
+    emitter.on('onDeptDatas', this.getListMqttDataSide.bind(this));
     if (!this.props?.data) {
       this.getDeptMqttData();
     }
   }
 
-  componentWillUnmount() {}
+  componentWillUnmount() {
+    emitter.off('onDeptDatas', this.getListMqttDataSide.bind(this));
+  }
 
-  getDeptMqttData = () => {
-    let assetNumList = [],
-      deptNumList = [];
-    if (this.props?.asset) {
-      assetNumList = [currency?.activeAsset?.assetNum];
-    } else {
-      deptNumList = Object.keys(this.props?.selectDeptObj || {});
-    }
-    this.init(assetNumList, deptNumList);
+  getListMqttDataSide = () => {
+    if (currency?.activeAsset?.assetNum === this.state.assetNumList[0]) return;
+    this.setState(
+      {
+        assetNumList: currency?.activeAsset?.assetNum ? [currency?.activeAsset?.assetNum] : [],
+        spinLoading: true,
+      },
+      () => {
+        this.getDeptMqttData();
+      },
+    );
   };
 
-  init = async (assetNumList, deptNumList, obj = {}) => {
+  getDeptMqttData = () => {
+    let deptNumList = [];
+    if (!this.props?.asset) {
+      deptNumList = Object.keys(this.props?.selectDeptObj || {});
+    }
+    this.init(deptNumList);
+  };
+
+  init = async (deptNumList, obj = {}) => {
     const params = {
       modularCode: this.props?.apiParams?.modularCode || '',
-      assetNumList,
+      assetNumList: this.state.assetNumList,
       deptNumList,
       menuCode: this.props?.menuCode || '',
       ...obj,

@@ -94,14 +94,14 @@ class TableListCom extends React.Component {
                               const _key = val?.key;
                               return (
                                 <div className={styles.firstList} key={`${_key}`}>
-                                  {_key === 'realState' ? (
+                                  {_key === 'statusDesc' ? (
                                     <>
                                       <span
                                         style={{
                                           background: REVEAL_DATA[item?.status]?.color || '',
                                         }}
                                       />
-                                      {item.realState || ''}
+                                      {item.statusDesc || ''}
                                     </>
                                   ) : (
                                     <div>

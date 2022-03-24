@@ -2,35 +2,38 @@ import { REVEAL_DATA, assetCodeModal, MARKER_LABEL_ICON } from '@/pages/Centrali
 import styles from './amap.less';
 import { ImageRes } from '@/assets/img/control';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import _ from 'lodash';
 
 /**
  * 标记点样式
  * @param curData 当前数据
  * @returns {string}
  */
-export function _renderMarkerContent(curData = {}, activeAsset) {
+export function _renderMarkerContent(obj = {}) {
+  let curData = currency?.assetObj[obj?.assetNum] || {};
   let dom = `<div
         class="${`
           ${styles.marker_content}
           ${
-            activeAsset
-              ? activeAsset[curData?.assetNum]
-                ? styles.marker_content_max
-                : styles.marker_content_o
+            curData?.isActive === 2
+              ? styles.marker_content_max
+              : curData?.isActive === 0
+              ? styles.marker_content_o
               : ''
           }
+          ${!curData?.isShow ? styles.marker_content_none : ''}
         `}">
-        <img
+<img
           src=${REVEAL_DATA[curData?.status]?.url || REVEAL_DATA.run.url}
           class=${styles.marker_content_img}
         />
-        <img
-          src=${assetCodeModal[curData?.thirdClass]?.icon || assetCodeModal?.G0001?.icon}
-          class="${`${styles.marker_content_icon}
+<img
+      src=${assetCodeModal[curData?.thirdClass]?.icon || assetCodeModal?.G0001?.icon}
+      class="${`${styles.marker_content_icon}
           ${styles[curData?.type] || styles.G}`}"
-        />
-        ${_renderMarkerLabel(curData)}
-        ${_renderMarkerText(curData)}
+    />
+    ${_renderMarkerLabel(curData)}
+    ${_renderMarkerText(curData)})
       </div>`;
   return dom;
 }
@@ -38,16 +41,20 @@ export function _renderMarkerContent(curData = {}, activeAsset) {
 export function _renderMarkerText(curData = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
   let dom = `<div class=${styles.marker_content_text} style="color: ${REVEAL_DATA[asset?.status]
-    ?.color || '#ffffff'}">1</div>`;
+    ?.color || '#ffffff'}">${asset[currency?.activeControlInfo?.assetShowCode?.value] ||
+    ''}${currency?.activeControlInfo?.assetShowCode?.unitName || ''}</div>`;
   return dom;
 }
 
+// 事件
 export function _renderMarkerLabel(curData = {}) {
-  const asset = currency?.assetObj[curData?.assetNum] || {};
+  const asset = currency?.assetObj[curData?.assetNum] || {},
+    eventSort = Object.keys(MARKER_LABEL_ICON);
   let dom = `<div class=${styles.marker_content_label}>
-${Object.keys(asset?.eventObj || {})
+${eventSort
   .map(e => {
-    // const eventSlide = asset?.eventObj[e] || {};
+    const eventSlide = asset?.eventObj[e] || {};
+    if (!Object.keys(eventSlide)?.length) return '';
     return `<div key={e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
@@ -67,14 +74,14 @@ export function _renderMarkerInfo(curData = {}) {
 <div class=${styles.mci_top}>
 <div class=${styles.mci_top_name}>
 <span style='color: ${REVEAL_DATA[asset?.status]?.color || REVEAL_DATA.run.color}'>
-${curData?.name || ''}
+${curData?.assetName || ''}
 ${
   asset?.eventObj?.limitRun?.length
     ? `<img class="${styles.mtn_xdyx}" src=${MARKER_LABEL_ICON?.limitRun?.icon || ''} />`
     : ''
 }
 </span>
-<span>(${asset?.realState || ''})</span>
+<span>(${asset?.statusDesc || ''})</span>
 </div>
 <div class=${styles.mci_top_event}>
 ${Object.keys(asset?.eventObj || {})
@@ -111,11 +118,42 @@ ${
         ?.map(m => {
           return `<div class=${styles.mci_modal} key=${m?.unitName}>
 <span>${m?.name || ''}</span>
-<span>${asset[m?.businessKey]}${m?.unitName || ''}</span>
+<span>${asset[m?.businessKey] || '--'}${m?.unitName || ''}</span>
 </div>`.split(',');
         })
         .join('')
     : ''
 }</div>`;
   return dom;
+}
+
+// 聚合点
+export function _renderPolymerizationContent(context) {
+  let revelCount = 0, // 每个聚合点的数量
+    eventCount = {},
+    isOpacityCount = 0; // 每个聚合点未选中的数量
+  context?.markers?.forEach(item => {
+    const { id = '' } = item?.getExtData() || {};
+    let curData = currency?.assetObj[id] || {},
+      eventKeys = Object.keys(curData?.eventObj || {});
+    if (curData?.isShow) revelCount += 1;
+    if (!curData?.isActive) isOpacityCount += 1;
+
+    _.map(eventKeys, e => {
+      if (eventCount[e]) {
+        eventCount[e] += eventKeys?.length;
+      } else {
+        eventCount[e] = eventKeys?.length;
+      }
+    });
+  });
+  if (!revelCount) return '<div />';
+  return `
+      <div class="${styles.cluster_marker} ${
+    isOpacityCount === context?.markers?.length ? styles.cluster_marker_o : ''
+  }">
+${revelCount}
+${Object.keys(eventCount)?.length ? _renderMarkerLabel({ eventObj: eventCount }) : ''}
+</div>
+    `;
 }

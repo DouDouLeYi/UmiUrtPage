@@ -8,7 +8,11 @@ import {
   SecondPagesCodeStyleModal,
   selectDeptMenuCodeModal,
 } from '@/pages/CentralizedControl/helper';
-import { _renderMarkerContent, _renderMarkerInfo } from '@/pages/CentralizedControl/js/amap';
+import {
+  _renderMarkerContent,
+  _renderMarkerInfo,
+  _renderPolymerizationContent,
+} from '@/pages/CentralizedControl/js/amap';
 import ControlBooth from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
@@ -40,6 +44,10 @@ class AMapPage extends React.Component {
           pushAllAsset: this.pushAllAsset,
           dblclick: this.dblclick,
         },
+        polymerization: {
+          name: 'polymerization',
+          render: _renderPolymerizationContent,
+        },
       },
     };
   }
@@ -56,15 +64,17 @@ class AMapPage extends React.Component {
     this.setState({
       statusObj: currency?.statusObj[this.deptN]?.G0001?.statusObj || {},
     });
+    this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
   };
 
   AMapClick = () => {
-    this.VisualMapRef?.current?.AMapClick();
-    if (!this.state.subComponents.markersAttribute.option.activeAsset) {
+    const isActive = Object.values(currency?.assetObj || {})?.filter(a => a?.isActive !== 1),
+      isShow = Object.values(currency?.assetObj || {})?.filter(a => a?.isShow !== 1);
+    if (isActive?.length || isShow?.length) {
+      this.VisualMapRef?.current?.AMapClick();
+      this.pushAllAsset(false);
       this.statusChange(this.state.activeStatus);
-      return;
     }
-    this.pushAllAsset(false);
   };
 
   dblclick = () => {
@@ -84,32 +94,50 @@ class AMapPage extends React.Component {
   };
 
   pushAllAsset = (curData = {}) => {
-    const { subComponents } = this.state;
-    currency.setActiveAsset(curData);
-    this.statusChange(this.state.activeStatus);
-    let _subComponents = { ...(subComponents || {}) },
-      activeAsset = { ...(_subComponents?.markersAttribute?.option?.activeAsset || {}) };
-
-    if (!curData) {
+    let assetObj = { ...currency?.assetObj };
+    if (!curData || currency?.activeAsset?.assetNum === curData?.assetNum) {
       // 点击地图所有设备恢复默认
-      delete _subComponents.markersAttribute.option.activeAsset;
+      currency.setActiveAsset({});
+      Object.keys(currency?.assetObj || {})?.forEach(a => {
+        assetObj[a].isActive = 1;
+      });
     } else {
-      _subComponents.markersAttribute.option.activeAsset = {
-        [curData?.assetNum]: { ...(curData || {}) },
-      };
-      if (activeAsset[curData?.assetNum] && Object.keys(activeAsset)?.length === 1) {
-        delete _subComponents?.markersAttribute?.option?.activeAsset;
-      }
+      currency.setActiveAsset(curData);
+      Object.keys(currency?.assetObj || {})?.forEach(a => {
+        if (a === curData?.assetNum) assetObj[a].isActive = 2;
+        else assetObj[a].isActive = 0;
+      });
     }
-    this.VisualMapRef?.current?.upDataMarkers(_subComponents?.markersAttribute || {});
-    this.setState({
-      subComponents: _subComponents,
-    });
+
+    this.statusChange(this.state.activeStatus);
+    this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
   };
 
   statusChange = (obj = {}) => {
     if (!obj?.count) return;
-    // TODO 点击和地图交互
+    let assetObj = { ...currency?.assetObj },
+      list = [];
+
+    if (obj?.status === currency?.activeControlInfo?.status?.value) {
+      currency.setActiveControlInfo({ key: 'status', value: '' });
+      Object.keys(assetObj)?.forEach(a => {
+        assetObj[a].isShow = true;
+        list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
+      });
+    } else {
+      currency.setActiveControlInfo({ key: 'status', value: obj?.status || '' });
+      Object.keys(assetObj)?.forEach(a => {
+        if (assetObj[a]?.status !== obj?.status) assetObj[a].isShow = false;
+        else {
+          list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
+          assetObj[a].isShow = true;
+        }
+      });
+    }
+
+    this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
+    this.VisualMapRef?.current?.setFitView(list);
+
     this.setState({
       activeStatus: obj?.status === this.state.activeStatus?.status ? {} : obj,
     });
@@ -129,6 +157,7 @@ class AMapPage extends React.Component {
           AMapAttribute={{
             mapStyle: 'amap://styles/f88cc00192bb72c7bf925905311750b3',
             features: ['bg', 'road'],
+            zooms: [11, 15],
           }}
         />
         <div className={styles.container_status}>

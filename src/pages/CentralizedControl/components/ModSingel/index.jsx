@@ -40,7 +40,7 @@ class ModSingel extends Component {
               />
             ) : null}
           </div>
-          <div className={styles.martTitle_realState}>{slide?.realState || ''}</div>
+          <div className={styles.martTitle_realState}>{slide?.statusDesc || ''}</div>
         </div>
         <div className={styles.martAllEvent}>
           {Object.keys(slide?.eventObj || {}).map(bal => {

@@ -20,6 +20,7 @@ class Currency {
     this.controlBoothData = []; // 控制台数据
     this.controlBoothObj = {}; // 控制台数据
     this.activeAsset = null; // 选中的设备
+    this.activeControlInfo = {}; // 选中的控制台数据
   }
 
   /** TODO keyList
@@ -62,7 +63,13 @@ class Currency {
             this.eventObj[e?.id] = { ...e };
           });
           // 求所有事件↑↑↑↑↑↑↑↑↑↑
-          this.assetObj[assetNum] = { ...s, ...(s?.deviceData || {}), eventObj };
+          this.assetObj[assetNum] = {
+            ...s,
+            ...(s?.deviceData || {}),
+            eventObj,
+            isShow: true,
+            isActive: 1,
+          }; // isActive: 0 未选中    1 正常    2 选中
           if (!obj?.includes(assetNum)) obj.push(assetNum || '');
           // 计算总值↓↓↓↓↓↓↓↓↓↓
           let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
@@ -115,6 +122,13 @@ class Currency {
   setEventTreeObj = (obj = {}) => {
     this.controlBoothObj[obj?.businessKey] = { ...obj, count: 0 };
     obj?.deptMenuTreeBodyList?.forEach(d => {
+      if (d?.groupCode === 'device' && !d?.leftIcon && !d?.root && d?.defaultClick) {
+        this.setActiveControlInfo({
+          key: 'assetShowCode',
+          value: d?.businessKey || '',
+          unitName: d?.unitName || '',
+        });
+      }
       this.setEventTreeObj(d);
     });
   };
@@ -166,10 +180,16 @@ class Currency {
   };
 }
 
+// 设置选中的设备
 Currency.prototype.setActiveAsset = function(slide = {}) {
   if (this.activeAsset?.assetNum === slide?.assetNum || !slide) this.activeAsset = null;
   else this.activeAsset = { ...slide };
   this.upData();
+};
+
+// 设置控制台选中数据
+Currency.prototype.setActiveControlInfo = function(obj = {}) {
+  this.activeControlInfo[obj?.key] = obj;
 };
 
 Currency.prototype.setState = function(obj = {}) {
@@ -205,7 +225,9 @@ Currency.prototype.destroy = function() {
   this.controlBoothData = []; // 控制台数据
   this.controlBoothObj = {}; // 控制台数据
   this.activeAsset = null; // 选中的设备
+  this.activeControlInfo = {};
   this.times = null;
+  this.isMQTT = false;
 
   clearTimeout(this.times);
 };

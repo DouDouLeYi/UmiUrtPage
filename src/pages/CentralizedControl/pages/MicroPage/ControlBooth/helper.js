@@ -1,4 +1,3 @@
-import { STATIC_PARAMS } from '@/pages/Centralized/helper';
 import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
 import TableListCom from '@/pages/CentralizedControl/components/TableList';
 
@@ -12,10 +11,20 @@ export const controlCodeHocModal = {
   EventEn: {
     equipmentType: 'EventEn',
     value: '事件',
-    Comps: EventFlow,
-    SheBei: STATIC_PARAMS.STATIC_ALL,
-    eventState: STATIC_PARAMS.STATIC_NOTELIMINATED,
+    SheBei: 'all',
+    children: {
+      Comps: EventFlow,
+    },
     dicUrl: '/common-monitor/common/jobTracking/getAssetWorkTracking',
+  },
+};
+
+export const eventIdModal = {
+  eventType: {
+    14: 'fault',
+    17: 'alert',
+    20: 'defect',
+    23: 'workTicket',
   },
 };
 
@@ -27,7 +36,7 @@ export const columns = [
   },
   {
     title: '运行状态',
-    key: 'realState',
+    key: 'statusDesc',
     unit: '',
   },
   {
