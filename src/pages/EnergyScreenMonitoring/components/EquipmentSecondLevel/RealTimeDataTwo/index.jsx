@@ -170,6 +170,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     window.addEventListener('resize', _onResize, false);
     return () => {
       clearMqtt({ list: MQTT_LIST, prefix });
+      window.removeEventListener('resize', _onResize, false);
       mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
     };
   }, []);
