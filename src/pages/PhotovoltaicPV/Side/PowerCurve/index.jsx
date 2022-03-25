@@ -225,7 +225,6 @@ function PowerCurve(props) {
     state.allTitleDataObj = _allTitleDataObj;
   };
 
-  console.log(1);
   useEffect(() => {
     state.activeProjectType = props?.activeProjectType;
     setEcharts(props?.activeProjectType);

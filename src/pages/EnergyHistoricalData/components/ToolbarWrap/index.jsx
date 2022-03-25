@@ -364,7 +364,7 @@ const ToolbarWrap = forwardRef((props, ref) => {
               onClick={() => setOpenAssetSelect(true)}
               open={openAssetSelect}
               dropdownRender={menu => {
-                if (menu.props.options.length) {
+                if (menu?.props?.options?.length) {
                   return (
                     <div ref={assetOptionRef}>
                       {menu}
