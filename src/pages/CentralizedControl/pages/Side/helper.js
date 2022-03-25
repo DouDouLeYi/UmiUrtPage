@@ -53,6 +53,9 @@ export const sideCodeModal = {
     },
     [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: {
       title: '场站信息',
+      isAmap: true,
+      isActive: true,
+      name: '地图缩略图',
       key: SIDE_CODE_ENUM.ENUM_SIDE_CZXX,
       Com: SideCzxx,
     },

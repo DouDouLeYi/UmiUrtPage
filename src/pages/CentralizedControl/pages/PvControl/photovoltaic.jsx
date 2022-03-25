@@ -60,9 +60,9 @@ class Photovoltaic extends React.Component {
   onInit = () => {};
 
   choiceParts = (obj = {}) => {
-    const { choice, menuCode = '', selectDeptObj = {} } = this.props;
+    const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, currentPage = 1 } = this.state;
-    if (!choice || obj?.assetType === activeParts?.code) return;
+    if (!isChoice || obj?.assetType === activeParts?.code) return;
     currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj),
       thirdClassList: [obj?.assetType],
@@ -77,9 +77,9 @@ class Photovoltaic extends React.Component {
   };
 
   statusChoice = (partsObj = {}, statusObj = {}) => {
-    const { choice, menuCode = '', selectDeptObj = {} } = this.props;
+    const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, currentPage = 1 } = this.state;
-    if (!choice) return;
+    if (!isChoice) return;
     const obj =
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
     if (obj[statusObj?.status]) delete obj[statusObj?.status];
@@ -111,7 +111,7 @@ class Photovoltaic extends React.Component {
   };
 
   renderStatus = () => {
-    const { pagesType = '', choice } = this.props;
+    const { pagesType = '', isChoice } = this.props;
     const { activeParts = {}, partsData = [] } = this.state;
     return (
       <div
@@ -127,7 +127,7 @@ class Photovoltaic extends React.Component {
                   className={`
                   ${styles.pss_parts_name}
                   ${activeParts?.code === d?.assetType ? styles.pss_parts_nameActived : ''}
-                  ${!choice ? styles.pss_parts_noActived : ''}
+                  ${!isChoice ? styles.pss_parts_noActived : ''}
                 `}
                   onClick={this.choiceParts.bind(this, d)}
                 >
@@ -143,7 +143,7 @@ class Photovoltaic extends React.Component {
                     <div
                       className={`
                       ${styles.pss_status_slide}
-                      ${!choice ? styles.pss_status_noActived : ''}
+                      ${!isChoice ? styles.pss_status_noActived : ''}
                     `}
                       key={s}
                       style={{

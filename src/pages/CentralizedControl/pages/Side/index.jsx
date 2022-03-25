@@ -2,12 +2,14 @@ import React, { useEffect } from 'react';
 import styles from './style.less';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
+import OverView from '@/pages/CentralizedControl/components/OverView'; //资产信息
 import { sideCodeModal, sideModularCodeModal } from './helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { DEPT_CODE_ENUM, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import { useSetState } from 'ahooks';
+import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
 const Side = props => {
   const [state, setState] = useSetState({
@@ -16,6 +18,10 @@ const Side = props => {
       Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
         ? { name: '风电', key: 'fd' }
         : {},
+    sideCodeModalData: { ...sideCodeModal },
+    amapZoom: 0,
+    initZoom: 0,
+    assetObj: currency?.assetObj || {},
   });
 
   const getDeptMqttDataSide = () => {
@@ -30,9 +36,24 @@ const Side = props => {
     }
   };
 
+  const getSideVisualMapData = (obj = {}) => {
+    if (obj?.initZoom) {
+      setState({
+        initZoom: obj?.initZoom,
+      });
+    }
+    if (obj?.zoom) {
+      setState({
+        amapZoom: obj?.zoom || obj?.initZoom,
+      });
+    }
+  };
+
   useEffect(() => {
+    emitter.on('visualMapData', obj => getSideVisualMapData(obj));
     emitter.on('onDeptDatas', () => getDeptMqttDataSide());
     return () => {
+      emitter.off('visualMapData', () => getSideVisualMapData());
       emitter.off('onDeptDatas', () => getDeptMqttDataSide());
     };
   }, []);
@@ -58,6 +79,30 @@ const Side = props => {
     });
   };
 
+  const overViewChange = (obj = {}) => {
+    let sideCodeModalData = { ...state.sideCodeModalData };
+    if (Object.keys(obj)?.length && !obj?.isActive && state?.amapZoom > state?.initZoom) {
+      sideCodeModalData.StationMonitor.czxx.Com = SideCzxx;
+      sideCodeModalData.StationMonitor.czxx.isActive = true;
+      sideCodeModalData.StationMonitor.czxx.name = '地图缩略图';
+    } else if (obj?.isActive || state?.amapZoom > state?.initZoom) {
+      sideCodeModalData.StationMonitor.czxx.Com = OverView;
+      sideCodeModalData.StationMonitor.czxx.isActive = false;
+      sideCodeModalData.StationMonitor.czxx.name = '场站信息';
+    } else {
+      sideCodeModalData.StationMonitor.czxx.Com = SideCzxx;
+      sideCodeModalData.StationMonitor.czxx.isActive = true;
+      sideCodeModalData.StationMonitor.czxx.name = '地图缩略图';
+    }
+    setState({
+      sideCodeModalData,
+    });
+  };
+
+  useEffect(() => {
+    overViewChange();
+  }, [state.amapZoom]);
+
   const renderSideHeader = (slide = {}) => {
     return (
       <div className={styles.container_slide_header}>
@@ -66,6 +111,13 @@ const Side = props => {
           {slide?.key === 'glqx' && Object.keys(state.activeProject)?.length ? (
             <ProjectType projectChange={projectChange} activeProject={state.activeProject} />
           ) : null}
+          {slide?.isAmap &&
+          state.menuCode === 'StationMonitor' &&
+          Object.keys(state.assetObj)?.length ? (
+            <div onClick={() => overViewChange(slide)} className={styles.csh_left_inner}>
+              {slide?.name || '场站信息'}
+            </div>
+          ) : null}
         </div>
         <i className={styles.csh_icon} onClick={() => headerClick(slide)} />
       </div>
@@ -73,7 +125,7 @@ const Side = props => {
   };
 
   const renderSideCom = (m = '') => {
-    const slide = sideCodeModal[state.menuCode][m] || {},
+    const slide = state.sideCodeModalData[state.menuCode][m] || {},
       Com = slide?.Com || null;
 
     return (
@@ -84,6 +136,8 @@ const Side = props => {
             <Com
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
+              menuCode={state.menuCode}
+              amapBounds={props?.amapBounds || []}
             />
           ) : null}
         </div>
@@ -93,7 +147,7 @@ const Side = props => {
 
   return (
     <div className={styles.container}>
-      {Object.keys(sideCodeModal[state.menuCode] || {})?.map(m => renderSideCom(m))}
+      {Object.keys(state.sideCodeModalData[state.menuCode] || {})?.map(m => renderSideCom(m))}
     </div>
   );
 };

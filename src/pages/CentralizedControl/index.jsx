@@ -9,6 +9,7 @@ import AlertModal from '@/pages/CentralizedControl/components/AlertModal';
 import TCentralizedControlBasePage from '@/base/TCentralizedControlBasePage';
 import { connect } from 'dva';
 import { Spin } from 'antd';
+import { voice } from '@/utils/voice';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { currency } from '@/pages/CentralizedControl/js/currency';
@@ -22,6 +23,11 @@ import {
   modularCodeModal,
   selectDeptMenuCodeModal,
 } from './helper';
+import emitter from '#/utils/events';
+import SlideInModal from '@/pages/Centralized/components/SlideIn'; //, { POSITION_TYPE }
+// import FaultModal from '@/pages/Centralized/components/FaultModal';
+// import { SECONDARY_HEAD_STATE } from '@/pages/Centralized/AirForce/components/EventFlow/Record/helper';
+// import moment from 'moment';
 
 class CentralizedControl extends TCentralizedControlBasePage {
   constructor(props) {
@@ -29,9 +35,17 @@ class CentralizedControl extends TCentralizedControlBasePage {
     this.state.alertObj = {};
     this.state.alertLoading = {};
     this.state.comLoading = true;
+    this.state.amapBounds = [];
+    this.state.voiceArr = [{ text: '', id: 0 }];
   }
 
   componentDidMount() {
+    // if (String(this.props.userMobile) !== '13269424998') {
+    //   // 故障弹框 参数 -> params 组件
+    //   voice.setCallBack(this.voiceCallBack);
+    //   voice.add(voiceArr, { faultData: faultData.reverse() });
+    // }
+    emitter.on('visualMapData', this.getMainVisualMapData.bind(this));
     currency.monitorMqtt();
     mqttCentre.connect();
     this._onInit(
@@ -51,9 +65,62 @@ class CentralizedControl extends TCentralizedControlBasePage {
   }
 
   componentWillUnmount() {
+    voice.destory();
+    SlideInModal.dismiss(true);
+    emitter.on('visualMapData', this.getMainVisualMapData.bind(this));
     mqttCentre.end();
     currency.destroy();
   }
+
+  voiceStr = () => {
+    // const isNot = n.eventState === SECONDARY_HEAD_STATE.notEliminated;
+    // return `${moment(isNot ? n?.createAt || '' : n?.updateAt || '').format(
+    //   'YYYY-MM-DD HH:mm:ss',
+    // )} ${n?.name || ''}：${n?.content || ''}`;
+  };
+
+  voiceCallBack = async () => {
+    // let { voiceArr, faultList } = this.state;
+    // if (cur?.id && faultList[cur.id] && voiceArr.indexOf(cur.id) === -1) {
+    //   voiceArr.push(cur.id);
+    // }
+    // this.setState({
+    //   voiceArr,
+    // });
+    //
+    // let faultData = voiceArr.map(n => {
+    //   return faultList[n];
+    // });
+    // const { globalProps } = this.props;
+    //
+    // await SlideInModal.show(
+    //   {
+    //     deptNum: globalProps.deptNum,
+    //     changeFaultModal: this.changeFaultModal,
+    //     data: faultData.reverse(),
+    //     positionType: POSITION_TYPE.BOTTOM,
+    //     duration: 1000,
+    //   },
+    //   FaultModal,
+    // );
+  };
+
+  changeFaultModal = () => {
+    SlideInModal.dismiss();
+    // let { faultList, voiceArr } = this.state;
+    // Object.keys(faultList).forEach(id => {
+    //   if (voiceArr.indexOf(id) !== -1) {
+    //     delete faultList[id];
+    //   }
+    // });
+    // this.setState({ faultModal: !this.state.faultModal, faultList, voiceArr: [] });
+  };
+
+  getMainVisualMapData = (obj = {}) => {
+    this.setState({
+      amapBounds: obj?.bounds?.path || [],
+    });
+  };
 
   initData = async () => {
     const { menuCode = '' } = this.props;
@@ -160,7 +227,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           </div>
         </div>
         <div className={styles.centralizedControl_side}>
-          <Side {...this.props} {...this.state} />
+          <Side {...this.props} {...this.state} amapBounds={this.state.amapBounds} />
         </div>
       </>
     );

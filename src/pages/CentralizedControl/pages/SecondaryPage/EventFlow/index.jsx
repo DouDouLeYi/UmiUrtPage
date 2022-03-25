@@ -312,7 +312,7 @@ export default class EventFlow extends React.Component {
       });
     }
     let params = { ...apiParams, ...eventSelectData, current, size };
-    console.log(this.props, this.state);
+    // console.log(this.props, this.state);
     let res = await getRequestByFormId(dicUrl, { ...params }, 'POST');
     if (res && res.statusCode === HttpCode.SUCCESS) {
       this.isReceiveMQTT = false;

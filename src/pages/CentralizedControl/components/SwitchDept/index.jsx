@@ -9,6 +9,7 @@ import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
 import SearchPage from '@/components/SearchPage/cindex';
+import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
 const SwitchDept = forwardRef(props => {
@@ -38,8 +39,13 @@ const SwitchDept = forwardRef(props => {
   React.useEffect(() => {
     let allList = _.uniqBy(props?.deptList ?? [], 'deptNum');
     let array = Object.values(selectDeptObj ?? {});
+
     if (allList.length > 0 && array.length === allList.length) {
-      return setState({ deptName: '全部项目' });
+      return setState({
+        deptName: selectDeptMenuCodeModal.checkbox?.includes(props?.menuCode)
+          ? '全部项目'
+          : array[0]?.deptName || '',
+      });
     }
     if (array.length === 1) {
       return setState({ deptName: array[0]?.deptName });

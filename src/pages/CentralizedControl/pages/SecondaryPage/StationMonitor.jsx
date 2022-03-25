@@ -52,6 +52,7 @@ class StationMonitor extends TRTabsBaseComponent {
                 bottom: p?.bottomDistance || 0,
                 left: p?.leftDistance || 0,
                 right: p?.rightDistance || 0,
+                flexDirection: p?.reversal ? 'column-reverse' : 'column',
               }}
             >
               <span

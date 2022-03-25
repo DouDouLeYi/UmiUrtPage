@@ -54,11 +54,17 @@ class AMapPage extends React.Component {
 
   componentDidMount() {
     emitter.on('onDeptDatas', this.getDeptDatas.bind(this));
+    emitter.on('overViewMapData', this.getOverViewData.bind(this));
   }
 
   componentWillUnmount() {
     emitter.off('onDeptDatas', this.getDeptDatas.bind(this));
+    emitter.off('overViewMapData', this.getOverViewData.bind(this));
   }
+
+  getOverViewData = (obj = {}) => {
+    this.VisualMapRef?.current?.setCenter([obj?.lng || '0', obj?.lat || '0'], obj);
+  };
 
   getDeptDatas = () => {
     this.setState({
@@ -158,6 +164,13 @@ class AMapPage extends React.Component {
             mapStyle: 'amap://styles/f88cc00192bb72c7bf925905311750b3',
             features: ['bg', 'road'],
             zooms: [11, 15],
+            resizeEnable: true,
+            showLabel: true,
+            viewMode: '3D',
+            maxPitch: 0,
+            rotation: 0,
+            pitchEnable: true,
+            rotateEnable: false,
           }}
         />
         <div className={styles.container_status}>

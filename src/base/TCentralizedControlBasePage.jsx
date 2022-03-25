@@ -165,6 +165,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         selectDeptObj={selectDeptObj}
         upDataPage={this.upDataPage.bind(this)}
         handleTabView={this.handleTabView.bind(this)}
+        menuCode={this.props?.menuCode || ''}
       />
     ) : null;
   };
