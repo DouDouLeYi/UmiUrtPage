@@ -147,9 +147,9 @@ class Echarts extends React.Component {
   };
 
   getLoadCures = async () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
     let params = {
-      modularCode: 'loadCure',
+      modularCode: apiParams?.modularCode || 'loadCure',
       deptNumList: Object.keys(selectDeptObj || {}),
       assetNumList: [],
       menuCode,

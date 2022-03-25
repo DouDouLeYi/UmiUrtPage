@@ -83,7 +83,7 @@ class AMapPage extends React.Component {
     }
   };
 
-  dblclick = () => {
+  dblclick = (obj = {}) => {
     const { menuCode = '' } = this.props;
     hocModal.show(
       {
@@ -94,6 +94,7 @@ class AMapPage extends React.Component {
         style: SecondPagesCodeStyleModal?.asset?.style || {},
         activeTab: { ...(sideCodeModal?.asset?.sssj || {}) },
         tabs: { ...(sideCodeModal?.asset || {}) },
+        activeAsset: obj,
       },
       SecondPagesCodeStyleModal[menuCode]?.Com || null,
     );

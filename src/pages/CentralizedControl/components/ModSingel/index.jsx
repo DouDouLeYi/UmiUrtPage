@@ -15,7 +15,11 @@ const MyIcon = createFromIconfontCN({
 class ModSingel extends Component {
   constructor(props) {
     super(props);
-    this.state = {};
+    this.clickTime = null;
+    this.clickBool = false;
+    this.state = {
+      clickBool: false,
+    };
   }
 
   _flotationRender = slide => {
@@ -27,7 +31,7 @@ class ModSingel extends Component {
         <div className={styles.martTitle}>
           <div>
             <span style={{ color: STATUS_ENUM[slide?.status]?.color || '' }}>
-              {slide?.name || ''}
+              {slide?.assetName || ''}
             </span>
             {slide?.eventObj?.limitRun?.length ? (
               <MyIcon
@@ -111,8 +115,18 @@ class ModSingel extends Component {
               : ''
             : '', //判断点击灰暗状态
         ].join(' ')}
-        onClick={() => handelTab(val)}
+        onClick={() => {
+          this.clickTime = setTimeout(() => {
+            if (this.clickBool) {
+              this.clickBool = false;
+              clearTimeout(this.clickTime);
+              return;
+            }
+            handelTab(val);
+          }, 200);
+        }}
         onDoubleClick={() => {
+          this.clickBool = true;
           handelDoubleTab(val);
         }}
         id="ModSingel"
@@ -124,31 +138,30 @@ class ModSingel extends Component {
           />
         ) : null}
         <div className={styles.content} style={{ fontSize: `${Math.ceil(width / 11)}px` }}>
-          <div className={styles.listTop}>
-            <div className={styles.title}>{val?.name || ''}</div>
-            <div className={styles.topRight}>
-              {Object.keys(val?.eventObj || {})?.map((v, index) => (
-                <MyIcon
-                  type={MARKER_LABEL_ICON[v]?.iconName || ''}
-                  className={styles.allIcon}
-                  style={{
-                    color: MARKER_LABEL_ICON[v]?.color || '',
-                    border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
-                  }}
-                  key={index}
-                />
-              ))}
-            </div>
+          <div className={styles.right}>
+            {Object.keys(val?.eventObj || {})?.map((v, index) => (
+              <MyIcon
+                type={MARKER_LABEL_ICON[v]?.iconName || ''}
+                className={styles.allIcon}
+                style={{
+                  color: MARKER_LABEL_ICON[v]?.color || '',
+                  border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
+                }}
+                key={index}
+              />
+            ))}
           </div>
           <div className={styles.listCenter}>
-            <div>
-              {isEmpty(val?.WT2 || '')}
-              <span>{val?.modelInfo?.WT2?.unit || val?.modelInfo?.wind_speed?.unit || ''}</span>
-            </div>
-            <div>
-              {isEmpty(val?.WT51 || '')}
-              <span>{val?.modelInfo?.WT51?.unit || val?.modelInfo?.active_power?.unit || ''}</span>
-            </div>
+            {val?.listInfo
+              ?.sort((a, b) => a?.sort - b?.sort)
+              ?.map(l => {
+                return (
+                  <div key={l?.businessKey}>
+                    {isEmpty(val[l?.businessKey] || '')}
+                    <span>{l?.unitName || ''}</span>
+                  </div>
+                );
+              })}
           </div>
           {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN && (
             <ScheduleStip val={val?.powerPercentage || 0} size={'small'} />

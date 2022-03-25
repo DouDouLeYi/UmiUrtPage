@@ -1,21 +1,21 @@
 import React from 'react';
 import styles from './index.less';
-import Empty from '#/components/Empty/index';
 import moment from 'moment';
 import _ from 'lodash';
-import { ImageRes } from '@/assets/img/control/index';
+import Record from './Record/index';
+import SelectList from './SelectList/index';
+import Empty from '#/components/Empty/index';
+import { Spin } from 'antd';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
-import { getRequestByFormId } from '#/services/formService';
-import { EVENT_TYPE_KEY, isTRBoolean } from './helper';
-import { shpd } from '@/pages/Centralized/helper';
-import { Spin } from 'antd';
-import SelectList from './SelectList/index';
+import { ImageRes } from '@/assets/img/control/index';
 import { onOptionDataList } from './SelectList/helper';
-import Progress from '@/pages/Centralized/AirForce/components/Progress';
-import Record from './Record/index';
-import { STATIC_PARAMS } from '@/pages/Centralized/helper';
+import { getRequestByFormId } from '#/services/formService';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 import { clientMqtt, clearMqtt, STATIONTYPE_ENUM } from '@/pages/helper';
+import { eventSecondSelectCodeModal, isTRBoolean, STATIC_CODE } from './helper';
+
+import Progress from '@/pages/Centralized/AirForce/components/Progress';
 
 const SIZE = 20;
 
@@ -23,7 +23,6 @@ export default class EventFlow extends React.Component {
   _progressRef = React.createRef();
   _recordRef = React.createRef();
   _selectRef = React.createRef();
-  _EquipmentList_ = [];
   isReceiveMQTT = false;
   _quad_ = 'EventFlow';
   _MQTT_CLIENT_ = [
@@ -32,11 +31,11 @@ export default class EventFlow extends React.Component {
   ];
   static defaultProps = {
     displaySelectList: [
-      EVENT_TYPE_KEY.SECONDARY_HEAD_DEVICE,
-      EVENT_TYPE_KEY.SECONDARY_HEAD_STATE,
-      EVENT_TYPE_KEY.SECONDARY_HEAD_TYPE,
-      EVENT_TYPE_KEY.SHEBEI,
-      EVENT_TYPE_KEY.TIME,
+      eventSecondSelectCodeModal.assetType,
+      eventSecondSelectCodeModal.status,
+      eventSecondSelectCodeModal.type,
+      eventSecondSelectCodeModal.asset,
+      eventSecondSelectCodeModal.time,
     ],
   };
   constructor(props) {
@@ -52,12 +51,9 @@ export default class EventFlow extends React.Component {
       eventRenderObj: {}, //事件显示对象
       headerList: [], //头部显示数据列表
       headerDataObj: {}, //头部选择框内容
-      AirForceList: shpd?.AirForceList || {},
-      FanList: shpd?.FanList || {},
       isShowHeader: isTRBoolean(this.props.isShowHeader) ? this.props.isShowHeader : true,
       isUnit: false,
     };
-    this._onEquipmentList();
   }
 
   componentWillUnmount() {
@@ -153,20 +149,6 @@ export default class EventFlow extends React.Component {
     }
   };
 
-  // 设备列表
-  _onEquipmentList() {
-    const { displaySelectList } = this.props;
-    const { FanList } = this.state;
-    const isEquipment = displaySelectList.includes(EVENT_TYPE_KEY.SHEBEI);
-    if (isEquipment) {
-      this._EquipmentList_ = [
-        { nType: 'all', title: '设备', isEquipment: true, isNumber: true },
-        ...Object.values(FanList).map(n => {
-          return { ...n, nType: n.assetNum, title: n.name };
-        }),
-      ];
-    }
-  }
   _clientMessage = (res, key = '') => {
     if (this.isReceiveMQTT) return;
     if (key === `${this._quad_}eventSchedule`) {
@@ -212,10 +194,9 @@ export default class EventFlow extends React.Component {
    * @param {array} data mqtt返回信息
    */
   eventListMqttCalalback = (list = []) => {
-    let { AirForceList } = this.state;
     let newList = [];
     _.map(list, _t => {
-      if (AirForceList[_t?.assetNum]) {
+      if (currency?.assetObj[_t?.assetNum]) {
         newList.push({ ..._t });
       }
     });
@@ -225,7 +206,7 @@ export default class EventFlow extends React.Component {
   eventListMqttFunc = (list = []) => {
     let { eventSelectData, eventListObj, eventRenderObj } = this.state;
     const { pageType = '' } = this.props;
-    let _isTabs = pageType === STATIC_PARAMS.STATIC_TABS;
+    let _isTabs = pageType === STATIC_CODE.STATIC_TABS;
     let listObj = eventListObj?.size >= 0 ? new window.Map([...eventListObj]) : new window.Map(),
       renderObj = { ...eventRenderObj },
       _activedId = '';
@@ -233,9 +214,9 @@ export default class EventFlow extends React.Component {
       if (
         (eventSelectData?.assetType === _l?.deviceType ||
           _isTabs ||
-          eventSelectData?.assetType === STATIC_PARAMS.STATIC_ALL) &&
+          eventSelectData?.assetType === STATIC_CODE.STATIC_ALL) &&
         (eventSelectData?.eventType === _l?.eventType ||
-          eventSelectData?.eventType === STATIC_PARAMS.STATIC_ALL) &&
+          eventSelectData?.eventType === STATIC_CODE.STATIC_ALL) &&
         (eventSelectData?.assetNum === _l?.assetNum || !eventSelectData?.assetNum) &&
         (eventSelectData?.endTime
           ? moment(eventSelectData?.beginTime) <= _l?.createAt &&
@@ -402,7 +383,7 @@ export default class EventFlow extends React.Component {
   // 处理数据
   setRecombination = (_s = {}, listObj, renderObj) => {
     let { eventSelectData } = this.state;
-    let _isAll = eventSelectData?.eventState === STATIC_PARAMS.STATIC_ALL;
+    let _isAll = eventSelectData?.eventState === STATIC_CODE.STATIC_ALL;
     let id = _s?.id;
     let _time = moment(_s?.createAt).format('YYYY-MM-DD'),
       _timeSlide = { id, assetNum: _s?.assetNum, createAt: _s?.createAt };
@@ -446,7 +427,7 @@ export default class EventFlow extends React.Component {
     let _headersCount = { ...headerDataObj };
     _headersCount[slide?.eventState] = _headersCount[slide?.eventState] + 1;
 
-    if (slide?.eventState === STATIC_PARAMS.STATIC_ELIMINATE) {
+    if (slide?.eventState === STATIC_CODE.STATIC_ELIMINATE) {
       _headersCount.notEliminated = _headersCount?.notEliminated - 1;
     }
 
@@ -541,7 +522,7 @@ export default class EventFlow extends React.Component {
     return (
       <div
         className={`${styles.eventflow} ${
-          pageType === STATIC_PARAMS.STATIC_TABS ? styles.eventflow_noMar : ''
+          pageType === STATIC_CODE.STATIC_TABS ? styles.eventflow_noMar : ''
         }`}
       >
         {errorMsg ? (
@@ -556,7 +537,6 @@ export default class EventFlow extends React.Component {
                 eventSelectData={eventSelectData}
                 onSelectChange={this.changeUpdata}
                 headerList={headerList}
-                EquipmentList={this._EquipmentList_}
                 headerDataObj={headerDataObj}
                 displaySelectList={displaySelectList}
                 ref={this._selectRef}

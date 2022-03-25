@@ -29,7 +29,7 @@ export const sideModularCodeModal = {
   },
   er: {
     [SIDE_CODE_ENUM.ENUM_SIDE_YXZB]: 'secondPageOperationIndex',
-    [SIDE_CODE_ENUM.ENUM_SIDE_GLQX]: 'secondPageLoadCurve', // 设备assetLoadCurve TODO
+    [SIDE_CODE_ENUM.ENUM_SIDE_GLQX]: 'secondPageLoadCurve',
     [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: 'secondPageDeptMessage',
     [SIDE_CODE_ENUM.ENUM_SIDE_GZJD]: '',
     [SIDE_CODE_ENUM.ENUM_SIDE_SSSJ]: 'secondPageAssetRealTimeData',

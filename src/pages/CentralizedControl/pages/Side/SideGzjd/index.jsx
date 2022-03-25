@@ -90,7 +90,7 @@ const SideGzgz = forwardRef(() => {
 
   const getData = async () => {
     const response = await listBusinessValues({
-      modularCode: 'loadCure',
+      modularCode: '', // TODO
       assetNumList: [],
       deptNumList: [...Object.keys(selectDeptObj || {})],
       menuCode: menuCode || '',

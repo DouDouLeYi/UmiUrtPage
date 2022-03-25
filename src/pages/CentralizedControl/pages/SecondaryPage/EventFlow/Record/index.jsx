@@ -6,51 +6,29 @@ import PropTypes from 'prop-types';
 import Empty from '#/components/Empty/index';
 import { ImageRes } from '@/assets/img/control/index';
 import { Spin, List, Tooltip } from 'antd';
-import { shpd, STATIC_PARAMS } from '@/pages/Centralized/helper';
-import WorkPlan from '@/pages/Centralized/AirForce/components/WorkPlan';
-import { EVENT_MARKER_LABEL_ICON } from '@/pages/Centralized/AirForce/helper';
+import { STATIC_CODE } from '../helper';
 import { STATIONTYPE_ENUM } from '@/pages/helper';
 import { TIME, EVENT_STATE, DEVICE_TYPE, SECONDARY_HEAD_STATE } from './helper';
-import { connect } from 'dva';
+import { MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 
-@connect(
-  ({ global }) => ({
-    isFull: global.isFull,
-  }),
-  null,
-  null,
-  { forwardRef: true },
-)
+import WorkPlan from '@/pages/Centralized/AirForce/components/WorkPlan';
+
 export default class Record extends React.Component {
   constructor(props) {
     super(props);
     this.loading = false;
     this.eventXcArr = [
-      STATIC_PARAMS.STATIC_ELIMINATE,
+      STATIC_CODE.STATIC_ELIMINATE,
       SECONDARY_HEAD_STATE.one,
       SECONDARY_HEAD_STATE.two,
     ]; //集控的已消除和光伏的已确认 1，已清除 2是一类，都是消除状态
-    this.eventWxcArr = [STATIC_PARAMS.STATIC_NOTELIMINATED, SECONDARY_HEAD_STATE.zero]; //集控的未消除和光伏的0是一类，都是未消除
+    this.eventWxcArr = [STATIC_CODE.STATIC_NOTELIMINATED, SECONDARY_HEAD_STATE.zero]; //集控的未消除和光伏的0是一类，都是未消除
     this.state = {
       activedId: this.props.activedId || 0,
-      isDefaultFull: props.isFull,
       eventListObj: this.props.eventListObj || {},
       eventRenderObj: this.props.eventRenderObj || {},
-      AirForceList: shpd?.AirForceList || {},
     };
-  }
-
-  componentWillUnmount() {
-    document.removeEventListener('fullscreenchange', this.onFullscreenchange);
-  }
-
-  componentDidMount() {
-    this.onFullscreenchange = () => {
-      this.setState({
-        isDefaultFull: false,
-      });
-    };
-    document.addEventListener('fullscreenchange', this.onFullscreenchange);
   }
 
   /**
@@ -155,12 +133,11 @@ export default class Record extends React.Component {
    */
   renderRCSLeftT = (cssName = '', slide = {}) => {
     let { pageType, stationType } = this.props;
-    let { AirForceList } = this.state;
-    let isTabs = pageType === STATIC_PARAMS.STATIC_TABS;
-    let _eventS = EVENT_MARKER_LABEL_ICON[slide?.eventType] || '';
+    let isTabs = pageType === STATIC_CODE.STATIC_TABS;
+    let _eventS = MARKER_LABEL_ICON[slide?.eventType] || '';
     let _deviceDesc = DEVICE_TYPE[slide?.deviceType] || '';
     //风电场需要加 通讯状态：字段，光伏不需要
-    const _content = `${AirForceList[slide?.assetNum]?.name || ''}${
+    const _content = `${currency?.assetObj[slide?.assetNum]?.assetName || ''}${
       stationType === STATIONTYPE_ENUM.CENTRALIZED ? '：' : ''
     }${slide?.content || ''}`;
     return (
@@ -184,7 +161,7 @@ export default class Record extends React.Component {
           <div
             className={`${styles.rlb_r} ${styles.rlb_box}`}
             style={{
-              background: _eventS?.color || EVENT_MARKER_LABEL_ICON.fault.color,
+              background: _eventS?.color || MARKER_LABEL_ICON.fault.color,
               color: slide?.eventType === 'alert' && '#000000',
             }}
           >
@@ -203,7 +180,7 @@ export default class Record extends React.Component {
    */
   renderRCSLeftB = (cssName = '', slide = {}) => {
     let { pageType } = this.props;
-    let isTabs = pageType === STATIC_PARAMS.STATIC_TABS;
+    let isTabs = pageType === STATIC_CODE.STATIC_TABS;
     let times = this.setTime(slide);
     let _desc = EVENT_STATE[slide?.eventState || ''];
     let isEle = this.eventXcArr.includes(slide?.eventState);
@@ -253,7 +230,7 @@ export default class Record extends React.Component {
   renderList = (ele, index) => {
     let { activedId, eventListObj } = this.state;
     let { pageType } = this.props;
-    let isTabs = pageType === STATIC_PARAMS.STATIC_TABS;
+    let isTabs = pageType === STATIC_CODE.STATIC_TABS;
     let valList = [...(ele[ele?.time]?.values() || [])];
     // if (valList?.length) {
     //   valList.sort((a, b) => moment(b?.createAt) - moment(a?.createAt))

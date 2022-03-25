@@ -1,8 +1,7 @@
 import React from 'react';
 import styles from './style.less';
 import TRTabsBaseComponent from './TRTabsBaseComponent';
-import { currency } from '@/pages/CentralizedControl/js/currency';
-import { DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
+import { DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { getFanImgAndAssetPart } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
@@ -19,9 +18,11 @@ class StationMonitor extends TRTabsBaseComponent {
   }
 
   init = async () => {
-    const assetNum = currency?.activeAsset?.assetNum || '';
+    const { activeAsset } = this.props;
+    const assetNum = activeAsset?.assetNum || '',
+      thirdClass = activeAsset?.thirdClass || '';
     if (!assetNum) return;
-    let res = await (currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
+    let res = await (thirdClass === DEPT_CODE_ENUM.G0001
       ? getFanImgAndAssetPart(assetNum)
       : getFanImgAndAssetPart(assetNum));
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -96,23 +97,38 @@ class StationMonitor extends TRTabsBaseComponent {
   };
 
   render() {
-    const { spinLoading } = this.state;
+    const { spinLoading, showAsset = {} } = this.state;
     return (
       <div className={styles.staticonContainer}>
-        {currency?.activeAsset ? (
-          <div className={styles.staticonContainer_left}>
-            {spinLoading ? (
-              <SpinLoading />
-            ) : (
-              <>
-                {currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001 ? this.renderG() : null}
-                {/* TOTO 曲线 */}
-                {currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.SYZ01 ? this.renderS() : null}
-              </>
-            )}
+        {showAsset?.assetNum ? (
+          <div className={styles.staticonContainer_header}>
+            <div className={styles.staticonContainer_header_name}>{showAsset?.assetName || ''}</div>
+            <div className={styles.staticonContainer_header_status}>
+              <span
+                className={styles.shs_c}
+                style={{
+                  background: REVEAL_DATA[showAsset?.status]?.color || REVEAL_DATA.run.color,
+                }}
+              />
+              {showAsset?.statusDesc || ''}
+            </div>
           </div>
         ) : null}
-        {this.renderTabs()}
+        <div className={styles.staticonContainer_content}>
+          {showAsset?.assetNum ? (
+            <div className={styles.staticonContainer_left}>
+              {spinLoading ? (
+                <SpinLoading />
+              ) : (
+                <>
+                  {showAsset?.thirdClass === DEPT_CODE_ENUM.G0001 ? this.renderG() : null}
+                  {showAsset?.thirdClass === DEPT_CODE_ENUM.SYZ01 ? this.renderS() : null}
+                </>
+              )}
+            </div>
+          ) : null}
+          {this.renderTabs()}
+        </div>
       </div>
     );
   }

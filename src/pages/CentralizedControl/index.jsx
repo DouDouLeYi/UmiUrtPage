@@ -140,7 +140,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
     });
     deptRes = await currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj || {}),
-      thirdClassList: [Object.keys(statusRes[deptN] || {})[0]],
+      thirdClassList: [
+        Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
+      ],
       menuCode,
       size: 1,
       modularCode: 'assetMatrix',

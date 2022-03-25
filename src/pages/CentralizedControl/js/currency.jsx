@@ -32,11 +32,18 @@ class Currency {
   getDeptList = async (
     params = {},
     keyList = [
-      { key: 'daily_power', name: '电量', unit: 'kw' },
-      { key: 'active_power', name: '风速', unit: 'kWh' },
+      { key: 'daily_power1', name: '容量', unit: 'MW' },
+      { key: 'daily_power2', name: '平均风速', unit: 'm/s' },
+      { key: 'daily_power3', name: '总有功', unit: 'MW' },
+      { key: 'active_power', name: '日发电量', unit: '万kWh' },
     ],
   ) => {
     this.spinLoading = true;
+    this.deptObj = {};
+    this.assetObj = {};
+    this.activeAsset = null;
+    this.eventObj = {};
+    this.errorMessage = '';
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach(d => {
@@ -111,7 +118,6 @@ class Currency {
         }
         // 算场↑↑↑↑↑↑↑↑↑↑
       });
-      this.errorMessage = '';
     } else {
       this.errorMessage = '请求数据失败';
     }
@@ -133,6 +139,9 @@ class Currency {
     });
   };
   getDeptMenuTree = async (params = {}) => {
+    this.controlBoothData = []; // 控制台数据
+    this.controlBoothObj = {}; // 控制台数据
+    this.activeControlInfo = {}; // 选中的控制台数据
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];

@@ -21,7 +21,6 @@ const Side = props => {
     sideCodeModalData: { ...sideCodeModal },
     amapZoom: 0,
     initZoom: 0,
-    assetObj: currency?.assetObj || {},
   });
 
   const getDeptMqttDataSide = () => {
@@ -68,6 +67,7 @@ const Side = props => {
         style: SecondPagesCodeStyleModal[state.menuCode]?.style || {},
         activeTab: { ...slide },
         tabs: { ...(sideCodeModal[state.menuCode] || {}) },
+        activeAsset: currency?.activeAsset || {},
       },
       SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
     );
@@ -113,7 +113,7 @@ const Side = props => {
           ) : null}
           {slide?.isAmap &&
           state.menuCode === 'StationMonitor' &&
-          Object.keys(state.assetObj)?.length ? (
+          Object.keys(currency.assetObj)?.length ? (
             <div onClick={() => overViewChange(slide)} className={styles.csh_left_inner}>
               {slide?.name || '场站信息'}
             </div>

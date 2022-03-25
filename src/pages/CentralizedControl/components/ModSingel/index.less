@@ -26,30 +26,19 @@
     flex: 1;
     flex-direction: column;
     justify-content: space-around;
-    // font-size: 12px;
     box-sizing: border-box;
     margin: 0 5px 0 5px;
-    .listTop {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      font-size: 16px;
-      img {
-        width: 10px;
-        height: 10px;
-        margin: 2px;
-      }
-      > div {
-        box-sizing: border-box;
-        padding-bottom: 2px;
-      }
-    }
-
     .listCenter {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       width: 100%;
       font-size: 16px;
+      > div {
+        width: 50%;
+        overflow: hidden;
+        white-space: nowrap;
+      }
       span {
         color: #ced0d3;
         font-size: 12px;

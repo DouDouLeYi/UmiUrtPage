@@ -4,6 +4,7 @@ import Echarts from '@/pages/CentralizedControl/components/Echarts';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 import { sideModularCodeModal, SIDE_CODE_ENUM } from '@/pages/CentralizedControl/pages/Side/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import emitter from '#/utils/events';
 
 class TabsBase extends React.Component {
   comRef = React.createRef();
@@ -13,16 +14,32 @@ class TabsBase extends React.Component {
       activeTab: props?.activeTab || {},
       tabs: props?.tabs || {},
       activeParts: {},
+      showAsset: currency?.assetObj[props?.activeAsset?.assetNum] || {},
     };
   }
 
+  componentDidMount() {
+    emitter.on('visualMapData', this.getStationVisualMapData.bind(this));
+  }
+
+  componentWillUnmount() {
+    emitter.off('visualMapData', this.getStationVisualMapData.bind(this));
+  }
+
+  getStationVisualMapData = () => {
+    const { activeAsset } = this.props;
+    this.setState({
+      showAsset: currency?.assetObj[activeAsset?.assetNum] || {},
+    });
+  };
+
   getPartsData = () => {
-    const obj = { ...(this.state.activeParts || {}) };
-    const assetNum = currency?.activeAsset?.assetNum || '';
-    this.comRef?.current?.init([assetNum], [], {
-      modularCode: `${obj?.partCode ||
-        currency?.activeAsset?.thirdClass ||
-        ''}${sideModularCodeModal.er[this.state.activeTab?.key] || ''}`,
+    const obj = { ...(this.state.activeParts || {}) },
+      { activeAsset = {} } = this.props;
+    this.comRef?.current?.init([activeAsset?.assetNum], [], {
+      modularCode: `${obj?.partCode || activeAsset?.thirdClass || ''}${sideModularCodeModal.er[
+        this.state.activeTab?.key
+      ] || ''}`,
     });
   };
 
@@ -47,6 +64,7 @@ class TabsBase extends React.Component {
 
   renderTabs = () => {
     const { tabs = {}, activeTab = {}, activeParts = {} } = this.state;
+    const { activeAsset = {} } = this.props;
     const ChildCom = activeTab?.Com || null;
 
     return (
@@ -88,18 +106,21 @@ class TabsBase extends React.Component {
                 modularCode:
                   activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_ZCXX
                     ? `${activeParts?.partCode ||
-                        currency?.activeAsset?.thirdClass ||
+                        activeAsset?.thirdClass ||
                         ''}${sideModularCodeModal.er[activeTab?.key] || ''}`
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
               ref={this.comRef}
             />
           ) : null}
-          {currency?.activeAsset?.assetNum &&
+          {activeAsset?.assetNum &&
           activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_SSSJ &&
           !activeParts?.partCode ? (
             <div className={styles.tabsContainer_inner_line}>
-              {TRContextBase(Echarts, { ...this.props })}
+              {TRContextBase(Echarts, {
+                ...this.props,
+                apiParams: { modularCode: 'assetLoadCurve' },
+              })}
             </div>
           ) : null}
         </div>

@@ -1,16 +1,15 @@
-import { EVENT_CONTROL_ENUM } from '@/pages/Centralized/helper';
-const EVENT_TYPE_NAME = {
-  ...EVENT_CONTROL_ENUM,
-  all: 'all',
-};
-
-const SORT_LIST = ['SecondaryHeadDevice', 'EventType', 'SecondaryHeadState'];
+import { eventSecondSelectCodeModal } from '../helper';
+const SORT_LIST = [
+  eventSecondSelectCodeModal.assetType,
+  eventSecondSelectCodeModal.type,
+  eventSecondSelectCodeModal.status,
+];
 
 const KEYS_TYPE = {
-  SecondaryHeadDevice: 'assetType',
-  SecondaryHeadState: 'eventState',
-  EventType: 'eventType',
-  SheBei: 'assetNum',
+  assetType: 'assetType',
+  status: 'eventState',
+  type: 'eventType',
+  asset: 'assetNum',
 };
 
 const onOptionDataList = (data = [], keys = [], isUnit = false) => {
@@ -26,7 +25,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
               title: m.desc,
               nType: 'all',
               codeOrder: m.codeOrder,
-              isNumber: m.type === 'SecondaryHeadState',
+              isNumber: m.type === 'status',
               parent: data.filter(q => q.type == m.type && q.code !== 'all').map(d => d.code),
             };
           }
@@ -35,7 +34,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
             title: m.desc,
             nType: m.code,
             codeOrder: m.codeOrder,
-            isNumber: m.type === 'SecondaryHeadState',
+            isNumber: m.type === 'status',
           };
         }),
     };
@@ -43,4 +42,4 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
   return { array, dataObj };
 };
 
-export { EVENT_TYPE_NAME, onOptionDataList };
+export { onOptionDataList };

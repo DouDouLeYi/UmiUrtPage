@@ -8,12 +8,15 @@ import {
   itemSize,
   REVEAL_DATA,
   selectDeptMenuCodeModal,
+  SecondPagesCodeStyleModal,
 } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { useSetState, useSize } from 'ahooks';
 import Empty from '#/components/Empty';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
 import emitter from '#/utils/events';
+import hocModal from '@/components/ModalHoc';
+import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
@@ -41,7 +44,7 @@ const Matrix = (props = {}) => {
 
   const matrixSetData = () => {
     setState({
-      statusObj: currency?.statusObj || {},
+      statusObj: currency?.statusObj[deptN] || {},
       assetObj: currency?.assetObj || {},
       deptObj: currency?.deptObj[deptN] || {},
     });
@@ -55,13 +58,27 @@ const Matrix = (props = {}) => {
     };
   }, []);
 
-  const handelDoubleTab = () => {};
+  const handelDoubleTab = (obj = {}) => {
+    hocModal.show(
+      {
+        title: ' ',
+        closeIcon: ImageRes.close,
+        type: '',
+        ...props,
+        style: SecondPagesCodeStyleModal?.asset?.style || {},
+        activeTab: { ...(sideCodeModal?.asset?.sssj || {}) },
+        tabs: { ...(sideCodeModal?.asset || {}) },
+        activeAsset: obj,
+      },
+      SecondPagesCodeStyleModal[menuCode]?.Com || null,
+    );
+  };
 
   const handelTab = (obj = {}) => {
-    currency.setActiveAsset(obj);
     setState({
-      selectAsset: obj?.assetNum || '',
+      selectAsset: currency?.activeAsset?.assetNum === obj?.assetNum ? '' : obj?.assetNum,
     });
+    currency.setActiveAsset(obj);
   };
 
   const onChangeLine = (obj = {}) => {
@@ -72,7 +89,6 @@ const Matrix = (props = {}) => {
 
   const statusChange = (obj = {}) => {
     if (!obj?.count) return;
-    // TODO 点击和地图交互
     setState({
       activeStatus: obj?.status === state.activeStatus?.status ? {} : obj,
     });
@@ -151,7 +167,7 @@ const Matrix = (props = {}) => {
 
   //矩阵列表渲染
   const renderTangler = s => {
-    const { assetObj = {} } = state;
+    const { assetObj = {}, activeStatus = {} } = state;
     const { height, width } = itemSize(s);
     const assetList = Object.keys(assetObj || {});
     if (!assetList?.length)
@@ -161,6 +177,7 @@ const Matrix = (props = {}) => {
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
       return assetList?.map(val => {
         const itemData = assetObj[val] || {};
+        if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
         return (
           <Fragment key={val}>
             <ModSingel
@@ -212,6 +229,7 @@ const Matrix = (props = {}) => {
               {lineSlide?.isOpen
                 ? lineSlide?.children?.map(val => {
                     const itemData = assetObj[val] || {};
+                    if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
                     return (
                       <Fragment key={val}>
                         <ModSingel

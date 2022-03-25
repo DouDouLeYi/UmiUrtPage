@@ -8,26 +8,22 @@ import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
 import { itemSize, selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import Empty from '#/components/Empty';
+import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 
 class Photovoltaic extends React.Component {
   size = 10;
   photovoltaicListRef = React.createRef();
   constructor(props) {
     super(props);
-    const { menuCode = '', selectDeptObj = {} } = this.props,
-      isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    this.isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
     const partsData =
       Object.values(
-        isAll
+        this.isAll
           ? currency.statusObj?.all || {}
           : currency.statusObj[Object.keys(selectDeptObj)[0] || ''] || {},
       )?.sort((a, b) => a?.sort - b?.sort) || [];
-    let deptObj = {};
-    if (selectDeptMenuCodeModal.checkbox?.includes(menuCode)) {
-      Object.keys(selectDeptObj)?.forEach(d => (deptObj[d] = currency?.deptObj[d] || {}));
-    } else {
-      deptObj[d] = currency?.deptObj[d] || {};
-    }
+    let deptObj = this.setDeptObj();
     this.state = {
       activeParts: { code: partsData[0]?.assetType || '', statusObj: {} },
       partsData,
@@ -35,6 +31,8 @@ class Photovoltaic extends React.Component {
       assetObj: currency?.assetObj || {},
       deptObj,
       size: {},
+      contentLoading: false,
+      selectAsset: '',
     };
   }
 
@@ -51,6 +49,20 @@ class Photovoltaic extends React.Component {
     emitter.off('onDeptDatas', this.photovoltaicGetData.bind(this));
   }
 
+  setDeptObj = () => {
+    const { selectDeptObj = {} } = this.props;
+    let deptObj = {},
+      selectDeptKeys = Object.keys(selectDeptObj || {});
+    if (this.isAll) {
+      selectDeptKeys?.forEach(d => {
+        if (currency?.deptObj[d]) deptObj[d] = currency?.deptObj[d] || {};
+      });
+    } else if (currency?.deptObj[selectDeptKeys[0]]) {
+      deptObj[selectDeptKeys[0]] = currency?.deptObj[selectDeptKeys[0]] || {};
+    }
+    return deptObj;
+  };
+
   photovoltaicGetData = () => {
     this.setState({
       assetObj: currency?.assetObj || {},
@@ -59,11 +71,15 @@ class Photovoltaic extends React.Component {
 
   onInit = () => {};
 
-  choiceParts = (obj = {}) => {
+  choiceParts = async (obj = {}) => {
+    this.setState({
+      contentLoading: true,
+      activeParts: { code: obj?.assetType || '', statusObj: {} },
+    });
     const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, currentPage = 1 } = this.state;
     if (!isChoice || obj?.assetType === activeParts?.code) return;
-    currency?.getDeptList({
+    await currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj),
       thirdClassList: [obj?.assetType],
       menuCode,
@@ -71,8 +87,10 @@ class Photovoltaic extends React.Component {
       currentPage,
       modularCode: 'assetMatrix',
     });
+    let deptObj = await this.setDeptObj();
     this.setState({
-      activeParts: { code: obj?.assetType || '', statusObj: {} },
+      contentLoading: false,
+      deptObj,
     });
   };
 
@@ -100,7 +118,12 @@ class Photovoltaic extends React.Component {
 
   handelDoubleTab = () => {};
 
-  handelTab = () => {};
+  handelTab = (obj = {}) => {
+    this.setState({
+      selectAsset: currency?.activeAsset?.assetNum === obj?.assetNum ? '' : obj?.assetNum,
+    });
+    currency.setActiveAsset(obj);
+  };
 
   showFun = (obj = {}) => {
     const deptObj = { ...this.state.deptObj };
@@ -175,9 +198,13 @@ class Photovoltaic extends React.Component {
   };
 
   renderDept = () => {
-    const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state;
+    const { assetObj = {}, selectAsset = '', size = {}, deptObj = {}, contentLoading } = this.state;
     const { height, width } = itemSize({ ...size, oW: 210 });
-
+    if (contentLoading) return <SpinLoading />;
+    if (!Object.keys(deptObj || {})?.length)
+      return (
+        <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
+      );
     return (
       <div className={styles.photovoltaic_dept}>
         {Object.keys(deptObj || {})?.map(d => {

@@ -83,7 +83,7 @@ const ControlSlide = (props = {}) => {
   return (
     <div className={styles.ccs}>
       {data?.map(d => {
-        const slide = d || controlBoothObj[d?.businessKey] || {}; // TODO
+        const slide = d || controlBoothObj[d?.businessKey] || {};
         return (
           <div
             className={`${styles.ccs_slide} ${slide?.parentId === -1 ? styles.ccs_line : ''}`}

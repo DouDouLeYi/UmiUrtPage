@@ -2,10 +2,10 @@ import React, { Component } from 'react';
 import styles from './index.less';
 import PropTypes from 'prop-types';
 import { Select, DatePicker, Space } from 'antd';
-import { EVENT_TYPE_KEY } from '../helper';
+import { eventSecondSelectCodeModal } from '../helper';
 import locale from 'antd/es/date-picker/locale/zh_CN';
 import moment from 'moment';
-import _ from 'lodash';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -156,18 +156,18 @@ export default class EventFlow extends Component {
 
   render() {
     let { eventSelectData } = this.state;
-    let { headerList, displaySelectList, EquipmentList } = this.props;
+    let { headerList, displaySelectList } = this.props;
+    let assetList = [{ nType: 'all', title: '设备', isEquipment: true, isNumber: true }];
+    let isTime = displaySelectList.includes(eventSecondSelectCodeModal.time);
 
-    let isTime = displaySelectList.includes(EVENT_TYPE_KEY.TIME);
-    const SheBeiType = {
-      G: 'generate',
-      boosterStationEn: 'substation',
-    };
-    if (EquipmentList.length > 0 && eventSelectData?.assetType !== 'all') {
-      EquipmentList = [].concat(
-        [EquipmentList[0]],
-        _.filter(EquipmentList, _e => SheBeiType[_e?.type] === eventSelectData?.assetType),
-      );
+    Object.values(currency?.assetObj || {})?.forEach(a =>
+      assetList.push({ ...a, title: a?.assetName || '', nType: a?.assetNum || '' }),
+    );
+    if (assetList.length > 0 && eventSelectData?.assetType !== 'all') {
+      assetList = assetList?.map(a => {
+        if (a?.nType === 'all' || a?.thirdClass === eventSelectData?.assetType)
+          return { ...a, title: a?.assetName || '', nType: a?.assetNum || '' };
+      });
     }
 
     return (
@@ -175,8 +175,8 @@ export default class EventFlow extends Component {
         {headerList.map((item, index) => {
           return this._onOptionRender(item, index);
         })}
-        {EquipmentList.length > 0
-          ? this._onOptionRender({ code: 'assetNum', isNumber: false, list: EquipmentList }, 99)
+        {assetList.length > 0
+          ? this._onOptionRender({ code: 'assetNum', isNumber: false, list: assetList }, 99)
           : null}
         {isTime ? (
           <div className={`${styles.pciker_wrap}`}>

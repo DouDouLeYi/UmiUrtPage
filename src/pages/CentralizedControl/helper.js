@@ -89,13 +89,6 @@ export const buttonPermissionsCodeModal = {
   },
 };
 
-// menuCode页面 TODO
-// export const menuCodePageModal = {
-//   [DEPT_CODE_ENUM.StationMonitor]: StationMonitor,
-//   [DEPT_CODE_ENUM.CenterMonitor]: CenterMonitor,
-//   [DEPT_CODE_ENUM.EnergyStorageDeviceMonitoring]: EnergyStorage,
-// };
-
 // 页面视图
 export const pageViewCodeModal = {
   [DEPT_CODE_ENUM.StationMonitor]: {
@@ -145,7 +138,7 @@ export const MQTT_TOPIC_ENUM = {
  * 风电场监控
  * @type {{G: {keyName: string, key: string, enum: string}, storageRoom: {keyName: string, key: string, enum: string}, boosterStationEn: {keyName: string, key: string, enum: string}}}
  */
-// 设备类型 TODO
+// 设备类型
 export const assetCodeModal = {
   [DEPT_CODE_ENUM.G0001]: {
     key: DEPT_CODE_ENUM.G0001,
@@ -154,13 +147,11 @@ export const assetCodeModal = {
   },
   storageRoom: {
     key: 'storageRoom',
-    enum: 'equipmentRoom',
     keyName: '库房',
     icon: icon_kf,
   },
   boosterStationEn: {
-    key: 'boosterStationEn',
-    enum: 'equipmentBoost',
+    key: DEPT_CODE_ENUM.SYZ01,
     keyName: '升压站',
     icon: icon_syz,
   },
