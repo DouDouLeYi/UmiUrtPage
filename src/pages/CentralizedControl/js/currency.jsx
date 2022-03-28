@@ -126,7 +126,14 @@ class Currency {
   };
 
   setEventTreeObj = (obj = {}) => {
-    this.controlBoothObj[obj?.businessKey] = { ...obj, count: 0 };
+    this.controlBoothObj[obj?.businessKey] = {
+      ...obj,
+      count:
+        Object.values(this.assetObj || {})?.filter(v => v?.businessKey === obj?.businessKey)
+          ?.length ||
+        obj?.defaultValue ||
+        0,
+    };
     obj?.deptMenuTreeBodyList?.forEach(d => {
       if (d?.groupCode === 'device' && !d?.leftIcon && !d?.root && d?.defaultClick) {
         this.setActiveControlInfo({

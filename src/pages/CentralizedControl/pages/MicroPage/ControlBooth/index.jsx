@@ -19,7 +19,6 @@ const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
  * defaultClick bool 是否选中
  * defaultOpen bool 是否展开
  * disableOp bool 是否可点击
- * root bool 是否有子集
  *
  * @param props
  * @returns {JSX.Element}
@@ -32,7 +31,7 @@ const ControlSlide = (props = {}) => {
     if (obj?.disableOp) return;
     let dataObj = { ...obj };
 
-    if ((!dataObj?.leftIcon && !dataObj?.root) || code === 2)
+    if ((!dataObj?.leftIcon && !dataObj?.deptMenuTreeBodyList?.length) || code === 2)
       dataObj.defaultClick = !dataObj?.defaultClick;
     if (code === 1) dataObj.defaultOpen = !dataObj?.defaultOpen;
     props?.changeData && props?.changeData(dataObj, code);
@@ -84,7 +83,7 @@ const ControlSlide = (props = {}) => {
   return (
     <div className={styles.ccs}>
       {data?.map(d => {
-        const slide = d || controlBoothObj[d?.businessKey] || {};
+        const slide = controlBoothObj[d?.businessKey] || {};
         return (
           <div
             className={`${styles.ccs_slide} ${slide?.parentId === -1 ? styles.ccs_line : ''}`}
@@ -94,7 +93,7 @@ const ControlSlide = (props = {}) => {
               className={`
               ${styles.ccs_slide_title}
               ${slide?.parentId === -1 ? styles.ccs_slide_bigtitle : ''}
-              ${!slide.root ? styles.ccs_slide_padtitle : ''}
+              ${!slide.deptMenuTreeBodyList?.length ? styles.ccs_slide_padtitle : ''}
             `}
               style={{
                 color: slide?.defaultClick ? slide?.clickColor : slide?.defaultColor || '',
@@ -110,12 +109,11 @@ const ControlSlide = (props = {}) => {
                   {slide?.leftIcon ? (
                     <MyIcons style={{ fontSize: 14, marginRight: 10 }} type={slide?.leftIcon} />
                   ) : null}
-                  {!slide?.leftIcon && !slide?.root ? (
+                  {!slide?.leftIcon && !slide?.deptMenuTreeBodyList?.length ? (
                     <span
                       className={`${styles.circle} ${slide?.disableOp ? styles.select : ''}`}
                       style={{
-                        background:
-                          !slide?.disableOp && slide?.defaultClick ? slide?.clickColor : '',
+                        background: slide?.defaultClick ? slide?.clickColor : '',
                         borderColor: slide?.defaultClick ? slide?.clickColor : slide?.defaultColor,
                       }}
                     />
@@ -195,20 +193,24 @@ const ControlBooth = props => {
     if (JSON.stringify(obj) === JSON.stringify(controlBoothObj[obj?.businessKey])) return;
     if (code === 2) {
       Object.values(controlBoothObj || {})?.forEach(c => {
-        if (obj?.root && c?.parentId === obj?.id)
+        if (obj?.deptMenuTreeBodyList?.length && c?.parentId === obj?.id)
           controlBoothObj[c?.businessKey].defaultClick = obj?.defaultClick;
-        if (!obj?.leftIcon && !obj?.root)
+        if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
           currency.setActiveControlInfo({
             key: 'assetShowCode',
             value: obj?.businessKey || '',
             unitName: obj?.unitName || '',
           });
-        if (!obj?.root && obj?.checkOp === 'single' && c?.parentId === obj?.parentId)
+        if (
+          !obj?.deptMenuTreeBodyList?.length &&
+          obj?.checkOp === 'single' &&
+          c?.parentId === obj?.parentId
+        )
           controlBoothObj[c?.businessKey].defaultClick = false;
       });
     }
     controlBoothObj[obj?.businessKey] = { ...obj };
-    props?.AMapReset && props?.AMapReset();
+    props?.AMapReset && props?.AMapReset(true);
     setState({
       controlBoothObj,
     });
