@@ -28,16 +28,21 @@
     justify-content: space-around;
     box-sizing: border-box;
     margin: 0 5px 0 5px;
+    overflow: hidden;
     .listCenter {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       width: 100%;
       font-size: 16px;
-      > div {
+      &_slide {
+        display: flex;
+        align-items: baseline;
         width: 50%;
-        overflow: hidden;
         white-space: nowrap;
+        &_right {
+          display: flex;
+        }
       }
       span {
         color: #ced0d3;

@@ -24,17 +24,21 @@ import {
   selectDeptMenuCodeModal,
 } from './helper';
 import emitter from '#/utils/events';
-import SlideInModal from '@/pages/Centralized/components/SlideIn'; //, { POSITION_TYPE }
+import SlideInModal from '@/pages/Centralized/components/SlideIn';
+import ChartControl from '@/pages/CentralizedControl/components/ChartControl'; //, { POSITION_TYPE }
 // import FaultModal from '@/pages/Centralized/components/FaultModal';
 // import { SECONDARY_HEAD_STATE } from '@/pages/Centralized/AirForce/components/EventFlow/Record/helper';
 // import moment from 'moment';
 
 class CentralizedControl extends TCentralizedControlBasePage {
+  childComRef = React.createRef();
+  chartRef = React.createRef();
   constructor(props) {
     super(props);
     this.state.alertObj = {};
     this.state.alertLoading = {};
     this.state.comLoading = true;
+    this.state.isShowChart = true;
     this.state.amapBounds = [];
     this.state.voiceArr = [{ text: '', id: 0 }];
   }
@@ -52,6 +56,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       async () => {
         await this.getAlertList();
         await this.initData();
+        this.setOptionChoice(true);
       },
       {
         optionPageInfo: {
@@ -183,6 +188,25 @@ class CentralizedControl extends TCentralizedControlBasePage {
     }
   };
 
+  reset = async () => {
+    await currency.setState({ activeControlInfo: {}, activeAsset: null });
+    await this.childComRef?.current?.pushAllAsset();
+    await this.childComRef?.current?.getDeptDatas(true);
+  };
+
+  onMouseChange = (type = '') => {
+    const { menuCode = '' } = this.props;
+    const { optionPageInfo = {} } = this.state;
+    if (
+      menuCode === DEPT_CODE_ENUM.StationMonitor &&
+      optionPageInfo?.deptViewType === DEPT_CODE_ENUM.DeptFanView
+    ) {
+      this.setState({
+        isShowChart: type === 'enter' ? true : false,
+      });
+    }
+  };
+
   renderHeader = () => {
     const { alertLoading, selectDeptObj = {} } = this.state;
     return (
@@ -209,22 +233,42 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   renderSon = () => {
     const { menuCode = '' } = this.props;
-    const ComPage =
-      pageViewCodeModal[menuCode][this.state.optionPageInfo?.deptViewType] ||
-      pageViewCodeModal.StationMonitor.DeptView;
+    const { optionPageInfo = {}, comLoading, isShowChart } = this.state;
+    const deptViewType = optionPageInfo?.deptViewType || '',
+      isShowEnter =
+        menuCode === DEPT_CODE_ENUM.StationMonitor && deptViewType === DEPT_CODE_ENUM.DeptFanView
+          ? isShowChart
+          : true,
+      ComPage =
+        pageViewCodeModal[menuCode][deptViewType] || pageViewCodeModal.StationMonitor.DeptView;
     return (
       <>
         <div className={styles.centralizedControl_left}>
           {this.renderHeader()}
           <div className={styles.centralizedControl_left_container}>
-            {this.state?.comLoading ? (
+            {comLoading ? (
               <SpinLoading />
             ) : (
-              <ComPage
-                {...this.props}
-                {...this.state}
-                setChoice={this.setOptionChoice.bind(this)}
-              />
+              <div
+                className={styles.clc_content}
+                onMouseEnter={this.onMouseChange.bind(this, 'enter')}
+                onMouseLeave={this.onMouseChange.bind(this, 'leave')}
+              >
+                {this.childComRef?.current && isShowEnter ? (
+                  <ChartControl
+                    pageOperate={deptViewType}
+                    reset={this.reset.bind(this)}
+                    ref={this.chartRef}
+                    chart={this.childComRef}
+                  />
+                ) : null}
+                <ComPage
+                  {...this.props}
+                  {...this.state}
+                  ref={this.childComRef}
+                  setChoice={this.setOptionChoice.bind(this)}
+                />
+              </div>
             )}
           </div>
         </div>
@@ -240,7 +284,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       return this._onLoadingRender(false, true);
     }
     return (
-      <div className={styles.centralizedControl}>
+      <div className={styles.centralizedControl} id="centralizedControl">
         <ThemeContext.Provider value={{ ...this.state, ...this.props }}>
           {this.renderSon()}
         </ThemeContext.Provider>

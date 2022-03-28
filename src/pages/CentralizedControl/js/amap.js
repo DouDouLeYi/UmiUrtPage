@@ -47,14 +47,14 @@ export function _renderMarkerText(curData = {}) {
 }
 
 // 事件
-export function _renderMarkerLabel(curData = {}) {
-  const asset = currency?.assetObj[curData?.assetNum] || {},
+export function _renderMarkerLabel(curData = {}, eObj = {}) {
+  const asset = curData ? currency?.assetObj[curData?.assetNum] || {} : eObj,
     eventSort = Object.keys(MARKER_LABEL_ICON);
   let dom = `<div class=${styles.marker_content_label}>
 ${eventSort
   .map(e => {
-    const eventSlide = asset?.eventObj[e] || {};
-    if (!Object.keys(eventSlide)?.length) return '';
+    const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null;
+    if (!eventSlide) return ''; // 如果currency.activeControlInfo里的事件为false return TODO
     return `<div key={e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
@@ -151,9 +151,8 @@ export function _renderPolymerizationContent(context) {
   return `
       <div class="${styles.cluster_marker} ${
     isOpacityCount === context?.markers?.length ? styles.cluster_marker_o : ''
-  }">
-${revelCount}
-${Object.keys(eventCount)?.length ? _renderMarkerLabel({ eventObj: eventCount }) : ''}
-</div>
+  }">${revelCount}${
+    Object.keys(eventCount)?.length ? _renderMarkerLabel(null, { eventObj: eventCount }) : ''
+  }</div>
     `;
 }

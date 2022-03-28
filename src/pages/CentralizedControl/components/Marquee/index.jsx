@@ -49,7 +49,7 @@ const Marquee = forwardRef((props = {}, ref) => {
 
   // 计时轮播
   useInterval(() => {
-    if (state.showIndex >= Object.keys(state?.data || {}) - 1) {
+    if (state.showIndex >= Object.keys(state?.data || {})?.length - 1) {
       setState({
         showIndex: 0,
       });

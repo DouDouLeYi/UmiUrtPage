@@ -115,7 +115,6 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
       this.setState({ errorMsg: response?.message || '您没有相关权限，请联系管理员' });
       Message.error(response?.message || '您没有相关权限，请联系管理员');
     }
-    this.setOptionChoice(true);
   }
 
   // 视图内容是否可点击
@@ -127,11 +126,10 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
 
   //  切换场站视图
   handleTabView = (obj = {}) => {
+    this.chartRef?.current?.setIconList(obj);
     this.setState({
       optionPageInfo: obj || {},
     });
-
-    this._handelTabView && this._handelTabView(obj); // TODO
   };
 
   // 切换场站更新视图

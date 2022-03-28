@@ -138,27 +138,31 @@ class ModSingel extends Component {
           />
         ) : null}
         <div className={styles.content} style={{ fontSize: `${Math.ceil(width / 11)}px` }}>
-          <div className={styles.right}>
-            {Object.keys(val?.eventObj || {})?.map((v, index) => (
-              <MyIcon
-                type={MARKER_LABEL_ICON[v]?.iconName || ''}
-                className={styles.allIcon}
-                style={{
-                  color: MARKER_LABEL_ICON[v]?.color || '',
-                  border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
-                }}
-                key={index}
-              />
-            ))}
-          </div>
           <div className={styles.listCenter}>
             {val?.listInfo
               ?.sort((a, b) => a?.sort - b?.sort)
               ?.map(l => {
                 return (
-                  <div key={l?.businessKey}>
+                  <div key={l?.businessKey} className={styles.listCenter_slide}>
                     {isEmpty(val[l?.businessKey] || '')}
                     <span>{l?.unitName || ''}</span>
+                    {Object.keys(val?.eventObj || {})?.length && l?.businessKey === 'assetName' ? (
+                      <div className={styles.listCenter_slide_right}>
+                        {Object.keys(val?.eventObj || {})?.map((v, index) => (
+                          <MyIcon
+                            type={MARKER_LABEL_ICON[v]?.iconName || ''}
+                            className={styles.allIcon}
+                            style={{
+                              color: MARKER_LABEL_ICON[v]?.color || '',
+                              border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
+                              width: '14px',
+                              height: '14px',
+                            }}
+                            key={index}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 );
               })}

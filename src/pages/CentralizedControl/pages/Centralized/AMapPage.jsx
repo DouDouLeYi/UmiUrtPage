@@ -66,10 +66,15 @@ class AMapPage extends React.Component {
     this.VisualMapRef?.current?.setCenter([obj?.lng || '0', obj?.lat || '0'], obj);
   };
 
-  getDeptDatas = () => {
+  getDeptDatas = (init = false) => {
+    const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
+    if (JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) && !init) return;
     this.setState({
-      statusObj: currency?.statusObj[this.deptN]?.G0001?.statusObj || {},
+      statusObj: curStatusObj,
     });
+    if (init) {
+      this.VisualMapRef?.current?.setFitView();
+    }
     this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
   };
 
@@ -102,6 +107,7 @@ class AMapPage extends React.Component {
 
   pushAllAsset = (curData = {}) => {
     let assetObj = { ...currency?.assetObj };
+    currency.setActiveControlInfo({ key: 'status', value: '' });
     if (!curData || currency?.activeAsset?.assetNum === curData?.assetNum) {
       // 点击地图所有设备恢复默认
       currency.setActiveAsset({});
@@ -115,8 +121,9 @@ class AMapPage extends React.Component {
         else assetObj[a].isActive = 0;
       });
     }
-
-    this.statusChange(this.state.activeStatus);
+    this.setState({
+      activeStatus: {},
+    });
     this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
   };
 
@@ -128,20 +135,24 @@ class AMapPage extends React.Component {
     if (obj?.status === currency?.activeControlInfo?.status?.value) {
       currency.setActiveControlInfo({ key: 'status', value: '' });
       Object.keys(assetObj)?.forEach(a => {
-        assetObj[a].isShow = true;
+        // assetObj[a].isShow = true;
+        assetObj[a].isActive = 1;
         list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
       });
     } else {
       currency.setActiveControlInfo({ key: 'status', value: obj?.status || '' });
       Object.keys(assetObj)?.forEach(a => {
-        if (assetObj[a]?.status !== obj?.status) assetObj[a].isShow = false;
-        else {
+        if (assetObj[a]?.status !== obj?.status) {
+          assetObj[a].isActive = 0;
+          // assetObj[a].isShow = false;
+        } else {
           list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
-          assetObj[a].isShow = true;
+          assetObj[a].isActive = 2;
+          // assetObj[a].isShow = true;
         }
       });
     }
-
+    currency.setActiveAsset();
     this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
     this.VisualMapRef?.current?.setFitView(list);
 
@@ -154,7 +165,9 @@ class AMapPage extends React.Component {
     const { activeStatus = {}, statusObj = {} } = this.state;
     return Object.keys(currency?.assetObj || {})?.length ? (
       <div className={styles.container}>
-        {currency?.controlBoothData?.length ? <ControlBooth /> : null}
+        {currency?.controlBoothData?.length ? (
+          <ControlBooth AMapReset={this.getDeptDatas.bind(this)} />
+        ) : null}
         <VisualMap
           subComponents={Object.values(this.state.subComponents)}
           viewMode={'2D'}

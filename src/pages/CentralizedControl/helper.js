@@ -32,6 +32,7 @@ export const DEPT_CODE_ENUM = {
   '02I2': '02I2', // 组串式逆变器
   E02L1: 'E02L1', // 光伏组串
   DeptView: 'DeptView', // 场站视图
+  DeptFanView: 'DeptFanView', // 矩阵视图
 
   radio: 'radio',
   checkbox: 'checkbox',
@@ -227,7 +228,7 @@ export const MARKER_LABEL_ICON = {
     key: eventCodeModal.alert,
     icon: icon_gzICON,
     name: '告警',
-    eventIcon: 'icongaojing',
+    iconName: 'icongaojing',
   },
   [eventCodeModal.defect]: {
     color: '#EA786D',
@@ -235,14 +236,14 @@ export const MARKER_LABEL_ICON = {
     key: eventCodeModal.defect,
     icon: icon_qxICON,
     name: '缺陷',
-    eventIcon: 'iconquexian',
+    iconName: 'iconquexian',
   },
   [eventCodeModal.workTicket]: {
     color: 'rgba(24, 160, 251, 0.8)',
     bg: 'rgba(24, 160, 251, 0.8)',
     key: eventCodeModal.workTicket,
     icon: icon_gzpICON,
-    eventIcon: 'icongongzuopiao',
+    iconName: 'icongongzuopiao',
     name: '工作票',
   },
   [eventCodeModal.limitRun]: {
@@ -251,7 +252,7 @@ export const MARKER_LABEL_ICON = {
     key: eventCodeModal.limitRun,
     icon: icon_cxdyxICON,
     name: '限功率运行',
-    eventIcon: 'iconxiandianyunhang',
+    iconName: 'iconxiandianyunhang',
   },
 };
 

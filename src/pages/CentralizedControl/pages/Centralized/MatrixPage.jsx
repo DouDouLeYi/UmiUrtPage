@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef } from 'react';
+import React, { Fragment, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import styles from './style.less';
 import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
@@ -22,7 +22,7 @@ const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
 });
 
-const Matrix = (props = {}) => {
+const MatrixPage = forwardRef((props = {}, ref) => {
   const { selectDeptObj = {}, menuCode = '' } = props;
   let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
     ? 'all'
@@ -40,6 +40,10 @@ const Matrix = (props = {}) => {
     statusObj: currency?.statusObj[deptN] || {},
     assetObj: currency?.assetObj || {},
     deptObj: currency?.deptObj[deptN] || {},
+  });
+
+  useImperativeHandle(ref, () => {
+    return {};
   });
 
   const matrixSetData = () => {
@@ -261,6 +265,6 @@ const Matrix = (props = {}) => {
       </div>
     </div>
   );
-};
+});
 
-export default Matrix;
+export default MatrixPage;

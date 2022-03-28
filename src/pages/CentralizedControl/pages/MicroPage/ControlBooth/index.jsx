@@ -11,6 +11,7 @@ import hocModal from '@/components/ModalHoc';
 import emitter from '#/utils/events';
 import { ImageRes } from '@/assets/img/control';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
+import { statistical } from '@/utils/statistical';
 
 const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
 
@@ -145,7 +146,7 @@ const ControlSlide = (props = {}) => {
   );
 };
 
-const ControlBooth = () => {
+const ControlBooth = props => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     collapsed: false,
@@ -153,6 +154,23 @@ const ControlBooth = () => {
   });
 
   const getDeptDataControlBooth = () => {
+    let controlBoothObj = { ...(state?.controlBoothObj || {}) };
+    Object.keys(currency?.controlBoothObj || {})?.forEach(k => {
+      const obj = currency?.controlBoothObj[k] || {};
+      controlBoothObj[k].count = obj?.count || 0;
+    });
+    setState({
+      controlBoothObj,
+    });
+  };
+
+  const reset = flag => {
+    if (flag) {
+      statistical('控制台', '点击', '恢复默认');
+    }
+    props?.AMapReset && props?.AMapReset();
+    currency.setState({ activeControlInfo: { status: currency?.activeControlInfo?.status || {} } });
+    // 地图整体重新渲染一遍
     setState({
       controlBoothObj: currency?.controlBoothObj || {},
     });
@@ -190,10 +208,11 @@ const ControlBooth = () => {
       });
     }
     controlBoothObj[obj?.businessKey] = { ...obj };
+    props?.AMapReset && props?.AMapReset();
     setState({
       controlBoothObj,
     });
-    currency.setState({ controlBoothObj: controlBoothObj });
+    // currency.setState({ controlBoothObj: controlBoothObj });
   };
 
   return (

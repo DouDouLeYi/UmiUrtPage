@@ -88,21 +88,22 @@ export async function getDeptMenuTreeData(deptNum) {
 }
 
 //获取布局信息json
-export async function getDrawJson(deptNum) {
-  return request('/draw-info/drawInfo/findJson/' + deptNum, {
-    method: 'GET',
-  });
-}
-//获取布局数据
-export async function getDrawData(params) {
-  return request('/draw-info/drawInfo/find', {
+export async function getDrawJson(params) {
+  return request('/common-monitor/drawInfo/linePageStyle', {
     method: 'POST',
     data: params,
   });
 }
-export async function getInitDrawInfo({ deptId, deptNum }) {
+//获取布局数据
+export async function getDrawData(params) {
+  return request('/common-monitor/drawInfo/initializationData', {
+    method: 'POST',
+    data: params,
+  });
+}
+export async function getInitDrawInfo(params) {
   return new Promise(async resolve => {
-    let [res, res1] = await Promise.all([getDrawJson(deptNum), getDrawData({ deptId: deptId })]);
+    let [res, res1] = await Promise.all([getDrawJson(params), getDrawData(params)]);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
     }
@@ -113,7 +114,6 @@ export async function getInitDrawInfo({ deptId, deptNum }) {
       statusCode: HttpCode.SUCCESS,
       draw: res.data,
       data: res1.data,
-      list: res1.list,
     });
   });
 }

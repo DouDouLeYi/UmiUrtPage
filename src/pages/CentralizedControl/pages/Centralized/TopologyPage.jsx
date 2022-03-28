@@ -22,6 +22,7 @@ export default class Topology extends controlMainBasePage {
 
   constructor(props) {
     super(props);
+    props.setChoice(false);
     this.state = {
       spinLoading: true,
       errMessage: '',
@@ -48,12 +49,11 @@ export default class Topology extends controlMainBasePage {
       let res;
       if (this.draw) {
         res = await getDrawData({
-          deptId: deptInfo?.deptId || 0,
+          deptNum: deptInfo?.deptNum || '',
         });
         res.draw = this.draw;
       } else {
         res = await getInitDrawInfo({
-          deptId: deptInfo?.deptId || 0,
           deptNum: deptInfo?.deptNum || '',
         });
         this.draw = res.draw;
@@ -152,7 +152,6 @@ export default class Topology extends controlMainBasePage {
     const deptInfo = Object.values(selectDeptObj)[0] || {};
 
     let res = await getInitDrawInfo({
-      deptId: deptInfo?.deptId || 0,
       deptNum: deptInfo?.deptNum || '',
     });
     if (res && res.statusCode === HttpCode.SUCCESS) {
@@ -169,12 +168,12 @@ export default class Topology extends controlMainBasePage {
       });
       message.error(res?.message || '接口报错了');
     }
-    this.props.setChoice(false);
+    this.props.setChoice(true);
   };
 
   render() {
     const { spinLoading, errMessage, data } = this.state;
-    if (errMessage) {
+    if (errMessage || !data?.data?.length || !data?.draw) {
       return this._onErrorRender(errMessage || '', true, true);
     }
     return (
