@@ -9,8 +9,10 @@ import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
 import { useSize } from 'ahooks';
 import type { Timeout } from 'ahooks/es/useRequest/src/types';
+import { Spin } from 'antd';
 
 export default function PreviewPage(props: IPageProps) {
+  const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   const size = useSize(config.current);
   const [first, setFirst] = useState(false);
@@ -52,22 +54,28 @@ export default function PreviewPage(props: IPageProps) {
   const changePageState = () => {
     props.history.goBack();
   };
+  const handleLoading = (flag: boolean = false) => {
+    setLoading(flag);
+  };
   return (
-    <div className={styles.previewContainer}>
-      <div className={styles.previewContainer_header}>
-        <Header
-          HeaderHeight={HeaderHeight}
+    <Spin spinning={loading}>
+      <div className={styles.previewContainer}>
+        <div className={styles.previewContainer_header}>
+          <Header
+            HeaderHeight={HeaderHeight}
+            config={config}
+            changePageState={changePageState}
+            pageState={PAGE_TYPE.PREVIEW}
+            state={props.history.location.state}
+            handleLoading={handleLoading}
+          />
+        </div>
+        <Container
           config={config}
-          changePageState={changePageState}
-          pageState={PAGE_TYPE.PREVIEW}
+          context={PAGE_TYPE.PREVIEW}
+          previewContainerStyle={{ width: '100vw' }}
         />
       </div>
-
-      <Container
-        config={config}
-        context={PAGE_TYPE.PREVIEW}
-        previewContainerStyle={{ width: '100vw' }}
-      />
-    </div>
+    </Spin>
   );
 }

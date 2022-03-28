@@ -6,8 +6,10 @@ import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE } from './helper';
 export const HeaderHeight = '40px';
+import { Spin } from 'antd';
 
 export default function IndexPage(props: IPageProps) {
+  const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   config.setContext('edit');
   const [force, setForce] = useState(0);
@@ -27,24 +29,34 @@ export default function IndexPage(props: IPageProps) {
     savePreviewData(config.onCacheData());
     props.history.push('/powerDistributionConfig/preview');
   };
+  const handleLoading = (flag: boolean = false) => {
+    setLoading(flag);
+  };
   return (
-    <div className={styles.container}>
-      <Header
-        HeaderHeight={HeaderHeight}
-        config={config}
-        pageState={PAGE_TYPE.EDIT}
-        changePageState={changePageState}
-      />
-      <div className={styles.container_diagram} style={{ height: `calc(100vh - ${HeaderHeight})` }}>
-        <LeftConfig />
-        <Container
+    <Spin spinning={loading}>
+      <div className={styles.container}>
+        <Header
+          HeaderHeight={HeaderHeight}
           config={config}
-          context={PAGE_TYPE.EDIT}
-          previewContainerStyle={{ width: '100vw' }}
-          editContainerStyle={{ width: `calc(100vw - 500px)` }}
+          pageState={PAGE_TYPE.EDIT}
+          changePageState={changePageState}
+          state={props.history.location.state}
+          handleLoading={handleLoading}
         />
-        <RightConfig config={config} />
+        <div
+          className={styles.container_diagram}
+          style={{ height: `calc(100vh - ${HeaderHeight})` }}
+        >
+          <LeftConfig />
+          <Container
+            config={config}
+            context={PAGE_TYPE.EDIT}
+            previewContainerStyle={{ width: '100vw' }}
+            editContainerStyle={{ width: `calc(100vw - 500px)` }}
+          />
+          <RightConfig config={config} />
+        </div>
       </div>
-    </div>
+    </Spin>
   );
 }

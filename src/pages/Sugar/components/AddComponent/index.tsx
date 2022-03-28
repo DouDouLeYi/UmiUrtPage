@@ -1,0 +1,112 @@
+import TRNotification from '#/utils/notification';
+import { Modal, Form, Input, Button } from 'antd';
+import { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
+import { ACTION_TITLE } from './helper';
+import { history } from 'umi';
+
+const layout = {
+  labelCol: { span: 6 },
+  wrapperCol: { span: 18 },
+};
+
+const AddComponent = ({ onPress, action, details }) => {
+  const [form] = Form.useForm();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setVisible(true);
+  }, []);
+
+  const onCancel = () => {
+    setVisible(false);
+    onPress({ index: 0 });
+  };
+
+  const handleData = async () => {
+    const { id } = details;
+    const values = await form.validateFields();
+    try {
+      setVisible(false);
+      onPress({ index: 0 });
+      history.push(`/powerDistributionConfig/draw`, {
+        deptNum: values.deptNum,
+        description: values.description,
+        action,
+        id,
+      });
+    } catch (error) {}
+  };
+
+  return (
+    <Modal
+      title={ACTION_TITLE[action]}
+      centered={true}
+      closable={false}
+      okText="提交"
+      cancelText="取消"
+      maskClosable={false}
+      visible={visible}
+      onCancel={onCancel}
+      footer={[
+        <Button key="back" onClick={onCancel}>
+          取消
+        </Button>,
+      ]}
+    >
+      <Form form={form} {...layout}>
+        <Form.Item
+          label="部门编码"
+          name="deptNum"
+          initialValue={details?.deptNum || ''}
+          rules={[{ required: true, message: '请输入部门编码' }]}
+        >
+          <Input disabled={action === 'edit'} />
+        </Form.Item>
+        <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
+          <Input.TextArea />
+        </Form.Item>
+        <Form.Item label="折现图" name="description" initialValue={details?.description || ''}>
+          <Button key="back" onClick={handleData} type="primary">
+            {action === 'edit' ? '编辑折现图' : '新增折现图'}
+          </Button>
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};
+
+class AddComponentModal {
+  __key__ = '';
+  show = ({ action, details }) => {
+    return new window.Promise((resolve) => {
+      if (this.__key__ !== '') {
+        return;
+      }
+      this.__key__ = String(Date.now());
+      TRNotification.add({
+        key: this.__key__,
+        content: (
+          <AddComponent
+            action={action}
+            details={details}
+            onPress={(reslt) => {
+              TRNotification.remove(this.__key__);
+              this.__key__ = '';
+              resolve(reslt);
+            }}
+          />
+        ),
+        duration: null,
+      });
+    });
+  };
+}
+AddComponent.propTypes = {
+  onPress: PropTypes.func,
+  action: PropTypes.string,
+  details: PropTypes.object,
+};
+
+const addComponent = new AddComponentModal();
+export default addComponent;

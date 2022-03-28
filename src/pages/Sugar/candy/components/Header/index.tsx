@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
-import { Divider, Dropdown, Upload } from 'antd';
+import { Divider, Dropdown, Upload, Button } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import {
   EnvironmentOutlined,
@@ -9,16 +9,30 @@ import {
   PlusOutlined,
   SearchOutlined,
   UnlockOutlined,
+  RollbackOutlined,
 } from '@ant-design/icons';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts';
+import { history } from 'umi';
+import tMessage from '#/components/Message';
 
 interface IHeaderProps {
   HeaderHeight: string | number;
   config: UserConfig;
   changePageState: Function;
   pageState?: PAGE_TYPE;
+  state:
+    | {
+        deptNum?: string | undefined;
+        action?: string | undefined;
+        id?: number | undefined;
+        description?: string | undefined;
+      }
+    | any;
+  handleLoading: Function;
 }
 
 export default function Header(props: IHeaderProps) {
@@ -53,6 +67,22 @@ export default function Header(props: IHeaderProps) {
   const scaleChange = () => {
     const scaleData = getCanvas()?.data()?.scale || 1;
     setScaleNum(scaleData);
+  };
+  useEffect(() => {
+    if (props?.state?.action !== 'add') {
+      feachDetail(props.state.deptNum, props.state.id);
+    }
+  }, []);
+  const feachDetail = async (deptNum: string, id: number) => {
+    const { handleLoading } = props;
+    handleLoading(true);
+    const res = await showLineStyle({ deptNum, id });
+    handleLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      operation(operationType.importString, res.data.jsonText);
+    } else {
+      tMessage.error(res.message || '请求失败');
+    }
   };
   const fileMenu = (
     <div className={styles.fileMenu}>
@@ -136,10 +166,38 @@ export default function Header(props: IHeaderProps) {
   const handlePreview = () => {
     changePageState();
   };
+  // 返回
+  const handleCB = () => {
+    operation(operationType.empty);
+    history.push('/powerDistributionConfig');
+  };
+  // 保存
+
+  const handleSave = async () => {
+    const { handleLoading } = props;
+    handleLoading(true);
+    const jsonText = operation(operationType.saveJson);
+    const params = {
+      deptNum: props?.state?.deptNum || '',
+      jsonText,
+      id: props?.state?.id || null,
+      description: props?.state?.description || '',
+    };
+    const res = await addOrUpdateDrawInfo(params);
+    handleLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      history.push('/powerDistributionConfig');
+    } else {
+      tMessage.error(res.message || '保存失败');
+    }
+  };
   return (
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
         <div className={styles.header_left}>
+          <a style={{ color: '#000000' }} className={styles.header_left_text} onClick={handleSave}>
+            保存
+          </a>
           <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
             <span className={styles.header_left_text}>文件</span>
           </Dropdown>
@@ -150,11 +208,15 @@ export default function Header(props: IHeaderProps) {
       ) : (
         <div />
       )}
-
       <div className={styles.header_right}>
         <div className={styles.header_right_preview} onClick={handlePreview}>
           {pageState === PAGE_TYPE.EDIT ? '预览' : '返回'}
         </div>
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div className={styles.header_right_preview} onClick={handleCB}>
+            返回
+          </div>
+        ) : null}
         {pageState === PAGE_TYPE.EDIT ? (
           <div
             className={styles.header_right_icon}
@@ -183,7 +245,6 @@ export default function Header(props: IHeaderProps) {
           ) : (
             <span style={{ width: 20 }} />
           )}
-
           <MinusOutlined
             className={styles.scaleMenu_icon}
             onClick={(e) => scale(e, operationType.reduce)}

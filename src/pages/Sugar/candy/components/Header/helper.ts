@@ -34,6 +34,9 @@ export const operationType = {
   endArrow: 'endArrow', //终点箭头
   drawingLineName: 'drawingLineName', //连线
   reset: 'reset', //重置
+  importString: 'importString', //导入
+  saveJson: 'saveJson', //返回json
+  empty: 'empty', // 清空
 };
 export function operation(name: string, otherPrams?: any) {
   const canvasTopology = getCanvas();
@@ -116,6 +119,23 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.drawingLineName:
       canvasTopology?.setOptions({ drawingLineName: otherPrams });
       canvasTopology?.render(Infinity);
+      break;
+    case operationType.importString:
+      if (otherPrams) {
+        try {
+          canvasTopology?.clear();
+          const res = JSON.parse(otherPrams);
+          config.onInitTopologyData(res);
+        } catch {
+          message.error('json解析格式有误');
+        }
+      }
+      break;
+    case operationType.saveJson:
+      const dataJson = topologyData || {};
+      return JSON.stringify(dataJson);
+    case operationType.empty:
+      canvasTopology?.clear();
       break;
   }
 }

@@ -708,7 +708,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   className={`${styles.pss_header_title} ${
                     !disableDept ? styles.pss_header_title_disable : ''
                   }`}
-                  onClick={e => {
+                  onClick={(e) => {
                     e.stopPropagation();
                     if (!disableDept) return;
                     run(_slide);
@@ -718,7 +718,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 </span>
                 <span
                   className={styles.pss_header_away}
-                  onClick={e => {
+                  onClick={(e) => {
                     e.stopPropagation();
                     onAway(_slide, index);
                   }}
