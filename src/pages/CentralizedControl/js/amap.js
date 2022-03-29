@@ -9,7 +9,7 @@ import _ from 'lodash';
  * @param curData 当前数据
  * @returns {string}
  */
-export function _renderMarkerContent(obj = {}) {
+export function _renderMarkerContent(obj = {}, option = {}) {
   let curData = currency?.assetObj[obj?.assetNum] || {};
   let dom = `<div
         class="${`
@@ -33,16 +33,16 @@ export function _renderMarkerContent(obj = {}) {
           ${styles[curData?.type] || styles.G}`}"
     />
     ${_renderMarkerLabel(curData)}
-    ${_renderMarkerText(curData)})
+    ${_renderMarkerText(curData, option)})
       </div>`;
   return dom;
 }
 
-export function _renderMarkerText(curData = {}) {
+export function _renderMarkerText(curData = {}, option = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
   let dom = `<div class=${styles.marker_content_text} style="color: ${REVEAL_DATA[asset?.status]
-    ?.color || '#ffffff'}">${asset[currency?.activeControlInfo?.assetShowCode?.value] ||
-    ''}${currency?.activeControlInfo?.assetShowCode?.unitName || ''}</div>`;
+    ?.color || '#ffffff'}">${asset[option?.showCode?.value] || ''}${option?.showCode?.unitName ||
+    ''}</div>`;
   return dom;
 }
 
@@ -50,6 +50,7 @@ export function _renderMarkerText(curData = {}) {
 export function _renderMarkerLabel(curData = {}, eObj = {}) {
   const asset = curData ? currency?.assetObj[curData?.assetNum] || {} : eObj,
     eventSort = Object.keys(MARKER_LABEL_ICON);
+  // console.log(currency?.activeControlInfo)
   let dom = `<div class=${styles.marker_content_label}>
 ${eventSort
   .map(e => {

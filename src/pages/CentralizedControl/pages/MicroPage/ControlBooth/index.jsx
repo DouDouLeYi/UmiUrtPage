@@ -27,12 +27,16 @@ const MyIcons = createFromIconfontCN({ scriptUrl: iconUrl });
 const ControlSlide = (props = {}) => {
   const { data, controlBoothObj = {} } = props;
 
+  /**
+   *
+   * @param obj
+   * @param code 总共分为两类：一：是否选中；二：是否收起展开
+   */
   const slideChangeName = (obj = {}, code) => {
     if (obj?.disableOp) return;
     let dataObj = { ...obj };
 
-    if ((!dataObj?.leftIcon && !dataObj?.deptMenuTreeBodyList?.length) || code === 2)
-      dataObj.defaultClick = !dataObj?.defaultClick;
+    if (code === 2) dataObj.defaultClick = !dataObj?.defaultClick;
     if (code === 1) dataObj.defaultOpen = !dataObj?.defaultOpen;
     props?.changeData && props?.changeData(dataObj, code);
   };
@@ -148,10 +152,11 @@ const ControlBooth = props => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     collapsed: false,
-    controlBoothObj: currency?.controlBoothObj || {},
+    controlBoothObj: JSON.parse(JSON.stringify(currency?.controlBoothObj || {})),
   });
 
   const getDeptDataControlBooth = () => {
+    // TODO
     let controlBoothObj = { ...(state?.controlBoothObj || {}) };
     Object.keys(currency?.controlBoothObj || {})?.forEach(k => {
       const obj = currency?.controlBoothObj[k] || {};
@@ -168,7 +173,7 @@ const ControlBooth = props => {
     }
     currency.setState({
       activeControlInfo: {
-        ...(currency?.activeControlInfo || {}),
+        ...(currency?.defaultActiveControlInfo || {}),
         status: currency?.activeControlInfo?.status || {},
       },
     });
@@ -193,38 +198,63 @@ const ControlBooth = props => {
   };
 
   const changeData = (obj = {}, code) => {
-    const controlBoothObj = { ...(state.controlBoothObj || {}) };
+    const {
+      businessKey = '',
+      unitName = '',
+      checkOp = '',
+      parentId,
+      leftIcon = '',
+      deptMenuTreeBodyList = [],
+      defaultValue,
+      id,
+      groupCode,
+    } = obj;
+    let controlBoothObj = JSON.parse(JSON.stringify(state.controlBoothObj || {}));
 
-    if (JSON.stringify(obj) === JSON.stringify(controlBoothObj[obj?.id])) return;
     if (code === 2) {
-      if (!obj?.defaultClick) {
-        currency.setActiveControlInfo({
-          key: 'assetShowCode',
-          value: '',
-          unitName: '',
-        });
+      // 设置选中的
+      if (currency?.activeControlInfo[id]) {
+        currency.setActiveControlInfo({ key: id }, true);
       } else {
-        if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
-          controlBoothObj[obj?.parentId].defaultClick = true;
+        if (checkOp) {
+          Object.values(currency?.activeControlInfo || {})?.forEach(a => {
+            if (a?.parentId === parentId) currency.setActiveControlInfo({ key: a?.key }, true);
+          });
+        }
         currency.setActiveControlInfo({
-          key: 'assetShowCode',
-          value: obj?.businessKey || '',
-          unitName: obj?.unitName || '',
+          key: id,
+          value: businessKey,
+          unitName,
+          parentId,
+          leftIcon,
+          defaultValue,
+          deptMenuTreeBodyList,
+          groupCode,
+        });
+      }
+      // 选中的父级跟随子集的状态
+      if (!leftIcon && !deptMenuTreeBodyList?.length) {
+        controlBoothObj[parentId].defaultClick = true;
+        currency.setActiveControlInfo({
+          key: controlBoothObj[parentId]?.id || '',
+          value: controlBoothObj[parentId]?.businessKey || '',
+          unitName: controlBoothObj[parentId]?.unitName || '',
+          parentId: controlBoothObj[parentId]?.parentId || '',
+          leftIcon: controlBoothObj[parentId]?.leftIcon || '',
+          defaultValue: controlBoothObj[parentId]?.defaultValue,
+          deptMenuTreeBodyList: controlBoothObj[parentId]?.deptMenuTreeBodyList || [],
+          groupCode: controlBoothObj[parentId]?.groupCode || '',
         });
       }
       Object.values(controlBoothObj || {})?.forEach(c => {
-        if (obj?.deptMenuTreeBodyList?.length && c?.parentId === obj?.id)
+        if (deptMenuTreeBodyList?.length && c?.parentId === obj?.id) {
+          // 点击的有子集的时候，恢复子集的默认值
           controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
-        // if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
-        //   currency.setActiveControlInfo({
-        //     key: 'assetShowCode',
-        //     value: obj?.businessKey || '',
-        //     unitName: obj?.unitName || '',
-        //   });
-        if (
-          !obj?.deptMenuTreeBodyList?.length &&
-          obj?.checkOp === 'single' &&
-          c?.parentId === obj?.parentId
+          currency.setActiveControlInfo({ key: c?.id }, true);
+        } else if (
+          !deptMenuTreeBodyList?.length &&
+          checkOp === 'single' &&
+          c?.parentId === parentId
         )
           controlBoothObj[c?.id].defaultClick = false;
       });
@@ -234,7 +264,6 @@ const ControlBooth = props => {
     setState({
       controlBoothObj,
     });
-    // currency.setState({ controlBoothObj: controlBoothObj });
   };
 
   return (

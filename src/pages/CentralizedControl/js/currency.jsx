@@ -21,7 +21,7 @@ class Currency {
     this.controlBoothObj = {}; // 控制台数据
     this.activeAsset = null; // 选中的设备
     this.activeControlInfo = {}; // 选中的控制台数据
-    this.defaultActiveControlInfo = {}; // 初始化选中的控制台数据
+    this.defaultActiveControlInfo = {};
   }
 
   /** TODO keyList
@@ -44,6 +44,10 @@ class Currency {
     this.assetObj = {};
     this.activeAsset = null;
     this.eventObj = {};
+    this.controlBoothData = []; // 控制台数据
+    this.controlBoothObj = {}; // 控制台数据
+    this.activeControlInfo = {}; // 选中的控制台数据
+    this.defaultActiveControlInfo = {};
     this.errorMessage = '';
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -127,21 +131,38 @@ class Currency {
   };
 
   setEventTreeObj = (obj = {}) => {
-    let count = obj?.defaultValue || 0;
-    if (obj?.groupCode === 'device') {
+    const {
+      defaultValue,
+      businessKey = '',
+      groupCode = '',
+      defaultClick,
+      unitName = '',
+      id,
+      leftIcon = '',
+      parentId,
+      deptMenuTreeBodyList = [],
+    } = obj;
+    let count = defaultValue || 0;
+    if (groupCode === 'device') {
       count =
-        Object.values(this.assetObj || {})?.filter(v => v?.thirdClass === obj?.businessKey)
-          ?.length || count;
-    } else if (obj?.groupCode === 'event') {
-      count = this.controlBoothObj[obj?.businessKey]?.count || count;
+        Object.values(this.assetObj || {})?.filter(v => v?.thirdClass === businessKey)?.length ||
+        count;
+    } else if (groupCode === 'event') {
+      count = this.controlBoothObj[businessKey]?.count || count;
     }
-    if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length && obj?.defaultClick) {
+    if (defaultClick) {
       this.setActiveControlInfo(
         {
-          key: `${obj?.groupCode || ''}${obj?.businessKey || ''}`,
-          value: obj?.businessKey || '',
-          unitName: obj?.unitName || '',
+          key: id || '',
+          value: businessKey || '',
+          unitName,
+          parentId,
+          leftIcon,
+          defaultValue,
+          deptMenuTreeBodyList,
+          groupCode,
         },
+        false,
         true,
       );
     }
@@ -151,21 +172,10 @@ class Currency {
       count,
     };
     obj?.deptMenuTreeBodyList?.forEach(d => {
-      if (d?.groupCode === 'device' && !d?.leftIcon && !d?.root && d?.defaultClick) {
-        this.setActiveControlInfo({
-          key: 'assetShowCode',
-          value: d?.businessKey || '',
-          unitName: d?.unitName || '',
-        });
-      }
       this.setEventTreeObj(d);
     });
   };
   getDeptMenuTree = async (params = {}) => {
-    this.controlBoothData = []; // 控制台数据
-    this.controlBoothObj = {}; // 控制台数据
-    this.activeControlInfo = {}; // 选中的控制台数据
-    this.defaultActiveControlInfo = {};
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
@@ -221,19 +231,16 @@ Currency.prototype.setActiveAsset = function(slide = {}) {
 };
 
 // 设置控制台选中数据
-Currency.prototype.setActiveControlInfo = function(obj = {}, init = false) {
-  this.activeControlInfo[obj?.key] = obj;
-  if (init) {
-    this.defaultActiveControlInfo[obj?.key] = obj;
-  }
-  console.log(this.activeControlInfo, this.defaultActiveControlInfo, 1);
+Currency.prototype.setActiveControlInfo = function(obj = {}, del = false, init = false) {
+  if (del) delete this.activeControlInfo[obj?.key];
+  else this.activeControlInfo[obj?.key] = obj;
+  if (init) this.defaultActiveControlInfo[obj?.key] = obj;
 };
 
 Currency.prototype.setState = function(obj = {}) {
   Object.keys(obj || {})?.forEach(o => {
     this[o] = obj[o] || null;
   });
-  console.log(this.activeControlInfo, this.defaultActiveControlInfo, 2);
   this.upData();
 };
 

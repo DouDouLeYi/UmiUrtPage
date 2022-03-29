@@ -38,7 +38,7 @@ class AMapPage extends React.Component {
         markersAttribute: {
           name: 'markersAttribute',
           data: [...Object.values(currency?.assetObj || {})],
-          option: { code: 'assetNum', isFitView: true },
+          option: { code: 'assetNum', isFitView: true, showCode: {} },
           render: _renderMarkerContent,
           maskInfoRender: _renderMarkerInfo,
           pushAllAsset: this.pushAllAsset,
@@ -53,6 +53,7 @@ class AMapPage extends React.Component {
   }
 
   componentDidMount() {
+    this.getDeptDatas(true);
     emitter.on('onDeptDatas', this.getDeptDatas.bind(this));
     emitter.on('overViewMapData', this.getOverViewData.bind(this));
   }
@@ -75,7 +76,29 @@ class AMapPage extends React.Component {
     if (isFit) {
       this.VisualMapRef?.current?.setFitView();
     }
-    this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
+    let newAssetObj = { ...(currency?.assetObj || {}) },
+      markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}) },
+      activeControlList = Object.values(currency?.activeControlInfo || {});
+    Object.values(newAssetObj)?.forEach(a => {
+      a.isShow = true;
+      if (
+        !activeControlList?.filter(c => c?.value === a?.thirdClass && c?.groupCode === 'device')
+          ?.length
+      ) {
+        a.isShow = false;
+      }
+      markersAttribute.option.showCode =
+        activeControlList?.filter(
+          c => !c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'device',
+        )[0] || {};
+    });
+    this.setState({
+      subComponents: {
+        ...this.state.subComponents,
+        markersAttribute,
+      },
+    });
+    this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
   };
 
   AMapClick = () => {
@@ -133,9 +156,8 @@ class AMapPage extends React.Component {
       list = [];
 
     if (obj?.status === currency?.activeControlInfo?.status?.value) {
-      currency.setActiveControlInfo({ key: 'status', value: '' });
+      currency.setActiveControlInfo({ key: 'status' }, true);
       Object.keys(assetObj)?.forEach(a => {
-        // assetObj[a].isShow = true;
         assetObj[a].isActive = 1;
         list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
       });
@@ -144,11 +166,9 @@ class AMapPage extends React.Component {
       Object.keys(assetObj)?.forEach(a => {
         if (assetObj[a]?.status !== obj?.status) {
           assetObj[a].isActive = 0;
-          // assetObj[a].isShow = false;
         } else {
           list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
           assetObj[a].isActive = 2;
-          // assetObj[a].isShow = true;
         }
       });
     }
