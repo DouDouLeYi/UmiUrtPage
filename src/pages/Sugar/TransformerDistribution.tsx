@@ -4,26 +4,21 @@ import { listDept } from '@/services/sugar';
 import styles from './index.less';
 import { HttpCode } from '#/utils/contacts';
 import addComponent from './components/AddComponent';
-import { useSetState, useUpdateEffect, useMount } from 'ahooks';
 import { history } from 'umi';
 
 const TransformerDistribution = () => {
   const [dataSource, setDataSource] = useState([]);
   const [search, setSearch] = useState('');
   const [tableLoading, setTableLoading] = useState(false);
-  const [state, setState] = useSetState({
+  const [state, setState] = useState({
     currentPage: 1,
     size: 10,
     total: 0,
   });
 
-  useMount(() => {
+  useEffect(() => {
     feachData();
-  });
-
-  // useUpdateEffect(() => {
-  //   feachData(1);
-  // }, [search]);
+  }, []);
 
   const feachData = async (currentPage?: number, pageSize?: number) => {
     setTableLoading(true);

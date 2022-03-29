@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
-import { Divider, Dropdown, Upload, Button } from 'antd';
+import { Divider, Dropdown, Upload } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import {
   EnvironmentOutlined,
@@ -9,7 +9,6 @@ import {
   PlusOutlined,
   SearchOutlined,
   UnlockOutlined,
-  RollbackOutlined,
 } from '@ant-design/icons';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
@@ -18,6 +17,7 @@ import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import { history } from 'umi';
 import tMessage from '#/components/Message';
+import alert from '../../../components/AddComponent/alert';
 
 interface IHeaderProps {
   HeaderHeight: string | number;
@@ -69,7 +69,7 @@ export default function Header(props: IHeaderProps) {
     setScaleNum(scaleData);
   };
   useEffect(() => {
-    if (props?.state?.action !== 'add') {
+    if (props?.state?.action !== 'add' && props?.state?.deptNum) {
       feachDetail(props.state.deptNum, props.state.id);
     }
   }, []);
@@ -167,9 +167,12 @@ export default function Header(props: IHeaderProps) {
     changePageState();
   };
   // 返回
-  const handleCB = () => {
-    operation(operationType.empty);
-    history.push('/powerDistributionConfig');
+  const handleCB = async () => {
+    const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+    if ((obj as any).index === 1) {
+      operation(operationType.empty);
+      history.push('/powerDistributionConfig');
+    }
   };
   // 保存
 
