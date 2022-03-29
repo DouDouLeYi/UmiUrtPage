@@ -555,7 +555,7 @@ class PhotovoltaicBody extends React.Component {
           this._lastNode.disable = true;
           this._lastNode.showSelected = false;
           _SCENE.scaleX = 1;
-          _SCENE.scaleY = 1
+          _SCENE.scaleY = 1;
           scene.add(this._lastNode);
           stage.centerAndZoom();
           const deptIdList = [291, 4536, 4602, 4916, 4598, 4483, 4384, 4639];
@@ -569,8 +569,8 @@ class PhotovoltaicBody extends React.Component {
         if (menuDefault === 4498 && other) {
           this._ClickHandler('-');
         }
-        const scaleObj = {4683:1.6,4691:1.5,5276:1.3}
-        if (scaleObj[menuDefault]){
+        const scaleObj = { 4683: 1.6, 4691: 1.5, 5276: 1.3 };
+        if (scaleObj[menuDefault]) {
           this.state.stage.zoomIn(scaleObj[menuDefault]);
         }
       }
