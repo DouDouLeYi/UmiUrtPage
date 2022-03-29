@@ -32,7 +32,7 @@ export default function SidebarSecondLevel(props) {
   return (
     <div className={styles.second_level}>
       <Tabs type="card" defaultActiveKey={type} tabBarStyle={{ width: '50%' }}>
-        {DATA_LIST.map(val => {
+        {DATA_LIST.map((val) => {
           const ItemComponent = val?.Comp;
           return (
             <TabPane

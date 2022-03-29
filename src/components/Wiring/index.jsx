@@ -180,9 +180,9 @@ export default class WiringCom extends controlMainBasePage {
 
   renderIcon = (data = []) => {
     const pens = this.canvas?.data?.pens || [];
-    pens.forEach(def => {
+    pens.forEach((def) => {
       if (Array.isArray(data)) {
-        data.forEach(item => {
+        data.forEach((item) => {
           if (item.id === def.id) {
             if (def.name !== 'text') {
               let typeName = def?.data?.typeName ? def?.data?.typeName : '',
@@ -225,7 +225,7 @@ export default class WiringCom extends controlMainBasePage {
   render() {
     return (
       <div className={styles.canvasBox}>
-        <div id="topology-canvas" className={styles.full} ref={e => (this.canvasRef = e)} />
+        <div id="topology-canvas" className={styles.full} ref={(e) => (this.canvasRef = e)} />
       </div>
     );
   }

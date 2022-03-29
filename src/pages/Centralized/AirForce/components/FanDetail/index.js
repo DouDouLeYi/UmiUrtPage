@@ -71,7 +71,7 @@ class WorkTail extends Component {
       });
     }
   }
-  sendEventSelectData = data => {
+  sendEventSelectData = (data) => {
     this.eventSelectData = data;
     this.setState({
       isId: true,
@@ -136,14 +136,14 @@ export default class FanDetail extends Component {
 
     let data = item?.data || [],
       _mqttData = {};
-    _.map(data, _d => {
+    _.map(data, (_d) => {
       if (_d?.assetNum === this.props?._eventSelectData?.assetNum) {
         _mqttData[_d?.code] = _d?.val;
       }
     });
     if (key === `${this._prefix_}main`) {
       if (selectCode.length > 0 || isLoading) return;
-      let newDataList = _.map(this._fanData_.dataList || [], _d => {
+      let newDataList = _.map(this._fanData_.dataList || [], (_d) => {
         const _value = _mqttData[_d?.code];
         return _value ? { ..._d, val: _value } : { ..._d };
       });
@@ -151,7 +151,7 @@ export default class FanDetail extends Component {
       //   const _value = _mqttData[_d?.statusTag];
       //   return _value ? { ..._d, val: _value } : { ..._d }
       // });
-      let newNodeData = _.map(this._fanData_.loadCure?.nowNodeList || [], _d => {
+      let newNodeData = _.map(this._fanData_.loadCure?.nowNodeList || [], (_d) => {
         const _value = _mqttData[_d?.statusTag];
         return _value ? { ..._d, value: _value } : { ..._d };
       });
@@ -163,7 +163,7 @@ export default class FanDetail extends Component {
       });
     } else if (Object.values(UNIT_ENUM).includes(key.split(this._prefix_)[1])) {
       if (!selectCode || isLoading) return;
-      let newDataList = _.map(this._unitData_ || [], _d => {
+      let newDataList = _.map(this._unitData_ || [], (_d) => {
         const _value = _mqttData[_d?.code];
         return _value ? { ..._d, val: _value } : { ..._d };
       });
@@ -247,7 +247,7 @@ export default class FanDetail extends Component {
   /**
    * @params string 切换 tabs栏
    **/
-  changeFn = type => {
+  changeFn = (type) => {
     const { selectType } = this.state;
     if (selectType === type) return;
     this.setState(
@@ -264,7 +264,7 @@ export default class FanDetail extends Component {
   /**
    * @params string  部件点击  防抖
    **/
-  unitClick = Debounce(val => {
+  unitClick = Debounce((val) => {
     this.handelTab(val);
   }, 500);
 
@@ -304,7 +304,7 @@ export default class FanDetail extends Component {
               `${env}/web/${_otherParams.deptNum || ''}/${selectCode}`,
               this.mqttCallBack.bind(this),
             );
-            let _assetNum = parsList.find(val => val.partsNum === selectCode)?.assetNum || '';
+            let _assetNum = parsList.find((val) => val.partsNum === selectCode)?.assetNum || '';
             res = await getPartsRealTime({
               assetNum: _assetNum,
               deptNum: _otherParams?.deptNum || '',
@@ -339,7 +339,7 @@ export default class FanDetail extends Component {
             });
             this._fanData_ = res;
           } else {
-            let _assetNum = parsList.find(val => val.partsNum === selectCode)?.assetNum || '';
+            let _assetNum = parsList.find((val) => val.partsNum === selectCode)?.assetNum || '';
             res = await getProperMes({
               assetNum: _assetNum,
               partsCode: selectCode,
@@ -365,7 +365,7 @@ export default class FanDetail extends Component {
   /**
    * @params string  渲染部件
    **/
-  leftMain = val => {
+  leftMain = (val) => {
     if (val?.isPre === 'true') {
       return (
         <>
@@ -426,7 +426,7 @@ export default class FanDetail extends Component {
   render() {
     const { _props, type, title } = this.props;
     const { selectCode, isLoading, errorMes, partsImg, parsList } = this.state;
-    const Partstitle = parsList.find(val => val.partsNum === selectCode)?.partsName || '';
+    const Partstitle = parsList.find((val) => val.partsNum === selectCode)?.partsName || '';
     return (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
         <div className={styles.statusBox}>

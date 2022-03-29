@@ -29,7 +29,7 @@ class ContentFrom extends Component {
   }
 
   setEnable = () => {
-    Object.keys(this.state.data?.runParamBody || {}).forEach(_d => {
+    Object.keys(this.state.data?.runParamBody || {}).forEach((_d) => {
       const _slide = this.state.data?.runParamBody[_d] || {};
       if (_slide?.enable) {
         this.setState({
@@ -118,7 +118,7 @@ class ContentFrom extends Component {
         <div className={styles.strategy_pt_cf}>
           {this.props?.type !== 'edit'
             ? this.renderCF(CF_ENUM[slide?.chargeDischarge] || CF_ENUM['1']?.code)
-            : _.map(Object.keys(CF_ENUM) || [], _t => {
+            : _.map(Object.keys(CF_ENUM) || [], (_t) => {
                 return this.renderCF(CF_ENUM[_t]);
               })}
         </div>
@@ -201,7 +201,7 @@ class ContentFrom extends Component {
       ];
     return (
       <div className={`${styles.strategy_xftg} ${styles.strategy_box}`}>
-        {_.map(tableList || [], _t => {
+        {_.map(tableList || [], (_t) => {
           return (
             <div className={styles.strategy_xftg_wrap} key={_t?.type}>
               <div className={styles.sxt_title}>{_t?.type === 'column' ? '' : '24小时功率'}</div>
@@ -393,7 +393,7 @@ class ContentFrom extends Component {
           <div className={styles.csc_left}>
             {_.map(
               Object.keys(powerList).sort((a, b) => b - a),
-              _p => {
+              (_p) => {
                 const enumS = powerList[_p] || {};
                 return (
                   <span

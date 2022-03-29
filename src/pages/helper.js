@@ -14,15 +14,16 @@ export const clientMqtt = (obj = {}) => {
    * @param value { string } topic
    */
   const { list = [], callBack, prefix = 'power', deptNum = '', deptId = '' } = obj;
-  list.forEach(t => {
+  list.forEach((t) => {
     let topic = '';
     switch (t?.mqttType) {
       case 'power':
         topic = deptId || '';
         break;
       case 'centralized':
-        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${deptNum ||
-          ''}${t?.value || ''}`;
+        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
+          deptNum || ''
+        }${t?.value || ''}`;
         break;
       case 'photovoltaic':
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
@@ -31,8 +32,9 @@ export const clientMqtt = (obj = {}) => {
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
       default:
-        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${deptNum ||
-          ''}${t?.value || ''}`;
+        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
+          deptNum || ''
+        }${t?.value || ''}`;
         break;
     }
     mqttCentre.subscribe(`${prefix}${t?.key}`, topic, callBack);
@@ -40,7 +42,7 @@ export const clientMqtt = (obj = {}) => {
 };
 export const clearMqtt = (obj = {}) => {
   const { list = [], prefix = 'power' } = obj;
-  list.forEach(n => {
+  list.forEach((n) => {
     mqttCentre.unsubscribe(`${prefix}${n?.key}`);
   });
 };
@@ -406,14 +408,14 @@ export const itemSize = ({ height = 0, width = 0, oW = 140, oH = 60 }, autoH = f
 export const setPartsNum = (data = {}) => {
   let all = {},
     obj = {};
-  _.map(Object.keys(data), _t => {
+  _.map(Object.keys(data), (_t) => {
     // 场
-    let list = _.map(Object.keys(data[_t]), _s => {
+    let list = _.map(Object.keys(data[_t]), (_s) => {
       // 设备
       let slide = { ...data[_t][_s] },
         count = 0,
         status = {};
-      _.map(Object.keys(slide?.status) || [], _n => {
+      _.map(Object.keys(slide?.status) || [], (_n) => {
         // 计算每个场设备集合的数量
         status[_n] = { ...(slide?.status[_n] || {}) };
         count += status[_n]?.count || 0;
@@ -422,7 +424,7 @@ export const setPartsNum = (data = {}) => {
 
       if (all[_s]) {
         if (Object.keys(data[_t][_s]?.status)?.length) {
-          _.map(Object.keys(data[_t][_s]?.status), _n => {
+          _.map(Object.keys(data[_t][_s]?.status), (_n) => {
             // 计算全部场设备状态的数量
             const _count = data[_t][_s]?.status[_n]?.count || 0;
             if (all[_s].status[_n]) {
@@ -443,7 +445,7 @@ export const setPartsNum = (data = {}) => {
       return { ...slide };
     });
     obj[_t] = {};
-    _.map(list || [], _l => {
+    _.map(list || [], (_l) => {
       // 重置数据
       obj[_t][_l?.assetType] = { ..._l };
     });
@@ -515,7 +517,7 @@ export const getOption = (
 
   if (nodeList?.length) {
     _yXaix = {};
-    nodeList.forEach(val => {
+    nodeList.forEach((val) => {
       if (!_yXaix[val?.unit]) {
         _yXaix[val?.unit] = {
           type: 'value',
@@ -561,7 +563,7 @@ export const getOption = (
         name: val.name,
         type: 'line',
         showSymbol: false,
-        data: val.list.map(bal => {
+        data: val.list.map((bal) => {
           let nameStr = isTRDate(Number(bal.time))
             ? moment(Number(bal.time)).format(TIME_FORMAT)
             : bal.time;
@@ -614,14 +616,14 @@ export const getOption = (
           },
           borderWidth: 0,
           padding: 0,
-          formatter: function(params) {
+          formatter: function (params) {
             let nameStr = params[0]?.axisValue;
             if (nameStr && isTRDate(Number(nameStr))) {
               nameStr = moment(Number(nameStr)).format(TIME_FORMAT);
             }
             let str = `<div style="padding-left:5px;padding-right:5px;padding-top:5px;padding-bottom:5px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px;background-color: #383B3E">
             <div style="color:#ffffff"><img src=${ImageRes.time_block} style="margin-right:4px;width:14px;height:auto;" />${nameStr}</div>`;
-            params.forEach(val => {
+            params.forEach((val) => {
               str += `<div><span style="width:8px;height:8px;background-color:${
                 val.color
               };border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span>
@@ -643,13 +645,8 @@ export const getOption = (
         type: 'category',
         boundaryGap: false,
         data: _xXaix,
-        min: moment()
-          .startOf('day')
-          .format(formatVal),
-        max: moment()
-          .add(1, 'days')
-          .startOf('day')
-          .format(formatVal),
+        min: moment().startOf('day').format(formatVal),
+        max: moment().add(1, 'days').startOf('day').format(formatVal),
         splitNumber: 3,
         splitLine: {
           show: showX,

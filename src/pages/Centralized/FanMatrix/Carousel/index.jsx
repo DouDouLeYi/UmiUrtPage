@@ -15,7 +15,7 @@ import PropTypes from 'prop-types';
 
 let timer = null;
 
-const CarouselC = props => {
+const CarouselC = (props) => {
   const [autoplaySpeed] = useState(props.autoplaySpeed || 1000 * 3);
   const [modSingelSize, setModSingelSize] = useState(null);
   const [list, setList] = useState(null);
@@ -55,7 +55,7 @@ const CarouselC = props => {
       let pageKey = Math.floor(_i / num);
       list1[pageKey] = [].concat(list1[pageKey] || [], [_t]);
     });
-    list1 = await _.map(list1, _t => {
+    list1 = await _.map(list1, (_t) => {
       return _.chunk([..._t], wNum);
     });
     setList(list1);
@@ -77,7 +77,7 @@ const CarouselC = props => {
     }
   }, autoplaySpeed);
 
-  const renderLiseSlide = dom => {
+  const renderLiseSlide = (dom) => {
     return (
       <div key={_index_} className={`${styles.carousel_slide}`}>
         {dom}

@@ -30,10 +30,10 @@ const Header = ({
         风机<span>({totalNumber})</span>
       </div>
       <div className={styles.left}>
-        {MATRIX_FAN_STATE.map(val => {
+        {MATRIX_FAN_STATE.map((val) => {
           let isClick = false;
           let bg = '';
-          if (MATRIX_FAN_STATE.findIndex(v => v.type === selectArray[0]) >= 0) {
+          if (MATRIX_FAN_STATE.findIndex((v) => v.type === selectArray[0]) >= 0) {
             isClick = selectArray.length ? selectArray[0] !== val?.type : false;
             bg = selectArray.length && selectArray[0] === val?.type ? val.bg : '';
           }
@@ -55,15 +55,15 @@ const Header = ({
       </div>
       <div className={styles.right}>
         <div className={styles.rightBox}>
-          {MATRIX_FAN_EVENTINFO.filter(n => dataObj[n]).length ? (
+          {MATRIX_FAN_EVENTINFO.filter((n) => dataObj[n]).length ? (
             <div className={styles.draught_fan}>事件</div>
           ) : (
             ''
           )}
-          {MATRIX_FAN_EVENTINFO.map(val => {
+          {MATRIX_FAN_EVENTINFO.map((val) => {
             const itemCell = EVENT_MARKER_LABEL_ICON[val];
             let isClick = false;
-            if (MATRIX_FAN_EVENTINFO.findIndex(v => v === selectArray[0]) >= 0) {
+            if (MATRIX_FAN_EVENTINFO.findIndex((v) => v === selectArray[0]) >= 0) {
               isClick = selectArray.length ? selectArray[0] !== val : false;
             }
             if (!dataObj[val]) {

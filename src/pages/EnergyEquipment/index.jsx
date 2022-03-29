@@ -94,7 +94,7 @@ export default function EnergyEquipment(props) {
 
   const onInit = () => {
     let _subComponents = { ...(state.subComponents || {}) };
-    Object.values(REQUEST_ENUM).forEach(async _r => {
+    Object.values(REQUEST_ENUM).forEach(async (_r) => {
       let res = await getData({ 'route-path': _r?.code });
       if (_r?.name === REQUEST_ENUM.stationInformation.name) {
         _subComponents.markersAttribute = {
@@ -119,11 +119,11 @@ export default function EnergyEquipment(props) {
   useEffect(() => {
     onInit();
     setFullscreen();
-    FS_CHANGE.forEach(item => {
+    FS_CHANGE.forEach((item) => {
       window.addEventListener(item, setFullscreen);
     });
     return () => {
-      FS_CHANGE.forEach(item => {
+      FS_CHANGE.forEach((item) => {
         window.removeEventListener(item, setFullscreen);
       });
     };
@@ -133,7 +133,7 @@ export default function EnergyEquipment(props) {
     return (
       <div className={style.container_bottom_right} id="EnergyEquipment">
         <div className={style.cbr_top}>
-          {Object.keys(ELECTRIC_QUANTITY_ENUM).map(_t => {
+          {Object.keys(ELECTRIC_QUANTITY_ENUM).map((_t) => {
             const slide = ELECTRIC_QUANTITY_ENUM[_t] || {};
             const slideD = state.chargeDischargeCapacity?.data[_t] || null;
             return (
@@ -147,7 +147,7 @@ export default function EnergyEquipment(props) {
                   <span className={style.cts_nian_num}>{(slideD && slideD[slide?.code]) || 0}</span>
                 </div>
                 <div className={style.cts_yr}>
-                  {slide?.children?.map(_c => {
+                  {slide?.children?.map((_c) => {
                     return (
                       <div key={_c?.name} className={style.cts_yr_slide}>
                         <span className={style.cys_name}>{_c?.name || ''}</span>
@@ -178,7 +178,7 @@ export default function EnergyEquipment(props) {
           />
           <img className={style.cbr_amap_gif} src={require('./asset/volume.gif')} />
           <div className={style.cbr_amap_num}>
-            {Object.keys(ASSET_TYPE_ENUM).map(_a => {
+            {Object.keys(ASSET_TYPE_ENUM).map((_a) => {
               const slide = ASSET_TYPE_ENUM[_a] || {};
               return (
                 <p className={style.can_asset} key={_a} style={{ color: slide?.color || '' }}>
@@ -214,7 +214,7 @@ export default function EnergyEquipment(props) {
         <div className={style.container_bottom_left}>
           <LeftTitle title={'资产概览'} other={'Asset overview'} />
           <div className={style.cbl_total}>
-            {Object.keys(TOTAL_MESSAGE).map(key => {
+            {Object.keys(TOTAL_MESSAGE).map((key) => {
               let item = TOTAL_MESSAGE[key];
               const allData = state?.stationInformation?.data || {};
               const showData = allData.total || {};
@@ -237,7 +237,7 @@ export default function EnergyEquipment(props) {
           </div>
           <img src={require('./asset/total_bg.png')} className={style.cbl_division} />
           <div className={style.cbl_list}>
-            {Object.keys(TOTAL_OTHER_MESSAGE).map(key => {
+            {Object.keys(TOTAL_OTHER_MESSAGE).map((key) => {
               let item = TOTAL_OTHER_MESSAGE[key];
               const showData = state?.deviceState?.data || {};
               const percentage = showData.total

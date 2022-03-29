@@ -29,7 +29,7 @@ import FanDetail from '@/pages/Centralized/AirForce/components/FanDetail';
 import BoosterStationModal from '@/pages/Centralized/AirForce/components/BoosterStationModal';
 
 const _quad_ = 'FanMatrix';
-const TRDraught = props => {
+const TRDraught = (props) => {
   const { isFit = true, dataList, globalProps } = props;
   const { dataObj, quantumObj, filterLineList } = draught;
   const [flag, setFlag] = useSetState(1);
@@ -109,11 +109,11 @@ const TRDraught = props => {
     mqttCentre.unsubscribeReconnect(`${_quad_}Reconnect`);
   });
 
-  const handelDoubleTab = cur => {
+  const handelDoubleTab = (cur) => {
     const { assetNum, state, realState, eventInfo, name, type = '' } = cur;
     const _isG = type === CONTROL_TYPE.G.key;
 
-    let xdyx = (eventInfo || []).some(_t => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
+    let xdyx = (eventInfo || []).some((_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
     hocModal.show(
       {
         title: _isG ? `${name || ''}风机` : '升压站',
@@ -149,8 +149,8 @@ const TRDraught = props => {
   };
 
   //单个风机点击
-  const handelTab = val => {
-    let xdyx = (val?.eventInfo || []).some(_t => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
+  const handelTab = (val) => {
+    let xdyx = (val?.eventInfo || []).some((_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
     let param =
       val?.assetNum === store.selectAsset
         ? {}
@@ -174,7 +174,7 @@ const TRDraught = props => {
     });
   };
 
-  const showFun = val => {
+  const showFun = (val) => {
     //展开收起
     const _obj = { ...showEnum };
     _obj[val.type] = _obj[val.type] === undefined ? false : !_obj[val.type];
@@ -182,7 +182,7 @@ const TRDraught = props => {
   };
 
   //矩阵列表渲染
-  const tanglerRender = s => {
+  const tanglerRender = (s) => {
     draught.onChangeSize(s);
     const { height, width } = itemSize(s);
     const { filterRectangleList } = draught;
@@ -261,7 +261,7 @@ const TRDraught = props => {
   /**
    * @param {string} _type 点击头部筛选弹出不同弹框功能
    */
-  const handelNum = _type => {
+  const handelNum = (_type) => {
     let { param } = MOLD_MODAL_ENUM[_type];
     hocModal.show(
       {

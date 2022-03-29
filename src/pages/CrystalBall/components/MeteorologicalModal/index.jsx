@@ -128,7 +128,7 @@ PreviewComponent.propTypes = {
 class MeteorologicalModal {
   __key__ = '';
   show = (data, weatherData, nowTime, overnumber) => {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
       }

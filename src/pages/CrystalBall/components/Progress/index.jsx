@@ -22,7 +22,7 @@ class Progress extends Component {
       num = 1;
     }
 
-    return arr.map(index => {
+    return arr.map((index) => {
       return (
         <div
           style={{ backgroundImage: index < num ? `url(${img[0]})` : `url(${img[1]})` }}

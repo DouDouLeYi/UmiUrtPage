@@ -121,7 +121,7 @@ class FullscreenModal {
   __vesselRef_ = React.createRef();
 
   show = (params = {}, childNode) => {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
       }
@@ -133,7 +133,7 @@ class FullscreenModal {
             ref={this.__vesselRef_}
             {...params}
             childNode={childNode}
-            onPress={reslt => {
+            onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
               resolve(reslt);
@@ -145,7 +145,7 @@ class FullscreenModal {
     });
   };
 
-  update = params => {
+  update = (params) => {
     if (this.__vesselRef_.current) {
       this.__vesselRef_.current.update(params);
     }

@@ -18,7 +18,7 @@ export const getOptionF = (info = {}) => {
   let time = {},
     series = [],
     checkObj = {};
-  pageItem?.dataList?.forEach(_p => {
+  pageItem?.dataList?.forEach((_p) => {
     const insideColor = randomColor();
     let slideData = {
       animation: false,
@@ -43,7 +43,7 @@ export const getOptionF = (info = {}) => {
         itemStyle: { color: insideColor },
       };
     }
-    _p?.list?.forEach(_l => {
+    _p?.list?.forEach((_l) => {
       if (!time[_l?.time]) {
         time[_l?.time] = moment(_l?.time).format('YYYY/MM/DD HH:mm:ss');
       }
@@ -73,7 +73,7 @@ export const getOptionF = (info = {}) => {
         },
       },
       confine: true, // 将tooltip框限制在图表的区域内
-      formatter: function(params) {
+      formatter: function (params) {
         let htmlStr = '';
         params.forEach((_p, _i) => {
           const xName = moment(_p.axisValue).format('YYYY/MM/DD HH:mm:ss'), //x轴的名称
@@ -111,7 +111,7 @@ export const getOptionF = (info = {}) => {
       },
       axisLabel: {
         color: '#d5d5d5',
-        formatter: function(value) {
+        formatter: function (value) {
           let res = value;
           res = moment(res).format('HH:mm');
           return res;

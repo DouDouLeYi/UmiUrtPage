@@ -54,7 +54,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       systemType: assetType,
     });
     if (response && response.statusCode === HttpCode.SUCCESS) {
-      _.forEach(response?.data || [], item => {
+      _.forEach(response?.data || [], (item) => {
         mapObj.set(item.code, { ...item });
         item?.val && state.codeArr.push(item.code);
       });
@@ -72,7 +72,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     }
   }, [equipmentData, tabType]);
 
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     const {
       selectEquipment,
       selectEquipment: { assetNum = '' },
@@ -81,7 +81,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
       if (deptNum === _deptNum) {
         //判断是否在选中的场站
-        _.forEach(dataList, val => {
+        _.forEach(dataList, (val) => {
           const { code = '', value = '', description = '' } = val;
           if (val.assetNum === assetNum) {
             //判断选中的设备

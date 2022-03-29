@@ -7,9 +7,9 @@ import PageLoading from '#/components/PageLoading';
 import { HttpCode } from '#/utils/contacts';
 import Empty from '#/components/Empty';
 
-const flatArr = function(arr) {
+const flatArr = function (arr) {
   let rootarr = [];
-  arr.forEach(item => {
+  arr.forEach((item) => {
     if (item.root) {
       rootarr.push(item.root);
     }
@@ -68,7 +68,7 @@ const BasicLayout = ({ globalData, onHandle, children, dispatch, global, locatio
       getCurrentUser();
     }
   }, []);
-  const onSignal = e => {
+  const onSignal = (e) => {
     if (e.type === 'onChangeGlobalData') {
       dispatch({
         type: 'global/onSaveGlobalData',
@@ -79,7 +79,7 @@ const BasicLayout = ({ globalData, onHandle, children, dispatch, global, locatio
       });
     }
   };
-  const onInteractive = e => {
+  const onInteractive = (e) => {
     onHandle && onHandle(e);
   };
   React.useEffect(() => {

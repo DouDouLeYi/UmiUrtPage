@@ -189,7 +189,7 @@ function EquipmentSecondLevel({
         };
   };
 
-  const request = async obj => {
+  const request = async (obj) => {
     state.loading = true;
     state.selectIndex = null;
     state.codeArr = []; //清空之前子设备列表
@@ -213,7 +213,7 @@ function EquipmentSecondLevel({
     state.loading = false;
   };
 
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     const { equipmentData } = state;
     _.forEach(mqttData, ({ dataList = [], deptNum = '' }) => {
       if (deptNum === equipmentData.deptNum) {
@@ -251,7 +251,7 @@ function EquipmentSecondLevel({
                 };
               } else {
                 //更改面包屑数组父级设备状态
-                state.crumbsArr = _.map(state.crumbsArr, item => {
+                state.crumbsArr = _.map(state.crumbsArr, (item) => {
                   let _item = { ...(item || {}) };
                   if (item.id === assetNum) {
                     _item = {
@@ -288,7 +288,7 @@ function EquipmentSecondLevel({
     //监听面包屑点击
     const { id, data } = crumbsItem;
     const { equipmentData } = state;
-    let _crumbsArr = state?.crumbsArr.filter(item => item.id === id); //删除面包屑渲染的数组
+    let _crumbsArr = state?.crumbsArr.filter((item) => item.id === id); //删除面包屑渲染的数组
 
     state.crumbsArr = _crumbsArr;
     if (id !== equipmentData.assetNum) {
@@ -315,7 +315,7 @@ function EquipmentSecondLevel({
     }
   }, [titleData]);
 
-  const equipmentDoubleClick = async data => {
+  const equipmentDoubleClick = async (data) => {
     //双击左侧列表子集请求
     state.selectIndex = null; //进入新的子设备列表，清空选中样式
     const { assetName = '', assetNum = '' } = data;
@@ -341,7 +341,7 @@ function EquipmentSecondLevel({
   };
 
   var count = 0;
-  const equipmentClick = data => {
+  const equipmentClick = (data) => {
     //左侧列表设备点击触发
     count++;
     timeOut = setTimeout(() => {
@@ -351,7 +351,7 @@ function EquipmentSecondLevel({
       if (count === 1) {
         if (assetNum === equipmentData.assetNum) {
           //点击相同的设备
-          _crumbsArr = _crumbsArr.filter(_cs => _cs?.id !== equipmentData.assetNum); //删除面包屑路径最后一个值
+          _crumbsArr = _crumbsArr.filter((_cs) => _cs?.id !== equipmentData.assetNum); //删除面包屑路径最后一个值
           if (_crumbsArr.length > 0) {
             //如果面包屑数组有值的话
             state.equipmentData = _crumbsArr[_crumbsArr.length - 1].data; //取面包屑数组最后一项 给当前选中的设备赋值
@@ -385,7 +385,7 @@ function EquipmentSecondLevel({
     }, state._time);
   };
 
-  const tabsChange = tabsType => {
+  const tabsChange = (tabsType) => {
     state.tabType = tabsType;
 
     //如果有子设备列表
@@ -438,7 +438,7 @@ function EquipmentSecondLevel({
                 activeKey={state.tabType}
                 tabBarStyle={state.tabStyle}
               >
-                {DATA_LIST.map(val => {
+                {DATA_LIST.map((val) => {
                   const ItemComponent = val?.Comp;
                   return (
                     <TabPane

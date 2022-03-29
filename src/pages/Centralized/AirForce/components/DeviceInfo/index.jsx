@@ -24,7 +24,7 @@ const DeviceInfo = ({ reset, reveal = {} }) => {
     };
   }, []);
   useEffect(() => {
-    let listen = data => {
+    let listen = (data) => {
       setSlide(data);
     };
     emitter.on('setReveal', listen);
@@ -32,7 +32,7 @@ const DeviceInfo = ({ reset, reveal = {} }) => {
       emitter.off('setReveal', listen);
     };
   }, []);
-  const slideChange = slide => {
+  const slideChange = (slide) => {
     if (slide.num === 0) return;
 
     statistical('风机状态', '点击', slide.name);
@@ -83,7 +83,7 @@ class Comp extends React.Component {
     let { data } = this.props;
     let list = edata?.length ? edata : data || [];
     let revealData = JSON.parse(JSON.stringify(REVEAL_DATA));
-    _.map(list || [], _t => {
+    _.map(list || [], (_t) => {
       const _state = _t?.deviceData?.state || '';
       if (
         _state &&

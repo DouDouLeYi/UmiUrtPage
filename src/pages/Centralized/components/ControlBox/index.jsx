@@ -45,7 +45,7 @@ const ControlItem = ({
     e.stopPropagation();
     let arr = choiceData;
     if (choiceData.includes(tagName)) {
-      arr = choiceData.filter(n =>
+      arr = choiceData.filter((n) =>
         parentType ? n !== tagName : n !== tagName && !childrenType.includes(n),
       );
     } else {
@@ -53,11 +53,11 @@ const ControlItem = ({
         ? [...choiceData, tagName]
         : [...choiceData, tagName, parentType];
 
-      let typeArr = data.map(n => n.tagName);
+      let typeArr = data.map((n) => n.tagName);
       arr = parentType
         ? checkOp === CHECK_TYPE.MULTIPLE
           ? newArr
-          : newArr.filter(n => n === tagName || !typeArr.includes(n))
+          : newArr.filter((n) => n === tagName || !typeArr.includes(n))
         : childrenCheckOp === CHECK_TYPE.MULTIPLE
         ? [...choiceData, tagName, ...childrenType]
         : [...choiceData, tagName, childrenType[0] || ''];
@@ -78,7 +78,7 @@ const ControlItem = ({
       return;
     }
     let arr = showArr.includes(tagName)
-      ? showArr.filter(n => n !== tagName)
+      ? showArr.filter((n) => n !== tagName)
       : [...showArr, tagName];
     setShowArr && setShowArr(arr);
   };
@@ -117,7 +117,7 @@ const ControlItem = ({
                       display: 'flex',
                       alignItems: 'center',
                     }}
-                    onClick={e => selectItem(e, item)}
+                    onClick={(e) => selectItem(e, item)}
                   >
                     {leftIcon ? (
                       <MyIcons style={{ fontSize: 14, marginRight: 10 }} type={leftIcon} />
@@ -137,8 +137,8 @@ const ControlItem = ({
                     )}
                     {item.name}
                   </div>
-                  {item.rightIcon && children && children.filter(n => n.isShow).length ? (
-                    <div className={style.showIconBox} onClick={e => handelShow(e, tagName)}>
+                  {item.rightIcon && children && children.filter((n) => n.isShow).length ? (
+                    <div className={style.showIconBox} onClick={(e) => handelShow(e, tagName)}>
                       <MyIcons
                         style={{ fontSize: 7, color: colorValue }}
                         type={'iconzhankai'}
@@ -160,7 +160,7 @@ const ControlItem = ({
               </div>
               {children && showArr.includes(tagName) ? (
                 <ControlItem
-                  data={children.filter(n => n.isShow)}
+                  data={children.filter((n) => n.isShow)}
                   showArr={showArr}
                   choiceData={choiceData}
                   setShowArr={setShowArr}
@@ -274,7 +274,7 @@ class Comp extends React.Component {
     this.onInitRef();
   }
 
-  handelControlNum = controlNum => {
+  handelControlNum = (controlNum) => {
     this.setState({
       controlNum,
     });
@@ -283,7 +283,7 @@ class Comp extends React.Component {
   onInitRef() {
     this.props.onInitControl && this.props.onInitControl(this);
   }
-  handelReset = flag => {
+  handelReset = (flag) => {
     if (flag) {
       statistical('控制台', '点击', '恢复默认');
     }

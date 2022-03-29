@@ -22,7 +22,7 @@ export default class WorkFollow extends BaseComponent {
 
   componentDidMount() {
     const { data = [] } = this.props;
-    let _index = data.findIndex(val => val.data.length > 0);
+    let _index = data.findIndex((val) => val.data.length > 0);
     let result = _index === -1 ? EVENT_CONTROL_ENUM.fault : EVENT_CONTROL_ENUM[data[_index]?.code];
     // this.props.dispatch({
     //   type: 'centralized/onChangeData',
@@ -117,7 +117,7 @@ export default class WorkFollow extends BaseComponent {
     });
   };
 
-  unClick = id => {
+  unClick = (id) => {
     const {
       title = '',
       deviceStatus,
@@ -171,7 +171,7 @@ export default class WorkFollow extends BaseComponent {
     const { data = [] } = this.props;
     const { selectId } = this.state;
     let arr = data[selectId]?.data || [];
-    arr = arr.filter(val => val.eventState == 'notEliminated');
+    arr = arr.filter((val) => val.eventState == 'notEliminated');
     if (arr.length <= 0) {
       return (
         <div className={styles.centerFlex}>
@@ -205,7 +205,7 @@ export default class WorkFollow extends BaseComponent {
         <div className={styles.cenTop}>
           {data &&
             data.map((val, index) => {
-              let num = val.data.filter(cal => cal.eventState === 'notEliminated')?.length || 0;
+              let num = val.data.filter((cal) => cal.eventState === 'notEliminated')?.length || 0;
               return (
                 <div
                   className={selectId == index ? styles.checkBlue : null}
@@ -218,7 +218,7 @@ export default class WorkFollow extends BaseComponent {
             })}
         </div>
         <div className={styles.scrollBottom}>
-          <div className={styles.cenBottom} ref={v => (this.scrollDiv = v)}>
+          <div className={styles.cenBottom} ref={(v) => (this.scrollDiv = v)}>
             {this.childRender()}
           </div>
         </div>

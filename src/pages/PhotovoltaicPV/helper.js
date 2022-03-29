@@ -3,7 +3,7 @@ export const getDecimals = (value, num) => {
   return Math.floor(value * num) / num;
 };
 
-export const isEmpty = val => {
+export const isEmpty = (val) => {
   //为空展示
   return val === '' || val == null ? '--' : val;
 };

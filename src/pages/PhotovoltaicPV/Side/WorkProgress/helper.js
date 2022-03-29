@@ -101,7 +101,7 @@ export const getOption = (finish, allNum, planText) => {
           },
         },
         detail: {
-          formatter: function() {
+          formatter: function () {
             return ' ';
           },
           color: '#fff',

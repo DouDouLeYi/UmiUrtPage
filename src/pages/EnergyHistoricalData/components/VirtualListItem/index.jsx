@@ -26,7 +26,7 @@ function VirtualListItem(props) {
     setListData(pageItem.dataList[0]);
   }, [pageItem]);
 
-  const _renderDataLiat = vitem => {
+  const _renderDataLiat = (vitem) => {
     return (
       <>
         <span>{vitem.time ? moment(vitem.time).format('YYYY-MM-DD HH:mm:ss') : ''}</span>
@@ -80,7 +80,7 @@ function VirtualListItem(props) {
     );
   };
 
-  const handleNoData = data => {
+  const handleNoData = (data) => {
     if (!data.list?.length || data.list?.length < 1) return false;
     if (data.list.length === 1 && !Object.values(data.list[0]).join('')) return false;
     return true;
@@ -169,7 +169,7 @@ function VirtualListItem(props) {
             }
           >
             {pageItem?.nodeList.length
-              ? pageItem.nodeList.map(_option => (
+              ? pageItem.nodeList.map((_option) => (
                   <Option
                     value={_option.code}
                     key={_option.code}

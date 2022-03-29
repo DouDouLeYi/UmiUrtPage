@@ -58,13 +58,13 @@ class AMaps {
   __ENTYPE__ = null;
 
   constructor() {
-    emitter.on('checkReveal', obj => {
+    emitter.on('checkReveal', (obj) => {
       this.__reveal__ = obj;
       let positionList = [];
       this.__props__ && this.__props__?.changeStatus({});
       this.__map__ && this.__map__?.clearInfoWindow();
 
-      _.map(this.__data__, _v => {
+      _.map(this.__data__, (_v) => {
         if (JSON.stringify(obj) === '{}') {
           positionList.push([_v?.deviceData?.longitude, _v?.deviceData?.latitude]);
         }
@@ -178,7 +178,7 @@ class AMaps {
 
   // 设置标记点属性
   async _setMarkersAttribute() {
-    _.map(this.__data__ || [], _d => {
+    _.map(this.__data__ || [], (_d) => {
       let lng = _d?.deviceData?.longitude || '0',
         lat = _d?.deviceData?.latitude || '0';
       let lnglat = [lng, lat];
@@ -208,18 +208,20 @@ class AMaps {
       //鼠标事件：信息窗体
       AMap.event.addListener(marker, 'click', () => {
         const arr =
-          this.__data__?.filter(n => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
+          this.__data__?.filter((n) => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
         emitter.emit('setReveal', {});
         this._clickMakerSlide(arr[0], marker.getExtData()?.markerClick);
       });
       AMap.event.addListener(marker, 'dblclick', () => {
         const arr =
-          this.__data__?.filter(n => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
+          this.__data__?.filter((n) => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
         const { deviceData = {}, type = '' } = arr[0];
         const { assetNum = '' } = deviceData;
         const _isG = type === CONTROL_TYPE.G.key;
 
-        let xdyx = (deviceData?.eventInfo || []).some(_t => _t?.eventType === EVENT_ENUM.ENUM_XDYX);
+        let xdyx = (deviceData?.eventInfo || []).some(
+          (_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX,
+        );
         hocModal.show(
           {
             title: _isG ? `${deviceData?.name || ''}风机` : '升压站',
@@ -255,7 +257,7 @@ class AMaps {
       });
       AMap.event.addListener(marker, 'mouseover', () => {
         const arr =
-          this.__data__?.filter(n => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
+          this.__data__?.filter((n) => n?.deviceData?.assetNum === _d?.deviceData?.assetNum) || [];
         let markerClick = marker.getExtData().markerClick;
         if (arr.length > 0 && markerClick !== ISSHOW_MARKERINFO.false) {
           this.__overMarkerId__ = _d?.deviceData?.assetNum;
@@ -274,7 +276,7 @@ class AMaps {
     await this._polymerization();
     if (this.__map__) {
       await this.__map__?.setFitView();
-      await this.__map__?.on('click', ev => this._mapClick(ev));
+      await this.__map__?.on('click', (ev) => this._mapClick(ev));
     }
     // this._contextMenu();
     // this.__map__.on('click', ev => this._mapClick(ev));
@@ -286,7 +288,7 @@ class AMaps {
 
     let markerStatus;
 
-    _.map(this.__data__ || [], item => {
+    _.map(this.__data__ || [], (item) => {
       let isTrue = item?.deviceData?.assetNum === curData?.deviceData?.assetNum;
 
       markerStatus = Object.keys(this.__reveal__).length
@@ -296,7 +298,7 @@ class AMaps {
         : ISSHOW_MARKERINFO_CLICK[bool];
       if (isTrue) {
         let xdyx = (item?.deviceData?.eventInfo || []).some(
-          _t => _t?.eventType === EVENT_ENUM.ENUM_XDYX,
+          (_t) => _t?.eventType === EVENT_ENUM.ENUM_XDYX,
         );
         let obj = {
           operateKey: OPERATE_ENUM.OPERATE_STATION,
@@ -370,11 +372,11 @@ class AMaps {
    * 地图以设备为例展示全部
    * @param positions 所有风机的经维护
    */
-  setFitViewPol = positions => {
+  setFitViewPol = (positions) => {
     this.__polygon__ && this.__polygon__?.hide();
     let _positions = positions?.length
       ? [...positions]
-      : _.map(this.__data__ || [], _d => [_d?.deviceData?.longitude, _d?.deviceData?.latitude]);
+      : _.map(this.__data__ || [], (_d) => [_d?.deviceData?.longitude, _d?.deviceData?.latitude]);
     this.__polygon__ = new AMap.Polygon({
       path: _positions, //以点的坐标创建一个隐藏的多边形
       map: this.__map__,
@@ -399,17 +401,17 @@ class AMaps {
       {
         gridSize: 40,
         minClusterSize: 2,
-        renderClusterMarker: e => e.marker.setContent(this._renderClusterMarker(e)),
+        renderClusterMarker: (e) => e.marker.setContent(this._renderClusterMarker(e)),
       },
     );
   };
-  _renderClusterMarker = context => {
+  _renderClusterMarker = (context) => {
     let revelNum = 0,
       eventNum = {},
       enType = [];
     const sortList = Object.keys(MARKER_LABEL_ICON);
     context?.markers?.length &&
-      context?.markers.forEach(item => {
+      context?.markers.forEach((item) => {
         let contextSlide = this.__markers__.get(item?.getExtData()?.curData?.deviceData?.assetNum);
         if (contextSlide.getExtData().isShow) {
           revelNum += 1;
@@ -420,7 +422,7 @@ class AMaps {
           selectIsClick: this.__selectIsClick__,
           enTypeEnum: this.__ENTYPE__,
         });
-        _.map(Object.keys(eNum) || [], _n => {
+        _.map(Object.keys(eNum) || [], (_n) => {
           if (eventNum[_n]) {
             eventNum[_n] += eNum[_n];
           } else {
@@ -433,7 +435,7 @@ class AMaps {
     enType.sort((a, b) => sortList.indexOf(a) - sortList.indexOf(b));
     let isO =
       context?.markers?.length &&
-      context?.markers.every(item => {
+      context?.markers.every((item) => {
         let contextSlide = this.__markers__.get(item?.getExtData()?.curData?.deviceData?.assetNum);
         return contextSlide.getExtData().markerClick === ISSHOW_MARKERINFO.false;
       });
@@ -469,7 +471,7 @@ class AMaps {
   // 风机数据推送
   _getMqttData = (data = []) => {
     _.map(this.__data__ || [], (_t, i) => {
-      _.map(data || [], _v => {
+      _.map(data || [], (_v) => {
         let assetNum = _t?.deviceData?.assetNum;
         if (assetNum === _v?.assetNum && _v?.code) {
           _t.deviceData[_v?.code] = _v?.val || '';
@@ -493,7 +495,7 @@ class AMaps {
     this.__cluster__ && this.__cluster__.refresh();
   };
 
-  _setMarkerLabels = async item => {
+  _setMarkerLabels = async (item) => {
     let _assetNum = item?.deviceData?.assetNum;
     let markerSlide = this.__markers__.get(_assetNum);
     markerSlide?.setExtData({
@@ -526,12 +528,12 @@ class AMaps {
   };
 
   // 获取控制台数据
-  _getSelectData = async data => {
+  _getSelectData = async (data) => {
     let obj = handelSelectData(data);
     this.__TYPENAME__ = obj.TYPE_NAME;
     this.__ENTYPE__ = obj.EN_TYPE;
     this.__selectIsClick__ = obj.selectIsClick;
-    _.map(data || {}, async item => {
+    _.map(data || {}, async (item) => {
       if (item?.clickStatus && item?.tagName && CONTROL_LABEL[item?.tagName]) {
         item?.tagName && (await this[item.tagName](item));
       }
@@ -546,7 +548,7 @@ class AMaps {
 
   markersIsShow = () => {
     this.__data__?.length &&
-      this.__data__.forEach(async val => {
+      this.__data__.forEach(async (val) => {
         let _assetNum = val?.deviceData?.assetNum;
         let marker = this.__markers__.get(_assetNum);
         if (this.__controlSelectEvent__?.indexOf(val.type) >= 0) {
@@ -587,7 +589,7 @@ class AMaps {
     this.__map__ && this.__map__.off('dragging');
   }
 
-  _sendLnglat = lnglat => {
+  _sendLnglat = (lnglat) => {
     this.__map__ && this.__map__.setCenter([lnglat?.lng || 0, lnglat?.lat || 0]);
   };
 
@@ -606,11 +608,11 @@ class AMaps {
   DeviceEn = (data = []) => {
     this.__controlSelectEvent__ = [];
     data?.children?.length &&
-      data.children.forEach(item => {
+      data.children.forEach((item) => {
         if (item?.clickStatus) {
           this.__controlSelectEvent__.push(item.tagName || '');
           if (item.tagName === CONTROL_TYPE?.G?.key) {
-            let slide = item.children?.length && item.children.filter(val => val?.clickStatus);
+            let slide = item.children?.length && item.children.filter((val) => val?.clickStatus);
             this.__isShowEquipmentInner__ = slide?.length ? slide[0]?.tagName : '';
             this.__isShowEquipmentInnerUnit__ = slide?.length ? slide[0]?.unitName : '';
           }
@@ -618,7 +620,7 @@ class AMaps {
           this.__props__.changeStatus({});
           emitter.emit('setReveal', {});
           this.__data__?.length &&
-            this.__data__.forEach(async v => {
+            this.__data__.forEach(async (v) => {
               let _assetNum = v?.deviceData?.assetNum;
               let marker = this.__markers__.get(v?.deviceData?.assetNum);
               let params = {

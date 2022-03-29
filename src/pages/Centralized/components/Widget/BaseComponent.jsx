@@ -49,11 +49,11 @@ export default class BaseComponent extends Component {
     return null;
   }
 
-  changeSelectType = type => {
+  changeSelectType = (type) => {
     selectType = type;
   };
 
-  headFn = key => {
+  headFn = (key) => {
     const {
       deviceStatus,
       title,
@@ -129,7 +129,7 @@ export default class BaseComponent extends Component {
     );
   };
 
-  handerOverViewFn = isMap => {
+  handerOverViewFn = (isMap) => {
     this.setState({
       isMap: !isMap,
     });
@@ -147,7 +147,7 @@ export default class BaseComponent extends Component {
       deptViewType = '',
     } = this.props;
     const { isMap } = this.state;
-    const mapArr = Object.values(TITLE_OBJ).filter(val => val.isMap);
+    const mapArr = Object.values(TITLE_OBJ).filter((val) => val.isMap);
     return (
       <div
         className={`${styles.container} ${isLast ? styles.isLast : null} ${
@@ -158,7 +158,7 @@ export default class BaseComponent extends Component {
           <div className={styles.title}>
             {`${isMap ? '地图缩略图' : TITLE_OBJ[type]?.name || ''}`}
             {deptViewType !== 'DeptFanView' &&
-            mapArr.filter(val => val.name === TITLE_OBJ[type]?.name)?.length ? (
+            mapArr.filter((val) => val.name === TITLE_OBJ[type]?.name)?.length ? (
               refSource == 'diagramInformation' ? null : (
                 <span className={styles.handelMap} onClick={this.handerMapFn}>
                   <span />
@@ -178,11 +178,7 @@ export default class BaseComponent extends Component {
             </div>
           ) : null}
         </div>
-        {(isArray(data) ? (
-          data.length > 0
-        ) : (
-          data
-        )) ? (
+        {(isArray(data) ? data.length > 0 : data) ? (
           this._onContentRender(isMap)
         ) : isMap ? (
           this._onContentRender(isMap)

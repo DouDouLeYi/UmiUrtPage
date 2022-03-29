@@ -8,7 +8,7 @@ import { stationInformation } from '@/services/monitoring';
 import SwitchDept from '@/components/SwitchDept';
 
 const getStionInfo = (array, deptNum) => {
-  let arr = array.filter(n => n.deptNum === deptNum);
+  let arr = array.filter((n) => n.deptNum === deptNum);
   if (arr.length > 0) {
     return { ...arr[0] };
   }
@@ -104,7 +104,7 @@ class TControlBasePage extends controlMainBasePage {
     let checkDeptList = Array.isArray(deptNum) ? [...(deptNum || [])] : [deptNum];
     if (deptNum === 'all') {
       checkDeptList = [];
-      _.map(this.state.deptList || [], _d => {
+      _.map(this.state.deptList || [], (_d) => {
         if (_d?.deptNum === 'all') return;
         checkDeptList.push(_d?.deptNum || '');
         this.allDeptList.push(_d?.deptNum || '');

@@ -100,7 +100,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
 
   const setEcharts = (nodeList = []) => {
     const { selectResult } = state;
-    let resultData = state.lineList.filter(val => !selectResult.includes(val.name));
+    let resultData = state.lineList.filter((val) => !selectResult.includes(val.name));
     //传入辐照度场站个数，求辐照度平均
     let option = myChart
       ? getOption([...resultData], nodeList, true, 30, 10, 35, false, true, false)
@@ -115,9 +115,9 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
       if (deptNum === 'all') {
         //如果是从总场站进来的
         _.forEach(mqttData, ({ list = [], deptNum: _deptNum }) => {
-          _.forEach(list, item => {
+          _.forEach(list, (item) => {
             const _code = item.code;
-            _.forEach(state.data, val => {
+            _.forEach(state.data, (val) => {
               //让所有场站添加新时间戳
               if (_deptNum === val?.deptNum) {
                 //如果场站相等的话
@@ -139,7 +139,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
       //mqtt推来的标题
       if (deptNum === 'all') {
         //如果是从总场站进来的
-        _.forEach(mqttData, mqttSlide => {
+        _.forEach(mqttData, (mqttSlide) => {
           const _old = mapObj.get(mqttSlide?.deptNum) || {}; //获取这个场站的老辐照度和功率曲线
           if (Object.keys(_old || {})?.length) {
             _.forEach(mqttSlide?.dataList, ({ code, value }) => {
@@ -160,7 +160,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
           setTitleMapObj(new window.Map([...totalTitle]));
         } else {
           //如果是别的场站
-          _.forEach(mapObj.get(state.activeKey), item => {
+          _.forEach(mapObj.get(state.activeKey), (item) => {
             //获取当前选中的场站，赋值
             titleMapObj.set(item.key, { ...item });
           });
@@ -168,7 +168,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
         }
       } else {
         //从单个场站进来的
-        _.forEach(mqttData, mqttSlide => {
+        _.forEach(mqttData, (mqttSlide) => {
           if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
             _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
@@ -198,7 +198,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
         state.data = [{ dataList: lineList, deptNum: 'all', nodeList: [] }, ...data]; //存储所有场站的功率曲线
       }
 
-      _.forEach(data, item => {
+      _.forEach(data, (item) => {
         //初始化存储每个场站标题
         item.nodeList?.length &&
           mapObj.set(item.deptNum, {
@@ -223,7 +223,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
         _.cloneDeep(data[0]?.nodeList || []),
       );
 
-      _.forEach(_titleTotal, item => {
+      _.forEach(_titleTotal, (item) => {
         //map 格式存储
         state.codeArr.push(item.key);
         titleMapObj.set(item.key, { ...item }); //总场站标题 Map格式存储
@@ -252,11 +252,11 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     };
   }, []);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     //图标点击
     let arr = [...state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }
@@ -264,9 +264,9 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     setEcharts([...(titleMapObj.values() || [])]);
   };
 
-  const changeEcharts = _deptNum => {
+  const changeEcharts = (_deptNum) => {
     //轮播点击
-    const _data = _.find(state.data, item => item.deptNum === _deptNum);
+    const _data = _.find(state.data, (item) => item.deptNum === _deptNum);
     state.activeKey = _deptNum;
     state.lineList = _data.dataList; //切换曲线
     setEcharts([...(titleMapObj.values() || [])]);
@@ -275,7 +275,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     if (_deptNum === 'all') {
       setTitleMapObj(new window.Map([...totalTitle]));
     } else {
-      _.forEach(mapObj.get(_deptNum), item => {
+      _.forEach(mapObj.get(_deptNum), (item) => {
         titleMapObj.set(item.key, { ...item });
       });
       setTitleMapObj(new window.Map([...titleMapObj]));
@@ -336,7 +336,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
                           slidesToScroll={6}
                           dots={false}
                           accessibility={true} //可通过键盘控制
-                          afterChange={progress => {
+                          afterChange={(progress) => {
                             (state.countProgress = progress),
                               (state.isNext = progress === state.data.length - 6);
                           }}
@@ -345,7 +345,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
                           {state.data.map((item, index) => {
                             const _data = _.find(
                               deptList,
-                              _item => _item?.deptNum === item?.deptNum,
+                              (_item) => _item?.deptNum === item?.deptNum,
                             );
                             return (
                               <Fragment key={index}>
@@ -367,7 +367,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
                         <MyIcon
                           type="iconios-arrow-down1"
                           className={`${styles.cutStyle} ${state.isNext ? styles.disable : ''}`}
-                          onClick={event => {
+                          onClick={(event) => {
                             state.isNext ? event.preventDefault : carouselRef.current.next();
                           }}
                         />

@@ -45,9 +45,9 @@ function EChartsItem(props) {
   }, [pageItem]);
 
   // 更新echarts
-  const handleECharts = checkObj => {
+  const handleECharts = (checkObj) => {
     let option = (myEcharts && myEcharts?.getOption()) || {};
-    option.series = state.eChartsSeriesList?.filter(_s =>
+    option.series = state.eChartsSeriesList?.filter((_s) =>
       Object.keys(checkObj || {})?.includes(_s?.code),
     );
 
@@ -67,7 +67,7 @@ function EChartsItem(props) {
     else checkObj[code] = { ...(slide || {}) };
 
     if (!Object.keys(checkObj)?.length) {
-      state.eChartsLabelList?.forEach(_e => {
+      state.eChartsLabelList?.forEach((_e) => {
         checkObj[_e?.code] = { ...(_e || {}) };
       });
     }
@@ -87,7 +87,7 @@ function EChartsItem(props) {
       />
       <div className={styles.voltageCom}>
         {state.eChartsLabelList?.length > 0
-          ? state.eChartsLabelList?.map(item => {
+          ? state.eChartsLabelList?.map((item) => {
               return (
                 <div
                   className={styles.voltage}

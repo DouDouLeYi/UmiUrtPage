@@ -40,11 +40,11 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   });
 
   const [mapObj, setMapObj] = useState(new window.Map());
-  const setMqtt = mqttData => {
-    _.forEach(mqttData, item => {
+  const setMqtt = (mqttData) => {
+    _.forEach(mqttData, (item) => {
       if (checkDeptList.includes(item?.deptNum)) {
         //先判断是否在当前这个场站
-        _.forEach(item?.dataList, val => {
+        _.forEach(item?.dataList, (val) => {
           const { workType = '', assetNum = '' } = val;
           if (assetNum === assetInfo?.assetNum) {
             //在判断是否在当前这个设备
@@ -52,7 +52,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
             if (val?.confirmed === '1') {
               //在判断这条故障消除还是未消除
               newEquipmentArr.splice(
-                newEquipmentArr.findIndex(_val => _val.id === val.id),
+                newEquipmentArr.findIndex((_val) => _val.id === val.id),
                 1,
               );
             } else {
@@ -76,7 +76,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
 
   useEffect(() => {
     monitorMqtt();
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       mapObj.set(item.code, { ...item });
     });
     setMapObj(new window.Map([...mapObj]));
@@ -98,14 +98,14 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
 
     const crumbsArr = response.parentMessage?.length
-      ? _.map(response.parentMessage, item => ({
+      ? _.map(response.parentMessage, (item) => ({
           name: item.assetName,
           id: item.assetNum,
           data: item,
         }))
       : [];
 
-    const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
+    const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
     hocModal.show(
       {
         title: `${_nowDept.deptName || ''}#${firstParent || assetName || ''}`,
@@ -127,14 +127,14 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
 
     const crumbsArr = response.parentMessage?.length
-      ? _.map(response.parentMessage, item => ({
+      ? _.map(response.parentMessage, (item) => ({
           name: item.assetName,
           id: item.assetNum,
           data: item,
         }))
       : [];
 
-    const _nowDept = _.find(deptList, item => item.deptNum === deptNum);
+    const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
 
     hocModal.show(
       {
@@ -153,7 +153,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const childRender = () => {
     const { selectCode } = state;
     let arr = mapObj.get(selectCode)?.dataList || [];
-    arr = arr.filter(item => item.confirmed === '0');
+    arr = arr.filter((item) => item.confirmed === '0');
 
     return arr?.length ? (
       arr.map((val, index) => {
@@ -180,7 +180,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     );
   };
 
-  const tabsChange = val => {
+  const tabsChange = (val) => {
     //选项卡tabs切换
     state.selectCode = val?.code || '';
     setModalParam({ confirmed: SECONDARY_HEAD_STATE.zero, workType: val?.code || '' }); //给二级工作跟踪传选中的事件类型和故障类型
@@ -193,7 +193,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
         {data &&
           data.map((val, index) => {
             let num =
-              mapObj.get(val?.code)?.dataList.filter(item => item.confirmed === '0')?.length || 0;
+              mapObj.get(val?.code)?.dataList.filter((item) => item.confirmed === '0')?.length || 0;
             return (
               <div
                 className={state.selectCode == val.code ? styles.checkBlue : null}

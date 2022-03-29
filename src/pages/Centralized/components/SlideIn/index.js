@@ -37,7 +37,7 @@ class SlideInModal {
     });
   };
 
-  update = props => {
+  update = (props) => {
     let childNode = this.childRef?.current?.childRefs?.slideIn;
     if (childNode && childNode.hasOwnProperty('onChange')) {
       childNode.onChange(props);
@@ -46,7 +46,7 @@ class SlideInModal {
     }
   };
 
-  dismiss = clear => {
+  dismiss = (clear) => {
     if (clear) {
       TRNotification.clear();
     } else {

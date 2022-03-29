@@ -61,7 +61,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
   const setEcharts = (nodeList = []) => {
     const { list = [] } = state;
     const { selectResult } = state;
-    let resultData = list.filter(val => !selectResult.includes(val.name));
+    let resultData = list.filter((val) => !selectResult.includes(val.name));
     let option = myChart ? getOption([...resultData], nodeList || [], true, 30, 10, 45) : {};
     myChart && myChart?.setOption(option, true);
   };
@@ -91,7 +91,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
         if (deptNum === _deptNum) {
           //判断是否在选中的场站
-          _.forEach(dataList, val => {
+          _.forEach(dataList, (val) => {
             const { code = '', value = '', description = '' } = val;
             if (val.assetNum === assetNum) {
               //判断选中的设备
@@ -144,11 +144,11 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       state.titleCodeArr = [];
       state.list = [];
       _titleMapObj = {};
-      _.forEach(realdata, item => {
+      _.forEach(realdata, (item) => {
         mapObj.set(item.code, { ...item });
         state.codeArr.push(item.code);
       });
-      _.forEach(realdataLine?.nodeList || [], item => {
+      _.forEach(realdataLine?.nodeList || [], (item) => {
         state.titleCodeArr.push(item.key);
         _titleMapObj[item.key] = { ...(item || {}) };
       });
@@ -183,11 +183,11 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     }
   }, [equipmentData, tabType]);
 
-  const legendClick = val => {
+  const legendClick = (val) => {
     //图标点击
     let arr = [...state.selectResult];
     if (arr.includes(val.name)) {
-      arr = arr.filter(bal => bal != val.name);
+      arr = arr.filter((bal) => bal != val.name);
     } else {
       arr.push(val.name);
     }

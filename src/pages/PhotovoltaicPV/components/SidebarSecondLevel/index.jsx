@@ -37,7 +37,7 @@ export default function SidebarSecondLevel(props) {
         destroyInactiveTabPane={true}
         tabBarStyle={{ width: '60%' }}
       >
-        {DATA_LIST.map(val => {
+        {DATA_LIST.map((val) => {
           const ItemComponent = val?.Comp;
           return (
             <TabPane

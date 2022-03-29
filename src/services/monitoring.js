@@ -14,7 +14,7 @@ export async function getDeptHeaderAlertData(url = '', params) {
   });
   let data = {},
     all = {};
-  _.map(res?.data || [], _d => {
+  _.map(res?.data || [], (_d) => {
     data[_d?.deptNum] = { ..._d };
     data[_d?.deptNum].list = [].concat(_d?.dataList);
     all.list = [].concat(all?.list || [], _d?.dataList || []);
@@ -33,11 +33,11 @@ export async function getDeptPartData(url = '', params) {
     method: 'POST',
     data: params,
   });
-  _.map(res?.data || [], _d => {
+  _.map(res?.data || [], (_d) => {
     dataObj[_d?.deptNum] = {};
-    _.map(_d?.dataList || [], _l => {
+    _.map(_d?.dataList || [], (_l) => {
       dataObj[_d?.deptNum][_l?.assetType] = { ..._l, status: {} };
-      _.map(_l?.stateData || [], _s => {
+      _.map(_l?.stateData || [], (_s) => {
         dataObj[_d?.deptNum][_l?.assetType].status[_s?.status] = { ..._s };
       });
     });
@@ -55,7 +55,7 @@ export async function getDeptSiteData(url = '', params) {
     data: params,
   });
   let dataObj = {};
-  _.map(res?.data || [], _d => {
+  _.map(res?.data || [], (_d) => {
     dataObj[_d?.deptNum] = { ..._d };
   });
   return {

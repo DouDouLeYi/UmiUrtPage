@@ -66,7 +66,7 @@ class dModal {
   __key__ = '';
 
   show = (params = {}, childNode) => {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       // if (this.__key__ !== '') {
       //   return;
       // }
@@ -77,7 +77,7 @@ class dModal {
           <VesselModalComponent
             {...params}
             childNode={childNode}
-            onPress={reslt => {
+            onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
               resolve(reslt);
