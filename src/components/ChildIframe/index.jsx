@@ -8,7 +8,7 @@ export default class ChildIframe extends Component {
     super(props);
 
     // 子模块消息
-    this.onReceiveMessage = e => {
+    this.onReceiveMessage = (e) => {
       if (this.props.url.indexOf(e.origin) === -1) return;
       if (e.data === '1006') {
         // token失效

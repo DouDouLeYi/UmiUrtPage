@@ -172,7 +172,7 @@ export default class EventFlow extends React.Component {
     if (isEquipment) {
       this._EquipmentList_ = [
         { nType: 'all', title: '设备', isEquipment: true, isNumber: true },
-        ...Object.values(FanList).map(n => {
+        ...Object.values(FanList).map((n) => {
           return { ...n, nType: n.assetNum, title: n.name };
         }),
       ];
@@ -225,7 +225,7 @@ export default class EventFlow extends React.Component {
   eventListMqttCalalback = (list = []) => {
     let { AirForceList } = this.state;
     let newList = [];
-    _.map(list, _t => {
+    _.map(list, (_t) => {
       if (AirForceList[_t?.assetNum]) {
         newList.push({ ..._t });
       }
@@ -242,7 +242,7 @@ export default class EventFlow extends React.Component {
     let listObj = eventListObj?.size >= 0 ? new window.Map([...eventListObj]) : new window.Map(),
       renderObj = { ...eventRenderObj },
       _activedId = '';
-    let isUpdata = _.map(list, _l => {
+    let isUpdata = _.map(list, (_l) => {
       if (
         (eventSelectData?.assetType === _l?.deviceType ||
           _isTabs ||
@@ -274,7 +274,7 @@ export default class EventFlow extends React.Component {
       }
     });
 
-    if (isUpdata.every(_v => _v === false)) {
+    if (isUpdata.every((_v) => _v === false)) {
       return;
     }
     listObj = new window.Map([...listObj]);
@@ -342,7 +342,7 @@ export default class EventFlow extends React.Component {
             activedId: id || res?.data[0]?.id,
           },
           () => {
-            let checkSlide = _.filter(res?.data || [], _t => _t?.id === this.state.activedId);
+            let checkSlide = _.filter(res?.data || [], (_t) => _t?.id === this.state.activedId);
             this.handleChangeSlide(checkSlide[0] || {}, false);
           },
         );
@@ -394,7 +394,7 @@ export default class EventFlow extends React.Component {
     let listObj =
         newEventListObj?.size >= 0 ? new window.Map([...newEventListObj]) : new window.Map(),
       renderObj = { ...newEventRenderObj };
-    _.map(list, _s => {
+    _.map(list, (_s) => {
       let obj = this.setRecombination(_s, listObj, renderObj);
       listObj = obj?.listObj;
       renderObj = obj?.renderObj;

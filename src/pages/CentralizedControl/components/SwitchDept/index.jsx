@@ -12,7 +12,7 @@ import SearchPage from '@/components/SearchPage/cindex';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
-const SwitchDept = forwardRef(props => {
+const SwitchDept = forwardRef((props) => {
   const {
     deptOptionTabs,
     optionPageInfo,
@@ -50,7 +50,7 @@ const SwitchDept = forwardRef(props => {
     if (array.length === 1) {
       return setState({ deptName: array[0]?.deptName });
     }
-    return setState({ deptName: array.map(n => n.deptName).join('+') });
+    return setState({ deptName: array.map((n) => n.deptName).join('+') });
   }, [selectDeptObj]);
 
   const openSearch = () => {
@@ -119,7 +119,7 @@ const SwitchDept = forwardRef(props => {
       <QueueAnim className={styles.header_QueueAnim} type={['top', 'top']} duration={200}>
         {isShowTabs ? (
           <div className={styles.header_dept_tabs} key="switchDept">
-            {_.map(deptOptionTabs || [], item => {
+            {_.map(deptOptionTabs || [], (item) => {
               const { deptViewType = '', deptViewName = '' } = item;
               const isDeptView = optionPageInfo?.deptViewType === deptViewType;
               return (

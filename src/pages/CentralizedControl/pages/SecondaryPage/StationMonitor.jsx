@@ -42,7 +42,7 @@ class StationMonitor extends TRTabsBaseComponent {
     return (
       <div className={styles.staticonContainer_left_img}>
         <img src={assetData?.fanImgUrl || ''} className={styles.img} />
-        {assetData?.partList?.map(p => {
+        {assetData?.partList?.map((p) => {
           return (
             <div
               onClick={this.partsChange.bind(this, p)}
@@ -78,7 +78,7 @@ class StationMonitor extends TRTabsBaseComponent {
       <div className={styles.staticonContainer_left_inner}>
         <div className={styles.sli_name}>升压站</div>
         <div className={styles.sli_opt}>
-          {assetData?.partList?.map(p => {
+          {assetData?.partList?.map((p) => {
             return (
               <div
                 className={`${styles.sli_opt_s} ${

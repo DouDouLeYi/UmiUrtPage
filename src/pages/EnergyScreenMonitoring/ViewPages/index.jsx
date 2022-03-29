@@ -29,13 +29,13 @@ export default class ViewPages extends Component {
   componentDidMount() {
     this._onInit();
 
-    FS_CHANGE.forEach(item => {
+    FS_CHANGE.forEach((item) => {
       window.addEventListener(item, () => this.setFullscreen());
     });
   }
 
   componentWillUnmount() {
-    FS_CHANGE.forEach(item => {
+    FS_CHANGE.forEach((item) => {
       window.removeEventListener(item, () => this.setFullscreen());
     });
   }
@@ -69,7 +69,7 @@ export default class ViewPages extends Component {
     this.MatrixView?.current?.setFullScreen(isFullscreen());
   };
 
-  isShowFullScreenIcon = Debounce(async bool => {
+  isShowFullScreenIcon = Debounce(async (bool) => {
     this.MatrixView?.current?.setShowFullScreenIcon(bool);
   }, 100);
 

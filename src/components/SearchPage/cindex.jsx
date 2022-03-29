@@ -60,10 +60,10 @@ class EnergySearchPage extends React.Component {
   }
   handleFiltrate(array) {
     if (_.isEmpty(this.COLATION_DATA)) {
-      this.COLATION.forEach(m => (this.COLATION_DATA[m.value] = {}));
+      this.COLATION.forEach((m) => (this.COLATION_DATA[m.value] = {}));
     }
-    array.forEach(m => {
-      this.COLATION.forEach(n => {
+    array.forEach((m) => {
+      this.COLATION.forEach((n) => {
         let _v = m[n.value] ?? '未知';
         if (_v === '') {
           _v = '未知';
@@ -75,7 +75,7 @@ class EnergySearchPage extends React.Component {
         }
       });
     });
-    this.COLATION = this.COLATION.filter(n => !_.isEmpty(this.COLATION_DATA[n.value]));
+    this.COLATION = this.COLATION.filter((n) => !_.isEmpty(this.COLATION_DATA[n.value]));
   }
   searchCallBack() {}
   // 大标题
@@ -95,7 +95,7 @@ class EnergySearchPage extends React.Component {
           className={`${styles.selectSlide} ${
             isActive ? styles.activeSelectSlide : styles.selectSlide
           }`}
-          onClick={e => {
+          onClick={(e) => {
             if (onDel) {
               e.stopPropagation();
             }
@@ -123,7 +123,7 @@ class EnergySearchPage extends React.Component {
       <React.Fragment>
         <div className={styles.classification_container}>
           <div className={styles.classification_container_content}>
-            {_.map(array, _d => {
+            {_.map(array, (_d) => {
               const isActive = tempSelectFiltrate[_d] ?? false;
               return this.renderSelectItem(_d, isActive, () => {
                 let _obj = { ...tempSelectFiltrate };
@@ -238,7 +238,7 @@ class EnergySearchPage extends React.Component {
         <div className={styles.content_searchList_wrap}>
           {list?.length ? (
             <div className={styles.csw_list}>
-              {list.map(slide => {
+              {list.map((slide) => {
                 const isHas = checkList.includes(slide[this.UniqueKey]);
                 return (
                   <div
@@ -251,7 +251,7 @@ class EnergySearchPage extends React.Component {
                           org.selectIds = [slide[this.UniqueKey]];
                         } else {
                           org.selectIds = isHas
-                            ? checkList.filter(n => n !== slide[this.UniqueKey])
+                            ? checkList.filter((n) => n !== slide[this.UniqueKey])
                             : [...checkList, slide[this.UniqueKey]];
                         }
                       }
@@ -260,7 +260,7 @@ class EnergySearchPage extends React.Component {
                           org.searchSelectIds = [slide[this.UniqueKey]];
                         } else {
                           org.searchSelectIds = isHas
-                            ? checkList.filter(n => n !== slide[this.UniqueKey])
+                            ? checkList.filter((n) => n !== slide[this.UniqueKey])
                             : [...checkList, slide[this.UniqueKey]];
                         }
                       }
@@ -271,7 +271,7 @@ class EnergySearchPage extends React.Component {
                   >
                     <span>{slide?.deptName || ''}</span>
                     <div className={styles.csw_slide_label}>
-                      {this.CELL_TAGS.map(_tag => {
+                      {this.CELL_TAGS.map((_tag) => {
                         if (!slide[_tag]) return <div key={`${slide[this.UniqueKey]}${_tag}`} />;
                         return this.renderSelectItem(slide[_tag] || '');
                       })}
@@ -320,10 +320,8 @@ class EnergySearchPage extends React.Component {
     this.setRenderFilterList(obj);
   };
   setRenderFilterList = (obj = {}) => {
-    let array = this.props.deptList.filter(m => {
-      return Object.values(m)
-        .join('')
-        .includes(obj.record);
+    let array = this.props.deptList.filter((m) => {
+      return Object.values(m).join('').includes(obj.record);
     });
     this.setState({
       searchSelectIds: [],
@@ -331,7 +329,7 @@ class EnergySearchPage extends React.Component {
       pageType: CONTENT_ENUM.ENUM_SEARCHLIST,
     });
   };
-  showSearch = bool => {
+  showSearch = (bool) => {
     this.setState({
       isShowSearch: this.state.pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? true : bool,
     });
@@ -342,12 +340,12 @@ class EnergySearchPage extends React.Component {
     let isTempAll = false;
     if (!this._isAll && cIds.length === 0) return;
     if (this._isAll && cIds.length === 0) {
-      cIds = _.uniq(this.props.deptList.map(n => n[this.UniqueKey]));
+      cIds = _.uniq(this.props.deptList.map((n) => n[this.UniqueKey]));
       isTempAll = true;
     }
     let params = {};
     params.checkList = _.uniqBy(
-      this.props.deptList.filter(n => cIds.includes(n[this.UniqueKey])),
+      this.props.deptList.filter((n) => cIds.includes(n[this.UniqueKey])),
       this.UniqueKey,
     );
     params.selectFiltrate = _.cloneDeep(selectFiltrate);
@@ -364,7 +362,7 @@ class EnergySearchPage extends React.Component {
             <React.Fragment>
               <div className={styles.sch_filterbox} onClick={this.showSearch.bind(this, true)}>
                 {selectFiltrate.map((m, index) => {
-                  return Object.keys(m).map(n => {
+                  return Object.keys(m).map((n) => {
                     return this.renderSelectItem(n, true, undefined, () => {
                       this.onFiltrateChange(
                         selectFiltrate.map((_val, cIndex) => {
@@ -457,8 +455,8 @@ export default EnergySearchPage;
 
 function handleData(filterObj, list, item, isList, UniqueKey) {
   let array = _.cloneDeep(list);
-  Object.keys(filterObj).forEach(val => {
-    array = array.filter(_m => {
+  Object.keys(filterObj).forEach((val) => {
+    array = array.filter((_m) => {
       const arr = filterObj[val] ?? [];
       let _val = _m[val] ?? '未知';
       if (_val === '') {
@@ -469,7 +467,7 @@ function handleData(filterObj, list, item, isList, UniqueKey) {
     });
   });
   if (!isList) {
-    array = _.uniq(array.map(n => n[item.value] ?? '未知'));
+    array = _.uniq(array.map((n) => n[item.value] ?? '未知'));
   } else {
     array = _.uniqBy(array, UniqueKey);
   }

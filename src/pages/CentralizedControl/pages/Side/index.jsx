@@ -11,7 +11,7 @@ import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import { useSetState } from 'ahooks';
 import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
-const Side = props => {
+const Side = (props) => {
   const [state, setState] = useSetState({
     menuCode: props?.menuCode || '',
     activeProject:
@@ -49,7 +49,7 @@ const Side = props => {
   };
 
   useEffect(() => {
-    emitter.on('visualMapData', obj => getSideVisualMapData(obj));
+    emitter.on('visualMapData', (obj) => getSideVisualMapData(obj));
     emitter.on('onDeptDatas', () => getDeptMqttDataSide());
     return () => {
       emitter.off('visualMapData', () => getSideVisualMapData());
@@ -147,7 +147,7 @@ const Side = props => {
 
   return (
     <div className={styles.container}>
-      {Object.keys(state.sideCodeModalData[state.menuCode] || {})?.map(m => renderSideCom(m))}
+      {Object.keys(state.sideCodeModalData[state.menuCode] || {})?.map((m) => renderSideCom(m))}
     </div>
   );
 };

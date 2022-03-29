@@ -20,9 +20,9 @@ const Marquee = forwardRef((props = {}, ref) => {
     if (!res?.length) return;
     const { data } = state;
     let _dataObj = data?.size ? new window.Map([...data]) : new window.Map();
-    _.map(res || [], _d => {
+    _.map(res || [], (_d) => {
       if (props?.checkDeptList?.includes(_d?.deptNum)) {
-        _.map(_d?.dataList || [], _l => {
+        _.map(_d?.dataList || [], (_l) => {
           const { confirmed = '', id = '' } = _l,
             isConfirmed = Number(confirmed);
           if (data.get(id) && isConfirmed) {
@@ -83,7 +83,7 @@ const Marquee = forwardRef((props = {}, ref) => {
 
   // 动画
   const renderQueueAnim = (_slide = {}) => {
-    const _deptSlide = props?.deptList.filter(_d => _d?.deptNum === _slide?.deptNum)[0] || {};
+    const _deptSlide = props?.deptList.filter((_d) => _d?.deptNum === _slide?.deptNum)[0] || {};
     return (
       <QueueAnim
         className={styles.marquee_animate_wrap}
@@ -94,8 +94,9 @@ const Marquee = forwardRef((props = {}, ref) => {
           <span
             className={styles.msc_dy}
             style={{
-              background: `${WEIGHT_ENUM[_slide?.alertType]?.color ||
-                WEIGHT_ENUM.SLIGHT.background}80`,
+              background: `${
+                WEIGHT_ENUM[_slide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.background
+              }80`,
             }}
           >
             <span
@@ -147,7 +148,7 @@ const Marquee = forwardRef((props = {}, ref) => {
     );
   };
 
-  const renderLiseSlide = dom => {
+  const renderLiseSlide = (dom) => {
     return (
       <div key={state.showIndex} className={styles.marquee_alert_slide}>
         {dom}

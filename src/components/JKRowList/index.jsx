@@ -13,14 +13,14 @@ const CODE_ENUM = {
 
 const SWITCH_STYLE = {
   //开关样式
-  '0': { color: '#9DA0A6', fontWeight: 'normal' }, //关
-  '1': { color: '#18A0FB', fontWeight: 'bolder' }, //开
+  0: { color: '#9DA0A6', fontWeight: 'normal' }, //关
+  1: { color: '#18A0FB', fontWeight: 'bolder' }, //开
 };
 
 const LAMP_SRC = {
   //红绿灯样式
-  '0': ImageRes.blub_false, //红
-  '1': ImageRes.blub_true, //绿
+  0: ImageRes.blub_false, //红
+  1: ImageRes.blub_true, //绿
 };
 
 export default function JKRowList(props) {
@@ -46,7 +46,7 @@ export default function JKRowList(props) {
   // const isShow = [CODE_ENUM.ENUM_CURRENT, CODE_ENUM.ENUM_VOLTAGE].includes(code); //如果是电流或者电压,显示进度条
   const isStatus = code === CODE_ENUM.ENUM_STATUS || code === CODE_ENUM.ENUM_CHARGESTATUS; //判断字段是否是状态
 
-  const isEmpty = v => {
+  const isEmpty = (v) => {
     return v === '' || v == null ? '--' : v;
   };
 

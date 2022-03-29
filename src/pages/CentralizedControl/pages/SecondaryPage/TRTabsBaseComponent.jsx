@@ -37,9 +37,9 @@ class TabsBase extends React.Component {
     const obj = { ...(this.state.activeParts || {}) },
       { activeAsset = {} } = this.props;
     this.comRef?.current?.init([activeAsset?.assetNum], [], {
-      modularCode: `${obj?.partCode || activeAsset?.thirdClass || ''}${sideModularCodeModal.er[
-        this.state.activeTab?.key
-      ] || ''}`,
+      modularCode: `${obj?.partCode || activeAsset?.thirdClass || ''}${
+        sideModularCodeModal.er[this.state.activeTab?.key] || ''
+      }`,
     });
   };
 
@@ -84,7 +84,7 @@ class TabsBase extends React.Component {
         </div>
 
         <div className={styles.tabsContainer_tabs}>
-          {Object.keys(tabs || {}).map(t => {
+          {Object.keys(tabs || {}).map((t) => {
             const slide = tabs[t] || {};
             return (
               <div
@@ -105,11 +105,12 @@ class TabsBase extends React.Component {
               apiParams={{
                 modularCode:
                   activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_ZCXX
-                    ? `${activeParts?.partCode ||
-                        activeAsset?.thirdClass ||
-                        ''}${sideModularCodeModal.er[activeTab?.key] || ''}`
+                    ? `${activeParts?.partCode || activeAsset?.thirdClass || ''}${
+                        sideModularCodeModal.er[activeTab?.key] || ''
+                      }`
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
+              menuCode={this.props?.menuCode || ''}
               ref={this.comRef}
             />
           ) : null}

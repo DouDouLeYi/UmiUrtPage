@@ -156,7 +156,7 @@ export default class WiringCom extends controlMainBasePage {
       // // 锁定画布 禁止修改
       json.locked = 2;
       // 第一次根据数据渲染
-      this.canvas.open(json);
+      this.canvas.open({ ...json, pens: json?.topologyData?.main || [] });
       // 修改背景颜色
       this.canvas.data.bkColor = '#222629';
       // 居中
@@ -180,9 +180,9 @@ export default class WiringCom extends controlMainBasePage {
 
   renderIcon = (data = []) => {
     const pens = this.canvas?.data?.pens || [];
-    pens.forEach(def => {
+    pens.forEach((def) => {
       if (Array.isArray(data)) {
-        data.forEach(item => {
+        data.forEach((item) => {
           if (item.id === def.id) {
             if (def.name !== 'text') {
               let typeName = def?.data?.typeName ? def?.data?.typeName : '',
@@ -225,7 +225,7 @@ export default class WiringCom extends controlMainBasePage {
   render() {
     return (
       <div className={styles.canvasBox}>
-        <div id="topology-canvas" className={styles.full} ref={e => (this.canvasRef = e)} />
+        <div id="topology-canvas" className={styles.full} ref={(e) => (this.canvasRef = e)} />
       </div>
     );
   }

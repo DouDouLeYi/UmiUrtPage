@@ -7,17 +7,17 @@ class Voltage_legend extends Component {
       <div className={styles.Electricity_legend}>
         <div className={styles.legend_name}>电压图例</div>
         <div className={styles.legend_body}>
-          {VOLTAGE_COLOR.map(item => {
+          {VOLTAGE_COLOR.map((item) => {
             return <div style={{ background: `rgb(${item})` }} key={item} />;
           })}
         </div>
         <div className={styles.legend_border}>
-          {VOLTAGE_COLOR.map(item => {
+          {VOLTAGE_COLOR.map((item) => {
             return <div key={item} />;
           })}
         </div>
         <div className={styles.legend_num}>
-          {VOLTAGE_NUM.map(item => {
+          {VOLTAGE_NUM.map((item) => {
             return <div key={item}>{item}</div>;
           })}
         </div>

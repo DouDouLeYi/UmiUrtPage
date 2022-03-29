@@ -86,7 +86,7 @@ class Tr_topology extends controlMainBasePage {
           deptId,
           deptNum,
           main_select: this.state.deptList?.filter(
-            _d => _d?.deptId === deptId && _d?.deptNum === deptNum,
+            (_d) => _d?.deptId === deptId && _d?.deptNum === deptNum,
           ),
         },
         () => {
@@ -131,7 +131,7 @@ class Tr_topology extends controlMainBasePage {
   _MenuByCode() {
     let { main_select } = this.state;
     if (main_select) {
-      return main_select.map(item => {
+      return main_select.map((item) => {
         return (
           <Option value={item.deptId} key={item.deptId}>
             {item?.deptName || ''}

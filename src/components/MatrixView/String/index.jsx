@@ -12,10 +12,10 @@ const StringTable = (_props = {}) => {
   });
 
   const setColumns = () => {
-    let list = _.map(_props?.tableColumns || [], _t => {
+    let list = _.map(_props?.tableColumns || [], (_t) => {
       return {
         ..._t,
-        render: text => {
+        render: (text) => {
           return (
             <span
               className={`${styles.string_slide} ${!state.isClick ? styles.string_cursor : ''}`}
@@ -59,7 +59,7 @@ const StringTable = (_props = {}) => {
         useVirtual={true}
         style={{ height: 200, overflow: 'auto' }}
         components={{
-          Cell: row => {
+          Cell: (row) => {
             return <TableTd val={{ ...row, renderType: 'table', singelShow: {} }} {..._props} />;
           },
         }}

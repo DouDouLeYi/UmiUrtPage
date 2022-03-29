@@ -29,7 +29,7 @@ export default class WeatherEchart extends Component {
   }
 
   render() {
-    return <div ref={cur => (this.weather_echart = cur)} className={styles.weather_echarts} />;
+    return <div ref={(cur) => (this.weather_echart = cur)} className={styles.weather_echarts} />;
   }
 }
 

@@ -318,19 +318,17 @@ export const _renderMarkerInfo = (slide = {}) => {
           />${slide?.deptName || ''}</div>`;
 };
 
-export const getOption = obj => {
+export const getOption = (obj) => {
   let { historicalCharge = [], historicalDisCharge = [] } = obj;
-  historicalCharge = historicalCharge.map(n => {
+  historicalCharge = historicalCharge.map((n) => {
     return [n.time, n.value];
   });
-  historicalDisCharge = historicalDisCharge.map(n => {
+  historicalDisCharge = historicalDisCharge.map((n) => {
     return [n.time, n.value];
   });
   let xAxisData = [];
   for (let i = 11; i >= 0; i--) {
-    let str = moment()
-      .subtract(i, 'months')
-      .format('YYYY-MM');
+    let str = moment().subtract(i, 'months').format('YYYY-MM');
     xAxisData.push(str);
   }
   const option = {

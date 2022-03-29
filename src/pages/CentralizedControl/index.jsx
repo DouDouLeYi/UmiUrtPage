@@ -169,7 +169,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj = {},
         alertDeptObj = {};
-      _.forEach(res?.alertInfoBodyList || {}, s => {
+      _.forEach(res?.alertInfoBodyList || {}, (s) => {
         alertObj[s?.id] = { ...(s || {}) };
         if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
         else alertDeptObj[s?.deptNum] = [s?.id];
@@ -193,8 +193,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       activeControlInfo: { ...(currency?.defaultActiveControlInfo || {}) },
       activeAsset: null,
     });
-    await this.childComRef?.current?.pushAllAsset();
-    await this.childComRef?.current?.getDeptDatas(true, true);
+    (await this.childComRef?.current?.reset) && this.childComRef?.current?.reset();
   };
 
   onMouseChange = (type = '') => {

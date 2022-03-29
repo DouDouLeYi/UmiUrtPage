@@ -79,9 +79,9 @@ class List extends React.Component {
     let res = await listBusinessValues(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let objd = { all: {} };
-      res?.dataList?.forEach(d => {
+      res?.dataList?.forEach((d) => {
         let o = {};
-        d?.deptDataList?.forEach(s => {
+        d?.deptDataList?.forEach((s) => {
           o[s?.businessKey] = { ...s };
           if (this.props?.apiParams?.modularCode === 'operationIndex') {
             if (objd.all[s?.businessKey]) {
@@ -151,7 +151,7 @@ class List extends React.Component {
         }`}
       >
         {showData?.length ? (
-          showData?.map(d => {
+          showData?.map((d) => {
             const slide = data[deptN][d] || {},
               styleName = `list_slide${flex}`;
             return (

@@ -32,7 +32,7 @@ export function _renderMarkerContent(obj = {}, option = {}) {
       class="${`${styles.marker_content_icon}
           ${styles[curData?.type] || styles.G}`}"
     />
-    ${_renderMarkerLabel(curData)}
+    ${_renderMarkerLabel(curData, null, option)}
     ${_renderMarkerText(curData, option)})
       </div>`;
   return dom;
@@ -40,22 +40,22 @@ export function _renderMarkerContent(obj = {}, option = {}) {
 
 export function _renderMarkerText(curData = {}, option = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
-  let dom = `<div class=${styles.marker_content_text} style="color: ${REVEAL_DATA[asset?.status]
-    ?.color || '#ffffff'}">${asset[option?.showCode?.value] || ''}${option?.showCode?.unitName ||
-    ''}</div>`;
+  let dom = `<div class=${styles.marker_content_text} style="color: ${
+    REVEAL_DATA[asset?.status]?.color || '#ffffff'
+  }">${asset[option?.showCode?.value] || ''}${option?.showCode?.unitName || ''}</div>`;
   return dom;
 }
 
 // 事件
-export function _renderMarkerLabel(curData = {}, eObj = {}) {
+export function _renderMarkerLabel(curData = {}, eObj = {}, option = {}) {
   const asset = curData ? currency?.assetObj[curData?.assetNum] || {} : eObj,
     eventSort = Object.keys(MARKER_LABEL_ICON);
-  // console.log(currency?.activeControlInfo)
   let dom = `<div class=${styles.marker_content_label}>
 ${eventSort
-  .map(e => {
-    const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null;
-    if (!eventSlide) return ''; // 如果currency.activeControlInfo里的事件为false return TODO
+  .map((e) => {
+    const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null,
+      activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
+    if (!eventSlide || !activeEvent) return '';
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
@@ -68,6 +68,7 @@ ${eventSort
 // 信息窗体
 export function _renderMarkerInfo(curData = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
+  if (!asset?.isActive) return '';
   let scheduleInfo = asset?.eventObj?.fault
     ? currency?.eventObj[asset?.eventObj?.fault[asset?.eventObj?.fault?.length - 1] || 0]
     : {}; //处理人
@@ -86,15 +87,14 @@ ${
 </div>
 <div class=${styles.mci_top_event}>
 ${Object.keys(asset?.eventObj || {})
-  .map(e => {
+  .map((e) => {
     return `<div class=${styles.mte_slide} key=${e}>
-<div class=${styles.mte_slide_type}><span class=${
-      styles.mst_event
-    } style="background: ${MARKER_LABEL_ICON[e]?.bg || ''}">${MARKER_LABEL_ICON[e]?.name ||
-      ''}</span>${asset?.eventObj[e]?.length || 0}</div>
-<span class=${styles.mte_slide_content}>${currency?.eventObj[
-      asset?.eventObj[e][asset?.eventObj[e]?.length - 1]
-    ]?.content || ''}</span>
+<div class=${styles.mte_slide_type}><span class=${styles.mst_event} style="background: ${
+      MARKER_LABEL_ICON[e]?.bg || ''
+    }">${MARKER_LABEL_ICON[e]?.name || ''}</span>${asset?.eventObj[e]?.length || 0}</div>
+<span class=${styles.mte_slide_content}>${
+      currency?.eventObj[asset?.eventObj[e][asset?.eventObj[e]?.length - 1]]?.content || ''
+    }</span>
 </div>`;
   })
   .join('')}
@@ -103,10 +103,12 @@ ${Object.keys(asset?.eventObj || {})
                    ? `<div class="${styles.mte_schedule}">
                   <span></span>
                   <span>
-                    <img class="${styles.mte_schedule_img}" src=${scheduleInfo?.avatar ||
-                       ''} onerror="${event => (event.target.src = ImageRes.default_head)}" />
-                    <span class="${styles.mte_schedule_name}">处理人：${scheduleInfo?.name ||
-                       ''}</span>
+                    <img class="${styles.mte_schedule_img}" src=${
+                       scheduleInfo?.avatar || ''
+                     } onerror="${(event) => (event.target.src = ImageRes.default_head)}" />
+                    <span class="${styles.mte_schedule_name}">处理人：${
+                       scheduleInfo?.name || ''
+                     }</span>
                   </span>
                 </div>`
                    : ''
@@ -116,7 +118,7 @@ ${Object.keys(asset?.eventObj || {})
 ${
   curData?.modelInfo?.length
     ? curData?.modelInfo
-        ?.map(m => {
+        ?.map((m) => {
           return `<div class=${styles.mci_modal} key=${m?.unitName}>
 <span>${m?.name || ''}</span>
 <span>${asset[m?.businessKey] || '--'}${m?.unitName || ''}</span>
@@ -133,14 +135,14 @@ export function _renderPolymerizationContent(context) {
   let revelCount = 0, // 每个聚合点的数量
     eventCount = {},
     isOpacityCount = 0; // 每个聚合点未选中的数量
-  context?.markers?.forEach(item => {
+  context?.markers?.forEach((item) => {
     const { id = '' } = item?.getExtData() || {};
     let curData = currency?.assetObj[id] || {},
       eventKeys = Object.keys(curData?.eventObj || {});
     if (curData?.isShow) revelCount += 1;
     if (!curData?.isActive) isOpacityCount += 1;
 
-    _.map(eventKeys, e => {
+    _.map(eventKeys, (e) => {
       if (eventCount[e]) {
         eventCount[e] += eventKeys?.length;
       } else {

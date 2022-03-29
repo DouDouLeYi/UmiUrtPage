@@ -34,6 +34,7 @@ class AMapPage extends React.Component {
       alertObj: {},
       statusObj,
       activeStatus: {}, // 选中的状态
+      reset: false,
       subComponents: {
         markersAttribute: {
           name: 'markersAttribute',
@@ -79,31 +80,40 @@ class AMapPage extends React.Component {
     let newAssetObj = { ...(currency?.assetObj || {}) },
       markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}) },
       activeControlList = Object.values(currency?.activeControlInfo || {});
-    Object.values(newAssetObj)?.forEach(a => {
+    markersAttribute.option.showEvent = {};
+    Object.values(newAssetObj)?.forEach((a) => {
       a.isShow = true;
       if (
-        !activeControlList?.filter(c => c?.value === a?.thirdClass && c?.groupCode === 'device')
+        !activeControlList?.filter((c) => c?.value === a?.thirdClass && c?.groupCode === 'device')
           ?.length
       ) {
         a.isShow = false;
       }
       markersAttribute.option.showCode =
         activeControlList?.filter(
-          c => !c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'device',
+          (c) => !c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'device',
         )[0] || {};
+      activeControlList?.forEach((c) => {
+        if (!c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'event') {
+          markersAttribute.option.showEvent[currency?.activeControlInfo[c?.parentId]?.value] = {
+            ...c,
+          };
+        }
+      });
     });
     this.setState({
       subComponents: {
         ...this.state.subComponents,
         markersAttribute,
       },
+      reset: false,
     });
     this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
   };
 
   AMapClick = () => {
-    const isActive = Object.values(currency?.assetObj || {})?.filter(a => a?.isActive !== 1),
-      isShow = Object.values(currency?.assetObj || {})?.filter(a => a?.isShow !== 1);
+    const isActive = Object.values(currency?.assetObj || {})?.filter((a) => a?.isActive !== 1),
+      isShow = Object.values(currency?.assetObj || {})?.filter((a) => a?.isShow !== 1);
     if (isActive?.length || isShow?.length) {
       this.VisualMapRef?.current?.AMapClick();
       this.pushAllAsset(false);
@@ -128,18 +138,29 @@ class AMapPage extends React.Component {
     );
   };
 
+  reset = async () => {
+    this.setState({
+      reset: true,
+    });
+    await currency.setState({
+      activeControlInfo: { ...(currency?.defaultActiveControlInfo || {}) },
+    });
+    await this.pushAllAsset();
+    await this.getDeptDatas(true, true);
+  };
+
   pushAllAsset = (curData = {}) => {
     let assetObj = { ...currency?.assetObj };
-    currency.setActiveControlInfo({ key: 'status', value: '' });
+    currency.setActiveControlInfo({ key: 'status' }, true);
     if (!curData || currency?.activeAsset?.assetNum === curData?.assetNum) {
       // 点击地图所有设备恢复默认
       currency.setActiveAsset({});
-      Object.keys(currency?.assetObj || {})?.forEach(a => {
+      Object.keys(currency?.assetObj || {})?.forEach((a) => {
         assetObj[a].isActive = 1;
       });
     } else {
       currency.setActiveAsset(curData);
-      Object.keys(currency?.assetObj || {})?.forEach(a => {
+      Object.keys(currency?.assetObj || {})?.forEach((a) => {
         if (a === curData?.assetNum) assetObj[a].isActive = 2;
         else assetObj[a].isActive = 0;
       });
@@ -157,13 +178,13 @@ class AMapPage extends React.Component {
 
     if (obj?.status === currency?.activeControlInfo?.status?.value) {
       currency.setActiveControlInfo({ key: 'status' }, true);
-      Object.keys(assetObj)?.forEach(a => {
+      Object.keys(assetObj)?.forEach((a) => {
         assetObj[a].isActive = 1;
         list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
       });
     } else {
       currency.setActiveControlInfo({ key: 'status', value: obj?.status || '' });
-      Object.keys(assetObj)?.forEach(a => {
+      Object.keys(assetObj)?.forEach((a) => {
         if (assetObj[a]?.status !== obj?.status) {
           assetObj[a].isActive = 0;
         } else {
@@ -182,11 +203,11 @@ class AMapPage extends React.Component {
   };
 
   render() {
-    const { activeStatus = {}, statusObj = {} } = this.state;
+    const { activeStatus = {}, statusObj = {}, reset } = this.state;
     return Object.keys(currency?.assetObj || {})?.length ? (
       <div className={styles.container}>
         {currency?.controlBoothData?.length ? (
-          <ControlBooth AMapReset={this.getDeptDatas.bind(this)} />
+          <ControlBooth AMapReset={this.getDeptDatas.bind(this)} reset={reset} />
         ) : null}
         <VisualMap
           subComponents={Object.values(this.state.subComponents)}
@@ -208,7 +229,7 @@ class AMapPage extends React.Component {
           }}
         />
         <div className={styles.container_status}>
-          {Object.keys(statusObj)?.map(s => {
+          {Object.keys(statusObj)?.map((s) => {
             const slide = statusObj[s] || {};
             return (
               <div

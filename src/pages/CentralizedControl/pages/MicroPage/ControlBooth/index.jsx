@@ -86,7 +86,7 @@ const ControlSlide = (props = {}) => {
 
   return (
     <div className={styles.ccs}>
-      {data?.map(d => {
+      {data?.map((d) => {
         const slide = controlBoothObj[d?.id] || {};
         return (
           <div
@@ -148,26 +148,39 @@ const ControlSlide = (props = {}) => {
   );
 };
 
-const ControlBooth = props => {
+const ControlBooth = (props) => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     collapsed: false,
-    controlBoothObj: JSON.parse(JSON.stringify(currency?.controlBoothObj || {})),
+    controlBoothObj: { ...(currency?.controlBoothObj || {}) },
+    count: 1,
   });
 
   const getDeptDataControlBooth = () => {
-    // TODO
+    setState({
+      count: state.count + 1,
+    });
+  };
+
+  useEffect(() => {
+    setState({
+      controlBoothObj: { ...(currency?.controlBoothObj || {}) },
+    });
+  }, [props?.reset]);
+
+  // 使用effect监听是因为：在使用emitter的回调函数获取到的state是初始化的值，在emitter的回调函数里改变一个值，通过effect监听该值用来获取到最新的state
+  useEffect(() => {
     let controlBoothObj = { ...(state?.controlBoothObj || {}) };
-    Object.keys(currency?.controlBoothObj || {})?.forEach(k => {
+    Object.keys(currency?.controlBoothObj || {})?.forEach((k) => {
       const obj = currency?.controlBoothObj[k] || {};
       controlBoothObj[k].count = obj?.count || 0;
     });
     setState({
       controlBoothObj,
     });
-  };
+  }, [state.count]);
 
-  const reset = flag => {
+  const reset = (flag) => {
     if (flag) {
       statistical('控制台', '点击', '恢复默认');
     }
@@ -180,7 +193,7 @@ const ControlBooth = props => {
     props?.AMapReset && props?.AMapReset(true);
     // 地图整体重新渲染一遍
     setState({
-      controlBoothObj: currency?.controlBoothObj || {},
+      controlBoothObj: { ...(currency?.controlBoothObj || {}) },
     });
   };
 
@@ -217,7 +230,7 @@ const ControlBooth = props => {
         currency.setActiveControlInfo({ key: id }, true);
       } else {
         if (checkOp) {
-          Object.values(currency?.activeControlInfo || {})?.forEach(a => {
+          Object.values(currency?.activeControlInfo || {})?.forEach((a) => {
             if (a?.parentId === parentId) currency.setActiveControlInfo({ key: a?.key }, true);
           });
         }
@@ -246,7 +259,7 @@ const ControlBooth = props => {
           groupCode: controlBoothObj[parentId]?.groupCode || '',
         });
       }
-      Object.values(controlBoothObj || {})?.forEach(c => {
+      Object.values(controlBoothObj || {})?.forEach((c) => {
         if (deptMenuTreeBodyList?.length && c?.parentId === obj?.id) {
           // 点击的有子集的时候，恢复子集的默认值
           controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};

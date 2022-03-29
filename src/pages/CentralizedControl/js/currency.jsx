@@ -51,16 +51,16 @@ class Currency {
     this.errorMessage = '';
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      res?.dataList?.forEach(d => {
+      res?.dataList?.forEach((d) => {
         const { deptDataList = [], ...rest } = d;
         let obj = [...(this.deptObj[d?.deptNum]?.children || [])],
           line = { ...(this.deptObj[d?.deptNum]?.line || {}) };
-        deptDataList?.forEach(s => {
+        deptDataList?.forEach((s) => {
           const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
             s?.deviceData || {};
           // 求所有事件↓↓↓↓↓↓↓↓↓↓
           let eventObj = {};
-          eventInfo?.forEach(e => {
+          eventInfo?.forEach((e) => {
             if (this.controlBoothObj[e?.eventType]) this.controlBoothObj[e?.eventType].count += 1;
             else this.controlBoothObj[e?.eventType] = { count: 1 };
             if (this.controlBoothObj[`${e?.deviceType}${e?.eventType}`])
@@ -85,7 +85,7 @@ class Currency {
           if (!obj?.includes(assetNum)) obj.push(assetNum || '');
           // 计算总值↓↓↓↓↓↓↓↓↓↓
           let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
-          keyList?.forEach(k => {
+          keyList?.forEach((k) => {
             if (theSum[k?.key]) theSum[k?.key].sum += Number(s?.deviceData[k?.key] || 0);
             else
               theSum[k?.key] = {
@@ -145,7 +145,7 @@ class Currency {
     let count = defaultValue || 0;
     if (groupCode === 'device') {
       count =
-        Object.values(this.assetObj || {})?.filter(v => v?.thirdClass === businessKey)?.length ||
+        Object.values(this.assetObj || {})?.filter((v) => v?.thirdClass === businessKey)?.length ||
         count;
     } else if (groupCode === 'event') {
       count = this.controlBoothObj[businessKey]?.count || count;
@@ -171,7 +171,7 @@ class Currency {
       ...obj,
       count,
     };
-    obj?.deptMenuTreeBodyList?.forEach(d => {
+    obj?.deptMenuTreeBodyList?.forEach((d) => {
       this.setEventTreeObj(d);
     });
   };
@@ -179,7 +179,7 @@ class Currency {
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
-      res?.dataList?.forEach(d => {
+      res?.dataList?.forEach((d) => {
         this.setEventTreeObj(d);
       });
     } else {
@@ -196,12 +196,12 @@ class Currency {
     this.statusObj = { all: {} };
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      res?.data?.forEach(d => {
+      res?.data?.forEach((d) => {
         this.statusObj[d?.deptNum] = {};
-        d?.dataList?.forEach(s => {
+        d?.dataList?.forEach((s) => {
           let statusObj = {},
             count = 0;
-          s?.stateData?.forEach(t => {
+          s?.stateData?.forEach((t) => {
             statusObj[t?.status] = { ...t };
             count += t?.count || 0;
           });
@@ -209,7 +209,7 @@ class Currency {
           if (!this.statusObj.all[s?.assetType])
             this.statusObj.all[s?.assetType] = { ...s, statusObj, count };
           else {
-            s?.stateData?.forEach(t => {
+            s?.stateData?.forEach((t) => {
               this.statusObj.all[s?.assetType].statusObj[t?.status].count += t?.count || 0;
               this.statusObj.all[s?.assetType].count += t?.count || 0;
             });
@@ -224,32 +224,32 @@ class Currency {
 }
 
 // 设置选中的设备
-Currency.prototype.setActiveAsset = function(slide = {}) {
+Currency.prototype.setActiveAsset = function (slide = {}) {
   if (this.activeAsset?.assetNum === slide?.assetNum || !slide) this.activeAsset = null;
   else this.activeAsset = { ...slide };
   this.upData();
 };
 
 // 设置控制台选中数据
-Currency.prototype.setActiveControlInfo = function(obj = {}, del = false, init = false) {
+Currency.prototype.setActiveControlInfo = function (obj = {}, del = false, init = false) {
   if (del) delete this.activeControlInfo[obj?.key];
   else this.activeControlInfo[obj?.key] = obj;
   if (init) this.defaultActiveControlInfo[obj?.key] = obj;
 };
 
-Currency.prototype.setState = function(obj = {}) {
-  Object.keys(obj || {})?.forEach(o => {
+Currency.prototype.setState = function (obj = {}) {
+  Object.keys(obj || {})?.forEach((o) => {
     this[o] = obj[o] || null;
   });
   this.upData();
 };
 
 // 通知更新数据
-Currency.prototype.upData = function() {
+Currency.prototype.upData = function () {
   emitter.emit('onDeptDatas');
 };
 
-Currency.prototype.monitorMqtt = function() {
+Currency.prototype.monitorMqtt = function () {
   // 更新数据 TODO
   if (this.isMQTT) return;
   this.times = setTimeout(() => {
@@ -260,7 +260,7 @@ Currency.prototype.monitorMqtt = function() {
   }, 500);
 };
 
-Currency.prototype.destroy = function() {
+Currency.prototype.destroy = function () {
   this.spinLoading = true;
   this.errorMessage = '';
   this.deptObj = {}; // 场集合
@@ -278,9 +278,9 @@ Currency.prototype.destroy = function() {
   clearTimeout(this.times);
 };
 
-Currency.getInstance = (function() {
+Currency.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new Currency();
     return instance;
   };

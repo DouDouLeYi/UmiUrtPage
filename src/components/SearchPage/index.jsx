@@ -98,7 +98,7 @@ class NewSearchPage extends React.Component {
     const { allDataObj = {} } = this.state;
     let res = await getDeptType({}, this.props.requestAddress?.type || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
-      let _list = _.map(res?.data || [], _t => {
+      let _list = _.map(res?.data || [], (_t) => {
         return { ..._t, val: _t?.projectType || '', code: _t?.projectCode || '' };
       });
       const _allDataObj = {
@@ -181,10 +181,10 @@ class NewSearchPage extends React.Component {
   searchCallBack = (obj = {}) => {
     const { allDataSets = {} } = this.state;
     let list = [];
-    _.map(Object.values(allDataSets)?.filter(_t => _t?.role === 'xiangmu') || [], _d => {
+    _.map(Object.values(allDataSets)?.filter((_t) => _t?.role === 'xiangmu') || [], (_d) => {
       if ((_d?.val || '').match(obj?.record)?.length) {
         let nodeList = [];
-        _.map(_d?.nodes.filter(_f => _f !== _d?.code) || [], _n => {
+        _.map(_d?.nodes.filter((_f) => _f !== _d?.code) || [], (_n) => {
           nodeList.push(allDataSets[_n] || {});
         });
         list.push({ ...(_d || {}), list: [...(nodeList || [])] });
@@ -284,9 +284,9 @@ class NewSearchPage extends React.Component {
       checkList: _checkList,
     });
     let deptInfo = { deptNum: [], label: [], deptName: '' },
-      deptNumArr = [...(_checkList.values() || [])]?.filter(_d => _d?.role === 'xiangmu');
+      deptNumArr = [...(_checkList.values() || [])]?.filter((_d) => _d?.role === 'xiangmu');
 
-    _.map([...(_checkList.values() || [])], _d => {
+    _.map([...(_checkList.values() || [])], (_d) => {
       if (checkType === 'radio') {
         if (_d?.role === 'xiangmu') {
           deptInfo.deptNum = [_d?.code || ''];
@@ -362,7 +362,7 @@ class NewSearchPage extends React.Component {
     } else {
       if (checkType === 'radio') {
         this.checkListObj[slide?.role] = new window.Map();
-        _.map([...(_showCehckList.values() || [])], _s => {
+        _.map([...(_showCehckList.values() || [])], (_s) => {
           if (_s?.role === slide?.role) {
             _showCehckList.delete(_s?.code);
           }
@@ -381,7 +381,7 @@ class NewSearchPage extends React.Component {
     let tmp = {},
       newShowCehckList = new window.Map(),
       newCehckList = new window.Map();
-    [...(_showCehckList?.values() || [])].forEach(_t => {
+    [...(_showCehckList?.values() || [])].forEach((_t) => {
       // 添加项目类型
       if (_t?.projectCode) {
         newShowCehckList.set(_t?.code, _t);
@@ -397,9 +397,9 @@ class NewSearchPage extends React.Component {
       showCehckList: { ...(this.checkListObj || {}) },
     });
     this.filterObj = tmp;
-    Object.values(this.checkListObj)?.forEach(_c => {
+    Object.values(this.checkListObj)?.forEach((_c) => {
       if (!_c?.size) return;
-      [...(_c?.values() || [])].forEach(_s => {
+      [...(_c?.values() || [])].forEach((_s) => {
         newShowCehckList.set(_s?.code, _s);
         newCehckList.set(_s?.code, _s);
       });
@@ -524,7 +524,7 @@ class NewSearchPage extends React.Component {
         </div>
         {isShowOpen ? (
           <div className={styles.ccs_content}>
-            {_.map(dataList || [], _l => {
+            {_.map(dataList || [], (_l) => {
               return this.renderProject({ slide: { ...(_l || {}) }, type });
             })}
           </div>
@@ -548,7 +548,7 @@ class NewSearchPage extends React.Component {
         </div>
         {historySearchList?.length ? (
           <div className={styles.container_searchList_wrap}>
-            {_.map(historySearchList || [], _t => {
+            {_.map(historySearchList || [], (_t) => {
               return (
                 <div
                   key={_t?.deptNum}
@@ -563,7 +563,7 @@ class NewSearchPage extends React.Component {
                 >
                   <span>{_t?.val || ''}</span>
                   <div className={styles.csw_slide_label}>
-                    {_.map(_t?.list || [], _l => {
+                    {_.map(_t?.list || [], (_l) => {
                       return this.renderProject({
                         slide: { ..._l, name: _l?.val || '' },
                         type: '',
@@ -635,7 +635,7 @@ class NewSearchPage extends React.Component {
                   ) : (
                     _.map(
                       Object.values(allDataObj).sort((a, b) => a?.sort - b?.sort),
-                      slideObj => {
+                      (slideObj) => {
                         const { dataList = [], label = '' } = slideObj;
                         if (
                           dataList?.length <= 1 &&
@@ -734,7 +734,7 @@ class NewSearchPage extends React.Component {
                 : pageType === CONTENT_ENUM.ENUM_SEARCHLIST
                 ? !historySearchList?.length || JSON.stringify(activeSearchRecords) === '{}'
                 : checkType === 'radio'
-                ? ![...(checkList.values() || [])].filter(_t => _t?.role === 'xiangmu')?.length
+                ? ![...(checkList.values() || [])].filter((_t) => _t?.role === 'xiangmu')?.length
                 : false
             }
             buttonPermissions={[{ menuCode: 2 }]}

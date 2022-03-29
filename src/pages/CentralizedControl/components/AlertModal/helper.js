@@ -25,7 +25,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'systemType',
     title: '系统',
-    render: text => {
+    render: (text) => {
       return <span>{typeObj?.systemType[text]?.name || ''}</span>;
     },
   },
@@ -33,7 +33,7 @@ export const TABLE_HEADER = [
     dataIndex: 'alertClassify',
     title: '告警分类',
     width: 80,
-    render: text => {
+    render: (text) => {
       return <span>{text || ''}</span>;
     },
   },
@@ -41,7 +41,7 @@ export const TABLE_HEADER = [
     dataIndex: 'alertType',
     title: '告警等级',
     width: 80,
-    render: text => {
+    render: (text) => {
       return (
         <span
           className={styles.alertType}
@@ -63,7 +63,7 @@ export const TABLE_HEADER = [
     dataIndex: 'createTime',
     title: '发生时间',
     width: 180,
-    render: text => {
+    render: (text) => {
       return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
     },
   },
@@ -80,7 +80,7 @@ export const TABLE_HEADER = [
     dataIndex: 'updateTime',
     title: '确认时间',
     width: 180,
-    render: text => {
+    render: (text) => {
       return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
     },
   },

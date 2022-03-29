@@ -4,12 +4,13 @@ import { useReactive, useInterval } from 'ahooks';
 import hocModal from '@/components/ModalHoc';
 import SidebarSecondLevel from '@/pages/PhotovoltaicPV/components/SidebarSecondLevel';
 import { ImageRes } from '@/assets/img/control/index';
-import { listBusinessValues } from '@/services/centralizedControl';
+import { getPVWorkProgress } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import styles from './index.less';
 import * as meter from 'echarts';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
 import { Empty } from 'antd';
+import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 
 function DishCom(props) {
   const {
@@ -32,7 +33,7 @@ function DishCom(props) {
   useEffect(() => {
     planProgress = meter.init(planRef.current);
     planProgress.setOption(getOption(finish, _allNum, PLAN_TEXT[planText]));
-    planProgress.on('click', param => {
+    planProgress.on('click', (param) => {
       //仪表盘点击
       param.type === 'click' &&
         hocModal.show(
@@ -86,18 +87,18 @@ const SideGzgz = forwardRef(() => {
   const state = useReactive({
     planObj: {},
     interval: 60000,
+    spinLoading: true,
   });
 
   const getData = async () => {
-    const response = await listBusinessValues({
-      modularCode: '', // TODO
-      assetNumList: [],
-      deptNumList: [...Object.keys(selectDeptObj || {})],
+    const response = await getPVWorkProgress({
+      deptNums: [...Object.keys(selectDeptObj || {})],
       menuCode: menuCode || '',
     });
     if (response.statusCode === HttpCode.SUCCESS) {
-      state.planObj = response?.dataList || [];
+      state.planObj = response?.data || {};
     }
+    state.spinLoading = false;
   };
 
   useEffect(() => {
@@ -115,6 +116,7 @@ const SideGzgz = forwardRef(() => {
     { immediate: false },
   );
 
+  if (state.spinLoading) return <SpinLoading />;
   return (
     <div
       className={`${styles.WorkProgress_wrap} ${

@@ -20,7 +20,7 @@ export function ItemRowList(props) {
   const isShow = [CODE_ENUM.ENUM_CURRENT, CODE_ENUM.ENUM_VOLTAGE].includes(code); //如果是电流或者电压
   const isDecimals = [CODE_ENUM.DEPTCOUNT].includes(code); //如果是场站
 
-  const isEmpty = v => {
+  const isEmpty = (v) => {
     return v === '' || v == null ? '--' : v;
   };
 

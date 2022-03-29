@@ -73,6 +73,21 @@ export async function getDeviceStatusInfo(params) {
   });
 }
 
+// 光伏运行指标二级页
+export async function getPVOperationIndex(params) {
+  return request(`/center-monitor/centralizedMonitoring/secondaryPage/operationIndex`, {
+    method: 'post',
+    data: params,
+  });
+}
+// 光伏工作进度
+export async function getPVWorkProgress(params) {
+  return request(`/center-monitor/centralizedMonitoring/centralizedMonitoring/workProgress`, {
+    method: 'post',
+    data: params,
+  });
+}
+
 // 获取设备图片
 export async function getFanImgAndAssetPart(assetNum) {
   return request(`/station-monitor/partsAsset/getFanImgAndAssetPart/${assetNum}`, {
@@ -102,7 +117,7 @@ export async function getDrawData(params) {
   });
 }
 export async function getInitDrawInfo(params) {
-  return new Promise(async resolve => {
+  return new Promise(async (resolve) => {
     let [res, res1] = await Promise.all([getDrawJson(params), getDrawData(params)]);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
@@ -112,8 +127,8 @@ export async function getInitDrawInfo(params) {
     }
     return resolve({
       statusCode: HttpCode.SUCCESS,
-      draw: res.data,
-      data: res1.data,
+      draw: res.data || '{}',
+      data: res1.data || [],
     });
   });
 }

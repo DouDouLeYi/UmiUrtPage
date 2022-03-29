@@ -20,12 +20,12 @@ function OperatingIndex({ data, checkDeptList }) {
   const prefix = 'sideOperatingIndex',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATIONAL];
 
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
       if (checkDeptList.includes(deptNum)) {
         //先判断是否在当前场站
         const oldObj = originalObj.get(deptNum); //获取mqtt推送的这个场站之前的数据
-        _.forEach(dataList, _item => {
+        _.forEach(dataList, (_item) => {
           const _code = _item?.code; //改变的code
           let allCode = mapObj.get(_code)?.val * 1; //获取这个code总值
           const oldValue = oldObj[_code]?.val; //推过来这个code的旧值
@@ -48,9 +48,9 @@ function OperatingIndex({ data, checkDeptList }) {
 
   useEffect(() => {
     let codeTotal = {}; //所有设备值总和
-    _.forEach(data, item => {
+    _.forEach(data, (item) => {
       let codeObj = {}; //以code为key值存储对象
-      _.forEach(item.dataList, _item => {
+      _.forEach(item.dataList, (_item) => {
         codeObj[_item?.code] = { ..._item };
         if (_item?.code in codeTotal) {
           codeTotal[_item?.code] = String(

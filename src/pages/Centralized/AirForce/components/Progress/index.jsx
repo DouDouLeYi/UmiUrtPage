@@ -77,7 +77,7 @@ class Progress extends PureComponent {
       },
     );
   }
-  onFetchData = async id => {
+  onFetchData = async (id) => {
     if (id === undefined) return; //如果事件为暂无数据,id是空字符串
     const response = await getWorkTrackingDetail(id, this.props.stationType);
     if (response && response.statusCode === HttpCode.SUCCESS) {

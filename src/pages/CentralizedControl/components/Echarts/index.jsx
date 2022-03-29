@@ -104,12 +104,12 @@ class Echarts extends React.Component {
     let obj = { fd: [], gf: [] },
       projectEcharts = {},
       activeEchartsNum = '';
-    Object.keys(loadCureData || {})?.forEach(l => {
+    Object.keys(loadCureData || {})?.forEach((l) => {
       if (obj[l]) obj[l].unshift(l);
       if (obj[projectTypeCodeModal[selectDeptObj[l]?.projectType]])
         obj[projectTypeCodeModal[selectDeptObj[l]?.projectType]].push(l);
     });
-    Object.keys(obj)?.forEach(o => {
+    Object.keys(obj)?.forEach((o) => {
       if (obj[o]?.length) {
         activeEchartsNum = o;
         projectEcharts[o] = _.chunk(obj[o], 5);
@@ -160,13 +160,13 @@ class Echarts extends React.Component {
     if (res?.statusCode === HttpCode.SUCCESS) {
       let loadCureTabs = { all: {} },
         loadCureData = { all: {} };
-      res?.dataList?.forEach(l => {
+      res?.dataList?.forEach((l) => {
         const { nowNodeList = [], curvelist = [], projectType = '' } = l?.deptData || {};
         loadCureTabs[projectTypeCodeModal[projectType]] = {};
         loadCureData[projectTypeCodeModal[projectType]] = {};
         let nodeObj = {},
           dataObj = {};
-        nowNodeList?.forEach(n => {
+        nowNodeList?.forEach((n) => {
           const s = { ...n, value: Number(n?.value || 0) };
           nodeObj[n?.businessKey] = { ...s };
           if (!loadCureTabs.all[n?.businessKey]) {
@@ -180,23 +180,23 @@ class Echarts extends React.Component {
           }
         });
 
-        curvelist?.forEach(n => {
+        curvelist?.forEach((n) => {
           let timeObj = {};
           n?.curveNodeDataList?.forEach(
-            t => (timeObj[t?.title] = { ...t, value: Number(t?.value || 0) }),
+            (t) => (timeObj[t?.title] = { ...t, value: Number(t?.value || 0) }),
           );
           const s = { ...n, listObj: { ...timeObj } };
           dataObj[n?.businessKey] = { ...s };
           if (!loadCureData.all[n?.businessKey]) {
             loadCureData.all[n?.businessKey] = JSON.parse(JSON.stringify(s));
-            n?.curveNodeDataList?.forEach(tl => {
+            n?.curveNodeDataList?.forEach((tl) => {
               if (!loadCureData.all[n?.businessKey]?.listObj[tl?.title]) {
                 loadCureData.all[n?.businessKey].listObj[tl?.title] = { ...n };
               }
             });
           }
           if (loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]) {
-            n?.curveNodeDataList?.forEach(tl => {
+            n?.curveNodeDataList?.forEach((tl) => {
               if (
                 loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]?.listObj[tl?.title]
               ) {
@@ -306,7 +306,7 @@ class Echarts extends React.Component {
         ease={['easeOutQuart', 'easeInOutQuart']}
         key={ind}
       >
-        {list?.map(l => {
+        {list?.map((l) => {
           const data = loadCureData[l] || {};
           return (
             <CurveEcharts
@@ -376,7 +376,7 @@ class Echarts extends React.Component {
         <div className={styles.container_tabs}>
           {_.map(
             Object.values(loadCureTabs[activeEchartsNum || activeProject?.key || deptN] || {}),
-            l => {
+            (l) => {
               return (
                 <div
                   className={`${styles.container_tabs_slide} ${

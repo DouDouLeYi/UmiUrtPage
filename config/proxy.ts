@@ -10,7 +10,8 @@ const DQ_PROXY_ARRAY = [
   '/iot-history',
   '/config-info',
   '/common-monitor',
-  '/station-monitor'
+  '/station-monitor',
+  '/center-monitor'
 ];
 
 const DQ_PROXY = function () {

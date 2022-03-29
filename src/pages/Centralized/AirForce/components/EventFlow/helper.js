@@ -12,7 +12,7 @@ const EVENT_TYPE_KEY = {
   END_TIME: 'endTime',
 };
 
-export const isTRBoolean = function(attr) {
+export const isTRBoolean = function (attr) {
   return Object.prototype.toString.call(attr) === '[object Boolean]';
 };
 

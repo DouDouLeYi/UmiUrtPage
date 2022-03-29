@@ -220,7 +220,7 @@ function EquipmentSecondLevel({
         systemType: assetType,
         viewId: 2,
       });
-      _.forEach(response?.data || [], item => {
+      _.forEach(response?.data || [], (item) => {
         batteryMap.set(item.assetNum, { ...(batteryMap.get(item.assetNum) || {}), ...item });
         if (item.code === state.batteryType) {
           state.batteryCodeArr.push(item.assetNum);
@@ -236,7 +236,7 @@ function EquipmentSecondLevel({
       });
       const _data = response?.data || [];
       state.all_in_oneArr = _data;
-      state.all_in_oneChildren = _.map(_data, item => {
+      state.all_in_oneChildren = _.map(_data, (item) => {
         return item.assetType;
       });
       state.codeArr = _data;
@@ -259,7 +259,7 @@ function EquipmentSecondLevel({
     state.loading = false;
     state.imgLoading = false;
   };
-  const setMqtt = mqttData => {
+  const setMqtt = (mqttData) => {
     const { equipmentData } = state;
     _.forEach(mqttData, ({ dataList = [], deptNum = '' }) => {
       if (deptNum === equipmentData.deptNum) {
@@ -322,7 +322,7 @@ function EquipmentSecondLevel({
                 };
               } else {
                 //更改面包屑数组父级设备状态
-                state.crumbsArr = _.map(state.crumbsArr, item => {
+                state.crumbsArr = _.map(state.crumbsArr, (item) => {
                   let _item = { ...(item || {}) };
                   if (item.id === assetNum) {
                     _item = {
@@ -346,7 +346,7 @@ function EquipmentSecondLevel({
                 };
               } else {
                 //更改面包屑数组父级设备状态
-                state.crumbsArr = _.map(state.crumbsArr, item => {
+                state.crumbsArr = _.map(state.crumbsArr, (item) => {
                   let _item = { ...(item || {}) };
                   if (item.id === assetNum) {
                     _item = {
@@ -385,7 +385,7 @@ function EquipmentSecondLevel({
     let { equipmentData } = state;
     let _crumbsArr = [...(state.crumbsArr || [])];
     _crumbsArr = _crumbsArr.splice(
-      _.findIndex(_crumbsArr, item => item.id === id) + 1,
+      _.findIndex(_crumbsArr, (item) => item.id === id) + 1,
       _crumbsArr.length,
     ); //删除面包屑渲染的数组
 
@@ -417,7 +417,7 @@ function EquipmentSecondLevel({
 
   var count = 0;
 
-  const equipmentDoubleClick = async data => {
+  const equipmentDoubleClick = async (data) => {
     //双击左侧列表子集请求
     state.selectIndex = null; //进入新的子设备列表，清空选中样式
 
@@ -445,7 +445,7 @@ function EquipmentSecondLevel({
     request(data);
   };
 
-  const equipmentClick = data => {
+  const equipmentClick = (data) => {
     //左侧列表设备点击触发
     count++;
     timeOut = setTimeout(() => {
@@ -489,13 +489,13 @@ function EquipmentSecondLevel({
     }, state._time);
   };
 
-  const handleType = data => {
+  const handleType = (data) => {
     //处理电芯类型
     const { code } = data;
     if (state.batteryType !== code) {
       state.batteryCodeArr = [];
       state.batteryType = code;
-      _.forEach(state.batteryArr, item => {
+      _.forEach(state.batteryArr, (item) => {
         if (item.code === code) {
           state.batteryCodeArr.push(item.assetNum);
         }
@@ -503,7 +503,7 @@ function EquipmentSecondLevel({
     }
   };
 
-  const handle_all_in_one = data => {
+  const handle_all_in_one = (data) => {
     //一体机子设备点击
     if (state.select_all_in_one === data.assetType) {
       state.select_all_in_one = '';
@@ -606,7 +606,7 @@ function EquipmentSecondLevel({
       case EQUIPMENT_ENUM.all_in_one: //一体机
         return (
           <div className={styles.all_in_one_wrap}>
-            {state.all_in_oneArr.map(item => {
+            {state.all_in_oneArr.map((item) => {
               return (
                 <div className={styles[item.assetType]} key={item.assetNum}>
                   <p
@@ -654,7 +654,7 @@ function EquipmentSecondLevel({
     }
   };
 
-  const tabsChange = _type => {
+  const tabsChange = (_type) => {
     state.tabType = _type;
     //如果有子设备列表
     getTabStyle();
@@ -699,12 +699,12 @@ function EquipmentSecondLevel({
       ) : (
         <Fragment>
           <div className={styles.second_level_botm}>
-            {(state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ||
-            state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one ? (
-              true
-            ) : (
-              state.codeArr?.length || state.batteryCodeArr?.length
-            )) ? (
+            {(
+              state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ||
+              state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one
+                ? true
+                : state.codeArr?.length || state.batteryCodeArr?.length
+            ) ? (
               <div className={styles.leftList_wrap}>
                 {handleGetComponent()}
                 {state.imgLoading ? (
@@ -741,7 +741,7 @@ function EquipmentSecondLevel({
                 activeKey={state.tabType}
                 tabBarStyle={state.tabStyle}
               >
-                {DATA_LIST.map(val => {
+                {DATA_LIST.map((val) => {
                   const ItemComponent = val?.Comp;
                   return (
                     <TabPane

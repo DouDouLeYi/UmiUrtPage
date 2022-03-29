@@ -24,7 +24,7 @@ const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 @connect(({ PhotovoltaicTV, global }) => ({
-  deptList: _.map(PhotovoltaicTV?.deptList || [], _d => {
+  deptList: _.map(PhotovoltaicTV?.deptList || [], (_d) => {
     return { label: _d?.deptNum || '', value: _d?.deptName || '', deptId: _d?.deptId || 0 };
   }),
   checkDeptList: PhotovoltaicTV?.checkDeptList || [],
@@ -51,14 +51,14 @@ export default class AlertModal extends Component {
         dept:
           (props.disPlay === 'all' || props?.checkDeptList?.length > 1
             ? props?.deptList[0]
-            : props?.deptList.filter(_p => _p?.label === props?.checkDeptList[0])[0]) || {},
+            : props?.deptList.filter((_p) => _p?.label === props?.checkDeptList[0])[0]) || {},
         success: SELECT_SUCCESS_LIST_ENUM[2] || {},
       }, // 筛选条件
       selectFilterObj: {
         dept:
           (props.disPlay === 'all' || props?.checkDeptList?.length > 1
             ? props?.deptList[0]
-            : props?.deptList.filter(_p => _p?.label === props?.checkDeptList[0])[0]) || {},
+            : props?.deptList.filter((_p) => _p?.label === props?.checkDeptList[0])[0]) || {},
         success: SELECT_SUCCESS_LIST_ENUM[2] || {},
       },
       dates: [],
@@ -101,11 +101,11 @@ export default class AlertModal extends Component {
     if (res?.statusCode === HttpCode.SUCCESS && (res?.data?.length || false)) {
       let all = { code: 'all', name: '全部', num: 0, alertTypes: [] },
         allAlertType = {};
-      _.map(res?.data || [], _d => {
+      _.map(res?.data || [], (_d) => {
         let djAlertType = {},
           lxAll = { name: '全部', code: 'all', num: 0 };
         setTableColumnsType(_d, 'systemType');
-        _.map(_d?.alertTypes || [], _a => {
+        _.map(_d?.alertTypes || [], (_a) => {
           setTableColumnsType(_a, 'alertType');
           lxAll.num += Number(_a?.num || 0);
           if (djAlertType[_a?.code]) {
@@ -117,7 +117,7 @@ export default class AlertModal extends Component {
         const _alertTypes = [].concat([{ ...(lxAll || {}) }], Object.values(djAlertType) || []);
 
         _d.alertTypes = [...(_alertTypes || [])];
-        _.map(_alertTypes || [], _a => {
+        _.map(_alertTypes || [], (_a) => {
           if (allAlertType[_a?.code]) {
             allAlertType[_a?.code].num += Number(_a?.num || 0);
           } else {
@@ -188,14 +188,14 @@ export default class AlertModal extends Component {
     //   return;
     // }
     if (res?.statusCode === HttpCode.SUCCESS) {
-      _.map(res?.data || [], _d => {
+      _.map(res?.data || [], (_d) => {
         obj[_d?.id] = { ..._d };
       });
       this.setState({
         spinLoading: false,
         dataObj: obj || {},
         total: res?.total || 0,
-        filterList: _.map(res?.data || [], _d => {
+        filterList: _.map(res?.data || [], (_d) => {
           return { ..._d, key: _d?.id || 0 };
         }),
         searchLoading: false,
@@ -214,7 +214,7 @@ export default class AlertModal extends Component {
   };
 
   // 选中的告警
-  onTableChange = selectedRowKeys => {
+  onTableChange = (selectedRowKeys) => {
     this.setState({ selectedRowKeys });
   };
 
@@ -256,12 +256,8 @@ export default class AlertModal extends Component {
       _selectTime.beginTime = null;
       _selectTime.endTime = null;
     } else {
-      _selectTime.beginTime = moment(timeList[0])
-        .startOf('day')
-        .valueOf();
-      _selectTime.endTime = moment(timeList[1])
-        .endOf('day')
-        .valueOf();
+      _selectTime.beginTime = moment(timeList[0]).startOf('day').valueOf();
+      _selectTime.endTime = moment(timeList[1]).endOf('day').valueOf();
     }
     selectFilterObj.time = { ..._selectTime };
     this.setState({
@@ -270,7 +266,7 @@ export default class AlertModal extends Component {
   };
 
   // 设置下拉框val
-  setSelectVal = slide => {
+  setSelectVal = (slide) => {
     return this.state.selectFilterObj[slide?.code]?.value || '';
   };
 
@@ -373,7 +369,7 @@ export default class AlertModal extends Component {
         tipsObj: {},
       },
     };
-    _.map(filterList || [], _f => {
+    _.map(filterList || [], (_f) => {
       const _slide = selectedRowKeys.includes(_f?.id) ? { ..._f } : {};
       if (JSON.stringify(_slide) === '{}') return;
       const enumObj = BTN_OBJ_ENUM[type]?.obj[_slide[key]];
@@ -448,17 +444,17 @@ export default class AlertModal extends Component {
         name: '告警等级',
         code: 'typeCode',
         partsList:
-          partsList.filter(_p => selectFilterObj?.xtCode === _p?.code)[0]?.alertTypes || [],
+          partsList.filter((_p) => selectFilterObj?.xtCode === _p?.code)[0]?.alertTypes || [],
       },
     ];
     return (
       <div className={styles.alertContainer_selectHeader_left}>
-        {_.map(_partsList || [], slide => {
+        {_.map(_partsList || [], (slide) => {
           return (
             <div key={slide?.code} className={styles.asl_checkBox}>
               <span className={styles.asl_checkBox_title}>{slide?.name || ''}:</span>
               <div className={styles.asl_checkBox_container}>
-                {_.map(slide?.partsList || [], _t => {
+                {_.map(slide?.partsList || [], (_t) => {
                   return this.renderCheck({ _t, code: slide?.code || '' });
                 })}
               </div>
@@ -475,7 +471,7 @@ export default class AlertModal extends Component {
     const { deptList } = this.props;
     let _SELECT_LIST_ENUM = {};
     if (this.props?._props?.isShowDeptSelectList?.length) {
-      _.map(this.props?._props?.isShowDeptSelectList || [], _t => {
+      _.map(this.props?._props?.isShowDeptSelectList || [], (_t) => {
         if (SELECT_LIST_ENUM[_t]) {
           _SELECT_LIST_ENUM[_t] = { ...(SELECT_LIST_ENUM[_t] || {}) };
         }
@@ -535,7 +531,7 @@ export default class AlertModal extends Component {
                     : null
                 }
                 onChange={this.changePicker.bind(this)}
-                onCalendarChange={val => this.setState({ dates: val })}
+                onCalendarChange={(val) => this.setState({ dates: val })}
                 suffixIcon=""
                 disabledDate={this.disabledDate.bind(this)}
                 allowClear={true}
@@ -581,7 +577,7 @@ export default class AlertModal extends Component {
       filterObj,
     } = this.state;
     const isConfirmedTrue = (Object.values(confirmedObj) || []).sort((a, b) => a?.sort - b?.sort);
-    let confirmSum = isConfirmedTrue.reduce(function(prev, cur) {
+    let confirmSum = isConfirmedTrue.reduce(function (prev, cur) {
       return prev?.num || 0 + cur?.num || 0;
     }, 0);
     if (spinLoading) {
@@ -605,11 +601,11 @@ export default class AlertModal extends Component {
 
     const clearJurisdiction =
         !this.props?.buttonPermissions.filter(
-          _b => _b?.menuCode === this.props?._props?.buttonPermissions?.clear,
+          (_b) => _b?.menuCode === this.props?._props?.buttonPermissions?.clear,
         )?.length || filterObj?.success?.code === '2',
       successJurisdiction =
         !this.props?.buttonPermissions.filter(
-          _b => _b?.menuCode === this.props?._props?.buttonPermissions?.success,
+          (_b) => _b?.menuCode === this.props?._props?.buttonPermissions?.success,
         )?.length || filterObj?.success?.code === '2';
     return (
       <div className={styles.alertContainer}>
@@ -643,7 +639,7 @@ export default class AlertModal extends Component {
                     );
                   },
                 }}
-                rowClassName={record =>
+                rowClassName={(record) =>
                   `${styles[record?.alertType] || styles.SLIGHT} ${styles.table_row}`
                 }
                 scroll={{ x: 'max-content' }}
@@ -699,7 +695,7 @@ export default class AlertModal extends Component {
               <div className={`${styles.alert_mask}`}>
                 <div className={styles.alert_mask_box}>
                   <div className={styles.cmb_top}>
-                    {_.map(isConfirmedTrue, _c => {
+                    {_.map(isConfirmedTrue, (_c) => {
                       const slide = { ...(_c || {}) },
                         _enum = BTN_OBJ_ENUM[btnType]?.obj[_c?.code];
                       return (

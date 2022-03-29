@@ -26,7 +26,7 @@ function EnergyHistoricalData() {
   const [eChartsList, setEChartsList] = useState([]);
   const [pageLoading, setPageLoading] = useState(false);
 
-  const handleListType = value => {
+  const handleListType = (value) => {
     setListType(value);
   };
 
@@ -82,7 +82,7 @@ function EnergyHistoricalData() {
       setCodeList(codeList);
     } else {
       codeArr = arr?.length
-        ? arr.map(item => {
+        ? arr.map((item) => {
             return item.dataList[0].code;
           })
         : [];

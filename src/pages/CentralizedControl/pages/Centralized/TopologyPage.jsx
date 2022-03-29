@@ -98,7 +98,7 @@ export default class Topology extends controlMainBasePage {
   updateDraw = (res, key = '') => {
     let cur = this.mqttData[key];
     if (cur) {
-      (res?.data || []).forEach(item => {
+      (res?.data || []).forEach((item) => {
         cur.dataIds[item.assetNum] = {
           ...item,
           id: item?.assetNum,
@@ -108,7 +108,7 @@ export default class Topology extends controlMainBasePage {
       this.mqttData[key] = cur;
     } else {
       let obj = {};
-      (res?.data || []).forEach(n => {
+      (res?.data || []).forEach((n) => {
         obj[n.assetNum] = {
           ...n,
           id: n?.assetNum,
@@ -126,9 +126,9 @@ export default class Topology extends controlMainBasePage {
     this.timeoutFlag = true;
     this.timer = setTimeout(() => {
       if (Object.keys(this.mqttData).length) {
-        Object.keys(this.mqttData).forEach(_key => {
+        Object.keys(this.mqttData).forEach((_key) => {
           this.getMqttData(
-            Object.keys(this.mqttData[_key].dataIds).map(n => {
+            Object.keys(this.mqttData[_key].dataIds).map((n) => {
               return this.mqttData[_key].dataIds[n];
             }),
             _key,
@@ -173,16 +173,14 @@ export default class Topology extends controlMainBasePage {
 
   render() {
     const { spinLoading, errMessage, data } = this.state;
+    if (spinLoading)
+      return <div className={styles.spinLoading}>{this.renderLoading(false, false)}</div>;
     if (errMessage || !data?.data?.length || !data?.draw) {
-      return this._onErrorRender(errMessage || '', true, true);
+      return this._onErrorRender(errMessage || '', true, true, errMessage || '暂无数据');
     }
     return (
       <div className={styles.container}>
-        {spinLoading ? (
-          <div className={styles.spinLoading}>{this.renderLoading(false, false)}</div>
-        ) : (
-          <WiringCom response={data} ref={this.wiringRef} />
-        )}
+        <WiringCom response={data} ref={this.wiringRef} />
       </div>
     );
   }

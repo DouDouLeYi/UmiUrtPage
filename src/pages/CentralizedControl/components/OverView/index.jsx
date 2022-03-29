@@ -51,7 +51,7 @@ class OverView extends React.Component {
   // mqtt更新
   getOverViewMqttData = () => {
     let _assetObj = { ...(this.state.assetObj || {}) };
-    Object.keys(currency?.assetObj || {})?.forEach(s => {
+    Object.keys(currency?.assetObj || {})?.forEach((s) => {
       const slide = currency?.assetObj[s] || {};
       if (slide?.status !== _assetObj[s]?.status) {
         _assetObj[s].status = slide?.status;
@@ -97,12 +97,12 @@ class OverView extends React.Component {
       draggable: true,
     });
 
-    this.polygon.on('dragging', e => {
+    this.polygon.on('dragging', (e) => {
       emitter.emit('overViewMapData', { lng: e.lnglat?.lng || '0', lat: e.lnglat?.lat || '0' });
     });
 
     this.aMap &&
-      this.aMap.on('click', e => {
+      this.aMap.on('click', (e) => {
         let lng = e.lnglat.getLng(),
           lat = e.lnglat.getLat();
         emitter.emit('overViewMapData', { lng: lng, lat: lat, click: true });
@@ -124,7 +124,7 @@ class OverView extends React.Component {
   _setMarkersAttribute = () => {
     let data = Object.values(currency?.assetObj || {});
 
-    _.map(data || [], slide => {
+    _.map(data || [], (slide) => {
       const { assetNum = '', longitude = '0', latitude = '0' } = slide;
       const lnglat = [longitude, latitude];
       let marker = new AMap.Marker({
@@ -144,7 +144,7 @@ class OverView extends React.Component {
     this.aMap.setFitView();
   };
 
-  ovSetBounds = bounds => {
+  ovSetBounds = (bounds) => {
     this.polygon && this.polygon?.setPath(bounds || []);
   };
 

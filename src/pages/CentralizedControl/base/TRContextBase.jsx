@@ -5,10 +5,10 @@ import { ModalThemeContext } from '@/components/ModalHoc';
 export function TRContextBase(Com, props = {}) {
   return (
     <ThemeContext.Consumer>
-      {themeContextValue => {
+      {(themeContextValue) => {
         return (
           <ModalThemeContext.Consumer>
-            {modalThemeContextValue => {
+            {(modalThemeContextValue) => {
               return (
                 <Com
                   {...(themeContextValue || {})}

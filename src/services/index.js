@@ -2,7 +2,7 @@ import request from '#/utils/request';
 import { HttpCode } from '#/utils/contacts';
 
 export async function getInitDrawInfo({ deptId, deptNum }) {
-  return new Promise(async resolve => {
+  return new Promise(async (resolve) => {
     let [res, res1] = await Promise.all([getDrawJson(deptNum), getDrawData({ deptId: deptId })]);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });

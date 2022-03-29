@@ -169,14 +169,14 @@ export const ICON_NAME_LIST = ['screen', 'boost', 'shrink', 'pickup'];
 export const handelArrToObj = ([...data], key, isarray = false) => {
   let obj = {};
   if (isarray) {
-    data.forEach(item => {
+    data.forEach((item) => {
       if (!obj[item[key]]) {
         obj[item[key]] = [];
       }
       obj[item[key]].push(item);
     });
   } else {
-    data.forEach(item => {
+    data.forEach((item) => {
       obj[item[key]] = item;
     });
   }
@@ -195,7 +195,7 @@ export const SWITCH_VIEW_NAME = {
   [OPERATE_ENUM.OPERATE_DIAGRAM]: '一次接线图',
   [OPERATE_ENUM.OPERATE_FAN_MATRIX]: '风机矩阵',
 };
-export const isEmptyString = val => {
+export const isEmptyString = (val) => {
   let result =
     val.objectType == 'DATE' && val.val
       ? Number(val.val)
@@ -219,7 +219,7 @@ class homePageData {
   _onChangeData(obj = {}) {
     this.AirForceList = {};
     this.FanList = {};
-    (Object.keys(obj?.AirForceList || {}) || []).map(_s => {
+    (Object.keys(obj?.AirForceList || {}) || []).map((_s) => {
       const _slide = obj?.AirForceList[_s] || {};
       if (_slide?.type === 'G') {
         this.FanList[_slide?.assetNum] = { ...(_slide || {}) };
@@ -236,7 +236,7 @@ export const shpd = new homePageData();
 
 export let env = CLIENT_ENV === 'dev' ? 'test' : CLIENT_ENV;
 
-export const AMapLoad = callBack => {
+export const AMapLoad = (callBack) => {
   AMapLoader.load({
     key: 'c8a77cda2c061e352c9b9cf1d38165af', // 申请好的Web端开发者Key，首次调用 load 时必填
     version: '1.4.15', // 指定要加载的 JSAPI 的版本，缺省时默认为 1.4.15
@@ -251,7 +251,7 @@ export const AMapLoad = callBack => {
       version: '1.3.2', // Loca 版本，缺省 1.3.2
     },
   })
-    .then(AMap => {
+    .then((AMap) => {
       callBack && callBack(AMap);
     })
     .catch(() => {

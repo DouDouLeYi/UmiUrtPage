@@ -41,7 +41,7 @@ class TableListCom extends React.Component {
     const { columns = [] } = this.props;
     return (
       <div className={styles.headBox}>
-        {columns.map(val => (
+        {columns.map((val) => (
           <div key={`${val.key}`}>
             {val.title} {val?.unit ? <font>{'(' + val.unit + ')'}</font> : ''}{' '}
           </div>
@@ -55,7 +55,7 @@ class TableListCom extends React.Component {
     const { assetObj = {} } = this.state;
     const list =
       Object.values(assetObj || {})?.filter(
-        a => a?.thirdClass === this.props?.controlActiveData?.businessKey,
+        (a) => a?.thirdClass === this.props?.controlActiveData?.businessKey,
       ) || [];
 
     return list?.length > 0 ? (
@@ -90,7 +90,7 @@ class TableListCom extends React.Component {
                             onLoad={measure}
                             style={style}
                           >
-                            {columns?.map(val => {
+                            {columns?.map((val) => {
                               const _key = val?.key;
                               return (
                                 <div className={styles.firstList} key={`${_key}`}>

@@ -14,8 +14,8 @@ const getAllNumber = (array, obj) => {
   if (array?.length === 0) return 0;
   if (array?.length === 1) return obj[array[0]] || 0;
   return array
-    .map(n => obj[n] || 0)
-    .reduce(function(prev, cur) {
+    .map((n) => obj[n] || 0)
+    .reduce(function (prev, cur) {
       return prev + cur;
     });
 };
@@ -72,12 +72,8 @@ export default class EventFlow extends Component {
       _eventSelectData.beginTime = null;
       _eventSelectData.endTime = null;
     } else {
-      _eventSelectData.beginTime = moment(times[0])
-        .startOf('day')
-        .valueOf();
-      _eventSelectData.endTime = moment(times[1])
-        .endOf('day')
-        .valueOf();
+      _eventSelectData.beginTime = moment(times[0]).startOf('day').valueOf();
+      _eventSelectData.endTime = moment(times[1]).endOf('day').valueOf();
     }
     this.setState(
       {
@@ -160,11 +156,11 @@ export default class EventFlow extends Component {
     let assetList = [{ nType: 'all', title: '设备', isEquipment: true, isNumber: true }];
     let isTime = displaySelectList.includes(eventSecondSelectCodeModal.time);
 
-    Object.values(currency?.assetObj || {})?.forEach(a =>
+    Object.values(currency?.assetObj || {})?.forEach((a) =>
       assetList.push({ ...a, title: a?.assetName || '', nType: a?.assetNum || '' }),
     );
     if (assetList.length > 0 && eventSelectData?.assetType !== 'all') {
-      assetList = assetList?.map(a => {
+      assetList = assetList?.map((a) => {
         if (a?.nType === 'all' || a?.thirdClass === eventSelectData?.assetType)
           return { ...a, title: a?.assetName || '', nType: a?.assetNum || '' };
       });

@@ -40,7 +40,7 @@ export async function getDrawData(params) {
 }
 
 export async function getInitDrawInfo({ deptId, deptNum }) {
-  return new Promise(async resolve => {
+  return new Promise(async (resolve) => {
     let [res, res1] = await Promise.all([getDrawJson(deptNum), getDrawData({ deptId: deptId })]);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
@@ -172,7 +172,7 @@ export async function fetchAllData(params) {
     deptId: params.deptId || 341,
     deptNum: params.deptNum || '01003080',
   };
-  return new Promise(async resolve => {
+  return new Promise(async (resolve) => {
     let data = await Promise.all([getCeShi(_params), getCeShiR(_params)]);
     if (data && data[0]?.statusCode !== HttpCode.SUCCESS) {
       resolve({ message: data[0]?.message || '接口报错了', statusCode: '' });
@@ -201,7 +201,7 @@ export async function getCeShi(params) {
 
 //测试右侧
 export async function getCeShiR(params) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     setTimeout(() => {
       const data = [
         {

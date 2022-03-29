@@ -32,7 +32,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
     let res = await getHistoryRecord(params, props?.requestObj?.his || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
       let searchRecordsList = new window.Map();
-      _.map(res?.data || [], _t => {
+      _.map(res?.data || [], (_t) => {
         searchRecordsList.set(_t?.id, { ...(_t || {}) });
       });
       setState({
@@ -174,7 +174,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
         <QueueAnim type={['top', 'top']} ease={['easeOutQuart', 'easeInOutQuart']}>
           {state?.isShowSearchRecords ? (
             <div className={styles.search_records} key={'searcBox'}>
-              {_.map([...(state.searchRecordsList.values() || [])], _t => {
+              {_.map([...(state.searchRecordsList.values() || [])], (_t) => {
                 return (
                   <div
                     key={_t?.id}
@@ -189,7 +189,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
                     {state?.hoverSearchRecords?.id === _t?.id ? (
                       <span
                         style={{ color: '#CED0D3' }}
-                        onClick={e => {
+                        onClick={(e) => {
                           deleteSearch(_t);
                           e.stopPropagation();
                           e.nativeEvent.stopImmediatePropagation();

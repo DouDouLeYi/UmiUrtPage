@@ -31,6 +31,6 @@ export const STATUS_ENUM = {
   },
 };
 //判断为空的状态
-export const isEmpty = val => {
+export const isEmpty = (val) => {
   return val.length == 0 ? '- -' : val;
 };

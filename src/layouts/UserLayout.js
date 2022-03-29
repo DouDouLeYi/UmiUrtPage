@@ -1,6 +1,6 @@
 import React from 'react';
 
-const UserLayout = props => {
+const UserLayout = (props) => {
   return <React.Fragment>{props.children}</React.Fragment>;
 };
 

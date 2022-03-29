@@ -62,15 +62,16 @@
     padding: 0 15px;
     &_left {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       .chl_status {
         display: flex;
         align-items: center;
         &_slide {
           display: flex;
+          flex-shrink: 0;
           align-items: center;
           height: 24px;
-          margin-right: 5px;
           margin-left: 17px;
           padding: 0 6px;
           color: #9da0a6;
@@ -111,6 +112,7 @@
         }
       }
       .chl_name {
+        flex-shrink: 0;
         margin-right: 15px;
         color: #9da0a6;
         font-size: 14px;
@@ -124,6 +126,8 @@
     &_right {
       display: flex;
       align-items: center;
+      margin-left: 15px;
+      overflow: hidden;
       .icon {
         display: flex;
         align-items: center;
@@ -199,6 +203,72 @@
         flex-wrap: wrap;
       }
     }
+  }
+  .chr_rightevent {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    &::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+      opacity: 0;
+    }
+    &::-webkit-scrollbar-thumb {
+      height: 5px;
+      background: #3b414d;
+      border-radius: 8px;
+    }
+    .draught_fan {
+      flex-shrink: 0;
+      width: auto;
+      margin-right: 15px;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      line-height: 44px;
+      span {
+        color: #9da0a6;
+        font-weight: normal;
+        font-size: 14px;
+      }
+    }
+    .reminder_wrap {
+      display: flex;
+      flex-direction: row;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      height: 44px;
+      margin-right: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      &:hover {
+        transform: scale(1.06, 1.06);
+      }
+      .reminder_wrap_left {
+        display: flex;
+        align-items: center;
+      }
+      .menuIcon {
+        margin-right: 5px;
+        font-size: 15px;
+      }
+      .reminder_title {
+        color: #9da0a6;
+        font-size: 12px;
+      }
+      .reminder_number {
+        min-width: 10px;
+        margin-left: 4px;
+        text-align: center;
+      }
+    }
+  }
+  .chr_righttype {
+    display: flex;
+    align-items: center;
   }
 }
 .spinLoading {

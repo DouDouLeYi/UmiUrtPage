@@ -17,7 +17,7 @@ function PropertyMessageTwo(props) {
     errorMsg: '',
   });
 
-  const request = async obj => {
+  const request = async (obj) => {
     state.loading = true;
     const { assetNum, assetType } = obj;
     const response = await getSecondaryInformation(URL_REQUEST_ENUM.PV_CONTROL, {

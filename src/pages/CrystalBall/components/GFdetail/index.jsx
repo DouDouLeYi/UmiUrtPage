@@ -137,7 +137,7 @@ class GFdetail extends Component {
             {this._nodeState.call(this)}
           </div>
 
-          {GF_data.map(item => {
+          {GF_data.map((item) => {
             return this._gfDetail(item);
           })}
         </div>
@@ -185,7 +185,7 @@ class GFdetail extends Component {
               />
             </div>
             <div className={styles.GFdetail_money_body}>
-              {GF_msg.map(item => {
+              {GF_msg.map((item) => {
                 return this._onCellCompents(item);
               })}
             </div>

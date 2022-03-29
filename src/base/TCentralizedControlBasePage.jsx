@@ -34,7 +34,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
       const { menuCode = '' } = this.props;
 
       if (deptList?.length > 0) {
-        Object.keys(selectDeptMenuCodeModal)?.forEach(s => {
+        Object.keys(selectDeptMenuCodeModal)?.forEach((s) => {
           const slide = selectDeptMenuCodeModal[s];
           if (slide?.includes(menuCode)) {
             deptSelectType = DEPT_CODE_ENUM[s];
@@ -42,7 +42,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         });
         const isRadio = deptSelectType === DEPT_CODE_ENUM.radio;
         if (!isRadio) {
-          deptList?.forEach(d => {
+          deptList?.forEach((d) => {
             !deptNums?.includes(d?.deptNum) && deptNums.push(d?.deptNum || '');
             !deptIds?.includes(d?.deptId) && deptIds.push(d?.deptId || '');
           });
@@ -51,7 +51,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
           checkDept = isRadio ? [deptList[0]] : deptList;
         let selectDeptObj = {};
 
-        _.forEach(checkDept || [], d => {
+        _.forEach(checkDept || [], (d) => {
           if (!selectDeptObj[d?.deptNum]) selectDeptObj[d?.deptNum] = { ...(d || {}) };
         });
 
@@ -135,7 +135,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
   // 切换场站更新视图
   upDataPage = async (dList = []) => {
     let obj = {};
-    dList.forEach(d => {
+    dList.forEach((d) => {
       obj[d?.deptNum] = { ...d };
     });
     this.setState(

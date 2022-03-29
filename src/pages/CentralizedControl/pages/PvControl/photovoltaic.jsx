@@ -54,7 +54,7 @@ class Photovoltaic extends React.Component {
     let deptObj = {},
       selectDeptKeys = Object.keys(selectDeptObj || {});
     if (this.isAll) {
-      selectDeptKeys?.forEach(d => {
+      selectDeptKeys?.forEach((d) => {
         if (currency?.deptObj[d]) deptObj[d] = currency?.deptObj[d] || {};
       });
     } else if (currency?.deptObj[selectDeptKeys[0]]) {
@@ -142,7 +142,7 @@ class Photovoltaic extends React.Component {
           pagesType === 'energyScreen' ? styles.photovoltaic_status_linebox : ''
         }`}
       >
-        {_.map(partsData || [], d => {
+        {_.map(partsData || [], (d) => {
           return (
             <div className={styles.photovoltaic_status_slide} key={d?.assetType}>
               <div className={styles.pss_parts}>
@@ -159,7 +159,7 @@ class Photovoltaic extends React.Component {
                 <div className={styles.pss_parts_num}>({d?.count || 0})</div>
               </div>
               <div className={styles.pss_status}>
-                {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], s => {
+                {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], (s) => {
                   const slide = d?.statusObj[s],
                     _enums = EQUIPMENT_STATUS_INFO[slide?.status];
                   return (
@@ -207,7 +207,7 @@ class Photovoltaic extends React.Component {
       );
     return (
       <div className={styles.photovoltaic_dept}>
-        {Object.keys(deptObj || {})?.map(d => {
+        {Object.keys(deptObj || {})?.map((d) => {
           const dSlide = deptObj[d] || {};
           if (!dSlide?.children?.length) return null;
           return (
@@ -227,7 +227,7 @@ class Photovoltaic extends React.Component {
               </div>
               <div className={styles.pds_list}>
                 {dSlide?.isOpen
-                  ? dSlide?.children?.map(c => {
+                  ? dSlide?.children?.map((c) => {
                       const itemData = assetObj[c] || {};
                       return (
                         <Fragment key={c}>

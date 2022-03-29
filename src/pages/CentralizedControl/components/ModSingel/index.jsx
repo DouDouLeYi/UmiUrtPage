@@ -22,7 +22,7 @@ class ModSingel extends Component {
     };
   }
 
-  _flotationRender = slide => {
+  _flotationRender = (slide) => {
     let eventPerson = slide?.eventObj?.fault
       ? currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]]
       : {}; //处理人
@@ -47,7 +47,7 @@ class ModSingel extends Component {
           <div className={styles.martTitle_realState}>{slide?.statusDesc || ''}</div>
         </div>
         <div className={styles.martAllEvent}>
-          {Object.keys(slide?.eventObj || {}).map(bal => {
+          {Object.keys(slide?.eventObj || {}).map((bal) => {
             const eventCount = slide?.eventObj[bal]?.length || 0;
             return (
               <Fragment key={bal}>
@@ -78,7 +78,7 @@ class ModSingel extends Component {
           ) : null}
         </div>
         <div className={styles.martBottom}>
-          {Object.values(slide?.modelInfo || {}).map(bal => {
+          {Object.values(slide?.modelInfo || {}).map((bal) => {
             return (
               <div className={styles.wind} key={bal?.businessKey}>
                 <div>
@@ -141,7 +141,7 @@ class ModSingel extends Component {
           <div className={styles.listCenter}>
             {val?.listInfo
               ?.sort((a, b) => a?.sort - b?.sort)
-              ?.map(l => {
+              ?.map((l) => {
                 return (
                   <div key={l?.businessKey} className={styles.listCenter_slide}>
                     {isEmpty(val[l?.businessKey] || '')}

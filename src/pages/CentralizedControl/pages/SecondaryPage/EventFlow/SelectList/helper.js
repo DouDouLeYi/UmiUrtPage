@@ -14,19 +14,19 @@ const KEYS_TYPE = {
 
 const onOptionDataList = (data = [], keys = [], isUnit = false) => {
   let dataObj = {};
-  let array = SORT_LIST.filter(y => keys.includes(y)).map(n => {
+  let array = SORT_LIST.filter((y) => keys.includes(y)).map((n) => {
     return {
       code: KEYS_TYPE[n],
       list: data
-        .filter(f => f.type === n)
-        .map(m => {
+        .filter((f) => f.type === n)
+        .map((m) => {
           if (m.code === 'all') {
             return {
               title: m.desc,
               nType: 'all',
               codeOrder: m.codeOrder,
               isNumber: m.type === 'status',
-              parent: data.filter(q => q.type == m.type && q.code !== 'all').map(d => d.code),
+              parent: data.filter((q) => q.type == m.type && q.code !== 'all').map((d) => d.code),
             };
           }
           dataObj[m.code] = isUnit ? 0 : Number(m.count);

@@ -28,7 +28,7 @@ import {
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 
 const onCheckDataEmpty = (obj = {}) => {
-  return !Object.values(obj).filter(n => {
+  return !Object.values(obj).filter((n) => {
     if (isTRArray(n)) return n.length;
     if (isTRObject(n)) return Object.keys(n).length;
     return false;
@@ -135,14 +135,11 @@ export default class Sider extends controlMainBasePage {
     this.refresh = null;
   };
 
-  refreshFn = deptObj => {
+  refreshFn = (deptObj) => {
     if (this.refresh) {
       return;
     }
-    let end = moment()
-      .add(1, 'days')
-      .startOf('day')
-      .add(2, 'minutes');
+    let end = moment().add(1, 'days').startOf('day').add(2, 'minutes');
     let start = moment();
     let diff = moment(end).diff(moment(start), 'seconds');
     this.refresh = setTimeout(async () => {
@@ -169,15 +166,15 @@ export default class Sider extends controlMainBasePage {
           // 运行指标单独处理
           let _key = 'deptOperationIndex';
           let obj = {};
-          this._temporaryData_[_key]?.forEach(n => {
+          this._temporaryData_[_key]?.forEach((n) => {
             obj[n.code] = n;
           });
-          dateobj[_key]?.forEach(n => {
+          dateobj[_key]?.forEach((n) => {
             if (n.val !== '' && n.val !== null) {
               obj[n.code] = n;
             }
           });
-          dateobj[_key] = Object.keys(obj).map(n => {
+          dateobj[_key] = Object.keys(obj).map((n) => {
             return obj[n];
           });
 
@@ -228,7 +225,7 @@ export default class Sider extends controlMainBasePage {
     }
   };
 
-  voiceStr = n => {
+  voiceStr = (n) => {
     const isNot = n.eventState === SECONDARY_HEAD_STATE.notEliminated,
       isText = n?.disPlay !== '1';
     return `${moment(isNot ? n?.createAt || '' : n?.updateAt || '').format(
@@ -265,7 +262,7 @@ export default class Sider extends controlMainBasePage {
           // eliminate
           let obj = { ...this.state.faultList };
           let voiceArr = [];
-          res?.data.forEach(n => {
+          res?.data.forEach((n) => {
             if (n.show === '1' && airForceData[n.assetNum]) {
               obj[n.id] = {
                 ...n,
@@ -277,7 +274,7 @@ export default class Sider extends controlMainBasePage {
           this.setState({
             faultList: obj,
           });
-          let faultData = Object.keys(obj).map(key1 => {
+          let faultData = Object.keys(obj).map((key1) => {
             return obj[key1];
           });
           if (String(this.props.userMobile) !== '13269424998') {
@@ -305,7 +302,7 @@ export default class Sider extends controlMainBasePage {
       voiceArr,
     });
 
-    let faultData = voiceArr.map(n => {
+    let faultData = voiceArr.map((n) => {
       return faultList[n];
     });
     const { globalProps } = this.props;
@@ -325,7 +322,7 @@ export default class Sider extends controlMainBasePage {
   changeFaultModal = () => {
     SlideInModal.dismiss();
     let { faultList, voiceArr } = this.state;
-    Object.keys(faultList).forEach(id => {
+    Object.keys(faultList).forEach((id) => {
       if (voiceArr.indexOf(id) !== -1) {
         delete faultList[id];
       }
@@ -350,7 +347,7 @@ export default class Sider extends controlMainBasePage {
     let curType = WIDGET_ENUM.WIDGET_WORK_TAIL;
     if (!this._temporaryDeviceData[curType]) return;
     let resultData = [...this._temporaryDeviceData[curType]];
-    this._temporaryDeviceData[curType] = resultData.map(item => {
+    this._temporaryDeviceData[curType] = resultData.map((item) => {
       let data = item.data;
       data.forEach((val, index) => {
         if (val.id === res.eventInfoId) {
@@ -448,7 +445,7 @@ export default class Sider extends controlMainBasePage {
           _itemData = {
             ..._itemData,
             xdyx: obj.limitRun.filter(
-              m => m?.assetNum === _itemData?.fanId && m.eventState !== 'eliminate',
+              (m) => m?.assetNum === _itemData?.fanId && m.eventState !== 'eliminate',
             ).length,
           };
           this.setState({
@@ -456,16 +453,16 @@ export default class Sider extends controlMainBasePage {
           });
         }
         let resultData = [...this._temporaryDeviceData[curType]];
-        this._temporaryDeviceData[curType] = resultData.map(item => {
+        this._temporaryDeviceData[curType] = resultData.map((item) => {
           if (obj[item.code] && item.code) {
             let data = obj[item.code];
             let allData = item.data;
-            data.forEach(val => {
+            data.forEach((val) => {
               if (val.assetNum === item.assetNum) {
                 if (!allData.length) {
                   allData.push(val);
                 } else {
-                  let _index = allData.findIndex(bal => bal.id === val.id);
+                  let _index = allData.findIndex((bal) => bal.id === val.id);
                   if (_index === -1) {
                     allData.unshift(val);
                   } else {
@@ -490,10 +487,10 @@ export default class Sider extends controlMainBasePage {
             // 右侧图例数据
             let nowNodeList = resultData[transformationKey].nowNodeList,
               _mqttData = {};
-            _.map(res?.data || [], _mt => {
+            _.map(res?.data || [], (_mt) => {
               _mqttData[_mt?.code] = _mt?.val || '-';
             });
-            nowNodeList = nowNodeList.map(val => {
+            nowNodeList = nowNodeList.map((val) => {
               const _value = _mqttData[val?.statusTag];
               return _value ? { ...val, value: _value } : { ...val };
             });
@@ -504,15 +501,15 @@ export default class Sider extends controlMainBasePage {
           // 运行指标单独处理
           else if (key === deptOperationIndex) {
             let obj = {};
-            resultData[transformationKey].forEach(n => {
+            resultData[transformationKey].forEach((n) => {
               obj[n.code] = n;
             });
-            res.data.forEach(n => {
+            res.data.forEach((n) => {
               if (obj[n.code] && n.val) {
                 obj[n.code] = { ...obj[n.code], ...n };
               }
             });
-            resultData[transformationKey] = Object.keys(obj).map(n => {
+            resultData[transformationKey] = Object.keys(obj).map((n) => {
               return obj[n];
             });
 
@@ -523,15 +520,15 @@ export default class Sider extends controlMainBasePage {
             if (res.data?.list?.length) {
               let list = resultData[transformationKey].list;
               let resultList = res.data?.list;
-              list = list.map(val => {
-                let _result = resultList.find(bal => bal.name === val.name)?.list;
+              list = list.map((val) => {
+                let _result = resultList.find((bal) => bal.name === val.name)?.list;
                 let _list = val.list;
                 if (val.statusTag === 'forecastPower') {
-                  let powerData = resultList.find(a => a.statusTag === 'WF7')?.list[0] || {};
-                  _list = _list.filter(cal => !(cal?.title === powerData?.title || ''));
+                  let powerData = resultList.find((a) => a.statusTag === 'WF7')?.list[0] || {};
+                  _list = _list.filter((cal) => !(cal?.title === powerData?.title || ''));
                 } else {
-                  _(_result).forEach(cal => {
-                    let _index = _list.findIndex(bal => cal.title === bal.title);
+                  _(_result).forEach((cal) => {
+                    let _index = _list.findIndex((bal) => cal.title === bal.title);
                     if (_index === -1) {
                       _list.push(cal);
                     } else {
@@ -559,32 +556,38 @@ export default class Sider extends controlMainBasePage {
         } else if (!this.isLoading && !spinLoading && this._curruntAssetNum_.length > 0) {
           // 实时数据
           if (key === indexFanMessage || key === main) {
-            let array = res.data.filter(n => n.assetNum === this._curruntAssetNum_);
+            let array = res.data.filter((n) => n.assetNum === this._curruntAssetNum_);
             let curType = WIDGET_ENUM.WIDGET_REAL_TIME;
             if (array.length > 0) {
               let obj = handelArrToObj(array, 'code');
-              this._temporaryDeviceData[curType] = this._temporaryDeviceData[curType].map(item => {
-                let _item = { ...item };
-                if (obj[item.code] && item.code === obj[item.code].code && item.val !== undefined) {
-                  _item = {
-                    ...item,
-                    val: obj[item.code].val,
-                    realState: item.code === 'state' ? obj?.realState?.val || 0 : item?.realState,
-                    limitRun: item.code === 'state' ? obj?.limitRun?.val : item?.limitRun,
-                  };
-                }
-                if (
-                  item.code === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG &&
-                  obj?.powerPercentage &&
-                  isTRString(item[obj?.powerPercentage?.code])
-                ) {
-                  _item = {
-                    ...item,
-                    powerPercentage: obj?.powerPercentage?.val,
-                  };
-                }
-                return _item;
-              });
+              this._temporaryDeviceData[curType] = this._temporaryDeviceData[curType].map(
+                (item) => {
+                  let _item = { ...item };
+                  if (
+                    obj[item.code] &&
+                    item.code === obj[item.code].code &&
+                    item.val !== undefined
+                  ) {
+                    _item = {
+                      ...item,
+                      val: obj[item.code].val,
+                      realState: item.code === 'state' ? obj?.realState?.val || 0 : item?.realState,
+                      limitRun: item.code === 'state' ? obj?.limitRun?.val : item?.limitRun,
+                    };
+                  }
+                  if (
+                    item.code === MOLD_BOTTOM_ENUM.MOLD_BOTTOM_GONG &&
+                    obj?.powerPercentage &&
+                    isTRString(item[obj?.powerPercentage?.code])
+                  ) {
+                    _item = {
+                      ...item,
+                      powerPercentage: obj?.powerPercentage?.val,
+                    };
+                  }
+                  return _item;
+                },
+              );
             }
             this.setState({
               deviceData: this._temporaryDeviceData,
@@ -639,7 +642,7 @@ export default class Sider extends controlMainBasePage {
       this.isReceiveMQTT = false;
       let dateobj = _.omit(response, ['message', 'result', 'statusCode']);
       this._temporaryDeviceData = { ...dateobj };
-      let realTime = (dateobj.realTime || []).map(m => {
+      let realTime = (dateobj.realTime || []).map((m) => {
         if (m?.code === 'state') {
           return { ...m, xdyx: e.xdyx === undefined ? false : e.xdyx };
         }
@@ -659,7 +662,7 @@ export default class Sider extends controlMainBasePage {
     }
   }
 
-  _changeOverView = e => {
+  _changeOverView = (e) => {
     this.setState({
       mapObj: e || {},
     });
@@ -668,13 +671,13 @@ export default class Sider extends controlMainBasePage {
     this.refs?.boostnAssets?.handerOverViewFn(!e?.isOverView || false);
   };
 
-  _setAMapData = list => {
+  _setAMapData = (list) => {
     this.setState({
       AMapData: list || [],
     });
   };
 
-  _getAMapInfo = async e => {
+  _getAMapInfo = async (e) => {
     this.AMapCenter = e ? e?.aMapCenter : this.AMapCenter;
     this.AMapBounds = e ? e?.aMapBounds : this.AMapBounds;
     await this.refs?.stationInformation?.setAMapBounds({

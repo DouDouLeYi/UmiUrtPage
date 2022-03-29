@@ -34,7 +34,7 @@ export const MOLD_ENUM = {
   [EVENT_ENUM.ENUM_XDYX]: { iconType: 'iconxiandianyunhang', styleText: styles.iconXian },
 };
 //判断为空的状态
-export const isEmpty = val => {
+export const isEmpty = (val) => {
   return val.length == 0 ? '- -' : val;
 };
 

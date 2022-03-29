@@ -13,7 +13,7 @@ const tabsEnum = [
   },
 ];
 
-const ProjectType = forwardRef(props => {
+const ProjectType = forwardRef((props) => {
   const [state, setState] = useSetState({
     tabs: [...(props?.tabs || tabsEnum)],
     activeTab: { ...(props?.activeProject || tabsEnum[0]) },
@@ -29,7 +29,7 @@ const ProjectType = forwardRef(props => {
 
   return (
     <div className={styles.container}>
-      {state.tabs?.map(t => {
+      {state.tabs?.map((t) => {
         return (
           <div
             className={`${styles.container_slide} ${

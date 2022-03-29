@@ -9,6 +9,7 @@ import {
   REVEAL_DATA,
   selectDeptMenuCodeModal,
   SecondPagesCodeStyleModal,
+  MARKER_LABEL_ICON,
 } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { useSetState, useSize } from 'ahooks';
@@ -40,13 +41,29 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     statusObj: currency?.statusObj[deptN] || {},
     assetObj: currency?.assetObj || {},
     deptObj: currency?.deptObj[deptN] || {},
+    eventStatus: {},
   });
 
   useImperativeHandle(ref, () => {
     return {};
   });
 
+  const initEventCount = () => {
+    let eventStatus = {};
+    Object.values(currency?.eventObj || {})?.forEach((e) => {
+      if (eventStatus[e?.eventType]) {
+        eventStatus[e?.eventType].count += 1;
+      } else {
+        eventStatus[e?.eventType] = { count: 1, code: e?.eventType };
+      }
+    });
+    setState({
+      eventStatus,
+    });
+  };
+
   const matrixSetData = () => {
+    initEventCount();
     setState({
       statusObj: currency?.statusObj[deptN] || {},
       assetObj: currency?.assetObj || {},
@@ -55,6 +72,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   };
 
   useEffect(() => {
+    initEventCount();
     emitter.on('onDeptDatas', matrixSetData);
     return () => {
       emitter.off('onDeptDatas', matrixSetData);
@@ -95,6 +113,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     if (!obj?.count) return;
     setState({
       activeStatus: obj?.status === state.activeStatus?.status ? {} : obj,
+      assetObj: { ...(currency?.assetObj || {}) },
     });
   };
 
@@ -106,9 +125,33 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     });
   };
 
+  const handleNum = () => {
+    //  谈事件二级页
+  };
+
+  const onEventChange = (obj = {}) => {
+    let assetObj = {};
+    Object.values(currency.assetObj)?.forEach((val) => {
+      if (val?.eventObj[obj?.key]) {
+        assetObj[val?.assetNum] = { ...val };
+      }
+    });
+    setState({
+      assetObj,
+      activeStatus: {},
+    });
+  };
+
   const renderHeader = () => {
-    const { viewType = '', activeStatus = {}, assetObj = {}, statusObj = {} } = state;
+    const {
+      viewType = '',
+      activeStatus = {},
+      assetObj = {},
+      statusObj = {},
+      eventStatus = {},
+    } = state;
     const showStatusObj = statusObj?.G0001?.statusObj || {};
+
     return (
       <div className={styles.container_header}>
         <div className={styles.container_header_left}>
@@ -116,7 +159,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
             <span>风机</span>({Object.keys(assetObj || {})?.length || 0})
           </div>
           <div className={styles.chl_status}>
-            {Object.keys(showStatusObj)?.map(s => {
+            {Object.keys(showStatusObj)?.map((s) => {
               const slide = showStatusObj[s] || {};
               return (
                 <div
@@ -150,27 +193,65 @@ const MatrixPage = forwardRef((props = {}, ref) => {
           </div>
         </div>
         <div className={styles.container_header_right}>
-          {TAB_ARRAY.map(t => {
-            return (
-              <div
-                key={t.type}
-                className={`${styles.icon} ${viewType === t.type ? styles.selecticon : ''}`}
-                onClick={() => onChangeLine(t)}
-              >
-                <MyIcon
-                  style={{ color: viewType === t.type ? '#18A0FB' : '#FFFFFF', fontSize: '14px' }}
-                  type={t.icon}
-                />
-              </div>
-            );
-          })}
+          <div className={styles.chr_rightevent}>
+            {Object.keys(eventStatus)?.length ? (
+              <div className={styles.draught_fan}>事件</div>
+            ) : null}
+            {Object.keys(MARKER_LABEL_ICON)?.map((val) => {
+              const itemCell = MARKER_LABEL_ICON[val];
+              // let isClick = false;
+              // if (MARKER_LABEL_ICON.findIndex(v => v === selectArray[0]) >= 0) {
+              //   isClick = selectArray.length ? selectArray[0] !== val : false;
+              // }
+              if (!eventStatus[val]?.count) return null;
+              return (
+                // ${isClick ? styles.disable : null}
+                <div key={val} className={`${styles.reminder_wrap}`}>
+                  <div
+                    className={styles.reminder_wrap_left}
+                    onClick={() => onEventChange(itemCell)}
+                  >
+                    <MyIcon
+                      className={styles.menuIcon}
+                      type={itemCell?.iconName}
+                      style={{ color: itemCell?.color }}
+                    />
+                    <div className={styles.reminder_title}>{itemCell?.name || ''}</div>
+                  </div>
+                  <div
+                    className={styles.reminder_number}
+                    style={{ color: itemCell?.color }}
+                    onClick={() => handleNum(itemCell)}
+                  >
+                    {eventStatus[val]?.count || 0}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className={styles.chr_righttype}>
+            {TAB_ARRAY.map((t) => {
+              return (
+                <div
+                  key={t.type}
+                  className={`${styles.icon} ${viewType === t.type ? styles.selecticon : ''}`}
+                  onClick={() => onChangeLine(t)}
+                >
+                  <MyIcon
+                    style={{ color: viewType === t.type ? '#18A0FB' : '#FFFFFF', fontSize: '14px' }}
+                    type={t.icon}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
   };
 
   //矩阵列表渲染
-  const renderTangler = s => {
+  const renderTangler = (s) => {
     const { assetObj = {}, activeStatus = {} } = state;
     const { height, width } = itemSize(s);
     const assetList = Object.keys(assetObj || {});
@@ -179,8 +260,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
         <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
       );
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
-      return assetList?.map(val => {
-        const itemData = assetObj[val] || {};
+      return assetList?.map((val) => {
+        const itemData = assetObj[val];
+        if (!itemData) return;
         if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
         return (
           <Fragment key={val}>
@@ -198,8 +280,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
         );
       });
     } else {
-      return Object.keys(state?.deptObj?.line || {}).map(d => {
-        const lineSlide = state?.deptObj?.line[d] || {};
+      return Object.keys(state?.deptObj?.line || {}).map((d) => {
+        const lineSlide = state?.deptObj?.line[d];
+        if (!lineSlide) return;
         return (
           <div className={styles.container_list_line} key={d}>
             <div className={styles.cll_header}>
@@ -215,7 +298,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                 </span>
               </span>
               <div className={styles.cll_header_count}>
-                {Object?.keys(lineSlide?.theSum || {}).map(t => {
+                {Object?.keys(lineSlide?.theSum || {}).map((t) => {
                   const sumSlide = lineSlide?.theSum[t] || {};
                   return (
                     <div key={t} className={styles.chc_slide}>
@@ -231,8 +314,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
             </div>
             <div className={styles.cll_list}>
               {lineSlide?.isOpen
-                ? lineSlide?.children?.map(val => {
-                    const itemData = assetObj[val] || {};
+                ? lineSlide?.children?.map((val) => {
+                    const itemData = assetObj[val];
+                    if (!itemData) return;
                     if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
                     return (
                       <Fragment key={val}>

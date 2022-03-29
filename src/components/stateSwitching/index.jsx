@@ -14,7 +14,7 @@ const StateSwitching = (_props = {}) => {
   // 自定义节点
   const _customNode = () => {
     if (!Object.keys(domEnum)?.length) return;
-    _.map(Object.keys(domEnum) || [], _t => {
+    _.map(Object.keys(domEnum) || [], (_t) => {
       G6.registerNode(_t, {
         draw(cfg, group) {
           const _obj = (domEnum[_t] && domEnum[_t]()) || {};
@@ -119,22 +119,22 @@ const StateSwitching = (_props = {}) => {
 
     if (_props?.animationAuto) {
       let graphedges = graph.getEdges();
-      graphedges.forEach(function(edge) {
+      graphedges.forEach(function (edge) {
         return graph.setItemState(edge, 'running', true);
       });
     } else {
-      graph.on('node:mouseenter', function(ev) {
+      graph.on('node:mouseenter', function (ev) {
         let node = ev.item;
         let edges = node.getEdges();
-        edges.forEach(function(edge) {
+        edges.forEach(function (edge) {
           return graph.setItemState(edge, 'running', true);
         });
       });
 
-      graph.on('node:mouseleave', function(ev) {
+      graph.on('node:mouseleave', function (ev) {
         let node = ev.item;
         let edges = node.getEdges();
-        edges.forEach(function(edge) {
+        edges.forEach(function (edge) {
           return graph.setItemState(edge, 'running', false);
         });
       });

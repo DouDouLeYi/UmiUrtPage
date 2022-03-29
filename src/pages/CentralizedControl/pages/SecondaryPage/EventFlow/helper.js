@@ -19,7 +19,7 @@ export const STATIC_CODE = {
   STATIC_NOTELIMINATED: 'notEliminated',
 };
 
-export const isTRBoolean = function(attr) {
+export const isTRBoolean = function (attr) {
   return Object.prototype.toString.call(attr) === '[object Boolean]';
 };
 

@@ -17,9 +17,9 @@ class CarouselClass {
   };
 }
 
-CarouselClass.getInstance = (function() {
+CarouselClass.getInstance = (function () {
   let instance;
-  return function() {
+  return function () {
     instance = instance ? instance : new CarouselClass();
     return instance;
   };

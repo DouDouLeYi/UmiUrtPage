@@ -75,7 +75,7 @@ class EnergySearchPage extends React.Component {
     const { classification = {} } = this.state;
     let res = await getDeptType({}, this.props.requestAddress?.type || '');
     if (res?.statusCode === HttpCode.SUCCESS) {
-      let _list = _.map(res?.data || [], _t => {
+      let _list = _.map(res?.data || [], (_t) => {
         return {
           ..._t,
           val: _t?.projectType || '',
@@ -129,12 +129,12 @@ class EnergySearchPage extends React.Component {
         _classificationPreselectedType = {
           projectType: { ...(classificationPreselectedType?.projectType || {}) },
         };
-      _.forEach(Object.keys({ ...(rj?.showDataSets || {}) }), _r => {
+      _.forEach(Object.keys({ ...(rj?.showDataSets || {}) }), (_r) => {
         if (rj?.showDataSets[_r]?.role === CLASSIFICATION_ENUM.xiangmu.code) {
           _renderFilterList.push(_r);
         }
       });
-      _.forEach(Object.keys({ ...(rj?.dataObj || {}) }), _r => {
+      _.forEach(Object.keys({ ...(rj?.dataObj || {}) }), (_r) => {
         _classificationPreselectedType[_r] = { ...(_classificationPreselectedType[_r] || {}) };
       });
       if (
@@ -187,8 +187,9 @@ class EnergySearchPage extends React.Component {
     const { allDataObj = {} } = this.state;
     let list = [];
     _.forEach(
-      Object.values(allDataObj)?.filter(_t => _t?.role === CLASSIFICATION_ENUM.xiangmu.code) || [],
-      _d => {
+      Object.values(allDataObj)?.filter((_t) => _t?.role === CLASSIFICATION_ENUM.xiangmu.code) ||
+        [],
+      (_d) => {
         if ((_d?.val || '').match(obj?.record)?.length) {
           list.push(_d?.code);
         }
@@ -201,7 +202,7 @@ class EnergySearchPage extends React.Component {
   };
 
   // 是否展示搜索框
-  showSearch = bool => {
+  showSearch = (bool) => {
     this.setState({
       isShowSearch: this.state.pageType === CONTENT_ENUM.ENUM_SEARCHLIST ? true : bool,
     });
@@ -278,10 +279,10 @@ class EnergySearchPage extends React.Component {
       tmp,
       showCheckList: { ...classificationPreselectedType },
     });
-    _.forEach(Object.keys(tmp || {}), _t => {
+    _.forEach(Object.keys(tmp || {}), (_t) => {
       _classification[_t].dataList = [];
-      _.forEach(tmp[_t] || [], _st => {
-        if (!_classification[_t].dataList?.filter(_cdt => _cdt?.code === _st)?.length) {
+      _.forEach(tmp[_t] || [], (_st) => {
+        if (!_classification[_t].dataList?.filter((_cdt) => _cdt?.code === _st)?.length) {
           _classification[_t].dataList.push({
             ...allDataObj[_st],
             isActive: _classificationData[_st]?.isActive,
@@ -289,12 +290,12 @@ class EnergySearchPage extends React.Component {
         }
       });
     });
-    _.forEach(Object.keys(_projectData || {}), _p => {
+    _.forEach(Object.keys(_projectData || {}), (_p) => {
       if (!tmp?.xiangmu?.includes(_p)) {
         delete _projectData[_p];
       }
     });
-    _.forEach(Object.keys(_classificationData || {}), _p => {
+    _.forEach(Object.keys(_classificationData || {}), (_p) => {
       if (
         _classificationData[_p]?.role === CLASSIFICATION_ENUM.shengfen.code &&
         !tmp?.shengfen?.includes(_p)
@@ -384,7 +385,7 @@ class EnergySearchPage extends React.Component {
       _classificationPreselectedType = {},
       _allProject = { ...(allProject || {}) };
     this.newClassification = {};
-    _.forEach(_classification?.projectType?.dataList || [], _cp => {
+    _.forEach(_classification?.projectType?.dataList || [], (_cp) => {
       _cp.isActive = false;
     });
     if (checkType !== 'radio') {
@@ -395,8 +396,8 @@ class EnergySearchPage extends React.Component {
         classification,
         classificationData,
       );
-      _.forEach(Object.keys(tmp?.classification || {}), _t => {
-        _.forEach(tmp?.classification[_t]?.dataList || [], _td => {
+      _.forEach(Object.keys(tmp?.classification || {}), (_t) => {
+        _.forEach(tmp?.classification[_t]?.dataList || [], (_td) => {
           _td.isActive = false;
         });
       });
@@ -406,7 +407,7 @@ class EnergySearchPage extends React.Component {
         renderFilterList: tmp?.tmp?.xiangmu || [],
       });
     }
-    _.forEach(Object.keys(classificationPreselectedType), _c => {
+    _.forEach(Object.keys(classificationPreselectedType), (_c) => {
       _classificationPreselectedType[_c] = {};
     });
     this.setState(
@@ -450,13 +451,13 @@ class EnergySearchPage extends React.Component {
         }),
       );
     if (checkType !== 'radio' && JSON.stringify(this.newClassification) !== '{}') {
-      _.forEach(Object.values(this.newClassification), _n => {
-        _.forEach(_n?.dataList || [], _nd => {
+      _.forEach(Object.values(this.newClassification), (_n) => {
+        _.forEach(_n?.dataList || [], (_nd) => {
           if (_nd?.isActive) _activeClassificationObj[_nd?.code] = { ...(_nd || {}) };
         });
       });
     }
-    _.forEach(_classification[activeClassification?.code]?.dataList || [], _c => {
+    _.forEach(_classification[activeClassification?.code]?.dataList || [], (_c) => {
       if (_c?.code === obj?.code) {
         _c.isActive = !_activeClassificationObj[_c?.code]?.isActive;
       }
@@ -516,8 +517,8 @@ class EnergySearchPage extends React.Component {
       _allProject = { ...(allProject || {}) },
       _classification = { ...(this.newClassification || {}) };
 
-    _.forEach(Object.keys(_classification || {}), _c => {
-      _.forEach(_classification[_c]?.dataList || [], _d => {
+    _.forEach(Object.keys(_classification || {}), (_c) => {
+      _.forEach(_classification[_c]?.dataList || [], (_d) => {
         if (_d?.isActive) {
           if (!_classificationData[_d?.code]) {
             _classificationData[_d?.code] = {
@@ -530,7 +531,7 @@ class EnergySearchPage extends React.Component {
         } else {
           delete _classificationPreselectedType[_d?.role][_d?.code];
           delete _classificationData[_d?.code];
-          _.forEach(Object.keys(_classificationData || {}), _cl => {
+          _.forEach(Object.keys(_classificationData || {}), (_cl) => {
             _classificationData[_cl].sort -= 1;
           });
         }
@@ -554,7 +555,7 @@ class EnergySearchPage extends React.Component {
           await this.getProjectListData();
           _classificationPreselectedType = { ...(this.state.classificationPreselectedType || {}) };
           let _newProjectData = { ...(this.state.projectData || {}) };
-          _.forEach(Object.values(_classificationData || {}), _cc => {
+          _.forEach(Object.values(_classificationData || {}), (_cc) => {
             if (
               !_classificationPreselectedType?.kehu[_cc?.code] &&
               _cc?.role === CLASSIFICATION_ENUM.kehu.code
@@ -566,7 +567,7 @@ class EnergySearchPage extends React.Component {
             )
               delete _classificationData[_cc?.code];
           });
-          _.forEach(Object.keys(_newProjectData), _p => {
+          _.forEach(Object.keys(_newProjectData), (_p) => {
             if (!this.state.renderFilterList?.includes(_p)) {
               delete _newProjectData[_p];
             }
@@ -632,7 +633,7 @@ class EnergySearchPage extends React.Component {
     delete _classificationPreselectedType[obj?.role][obj?.code];
     const isProject = obj?.role === 'projectType';
     if (obj?.role === CLASSIFICATION_ENUM.kehu.code || isProject) {
-      _classification[obj?.role]?.dataList?.forEach(_cd => {
+      _classification[obj?.role]?.dataList?.forEach((_cd) => {
         if (_cd?.code === obj?.code) {
           _cd.isActive = false;
         }
@@ -714,7 +715,9 @@ class EnergySearchPage extends React.Component {
               : styles.selectSlide
           }`}
           onClick={
-            obj?.isDel ? e => this.projectDeleteClick(e, obj) : this.selectItemClick.bind(this, obj)
+            obj?.isDel
+              ? (e) => this.projectDeleteClick(e, obj)
+              : this.selectItemClick.bind(this, obj)
           }
         >
           <span className={styles.selectSlide_text}>{obj?.val || ''}</span>
@@ -722,7 +725,7 @@ class EnergySearchPage extends React.Component {
             <img
               src={ImageRes.close_fork}
               className={styles.selectSlide_del}
-              onClick={e => this.projectDeleteClick(e, obj)}
+              onClick={(e) => this.projectDeleteClick(e, obj)}
             />
           ) : null}
         </div>
@@ -760,7 +763,7 @@ class EnergySearchPage extends React.Component {
         <div className={styles.content_searchList_wrap}>
           {renderFilterList?.length ? (
             <div className={styles.csw_list}>
-              {_.map(renderFilterList || [], _t => {
+              {_.map(renderFilterList || [], (_t) => {
                 const slide = allDataObj[_t] || {};
                 return (
                   <div
@@ -776,7 +779,7 @@ class EnergySearchPage extends React.Component {
                   >
                     <span>{slide?.val || ''}</span>
                     <div className={styles.csw_slide_label}>
-                      {_.map(slide?.nodes?.filter(_n => _n !== slide?.code) || [], _l => {
+                      {_.map(slide?.nodes?.filter((_n) => _n !== slide?.code) || [], (_l) => {
                         if (
                           classification?.kehu?.dataList?.length <= 1 &&
                           allDataObj[_l]?.role === CLASSIFICATION_ENUM.kehu.code
@@ -807,7 +810,7 @@ class EnergySearchPage extends React.Component {
       <>
         <div className={styles.classification_container}>
           <div className={styles.classification_container_content}>
-            {_.map(obj?.dataList || [], _d => {
+            {_.map(obj?.dataList || [], (_d) => {
               return this.renderSelectItem(_d);
             })}
           </div>
@@ -851,9 +854,9 @@ class EnergySearchPage extends React.Component {
             {checkType !== 'radio' ? this.renderSelectItem(allProject) : null}
             {_.map(
               Object.values(classification || {})
-                .filter(_c => _c?.code !== CLASSIFICATION_ENUM.xiangmu.code)
+                .filter((_c) => _c?.code !== CLASSIFICATION_ENUM.xiangmu.code)
                 .sort((a, b) => a.sort - b.sort),
-              _c => {
+              (_c) => {
                 return (_c?.code !== CLASSIFICATION_ENUM.kehu.code && _c?.code !== 'projectType') ||
                   (_c?.code === CLASSIFICATION_ENUM.kehu.code && _c?.dataList?.length > 1) ||
                   (_c?.code === 'projectType' && _c?.dataList?.length > 1) ? (
@@ -890,7 +893,7 @@ class EnergySearchPage extends React.Component {
           val: '项目列表',
           code: 'projectType',
           num: Object.values(allDataObj || {}).filter(
-            _a => _a?.role === CLASSIFICATION_ENUM.xiangmu.code,
+            (_a) => _a?.role === CLASSIFICATION_ENUM.xiangmu.code,
           )?.length,
         })}
       </div>

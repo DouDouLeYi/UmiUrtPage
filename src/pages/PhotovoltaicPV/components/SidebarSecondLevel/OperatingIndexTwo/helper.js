@@ -9,10 +9,10 @@ export const CODE_ENUM = {
   PR: 'pr', //pr值
 };
 
-export const getOption = timeData => {
+export const getOption = (timeData) => {
   const data =
     timeData &&
-    timeData.map(item => {
+    timeData.map((item) => {
       return [moment(Number(item.time || '')).format(TIME_FORMAT), item?.value || ''];
     });
   return {
