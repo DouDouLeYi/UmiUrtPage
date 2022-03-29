@@ -83,11 +83,11 @@ const ControlSlide = (props = {}) => {
   return (
     <div className={styles.ccs}>
       {data?.map(d => {
-        const slide = controlBoothObj[d?.businessKey] || {};
+        const slide = controlBoothObj[d?.id] || {};
         return (
           <div
             className={`${styles.ccs_slide} ${slide?.parentId === -1 ? styles.ccs_line : ''}`}
-            key={slide?.businessKey}
+            key={slide?.id}
           >
             <div
               className={`
@@ -130,7 +130,7 @@ const ControlSlide = (props = {}) => {
               </div>
               {slide?.defaultValue ? (
                 <div className={styles.cst_right} onClick={() => countChange(slide)}>
-                  {controlBoothObj[slide?.businessKey]?.count || 0}
+                  {controlBoothObj[slide?.id]?.count || 0}
                 </div>
               ) : null}
             </div>
@@ -166,8 +166,13 @@ const ControlBooth = props => {
     if (flag) {
       statistical('控制台', '点击', '恢复默认');
     }
-    props?.AMapReset && props?.AMapReset();
-    currency.setState({ activeControlInfo: { status: currency?.activeControlInfo?.status || {} } });
+    currency.setState({
+      activeControlInfo: {
+        ...(currency?.activeControlInfo || {}),
+        status: currency?.activeControlInfo?.status || {},
+      },
+    });
+    props?.AMapReset && props?.AMapReset(true);
     // 地图整体重新渲染一遍
     setState({
       controlBoothObj: currency?.controlBoothObj || {},
@@ -190,26 +195,41 @@ const ControlBooth = props => {
   const changeData = (obj = {}, code) => {
     const controlBoothObj = { ...(state.controlBoothObj || {}) };
 
-    if (JSON.stringify(obj) === JSON.stringify(controlBoothObj[obj?.businessKey])) return;
+    if (JSON.stringify(obj) === JSON.stringify(controlBoothObj[obj?.id])) return;
     if (code === 2) {
+      if (!obj?.defaultClick) {
+        currency.setActiveControlInfo({
+          key: 'assetShowCode',
+          value: '',
+          unitName: '',
+        });
+      } else {
+        if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
+          controlBoothObj[obj?.parentId].defaultClick = true;
+        currency.setActiveControlInfo({
+          key: 'assetShowCode',
+          value: obj?.businessKey || '',
+          unitName: obj?.unitName || '',
+        });
+      }
       Object.values(controlBoothObj || {})?.forEach(c => {
         if (obj?.deptMenuTreeBodyList?.length && c?.parentId === obj?.id)
-          controlBoothObj[c?.businessKey].defaultClick = obj?.defaultClick;
-        if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
-          currency.setActiveControlInfo({
-            key: 'assetShowCode',
-            value: obj?.businessKey || '',
-            unitName: obj?.unitName || '',
-          });
+          controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
+        // if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length)
+        //   currency.setActiveControlInfo({
+        //     key: 'assetShowCode',
+        //     value: obj?.businessKey || '',
+        //     unitName: obj?.unitName || '',
+        //   });
         if (
           !obj?.deptMenuTreeBodyList?.length &&
           obj?.checkOp === 'single' &&
           c?.parentId === obj?.parentId
         )
-          controlBoothObj[c?.businessKey].defaultClick = false;
+          controlBoothObj[c?.id].defaultClick = false;
       });
     }
-    controlBoothObj[obj?.businessKey] = { ...obj };
+    controlBoothObj[obj?.id] = { ...obj };
     props?.AMapReset && props?.AMapReset(true);
     setState({
       controlBoothObj,

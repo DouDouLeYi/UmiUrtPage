@@ -11,6 +11,8 @@ import { createFromIconfontCN } from '#/utils/antdIcons';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import QueueAnim from 'rc-queue-anim';
+import { Empty } from 'antd';
+import { ImageRes } from '@/assets/img/control';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 
 //每一个echarts
@@ -339,6 +341,7 @@ class Echarts extends React.Component {
       countProgress = 0,
       projectEcharts = {},
       activeEchartsNum = '',
+      errorMessage = '',
     } = this.state;
     const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
       isCore = activeTab?.key === 'glqx' && echartsMenuCodeModal.includes(menuCode);
@@ -350,6 +353,16 @@ class Echarts extends React.Component {
           ? Object.values(projectEcharts)[0]
           : projectEcharts[activeProject?.key] || [];
     if (spinLoading) return <SpinLoading />;
+    if (errorMessage?.length)
+      return (
+        <div className={styles.empty}>
+          <Empty
+            imageStyle={{ height: '80px' }}
+            image={ImageRes.work_empty}
+            description={errorMessage}
+          />
+        </div>
+      );
     return (
       <div className={styles.container}>
         {isCore && Object.keys(selectDeptObj)?.length > 1 ? (

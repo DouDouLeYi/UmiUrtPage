@@ -135,9 +135,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
       : Object.keys(selectDeptObj)[0] || '';
     let deptRes = {},
       statusRes = {};
-    if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
-      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
-    }
     statusRes = await currency?.getDeviceStatus({
       deptNums: Object.keys(selectDeptObj),
       modularCode:
@@ -152,6 +149,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
       size: 1,
       modularCode: 'assetMatrix',
     });
+    if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
+      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
+    }
     this.setOptionChoice(true);
     this.setState({
       ...deptRes,
@@ -189,9 +189,12 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   reset = async () => {
-    await currency.setState({ activeControlInfo: {}, activeAsset: null });
+    await currency.setState({
+      activeControlInfo: { ...(currency?.defaultActiveControlInfo || {}) },
+      activeAsset: null,
+    });
     await this.childComRef?.current?.pushAllAsset();
-    await this.childComRef?.current?.getDeptDatas(true);
+    await this.childComRef?.current?.getDeptDatas(true, true);
   };
 
   onMouseChange = (type = '') => {

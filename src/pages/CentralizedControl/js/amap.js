@@ -55,7 +55,7 @@ ${eventSort
   .map(e => {
     const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null;
     if (!eventSlide) return ''; // 如果currency.activeControlInfo里的事件为false return TODO
-    return `<div key={e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
+    return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
   })

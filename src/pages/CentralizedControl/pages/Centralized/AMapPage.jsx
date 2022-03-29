@@ -66,13 +66,13 @@ class AMapPage extends React.Component {
     this.VisualMapRef?.current?.setCenter([obj?.lng || '0', obj?.lat || '0'], obj);
   };
 
-  getDeptDatas = (init = false) => {
+  getDeptDatas = (init = false, isFit = false) => {
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
     if (JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) && !init) return;
     this.setState({
       statusObj: curStatusObj,
     });
-    if (init) {
+    if (isFit) {
       this.VisualMapRef?.current?.setFitView();
     }
     this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});

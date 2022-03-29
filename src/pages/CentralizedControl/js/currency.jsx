@@ -21,6 +21,7 @@ class Currency {
     this.controlBoothObj = {}; // 控制台数据
     this.activeAsset = null; // 选中的设备
     this.activeControlInfo = {}; // 选中的控制台数据
+    this.defaultActiveControlInfo = {}; // 初始化选中的控制台数据
   }
 
   /** TODO keyList
@@ -126,13 +127,28 @@ class Currency {
   };
 
   setEventTreeObj = (obj = {}) => {
-    this.controlBoothObj[obj?.businessKey] = {
+    let count = obj?.defaultValue || 0;
+    if (obj?.groupCode === 'device') {
+      count =
+        Object.values(this.assetObj || {})?.filter(v => v?.thirdClass === obj?.businessKey)
+          ?.length || count;
+    } else if (obj?.groupCode === 'event') {
+      count = this.controlBoothObj[obj?.businessKey]?.count || count;
+    }
+    if (!obj?.leftIcon && !obj?.deptMenuTreeBodyList?.length && obj?.defaultClick) {
+      this.setActiveControlInfo(
+        {
+          key: `${obj?.groupCode || ''}${obj?.businessKey || ''}`,
+          value: obj?.businessKey || '',
+          unitName: obj?.unitName || '',
+        },
+        true,
+      );
+    }
+
+    this.controlBoothObj[obj?.id] = {
       ...obj,
-      count:
-        Object.values(this.assetObj || {})?.filter(v => v?.businessKey === obj?.businessKey)
-          ?.length ||
-        obj?.defaultValue ||
-        0,
+      count,
     };
     obj?.deptMenuTreeBodyList?.forEach(d => {
       if (d?.groupCode === 'device' && !d?.leftIcon && !d?.root && d?.defaultClick) {
@@ -149,6 +165,7 @@ class Currency {
     this.controlBoothData = []; // 控制台数据
     this.controlBoothObj = {}; // 控制台数据
     this.activeControlInfo = {}; // 选中的控制台数据
+    this.defaultActiveControlInfo = {};
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
@@ -204,14 +221,19 @@ Currency.prototype.setActiveAsset = function(slide = {}) {
 };
 
 // 设置控制台选中数据
-Currency.prototype.setActiveControlInfo = function(obj = {}) {
+Currency.prototype.setActiveControlInfo = function(obj = {}, init = false) {
   this.activeControlInfo[obj?.key] = obj;
+  if (init) {
+    this.defaultActiveControlInfo[obj?.key] = obj;
+  }
+  console.log(this.activeControlInfo, this.defaultActiveControlInfo, 1);
 };
 
 Currency.prototype.setState = function(obj = {}) {
   Object.keys(obj || {})?.forEach(o => {
     this[o] = obj[o] || null;
   });
+  console.log(this.activeControlInfo, this.defaultActiveControlInfo, 2);
   this.upData();
 };
 
@@ -242,6 +264,7 @@ Currency.prototype.destroy = function() {
   this.controlBoothObj = {}; // 控制台数据
   this.activeAsset = null; // 选中的设备
   this.activeControlInfo = {};
+  this.defaultActiveControlInfo = {};
   this.times = null;
   this.isMQTT = false;
 
