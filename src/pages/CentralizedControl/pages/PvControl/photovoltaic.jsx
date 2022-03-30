@@ -34,10 +34,11 @@ class Photovoltaic extends React.Component {
       contentLoading: false,
       selectAsset: '',
     };
+    this._photovoltaicGetData = this.photovoltaicGetData.bind(this);
   }
 
   async componentDidMount() {
-    emitter.on('onDeptDatas', this.photovoltaicGetData.bind(this));
+    emitter.on('onDeptDatas', this._photovoltaicGetData);
     const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
     this.setState({
       size: { width: clientWidth, height: clientHeight },
@@ -46,7 +47,7 @@ class Photovoltaic extends React.Component {
   }
 
   componentWillUnmount() {
-    emitter.off('onDeptDatas', this.photovoltaicGetData.bind(this));
+    emitter.off('onDeptDatas', this._photovoltaicGetData);
   }
 
   setDeptObj = () => {

@@ -49,11 +49,11 @@ const Side = (props) => {
   };
 
   useEffect(() => {
-    emitter.on('visualMapData', (obj) => getSideVisualMapData(obj));
-    emitter.on('onDeptDatas', () => getDeptMqttDataSide());
+    emitter.on('visualMapData', getSideVisualMapData);
+    emitter.on('onDeptDatas', getDeptMqttDataSide);
     return () => {
-      emitter.off('visualMapData', () => getSideVisualMapData());
-      emitter.off('onDeptDatas', () => getDeptMqttDataSide());
+      emitter.off('visualMapData', getSideVisualMapData);
+      emitter.off('onDeptDatas', getDeptMqttDataSide);
     };
   }, []);
 

@@ -51,17 +51,19 @@ class AMapPage extends React.Component {
         },
       },
     };
+    this._getDeptDatas = this.getDeptDatas.bind(this);
+    this._getOverViewData = this.getOverViewData.bind(this);
   }
 
   componentDidMount() {
+    emitter.on('onDeptDatas', this._getDeptDatas);
+    emitter.on('overViewMapData', this._getOverViewData);
     this.getDeptDatas(true);
-    emitter.on('onDeptDatas', this.getDeptDatas.bind(this));
-    emitter.on('overViewMapData', this.getOverViewData.bind(this));
   }
 
   componentWillUnmount() {
-    emitter.off('onDeptDatas', this.getDeptDatas.bind(this));
-    emitter.off('overViewMapData', this.getOverViewData.bind(this));
+    emitter.off('onDeptDatas', this._getDeptDatas);
+    emitter.off('overViewMapData', this._getOverViewData);
   }
 
   getOverViewData = (obj = {}) => {
@@ -101,6 +103,7 @@ class AMapPage extends React.Component {
         }
       });
     });
+    this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
     this.setState({
       subComponents: {
         ...this.state.subComponents,
@@ -108,7 +111,6 @@ class AMapPage extends React.Component {
       },
       reset: false,
     });
-    this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
   };
 
   AMapClick = () => {

@@ -41,6 +41,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     this.state.isShowChart = true;
     this.state.amapBounds = [];
     this.state.voiceArr = [{ text: '', id: 0 }];
+    this._getMainVisualMapData = this.getMainVisualMapData.bind(this);
   }
 
   componentDidMount() {
@@ -49,14 +50,13 @@ class CentralizedControl extends TCentralizedControlBasePage {
     //   voice.setCallBack(this.voiceCallBack);
     //   voice.add(voiceArr, { faultData: faultData.reverse() });
     // }
-    emitter.on('visualMapData', this.getMainVisualMapData.bind(this));
+    emitter.on('visualMapData', this._getMainVisualMapData);
     currency.monitorMqtt();
     mqttCentre.connect();
     this._onInit(
       async () => {
         await this.getAlertList();
         await this.initData();
-        this.setOptionChoice(true);
       },
       {
         optionPageInfo: {
@@ -70,11 +70,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
   }
 
   componentWillUnmount() {
+    currency.destroy();
     voice.destory();
     SlideInModal.dismiss(true);
-    emitter.on('visualMapData', this.getMainVisualMapData.bind(this));
+    emitter.on('visualMapData', this._getMainVisualMapData);
     mqttCentre.end();
-    currency.destroy();
   }
 
   voiceStr = () => {
@@ -152,7 +152,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
-    this.setOptionChoice(true);
+    await this.setOptionChoice(true);
     this.setState({
       ...deptRes,
     });
