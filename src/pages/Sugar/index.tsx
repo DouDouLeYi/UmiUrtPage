@@ -7,7 +7,7 @@ import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
-import emitter from '#/utils/events';
+import emitter from '#/utils/events.js';
 
 export default function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);

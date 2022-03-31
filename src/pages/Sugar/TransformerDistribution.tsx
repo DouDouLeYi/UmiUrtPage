@@ -1,8 +1,8 @@
-import { Input, Button, Table } from 'antd';
+import { Input, Button, Table, Tooltip } from 'antd';
 import { useState, useEffect, Fragment } from 'react';
-import { listDept } from '@/services/sugar';
+import { listDept } from '@/services/sugar.js';
 import styles from './index.less';
-import { HttpCode } from '#/utils/contacts';
+import { HttpCode } from '#/utils/contacts.js';
 import addComponent from './components/AddComponent';
 import { history } from 'umi';
 
@@ -56,7 +56,6 @@ const TransformerDistribution = () => {
       deptNum,
       isLoading: true,
       id,
-      action,
     });
   };
 
@@ -93,9 +92,21 @@ const TransformerDistribution = () => {
       title: '描述',
       dataIndex: 'description',
       key: 'description',
+      ellipsis: {
+        showTitle: false,
+      },
+      render: (value: {} | null | undefined) => (
+        <Tooltip
+          placement="topLeft"
+          title={() => <div style={{ whiteSpace: 'pre-line' }}>{value || ''}</div>}
+        >
+          {value}
+        </Tooltip>
+      ),
     },
     {
       title: '编辑',
+      width: 150,
       render: (row: any) => (
         <Fragment>
           <Button

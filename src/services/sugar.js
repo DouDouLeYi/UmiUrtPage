@@ -6,11 +6,7 @@ import request from '#/utils/request';
  * @returns {Promise<void>}
  */
 
-interface TagTypeRequest {
-  model?: string;
-  tagFlag?: string;
-}
-export async function listTagType(params: TagTypeRequest) {
+export async function listTagType(params) {
   return request('/common-monitor/tagType/listTagType', {
     method: 'POST',
     params,
@@ -23,12 +19,7 @@ export async function listTagType(params: TagTypeRequest) {
  * @returns {Promise<void>}
  */
 
-interface ListDeptRequest {
-  currentPage: number;
-  size: number;
-  deptNum?: string;
-}
-export async function listDept(params: ListDeptRequest) {
+export async function listDept(params) {
   return request('/common-monitor/drawInfo/listDept', {
     method: 'POST',
     data: params,
@@ -41,11 +32,7 @@ export async function listDept(params: ListDeptRequest) {
  * @returns {Promise<void>}
  */
 
-interface LinePageStyle {
-  deptNum?: string;
-  id?: number;
-}
-export async function showLineStyle(params: LinePageStyle) {
+export async function showLineStyle(params) {
   return request('/common-monitor/drawInfo/showLineStyle', {
     method: 'POST',
     data: params,
@@ -58,13 +45,7 @@ export async function showLineStyle(params: LinePageStyle) {
  * @returns {Promise<void>}
  */
 
-interface DrawInfo {
-  deptNum?: string;
-  description?: string;
-  id?: number;
-  jsonText?: string;
-}
-export async function addOrUpdateDrawInfo(params: DrawInfo) {
+export async function addOrUpdateDrawInfo(params) {
   return request('/common-monitor/drawInfo/addOrUpdateDrawInfo', {
     method: 'POST',
     data: params,

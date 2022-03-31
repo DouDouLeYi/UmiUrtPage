@@ -13,10 +13,10 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
-import { HttpCode } from '#/utils/contacts';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
-import tMessage from '#/components/Message';
+import tMessage from '#/components/Message/index.jsx';
 import alert from '../../../components/AddComponent/alert';
 
 interface IState {

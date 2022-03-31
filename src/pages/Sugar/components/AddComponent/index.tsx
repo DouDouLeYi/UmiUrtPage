@@ -65,7 +65,7 @@ const AddComponent = ({ onPress, action, details }) => {
           <Input disabled={action === 'edit'} />
         </Form.Item>
         <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
-          <Input.TextArea />
+          <Input.TextArea maxLength={100} />
         </Form.Item>
         <Form.Item label="折线图" name="description" initialValue={details?.description || ''}>
           <Button key="back" onClick={handleData} type="primary">
