@@ -173,7 +173,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
       this.setState({
         viewId: res?.dataList?.filter((_d) => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
       });
-      this.cebSideRef?.current?.updateStatus(
+      await this.cebSideRef?.current?.updateStatus(
         slide?.assetInfo?.assetNum
           ? {
               operateKey: 'DeptView',
@@ -294,6 +294,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
             refSource={'diagramInformation'}
             ref={this.cebSideRef}
             pageOperate={'DeptView'}
+            isNoInit={true}
             isGetData={deptInfo?.projectType}
             globalProps={{
               deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',

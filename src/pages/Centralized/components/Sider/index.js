@@ -76,24 +76,8 @@ const MQTT_ENUM = {
   MQTT_ENUM_LOADFORECASE: 'loadForecast',
 };
 
-@connect(
-  ({ airforce, centralized, user }) => {
-    return {
-      airforce,
-      centralized,
-      userMobile: user?.currentUser?.mobile || '',
-      AMapData: airforce?.AMapData,
-      deptId: centralized?.deptId,
-      deptNum: centralized?.deptNum,
-    };
-  },
-  null,
-  null,
-  { forwardRef: true },
-)
-export default class Sider extends controlMainBasePage {
+class CebSider extends controlMainBasePage {
   _ISOVERFOW_ = true;
-  currentRef = React.createRef();
   _temporaryData_ = {};
   _temporaryDeviceData = {};
   _curruntAssetNum_ = '';
@@ -127,7 +111,9 @@ export default class Sider extends controlMainBasePage {
   }
 
   async componentDidMount() {
-    await this._onInit();
+    if (!this.props.isNoInit) {
+      await this._onInit();
+    }
   }
 
   clearRefresh = () => {
@@ -610,24 +596,30 @@ export default class Sider extends controlMainBasePage {
     this._canvasClear(e?.fanId || '');
     const { operateKey = '', deviceKey = '', fanId = '' } = e,
       { pageOperate = {} } = this.props;
-    this.setState({
+    const updateObj = {
       operateStatus: operateKey ? operateKey : pageOperate,
       deviceStatus: deviceKey,
       errorMsg: '',
       deviceData: {},
       itemData: { ...e },
       allData: { ...this._temporaryData_ },
-    });
-
+    };
+    if (deviceKey.length === 0) {
+      this.setState({
+        ...updateObj,
+      });
+    }
     this._curruntAssetNum_ = fanId;
     this._temporaryDeviceData = {};
-    deviceKey.length !== 0 && this.getRealTime(fanId, e);
+    console.log(deviceKey);
+    deviceKey.length !== 0 && this.getRealTime(fanId, e, updateObj);
   }
 
-  async getRealTime(fanId = '', e = {}) {
+  async getRealTime(fanId = '', e = {}, other = {}) {
     this.isReceiveMQTT = true;
     this.setState({
       spinLoading: true,
+      ...other,
     });
     const { globalProps = {} } = this.props;
     let obj = {
@@ -638,7 +630,7 @@ export default class Sider extends controlMainBasePage {
     };
 
     let response = await getDeptData(obj);
-    if (response && response.statusCode === HttpCode.SUCCESS) {
+    if (response?.statusCode === HttpCode.SUCCESS) {
       this.isReceiveMQTT = false;
       let dateobj = _.omit(response, ['message', 'result', 'statusCode']);
       this._temporaryDeviceData = { ...dateobj };
@@ -752,13 +744,11 @@ export default class Sider extends controlMainBasePage {
         assetNum: this._curruntAssetNum_ || this.props.globalProps?.assetNum || '',
       },
     };
-
     if (spinLoading) return this._onLoadingRender(false, true);
     if (errorMsg.length > 0) return this._onErrorRender(errorMsg, false, true);
     const datalist = this.getDataList(),
       isDevice = deviceStatus.length > 0;
-    if (onCheckDataEmpty(isDevice ? deviceData : allData))
-      return this._onEmptyRender('暂无数据', false, true);
+    if (onCheckDataEmpty(isDevice ? deviceData : allData)) return this._onEmptyRender(false, true);
     let obj = {},
       fanSlide = {};
     return datalist.map((n, index) => {
@@ -798,7 +788,6 @@ export default class Sider extends controlMainBasePage {
   render() {
     return (
       <div
-        ref={this.currentRef}
         className={`${style.container} ${
           this._ISOVERFOW_ ? style.overflow_hidden : style.overflow
         }`}
@@ -808,3 +797,19 @@ export default class Sider extends controlMainBasePage {
     );
   }
 }
+
+export default connect(
+  ({ airforce, centralized, user }) => {
+    return {
+      airforce,
+      centralized,
+      userMobile: user?.currentUser?.mobile || '',
+      AMapData: airforce?.AMapData,
+      deptId: centralized?.deptId,
+      deptNum: centralized?.deptNum,
+    };
+  },
+  null,
+  null,
+  { forwardRef: true },
+)(CebSider);
