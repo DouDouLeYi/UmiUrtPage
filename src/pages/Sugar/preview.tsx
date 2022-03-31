@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Container } from './candy';
 import styles from './index.less';
 import { ConfigContext } from '@/layouts/SugarLayout';
-
+import emitter from '#/utils/events';
 import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import Header from './candy/components/Header';
@@ -60,6 +60,20 @@ export default function PreviewPage(props: IPageProps) {
         isLoading: false,
       });
     }
+  };
+  // 禁用默认右键事件
+  useEffect(() => {
+    document.oncontextmenu = () => false;
+    emitter.addListener('onChangeMnue', _onHandleResize);
+    return () => {
+      document.oncontextmenu = () => true;
+      emitter.removeListener('onChangeMnue', _onHandleResize);
+    };
+  }, []);
+  const _onHandleResize = () => {
+    setTimeout(() => {
+      config?.topology?.resize();
+    }, 500);
   };
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);

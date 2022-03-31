@@ -25,6 +25,20 @@ export default function IndexPage(props: IPageProps) {
       savePreviewData(undefined);
     }
   }, []);
+  // 禁用默认右键事件
+  useEffect(() => {
+    document.oncontextmenu = () => false;
+    emitter.addListener('onChangeMnue', _onHandleResize);
+    return () => {
+      document.oncontextmenu = () => true;
+      emitter.removeListener('onChangeMnue', _onHandleResize);
+    };
+  }, []);
+  const _onHandleResize = () => {
+    setTimeout(() => {
+      config?.topology?.resize();
+    }, 500);
+  };
   const changePageState = () => {
     config.onChangeTopologyData();
     savePreviewData(config.onCacheData());

@@ -127,7 +127,9 @@ export function operation(name: string, otherPrams?: any) {
           canvasTopology?.clear();
           const res = JSON.parse(otherPrams);
           config.onInitTopologyData(res);
-          // config?.topology?.resize();
+          setTimeout(() => {
+            config?.topology?.resize();
+          }, 500);
         } catch {
           message.error('json解析格式有误');
         }
