@@ -42,8 +42,8 @@ export async function listDept(params: ListDeptRequest) {
  */
 
 interface LinePageStyle {
-  deptNum: string;
-  id: number;
+  deptNum?: string;
+  id?: number;
 }
 export async function showLineStyle(params: LinePageStyle) {
   return request('/common-monitor/drawInfo/showLineStyle', {

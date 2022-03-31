@@ -52,7 +52,14 @@ export default function PreviewPage(props: IPageProps) {
     }, 200);
   }, [size]);
   const changePageState = () => {
-    props.history.goBack();
+    if ((props as any)?.history?.location?.state?.action !== 'edit') {
+      props.history.goBack();
+    } else {
+      props?.history.push(`/powerDistributionConfig/draw`, {
+        ...props?.history?.location?.state,
+        isLoading: false,
+      });
+    }
   };
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
@@ -73,7 +80,7 @@ export default function PreviewPage(props: IPageProps) {
         <Container
           config={config}
           context={PAGE_TYPE.PREVIEW}
-          previewContainerStyle={{ width: '100vw' }}
+          previewContainerStyle={{ width: '100%' }}
         />
       </div>
     </Spin>

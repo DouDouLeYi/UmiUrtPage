@@ -32,6 +32,7 @@ const AddComponent = ({ onPress, action, details }) => {
       history.push(`/powerDistributionConfig/draw`, {
         deptNum: values.deptNum,
         description: values.description,
+        isLoading: action === 'edit',
         action,
         id,
       });
@@ -66,9 +67,9 @@ const AddComponent = ({ onPress, action, details }) => {
         <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
           <Input.TextArea />
         </Form.Item>
-        <Form.Item label="折现图" name="description" initialValue={details?.description || ''}>
+        <Form.Item label="折线图" name="description" initialValue={details?.description || ''}>
           <Button key="back" onClick={handleData} type="primary">
-            {action === 'edit' ? '编辑折现图' : '新增折现图'}
+            {action === 'edit' ? '编辑折线图' : '新增折线图'}
           </Button>
         </Form.Item>
       </Form>

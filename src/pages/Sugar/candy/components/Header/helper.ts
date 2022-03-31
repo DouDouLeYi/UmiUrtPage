@@ -123,9 +123,11 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.importString:
       if (otherPrams) {
         try {
+          config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
           canvasTopology?.clear();
           const res = JSON.parse(otherPrams);
           config.onInitTopologyData(res);
+          // config?.topology?.resize();
         } catch {
           message.error('json解析格式有误');
         }

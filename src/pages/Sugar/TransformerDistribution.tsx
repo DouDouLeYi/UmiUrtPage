@@ -25,7 +25,7 @@ const TransformerDistribution = () => {
     const params = {
       currentPage: currentPage ? currentPage : state.currentPage,
       size: pageSize ? pageSize : state.size,
-      search: '',
+      deptNum: search,
     };
     const res = await listDept(params);
     setTableLoading(false);
@@ -52,10 +52,11 @@ const TransformerDistribution = () => {
     deptNum?: string;
     id?: number;
   }) => {
-    history.push(`/powerDistributionConfig/${action === 'edit' ? 'draw' : 'preview'}`, {
+    history.push(`/powerDistributionConfig/preview`, {
       deptNum,
-      action,
+      isLoading: true,
       id,
+      action,
     });
   };
 
@@ -101,7 +102,7 @@ const TransformerDistribution = () => {
             type="link"
             onClick={() => handleData({ action: 'preview', deptNum: row.deptNum, id: row.id })}
           >
-            详情
+            预览
           </Button>
           <Button type="link" onClick={() => handleDescription({ action: 'edit', details: row })}>
             编辑
@@ -125,6 +126,7 @@ const TransformerDistribution = () => {
           value={search}
           onSearch={onSearch}
           style={{ width: 300 }}
+          placeholder={'场站编码'}
         />
         <Button type="primary" onClick={() => handleDescription({ action: 'add' })}>
           新建

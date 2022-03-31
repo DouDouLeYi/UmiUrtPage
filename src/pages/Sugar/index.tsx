@@ -7,6 +7,7 @@ import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
+import emitter from '#/utils/events';
 
 export default function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
@@ -27,7 +28,10 @@ export default function IndexPage(props: IPageProps) {
   const changePageState = () => {
     config.onChangeTopologyData();
     savePreviewData(config.onCacheData());
-    props.history.push('/powerDistributionConfig/preview');
+    props.history.push('/powerDistributionConfig/preview', {
+      ...props?.history?.location?.state,
+      isLoading: false,
+    });
   };
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
@@ -51,8 +55,8 @@ export default function IndexPage(props: IPageProps) {
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
-            previewContainerStyle={{ width: '100vw' }}
-            editContainerStyle={{ width: `calc(100vw - 500px)` }}
+            previewContainerStyle={{ width: '100%' }}
+            editContainerStyle={{ width: `calc(100% - 500px)` }}
           />
           <RightConfig config={config} />
         </div>

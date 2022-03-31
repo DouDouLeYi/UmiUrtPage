@@ -19,19 +19,19 @@ import { history } from 'umi';
 import tMessage from '#/components/Message';
 import alert from '../../../components/AddComponent/alert';
 
+interface IState {
+  deptNum?: string | undefined;
+  action?: string | undefined;
+  id?: number | undefined;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
+}
 interface IHeaderProps {
   HeaderHeight: string | number;
   config: UserConfig;
   changePageState: Function;
   pageState?: PAGE_TYPE;
-  state:
-    | {
-        deptNum?: string | undefined;
-        action?: string | undefined;
-        id?: number | undefined;
-        description?: string | undefined;
-      }
-    | any;
+  state: IState | null | undefined;
   handleLoading: Function;
 }
 
@@ -69,11 +69,11 @@ export default function Header(props: IHeaderProps) {
     setScaleNum(scaleData);
   };
   useEffect(() => {
-    if (props?.state?.action !== 'add' && props?.state?.deptNum) {
+    if (props?.state?.isLoading) {
       feachDetail(props.state.deptNum, props.state.id);
     }
   }, []);
-  const feachDetail = async (deptNum: string, id: number) => {
+  const feachDetail = async (deptNum?: string, id?: number) => {
     const { handleLoading } = props;
     handleLoading(true);
     const res = await showLineStyle({ deptNum, id });
@@ -183,7 +183,7 @@ export default function Header(props: IHeaderProps) {
     const params = {
       deptNum: props?.state?.deptNum || '',
       jsonText,
-      id: props?.state?.id || null,
+      id: props?.state?.id || undefined,
       description: props?.state?.description || '',
     };
     const res = await addOrUpdateDrawInfo(params);
