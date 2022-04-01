@@ -67,9 +67,9 @@ const AddComponent = ({ onPress, action, details }) => {
         <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
           <Input.TextArea maxLength={100} />
         </Form.Item>
-        <Form.Item label="折线图" name="description" initialValue={details?.description || ''}>
+        <Form.Item label="接线图" name="description" initialValue={details?.description || ''}>
           <Button key="back" onClick={handleData} type="primary">
-            {action === 'edit' ? '编辑折线图' : '新增折线图'}
+            {action === 'edit' ? '编辑接线图' : '新增接线图'}
           </Button>
         </Form.Item>
       </Form>
