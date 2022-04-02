@@ -145,6 +145,10 @@ export function operation(name: string, otherPrams?: any) {
 }
 
 const handleTopologyData = (obj: any) => {
-  const canvasTopology = getCanvas();
-  canvasTopology?.open(obj);
+  // const canvasTopology = getCanvas();
+  // canvasTopology?.open(obj);
+  config.onInitTopologyData(obj);
+  setTimeout(() => {
+    config?.topology?.resize();
+  }, 500);
 };
