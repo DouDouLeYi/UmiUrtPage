@@ -1,12 +1,18 @@
 .alertContainer {
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  min-width: 1200px;
   height: 100%;
-  overflow: hidden auto;
+  overflow: auto hidden;
   color: #fff;
   user-select: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &_auto {
+    display: flex;
+    flex-direction: column;
+    min-width: 1200px;
+    height: 100%;
+  }
   &_header {
     display: flex;
     flex-direction: column;
@@ -75,8 +81,10 @@
     }
   }
   &_list {
+    display: flex;
     flex-grow: 1;
     width: 100%;
+    overflow: hidden;
   }
   &_connect {
     display: flex;
@@ -84,6 +92,33 @@
     flex-grow: 1;
     margin-top: 20px;
     overflow: hidden;
+    &_tableheader {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      width: 100%;
+      height: 44px;
+      font-weight: bold;
+      background: #454646;
+      border-radius: 4px 4px 0 0;
+    }
+    &_tablebody {
+      flex-grow: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+    :global {
+      .ant-checkbox-wrapper {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+      .ant-checkbox-inner {
+        border-color: #1e7ce8 !important;
+      }
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -100,12 +135,12 @@
       flex-grow: 1;
       overflow: hidden auto;
     }
-    .alertContainer_connect_table_global();
   }
   .footer_btn {
     display: flex;
+    align-items: flex-end;
     justify-content: flex-end;
-    margin-top: 54px;
+    height: 100px;
   }
   .asr_butCon_button {
     min-width: 80px;
@@ -310,97 +345,6 @@
     }
   }
 }
-.alertContainer_connect_table_global {
-  :global {
-    .ant-table {
-      background: transparent !important;
-    }
-    .ant-table-container table > thead > tr:first-child th:first-child,
-    .ant-checkbox-wrapper {
-      display: flex;
-      align-items: center;
-    }
-    .ant-table-wrapper {
-      width: 100%;
-      border-radius: 5px;
-      .ant-pagination {
-        display: none;
-        .ant-pagination-options-quick-jumper > input {
-          height: 22px;
-          border-radius: 4px;
-        }
-      }
-      .ant-table-cell {
-        min-width: 44px;
-        height: 38px;
-        padding: 0 10px;
-        color: #fff;
-        border-bottom: none;
-      }
-      .ant-table-thead {
-        .ant-table-cell {
-          height: 48px;
-          background: #454646;
-          box-shadow: none;
-        }
-        .ant-checkbox-inner {
-          border-color: #18a0fb;
-        }
-      }
-      .ant-table-tbody {
-        .ant-table-row:nth-child(odd) {
-          .ant-table-cell {
-            background: #3a3a3a;
-          }
-        }
-        .ant-table-row:nth-child(even) {
-          .ant-table-cell {
-            background: #313131;
-            backdrop-filter: blur(10px);
-            // background: pink;
-          }
-        }
-        .ant-table-placeholder,
-        .ant-table-placeholder:hover > td {
-          background: #56595c;
-          .ant-empty-description {
-            color: #fff;
-          }
-        }
-      }
-      .ant-checkbox-inner {
-        background: transparent;
-        border-color: #18a0fb70;
-        border-radius: 3px;
-        &::after {
-          background: #18a0fb;
-        }
-      }
-      .ant-checkbox-checked {
-        background: #18a0fb;
-        border-radius: 3px;
-      }
-    }
-    .ant-pagination-item-active {
-      font-weight: 500;
-      background: transparent;
-      border-color: #18a0fb;
-      > a {
-        color: #18a0fb;
-      }
-    }
-    .ant-pagination-item:hover {
-      > a {
-        color: #18a0fb !important;
-      }
-    }
-    .ant-pagination-item-link-icon,
-    .anticon:hover,
-    .ant-pagination-item-link:hover {
-      color: #18a0fb !important;
-    }
-  }
-}
 .ass_selectlist_dropDownGlobal {
   :global {
     .ant-select-item-option-active {
@@ -539,9 +483,6 @@ html[data-type-color='dark'] {
     }
     .asr_picker {
       .asr_selectCon_pickerGlobak();
-    }
-    .alertContainer_connect {
-      .alertContainer_connect_table_global();
     }
   }
 }

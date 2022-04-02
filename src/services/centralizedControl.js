@@ -87,6 +87,20 @@ export async function getPVWorkProgress(params) {
     data: params,
   });
 }
+// 光伏组串
+export async function getPVString(params) {
+  return request(`/center-monitor/centralizedMonitoring/deviceList/assetInfo`, {
+    method: 'post',
+    data: params,
+  });
+}
+// 光伏二级页设备数据
+export async function getPVDeviceList(params) {
+  return request(`/center-monitor/asset/childAsset/deviceList`, {
+    method: 'post',
+    data: params,
+  });
+}
 
 // 获取设备图片
 export async function getFanImgAndAssetPart(assetNum) {

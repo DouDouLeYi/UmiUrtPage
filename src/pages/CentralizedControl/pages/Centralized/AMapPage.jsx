@@ -22,6 +22,7 @@ import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 class AMapPage extends React.Component {
   VisualMapRef = React.createRef();
   deptN = '';
+  timer = null;
   constructor(props) {
     super(props);
     const { selectDeptObj = {}, menuCode = '' } = this.props;
@@ -58,10 +59,13 @@ class AMapPage extends React.Component {
   componentDidMount() {
     emitter.on('onDeptDatas', this._getDeptDatas);
     emitter.on('overViewMapData', this._getOverViewData);
-    this.getDeptDatas(true);
+    this.timer = setTimeout(() => {
+      this.getDeptDatas(true);
+    });
   }
 
   componentWillUnmount() {
+    clearTimeout(this.timer);
     emitter.off('onDeptDatas', this._getDeptDatas);
     emitter.off('overViewMapData', this._getOverViewData);
   }

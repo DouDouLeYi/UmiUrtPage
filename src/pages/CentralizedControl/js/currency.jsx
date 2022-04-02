@@ -2,6 +2,7 @@ import {
   getMatrixData,
   getDeviceStatusInfo,
   getDeptMenuTreeData,
+  getPVString,
 } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import emitter from '#/utils/events';
@@ -24,6 +25,66 @@ class Currency {
     this.defaultActiveControlInfo = {};
   }
 
+  setZuChuanData = (list = [], obj) => {
+    list?.forEach((d) => {
+      const { dataList = [], deviceData = {}, ...rest } = d;
+      const assetNum = d?.assetNum || deviceData?.assetNum;
+      if (assetNum) this.assetObj[assetNum] = { ...rest, ...(deviceData || {}) };
+      if (dataList?.length) obj[assetNum] = {};
+      else obj[assetNum] = assetNum;
+      if (dataList?.length) this.setZuChuanData(dataList, obj[assetNum]);
+    });
+  };
+  getDeptZuChuanData = async (params = {}) => {
+    this.spinLoading = true;
+    this.deptObj = {};
+    this.assetObj = {};
+    this.activeAsset = null;
+    this.eventObj = {};
+    this.controlBoothData = []; // 控制台数据
+    this.controlBoothObj = {}; // 控制台数据
+    this.activeControlInfo = {}; // 选中的控制台数据
+    this.defaultActiveControlInfo = {};
+    this.errorMessage = '';
+    let res = await getPVString(params);
+
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res?.dataList?.forEach((d) => {
+        let deptTotalObj = {},
+          column = [
+            {
+              dataIndex: 'title',
+              title: '父级设备名称',
+              fixed: 'left',
+              width: 3,
+            },
+          ];
+        d?.deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
+        for (let i = 1; i <= d?.indexNum; i++) {
+          column.push({
+            dataIndex: i,
+            title: `组串${i}`,
+            width: 1,
+          });
+        }
+        const { dataList = [], ...rest } = d;
+        this.deptObj[d?.deptNum] = {
+          ...rest,
+          childObj: {},
+          isOpen: true,
+          deptTotalObj,
+          column,
+        };
+        if (dataList?.length) this.setZuChuanData(dataList, this.deptObj[d?.deptNum]?.childObj);
+      });
+    } else {
+      this.errorMessage = '请求数据失败';
+    }
+    this.spinLoading = false;
+    this.upData();
+    return { comLoading: this.spinLoading };
+  };
+
   /** TODO keyList
    * 获取场列表
    * @param params 接口入参
@@ -33,10 +94,10 @@ class Currency {
   getDeptList = async (
     params = {},
     keyList = [
-      { key: 'daily_power1', name: '容量', unit: 'MW' },
-      { key: 'daily_power2', name: '平均风速', unit: 'm/s' },
-      { key: 'daily_power3', name: '总有功', unit: 'MW' },
-      { key: 'active_power', name: '日发电量', unit: '万kWh' },
+      { label: 'daily_power1', name: '容量', unitName: 'MW' },
+      { label: 'WT1', name: '平均风速', unitName: 'm/s' },
+      { label: 'WT51', name: '总有功', unitName: 'MW' },
+      { label: 'WT3', name: '日发电量', unitName: '万kWh' },
     ],
   ) => {
     this.spinLoading = true;
@@ -52,9 +113,11 @@ class Currency {
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
-        const { deptDataList = [], ...rest } = d;
+        const { deptDataList = [], deptTotalValue = [], ...rest } = d;
         let obj = [...(this.deptObj[d?.deptNum]?.children || [])],
-          line = { ...(this.deptObj[d?.deptNum]?.line || {}) };
+          line = { ...(this.deptObj[d?.deptNum]?.line || {}) },
+          deptTotalObj = {};
+        deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
         deptDataList?.forEach((s) => {
           const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
             s?.deviceData || {};
@@ -81,15 +144,17 @@ class Currency {
             eventObj,
             isShow: true,
             isActive: 1,
+            deptName: d?.deptName || '',
+            deptNum: d?.deptNum || '',
           }; // isActive: 0 未选中    1 正常    2 选中
           if (!obj?.includes(assetNum)) obj.push(assetNum || '');
           // 计算总值↓↓↓↓↓↓↓↓↓↓
           let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
           keyList?.forEach((k) => {
-            if (theSum[k?.key]) theSum[k?.key].sum += Number(s?.deviceData[k?.key] || 0);
+            if (theSum[k?.label]) theSum[k?.label].sum += Number(s?.deviceData[k?.label] || 0);
             else
-              theSum[k?.key] = {
-                sum: Number(s?.deviceData[k?.key] || 0),
+              theSum[k?.label] = {
+                sum: Number(s?.deviceData[k?.label] || 0),
                 ...k,
               };
           });
@@ -116,6 +181,7 @@ class Currency {
         } else {
           this.deptObj[d?.deptNum] = {
             ...rest,
+            deptTotalObj,
             children: [...obj],
             isOpen: true,
             line,
@@ -127,13 +193,14 @@ class Currency {
       this.errorMessage = '请求数据失败';
     }
     this.spinLoading = false;
+    this.upData();
     return { comLoading: this.spinLoading };
   };
 
   setEventTreeObj = (obj = {}) => {
     const {
       defaultValue,
-      businessKey = '',
+      label = '',
       groupCode = '',
       defaultClick,
       unitName = '',
@@ -145,16 +212,15 @@ class Currency {
     let count = defaultValue || 0;
     if (groupCode === 'device') {
       count =
-        Object.values(this.assetObj || {})?.filter((v) => v?.thirdClass === businessKey)?.length ||
-        count;
+        Object.values(this.assetObj || {})?.filter((v) => v?.thirdClass === label)?.length || count;
     } else if (groupCode === 'event') {
-      count = this.controlBoothObj[businessKey]?.count || count;
+      count = this.controlBoothObj[label]?.count || count;
     }
     if (defaultClick) {
       this.setActiveControlInfo(
         {
           key: id || '',
-          value: businessKey || '',
+          value: label || '',
           unitName,
           parentId,
           leftIcon,
@@ -196,9 +262,9 @@ class Currency {
     this.statusObj = { all: {} };
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      res?.data?.forEach((d) => {
+      res?.dataList?.forEach((d) => {
         this.statusObj[d?.deptNum] = {};
-        d?.dataList?.forEach((s) => {
+        d?.deptData?.forEach((s) => {
           let statusObj = {},
             count = 0;
           s?.stateData?.forEach((t) => {

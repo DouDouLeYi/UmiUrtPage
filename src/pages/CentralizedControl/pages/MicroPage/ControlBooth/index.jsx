@@ -42,7 +42,7 @@ const ControlSlide = (props = {}) => {
   };
 
   const countChange = (obj = {}) => {
-    const Comps = controlCodeHocModal[obj?.businessKey]?.Comps || null,
+    const Comps = controlCodeHocModal[obj?.label]?.Comps || null,
       parentEventType = eventIdModal.eventType[obj?.parentId],
       eventType = eventIdModal.eventType[obj?.id];
 
@@ -54,7 +54,7 @@ const ControlSlide = (props = {}) => {
           type: '',
           columns,
           controlActiveData: obj,
-          ...(controlCodeHocModal[obj?.businessKey] || {}),
+          ...(controlCodeHocModal[obj?.label] || {}),
         },
         Comps,
       );
@@ -66,14 +66,14 @@ const ControlSlide = (props = {}) => {
           controlActiveData: obj,
           eventSelectData: {
             assetNum: '',
-            assetType: parentEventType ? obj?.businessKey : 'all',
+            assetType: parentEventType ? obj?.label : 'all',
             eventState: 'notEliminated',
             eventType: eventType || parentEventType,
           },
           apiParams: {
             eventState: 'notEliminated',
             eventType: eventType || parentEventType,
-            assetType: parentEventType ? obj?.businessKey : 'all',
+            assetType: parentEventType ? obj?.label : 'all',
             deptNum: Object.keys(props?.selectDeptObj || {})[0] || '',
             modularCode: 'CommonJobTrackingTwoPagesEvent',
           },
@@ -212,7 +212,7 @@ const ControlBooth = (props) => {
 
   const changeData = (obj = {}, code) => {
     const {
-      businessKey = '',
+      label = '',
       unitName = '',
       checkOp = '',
       parentId,
@@ -236,7 +236,7 @@ const ControlBooth = (props) => {
         }
         currency.setActiveControlInfo({
           key: id,
-          value: businessKey,
+          value: label,
           unitName,
           parentId,
           leftIcon,
@@ -250,7 +250,7 @@ const ControlBooth = (props) => {
         controlBoothObj[parentId].defaultClick = true;
         currency.setActiveControlInfo({
           key: controlBoothObj[parentId]?.id || '',
-          value: controlBoothObj[parentId]?.businessKey || '',
+          value: controlBoothObj[parentId]?.label || '',
           unitName: controlBoothObj[parentId]?.unitName || '',
           parentId: controlBoothObj[parentId]?.parentId || '',
           leftIcon: controlBoothObj[parentId]?.leftIcon || '',

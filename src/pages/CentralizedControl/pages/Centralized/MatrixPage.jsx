@@ -8,7 +8,6 @@ import {
   itemSize,
   REVEAL_DATA,
   selectDeptMenuCodeModal,
-  SecondPagesCodeStyleModal,
   MARKER_LABEL_ICON,
 } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
@@ -17,7 +16,7 @@ import Empty from '#/components/Empty';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
-import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
+import { controlCodeHocModal } from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth/helper';
 
 const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
@@ -80,22 +79,6 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     };
   }, []);
 
-  const handelDoubleTab = (obj = {}) => {
-    hocModal.show(
-      {
-        title: ' ',
-        closeIcon: ImageRes.close,
-        type: '',
-        ...props,
-        style: SecondPagesCodeStyleModal?.asset?.style || {},
-        activeTab: { ...(sideCodeModal?.asset?.sssj || {}) },
-        tabs: { ...(sideCodeModal?.asset || {}) },
-        activeAsset: obj,
-      },
-      SecondPagesCodeStyleModal[menuCode]?.Com || null,
-    );
-  };
-
   const handelTab = (obj = {}) => {
     setState({
       selectAsset: currency?.activeAsset?.assetNum === obj?.assetNum ? '' : obj?.assetNum,
@@ -125,8 +108,30 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     });
   };
 
-  const handleNum = () => {
+  const handleNum = (obj = {}) => {
     //  谈事件二级页
+    hocModal.show(
+      {
+        title: '事件',
+        closeIcon: ImageRes.close,
+        controlActiveData: obj,
+        eventSelectData: {
+          assetNum: '',
+          assetType: 'all',
+          eventState: 'notEliminated',
+          eventType: obj?.key || 'all',
+        },
+        apiParams: {
+          eventState: 'notEliminated',
+          eventType: obj?.key || 'all',
+          assetType: 'all',
+          deptNum: Object.keys(props?.selectDeptObj || {})[0] || '',
+          modularCode: 'CommonJobTrackingTwoPagesEvent',
+        },
+        ...controlCodeHocModal.EventEn,
+      },
+      controlCodeHocModal.EventEn.children.Comps,
+    );
   };
 
   const onEventChange = (obj = {}) => {
@@ -270,7 +275,6 @@ const MatrixPage = forwardRef((props = {}, ref) => {
               val={itemData}
               height={height}
               width={width}
-              handelDoubleTab={handelDoubleTab}
               key={val}
               handelTab={handelTab}
               isShowFloat={true}
@@ -305,7 +309,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                       {sumSlide?.name || t}:{' '}
                       <span className={styles.chc_slide_num}>
                         {sumSlide?.sum || 0}
-                        {sumSlide?.unit || 'kwh'}
+                        {sumSlide?.unitName || ''}
                       </span>
                     </div>
                   );
@@ -324,7 +328,6 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                           val={itemData}
                           height={height}
                           width={width}
-                          handelDoubleTab={handelDoubleTab}
                           key={val}
                           handelTab={handelTab}
                           isShowFloat={true}

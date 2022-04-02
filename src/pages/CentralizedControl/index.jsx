@@ -20,7 +20,6 @@ import {
   modalInfo,
   ThemeContext,
   DEPT_CODE_ENUM,
-  modularCodeModal,
   selectDeptMenuCodeModal,
 } from './helper';
 import emitter from '#/utils/events';
@@ -137,16 +136,16 @@ class CentralizedControl extends TCentralizedControlBasePage {
       statusRes = {};
     statusRes = await currency?.getDeviceStatus({
       deptNums: Object.keys(selectDeptObj),
-      modularCode:
-        modularCodeModal.assetStatus[menuCode] || modularCodeModal.assetStatus.StationMonitor,
+      menuCode,
     });
     deptRes = await currency?.getDeptList({
       deptNumList: Object.keys(selectDeptObj || {}),
-      thirdClassList: [
+      thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
         Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
-      ],
+      ]),
       menuCode,
-      size: 1,
+      size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 10 : 1,
+      currentPage: 1,
       modularCode: 'assetMatrix',
     });
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {

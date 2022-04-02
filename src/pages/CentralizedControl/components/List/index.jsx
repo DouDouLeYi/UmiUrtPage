@@ -3,7 +3,6 @@ import styles from './index.less';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import { listBusinessValues } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
-import { currency } from '@/pages/CentralizedControl/js/currency';
 import {
   DEPT_CODE_ENUM,
   REVEAL_DATA,
@@ -20,10 +19,11 @@ class List extends React.Component {
       spinLoading: true,
       errorMessage: '',
       flex: this.props?.flex || 'initial',
-      data: [...(this.props.data || [])],
-      selectDeptObj: props.selectDeptObj ?? {},
-      assetNumList: currency?.activeAsset?.assetNum ? [currency?.activeAsset?.assetNum] : [],
+      data: [...(props?.data || [])],
+      selectDeptObj: props?.selectDeptObj ?? {},
+      assetNumList: props?.activeAsset?.assetNum ? [props?.activeAsset?.assetNum] : [],
     };
+    this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
 
   shouldComponentUpdate(nextProps, nextState) {
@@ -36,21 +36,22 @@ class List extends React.Component {
   }
 
   componentDidMount() {
-    emitter.on('onDeptDatas', this.getListMqttDataSide.bind(this));
+    emitter.on('onDeptDatas', this._getListMqttDataSide);
     if (!this.props?.data) {
       this.getDeptMqttData();
     }
   }
 
   componentWillUnmount() {
-    emitter.off('onDeptDatas', this.getListMqttDataSide.bind(this));
+    emitter.off('onDeptDatas', this._getListMqttDataSide);
   }
 
   getListMqttDataSide = () => {
-    if (currency?.activeAsset?.assetNum === this.state.assetNumList[0]) return;
+    const { activeAsset = {} } = this.props;
+    if (activeAsset?.assetNum === this.state.assetNumList[0]) return;
     this.setState(
       {
-        assetNumList: currency?.activeAsset?.assetNum ? [currency?.activeAsset?.assetNum] : [],
+        assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
         spinLoading: true,
       },
       () => {
@@ -82,12 +83,12 @@ class List extends React.Component {
       res?.dataList?.forEach((d) => {
         let o = {};
         d?.deptDataList?.forEach((s) => {
-          o[s?.businessKey] = { ...s };
+          o[s?.label] = { ...s };
           if (this.props?.apiParams?.modularCode === 'operationIndex') {
-            if (objd.all[s?.businessKey]) {
-              objd.all[s?.businessKey].value += Number(s?.value);
+            if (objd.all[s?.label]) {
+              objd.all[s?.label].value += Number(s?.value);
             } else {
-              objd.all[s?.businessKey] = { ...s, value: Number(s?.value || 0) };
+              objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
             }
           }
         });
@@ -112,7 +113,7 @@ class List extends React.Component {
       <>
         <span className={styles.list_slide_tit}>
           {slide?.name || ''}
-          {flex !== 'column-reverse' || slide?.businessKey !== DEPT_CODE_ENUM.state
+          {flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.state
             ? `(${slide?.unitName || ''})`
             : null}
         </span>
@@ -124,7 +125,7 @@ class List extends React.Component {
           />
         ) : null}
         <span className={styles.list_slide_val}>
-          {slide?.businessKey === DEPT_CODE_ENUM.status ? (
+          {slide?.label === DEPT_CODE_ENUM.status ? (
             <span
               className={styles.lsv_c}
               style={{ background: REVEAL_DATA[slide?.state]?.color || REVEAL_DATA.run.color }}

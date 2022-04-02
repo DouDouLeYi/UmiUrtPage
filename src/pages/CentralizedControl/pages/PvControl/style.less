@@ -74,39 +74,53 @@
   &_list {
     flex-grow: 1;
     width: 100%;
-  }
-  &_dept {
-    &_slide {
-      .pds_header {
+    overflow: hidden;
+    overflow-y: auto;
+    .pds_header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 21px 0 21px 10px;
+      &_title {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin: 21px 0 21px 10px;
-        &_title {
+        .phd_name {
+          margin-right: 20px;
+          font-weight: bold;
+          font-size: 16px;
+        }
+        > span {
           display: flex;
           align-items: center;
-          .phd_name {
-            margin-right: 20px;
-            font-weight: bold;
-            font-size: 16px;
+          color: #9da0a6;
+          font-size: 14px;
+          cursor: pointer;
+          .chn_img {
+            width: 14px;
+            margin-right: 10px;
           }
-          > span {
-            display: flex;
-            align-items: center;
-            color: #9da0a6;
-            font-size: 14px;
-            cursor: pointer;
-            .chn_img {
-              width: 14px;
-              margin-right: 10px;
+        }
+        .pht_total {
+          display: flex;
+          align-content: center;
+          margin-left: 20px;
+          color: #ced0d3;
+          font-size: 12px;
+          &_slide {
+            margin-right: 16px;
+            .pts_count {
+              color: #3aa0fb;
+            }
+            &:last-child {
+              margin-right: 0;
             }
           }
         }
       }
-      .pds_list {
-        display: flex;
-        flex-wrap: wrap;
-      }
+    }
+    .pds_list {
+      display: flex;
+      flex-wrap: wrap;
     }
   }
 }

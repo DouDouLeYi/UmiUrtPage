@@ -4,7 +4,7 @@ import message from '#/components/Message';
 import Empty from '#/components/Empty/index';
 import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
-import { Button, ConfigProvider, Select, Spin, Table, DatePicker } from 'antd';
+import { Button, ConfigProvider, Select, Spin, DatePicker, Checkbox } from 'antd';
 import {
   getAlertType,
   getDeptHeaderAlertData,
@@ -19,6 +19,7 @@ import {
   menuCodeSelectDataModal,
   BTN_OBJ_ENUM,
 } from './helper';
+import { Grid } from 'react-virtualized';
 import Pagination from '@/components/Pagination';
 import _ from 'lodash';
 import zhCN from 'antd/lib/locale/zh_CN';
@@ -26,11 +27,16 @@ import moment from 'moment';
 import { downloadHandle } from '#/utils/utils';
 import Alert from '#/components/Alert';
 import { buttonPermissionsCodeModal } from '@/pages/CentralizedControl/helper';
+import { WEIGHT_ENUM } from '@/pages/helper';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 export default class AlertModal extends Component {
+  tableParentRef = React.createRef();
+  GridRef = React.createRef();
+  timer = null;
+
   constructor(props) {
     super(props);
     this.selectDeptList = Object.values(props?.selectDeptObj || {});
@@ -76,20 +82,43 @@ export default class AlertModal extends Component {
                 code: '',
               },
       }, // 选中的筛选条件
-      selectedRowKeys: [], // 选中的告警
+      selectedRowKeys: {}, // 选中的告警
       dates: [],
       confirmedObj: {},
+      tableBoxSize: {},
+      checkAll: false,
+      indeterminate: false,
     };
+    this._onResize = this.onResize.bind(this);
   }
 
   async componentDidMount() {
+    window.addEventListener('resize', this._onResize, false);
     await this._onInit();
   }
 
-  async componentWillUnmount() {}
+  async componentWillUnmount() {
+    clearTimeout(this.timer);
+    window.removeEventListener('resize', this._onResize, false);
+  }
 
   _onInit = async () => {
     await this.getAlertType();
+  };
+
+  onResize = () => {
+    if (this.timer) return;
+    this.timer = setTimeout(() => {
+      this.setState({
+        tableBoxSize: {
+          width: this.tableParentRef?.current?.clientWidth || 0,
+          height: this.tableParentRef?.current?.clientHeight || 0,
+        },
+      });
+      this.GridRef?.current?.recomputeGridSize();
+      clearTimeout(this.timer);
+      this.timer = null;
+    }, 300);
   };
 
   // 系统告警类型
@@ -179,22 +208,27 @@ export default class AlertModal extends Component {
       this.setState({
         listLoading: false,
         alertList,
-        selectedRowKeys: [],
+        selectedRowKeys: {},
+        checkAll: false,
+        indeterminate: false,
         total: res?.total || 0,
       });
     } else {
       this.setState({
         listLoading: false,
-        selectedRowKeys: [],
+        selectedRowKeys: {},
+        checkAll: false,
+        indeterminate: false,
         listMessage: res?.message || '请求接口失败',
       });
     }
+    this._onResize();
   };
 
   alertExport = async () => {
     const { selectDeptObj = {} } = this.props;
-    const { activeAlertInfo = {}, selectedRowKeys = [] } = this.state;
-    if (selectedRowKeys?.length > 10000) {
+    const { activeAlertInfo = {}, selectedRowKeys = {} } = this.state;
+    if (Object.keys(selectedRowKeys)?.length > 10000) {
       Alert.show('您导出的数据超过10000条, 请重新导出');
       return;
     }
@@ -204,7 +238,7 @@ export default class AlertModal extends Component {
       confirmed: activeAlertInfo?.success?.code || '',
       deptNums: Object.keys(selectDeptObj || {}),
       endTime: activeAlertInfo?.time?.endTime || null,
-      ids: selectedRowKeys,
+      ids: Object.keys(selectedRowKeys),
       systemType: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
     let res = await getAlertExport(params);
@@ -215,15 +249,17 @@ export default class AlertModal extends Component {
       message.warning('导出失败');
     }
     this.setState({
-      selectedRowKeys: [],
+      selectedRowKeys: {},
+      checkAll: false,
+      indeterminate: false,
     });
   };
 
   alertEdit = async (type = '') => {
-    const { selectedRowKeys = [] } = this.state;
+    const { selectedRowKeys = {} } = this.state;
     const params = {
       editType: type || '',
-      ids: selectedRowKeys,
+      ids: Object.keys(selectedRowKeys),
     };
     let res = await getAlertEdit(params);
 
@@ -234,13 +270,15 @@ export default class AlertModal extends Component {
       message.error(res?.message || '请求接口失败');
     }
     this.setState({
-      selectedRowKeys: [],
+      selectedRowKeys: {},
+      checkAll: false,
+      indeterminate: false,
     });
   };
 
   setConfirmedFun = (obj = {}) => {
     const { key = '', type } = obj;
-    const { alertList = [], selectedRowKeys = [] } = this.state;
+    const { alertList = [], selectedRowKeys = {} } = this.state;
     let _obj = {
       1: {
         ...(BTN_OBJ_ENUM[type]?.obj[type === 'EDIT' ? 0 : 1] || {}),
@@ -252,7 +290,7 @@ export default class AlertModal extends Component {
       },
     };
     _.map(alertList || [], (_f) => {
-      const _slide = selectedRowKeys.includes(_f?.id) ? { ..._f } : {};
+      const _slide = selectedRowKeys[_f?.id] ? { ..._f } : {};
       if (JSON.stringify(_slide) === '{}') return;
       const enumObj = BTN_OBJ_ENUM[type]?.obj[_slide[key]];
 
@@ -350,10 +388,6 @@ export default class AlertModal extends Component {
     });
   };
 
-  onTableChange = (selectedRowKeys) => {
-    this.setState({ selectedRowKeys });
-  };
-
   /**
    * 禁止选择日期截止到到今天
    *
@@ -393,6 +427,37 @@ export default class AlertModal extends Component {
     return this.state.activeAlertInfo[slide?.key]?.value || '';
   };
 
+  onCheckAllChange = (e) => {
+    const { alertList = [] } = this.state;
+    let selectedRowKeys = {};
+    if (e.target.checked) {
+      alertList?.forEach((a) => {
+        selectedRowKeys[a?.id] = { ...a };
+      });
+    }
+    this.setState({
+      checkAll: e.target.checked,
+      indeterminate: false,
+      selectedRowKeys,
+    });
+  };
+
+  onCheckChange = (obj = {}, e = {}) => {
+    const { selectedRowKeys = {}, total = 0 } = this.state;
+    let _selectedRowKeys = { ...(selectedRowKeys || {}) };
+    if (e?.target?.checked) {
+      _selectedRowKeys[obj?.id] = { ...obj };
+    } else {
+      delete _selectedRowKeys[obj?.id];
+    }
+    const checkListLen = Object.keys(_selectedRowKeys)?.length;
+    this.setState({
+      checkAll: checkListLen === total,
+      indeterminate: !!checkListLen && checkListLen < total,
+      selectedRowKeys: _selectedRowKeys,
+    });
+  };
+
   // 下拉框触发
   selectHandleChange = (a, b) => {
     const activeAlertInfo = { ...this.state.activeAlertInfo };
@@ -402,16 +467,84 @@ export default class AlertModal extends Component {
     });
   };
 
+  cellRenderer = ({ columnIndex, key, rowIndex, style }) => {
+    const { alertList = [], selectedRowKeys = {} } = this.state;
+    const columnSlide = TABLE_HEADER[columnIndex] || {},
+      dataSlide = alertList[rowIndex] || {};
+    return (
+      <div
+        key={key}
+        style={{
+          ...style,
+          lineHeight: `${style?.height || 0}px`,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
+          background: rowIndex % 2 ? '#3a3a3a' : '#313131',
+        }}
+      >
+        {!columnIndex ? (
+          <Checkbox
+            onChange={this.onCheckChange.bind(this, dataSlide)}
+            style={{ margin: 'auto' }}
+            checked={selectedRowKeys[dataSlide?.id]}
+          />
+        ) : (
+          ''
+        )}
+        {columnSlide?.render
+          ? columnSlide?.render(dataSlide[columnSlide?.dataIndex])
+          : dataSlide[columnSlide?.dataIndex] || ''}
+      </div>
+    );
+  };
+
+  renderGrid = () => {
+    const { alertList = [], tableBoxSize = {}, indeterminate, checkAll } = this.state;
+    return (
+      <React.Fragment>
+        <div className={styles.alertContainer_connect_tableheader}>
+          {TABLE_HEADER?.map((t) => {
+            return (
+              <div
+                key={t?.dataIndex}
+                style={{ width: (tableBoxSize?.width / 100) * t?.width || 100 }}
+              >
+                {t?.dataIndex === 'check' ? (
+                  <Checkbox
+                    indeterminate={indeterminate}
+                    checked={checkAll}
+                    onChange={this.onCheckAllChange.bind(this)}
+                    style={{ margin: 'auto' }}
+                  />
+                ) : (
+                  t?.title || ''
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className={styles.alertContainer_connect_tablebody} ref={this.tableParentRef}>
+          <Grid
+            ref={this.GridRef}
+            cellRenderer={this.cellRenderer.bind(this)}
+            columnCount={TABLE_HEADER.length || 0}
+            columnWidth={(obj) =>
+              (tableBoxSize?.width / 100) * TABLE_HEADER[obj?.index]?.width || 100
+            }
+            height={tableBoxSize?.height || 0}
+            width={tableBoxSize?.width || 0}
+            rowCount={alertList?.length || 0}
+            rowHeight={40}
+          />
+        </div>
+      </React.Fragment>
+    );
+  };
+
   renderAlertList = () => {
-    const {
-      listLoading,
-      listMessage = '',
-      total = 0,
-      currentPage,
-      pageSize,
-      alertList = [],
-      selectedRowKeys = [],
-    } = this.state;
+    const { listLoading, listMessage = '', total = 0, currentPage, pageSize } = this.state;
     if (listLoading) {
       return <Spin className={styles.alert_spin} />;
     }
@@ -426,35 +559,8 @@ export default class AlertModal extends Component {
       );
     }
     return (
-      <div className={styles.alertContainer_connect} ref={this.TableRef}>
-        <Table
-          rowSelection={{
-            selectedRowKeys,
-            onChange: this.onTableChange.bind(this),
-          }}
-          columns={TABLE_HEADER}
-          dataSource={alertList}
-          pagination={{
-            pageSize: pageSize,
-            current: currentPage,
-          }}
-          locale={{
-            emptyText: () => {
-              return (
-                <Empty
-                  isLight={true}
-                  isBorder={false}
-                  icon={ImageRes.work_empty}
-                  description="暂无数据"
-                />
-              );
-            },
-          }}
-          rowClassName={(record) =>
-            `${styles[record?.alertType] || styles.SLIGHT} ${styles.table_row}`
-          }
-          scroll={{ x: 'max-content' }}
-        />
+      <div className={styles.alertContainer_connect}>
+        {this.renderGrid()}
         <Pagination
           currentPage={currentPage}
           pageSize={pageSize}
@@ -647,100 +753,106 @@ export default class AlertModal extends Component {
         )?.length || activeAlertInfo?.success?.code === '2';
     return (
       <div className={styles.alertContainer}>
-        {this.renderHeader()}
-        <div className={styles.alertContainer_list}>{this.renderAlertList()}</div>
-        <div className={styles.footer_btn}>
-          <Button
-            disabled={successJurisdiction}
-            type="primary"
-            ghost={true}
-            className={`${styles.asr_butCon_button} ${
-              successJurisdiction ? styles.button_successNoClick : styles.button_noBack
-            }`}
-            onClick={() => this.btnClick('EDIT')}
-          >
-            确认
-          </Button>
-          <Button
-            disabled={clearJurisdiction}
-            type="primary"
-            className={`${styles.asr_butCon_button} ${
-              clearJurisdiction ? styles.button_clearNoClick : ''
-            }`}
-            onClick={() => this.btnClick('DEL')}
-          >
-            一键清除
-          </Button>
-        </div>
+        <div className={styles.alertContainer_auto}>
+          {this.renderHeader()}
+          <div className={styles.alertContainer_list}>{this.renderAlertList()}</div>
+          <div className={styles.footer_btn}>
+            <Button
+              disabled={successJurisdiction}
+              type="primary"
+              ghost={true}
+              className={`${styles.asr_butCon_button} ${
+                successJurisdiction ? styles.button_successNoClick : styles.button_noBack
+              }`}
+              onClick={() => this.btnClick('EDIT')}
+            >
+              确认
+            </Button>
+            <Button
+              disabled={clearJurisdiction}
+              type="primary"
+              className={`${styles.asr_butCon_button} ${
+                clearJurisdiction ? styles.button_clearNoClick : ''
+              }`}
+              onClick={() => this.btnClick('DEL')}
+            >
+              一键清除
+            </Button>
+          </div>
 
-        {confirmedMask ? (
-          <div className={styles.alert_mask}>
-            {isConfirmedTrue?.length ? (
-              <div className={`${styles.alert_mask}`}>
-                <div className={styles.alert_mask_box}>
-                  <div className={styles.cmb_top}>
-                    {_.map(isConfirmedTrue, (_c) => {
-                      const slide = { ...(_c || {}) },
-                        _enum = BTN_OBJ_ENUM[btnType]?.obj[_c?.code];
-                      return (
-                        <div
-                          className={`${styles.cmb_top_slide} ${
-                            !confirmSum ? styles.cmb_top_cenSlide : ''
-                          }`}
-                          key={_c?.code}
-                        >
-                          <span
-                            className={styles.cts_label}
-                            style={{
-                              background:
-                                _enum?.background || BTN_OBJ_ENUM.success.obj[0].background,
-                            }}
+          {confirmedMask ? (
+            <div className={styles.alert_mask}>
+              {isConfirmedTrue?.length ? (
+                <div className={`${styles.alert_mask}`}>
+                  <div className={styles.alert_mask_box}>
+                    <div className={styles.cmb_top}>
+                      {_.map(isConfirmedTrue, (_c) => {
+                        const slide = { ...(_c || {}) },
+                          _enum = BTN_OBJ_ENUM[btnType]?.obj[_c?.code];
+                        return (
+                          <div
+                            className={`${styles.cmb_top_slide} ${
+                              !confirmSum ? styles.cmb_top_cenSlide : ''
+                            }`}
+                            key={_c?.code}
                           >
-                            {_enum?.text || ''}
-                          </span>
-                          <div>
-                            {Object.keys(slide?.tipsObj)?.length ? (
-                              _.map(Object.values(slide?.tipsObj) || [], (_st, _si) => {
-                                return (
-                                  <p className={styles.cts_num} key={_si}>
-                                    {_st?.num || 0}条记录
-                                    {_st?.num ? (
-                                      <span className={styles.cts_num_reason}>
-                                        {_st?.tips || ''}
-                                        {_si === Object.keys(slide?.tipsObj)?.length - 1 ? '' : ','}
-                                      </span>
-                                    ) : null}
-                                  </p>
-                                );
-                              })
-                            ) : (
-                              <span className={styles.cts_num}>
-                                {slide?.num || 0}条记录
-                                {slide?.num ? (
-                                  <span className={styles.cts_num_reason}>{slide?.tips || ''}</span>
-                                ) : null}
-                              </span>
-                            )}
+                            <span
+                              className={styles.cts_label}
+                              style={{
+                                background:
+                                  _enum?.background || BTN_OBJ_ENUM.success.obj[0].background,
+                              }}
+                            >
+                              {_enum?.text || ''}
+                            </span>
+                            <div>
+                              {Object.keys(slide?.tipsObj)?.length ? (
+                                _.map(Object.values(slide?.tipsObj) || [], (_st, _si) => {
+                                  return (
+                                    <p className={styles.cts_num} key={_si}>
+                                      {_st?.num || 0}条记录
+                                      {_st?.num ? (
+                                        <span className={styles.cts_num_reason}>
+                                          {_st?.tips || ''}
+                                          {_si === Object.keys(slide?.tipsObj)?.length - 1
+                                            ? ''
+                                            : ','}
+                                        </span>
+                                      ) : null}
+                                    </p>
+                                  );
+                                })
+                              ) : (
+                                <span className={styles.cts_num}>
+                                  {slide?.num || 0}条记录
+                                  {slide?.num ? (
+                                    <span className={styles.cts_num_reason}>
+                                      {slide?.tips || ''}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div
-                    className={styles.cmb_bottom}
-                    onClick={() => {
-                      this.setState({ confirmedMask: false, confirmedObj: {}, btnType: '' });
-                    }}
-                  >
-                    我知道了
+                        );
+                      })}
+                    </div>
+                    <div
+                      className={styles.cmb_bottom}
+                      onClick={() => {
+                        this.setState({ confirmedMask: false, confirmedObj: {}, btnType: '' });
+                      }}
+                    >
+                      我知道了
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <Spin className={styles.alert_mask_spin} />
-            )}
-          </div>
-        ) : null}
+              ) : (
+                <Spin className={styles.alert_mask_spin} />
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
     );
   }

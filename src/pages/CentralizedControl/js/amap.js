@@ -121,7 +121,7 @@ ${
         ?.map((m) => {
           return `<div class=${styles.mci_modal} key=${m?.unitName}>
 <span>${m?.name || ''}</span>
-<span>${asset[m?.businessKey] || '--'}${m?.unitName || ''}</span>
+<span>${asset[m?.label] || '--'}${m?.unitName || ''}</span>
 </div>`.split(',');
         })
         .join('')

@@ -1,0 +1,213 @@
+.grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 200px;
+  overflow: hidden;
+  &_header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    color: #d8d8d8;
+    font-size: 12px;
+    background: #353638;
+    border-radius: 4px 4px 0 0;
+    &_slide {
+      flex-grow: 1;
+      flex-shrink: 0;
+      min-width: 6%;
+      &:first-child {
+        min-width: 10%;
+        padding-left: 1%;
+      }
+    }
+  }
+  &_body {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
+    .bodySlide {
+      display: flex;
+      align-items: center;
+    }
+  }
+  .windModel {
+    height: 16px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 16px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .windModelOpc {
+    opacity: 0.4;
+  }
+  .first_c {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    border-radius: 50%;
+    .nei_c {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+  }
+}
+.overTooltip {
+  :global {
+    .ant-tooltip-arrow {
+      opacity: 0;
+    }
+    .ant-tooltip-inner {
+      border-radius: 5px;
+    }
+  }
+}
+.GridFloatTool {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  padding: 5px 5px 2px 5px;
+  .martTitle {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    &_realState {
+      max-width: 98px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+  .martAllEvent {
+    box-sizing: border-box;
+    max-height: 68px;
+    padding-bottom: 5px;
+    overflow: auto;
+    font-size: 12px;
+    border-bottom: 0.5px solid #6c717a;
+  }
+  .martFloatBottom {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    color: #9da0a6;
+    text-align: right;
+    > div:last-child {
+      width: 13px;
+      height: 13px;
+      margin-right: 2px;
+      overflow: hidden;
+      line-height: 13px;
+      text-align: center;
+      background: url('~@/assets/img/control/default_head.png') center center no-repeat;
+      background-size: cover;
+      border-radius: 50%;
+    }
+    img {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .martEvent {
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    margin: 8px 0;
+    .martContent {
+      width: 60%;
+      overflow: hidden;
+      color: #ced0d3;
+      white-space: nowrap;
+      text-align: right;
+      text-overflow: ellipsis;
+      word-break: keep-all;
+    }
+    > div:first-child {
+      color: #9da0a6;
+    }
+    span {
+      display: inline-block;
+      width: 38px;
+      margin-right: 4px;
+      color: white;
+      text-align: center;
+      background: #ea776c;
+      border-radius: 5px;
+    }
+  }
+  .martBottom {
+    width: 100%;
+    color: #ced0d3;
+    font-size: 12px;
+    > div {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 7px;
+
+      > div:last-child {
+        color: white;
+        font-size: 14px;
+        span {
+          font-size: 12px;
+        }
+      }
+    }
+    .wind {
+      > div:first-child {
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+  ul {
+    display: flex;
+    margin: 0;
+    margin-left: 3px;
+    .greenBack {
+      background: rgba(48, 212, 133, 0.7);
+    }
+    .greenBorder {
+      background: #dcfcea;
+    }
+
+    li {
+      width: 3px;
+      height: 9px;
+      margin: 1px;
+      border-radius: 100px;
+    }
+  }
+  .wind {
+    > div:first-child {
+      display: flex;
+      align-items: center;
+    }
+
+    ul {
+      display: flex;
+      margin: 0;
+      margin-left: 3px;
+      .greenBack {
+        background: rgba(48, 212, 133, 0.7);
+      }
+      .greenBorder {
+        background: #dcfcea;
+      }
+
+      li {
+        width: 3px;
+        height: 9px;
+        margin: 1px;
+        border-radius: 100px;
+      }
+    }
+  }
+}

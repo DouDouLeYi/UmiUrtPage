@@ -13,18 +13,25 @@ export function setTableColumnsType(obj = {}, type = '') {
 
 export const TABLE_HEADER = [
   {
+    dataIndex: 'check',
+    title: '',
+    fixed: 'left',
+    width: 3,
+  },
+  {
     dataIndex: 'id',
     title: '序号',
-    fixed: 'left',
-    width: 80,
+    width: 5,
   },
   {
     dataIndex: 'deptName',
     title: '场站名称',
+    width: 15,
   },
   {
     dataIndex: 'systemType',
     title: '系统',
+    width: 5,
     render: (text) => {
       return <span>{typeObj?.systemType[text]?.name || ''}</span>;
     },
@@ -32,7 +39,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertClassify',
     title: '告警分类',
-    width: 80,
+    width: 5,
     render: (text) => {
       return <span>{text || ''}</span>;
     },
@@ -40,7 +47,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertType',
     title: '告警等级',
-    width: 80,
+    width: 5,
     render: (text) => {
       return (
         <span
@@ -58,11 +65,12 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'assetName',
     title: '设备名称',
+    width: 10,
   },
   {
     dataIndex: 'createTime',
     title: '发生时间',
-    width: 180,
+    width: 14,
     render: (text) => {
       return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
     },
@@ -70,16 +78,17 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'description',
     title: '描述',
+    width: 18,
   },
   {
     dataIndex: 'personName',
     title: '确认人',
-    width: 100,
+    width: 6,
   },
   {
     dataIndex: 'updateTime',
     title: '确认时间',
-    width: 180,
+    width: 14,
     render: (text) => {
       return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
     },

@@ -4,9 +4,17 @@ import { iconUrl } from '@/pages/helper';
 import { STATUS_ENUM, isEmpty } from './helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { FAN_STATUS_ENUM, MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
+import {
+  FAN_STATUS_ENUM,
+  MARKER_LABEL_ICON,
+  SecondPagesCodeStyleModal,
+  DEPT_CODE_ENUM,
+} from '@/pages/CentralizedControl/helper';
 import ToolTipHoc from '@/components/TooltipHoc';
 import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
+import hocModal from '@/components/ModalHoc';
+import { ImageRes } from '@/assets/img/control';
+import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
@@ -17,10 +25,27 @@ class ModSingel extends Component {
     super(props);
     this.clickTime = null;
     this.clickBool = false;
-    this.state = {
-      clickBool: false,
-    };
+    this.state = {};
   }
+
+  // 设备双击
+  handleDoubleTab = (obj = {}) => {
+    hocModal.show(
+      {
+        title: ' ',
+        closeIcon: ImageRes.close,
+        type: '',
+        ...this.props,
+        style: SecondPagesCodeStyleModal?.asset?.style || {},
+        activeTab: { ...(sideCodeModal?.asset?.sssj || {}) },
+        tabs: { ...(sideCodeModal?.asset || {}) },
+        activeAsset: obj,
+      },
+      obj?.thirdClass === DEPT_CODE_ENUM.G0001
+        ? SecondPagesCodeStyleModal?.StationMonitor?.Com
+        : SecondPagesCodeStyleModal?.CenterMonitor?.Com,
+    );
+  };
 
   _flotationRender = (slide) => {
     let eventPerson = slide?.eventObj?.fault
@@ -58,6 +83,7 @@ class ModSingel extends Component {
                     </span>
                     {eventCount}
                   </div>
+                  {/*TODO*/}
                   <div className={styles.martContent}>
                     {currency?.eventObj[slide?.eventObj[bal][eventCount - 1]]?.content || ''}
                   </div>
@@ -80,15 +106,15 @@ class ModSingel extends Component {
         <div className={styles.martBottom}>
           {Object.values(slide?.modelInfo || {}).map((bal) => {
             return (
-              <div className={styles.wind} key={bal?.businessKey}>
+              <div className={styles.wind} key={bal?.label}>
                 <div>
                   <div>{bal?.name || ''}</div>
-                  {['active_power', ' WT51']?.includes(bal?.businessKey) ? (
+                  {['active_power', ' WT51']?.includes(bal?.label) ? (
                     <ScheduleStip val={slide?.powerPercentage || 0} size={'large'} />
                   ) : null}
                 </div>
                 <div>
-                  {isEmpty(slide[bal?.businessKey] || '')}
+                  {isEmpty(slide[bal?.label] || '')}
                   <span>{bal?.unitName || ''}</span>
                 </div>
               </div>
@@ -100,7 +126,7 @@ class ModSingel extends Component {
   };
 
   renderList = () => {
-    const { val = {}, handelTab, handelDoubleTab, width, singelShow } = this.props;
+    const { val = {}, handelTab, width, singelShow } = this.props;
     let isCheck = val?.assetNum && singelShow === val.assetNum;
     return (
       <div
@@ -127,7 +153,7 @@ class ModSingel extends Component {
         }}
         onDoubleClick={() => {
           this.clickBool = true;
-          handelDoubleTab(val);
+          this.handleDoubleTab(val);
         }}
         id="ModSingel"
       >
@@ -143,10 +169,12 @@ class ModSingel extends Component {
               ?.sort((a, b) => a?.sort - b?.sort)
               ?.map((l) => {
                 return (
-                  <div key={l?.businessKey} className={styles.listCenter_slide}>
-                    {isEmpty(val[l?.businessKey] || '')}
-                    <span>{l?.unitName || ''}</span>
-                    {Object.keys(val?.eventObj || {})?.length && l?.businessKey === 'assetName' ? (
+                  <div key={l?.label} className={styles.listCenter_slide}>
+                    <div className={styles.listCenter_slide_name}>
+                      {isEmpty(val[l?.label] || '')}
+                      <span>{l?.unitName || ''}</span>
+                    </div>
+                    {Object.keys(val?.eventObj || {})?.length && l?.label === 'assetName' ? (
                       <div className={styles.listCenter_slide_right}>
                         {Object.keys(val?.eventObj || {})?.map((v, index) => (
                           <MyIcon

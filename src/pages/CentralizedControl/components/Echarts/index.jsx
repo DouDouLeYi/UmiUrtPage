@@ -168,15 +168,15 @@ class Echarts extends React.Component {
           dataObj = {};
         nowNodeList?.forEach((n) => {
           const s = { ...n, value: Number(n?.value || 0) };
-          nodeObj[n?.businessKey] = { ...s };
-          if (!loadCureTabs.all[n?.businessKey]) {
-            loadCureTabs.all[n?.businessKey] = { ...s };
+          nodeObj[n?.label] = { ...s };
+          if (!loadCureTabs.all[n?.label]) {
+            loadCureTabs.all[n?.label] = { ...s };
           }
-          if (loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey]) {
-            loadCureTabs.all[n?.businessKey].value += s?.value || 0;
-            loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey].value += s?.value || 0;
+          if (loadCureTabs[projectTypeCodeModal[projectType]][n?.label]) {
+            loadCureTabs.all[n?.label].value += s?.value || 0;
+            loadCureTabs[projectTypeCodeModal[projectType]][n?.label].value += s?.value || 0;
           } else {
-            loadCureTabs[projectTypeCodeModal[projectType]][n?.businessKey] = { ...s };
+            loadCureTabs[projectTypeCodeModal[projectType]][n?.label] = { ...s };
           }
         });
 
@@ -186,32 +186,30 @@ class Echarts extends React.Component {
             (t) => (timeObj[t?.title] = { ...t, value: Number(t?.value || 0) }),
           );
           const s = { ...n, listObj: { ...timeObj } };
-          dataObj[n?.businessKey] = { ...s };
-          if (!loadCureData.all[n?.businessKey]) {
-            loadCureData.all[n?.businessKey] = JSON.parse(JSON.stringify(s));
+          dataObj[n?.label] = { ...s };
+          if (!loadCureData.all[n?.label]) {
+            loadCureData.all[n?.label] = JSON.parse(JSON.stringify(s));
             n?.curveNodeDataList?.forEach((tl) => {
-              if (!loadCureData.all[n?.businessKey]?.listObj[tl?.title]) {
-                loadCureData.all[n?.businessKey].listObj[tl?.title] = { ...n };
+              if (!loadCureData.all[n?.label]?.listObj[tl?.title]) {
+                loadCureData.all[n?.label].listObj[tl?.title] = { ...n };
               }
             });
           }
-          if (loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]) {
+          if (loadCureData[projectTypeCodeModal[projectType]][n?.label]) {
             n?.curveNodeDataList?.forEach((tl) => {
-              if (
-                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey]?.listObj[tl?.title]
-              ) {
-                loadCureData.all[n?.businessKey].listObj[tl?.title].value += Number(tl?.value || 0);
-                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey].listObj[
+              if (loadCureData[projectTypeCodeModal[projectType]][n?.label]?.listObj[tl?.title]) {
+                loadCureData.all[n?.label].listObj[tl?.title].value += Number(tl?.value || 0);
+                loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[
                   tl?.title
                 ].value += Number(tl?.value || 0);
               } else {
-                loadCureData[projectTypeCodeModal[projectType]][n?.businessKey].listObj[
-                  tl?.title
-                ] = { ...n };
+                loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[tl?.title] = {
+                  ...n,
+                };
               }
             });
           } else {
-            loadCureData[projectTypeCodeModal[projectType]][n?.businessKey] = JSON.parse(
+            loadCureData[projectTypeCodeModal[projectType]][n?.label] = JSON.parse(
               JSON.stringify(s),
             );
           }
@@ -248,16 +246,14 @@ class Echarts extends React.Component {
         : Object.keys(selectDeptObj)[0] || '',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
 
-    if (_activeTabs[slide?.businessKey]) {
-      delete _activeTabs[slide?.businessKey];
+    if (_activeTabs[slide?.label]) {
+      delete _activeTabs[slide?.label];
       loadCureData[activeEchartsNum || activeProject?.key || deptN][
-        slide?.businessKey
-      ] = this.state.loadCureData[activeEchartsNum || activeProject?.key || deptN][
-        slide?.businessKey
-      ];
+        slide?.label
+      ] = this.state.loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.label];
     } else {
-      _activeTabs[slide?.businessKey] = { ...slide };
-      delete loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.businessKey];
+      _activeTabs[slide?.label] = { ...slide };
+      delete loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.label];
     }
     this.loadCureData = loadCureData;
     this.setOption(loadCureData[activeEchartsNum || activeProject?.key || deptN] || {});
@@ -380,9 +376,9 @@ class Echarts extends React.Component {
               return (
                 <div
                   className={`${styles.container_tabs_slide} ${
-                    activeTabs[l?.businessKey] ? styles.container_tabs_activeSlide : ''
+                    activeTabs[l?.label] ? styles.container_tabs_activeSlide : ''
                   }`}
-                  key={l?.businessKey}
+                  key={l?.label}
                   onClick={() => this.echartsChange(l)}
                 >
                   <div className={styles.cts_title}>

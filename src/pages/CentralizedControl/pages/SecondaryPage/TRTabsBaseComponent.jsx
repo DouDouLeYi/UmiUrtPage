@@ -16,14 +16,15 @@ class TabsBase extends React.Component {
       activeParts: {},
       showAsset: currency?.assetObj[props?.activeAsset?.assetNum] || {},
     };
+    this._getStationVisualMapData = this.getStationVisualMapData.bind(this);
   }
 
   componentDidMount() {
-    emitter.on('visualMapData', this.getStationVisualMapData.bind(this));
+    emitter.on('visualMapData', this._getStationVisualMapData);
   }
 
   componentWillUnmount() {
-    emitter.off('visualMapData', this.getStationVisualMapData.bind(this));
+    emitter.off('visualMapData', this._getStationVisualMapData);
   }
 
   getStationVisualMapData = () => {
@@ -114,7 +115,8 @@ class TabsBase extends React.Component {
               ref={this.comRef}
             />
           ) : null}
-          {activeAsset?.assetNum &&
+          {activeAsset?.thirdClass === 'G0001' &&
+          activeAsset?.assetNum &&
           activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_SSSJ &&
           !activeParts?.partCode ? (
             <div className={styles.tabsContainer_inner_line}>

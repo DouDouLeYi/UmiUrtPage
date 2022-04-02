@@ -28,18 +28,20 @@ class OverView extends React.Component {
       isSetBounds: true,
       assetObj: { ...(currency?.assetObj || {}) },
     };
+    this._getOverViewVisualMapData = this.getOverViewVisualMapData.bind(this);
+    this._getOverViewMqttData = this.getOverViewMqttData.bind(this);
   }
 
   async componentDidMount() {
-    emitter.on('visualMapData', this.getOverViewVisualMapData.bind(this));
-    emitter.on('onDeptDatas', this.getOverViewMqttData.bind(this));
+    emitter.on('visualMapData', this._getOverViewVisualMapData);
+    emitter.on('onDeptDatas', this._getOverViewMqttData);
     this.onInitMap();
   }
 
   componentWillUnmount() {
     this.aMap && this.aMap.destroy();
-    emitter.off('onDeptDatas', this.getOverViewMqttData.bind(this));
-    emitter.off('visualMapData', this.getOverViewVisualMapData.bind(this));
+    emitter.off('onDeptDatas', this._getOverViewVisualMapData);
+    emitter.off('visualMapData', this._getOverViewMqttData);
     clearTimeout(this.timers);
   }
 

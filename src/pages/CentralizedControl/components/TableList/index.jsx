@@ -21,14 +21,15 @@ class TableListCom extends React.Component {
     this.state = {
       assetObj: currency?.assetObj || {},
     };
+    this._getDeptDataTableList = this.getDeptDataTableList.bind(this);
   }
 
   componentDidMount() {
-    emitter.on('onDeptDatas', this.getDeptDataTableList.bind(this));
+    emitter.on('onDeptDatas', this._getDeptDataTableList);
   }
 
   componentWillUnmount() {
-    emitter.off('onDeptDatas', this.getDeptDataTableList.bind(this));
+    emitter.off('onDeptDatas', this._getDeptDataTableList);
   }
 
   getDeptDataTableList = () => {
@@ -55,7 +56,7 @@ class TableListCom extends React.Component {
     const { assetObj = {} } = this.state;
     const list =
       Object.values(assetObj || {})?.filter(
-        (a) => a?.thirdClass === this.props?.controlActiveData?.businessKey,
+        (a) => a?.thirdClass === this.props?.controlActiveData?.label,
       ) || [];
 
     return list?.length > 0 ? (

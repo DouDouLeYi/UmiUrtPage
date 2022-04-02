@@ -37,8 +37,8 @@ export const getOptions = function (obj = {}) {
 
   if (!isD) yAxis = { 1: { type: 'value' } };
   Object.values(obj)?.forEach((val) => {
-    if (!yAxis[val?.businessKey]) {
-      yAxis[val?.businessKey] = {
+    if (!yAxis[val?.label]) {
+      yAxis[val?.label] = {
         type: 'value',
         splitLine: {
           lineStyle: {
