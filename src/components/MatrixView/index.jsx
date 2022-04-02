@@ -1032,7 +1032,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   return (
     <div className={styles.draughtWrap}>
       {renderParts()}
-      <div ref={boxRef} className={styles.draughtWrap_siteCon}>
+      <div ref={boxRef} className={styles.draughtWrap_siteCon} id={'tooltip'}>
         {_props?.siteLoading ? (
           <Spin className={styles.draughtWrap_siteCon_spin} />
         ) : state.siteIDSet?.size || Object.keys(state?.siteSingleIds || {})?.length ? (

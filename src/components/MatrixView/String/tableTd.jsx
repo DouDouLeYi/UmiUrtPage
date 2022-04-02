@@ -3,7 +3,6 @@ import _ from 'lodash';
 import styles from './index.less';
 import hocModal from '@/components/ModalHoc';
 import EquipmentSecondLevel from '@/pages/PhotovoltaicPV/components/EquipmentSecondLevel';
-import { Tooltip } from 'antd';
 import { ImageRes } from '@/assets/img/control/index';
 import { connect } from 'dva';
 import { getChildAsset } from '@/services/monitoring';
@@ -141,17 +140,9 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
   };
 
   return (
-    <Tooltip
-      title={titleRender()} //浮窗展示内容 未选中状态不允许展示弹窗
-      color="#323539"
-      overlayClassName={styles.overtooltip} //类名显示
-      getPopupContainer={(triggerNode) => triggerNode.parentNode} //是浮窗显示于父节点
-      destroyTooltipOnHide={true} //关闭销毁元素
-      placement="rightTop"
-    >
-      <td
-        {...(val?.tdProps || {})}
-        className={`
+    <td
+      {...(val?.tdProps || {})}
+      className={`
           ${styles.string_table_td}
           ${val?.column?.code === 'assetName' ? styles.flex_td : '1'}
           ${
@@ -171,62 +162,61 @@ const RenderTableTd = ({ val, tdClick, clickObj, deptList, dispatch, stationType
               : ''
           }
         `}
-        style={{
-          ...(val?.tdProps?.style || {}),
-          background: val?.rowIndex % 2 ? '#2d3134' : '',
-        }}
-        // onDoubleClick={doubleClickF}
-        onClick={click}
-      >
-        {val?.column?.code === 'assetName' ? (
-          <span
-            className={styles.stt_bigCircular}
-            style={{
-              background: `${
-                EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]?.statusColor ||
-                EQUIPMENT_STATUS_INFO.run.statusColor
-              }80`,
-            }}
-          >
-            <span
-              className={styles.stt_smallCircular}
-              style={{
-                background:
-                  EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]?.statusColor ||
-                  EQUIPMENT_STATUS_INFO.run.statusColor,
-              }}
-            />
-          </span>
-        ) : null}
+      style={{
+        ...(val?.tdProps?.style || {}),
+        background: val?.rowIndex % 2 ? '#2d3134' : '',
+      }}
+      // onDoubleClick={doubleClickF}
+      onClick={click}
+    >
+      {val?.column?.code === 'assetName' ? (
         <span
+          className={styles.stt_bigCircular}
           style={{
-            color:
-              EQUIPMENT_STATUS_INFO[
-                val?.row?.assetList.filter((_a) => _a?.assetInfo?.indexNum === val?.column?.code)[0]
-                  ?.assetInfo?.status
-              ]?.statusColor || '#FFFFFF',
-            background:
-              clickObj?.row === val?.rowIndex &&
-              clickObj?.col === val?.column?.code &&
-              val?.row?.assetInfo?.deptNum === clickObj?.deptNum
-                ? `${
-                    EQUIPMENT_STATUS_INFO[
-                      val?.row?.assetList.filter(
-                        (_a) => _a?.assetInfo?.indexNum === val?.column?.code,
-                      )[0]?.assetInfo?.status
-                    ]?.statusColor || '#FFFFFF'
-                  }40`
-                : '',
+            background: `${
+              EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]?.statusColor ||
+              EQUIPMENT_STATUS_INFO.run.statusColor
+            }80`,
           }}
         >
-          {val?.column?.code === 'assetName'
-            ? val?.row[val?.column?.code]
-            : (val?.row?.assetList || []).filter(
-                (_a) => val?.column?.code === _a?.assetInfo?.indexNum,
-              )[0]?.assetInfo?.current || '-'}
+          <span
+            className={styles.stt_smallCircular}
+            style={{
+              background:
+                EQUIPMENT_STATUS_INFO[val?.row?.parentAssetInfo?.status]?.statusColor ||
+                EQUIPMENT_STATUS_INFO.run.statusColor,
+            }}
+          />
         </span>
-      </td>
-    </Tooltip>
+      ) : null}
+      <span
+        style={{
+          color:
+            EQUIPMENT_STATUS_INFO[
+              val?.row?.assetList.filter((_a) => _a?.assetInfo?.indexNum === val?.column?.code)[0]
+                ?.assetInfo?.status
+            ]?.statusColor || '#FFFFFF',
+          background:
+            clickObj?.row === val?.rowIndex &&
+            clickObj?.col === val?.column?.code &&
+            val?.row?.assetInfo?.deptNum === clickObj?.deptNum
+              ? `${
+                  EQUIPMENT_STATUS_INFO[
+                    val?.row?.assetList.filter(
+                      (_a) => _a?.assetInfo?.indexNum === val?.column?.code,
+                    )[0]?.assetInfo?.status
+                  ]?.statusColor || '#FFFFFF'
+                }40`
+              : '',
+        }}
+      >
+        {val?.column?.code === 'assetName'
+          ? val?.row[val?.column?.code]
+          : (val?.row?.assetList || []).filter(
+              (_a) => val?.column?.code === _a?.assetInfo?.indexNum,
+            )[0]?.assetInfo?.current || '-'}
+      </span>
+    </td>
   );
 };
 
