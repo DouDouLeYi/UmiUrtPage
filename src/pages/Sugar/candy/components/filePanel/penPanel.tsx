@@ -26,7 +26,7 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
     <div className={styles.container}>
       <TabPan tabData={tabData} active={active} setActive={setActive} />
       {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
-      {active === TAB_TYPE.DATA ? <DataTab {...props} /> : null}
+      {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
       {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
       {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
     </div>

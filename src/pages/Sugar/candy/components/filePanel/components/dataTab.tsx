@@ -64,6 +64,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
         dataSource: dataList,
       },
       key,
+      props.state,
     );
     if (result) {
       setDataList(result);
@@ -87,7 +88,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
       // @ts-ignore
       props.config
         .getTopology()
-        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...result } });
+        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...(result as {}) } });
       props.config.onForceUpdate();
     }
     TableModal.dismiss(key);

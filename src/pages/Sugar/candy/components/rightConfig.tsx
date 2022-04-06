@@ -23,7 +23,7 @@ function RightConfig(props: PropsWithChildren<PanelProps>) {
   return (
     <div className={styles.ly_right_render}>
       {pens.length === 0 ? <FilePanel config={props.config} /> : null}
-      {pens.length === 1 ? <PenPanel config={props.config} /> : null}
+      {pens.length === 1 ? <PenPanel config={props.config} state={props.state} /> : null}
       {pens.length > 1 ? <MultiPanel config={props.config} /> : null}
     </div>
   );

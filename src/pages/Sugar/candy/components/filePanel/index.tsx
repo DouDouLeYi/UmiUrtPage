@@ -8,8 +8,17 @@ import { TypesettingList } from './helper';
 import ColorPicker from './components/colorpicker';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import { TabPan } from './penPanel';
+
+export interface IState {
+  deptNum?: string | undefined;
+  action?: string | undefined;
+  id?: number | undefined;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
+}
 export interface PanelProps {
   config: UserConfig;
+  state?: IState | null | undefined;
 }
 
 const TAB_TYPE: Record<string, 'panel' | 'struct'> = {

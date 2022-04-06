@@ -51,3 +51,16 @@ export async function addOrUpdateDrawInfo(params) {
     data: params,
   });
 }
+
+/**
+ * 根据场站编号获取所有设备信息
+ * @param params
+ * @returns {Promise<void>}
+ */
+
+export async function getDeviceInfoByStationDeptNums(params) {
+  return request('/ledger/asset/getDeviceInfoByStationDeptNums', {
+    method: 'POST',
+    data: params,
+  });
+}

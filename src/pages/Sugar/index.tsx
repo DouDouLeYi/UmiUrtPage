@@ -72,7 +72,7 @@ export default function IndexPage(props: IPageProps) {
             previewContainerStyle={{ width: '100%' }}
             editContainerStyle={{ width: `calc(100% - 500px)` }}
           />
-          <RightConfig config={config} />
+          <RightConfig config={config} state={props.history.location.state} />
         </div>
       </div>
     </Spin>
