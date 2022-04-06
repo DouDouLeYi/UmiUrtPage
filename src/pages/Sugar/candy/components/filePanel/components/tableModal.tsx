@@ -146,7 +146,9 @@ function TableModal(props: ITableModal) {
                       }
                       onChange={(e) => handleInput(e, ind, 'lvalue')}
                       loading={fetching}
-                      notFoundContent={fetching ? <Spin size="small" /> : null}
+                      notFoundContent={
+                        fetching ? <Spin size="small" /> : <Empty description="暂无数据" />
+                      }
                     >
                       {listTag.map((tag, index) => (
                         <Option key={`tag-${tag.tag}-${index}`} value={tag.tag} label={tag.tag}>
@@ -168,7 +170,9 @@ function TableModal(props: ITableModal) {
                       }
                       onChange={(e) => handleInput(e, ind, 'lvalue')}
                       loading={fetching}
-                      notFoundContent={fetching ? <Spin size="small" /> : null}
+                      notFoundContent={
+                        fetching ? <Spin size="small" /> : <Empty description="暂无数据" />
+                      }
                     >
                       {deptNums.map((dept, index) => (
                         <Option
