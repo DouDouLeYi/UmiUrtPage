@@ -24,16 +24,13 @@ const Marquee = forwardRef((props = {}, ref) => {
     const { data } = state;
     let _dataObj = { ...data };
     _.map(res || [], (_d) => {
-      if (selectDeptObj[_d?.deptNum]) {
-        _.map(_d?.dataList || [], (_l) => {
-          const { confirmed = '', id = '' } = _l,
-            isConfirmed = Number(confirmed);
-          if (data[id] && isConfirmed) {
-            delete _dataObj[id];
-          } else if (!isConfirmed) {
-            _dataObj[id] = { ..._l };
-          }
-        });
+      const { confirmed, id = '', deptNum = '' } = _d;
+      if (selectDeptObj[deptNum]) {
+        if (data[id] && confirmed) {
+          delete _dataObj[id];
+        } else if (!confirmed) {
+          _dataObj[id] = { ..._d };
+        }
       }
     });
     setState({

@@ -50,10 +50,10 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   const initEventCount = () => {
     let eventStatus = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
-      if (eventStatus[e?.eventType]) {
-        eventStatus[e?.eventType].count += 1;
+      if (eventStatus[e?.workType]) {
+        eventStatus[e?.workType].count += 1;
       } else {
-        eventStatus[e?.eventType] = { count: 1, code: e?.eventType };
+        eventStatus[e?.workType] = { count: 1, code: e?.workType };
       }
     });
     setState({

@@ -43,8 +43,8 @@ const ControlSlide = (props = {}) => {
 
   const countChange = (obj = {}) => {
     const Comps = controlCodeHocModal[obj?.label]?.Comps || null,
-      parentEventType = eventIdModal.eventType[obj?.parentId],
-      eventType = eventIdModal.eventType[obj?.id];
+      parentEventType = eventIdModal.workType[obj?.parentId],
+      workType = eventIdModal.workType[obj?.id];
 
     if (Comps) {
       hocModal.show(
@@ -58,7 +58,7 @@ const ControlSlide = (props = {}) => {
         },
         Comps,
       );
-    } else if (eventType || parentEventType) {
+    } else if (workType || parentEventType) {
       hocModal.show(
         {
           title: '事件',
@@ -68,11 +68,11 @@ const ControlSlide = (props = {}) => {
             assetNum: '',
             assetType: parentEventType ? obj?.label : 'all',
             eventState: 'notEliminated',
-            eventType: eventType || parentEventType,
+            eventType: workType || parentEventType,
           },
           apiParams: {
             eventState: 'notEliminated',
-            eventType: eventType || parentEventType,
+            eventType: workType || parentEventType,
             assetType: parentEventType ? obj?.label : 'all',
             deptNum: Object.keys(props?.selectDeptObj || {})[0] || '',
             modularCode: 'CommonJobTrackingTwoPagesEvent',
@@ -97,7 +97,11 @@ const ControlSlide = (props = {}) => {
               className={`
               ${styles.ccs_slide_title}
               ${slide?.parentId === -1 ? styles.ccs_slide_bigtitle : ''}
-              ${!slide.deptMenuTreeBodyList?.length ? styles.ccs_slide_padtitle : ''}
+              ${
+                !slide.deptMenuTreeBodyList?.length && !slide?.leftIcon
+                  ? styles.ccs_slide_padtitle
+                  : ''
+              }
             `}
               style={{
                 color: slide?.defaultClick ? slide?.clickColor : slide?.defaultColor || '',
@@ -127,7 +131,7 @@ const ControlSlide = (props = {}) => {
                 {slide?.rightIcon ? (
                   <MyIcons
                     onClick={() => slideChangeName(slide, 1)}
-                    style={{ fontSize: 14, marginLeft: 10, cursor: 'pointer' }}
+                    style={{ fontSize: 12, marginLeft: 10, cursor: 'pointer' }}
                     type={slide?.rightIcon}
                   />
                 ) : null}

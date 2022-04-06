@@ -212,20 +212,20 @@ export default class EventFlow extends React.Component {
       _activedId = '';
     let isUpdata = _.map(list, (_l) => {
       if (
-        (eventSelectData?.assetType === _l?.deviceType ||
+        (eventSelectData?.assetType === _l?.thirdClass ||
           _isTabs ||
           eventSelectData?.assetType === STATIC_CODE.STATIC_ALL) &&
-        (eventSelectData?.eventType === _l?.eventType ||
-          eventSelectData?.eventType === STATIC_CODE.STATIC_ALL) &&
+        (eventSelectData?.workType === _l?.workType ||
+          eventSelectData?.workType === STATIC_CODE.STATIC_ALL) &&
         (eventSelectData?.assetNum === _l?.assetNum || !eventSelectData?.assetNum) &&
         (eventSelectData?.endTime
-          ? moment(eventSelectData?.beginTime) <= _l?.createAt &&
-            _l?.createAt <= moment(eventSelectData?.endTime)
+          ? moment(eventSelectData?.beginTime) <= _l?.createTime &&
+            _l?.createTime <= moment(eventSelectData?.endTime)
           : true)
       ) {
         let _isHas = eventListObj.has(_l?.id);
         let _isSlide = eventListObj.get(_l?.id);
-        if (!_isHas || (_isHas && _isSlide?.eventState !== _l?.eventState)) {
+        if (!_isHas || (_isHas && _isSlide?.eliminateStatus !== _l?.eliminateStatus)) {
           this.setHeaderCalculateCount(_l);
         }
         let obj = this.setRecombination(_l, listObj, renderObj);
@@ -252,7 +252,7 @@ export default class EventFlow extends React.Component {
           let _time =
             eventRenderList?.length && eventRenderList.sort((a, b) => moment(b) - moment(a))[0];
           let _list = [...this.state.eventRenderObj[_time][_time].values()].sort(
-            (a, b) => moment(b?.createAt) - moment(a?.createAt),
+            (a, b) => moment(b?.createTime) - moment(a?.createTime),
           );
           _activedId = _list[0]?.id || '';
         }
@@ -383,19 +383,22 @@ export default class EventFlow extends React.Component {
   // 处理数据
   setRecombination = (_s = {}, listObj, renderObj) => {
     let { eventSelectData } = this.state;
-    let _isAll = eventSelectData?.eventState === STATIC_CODE.STATIC_ALL;
+    let _isAll = eventSelectData?.eliminateStatus === STATIC_CODE.STATIC_ALL;
     let id = _s?.id;
-    let _time = moment(_s?.createAt).format('YYYY-MM-DD'),
-      _timeSlide = { id, assetNum: _s?.assetNum, createAt: _s?.createAt };
+    let _time = moment(_s?.createTime).format('YYYY-MM-DD'),
+      _timeSlide = { id, assetNum: _s?.assetNum, createTime: _s?.createTime };
     listObj.set(id, { ...listObj.get(id), ..._s, timeData: _time });
     if (renderObj[_time]) {
       // 已存在改日期
       let _newMapList = renderObj[_time][_time];
       let isExistence = _newMapList.has(id);
-      if ((!isExistence && _s?.eventState === eventSelectData?.eventState) || _isAll) {
+      if ((!isExistence && _s?.eliminateStatus === eventSelectData?.eliminateStatus) || _isAll) {
         // 如果没有 并且状态相同就加
         _newMapList.set(id, _timeSlide);
-      } else if ((isExistence && _s?.eventState !== eventSelectData?.eventState) || _isAll) {
+      } else if (
+        (isExistence && _s?.eliminateStatus !== eventSelectData?.eliminateStatus) ||
+        _isAll
+      ) {
         // 如果有 并且状态不相同就减
         _newMapList.delete(id);
         if (!_newMapList.size) {
@@ -405,7 +408,7 @@ export default class EventFlow extends React.Component {
     } else {
       // 不存在该日期
       let _m = new window.Map();
-      if (_s?.eventState === eventSelectData?.eventState || _isAll) {
+      if (_s?.eliminateStatus === eventSelectData?.eliminateStatus || _isAll) {
         // 如果没有 并且状态相同就加
         renderObj[_time] = {
           time: _time,
@@ -425,9 +428,9 @@ export default class EventFlow extends React.Component {
   setHeaderCalculateCount = (slide = {}) => {
     let { headerDataObj } = this.state;
     let _headersCount = { ...headerDataObj };
-    _headersCount[slide?.eventState] = _headersCount[slide?.eventState] + 1;
+    _headersCount[slide?.eliminateStatus] = _headersCount[slide?.eliminateStatus] + 1;
 
-    if (slide?.eventState === STATIC_CODE.STATIC_ELIMINATE) {
+    if (slide?.eliminateStatus === STATIC_CODE.STATIC_ELIMINATE) {
       _headersCount.notEliminated = _headersCount?.notEliminated - 1;
     }
 

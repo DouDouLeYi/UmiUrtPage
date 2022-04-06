@@ -20,7 +20,7 @@ export const controlCodeHocModal = {
 };
 
 export const eventIdModal = {
-  eventType: {
+  workType: {
     14: 'fault',
     17: 'alert',
     20: 'defect',

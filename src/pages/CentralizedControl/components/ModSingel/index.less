@@ -93,16 +93,20 @@
     align-items: center;
     color: #9da0a6;
     text-align: right;
-    > div:last-child {
-      width: 13px;
-      height: 13px;
-      margin-right: 2px;
-      overflow: hidden;
-      line-height: 13px;
-      text-align: center;
-      background: url('~@/assets/img/control/default_head.png') center center no-repeat;
-      background-size: cover;
-      border-radius: 50%;
+    > div {
+      display: flex;
+      align-content: center;
+      &:last-child {
+        width: 13px;
+        height: 13px;
+        margin-right: 2px;
+        overflow: hidden;
+        line-height: 13px;
+        text-align: center;
+        background: url('~@/assets/img/control/default_head.png') center center no-repeat;
+        background-size: cover;
+        border-radius: 50%;
+      }
     }
     img {
       width: 14px;

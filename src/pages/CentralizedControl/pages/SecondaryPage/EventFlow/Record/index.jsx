@@ -40,7 +40,7 @@ export default class Record extends React.Component {
     if (!isMore) {
       let _time = Object.keys(eventRenderObj).sort((a, b) => moment(b) - moment(a))[0];
       let _list = [...eventRenderObj[_time][_time].values()];
-      _list = _list.sort((a, b) => moment(b?.createAt) - moment(a?.createAt));
+      _list = _list.sort((a, b) => moment(b?.createTime) - moment(a?.createTime));
       let _activedId = _list[0]?.id || '';
 
       this.setState({
@@ -96,8 +96,8 @@ export default class Record extends React.Component {
    * @returns {*|string}
    */
   setTime = (slide = {}) => {
-    let updateTime = slide?.updateAt ? moment(slide?.updateAt) : moment();
-    let createTime = moment(slide?.createAt);
+    let updateTime = slide?.updateTime ? moment(slide?.updateTime) : moment();
+    let createTime = moment(slide?.createTime);
     let checkTime = Object.keys(TIME).find((item) =>
       moment.duration(updateTime.diff(createTime)).get(item || 'minutes'),
     );
@@ -134,8 +134,8 @@ export default class Record extends React.Component {
   renderRCSLeftT = (cssName = '', slide = {}) => {
     let { pageType, stationType } = this.props;
     let isTabs = pageType === STATIC_CODE.STATIC_TABS;
-    let _eventS = MARKER_LABEL_ICON[slide?.eventType] || '';
-    let _deviceDesc = DEVICE_TYPE[slide?.deviceType] || '';
+    let _eventS = MARKER_LABEL_ICON[slide?.workType] || '';
+    let _deviceDesc = DEVICE_TYPE[slide?.thirdClass] || '';
     //风电场需要加 通讯状态：字段，光伏不需要
     const _content = `${currency?.assetObj[slide?.assetNum]?.assetName || ''}${
       stationType === STATIONTYPE_ENUM.CENTRALIZED ? '：' : ''
@@ -162,7 +162,7 @@ export default class Record extends React.Component {
             className={`${styles.rlb_r} ${styles.rlb_box}`}
             style={{
               background: _eventS?.color || MARKER_LABEL_ICON.fault.color,
-              color: slide?.eventType === 'alert' && '#000000',
+              color: slide?.workType === 'alert' && '#000000',
             }}
           >
             {_eventS?.name || ''}
@@ -182,8 +182,8 @@ export default class Record extends React.Component {
     let { pageType } = this.props;
     let isTabs = pageType === STATIC_CODE.STATIC_TABS;
     let times = this.setTime(slide);
-    let _desc = EVENT_STATE[slide?.eventState || ''];
-    let isEle = this.eventXcArr.includes(slide?.eventState);
+    let _desc = EVENT_STATE[slide?.eliminateStatus || ''];
+    let isEle = this.eventXcArr.includes(slide?.eliminateStatus);
     return (
       <div
         className={`${styles[cssName]} ${styles.rcs_left_box} ${
@@ -192,24 +192,24 @@ export default class Record extends React.Component {
       >
         <div
           className={`${styles.rlb_l} ${styles.rlb_box}
-        ${this.eventXcArr.includes(slide?.eventState) ? styles.rlb_lColor : ''}`}
+        ${this.eventXcArr.includes(slide?.eliminateStatus) ? styles.rlb_lColor : ''}`}
         >
           <span className={`${styles.rlb_l_time}`}>
             {isEle
-              ? slide?.updateAt
-                ? moment(slide?.updateAt).format('MM.DD HH:mm')
+              ? slide?.updateTime
+                ? moment(slide?.updateTime).format('MM.DD HH:mm')
                 : ''
-              : slide?.createAt
-              ? moment(slide?.createAt).format('MM.DD HH:mm')
+              : slide?.createTime
+              ? moment(slide?.createTime).format('MM.DD HH:mm')
               : ''}
           </span>
           {_desc || ''}
           <i
             className={`
           ${
-            this.eventXcArr.includes(slide?.eventState)
+            this.eventXcArr.includes(slide?.eliminateStatus)
               ? styles.rlb_l_xcicon
-              : this.eventWxcArr.includes(slide?.eventState)
+              : this.eventWxcArr.includes(slide?.eliminateStatus)
               ? styles.rlb_l_wxcicon
               : ''
           }`}
@@ -233,7 +233,7 @@ export default class Record extends React.Component {
     let isTabs = pageType === STATIC_CODE.STATIC_TABS;
     let valList = [...(ele[ele?.time]?.values() || [])];
     // if (valList?.length) {
-    //   valList.sort((a, b) => moment(b?.createAt) - moment(a?.createAt))
+    //   valList.sort((a, b) => moment(b?.createTime) - moment(a?.createTime))
     // }
 
     return (

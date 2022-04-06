@@ -33,6 +33,7 @@ export const DEPT_CODE_ENUM = {
   E02L1: 'E02L1', // 光伏组串
   DeptView: 'DeptView', // 场站视图
   DeptFanView: 'DeptFanView', // 矩阵视图
+  notEliminated: 'notEliminated',
 
   radio: 'radio',
   checkbox: 'checkbox',

@@ -51,6 +51,7 @@ class ModSingel extends Component {
     let eventPerson = slide?.eventObj?.fault
       ? currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]]
       : {}; //处理人
+    if (!slide?.assetNum) return;
     return (
       <div className={styles.martFloat}>
         <div className={styles.martTitle}>
@@ -72,8 +73,9 @@ class ModSingel extends Component {
           <div className={styles.martTitle_realState}>{slide?.statusDesc || ''}</div>
         </div>
         <div className={styles.martAllEvent}>
-          {Object.keys(slide?.eventObj || {}).map((bal) => {
-            const eventCount = slide?.eventObj[bal]?.length || 0;
+          {Object.keys(MARKER_LABEL_ICON).map((bal) => {
+            const eventCount = (slide?.eventObj[bal] && slide?.eventObj[bal]?.length) || 0;
+            if (!eventCount) return;
             return (
               <Fragment key={bal}>
                 <div className={styles.martEvent}>
@@ -83,7 +85,6 @@ class ModSingel extends Component {
                     </span>
                     {eventCount}
                   </div>
-                  {/*TODO*/}
                   <div className={styles.martContent}>
                     {currency?.eventObj[slide?.eventObj[bal][eventCount - 1]]?.content || ''}
                   </div>
@@ -176,19 +177,23 @@ class ModSingel extends Component {
                     </div>
                     {Object.keys(val?.eventObj || {})?.length && l?.label === 'assetName' ? (
                       <div className={styles.listCenter_slide_right}>
-                        {Object.keys(val?.eventObj || {})?.map((v, index) => (
-                          <MyIcon
-                            type={MARKER_LABEL_ICON[v]?.iconName || ''}
-                            className={styles.allIcon}
-                            style={{
-                              color: MARKER_LABEL_ICON[v]?.color || '',
-                              border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
-                              width: '14px',
-                              height: '14px',
-                            }}
-                            key={index}
-                          />
-                        ))}
+                        {Object.keys(MARKER_LABEL_ICON)?.map((v, index) => {
+                          if (!val?.eventObj[v]?.length) return;
+
+                          return (
+                            <MyIcon
+                              type={MARKER_LABEL_ICON[v]?.iconName || ''}
+                              className={styles.allIcon}
+                              style={{
+                                color: MARKER_LABEL_ICON[v]?.color || '',
+                                border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
+                                width: '14px',
+                                height: '14px',
+                              }}
+                              key={index}
+                            />
+                          );
+                        })}
                       </div>
                     ) : null}
                   </div>

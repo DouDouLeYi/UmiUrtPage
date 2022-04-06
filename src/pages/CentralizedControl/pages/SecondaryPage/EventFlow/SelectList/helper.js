@@ -7,8 +7,8 @@ const SORT_LIST = [
 
 const KEYS_TYPE = {
   assetType: 'assetType',
-  status: 'eventState',
-  type: 'eventType',
+  status: 'eliminateStatus',
+  type: 'workType',
   asset: 'assetNum',
 };
 
