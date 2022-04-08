@@ -570,7 +570,7 @@ class PhotovoltaicBody extends React.Component {
           this._ClickHandler('-');
         }
         const scaleObj = { 4683: 1.6, 4691: 1.5, 5276: 1.3 };
-        if (scaleObj[menuDefault]) {
+        if (other !== undefined && scaleObj[menuDefault]) {
           this.state.stage.zoomIn(scaleObj[menuDefault]);
         }
       }

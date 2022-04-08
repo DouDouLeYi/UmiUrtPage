@@ -152,8 +152,8 @@ class GFdetail extends Component {
                 <div className={styles.Normal_content_head}>
                   <h2>
                     {nodeDetailData
-                      ? nodeDetailData.errorMessageBody.errorMessage
-                        ? nodeDetailData.errorMessageBody.messageTime
+                      ? nodeDetailData?.errorMessageBody?.errorMessage
+                        ? nodeDetailData?.errorMessageBody?.messageTime
                         : '暂无信息'
                       : '暂无信息'}
                   </h2>
@@ -163,8 +163,8 @@ class GFdetail extends Component {
                   <div className={styles.Normal_content_body1}>
                     {/* {nodeDetailData.errorMessageBody.errorMessage} */}
                     {nodeDetailData
-                      ? nodeDetailData.errorMessageBody.messageTime
-                        ? nodeDetailData.errorMessageBody.errorMessage
+                      ? nodeDetailData?.errorMessageBody?.messageTime
+                        ? nodeDetailData?.errorMessageBody?.errorMessage
                         : '暂无信息'
                       : '暂无信息'}
                   </div>

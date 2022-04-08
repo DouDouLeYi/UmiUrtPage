@@ -624,10 +624,16 @@ export default class CrystalBall extends controlMainBasePage {
             {
               <Select
                 defaultValue={menuDefault}
-                // style={{ width: 150 }}
+                style={{ minWidth: '120px' }}
+                optionFilterProp="children"
+                showSearch
+                placeholder="请输入名称"
                 dropdownMatchSelectWidth={false}
                 className={styles.head_select_1}
                 onChange={this._onCascaderChange.bind(this)}
+                filterOption={(input, option) => {
+                  return option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0;
+                }}
                 key={menuDefault}
                 getPopupContainer={(triggerNode) => triggerNode.parentNode}
               >
