@@ -22,7 +22,7 @@ export default [
         name: 'draw',
         path: '/powerDistributionConfig',
         title: '变配电配置',
-        component: '@/pages/Sugar/TransformerDistribution',
+        component: '@/pages/TransformerDistribution/index',
       },
       {
         name: 'draw',

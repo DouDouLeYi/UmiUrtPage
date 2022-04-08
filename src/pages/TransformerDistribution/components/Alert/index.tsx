@@ -1,7 +1,7 @@
 import { Modal } from 'antd';
-import { ExclamationCircleOutlined } from '#/utils/antdIcons';
+import { ExclamationCircleOutlined } from '#/utils/antdIcons.js';
 
-const msgConent = function (msg) {
+const msgConent = function (msg: string) {
   const arr = msg.split('*');
   if (arr.length === 1) {
     return msg;

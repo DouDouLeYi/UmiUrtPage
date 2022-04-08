@@ -28,9 +28,11 @@ export default function IndexPage(props: IPageProps) {
   // 禁用默认右键事件
   useEffect(() => {
     document.oncontextmenu = () => false;
+    window.onbeforeunload = () => false;
     emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
       document.oncontextmenu = () => true;
+      window.onbeforeunload = () => true;
       emitter.removeListener('onChangeMnue', _onHandleResize);
     };
   }, []);

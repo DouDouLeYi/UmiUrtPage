@@ -17,7 +17,7 @@ import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
-import alert from '../../../components/AddComponent/alert';
+import alert from '@/pages/TransformerDistribution/components/Alert';
 
 interface IState {
   deptNum?: string | undefined;
