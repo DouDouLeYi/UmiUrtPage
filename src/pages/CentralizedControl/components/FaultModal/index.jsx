@@ -62,9 +62,9 @@ class FaultModal extends Component {
         controlActiveData: {},
         eventSelectData: {
           assetNum: '',
-          assetType: 'all',
-          eventState: curObj?.eventState || 'all',
-          eventType: curObj?.eventType || 'all',
+          thirdClass: 'all',
+          eliminateStatus: curObj?.eventState || 'all',
+          workType: curObj?.eventType || 'all',
         },
         apiParams: {
           eventState: curObj?.eventState || 'all',

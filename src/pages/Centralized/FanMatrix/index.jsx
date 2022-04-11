@@ -10,6 +10,7 @@ import { LoadingRender, ErrorRender, EmptyRender } from '#/base/TMainBasePage';
 import { MATRIX_FAN_OPERATE_ENUM } from '@/pages/Centralized/FanMatrix/TRDraught/helper';
 import PropTypes from 'prop-types';
 import { draught } from './draught';
+import CarouselC from '@/pages/Centralized/FanMatrix/Carousel/index';
 
 const FanMatrix = (props) => {
   const [isFist, onChangeFist] = useState(true);
@@ -111,7 +112,7 @@ const FanMatrix = (props) => {
         getViewType={getViewType}
         changeStatus={props.changeStatus}
       />
-      {carouselClass.isShow ? <AnimateC /> : null}
+      {carouselClass.isShow ? <AnimateC Com={CarouselC} /> : null}
     </div>
   );
 };

@@ -4,11 +4,13 @@ import { useSetState } from 'ahooks';
 import { getAssetWorkTracking } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
+import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
 import { isTRDate } from '#/utils/attribute';
 import moment from 'moment';
+import { eventSecondSelectCodeModal } from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow/helper';
 
 const EVENT_TYPE_ENUM = [
   {
@@ -28,6 +30,30 @@ const EVENT_TYPE_ENUM = [
     name: '工作票',
   },
 ];
+let eventProps = {
+  equipmentType: 'EventEn',
+  value: '事件',
+  SheBei: 'all',
+  dicUrl: '/common-monitor/common/jobTracking/getAssetWorkTracking',
+  eventSelectData: {
+    assetNum: '',
+    thirdClass: '',
+    eliminateStatus: 'notEliminated',
+    workType: 'fault',
+  },
+  apiParams: {
+    eventState: 'notEliminated',
+    eventType: 'fault',
+    assetType: '',
+    assetNum: '',
+    modularCode: 'CommonJobTrackingTwo',
+  },
+  displaySelectList: [
+    eventSecondSelectCodeModal.status,
+    eventSecondSelectCodeModal.type,
+    eventSecondSelectCodeModal.time,
+  ],
+};
 const SideCzgz = forwardRef((props) => {
   const [state, setState] = useSetState({
     spinLoading: true,
@@ -35,10 +61,21 @@ const SideCzgz = forwardRef((props) => {
     activeEventType: EVENT_TYPE_ENUM[0]?.code,
     dataObj: {},
     headerDataObj: {},
+    isChoice: true,
+    eventProps,
   });
 
   const onInit = async (eventType = '') => {
     const activeAsset = props?.activeAsset || currency?.activeAsset || {};
+    eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
+    eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
+    eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
+    eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
+
+    setState({
+      eventProps,
+    });
+    if (props?.apiParams?.modularCode !== 'CommonJobTracking') return;
     const params = {
       assetNum: activeAsset?.assetNum || '',
       assetType: activeAsset?.thirdClass || '',
@@ -65,10 +102,12 @@ const SideCzgz = forwardRef((props) => {
         spinLoading: false,
         dataObj,
         headerDataObj,
+        isChoice: false,
       });
     } else {
       setState({
         spinLoading: false,
+        isChoice: false,
         errMessage: res?.message || '请求接口失败',
       });
     }
@@ -79,9 +118,11 @@ const SideCzgz = forwardRef((props) => {
   }, []);
 
   const eventTypeChange = (obj = {}) => {
+    if (state.isChoice) return;
     setState({
       activeEventType: obj?.code || '',
       spinLoading: true,
+      isChoice: true,
     });
     onInit(obj?.code || '');
   };
@@ -90,7 +131,11 @@ const SideCzgz = forwardRef((props) => {
     if (state.spinLoading) return <SpinLoading />;
     if (!Object.keys(state.dataObj)?.length)
       return (
-        <Empty description="暂无数据" image={ImageRes.work_empty} style={{ marginTop: '20%' }} />
+        <Empty
+          description="暂无数据"
+          image={ImageRes.work_empty}
+          imageStyle={{ height: '80px', marginTop: '5%' }}
+        />
       );
     return (
       <div className={styles.container_list}>
@@ -116,15 +161,19 @@ const SideCzgz = forwardRef((props) => {
     );
   };
 
+  if (props?.apiParams?.modularCode !== 'CommonJobTracking')
+    return <EventFlow {...eventProps} {...props} />;
   return (
     <div className={styles.container}>
       <div className={styles.container_header}>
         {EVENT_TYPE_ENUM.map((e) => {
           return (
             <div
-              className={`${styles.container_header_slide} ${
-                e?.code === state.activeEventType ? styles.container_header_activeSlide : ''
-              }`}
+              className={`
+                ${styles.container_header_slide}
+                ${e?.code === state.activeEventType ? styles.container_header_activeSlide : ''}
+                ${state.isChoice ? styles.container_header_noSlide : ''}
+              `}
               key={e?.code}
               onClick={() => eventTypeChange(e)}
             >

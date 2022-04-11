@@ -46,7 +46,7 @@ export default class EventFlow extends Component {
   handleChange = (slide, option) => {
     let _eventSelectData = { ...this.state.eventSelectData },
       _keys = option?.code;
-    if (_keys === 'assetType') {
+    if (_keys === 'thirdClass') {
       _eventSelectData = { ...this.state.eventSelectData, assetNum: 'all' };
     }
     _eventSelectData[_keys] = option?.value || '';
@@ -135,7 +135,7 @@ export default class EventFlow extends Component {
             if (ele?.isEquipment) {
               number = item.list.length - 1;
             }
-            const title = ele?.isNumber ? `${ele.title}(${number})` : ele.title;
+            const title = ele?.isNumber ? `${ele?.title || ''}(${number})` : ele?.title || '';
             return (
               <Option
                 className={`${styles.selectlist_select_option}`}
@@ -156,22 +156,18 @@ export default class EventFlow extends Component {
     let assetList = [{ nType: 'all', title: '设备', isEquipment: true, isNumber: true }];
     let isTime = displaySelectList.includes(eventSecondSelectCodeModal.time);
 
-    Object.values(currency?.assetObj || {})?.forEach((a) =>
-      assetList.push({ ...a, title: a?.assetName || '', nType: a?.assetNum || '' }),
+    Object.values(currency?.assetObj || {})?.forEach(
+      (a) =>
+        (a?.thirdClass === eventSelectData?.thirdClass || eventSelectData?.thirdClass === 'all') &&
+        assetList.push({ ...a, title: a?.assetName || '', nType: a?.assetNum || '' }),
     );
-    if (assetList.length > 0 && eventSelectData?.assetType !== 'all') {
-      assetList = assetList?.map((a) => {
-        if (a?.nType === 'all' || a?.thirdClass === eventSelectData?.assetType)
-          return { ...a, title: a?.assetName || '', nType: a?.assetNum || '' };
-      });
-    }
 
     return (
       <div className={`${styles.selectlist}`}>
         {headerList.map((item, index) => {
           return this._onOptionRender(item, index);
         })}
-        {assetList.length > 0
+        {displaySelectList?.includes('asset') && assetList.length > 0
           ? this._onOptionRender({ code: 'assetNum', isNumber: false, list: assetList }, 99)
           : null}
         {isTime ? (

@@ -49,6 +49,19 @@ const Side = (props) => {
   };
 
   useEffect(() => {
+    const { optionPageInfo = {} } = props;
+    let sideCodeModalData = { ...state.sideCodeModalData };
+    if (optionPageInfo?.deptViewType !== 'DeptView') {
+      sideCodeModalData.StationMonitor.czxx.Com = SideCzxx;
+      sideCodeModalData.StationMonitor.czxx.isActive = true;
+      sideCodeModalData.StationMonitor.czxx.name = '地图缩略图';
+    }
+    setState({
+      sideCodeModalData,
+    });
+  }, [props?.optionPageInfo]);
+
+  useEffect(() => {
     emitter.on('visualMapData', getSideVisualMapData);
     emitter.on('onDeptDatas', getDeptMqttDataSide);
     return () => {
@@ -104,6 +117,7 @@ const Side = (props) => {
   }, [state.amapZoom]);
 
   const renderSideHeader = (slide = {}) => {
+    const { optionPageInfo = {} } = props;
     return (
       <div className={styles.container_slide_header}>
         <div className={styles.csh_left}>
@@ -113,6 +127,7 @@ const Side = (props) => {
           ) : null}
           {slide?.isAmap &&
           state.activeDeptType === 'StationMonitor' &&
+          optionPageInfo?.deptViewType === 'DeptView' &&
           Object.keys(currency.assetObj)?.length ? (
             <div onClick={() => overViewChange(slide)} className={styles.csh_left_inner}>
               {slide?.name || '场站信息'}
@@ -127,7 +142,6 @@ const Side = (props) => {
   const renderSideCom = (m = '') => {
     const slide = state.sideCodeModalData[state.activeDeptType][m] || {},
       Com = slide?.Com || null;
-
     return (
       <div className={styles.container_slide} key={m}>
         {renderSideHeader(slide)}

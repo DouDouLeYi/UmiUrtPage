@@ -3,12 +3,13 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  margin: auto;
   padding-top: 20px;
+  padding-left: 6%;
   overflow: hidden;
   user-select: none;
   &_parts {
     flex-shrink: 0;
+    width: 60%;
     height: 30px;
     font-size: 16px;
     line-height: 25px;
@@ -24,7 +25,7 @@
   &_tabs {
     display: flex;
     flex-shrink: 0;
-    width: 100%;
+    width: 60%;
     height: 36px;
     margin-bottom: 40px;
     overflow: hidden;
@@ -53,7 +54,7 @@
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    width: 100%;
+    width: 60%;
     overflow: hidden;
     &_line {
       flex-shrink: 0;
@@ -67,6 +68,7 @@
   width: 100%;
   height: 100%;
   margin: auto;
+  padding-left: 24%;
   user-select: none;
   &_header {
     flex-shrink: 0;
@@ -89,6 +91,7 @@
   &_content {
     display: flex;
     flex-grow: 1;
+    justify-content: center;
     overflow: hidden;
   }
   &_left {
@@ -204,12 +207,16 @@
     border-color: #18a0fb;
   }
 }
+.staticonContainernoPad {
+  padding-left: 0;
+}
 .centerContainer {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
   margin: auto;
+  padding-left: 24%;
   user-select: none;
   &_top {
     font-weight: bold;
@@ -325,4 +332,7 @@
     height: 100%;
     padding-top: 50px;
   }
+}
+.centerContainernoPad {
+  padding-left: 0;
 }

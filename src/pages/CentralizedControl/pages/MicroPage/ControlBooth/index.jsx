@@ -42,23 +42,11 @@ const ControlSlide = (props = {}) => {
   };
 
   const countChange = (obj = {}) => {
-    const Comps = controlCodeHocModal[obj?.label]?.Comps || null,
-      parentEventType = eventIdModal.workType[obj?.parentId],
-      workType = eventIdModal.workType[obj?.id];
+    const Comps = controlCodeHocModal[`${obj?.groupCode}${obj?.label}`]?.Comps || null,
+      assetType = eventIdModal.assetType[obj?.label],
+      workType = eventIdModal.workType[obj?.label];
 
-    if (Comps) {
-      hocModal.show(
-        {
-          title: obj?.name || '风机',
-          closeIcon: ImageRes.close,
-          type: '',
-          columns,
-          controlActiveData: obj,
-          ...(controlCodeHocModal[obj?.label] || {}),
-        },
-        Comps,
-      );
-    } else if (workType || parentEventType) {
+    if (obj?.groupCode === 'event' && obj?.label !== 'limitRun') {
       hocModal.show(
         {
           title: '事件',
@@ -66,20 +54,32 @@ const ControlSlide = (props = {}) => {
           controlActiveData: obj,
           eventSelectData: {
             assetNum: '',
-            assetType: parentEventType ? obj?.label : 'all',
-            eventState: 'notEliminated',
-            eventType: workType || parentEventType,
+            thirdClass: assetType ? assetType : 'all',
+            eliminateStatus: 'notEliminated',
+            workType: workType ? workType : currency.controlBoothObj[obj?.parentId]?.label,
           },
           apiParams: {
             eventState: 'notEliminated',
-            eventType: workType || parentEventType,
-            assetType: parentEventType ? obj?.label : 'all',
+            eventType: workType ? workType : currency.controlBoothObj[obj?.parentId]?.label,
+            assetType: assetType ? assetType : 'all',
             deptNum: Object.keys(props?.selectDeptObj || {})[0] || '',
             modularCode: 'CommonJobTrackingTwoPagesEvent',
           },
           ...controlCodeHocModal.EventEn,
         },
         controlCodeHocModal.EventEn.children.Comps,
+      );
+    } else if (Comps) {
+      hocModal.show(
+        {
+          title: obj?.assetName || '风机',
+          closeIcon: ImageRes.close,
+          type: '',
+          columns,
+          controlActiveData: obj,
+          ...(controlCodeHocModal[`${obj?.groupCode}${obj?.label}`] || {}),
+        },
+        Comps,
       );
     }
   };

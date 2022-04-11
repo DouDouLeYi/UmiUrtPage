@@ -112,6 +112,11 @@ class TabsBase extends React.Component {
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
               menuCode={this.props?.menuCode || ''}
+              style={{
+                position: 'absolute',
+                width: '64%',
+                height: '70%',
+              }}
               ref={this.comRef}
             />
           ) : null}

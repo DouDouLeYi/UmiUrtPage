@@ -1,7 +1,5 @@
 import React, { Component } from 'react';
 import styles from './index.less';
-import Animate from 'rc-animate';
-import CarouselC from '@/pages/Centralized/FanMatrix/Carousel/index';
 
 const autoplaySpeed = 1000 * 20;
 export default class AnimateC extends Component {
@@ -58,11 +56,12 @@ export default class AnimateC extends Component {
   };
 
   render() {
+    const { moveStop } = this.state;
+    const { Com } = this.props;
+    if (!moveStop) return null;
     return (
-      <div className={`${styles.animate}`}>
-        <Animate component="" transitionName="fade">
-          {this.state.moveStop ? <CarouselC autoplaySpeed={autoplaySpeed} /> : null}
-        </Animate>
+      <div className={styles.animate}>
+        <Com autoplaySpeed={autoplaySpeed} />
       </div>
     );
   }

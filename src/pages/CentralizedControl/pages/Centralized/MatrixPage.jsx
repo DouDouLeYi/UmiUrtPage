@@ -1,4 +1,12 @@
-import React, { Fragment, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, {
+  Fragment,
+  useEffect,
+  useRef,
+  memo,
+  forwardRef,
+  useImperativeHandle,
+  useState,
+} from 'react';
 import styles from './style.less';
 import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
@@ -11,16 +19,141 @@ import {
   MARKER_LABEL_ICON,
 } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
-import { useSetState, useSize } from 'ahooks';
+import { useInterval, useSetState, useSize } from 'ahooks';
 import Empty from '#/components/Empty';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
-import emitter from '#/utils/events';
+// import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
 import { controlCodeHocModal } from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth/helper';
+import AnimateC from '@/components/Animate';
+import _ from 'lodash';
+import QueueAnim from 'rc-queue-anim';
 
 const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
 });
+
+let timer = null;
+const CarouselC = (props) => {
+  const [autoplaySpeed] = useState(props.autoplaySpeed || 1000 * 3);
+  const [modSingelSize, setModSingelSize] = useState(null);
+  const [list, setList] = useState(null);
+  const [_index_, setIndx] = useState(0);
+  const carousel = useRef(null);
+
+  const setAutoplay = async (play = false) => {
+    if (play) {
+      timer = setTimeout(() => {
+        carousel?.current?.autoPlay();
+      }, 1000);
+    } else {
+      await carousel?.current?.innerSlider?.pause('paused');
+    }
+  };
+
+  useEffect(async () => {
+    const modSingelSize1 = itemSize(props.size, true);
+    setModSingelSize(modSingelSize1);
+    let wNum = Math.floor(props.size.width / modSingelSize1.width),
+      hNum = Math.floor((props.size.height - 44) / modSingelSize1.height) + 1;
+    let num = wNum * hNum,
+      filterRectangleList = Object.values(props?.assetObj || {})?.filter(
+        (a) => a?.thirdClass === 'G0001',
+      ),
+      list1 = {};
+    await _.map(filterRectangleList, (_t, _i) => {
+      let pageKey = Math.floor(_i / num);
+      list1[pageKey] = [].concat(list1[pageKey] || [], [_t]);
+    });
+    list1 = await _.map(list1, (_t) => {
+      return _.chunk([..._t], wNum);
+    });
+    setList(list1);
+    await setAutoplay(true);
+    return () => {
+      clearTimeout(timer);
+      timer = null;
+    };
+  }, []);
+
+  useInterval(() => {
+    if (_index_ >= list?.length - 1) {
+      setIndx(0);
+    } else {
+      let ind = _index_;
+      ind += 1;
+      setIndx(ind);
+    }
+  }, autoplaySpeed);
+
+  const renderLiseSlide = (dom) => {
+    return (
+      <div key={_index_} className={`${styles.carousel_slide}`}>
+        {dom}
+      </div>
+    );
+  };
+
+  const renderPageSlide = (slist = [], isCarousel) => {
+    return slist.map((val, index) => {
+      return (
+        <div className={`${styles.csw_slide}`} key={index}>
+          {val.map((_t, _i) => {
+            return (
+              <Fragment key={`re${_i}`}>
+                <ModSingel
+                  val={_t || {}}
+                  isCarousel={isCarousel}
+                  height={modSingelSize.height}
+                  width={modSingelSize.width}
+                  key={val}
+                />
+              </Fragment>
+            );
+          })}
+        </div>
+      );
+    });
+  };
+
+  const renderQueueAnim = (slist = []) => {
+    let isCarousel = false;
+    return (
+      <div
+        className={`${styles.carousel_slide_wrap} ${
+          isCarousel ? styles.carousel_slide_otherwrap : ''
+        }`}
+      >
+        <QueueAnim
+          className={`${styles.animate_wrap}`}
+          type={['left', 'right']}
+          ease={['easeOutQuart', 'easeInOutQuart']}
+        >
+          {renderPageSlide(slist, isCarousel).map((_t, _i) => (
+            <div key={_i}>{_t}</div>
+          ))}
+        </QueueAnim>
+      </div>
+    );
+  };
+
+  const emptyDom = () => {
+    return (
+      <Empty isBorder={false} isLight={true} icon={ImageRes.work_empty} description="暂无数据" />
+    );
+  };
+
+  const renderCarouselDOM = () => {
+    if (list) {
+      let domList = renderQueueAnim(list[_index_]);
+      return renderLiseSlide(domList);
+    }
+    return emptyDom();
+  };
+
+  return <div className={styles.carousel}>{renderCarouselDOM()}</div>;
+};
+const ChildC = memo(CarouselC);
 
 const MatrixPage = forwardRef((props = {}, ref) => {
   const { selectDeptObj = {}, menuCode = '' } = props;
@@ -61,20 +194,20 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     });
   };
 
-  const matrixSetData = () => {
-    initEventCount();
-    setState({
-      statusObj: currency?.statusObj[deptN] || {},
-      assetObj: currency?.assetObj || {},
-      deptObj: currency?.deptObj[deptN] || {},
-    });
-  };
+  // const matrixSetData = () => {
+  //   initEventCount();
+  //   setState({
+  //     statusObj: currency?.statusObj[deptN] || {},
+  //     assetObj: currency?.assetObj || {},
+  //     deptObj: currency?.deptObj[deptN] || {},
+  //   });
+  // };
 
   useEffect(() => {
     initEventCount();
-    emitter.on('onDeptDatas', matrixSetData);
+    // emitter.on('onDeptDatas', matrixSetData);
     return () => {
-      emitter.off('onDeptDatas', matrixSetData);
+      // emitter.off('onDeptDatas', matrixSetData);
       currency.setActiveAsset();
     };
   }, []);
@@ -117,9 +250,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
         controlActiveData: obj,
         eventSelectData: {
           assetNum: '',
-          assetType: 'all',
-          eventState: 'notEliminated',
-          eventType: obj?.key || 'all',
+          thirdClass: 'all',
+          eliminateStatus: 'notEliminated',
+          workType: obj?.key || 'all',
         },
         apiParams: {
           eventState: 'notEliminated',
@@ -161,7 +294,8 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       <div className={styles.container_header}>
         <div className={styles.container_header_left}>
           <div className={styles.chl_name}>
-            <span>风机</span>({Object.keys(assetObj || {})?.length || 0})
+            <span>风机</span>(
+            {Object.values(assetObj || {})?.filter((a) => a?.thirdClass === 'G0001')?.length || 0})
           </div>
           <div className={styles.chl_status}>
             {Object.keys(showStatusObj)?.map((s) => {
@@ -259,23 +393,21 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   const renderTangler = (s) => {
     const { assetObj = {}, activeStatus = {} } = state;
     const { height, width } = itemSize(s);
-    const assetList = Object.keys(assetObj || {});
+    const assetList = Object.values(assetObj || {})?.filter((a) => a?.thirdClass === 'G0001');
     if (!assetList?.length)
       return (
         <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
       );
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
-      return assetList?.map((val) => {
-        const itemData = assetObj[val];
-        if (!itemData) return;
+      return assetList?.map((itemData) => {
         if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
         return (
-          <Fragment key={val}>
+          <Fragment key={itemData?.assetNum}>
             <ModSingel
               val={itemData}
               height={height}
               width={width}
-              key={val}
+              key={itemData?.assetNum}
               handelTab={handelTab}
               isShowFloat={true}
               singelShow={state.selectAsset}
@@ -285,6 +417,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       });
     } else {
       return Object.keys(state?.deptObj?.line || {}).map((d) => {
+        if (!d) return;
         const lineSlide = state?.deptObj?.line[d];
         if (!lineSlide) return;
         return (
@@ -292,7 +425,6 @@ const MatrixPage = forwardRef((props = {}, ref) => {
             <div className={styles.cll_header}>
               <span className={styles.cll_header_name}>
                 {lineSlide?.name || ''}
-
                 <span onClick={() => showFun(lineSlide)}>
                   <img
                     className={styles.chn_img}
@@ -308,7 +440,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                     <div key={t} className={styles.chc_slide}>
                       {sumSlide?.name || t}:{' '}
                       <span className={styles.chc_slide_num}>
-                        {sumSlide?.sum || 0}
+                        {sumSlide?.average
+                          ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
+                          : sumSlide?.sum || 0}
                         {sumSlide?.unitName || ''}
                       </span>
                     </div>
@@ -344,12 +478,24 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     }
   };
 
+  const renderAnimateCom = (cProps) => {
+    return (
+      <div className={styles.animacontainer}>
+        {renderHeader()}
+        <ChildC size={size} assetObj={state.assetObj} {...cProps} />
+      </div>
+    );
+  };
+
   return (
     <div className={styles.container}>
       {renderHeader()}
       <div className={styles.container_list} ref={boxRef}>
         {size?.height ? renderTangler(size) : null}
       </div>
+      {state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE ? (
+        <AnimateC Com={renderAnimateCom} />
+      ) : null}
     </div>
   );
 });

@@ -86,7 +86,11 @@ class CenterMonitor extends TRTabsBaseComponent {
   render() {
     const { showAsset = {}, breadcrumb = {} } = this.state;
     return (
-      <div className={styles.centerContainer}>
+      <div
+        className={`${styles.centerContainer} ${
+          showAsset?.assetNum ? styles.centerContainernoPad : ''
+        }`}
+      >
         {showAsset?.assetNum ? (
           <div className={styles.centerContainer_top}>
             <div className={styles.centerContainer_top_name}>

@@ -99,7 +99,11 @@ class StationMonitor extends TRTabsBaseComponent {
   render() {
     const { spinLoading, showAsset = {} } = this.state;
     return (
-      <div className={styles.staticonContainer}>
+      <div
+        className={`${styles.staticonContainer} ${
+          showAsset?.assetNum ? styles.staticonContainernoPad : ''
+        }`}
+      >
         {showAsset?.assetNum ? (
           <div className={styles.staticonContainer_header}>
             <div className={styles.staticonContainer_header_name}>{showAsset?.assetName || ''}</div>

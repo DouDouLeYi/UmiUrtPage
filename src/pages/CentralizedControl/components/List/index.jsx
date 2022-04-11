@@ -174,10 +174,13 @@ class List extends React.Component {
     if (!this.props?.asset) {
       deptNumList = Object.keys(this.props?.selectDeptObj || {});
     }
-    this.init(deptNumList);
+    this.init([], deptNumList);
   };
 
-  init = async (deptNumList, obj = {}) => {
+  init = async (assetNumList, deptNumList, obj = {}) => {
+    this.setState({
+      spinLoading: true,
+    });
     const params = {
       modularCode: this.props?.apiParams?.modularCode || '',
       assetNumList: this.state.assetNumList,
@@ -226,7 +229,7 @@ class List extends React.Component {
       <>
         <span className={styles.list_slide_tit}>
           {slide?.name || ''}
-          {flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status
+          {(flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status) && slide?.unitName
             ? `(${slide?.unitName || ''})`
             : null}
         </span>

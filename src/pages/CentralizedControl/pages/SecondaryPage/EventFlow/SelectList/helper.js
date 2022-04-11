@@ -6,7 +6,7 @@ const SORT_LIST = [
 ];
 
 const KEYS_TYPE = {
-  assetType: 'assetType',
+  assetType: 'thirdClass',
   status: 'eliminateStatus',
   type: 'workType',
   asset: 'assetNum',
@@ -18,7 +18,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
     return {
       code: KEYS_TYPE[n],
       list: data
-        .filter((f) => f.type === n)
+        .filter((f) => f.type === KEYS_TYPE[n])
         .map((m) => {
           if (m.code === 'all') {
             return {

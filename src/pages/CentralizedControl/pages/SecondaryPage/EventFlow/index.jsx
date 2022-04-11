@@ -292,7 +292,6 @@ export default class EventFlow extends React.Component {
       });
     }
     let params = { ...apiParams, ...eventSelectData, current, size };
-    // console.log(this.props, this.state);
     let res = await getRequestByFormId(dicUrl, { ...params }, 'POST');
     if (res && res.statusCode === HttpCode.SUCCESS) {
       this.isReceiveMQTT = false;
@@ -508,7 +507,7 @@ export default class EventFlow extends React.Component {
   };
 
   render() {
-    const { pageType = '', id = 0, displaySelectList = [] } = this.props;
+    const { pageType = '', id = 0, displaySelectList = [], style = {} } = this.props;
     let {
       spinLoding,
       errorMsg,
@@ -526,6 +525,7 @@ export default class EventFlow extends React.Component {
         className={`${styles.eventflow} ${
           pageType === STATIC_CODE.STATIC_TABS ? styles.eventflow_noMar : ''
         }`}
+        style={style}
       >
         {errorMsg ? (
           this.renderEnpty(errorMsg)

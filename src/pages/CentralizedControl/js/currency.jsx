@@ -23,6 +23,7 @@ class Currency {
     this.activeAsset = null; // 选中的设备
     this.activeControlInfo = {}; // 选中的控制台数据
     this.defaultActiveControlInfo = {};
+    this.jiDianXianLu = [];
   }
 
   setZuChuanData = (list = [], obj) => {
@@ -85,7 +86,7 @@ class Currency {
     return { comLoading: this.spinLoading };
   };
 
-  /** TODO keyList
+  /**
    * 获取场列表
    * @param params 接口入参
    * @param keyList 集电线路总值计算需要的code
@@ -94,12 +95,13 @@ class Currency {
   getDeptList = async (
     params = {},
     keyList = [
-      { label: 'daily_power1', name: '容量', unitName: 'MW' },
-      { label: 'WT1', name: '平均风速', unitName: 'm/s' },
-      { label: 'WT51', name: '总有功', unitName: 'MW' },
-      { label: 'WT3', name: '日发电量', unitName: '万kWh' },
+      { label: 'eDingGongLv', name: '容量', unitName: 'MW' },
+      { label: 'FJ_wind_speed', name: '平均风速', unitName: 'm/s', average: true },
+      { label: 'FJ_P', name: '总有功', unitName: 'MW' },
+      { label: 'FJ_power_day', name: '日发电量', unitName: '万kWh' },
     ],
   ) => {
+    this.jiDianXianLu = keyList;
     this.spinLoading = true;
     this.deptObj = {};
     this.assetObj = {};
@@ -120,7 +122,7 @@ class Currency {
         deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
         deptDataList?.forEach((s) => {
           const { deviceData = {}, ...assetRest } = s;
-          const { assetNum = '', jiDianXianLu = null, jiDianXianLuDesc = '', eventInfo = [] } =
+          const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
             deviceData || {};
           // 求所有事件↓↓↓↓↓↓↓↓↓↓
           let eventObj = {};
@@ -318,9 +320,8 @@ Currency.prototype.upData = function () {
 };
 
 Currency.prototype.monitorMqtt = function (res = [], topic) {
+  if (this.spinLoading) return;
   // 更新数据
-  if (this.isMQTT) return;
-  this.isMQTT = true;
   switch (topic) {
     case 'alertMessage': // 事件信息
       res?.forEach((n) => {
@@ -342,8 +343,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       res?.forEach((n) => {
         const { assetNum = '', deptNum = '', label = '', value = '' } = n;
         if (assetNum && this.assetObj[assetNum]) {
-          // TODO 计算集电线路
-          if ([].includes(label)) {
+          if (this.jiDianXianLu?.filter((j) => j?.label === label)?.length) {
             this.deptObj[this.assetObj[assetNum]?.deptNum].line[
               this.assetObj[assetNum]?.jiDianXianLu
             ].theSum[label].sum -= this.assetObj[assetNum][label];
@@ -372,6 +372,8 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
   }
+  if (this.isMQTT) return;
+  this.isMQTT = true;
   this.times = setTimeout(() => {
     this.isMQTT = false;
     this.upData();
@@ -392,6 +394,7 @@ Currency.prototype.destroy = function () {
   this.activeAsset = null; // 选中的设备
   this.activeControlInfo = {};
   this.defaultActiveControlInfo = {};
+  this.jiDianXianLu = [];
   this.times = null;
   this.isMQTT = false;
 

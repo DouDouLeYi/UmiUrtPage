@@ -106,7 +106,7 @@ class TableListCom extends React.Component {
                                     </>
                                   ) : (
                                     <div>
-                                      {item[_key] || ''}
+                                      {item[_key] || '- -'}
                                       {Object.keys(item?.eventObj?.limitRun || {})?.length &&
                                       key === 'name' ? (
                                         <img

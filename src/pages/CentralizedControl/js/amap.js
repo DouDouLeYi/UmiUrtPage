@@ -39,10 +39,17 @@ export function _renderMarkerContent(obj = {}, option = {}) {
 }
 
 export function _renderMarkerText(curData = {}, option = {}) {
-  const asset = currency?.assetObj[curData?.assetNum] || {};
+  const asset = currency?.assetObj[curData?.assetNum] || {},
+    isG = asset?.thirdClass === 'G0001';
   let dom = `<div class=${styles.marker_content_text} style="color: ${
     REVEAL_DATA[asset?.status]?.color || '#ffffff'
-  }">${asset[option?.showCode?.value] || ''}${option?.showCode?.unitName || ''}</div>`;
+  }">${
+    isG
+      ? option?.showCode?.value
+        ? asset[option?.showCode?.value] || '- -'
+        : ''
+      : asset?.assetName || ''
+  }${isG ? option?.showCode?.unitName || '' : ''}</div>`;
   return dom;
 }
 
@@ -76,7 +83,7 @@ export function _renderMarkerInfo(curData = {}) {
 <div class=${styles.mci_top}>
 <div class=${styles.mci_top_name}>
 <span style='color: ${REVEAL_DATA[asset?.status]?.color || REVEAL_DATA.run.color}'>
-${curData?.assetName || ''}
+${asset?.assetName || ''}
 ${
   asset?.eventObj?.limitRun?.length
     ? `<img class="${styles.mtn_xdyx}" src=${MARKER_LABEL_ICON?.limitRun?.icon || ''} />`
@@ -116,8 +123,8 @@ ${Object.keys(asset?.eventObj || {})
 </div>
 </div>
 ${
-  curData?.modelInfo?.length
-    ? curData?.modelInfo
+  asset?.modelInfo?.length
+    ? asset?.modelInfo
         ?.map((m) => {
           return `<div class=${styles.mci_modal} key=${m?.unitName}>
 <span>${m?.name || ''}</span>

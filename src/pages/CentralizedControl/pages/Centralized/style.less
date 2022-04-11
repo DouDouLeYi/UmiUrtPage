@@ -1,3 +1,10 @@
+.animacontainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
 .container {
   position: relative;
   display: flex;
@@ -157,6 +164,7 @@
     flex-wrap: wrap;
     align-content: flex-start;
     width: 100%;
+    overflow: hidden auto;
     &_line {
       width: 100%;
       .cll_header {
@@ -272,6 +280,32 @@
   }
 }
 .spinLoading {
+  width: 100%;
+  height: 100%;
+}
+.carousel {
+  background: #222629;
+  .w_h();
+  &_slide {
+    width: calc(100% - 5px);
+    margin-left: 5px;
+    .w_h();
+    &_wrap {
+      pointer-events: none;
+      .animate_wrap {
+        .w_h();
+      }
+      .csw_slide {
+        display: flex;
+        width: 100%;
+      }
+    }
+    &_otherwrap {
+      height: calc(100% - 44px);
+    }
+  }
+}
+.w_h {
   width: 100%;
   height: 100%;
 }

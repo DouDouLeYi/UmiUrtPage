@@ -2,10 +2,10 @@ import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow'
 import TableListCom from '@/pages/CentralizedControl/components/TableList';
 
 export const controlCodeHocModal = {
-  G0001: {
+  deviceG0001: {
     Comps: TableListCom,
   },
-  limitRun: {
+  eventlimitRun: {
     Comps: TableListCom,
   },
   EventEn: {
@@ -21,17 +21,21 @@ export const controlCodeHocModal = {
 
 export const eventIdModal = {
   workType: {
-    14: 'fault',
-    17: 'alert',
-    20: 'defect',
-    23: 'workTicket',
+    fault: 'fault',
+    alert: 'alert',
+    defect: 'defect',
+    workTicket: 'workTicket',
+  },
+  assetType: {
+    G0001: 'G0001',
+    SYZ01: 'SYZ01',
   },
 };
 
 export const columns = [
   {
     title: '名称',
-    key: 'name',
+    key: 'assetName',
     unit: '',
   },
   {
@@ -41,22 +45,22 @@ export const columns = [
   },
   {
     title: '环境温度',
-    key: 'WT1',
+    key: 'FJ_temp',
     unit: '℃',
   },
   {
     title: '实时风速',
-    key: 'WT2',
+    key: 'FJ_wind_speed',
     unit: 'm/s',
   },
   {
     title: '实际有功功率',
-    key: 'WT51',
+    key: 'FJ_P',
     unit: 'kW',
   },
   {
     title: '日发电量',
-    key: 'WT3',
+    key: 'FJ_power_day',
     unit: 'kWh',
   },
 ];

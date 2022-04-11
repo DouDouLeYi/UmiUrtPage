@@ -109,9 +109,7 @@ export const pageViewCodeModal = {
 export const SecondPagesCodeStyleModal = {
   [DEPT_CODE_ENUM.StationMonitor]: {
     // 风电场
-    style: {
-      width: '50%',
-    },
+    style: {},
     Com: StationMonitor,
   },
   [DEPT_CODE_ENUM.CenterMonitor]: {
@@ -123,9 +121,7 @@ export const SecondPagesCodeStyleModal = {
   },
   [DEPT_CODE_ENUM.asset]: {
     // 设备
-    style: {
-      width: '50%',
-    },
+    style: {},
   },
 };
 
