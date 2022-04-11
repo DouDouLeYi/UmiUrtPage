@@ -27,13 +27,14 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import emitter from '#/utils/events';
 import SlideInModal from '@/pages/CentralizedControl/components/SlideIn';
 import ChartControl from '@/pages/CentralizedControl/components/ChartControl';
-import FaultModal from '@/pages/Centralized/components/FaultModal';
+import FaultModal from '@/pages/CentralizedControl/components/FaultModal';
 
 class CentralizedControl extends TCentralizedControlBasePage {
   childComRef = React.createRef();
   chartRef = React.createRef();
   marqueeRef = React.createRef();
   MQTTList = [];
+  prefix = 'main';
   constructor(props) {
     super(props);
     this.state.alertObj = {};
@@ -65,10 +66,34 @@ class CentralizedControl extends TCentralizedControlBasePage {
         },
       },
     );
+    mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      const { selectDeptObj } = this.state;
+      let params = {
+        deptNumList: Object.keys(selectDeptObj || {}),
+        currentPage: 1,
+        size: 1000000,
+      };
+      let res = await getDeptHeaderAlertData(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        let alertObj = {},
+          alertDeptObj = {};
+        _.forEach(res?.alertInfoBodyList || {}, (s) => {
+          alertObj[s?.id] = { ...(s || {}) };
+          if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
+          else alertDeptObj[s?.deptNum] = [s?.id];
+        });
+        this.setState({
+          alertDeptObj,
+          alertObj,
+        });
+      }
+      this.initData();
+    });
   }
 
   componentWillUnmount() {
-    clearMqtt({ list: this.MQTTList, prefix: 'main' });
+    mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
     currency.destroy();
     voice.destory();
     SlideInModal.dismiss(true);
@@ -93,11 +118,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
     clientMqtt({
       list: this.MQTTList,
       callBack: this.clientMessage.bind(this),
-      prefix: 'main',
+      prefix: this.prefix,
     });
   };
 
-  clientMessage = (res, key, topic) => {
+  clientMessage = (res, key, topic = '') => {
     const { faultObj = {} } = this.state;
     let obj = { ...faultObj };
     switch (topic) {
@@ -122,8 +147,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
           },
         );
         this.marqueeRef?.current?.mqttMessage(res);
-        break;
-      case 'loadCurve': // 曲线
         break;
       case 'assetMessage': // 设备
         currency.monitorMqtt(res, topic);

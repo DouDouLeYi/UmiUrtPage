@@ -8,7 +8,8 @@ import voice_icon_mute from '@/assets/voice_mute.png';
 import { voice } from '@/utils/voice';
 import { DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
 import { CloseOutlined, LeftOutlined, RightOutlined } from '#/utils/antdIcons';
-import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
+import { ImageRes } from '@/assets/img/control';
+import { controlCodeHocModal } from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth/helper';
 
 const pageType = {
     add: 'add',
@@ -54,22 +55,29 @@ class FaultModal extends Component {
   };
 
   showModal = (curObj) => {
-    // TODO
-    let _eventSelectData = {
-        eventState: curObj.eventState,
-        eventType: curObj.eventType,
-        assetType: 'all',
-        assetNum: '',
+    Modal.show(
+      {
+        title: '事件',
+        closeIcon: ImageRes.close,
+        controlActiveData: {},
+        eventSelectData: {
+          assetNum: '',
+          assetType: 'all',
+          eventState: curObj?.eventState || 'all',
+          eventType: curObj?.eventType || 'all',
+        },
+        apiParams: {
+          eventState: curObj?.eventState || 'all',
+          eventType: curObj?.eventType || 'all',
+          assetType: 'all',
+          deptNum: this.state.deptNum || '',
+          modularCode: 'CommonJobTrackingTwoPagesEvent',
+        },
+        ...controlCodeHocModal.EventEn,
+        clear: true,
       },
-      _otherParams = {
-        deptNum: this.state.deptNum,
-      },
-      _props = {
-        equipmentType: 'EventEn',
-        pageType: '',
-        dicUrl: '/new-control/secondary/console',
-      };
-    Modal.show({ title: '事件', _eventSelectData, _otherParams, _props, clear: true }, EventFlow);
+      controlCodeHocModal.EventEn.children.Comps,
+    );
     this.props.changeFaultModal();
   };
   changeFaultModal = (e) => {

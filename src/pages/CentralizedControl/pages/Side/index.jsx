@@ -13,7 +13,7 @@ import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
 const Side = (props) => {
   const [state, setState] = useSetState({
-    menuCode: props?.menuCode || '',
+    activeDeptType: props?.menuCode || '',
     activeProject:
       Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
         ? { name: '风电', key: 'fd' }
@@ -26,11 +26,11 @@ const Side = (props) => {
   const getDeptMqttDataSide = () => {
     if (currency?.activeAsset?.assetNum) {
       setState({
-        menuCode: DEPT_CODE_ENUM.asset,
+        activeDeptType: DEPT_CODE_ENUM.asset,
       });
     } else {
       setState({
-        menuCode: props?.menuCode || '',
+        activeDeptType: props?.menuCode || '',
       });
     }
   };
@@ -64,9 +64,9 @@ const Side = (props) => {
         closeIcon: ImageRes.close,
         type: '',
         ...props,
-        style: SecondPagesCodeStyleModal[state.menuCode]?.style || {},
+        style: SecondPagesCodeStyleModal[state.activeDeptType]?.style || {},
         activeTab: { ...slide },
-        tabs: { ...(sideCodeModal[state.menuCode] || {}) },
+        tabs: { ...(sideCodeModal[state.activeDeptType] || {}) },
         activeAsset: currency?.activeAsset || {},
       },
       SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
@@ -112,7 +112,7 @@ const Side = (props) => {
             <ProjectType projectChange={projectChange} activeProject={state.activeProject} />
           ) : null}
           {slide?.isAmap &&
-          state.menuCode === 'StationMonitor' &&
+          state.activeDeptType === 'StationMonitor' &&
           Object.keys(currency.assetObj)?.length ? (
             <div onClick={() => overViewChange(slide)} className={styles.csh_left_inner}>
               {slide?.name || '场站信息'}
@@ -125,7 +125,7 @@ const Side = (props) => {
   };
 
   const renderSideCom = (m = '') => {
-    const slide = state.sideCodeModalData[state.menuCode][m] || {},
+    const slide = state.sideCodeModalData[state.activeDeptType][m] || {},
       Com = slide?.Com || null;
 
     return (
@@ -136,7 +136,6 @@ const Side = (props) => {
             <Com
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
-              menuCode={state.menuCode}
               amapBounds={props?.amapBounds || []}
             />
           ) : null}
@@ -147,7 +146,9 @@ const Side = (props) => {
 
   return (
     <div className={styles.container}>
-      {Object.keys(state.sideCodeModalData[state.menuCode] || {})?.map((m) => renderSideCom(m))}
+      {Object.keys(state.sideCodeModalData[state.activeDeptType] || {})?.map((m) =>
+        renderSideCom(m),
+      )}
     </div>
   );
 };

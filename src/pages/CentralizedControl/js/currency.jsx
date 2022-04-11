@@ -343,7 +343,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
         const { assetNum = '', deptNum = '', label = '', value = '' } = n;
         if (assetNum && this.assetObj[assetNum]) {
           // TODO 计算集电线路
-          if (['WT1'].includes(label)) {
+          if ([].includes(label)) {
             this.deptObj[this.assetObj[assetNum]?.deptNum].line[
               this.assetObj[assetNum]?.jiDianXianLu
             ].theSum[label].sum -= this.assetObj[assetNum][label];
@@ -354,6 +354,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
           this.assetObj[assetNum][label] = value || '';
           if (label === 'status') this.assetObj[assetNum].statusDesc = n?.description || '';
         } else if (deptNum && this.deptObj[deptNum]) {
+          if (!this.deptObj[deptNum].deptTotalObj[label]) return;
           // 场站
           this.deptObj[deptNum].deptTotalObj[label].val = value || '';
         }

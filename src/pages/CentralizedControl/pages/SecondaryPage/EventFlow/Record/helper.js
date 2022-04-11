@@ -17,9 +17,8 @@ const EVENT_STATE = {
 };
 
 const DEVICE_TYPE = {
-  // TODO
-  generate: '发电设备',
-  substation: '变电设备',
+  G0001: '发电设备',
+  SYZ01: '变电设备',
 };
 
 const TIME = {

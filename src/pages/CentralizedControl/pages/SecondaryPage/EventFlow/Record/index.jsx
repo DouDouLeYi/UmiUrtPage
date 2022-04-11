@@ -11,8 +11,7 @@ import { STATIONTYPE_ENUM } from '@/pages/helper';
 import { TIME, EVENT_STATE, DEVICE_TYPE, SECONDARY_HEAD_STATE } from './helper';
 import { MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-
-import WorkPlan from '@/pages/Centralized/AirForce/components/WorkPlan';
+import WorkPlan from '@/pages/CentralizedControl/components/WorkPlan';
 
 export default class Record extends React.Component {
   constructor(props) {

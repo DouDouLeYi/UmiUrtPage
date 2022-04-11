@@ -3,7 +3,7 @@ import _ from 'lodash';
 import styles from './index.less';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import * as echarts from 'echarts';
-import { iconUrl } from '@/pages/helper';
+import { clearMqtt, clientMqtt, iconUrl } from '@/pages/helper';
 import { getOptions, getSwiperEcharts, projectTypeCodeModal, echartsMenuCodeModal } from './helper';
 import { listLoadCures } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
@@ -13,6 +13,7 @@ import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import QueueAnim from 'rc-queue-anim';
 import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
+import { mqttCentre } from '#/utils/mqttCentre';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 
 //每一个echarts
@@ -58,6 +59,10 @@ class Echarts extends React.Component {
   myChart = null;
   timer = null;
   loadCureData = {};
+  loadCureTabs = {};
+  loadCureTabsMqtt = false;
+  prefix = 'echarts';
+  MQTTList = [];
   constructor(props) {
     super(props);
     this.state = {
@@ -84,19 +89,220 @@ class Echarts extends React.Component {
     }
     return true;
   }
+
   async componentDidMount() {
     window.addEventListener('resize', this.onResizeChange, false);
     if (!this.props.data) {
       await this.getLoadCures();
     }
-    this.onInit();
+    await this.onInit();
+    this.monitorMqttChange();
+
+    mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
+      let params = {
+        modularCode: apiParams?.modularCode || 'loadCure',
+        deptNumList: Object.keys(selectDeptObj || {}),
+        assetNumList: [],
+        menuCode,
+      };
+      let res = await listLoadCures(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        let loadCureTabs = { all: {} },
+          loadCureData = { all: {} };
+        res?.dataList?.forEach((l) => {
+          const { nowNodeList = [], curvelist = [], projectType = '' } = l?.deptData || {};
+          loadCureTabs[projectTypeCodeModal[projectType]] = {};
+          loadCureData[projectTypeCodeModal[projectType]] = {};
+          let nodeObj = {},
+            dataObj = {};
+          nowNodeList?.forEach((n) => {
+            const s = { ...n, value: Number(n?.value || 0) };
+            nodeObj[n?.label] = { ...s };
+            if (!loadCureTabs.all[n?.label]) {
+              loadCureTabs.all[n?.label] = { ...s };
+            }
+            if (loadCureTabs[projectTypeCodeModal[projectType]][n?.label]) {
+              loadCureTabs.all[n?.label].value += s?.value || 0;
+              loadCureTabs[projectTypeCodeModal[projectType]][n?.label].value += s?.value || 0;
+            } else {
+              loadCureTabs[projectTypeCodeModal[projectType]][n?.label] = { ...s };
+            }
+          });
+
+          curvelist?.forEach((n) => {
+            let timeObj = {};
+            n?.curveNodeDataList?.forEach(
+              (t) => (timeObj[t?.title] = { ...t, value: Number(t?.value || 0) }),
+            );
+            const s = { ...n, listObj: { ...timeObj } };
+            dataObj[n?.label] = { ...s };
+            if (!loadCureData.all[n?.label]) {
+              loadCureData.all[n?.label] = JSON.parse(JSON.stringify(s));
+              n?.curveNodeDataList?.forEach((tl) => {
+                if (!loadCureData.all[n?.label]?.listObj[tl?.title]) {
+                  loadCureData.all[n?.label].listObj[tl?.title] = { ...n };
+                }
+              });
+            }
+            if (loadCureData[projectTypeCodeModal[projectType]][n?.label]) {
+              n?.curveNodeDataList?.forEach((tl) => {
+                if (loadCureData[projectTypeCodeModal[projectType]][n?.label]?.listObj[tl?.title]) {
+                  loadCureData.all[n?.label].listObj[tl?.title].value += Number(tl?.value || 0);
+                  loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[
+                    tl?.title
+                  ].value += Number(tl?.value || 0);
+                } else {
+                  loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[tl?.title] = {
+                    ...n,
+                  };
+                }
+              });
+            } else {
+              loadCureData[projectTypeCodeModal[projectType]][n?.label] = JSON.parse(
+                JSON.stringify(s),
+              );
+            }
+          });
+          loadCureTabs[l?.deptNum] = { ...nodeObj };
+          loadCureData[l?.deptNum] = { ...dataObj };
+        });
+        this.loadCureData = loadCureData;
+
+        this.setState(
+          {
+            loadCureTabs,
+            loadCureData,
+          },
+          () => {
+            this.initEcharts();
+          },
+        );
+      }
+    });
   }
 
   componentWillUnmount() {
+    clearTimeout(this.loadCureTabsTimer);
+    this.loadCureTabsTimer = null;
+    mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
     window.removeEventListener('resize', this.onResizeChange, false);
     clearTimeout(this.timer);
     this.myChart?.dispose();
   }
+
+  monitorMqttChange = () => {
+    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    Object.keys(selectDeptObj || {})?.forEach((s) => {
+      this.MQTTList.push({
+        key: `${this.props?.apiParams?.modularCode || ''}Echarts`,
+        side: 'web',
+        value: '/#',
+        mqttType: 'common',
+        menuCode,
+        deptNum: s,
+      });
+    });
+
+    clientMqtt({
+      list: this.MQTTList,
+      callBack: this.clientMessage.bind(this),
+      prefix: this.prefix,
+    });
+  };
+
+  clientMessage = (res, key, topic = '') => {
+    const { loadCureTabs = {}, loadCureData = {}, selectDeptObj = {} } = this.state;
+    let _loadCureTabs = { ...(loadCureTabs || {}) },
+      _loadCureData = { ...(loadCureData || {}) };
+
+    if (topic === 'assetMessage') {
+      res?.forEach((r) => {
+        if (!_loadCureTabs[r?.deptNum]) return;
+        if (this.loadCureTabs[r?.deptNum || r?.assetNum]) {
+          this.loadCureTabs[r?.deptNum || r?.assetNum][r?.label] = {
+            label: r?.label || '',
+            value: Number(r?.value || 0),
+          };
+        } else {
+          this.loadCureTabs[r?.deptNum || r?.assetNum] = {
+            [r?.label]: {
+              label: r?.label || '',
+              value: Number(r?.value || 0),
+            },
+          };
+        }
+      });
+      if (this.loadCureTabsMqtt) return;
+      this.loadCureTabsMqtt = true;
+
+      if (!Object.keys(this.loadCureTabs)?.length) return;
+      this.loadCureTabsTimer = setTimeout(() => {
+        Object.keys(this.loadCureTabs || {})?.forEach((l) => {
+          const tabsSlide = this.loadCureTabs[l] || {},
+            deptSlide = selectDeptObj[l] || {};
+          Object.keys(tabsSlide)?.forEach((t) => {
+            if (!_loadCureTabs.all[t]) return;
+            _loadCureTabs.all[t].value -= _loadCureTabs[l][t].value;
+            _loadCureTabs.all[t].value += tabsSlide[t]?.value;
+            if (selectDeptObj[l]) {
+              _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value -=
+                _loadCureTabs[l][t].value;
+              _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value +=
+                tabsSlide[t]?.value;
+            }
+            _loadCureTabs[l][t].value = tabsSlide[t]?.value;
+          });
+        });
+        clearTimeout(this.loadCureTabsTimer);
+        this.loadCureTabsTimer = null;
+        this.loadCureTabs = {};
+        this.loadCureTabsMqtt = false;
+        this.setState({
+          loadCureTabs: _loadCureTabs,
+        });
+      }, 500);
+    } else if (topic === 'loadCurve') {
+      res?.forEach((r) => {
+        const deptSlide = selectDeptObj[r?.deptNum] || {};
+        if (_loadCureData.all[r?.label].listObj[r?.title]) {
+          _loadCureData.all[r?.label].listObj[r?.title].value += Number(r?.value || 0);
+        } else {
+          _loadCureData.all[r?.label].listObj[r?.title] = {
+            title: r?.title || '',
+            value: Number(r?.value || 0),
+          };
+        }
+        if (Object.keys(deptSlide)?.length) {
+          if (
+            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[r?.title]
+          ) {
+            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
+              r?.title
+            ].value += Number(r?.value || 0);
+          } else {
+            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
+              r?.title
+            ] = { title: r?.title || '', value: Number(r?.value || 0) };
+          }
+        }
+        _loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
+          title: r?.title || '',
+          value: Number(r?.value || 0),
+        };
+      });
+      this.loadCureData = _loadCureData;
+      this.setState(
+        {
+          loadCureData: _loadCureData,
+        },
+        () => {
+          this.initEcharts();
+        },
+      );
+    }
+  };
 
   onInit = () => {
     const { loadCureData = {} } = this.state;

@@ -3,25 +3,32 @@ import styles from './index.less';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import { listBusinessValues } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
-import {
-  DEPT_CODE_ENUM,
-  REVEAL_DATA,
-  selectDeptMenuCodeModal,
-} from '@/pages/CentralizedControl/helper';
+import { DEPT_CODE_ENUM, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Empty } from 'antd';
 import emitter from '#/utils/events';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
+import { mqttCentre } from '#/utils/mqttCentre';
+import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 
 class List extends React.Component {
+  MQTTList = [];
+  prefix = 'list';
+  mqttObj = {};
+  mqttTimer = null;
+  isMqtt = false;
+
   constructor(props) {
     super(props);
+    const activeAsset = props?.activeAsset || currency?.activeAsset || {};
     this.state = {
       spinLoading: true,
       errorMessage: '',
       flex: this.props?.flex || 'initial',
-      data: [...(props?.data || [])],
+      data: { ...(props?.data || []) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      assetNumList: props?.activeAsset?.assetNum ? [props?.activeAsset?.assetNum] : [],
+      assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -35,19 +42,121 @@ class List extends React.Component {
     return true;
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     emitter.on('onDeptDatas', this._getListMqttDataSide);
     if (!this.props?.data) {
-      this.getDeptMqttData();
+      await this.getDeptMqttData();
     }
+    this.monitorMqttChange();
+    mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      const { apiParams = {}, asset = '', selectDeptObj = {}, menuCode = '' } = this.props;
+      const params = {
+        modularCode: apiParams?.modularCode || '',
+        assetNumList: this.state.assetNumList,
+        deptNumList: !asset ? Object.keys(selectDeptObj || {}) : [],
+        menuCode,
+      };
+
+      let res = await listBusinessValues(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        let objd = { all: {} };
+        res?.dataList?.forEach((d) => {
+          let o = {};
+          d?.deptDataList?.forEach((s) => {
+            o[s?.label] = { ...s };
+            if (apiParams?.modularCode === 'operationIndex') {
+              if (objd.all[s?.label]) {
+                objd.all[s?.label].value += Number(s?.value || 0);
+              } else {
+                objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
+              }
+            }
+          });
+          objd[d?.deptNum] = { ...o };
+        });
+        this.setState({
+          data: objd,
+        });
+      }
+    });
   }
 
   componentWillUnmount() {
+    mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
     emitter.off('onDeptDatas', this._getListMqttDataSide);
   }
 
+  monitorMqttChange = () => {
+    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    Object.keys(selectDeptObj || {})?.forEach((s) => {
+      this.MQTTList.push({
+        key: `${this.props?.apiParams?.modularCode || ''}List`,
+        side: 'web',
+        value: '/#',
+        mqttType: 'common',
+        menuCode,
+        deptNum: s,
+      });
+    });
+
+    clientMqtt({
+      list: this.MQTTList,
+      callBack: this.clientMessage.bind(this),
+      prefix: this.prefix,
+    });
+  };
+
+  clientMessage = (res, key, topic = '') => {
+    let dataObj = { ...(this.state.data || {}) };
+    if (!Object.keys(dataObj)?.length) return;
+
+    res?.forEach((r) => {
+      const { deptNum = '', label = '', value = '', assetNum = '' } = r;
+      const mNum = deptNum || assetNum;
+      if (topic === 'assetMessage') {
+        if (mNum && dataObj[mNum] && dataObj[mNum][label]) {
+          if (this.mqttObj[mNum]) {
+            this.mqttObj[mNum][label] = {
+              label,
+              value,
+            };
+          } else {
+            this.mqttObj[mNum] = {
+              [label]: {
+                label,
+                value,
+              },
+            };
+          }
+        }
+      }
+    });
+
+    if (this.isMqtt) return;
+    this.isMqtt = true;
+    this.mqttTimer = setTimeout(() => {
+      Object.keys(this.mqttObj || {})?.forEach((m) => {
+        Object.keys(this.mqttObj[m] || {})?.forEach((ms) => {
+          if (dataObj.all[ms]) {
+            dataObj.all[ms].value -= Number(dataObj[m][ms]?.value || 0);
+            dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
+          }
+          dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
+        });
+      });
+      this.setState({
+        data: dataObj,
+      });
+      this.mqttObj = {};
+      this.isMqtt = false;
+      clearTimeout(this.mqttTimer);
+      this.mqttTimer = null;
+    }, 500);
+  };
+
   getListMqttDataSide = () => {
-    const { activeAsset = {} } = this.props;
+    const activeAsset = this.props?.activeAsset || currency?.activeAsset || {};
     if (activeAsset?.assetNum === this.state.assetNumList[0]) return;
     this.setState(
       {
@@ -83,10 +192,14 @@ class List extends React.Component {
       res?.dataList?.forEach((d) => {
         let o = {};
         d?.deptDataList?.forEach((s) => {
-          o[s?.label] = { ...s };
-          if (this.props?.apiParams?.modularCode === 'operationIndex') {
+          o[s?.label] = { ...s, value: Number(s?.value || 0) };
+          if (
+            ['secondPageOperationIndex', 'operationIndex']?.includes(
+              this.props?.apiParams?.modularCode,
+            )
+          ) {
             if (objd.all[s?.label]) {
-              objd.all[s?.label].value += Number(s?.value);
+              objd.all[s?.label].value += Number(s?.value || 0);
             } else {
               objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
             }
@@ -113,7 +226,7 @@ class List extends React.Component {
       <>
         <span className={styles.list_slide_tit}>
           {slide?.name || ''}
-          {flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.state
+          {flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status
             ? `(${slide?.unitName || ''})`
             : null}
         </span>

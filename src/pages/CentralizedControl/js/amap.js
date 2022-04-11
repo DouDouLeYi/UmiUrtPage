@@ -30,7 +30,7 @@ export function _renderMarkerContent(obj = {}, option = {}) {
 <img
       src=${assetCodeModal[curData?.thirdClass]?.icon || assetCodeModal?.G0001?.icon}
       class="${`${styles.marker_content_icon}
-          ${styles[curData?.type] || styles.G}`}"
+          ${styles[curData?.thirdClass] || styles.G}`}"
     />
     ${_renderMarkerLabel(curData, null, option)}
     ${_renderMarkerText(curData, option)})

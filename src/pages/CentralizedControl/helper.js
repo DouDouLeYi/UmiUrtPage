@@ -22,6 +22,8 @@ import icon_cxdyxICON from '@/pages/CentralizedControl/assets/icon_cxdyxICON.jpg
 
 export const ThemeContext = React.createContext(null);
 
+export let env = CLIENT_ENV === 'dev' ? 'test' : CLIENT_ENV;
+
 export const DEPT_CODE_ENUM = {
   StationMonitor: 'StationMonitor', // 风电场
   CenterMonitor: 'CenterMonitor', // 集中监控
@@ -39,7 +41,7 @@ export const DEPT_CODE_ENUM = {
   checkbox: 'checkbox',
   all: 'all',
   asset: 'asset',
-  state: 'state',
+  status: 'status',
   EnergyStorageDeviceMonitoring: 'EnergyStorageDeviceMonitoring',
 };
 
@@ -152,7 +154,7 @@ export const assetCodeModal = {
     keyName: '库房',
     icon: icon_kf,
   },
-  boosterStationEn: {
+  [DEPT_CODE_ENUM.SYZ01]: {
     key: DEPT_CODE_ENUM.SYZ01,
     keyName: '升压站',
     icon: icon_syz,

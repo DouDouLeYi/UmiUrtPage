@@ -89,7 +89,6 @@ export default class ChartControl extends React.Component {
       slide.type === CHART_EVENT.ENUM_DEPTVIEW_MATRIX ||
       slide.type === CHART_EVENT.ENUM_DEPTVIEW_CIRCUIT
     ) {
-      // TODO
       this.props.handelTabView(tabs.filter((_t) => _t?.deptViewType === slide?.current)[0]);
     } else if (slide.type === CHART_EVENT.ENUM_DEPTVIEW_CIRCUIT) {
       this.props.handelTabView(tabs.filter((_t) => _t?.deptViewType === slide?.current)[0]);

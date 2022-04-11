@@ -14,8 +14,7 @@ import { getRequestByFormId } from '#/services/formService';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { clientMqtt, clearMqtt, STATIONTYPE_ENUM } from '@/pages/helper';
 import { eventSecondSelectCodeModal, isTRBoolean, STATIC_CODE } from './helper';
-
-import Progress from '@/pages/Centralized/AirForce/components/Progress';
+import Progress from '@/pages/CentralizedControl/components/Progress';
 
 const SIZE = 20;
 

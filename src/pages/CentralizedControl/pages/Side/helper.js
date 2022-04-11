@@ -21,11 +21,11 @@ export const sideModularCodeModal = {
   yi: {
     [SIDE_CODE_ENUM.ENUM_SIDE_YXZB]: 'operationIndex',
     [SIDE_CODE_ENUM.ENUM_SIDE_GLQX]: 'loadCurve',
-    [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: 'deptMessage',
+    [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: 'DeptMessage',
     [SIDE_CODE_ENUM.ENUM_SIDE_GZJD]: '',
     [SIDE_CODE_ENUM.ENUM_SIDE_SSSJ]: 'assetRealTimeData',
     [SIDE_CODE_ENUM.ENUM_SIDE_GZGZ]: 'CommonJobTracking',
-    [SIDE_CODE_ENUM.ENUM_SIDE_ZCXX]: 'assetMessage',
+    [SIDE_CODE_ENUM.ENUM_SIDE_ZCXX]: 'AssetMessage',
   },
   er: {
     [SIDE_CODE_ENUM.ENUM_SIDE_YXZB]: 'secondPageOperationIndex',
@@ -34,7 +34,7 @@ export const sideModularCodeModal = {
     [SIDE_CODE_ENUM.ENUM_SIDE_GZJD]: '',
     [SIDE_CODE_ENUM.ENUM_SIDE_SSSJ]: 'secondPageAssetRealTimeData',
     [SIDE_CODE_ENUM.ENUM_SIDE_GZGZ]: 'CommonJobTrackingTwo',
-    [SIDE_CODE_ENUM.ENUM_SIDE_ZCXX]: 'AssetMessage',
+    [SIDE_CODE_ENUM.ENUM_SIDE_ZCXX]: 'secondPageAssetMessage',
   },
 };
 

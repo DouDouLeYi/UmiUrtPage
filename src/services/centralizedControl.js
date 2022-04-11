@@ -33,6 +33,14 @@ export async function getAlertEdit(params) {
   });
 }
 
+// 工作跟踪
+export async function getAssetWorkTracking(params) {
+  return request('/common-monitor/common/jobTracking/getAssetWorkTracking', {
+    method: 'POST',
+    data: params,
+  });
+}
+
 // 页面视图
 export async function getStationInformation(params) {
   return request('/common-monitor/deptView/getDeptView', {

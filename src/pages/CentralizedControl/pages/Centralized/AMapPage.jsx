@@ -76,7 +76,7 @@ class AMapPage extends React.Component {
 
   getDeptDatas = (init = false, isFit = false) => {
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
-    if (JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) && !init) return;
+    if (!init) return; // TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
     this.setState({
       statusObj: curStatusObj,
     });
