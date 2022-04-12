@@ -64,3 +64,13 @@ export async function getDeviceInfoByStationDeptNums(params) {
     data: params,
   });
 }
+
+/**
+ * 菜单图标库查询
+ * @returns
+ */
+export async function getMenuIconList() {
+  return request('/power/custom/application/getMenuIconList', {
+    method: 'GET',
+  });
+}

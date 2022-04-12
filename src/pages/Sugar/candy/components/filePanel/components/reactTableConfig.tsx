@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification';
 import { Input, Modal, Table, Popconfirm, Button } from 'antd';
+import { s8 } from '@topology/core';
 import { describe } from '../helper';
 
 interface ITableModalClassProps {
@@ -9,6 +10,7 @@ interface ITableModalClassProps {
 }
 interface ITableModal extends ITableModalClassProps {
   onPress: Function;
+  type?: string;
 }
 function ReactTableConfig(props: ITableModal) {
   const [visible, setVisible] = useState(true);
@@ -16,6 +18,9 @@ function ReactTableConfig(props: ITableModal) {
   let count = 1;
   const handleColumns = () => {
     const result = props.columns.map((n) => {
+      if (n?.editable === false) {
+        return n;
+      }
       return {
         ...n,
         render: (val, record, ind) => {
@@ -73,7 +78,12 @@ function ReactTableConfig(props: ITableModal) {
     setDataSource(arr);
   };
   const add = () => {
-    setDataSource([...dataSource, {}]);
+    if (props.type === 'antdSelect') {
+      const oneData = { label: '', value: s8() };
+      setDataSource([...dataSource, oneData]);
+    } else {
+      setDataSource([...dataSource, {}]);
+    }
   };
   const onDelete = (index) => {
     const result = dataSource.filter((n, ind) => ind !== index);
@@ -97,7 +107,7 @@ function ReactTableConfig(props: ITableModal) {
 }
 
 class ReactTableConfigClass {
-  show = (params: ITableModalClassProps, key: string) => {
+  show = (params: ITableModalClassProps, key: string, type?: string) => {
     return new Promise((resolve) => {
       if (!key) {
         return;
@@ -107,6 +117,7 @@ class ReactTableConfigClass {
         content: (
           <ReactTableConfig
             {...params}
+            type={type}
             onPress={(data: {}) => {
               // this.dismiss(key);
               resolve(data);

@@ -17,6 +17,7 @@ export const EMIT_LABEL = {
 export interface IPageProps {
   history: History;
   response: any;
+  getData: (params: any) => void;
 }
 interface IPensDataProps {
   typeName: string;
