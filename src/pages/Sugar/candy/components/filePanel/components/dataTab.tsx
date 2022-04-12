@@ -36,6 +36,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
     } else if (activePen.name === 'antdTable') {
       setDataList(activePen.data.dataSource);
+    } else if (activePen.name === 'antdSelect') {
+      setDataList(activePen.data.dataSource);
     } else {
       setDataStr(
         _.isObject(activePen.data)
@@ -67,7 +69,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
       props.state,
     );
     if (result) {
-      setDataList(result);
+      const _data = _.cloneDeep(result);
+      setDataList(_data);
       const resultObj = handleArrToObj(result);
       props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
       props.config.onForceUpdate();
@@ -79,13 +82,17 @@ export default function (props: PropsWithChildren<PanelProps>) {
     const key = new Date().getTime() + '';
     const result = await ReactTableConfig.show(
       {
-        dataSource: activePen.data.dataSource,
+        dataSource: dataList,
         columns: activePen.data.columns,
       },
       key,
+      activePen.name,
     );
+
     if (result) {
       // @ts-ignore
+      const _data = _.cloneDeep([...result.dataSource]);
+      setDataList(_data);
       props.config
         .getTopology()
         ?.setValue({ id: activePen.id, data: { ...activePen.data, ...(result as {}) } });
@@ -147,11 +154,31 @@ export default function (props: PropsWithChildren<PanelProps>) {
               return `${index}er`;
             }}
             pagination={false}
-            {...activePen.data}
+            columns={[...activePen.data.columns]}
+            dataSource={dataList}
           />
         </div>
       );
     }
+    if (activePen.name === 'antdSelect') {
+      return (
+        <div className={styles.table}>
+          <Table
+            size={'small'}
+            onRow={() => {
+              return {
+                onClick: reactTableRowClick,
+              };
+            }}
+            rowKey="value"
+            pagination={false}
+            columns={[...activePen.data.columns]}
+            dataSource={dataList}
+          />
+        </div>
+      );
+    }
+
     return (
       <Input.TextArea
         id={'use-click-away-button'}

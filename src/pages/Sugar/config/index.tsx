@@ -17,6 +17,7 @@ import _ from 'lodash';
 import registerNode from '../candy/plugs/registerNode';
 import { Table } from 'antd';
 import CustomTable from '@/pages/Sugar/candy/registerComp/customTable';
+import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 
 // 设置部分
 export interface InitConfig {
@@ -125,6 +126,7 @@ export class UserConfig {
     this.topology?.register({
       antdTable: registerNode(Table),
       customTable: registerNode(CustomTable),
+      antdSelect: registerNode(AntdSelect),
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
