@@ -71,6 +71,33 @@ export const dragEventResolve = function (item: AssemblyItemProps) {
   };
 };
 
+// 组合组件
+export const dragCustomEventResolve = function (item: AssemblyItemProps) {
+  return {
+    draggable: true,
+    onDragStart: () => {
+      currentDrag = item;
+    },
+    onDragOver: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+    },
+    onDrop: () => {},
+    onDragEnd: () => {},
+    onDoubleClick: (e: React.MouseEvent) => {
+      const container = getContainer();
+      resolveDrop(
+        item,
+        e,
+        // @ts-ignore
+        (container?.offsetWidth || 0) / 2 || 0,
+        // @ts-ignore
+        (container?.offsetHeight || 0) / 2 || 0,
+        true,
+      );
+    },
+  };
+};
+
 export const containerDragResolve = () => {
   return {
     onDragStart: () => {},

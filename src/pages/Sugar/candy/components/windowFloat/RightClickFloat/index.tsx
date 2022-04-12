@@ -5,6 +5,7 @@ import { FLOAT_ENUM, FLOAT_CANVAS, FLOAT_ONE, FLOAT_OR, FLOAT_ID_ENUM } from './
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
+import SavaCutomModal from '../savaCutom';
 
 function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -23,7 +24,7 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         ? FLOAT_CANVAS
         : activeLen === 1
         ? activeChildrenL
-          ? [...FLOAT_ONE, FLOAT_ID_ENUM.combine]
+          ? [...FLOAT_ONE, FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.custom]
           : FLOAT_ONE
         : FLOAT_OR;
 
@@ -35,7 +36,9 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         else
           floatArr = floatArr?.filter(
             (f: FloatMenuProps) =>
-              ![FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.makeupStatus].includes(f?.id),
+              ![FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.custom, FLOAT_ID_ENUM.makeupStatus].includes(
+                f?.id,
+              ),
           );
       }
 
@@ -61,7 +64,7 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
     };
   }, [props.config]);
 
-  const pensList = (type: string = '', propsType: string = '') => {
+  const pensList = async (type: string = '', propsType: string = '') => {
     const { config } = props;
     const topology: any = config?.topology;
     let pens: Pen[] = topology?.store?.data?.pens || [];
@@ -82,7 +85,6 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
     ) {
       pens = topology?.store?.active || [];
     }
-
     if (!pens?.length) return;
     if (propsType === 'many') {
       topology[type](pens);
@@ -101,6 +103,10 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
             break;
         }
       }
+    } else if (propsType === 'custom') {
+      // console.log(pens);
+      const obj = await SavaCutomModal.show();
+      // console.log(obj);
     } else {
       topology[type]();
     }
@@ -150,6 +156,9 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         break;
       case FLOAT_ID_ENUM.lock:
         pensList(FLOAT_ID_ENUM.lock, 'attribute');
+        break;
+      case FLOAT_ID_ENUM.custom:
+        pensList(FLOAT_ID_ENUM.custom, 'custom');
         break;
       default:
         break;
