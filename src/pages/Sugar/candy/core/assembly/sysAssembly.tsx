@@ -414,6 +414,40 @@ const SysAssems = [
           },
         },
       },
+      {
+        name: '列表组',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 100,
+            height: 50,
+          },
+          name: 'listitem',
+          data: {},
+        },
+      },
+      {
+        name: '',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 200,
+            height: 50,
+          },
+          name: 'singleitem',
+          data: {},
+        },
+      },
     ],
   },
   {
