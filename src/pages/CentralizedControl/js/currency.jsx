@@ -239,7 +239,7 @@ class Currency {
 
     this.controlBoothObj[obj?.id] = {
       ...obj,
-      count,
+      count: Number(count),
     };
     obj?.deptMenuTreeBodyList?.forEach((d) => {
       this.setEventTreeObj(d);
@@ -333,16 +333,42 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
   switch (topic) {
     case 'alertMessage': // 事件信息
       res?.forEach((n) => {
-        const { assetNum = '', id = '', workType = '' } = n;
+        const { assetNum = '', id = '', workType = '', thirdClass = '', confirmed = '' } = n;
         if (assetNum && this.assetObj[assetNum]) {
-          if (this.assetObj[assetNum].eventObj[workType]) {
-            if (n?.confirmed)
-              this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
-                workType
-              ]?.filter((e) => e !== id);
-            else this.assetObj[assetNum].eventObj[workType].push(id);
-          } else {
-            this.assetObj[assetNum].eventObj[workType] = [id];
+          Object.values(this.controlBoothObj)?.forEach((c) => {
+            if (workType === 'limitRun' && c?.label === workType) {
+              if (this.eventObj[id] && confirmed === '1') {
+                c.count -= 1;
+                delete this.eventObj[id];
+              } else if (!this.eventObj[id] && confirmed === '0') {
+                c.count += 1;
+                this.eventObj[id] = { ...n };
+              }
+            }
+            if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
+              if (this.eventObj[id] && confirmed === '1') {
+                c.count -= 1;
+                this.controlBoothObj[c?.parentId].count -= 1;
+                delete this.eventObj[id];
+              } else if (!this.eventObj[id] && confirmed === '0') {
+                c.count += 1;
+                this.controlBoothObj[c?.parentId].count += 1;
+                this.eventObj[id] = { ...n };
+              }
+            }
+          });
+
+          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && confirmed === '1') {
+            this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
+              workType
+            ]?.filter((e) => e !== id);
+          } else if (
+            !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            confirmed === '0'
+          ) {
+            this.assetObj[assetNum].eventObj[workType]
+              ? this.assetObj[assetNum].eventObj[workType].push(id)
+              : (this.assetObj[assetNum].eventObj[workType] = [id]);
           }
         }
       });
@@ -383,8 +409,8 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
   if (this.isMQTT) return;
   this.isMQTT = true;
   this.times = setTimeout(() => {
-    this.isMQTT = false;
     this.upData();
+    this.isMQTT = false;
     clearTimeout(this.times);
     this.times = null;
   }, 500);

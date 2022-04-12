@@ -2,7 +2,6 @@ import React, {
   Fragment,
   useEffect,
   useRef,
-  memo,
   forwardRef,
   useImperativeHandle,
   useState,
@@ -22,7 +21,7 @@ import { ImageRes } from '@/assets/img/control';
 import { useInterval, useSetState, useSize } from 'ahooks';
 import Empty from '#/components/Empty';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
-// import emitter from '#/utils/events';
+import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
 import { controlCodeHocModal } from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth/helper';
 import AnimateC from '@/components/Animate';
@@ -153,7 +152,6 @@ const CarouselC = (props) => {
 
   return <div className={styles.carousel}>{renderCarouselDOM()}</div>;
 };
-const ChildC = memo(CarouselC);
 
 const MatrixPage = forwardRef((props = {}, ref) => {
   const { selectDeptObj = {}, menuCode = '' } = props;
@@ -194,20 +192,20 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     });
   };
 
-  // const matrixSetData = () => {
-  //   initEventCount();
-  //   setState({
-  //     statusObj: currency?.statusObj[deptN] || {},
-  //     assetObj: currency?.assetObj || {},
-  //     deptObj: currency?.deptObj[deptN] || {},
-  //   });
-  // };
+  const matrixSetData = () => {
+    initEventCount();
+    setState({
+      statusObj: currency?.statusObj[deptN] || {},
+      assetObj: currency?.assetObj || {},
+      deptObj: currency?.deptObj[deptN] || {},
+    });
+  };
 
   useEffect(() => {
     initEventCount();
-    // emitter.on('onDeptDatas', matrixSetData);
+    emitter.on('onDeptDatas', matrixSetData);
     return () => {
-      // emitter.off('onDeptDatas', matrixSetData);
+      emitter.off('onDeptDatas', matrixSetData);
       currency.setActiveAsset();
     };
   }, []);
@@ -482,7 +480,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     return (
       <div className={styles.animacontainer}>
         {renderHeader()}
-        <ChildC size={size} assetObj={state.assetObj} {...cProps} />
+        <CarouselC size={size} assetObj={state.assetObj} {...cProps} />
       </div>
     );
   };

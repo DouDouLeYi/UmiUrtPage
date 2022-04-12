@@ -26,14 +26,14 @@ class List extends React.Component {
 
   constructor(props) {
     super(props);
-    const activeAsset = props?.activeAsset || currency?.activeAsset || {};
+    this.activeAsset = props?.activeAsset || currency?.activeAsset || {};
     this.state = {
       spinLoading: true,
       errorMessage: '',
       flex: this.props?.flex || 'initial',
-      data: { ...(props?.data || []) },
+      data: { ...(props?.data || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
+      assetNumList: this.activeAsset?.assetNum ? [this.activeAsset?.assetNum] : [],
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -68,8 +68,11 @@ class List extends React.Component {
         res?.dataList?.forEach((d) => {
           let o = {};
           d?.deptDataList?.forEach((s) => {
-            o[s?.label] = { ...s };
-            if (apiParams?.modularCode === 'operationIndex') {
+            o[s?.label] = {
+              ...s,
+              value: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
+            };
+            if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
               if (objd.all[s?.label]) {
                 objd.all[s?.label].value += Number(s?.value || 0);
               } else {
@@ -113,27 +116,32 @@ class List extends React.Component {
   };
 
   clientMessage = (res, key, topic = '') => {
-    let dataObj = { ...(this.state.data || {}) };
+    let { data = {} } = this.state;
+    let dataObj = { ...(data || {}) };
     if (!Object.keys(dataObj)?.length) return;
 
+    if (topic !== 'assetMessage') return;
     res?.forEach((r) => {
       const { deptNum = '', label = '', value = '', assetNum = '' } = r;
-      const mNum = deptNum || assetNum;
-      if (topic === 'assetMessage') {
-        if (mNum && dataObj[mNum] && dataObj[mNum][label]) {
-          if (this.mqttObj[mNum]) {
-            this.mqttObj[mNum][label] = {
+      const mNum = deptNum || currency?.assetObj[assetNum]?.deptNum || '';
+      if (
+        topic === 'assetMessage' &&
+        (this.activeAsset?.assetNum
+          ? this.activeAsset?.assetNum === assetNum
+          : dataObj[deptNum] && dataObj[deptNum][label])
+      ) {
+        if (this.mqttObj[mNum]) {
+          this.mqttObj[mNum][label] = {
+            label,
+            value,
+          };
+        } else {
+          this.mqttObj[mNum] = {
+            [label]: {
               label,
               value,
-            };
-          } else {
-            this.mqttObj[mNum] = {
-              [label]: {
-                label,
-                value,
-              },
-            };
-          }
+            },
+          };
         }
       }
     });
@@ -147,7 +155,7 @@ class List extends React.Component {
             dataObj.all[ms].value -= Number(dataObj[m][ms]?.value || 0);
             dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
           }
-          dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
+          if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
         });
       });
       this.setState({
@@ -161,11 +169,10 @@ class List extends React.Component {
   };
 
   getListMqttDataSide = () => {
-    const activeAsset = this.props?.activeAsset || currency?.activeAsset || {};
-    if (activeAsset?.assetNum === this.state.assetNumList[0]) return;
+    if (this.activeAsset?.assetNum === this.state.assetNumList[0]) return;
     this.setState(
       {
-        assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
+        assetNumList: this.activeAsset?.assetNum ? [this.activeAsset?.assetNum] : [],
         spinLoading: true,
       },
       () => {
@@ -183,14 +190,15 @@ class List extends React.Component {
   };
 
   init = async (assetNumList, deptNumList, obj = {}) => {
+    const { apiParams = {}, menuCode = '' } = this.props;
     this.setState({
       spinLoading: true,
     });
     const params = {
-      modularCode: this.props?.apiParams?.modularCode || '',
+      modularCode: apiParams?.modularCode || '',
       assetNumList: this.state.assetNumList,
       deptNumList,
-      menuCode: this.props?.menuCode || '',
+      menuCode: menuCode || '',
       ...obj,
     };
 
@@ -200,12 +208,11 @@ class List extends React.Component {
       res?.dataList?.forEach((d) => {
         let o = {};
         d?.deptDataList?.forEach((s) => {
-          o[s?.label] = { ...s, value: Number(s?.value || 0) };
-          if (
-            ['secondPageOperationIndex', 'operationIndex']?.includes(
-              this.props?.apiParams?.modularCode,
-            )
-          ) {
+          o[s?.label] = {
+            ...s,
+            value: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
+          };
+          if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
             if (objd.all[s?.label]) {
               objd.all[s?.label].value += Number(s?.value || 0);
             } else {

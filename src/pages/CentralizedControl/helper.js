@@ -18,7 +18,7 @@ import icon_gjICON from '@/pages/CentralizedControl/assets/icon_gjICON.png';
 import icon_gzICON from '@/pages/CentralizedControl/assets/icon_gzICON.png';
 import icon_qxICON from '@/pages/CentralizedControl/assets/icon_qxICON.png';
 import icon_gzpICON from '@/pages/CentralizedControl/assets/icon_gzpICON.png';
-import icon_cxdyxICON from '@/pages/CentralizedControl/assets/icon_cxdyxICON.jpg';
+import icon_xdyxICON from '@/pages/CentralizedControl/assets/icon_xdyxICON.png'; // 紫色
 
 export const ThemeContext = React.createContext(null);
 
@@ -212,7 +212,7 @@ export const eventCodeModal = {
   limitRun: 'limitRun',
 };
 
-export const MARKER_LABEL_ICON = {
+export const MARKER_INFO_EVENT_LIST = {
   [eventCodeModal.fault]: {
     color: '#EB5757',
     bg: '#EB5757',
@@ -245,11 +245,15 @@ export const MARKER_LABEL_ICON = {
     iconName: 'icongongzuopiao',
     name: '工作票',
   },
+};
+
+export const MARKER_LABEL_ICON = {
+  ...MARKER_INFO_EVENT_LIST,
   [eventCodeModal.limitRun]: {
     color: '#BF5AF2',
     bg: '#BF5AF2',
     key: eventCodeModal.limitRun,
-    icon: icon_cxdyxICON,
+    icon: icon_xdyxICON,
     name: '限功率运行',
     iconName: 'iconxiandianyunhang',
   },

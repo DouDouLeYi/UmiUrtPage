@@ -43,6 +43,7 @@ class AMapPage extends React.Component {
           option: { code: 'assetNum', isFitView: true, showCode: {} },
           render: _renderMarkerContent,
           maskInfoRender: _renderMarkerInfo,
+          polymerizationRender: _renderPolymerizationContent,
           pushAllAsset: this.pushAllAsset,
           dblclick: this.dblclick,
         },
@@ -60,7 +61,7 @@ class AMapPage extends React.Component {
     emitter.on('onDeptDatas', this._getDeptDatas);
     emitter.on('overViewMapData', this._getOverViewData);
     this.timer = setTimeout(() => {
-      this.getDeptDatas(true);
+      this.getDeptDatas();
     });
   }
 
@@ -74,9 +75,10 @@ class AMapPage extends React.Component {
     this.VisualMapRef?.current?.setCenter([obj?.lng || '0', obj?.lat || '0'], obj);
   };
 
-  getDeptDatas = (init = false, isFit = false) => {
+  getDeptDatas = (isFit = false) => {
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
-    if (!init) return; // TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
+
+    // if (!init) return; TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
     this.setState({
       statusObj: curStatusObj,
     });
@@ -84,11 +86,12 @@ class AMapPage extends React.Component {
       this.VisualMapRef?.current?.setFitView();
     }
     let newAssetObj = { ...(currency?.assetObj || {}) },
-      markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}) },
+      markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}), data: [] },
       activeControlList = Object.values(currency?.activeControlInfo || {});
     markersAttribute.option.showEvent = {};
     Object.values(newAssetObj)?.forEach((a) => {
       a.isShow = true;
+      markersAttribute.data.push(a);
       if (
         !activeControlList?.filter((c) => c?.value === a?.thirdClass && c?.groupCode === 'device')
           ?.length
@@ -152,7 +155,7 @@ class AMapPage extends React.Component {
       activeControlInfo: { ...(currency?.defaultActiveControlInfo || {}) },
     });
     await this.pushAllAsset();
-    await this.getDeptDatas(true, true);
+    await this.getDeptDatas(true);
   };
 
   pushAllAsset = (curData = {}) => {

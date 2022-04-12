@@ -52,12 +52,16 @@ class TableListCom extends React.Component {
   };
 
   render() {
-    const { columns = [] } = this.props;
+    const { columns = [], controlActiveData = {} } = this.props;
     const { assetObj = {} } = this.state;
-    const list =
-      Object.values(assetObj || {})?.filter(
-        (a) => a?.thirdClass === this.props?.controlActiveData?.label,
-      ) || [];
+    let list =
+      Object.values(assetObj || {})?.filter((a) => {
+        if (controlActiveData?.label === 'limitRun') {
+          return a?.eventObj?.limitRun?.length;
+        } else {
+          return a?.thirdClass === controlActiveData?.label;
+        }
+      }) || [];
 
     return list?.length > 0 ? (
       <div className={styles.table}>

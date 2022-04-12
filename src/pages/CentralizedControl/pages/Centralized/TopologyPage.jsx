@@ -1,7 +1,7 @@
 import React, { createRef } from 'react';
 import styles from './style.less';
 import message from '#/components/Message';
-import WiringCom from '@/components/Wiring';
+import WiringCom from '@/pages/Sugar/WiringCom';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
