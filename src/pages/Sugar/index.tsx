@@ -1,0 +1,82 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Container, LeftConfig, RightConfig } from '@/pages/Sugar/candy';
+import styles from './index.less';
+import { ConfigContext } from '@/layouts/SugarLayout';
+import Header from './candy/components/Header';
+import type { IPageProps } from './helper';
+import { previewData, savePreviewData, PAGE_TYPE } from './helper';
+export const HeaderHeight = '40px';
+import { Spin } from 'antd';
+import emitter from '#/utils/events.js';
+
+export default function IndexPage(props: IPageProps) {
+  const [loading, setLoading] = useState(false);
+  const config = useContext(ConfigContext);
+  config.setContext('edit');
+  const [force, setForce] = useState(0);
+  useMemo(() => {
+    config.onForceUpdate = () => {
+      setForce((v) => v + 1);
+    };
+  }, [config]);
+  useEffect(() => {
+    if (previewData) {
+      config.onInitTopologyData(previewData);
+      savePreviewData(undefined);
+    }
+  }, []);
+  // 禁用默认右键事件
+  useEffect(() => {
+    document.oncontextmenu = () => false;
+    window.onbeforeunload = () => false;
+    emitter.addListener('onChangeMnue', _onHandleResize);
+    return () => {
+      document.oncontextmenu = () => true;
+      window.onbeforeunload = () => true;
+      emitter.removeListener('onChangeMnue', _onHandleResize);
+    };
+  }, []);
+  const _onHandleResize = () => {
+    setTimeout(() => {
+      config?.topology?.resize();
+    }, 500);
+  };
+  const changePageState = () => {
+    config.onChangeTopologyData();
+    savePreviewData(config.onCacheData());
+    props.history.push('/powerDistributionConfig/preview', {
+      ...props?.history?.location?.state,
+      isLoading: false,
+    });
+  };
+  const handleLoading = (flag: boolean = false) => {
+    setLoading(flag);
+  };
+  return (
+    <Spin spinning={loading}>
+      <div className={styles.container}>
+        <Header
+          HeaderHeight={HeaderHeight}
+          config={config}
+          pageState={PAGE_TYPE.EDIT}
+          changePageState={changePageState}
+          state={props.history.location.state}
+          handleLoading={handleLoading}
+        />
+        <div
+          className={styles.container_diagram}
+          style={{ height: `calc(100vh - ${HeaderHeight})` }}
+        >
+          <LeftConfig />
+          <Container
+            config={config}
+            context={PAGE_TYPE.EDIT}
+            previewContainerStyle={{ width: '100%' }}
+            editContainerStyle={{ width: `calc(100% - 500px)` }}
+          />
+          <RightConfig config={config} state={props.history.location.state} />
+        </div>
+      </div>
+    </Spin>
+  );
+}

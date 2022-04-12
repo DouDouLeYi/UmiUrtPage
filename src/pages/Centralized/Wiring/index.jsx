@@ -10,7 +10,7 @@ import { MQTT_TYPE_ENUM } from '../helper';
 import { MQTT_TIMERS } from '@/pages/Centralized/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
-import WiringCom from '@/components/Wiring';
+import NewWiringCom from '@/pages/Sugar/WiringCom';
 
 const MQTT_ENUM = {
   MQTT_ENUM_WIRING: 'wiringDiagram',
@@ -166,6 +166,7 @@ export default class Wiring extends controlMainBasePage {
       this.isGetMqtt = true;
       this.setState({
         data: res,
+        errMessage: '',
       });
     } else {
       this.setState({
@@ -211,7 +212,7 @@ export default class Wiring extends controlMainBasePage {
         {spinLoading ? (
           <div className={style.full_style}>{this._onLoadingRender(false, true)}</div>
         ) : (
-          <WiringCom getData={this.props.getData} response={data} ref={this.wiringRef} />
+          <NewWiringCom response={data} ref={this.wiringRef} getData={this.props.getData} />
         )}
       </div>
     );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Topology } from '@topology/core';
 // 图形库
-import { registerNode } from '@topology/core/src/middles';
+// import { registerNode } from '@topology/core/src/middles';
 import { myShape } from 'node_tianrun/shape';
 import { myAnchors } from 'node_tianrun/anchors';
 import { myIconRect } from 'node_tianrun/iconRect';
@@ -71,20 +71,20 @@ export default class WiringCom extends controlMainBasePage {
     registerSequence();
     registerChart();
 
-    registerNode('byq', myShape, myAnchors, myIconRect, myTextRect);
-    registerNode('images', myShape, null, myIconRect, myTextRect);
-    // activity
-    registerNode(
-      'activityFinal',
-      activityFinal,
-      null,
-      activityFinalIconRect,
-      activityFinalTextRect,
-    );
-    registerNode('swimlaneV', swimlaneV, null, swimlaneVIconRect, swimlaneVTextRect);
-    registerNode('swimlaneH', swimlaneH, null, swimlaneHIconRect, swimlaneHTextRect);
-    registerNode('forkH', fork, forkHAnchors, forkIconRect, forkTextRect);
-    registerNode('forkV', fork, forkVAnchors, forkIconRect, forkTextRect);
+    // registerNode('byq', myShape, myAnchors, myIconRect, myTextRect);
+    // registerNode('images', myShape, null, myIconRect, myTextRect);
+    // // activity
+    // registerNode(
+    //   'activityFinal',
+    //   activityFinal,
+    //   null,
+    //   activityFinalIconRect,
+    //   activityFinalTextRect,
+    // );
+    // registerNode('swimlaneV', swimlaneV, null, swimlaneVIconRect, swimlaneVTextRect);
+    // registerNode('swimlaneH', swimlaneH, null, swimlaneHIconRect, swimlaneHTextRect);
+    // registerNode('forkH', fork, forkHAnchors, forkIconRect, forkTextRect);
+    // registerNode('forkV', fork, forkVAnchors, forkIconRect, forkTextRect);
   };
 
   // 监听页面大小发生变化

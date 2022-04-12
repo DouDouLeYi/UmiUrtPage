@@ -30,19 +30,19 @@ export const OPERATE_VIEW_NAME = {
 export const MQTT_ENUM = {
   ENUM_MAIN_HEADER_ALERT: {
     key: 'Alert',
-    value: '/pvControl/alertMessage/#',
+    value: '/pvControl/alertMessage',
     side: 'web',
     mqttType: 'photovoltaic',
   }, // 告警
   ENUM_MAIN_STATUS_COUNT: {
     key: 'StatusCount',
-    value: '/pvControl/deviceStatusCount/#',
+    value: '/pvControl/deviceStatusCount',
     side: 'web',
     mqttType: 'photovoltaic',
   }, // 状态
   ENUM_MAIN_DEPT_NUM: {
     key: 'DeptNum',
-    value: '/pvControl/deptMessage/#',
+    value: '/pvControl/deptMessage',
     side: 'web',
     mqttType: 'photovoltaic',
   }, // 矩阵
@@ -54,19 +54,19 @@ export const MQTT_ENUM = {
   }, //实时数据
   ENUM_MAIN_OPERATING_INDEX: {
     key: 'OperatingIndex',
-    value: '/pvControl/operationIndex/#',
+    value: '/pvControl/operationIndex',
     side: 'web',
     mqttType: 'photovoltaic',
   }, //运行指标
   ENUM_MAIN_POWERCURVE_LINE: {
     key: 'PowerCurveLine',
-    value: '/pvControl/powerCurve/#',
+    value: '/pvControl/powerCurve',
     side: 'web',
     mqttType: 'photovoltaic',
   }, //功率曲线的曲线
   ENUM_MAIN_POWERCURVE_TITLE: {
     key: 'PowerCurveTitle',
-    value: '/pvControl/lodCure/#',
+    value: '/pvControl/lodCure',
     side: 'web',
     mqttType: 'photovoltaic',
   }, //功率曲线的标题

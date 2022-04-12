@@ -1,0 +1,313 @@
+import React, { useEffect, useState } from 'react';
+import styles from './index.less';
+import { Divider, Dropdown, Upload } from 'antd';
+import { getCanvas } from '@/pages/Sugar/candy/utils';
+import {
+  EnvironmentOutlined,
+  LockOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  SearchOutlined,
+  UnlockOutlined,
+} from '@ant-design/icons';
+import type { UserConfig } from '@/pages/Sugar/config';
+import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
+import { PAGE_TYPE } from '@/pages/Sugar/helper';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts.js';
+import { history } from 'umi';
+import tMessage from '#/components/Message/index.jsx';
+import alert from '@/pages/TransformerDistribution/components/Alert';
+
+interface IState {
+  deptNum?: string | undefined;
+  action?: string | undefined;
+  id?: number | undefined;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
+}
+interface IHeaderProps {
+  HeaderHeight: string | number;
+  config: UserConfig;
+  changePageState: Function;
+  pageState?: PAGE_TYPE;
+  state: IState | null | undefined;
+  handleLoading: Function;
+}
+
+export default function Header(props: IHeaderProps) {
+  const { config, changePageState, HeaderHeight, pageState } = props;
+  const [showMagnifier, setShowMagnifier] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [scaleNum, setScaleNum] = useState(1);
+  const [startArrow, setStartArrow] = useState('');
+  const [endArrow, setEndArrow] = useState('');
+  const [lock, setLock] = useState(false);
+  const [drawingLine, setDrawingLine] = useState('');
+  useEffect(() => {
+    const topology = getCanvas();
+    if (topology) {
+      topology?.on('scaleFn', scaleChange);
+      const option = topology?.getOptions();
+      setStartArrow(option?.fromArrow || '');
+      setEndArrow(option?.toArrow || '');
+      setDrawingLine(option?.drawingLineName || '');
+      const lockValue = topology?.data()?.locked;
+      if (lockValue === LOCK_TYPE.LOCK) {
+        setLock(true);
+      }
+    }
+  }, [config.topology]);
+  useEffect(() => {
+    return () => {
+      const topology = getCanvas();
+      topology?.off('scaleFn', scaleChange);
+    };
+  }, []);
+  const scaleChange = () => {
+    const scaleData = getCanvas()?.data()?.scale || 1;
+    setScaleNum(scaleData);
+  };
+  useEffect(() => {
+    if (props?.state?.isLoading) {
+      feachDetail(props.state.deptNum, props.state.id);
+    }
+  }, []);
+  const feachDetail = async (deptNum?: string, id?: number) => {
+    const { handleLoading } = props;
+    handleLoading(true);
+    const res = await showLineStyle({ deptNum, id });
+    handleLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      operation(operationType.importString, res.data.jsonText);
+    } else {
+      tMessage.error(res.message || '请求失败');
+    }
+  };
+  const fileMenu = (
+    <div className={styles.fileMenu}>
+      <div className={styles.menuItem} onClick={() => operation(operationType.addFile)}>
+        新增文件
+      </div>
+      <Upload
+        onChange={(e) => operation(operationType.importFile, e)}
+        accept=".json,.svg,.zip"
+        showUploadList={false}
+      >
+        <div className={styles.menuItem}>导入文件</div>
+      </Upload>
+      <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
+      <div className={styles.menuItem} onClick={() => operation(operationType.downLoadJSON)}>
+        下载JSON文件
+      </div>
+    </div>
+  );
+  const scale = (e: any, type: string) => {
+    e.stopPropagation();
+    operation(type);
+  };
+  const editMenu = (
+    <div className={styles.editMenu}>
+      <div
+        className={styles.menuItem}
+        onClick={() => {
+          const canvas = getCanvas();
+          canvas?.undo();
+        }}
+      >
+        撤销
+      </div>
+      <div className={styles.menuItem}>恢复</div>
+      <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
+      <div className={styles.menuItem}>剪切</div>
+      <div className={styles.menuItem}>复制</div>
+      <div className={styles.menuItem}>粘贴</div>
+    </div>
+  );
+  const magnifier = () => {
+    operation(operationType.magnifier, !showMagnifier);
+    setShowMagnifier(!showMagnifier);
+  };
+  const map = () => {
+    operation(operationType.map, !showMap);
+    setShowMap(!showMap);
+  };
+  const changeArrow = (arrowType: string, type: string) => {
+    if (type === operationType.startArrow) {
+      setStartArrow(arrowType);
+    } else if (type === operationType.endArrow) {
+      setEndArrow(arrowType);
+    } else {
+      setDrawingLine(arrowType);
+    }
+    operation(type, arrowType);
+  };
+  const arrowMenu = (type: string, title: string, array: string[]) => {
+    return (
+      <div className={styles.arrowMenu}>
+        <span className={styles.header_dropdown_text}>{title}</span>
+        {array.map((n) => {
+          const iconStart = type === operationType.drawingLineName ? 'icon' : 'icon-to';
+          return (
+            <i
+              key={n + 1}
+              className={`iconfont ${iconStart}-${n}`}
+              onClick={() => changeArrow(n, type)}
+            />
+          );
+        })}
+      </div>
+    );
+  };
+  const handleLock = () => {
+    setLock(!lock);
+    operation(operationType.lock);
+  };
+  const handlePreview = () => {
+    changePageState();
+  };
+  // 返回
+  const handleCB = async () => {
+    const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+    if ((obj as any).index === 1) {
+      operation(operationType.empty);
+      history.push('/powerDistributionConfig');
+    }
+  };
+  // 保存
+
+  const handleSave = async () => {
+    const { handleLoading } = props;
+    handleLoading(true);
+    const jsonText = operation(operationType.saveJson);
+    const params = {
+      deptNum: props?.state?.deptNum || '',
+      jsonText,
+      id: props?.state?.id || undefined,
+      description: props?.state?.description || '',
+    };
+    const res = await addOrUpdateDrawInfo(params);
+    handleLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      history.push('/powerDistributionConfig');
+    } else {
+      tMessage.error(res.message || '保存失败');
+    }
+  };
+  return (
+    <div className={styles.header} style={{ height: HeaderHeight }}>
+      {pageState === PAGE_TYPE.EDIT ? (
+        <div className={styles.header_left}>
+          <a style={{ color: '#000000' }} className={styles.header_left_text} onClick={handleSave}>
+            保存
+          </a>
+          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
+            <span className={styles.header_left_text}>文件</span>
+          </Dropdown>
+          <Dropdown overlay={editMenu} overlayClassName={styles.header_dropdown}>
+            <span className={styles.header_left_text}>编辑</span>
+          </Dropdown>
+        </div>
+      ) : (
+        <div />
+      )}
+      <div className={styles.header_right}>
+        <div className={styles.header_right_preview} onClick={handlePreview}>
+          {pageState === PAGE_TYPE.EDIT ? '预览' : '返回'}
+        </div>
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div className={styles.header_right_preview} onClick={handleCB}>
+            返回
+          </div>
+        ) : null}
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div
+            className={styles.header_right_icon}
+            onClick={magnifier}
+            style={{ color: showMagnifier ? '#1890ff' : '' }}
+          >
+            <SearchOutlined className={styles.header_right_icon_item} />
+            {/*放大镜*/}
+          </div>
+        ) : null}
+        <div
+          className={styles.header_right_icon}
+          onClick={map}
+          style={{ color: showMap ? '#1890ff' : '' }}
+        >
+          <EnvironmentOutlined className={styles.header_right_icon_item} />
+          {/*地图*/}
+        </div>
+        <div onClick={() => operation(operationType.center)}>
+          <PlusOutlined
+            className={styles.scaleMenu_icon}
+            onClick={(e) => scale(e, operationType.plus)}
+          />
+          {pageState === PAGE_TYPE.EDIT ? (
+            <span className={styles.scaleMenu_text}>视图：{(scaleNum * 100).toFixed()}%</span>
+          ) : (
+            <span style={{ width: 20 }} />
+          )}
+          <MinusOutlined
+            className={styles.scaleMenu_icon}
+            onClick={(e) => scale(e, operationType.reduce)}
+          />
+          <span onClick={() => operation(operationType.reset)} className={styles.reset}>
+            重置
+          </span>
+        </div>
+        {/* <div
+          className={styles.header_right_preview}
+          onClick={() => operation(operationType.fitView)}
+        >
+          自适应
+        </div> */}
+        {/* <div
+          className={styles.header_right_preview}
+          onClick={() => operation(operationType.center)}
+        >
+          居中
+        </div> */}
+        {pageState === PAGE_TYPE.EDIT ? (
+          <>
+            <div
+              onClick={handleLock}
+              className={styles.header_right_lock}
+              style={{ cursor: 'pointer' }}
+            >
+              {lock ? (
+                <LockOutlined className={styles.lock} />
+              ) : (
+                <UnlockOutlined className={styles.unlock} />
+              )}
+            </div>
+            <Dropdown
+              overlay={arrowMenu(operationType.startArrow, '默认起点箭头', arrowTypes)}
+              overlayClassName={`${styles.header_dropdown} ${styles.header_dropdownNoPadding}`}
+            >
+              <div className={styles.arrow}>
+                <i style={{ fontSize: 30 }} className={`iconfont icon-to-${startArrow}`} />
+              </div>
+            </Dropdown>
+            <Dropdown
+              overlay={arrowMenu(operationType.drawingLineName, '默认连线', lineNames)}
+              overlayClassName={`${styles.header_dropdown} ${styles.header_dropdownNoPadding}`}
+            >
+              <div className={styles.arrow}>
+                <i style={{ fontSize: 30 }} className={`iconfont icon-${drawingLine}`} />
+              </div>
+            </Dropdown>
+            <Dropdown
+              overlay={arrowMenu(operationType.endArrow, '默认终点箭头', arrowTypes)}
+              overlayClassName={`${styles.header_dropdown} ${styles.header_dropdownNoPadding}`}
+            >
+              <div className={styles.arrow}>
+                <i style={{ fontSize: 30 }} className={`iconfont icon-to-${endArrow}`} />
+              </div>
+            </Dropdown>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
