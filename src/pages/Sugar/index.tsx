@@ -57,6 +57,7 @@ export default function IndexPage(props: IPageProps) {
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
+
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>
