@@ -28,14 +28,19 @@ export default function IndexPage(props: IPageProps) {
   // 禁用默认右键事件
   useEffect(() => {
     document.oncontextmenu = () => false;
-    window.onbeforeunload = () => false;
+    window.addEventListener('beforeunload', _onBeforeunload);
     emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
       document.oncontextmenu = () => true;
-      window.onbeforeunload = () => true;
+      window.removeEventListener('beforeunload', _onBeforeunload);
       emitter.removeListener('onChangeMnue', _onHandleResize);
     };
   }, []);
+  const _onBeforeunload = (e) => {
+    const confirmationMessage = '当前工作将不被保存，继续执行此操作？';
+    (e || window.event).returnValue = confirmationMessage;
+    return confirmationMessage;
+  };
   const _onHandleResize = () => {
     setTimeout(() => {
       config?.topology?.resize();
@@ -52,6 +57,7 @@ export default function IndexPage(props: IPageProps) {
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
+
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>

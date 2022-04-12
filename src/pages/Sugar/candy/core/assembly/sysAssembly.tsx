@@ -1,5 +1,5 @@
 import { toolsHelper } from './helper';
-
+import { EventAction, s8 } from '@topology/core';
 const SysAssems = [
   {
     name: '基本形状',
@@ -336,6 +336,45 @@ const SysAssems = [
         },
       },
       {
+        name: '选择框',
+        icon: 'icon-size t-icon t-xialacaidan',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 120,
+          },
+          name: 'antdSelect',
+          data: {
+            dataSource: [
+              { label: '选项1', value: s8() },
+              { label: '选项2', value: s8() },
+              { label: '选项3', value: s8() },
+            ],
+            columns: [
+              {
+                title: '属性值',
+                dataIndex: 'label',
+              },
+              {
+                title: '属性ID',
+                dataIndex: 'value',
+                editable: false,
+              },
+            ],
+          },
+          events: [
+            {
+              name: 'click',
+              action: EventAction.Function, // 执行动作
+            },
+          ],
+        },
+      },
+      {
         name: '自定义表格',
         icon: 'icon-size t-icon t-biaoge',
         type: 'react',
@@ -373,6 +412,40 @@ const SysAssems = [
               ],
             ],
           },
+        },
+      },
+      {
+        name: '列表组',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 100,
+            height: 50,
+          },
+          name: 'listitem',
+          data: {},
+        },
+      },
+      {
+        name: '',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 200,
+            height: 50,
+          },
+          name: 'singleitem',
+          data: {},
         },
       },
     ],
@@ -545,8 +618,8 @@ const SysAssems = [
         name: '选择器',
         icon: 'icon-size t-icon t-xialacaidan',
         data: {
-          disableInput: true,
-          disableAnchor: true,
+          // disableInput: true,
+          // disableAnchor: true,
           name: 'rectangle',
           rect: {
             height: 50,
