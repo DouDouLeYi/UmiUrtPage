@@ -108,6 +108,7 @@ const SwitchDept = forwardRef((props) => {
     if (obj.deptViewType !== optionPageInfo?.deptViewType) {
       handleTabView(obj, true);
       currency.setActiveAsset();
+      currency.initAsset();
       handleSwitchTabs();
     }
   };

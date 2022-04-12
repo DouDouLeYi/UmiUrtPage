@@ -3,7 +3,7 @@ import styles from './style.less';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
 import OverView from '@/pages/CentralizedControl/components/OverView'; //资产信息
-import { sideCodeModal, sideModularCodeModal } from './helper';
+import { SIDE_CODE_ENUM, sideCodeModal, sideModularCodeModal } from './helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { DEPT_CODE_ENUM, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
@@ -71,6 +71,15 @@ const Side = (props) => {
   }, []);
 
   const headerClick = (slide = {}) => {
+    let obj = {};
+    if (sideCodeModal[state.activeDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX]) {
+      obj = {
+        [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: {
+          ...sideCodeModal[state.activeDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX],
+          Com: SideCzxx,
+        },
+      };
+    }
     hocModal.show(
       {
         title: ' ',
@@ -78,8 +87,8 @@ const Side = (props) => {
         type: '',
         ...props,
         style: SecondPagesCodeStyleModal[state.activeDeptType]?.style || {},
-        activeTab: { ...slide },
-        tabs: { ...(sideCodeModal[state.activeDeptType] || {}) },
+        activeTab: { ...slide, ...(slide?.key === SIDE_CODE_ENUM.ENUM_SIDE_CZXX ? obj?.czxx : {}) },
+        tabs: { ...(sideCodeModal[state.activeDeptType] || {}), ...obj },
         activeAsset: currency?.activeAsset || {},
       },
       SecondPagesCodeStyleModal[props.menuCode]?.Com || null,

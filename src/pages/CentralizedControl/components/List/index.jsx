@@ -12,6 +12,11 @@ import { mqttCentre } from '#/utils/mqttCentre';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 
+const SWITCH_STYLE = {
+  //开关样式
+  shut: { color: '#9DA0A6', fontWeight: 'normal' }, //关
+  open: { color: '#18A0FB', fontWeight: 'bolder' }, //开
+};
 class List extends React.Component {
   MQTTList = [];
   prefix = 'list';
@@ -233,12 +238,18 @@ class List extends React.Component {
             ? `(${slide?.unitName || ''})`
             : null}
         </span>
-        {/* TODO*/}
         {slide.state === 'lamp' ? (
           <img
             src={slide?.deFaultVvalue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
             className={styles.img}
           />
+        ) : null}
+        {slide.state === 'switch' ? (
+          <p>
+            <span style={slide?.value * 1 ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>开</span>
+            <span style={slide?.value * 1 ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>/</span>
+            <span style={!(slide?.value * 1) ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>关</span>
+          </p>
         ) : null}
         <span className={styles.list_slide_val}>
           {slide?.label === DEPT_CODE_ENUM.status ? (

@@ -300,6 +300,14 @@ Currency.prototype.setActiveAsset = function (slide = {}) {
   this.upData();
 };
 
+// 恢复设备状态
+Currency.prototype.initAsset = function () {
+  Object.keys(this.assetObj)?.forEach((a) => {
+    this.assetObj[a].isShow = true;
+    this.assetObj[a].isActive = 1;
+  });
+};
+
 // 设置控制台选中数据
 Currency.prototype.setActiveControlInfo = function (obj = {}, del = false, init = false) {
   if (del) delete this.activeControlInfo[obj?.key];
