@@ -11,16 +11,50 @@ import {
   AssemblyItemProps,
 } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve, dragCustomEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
+import { iconfontConfig } from '@/services/sugar';
 import { Tabs } from 'antd';
 import { customWidget } from '@/pages/Sugar/candy/core/customWidget';
+import { toolsHelper } from '@/pages/Sugar/candy/core/assembly/helper';
 
 const { TabPane } = Tabs;
 
 function LeftConfig() {
-  const [expandObj, setExpandObj] = useState<any>({});
+  const [assetList, setAssetList] = useState<any>([...SysAssembly]);
+  const [expandObj, setExpandObj] = useState<any>({ 天润: true });
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
+  const onFetchConfig = async () => {
+    const res = iconfontConfig();
+    const array = assetList.map((n) => {
+      if (n.name === '电气工程常用字母和字符') {
+        const list = res.map((m) => {
+          return {
+            name: m.name,
+            icon: `dianqi-a-${m.name}`,
+            type: 'tianrun',
+            data: {
+              rect: {
+                width: 50,
+                height: 50,
+              },
+              name: 'images',
+              icon: String.fromCharCode(+`0x${m.unicode}`),
+              iconFamily: 'dq',
+              iconColor: '#808080',
+              strokeStyle: '#fff',
+            },
+          };
+        });
+        return { ...n, iconFamily: 'dq', list: list };
+      }
+      return n;
+    });
+    setAssetList(array);
+  };
+  React.useEffect(() => {
+    onFetchConfig();
+  }, []);
 
   const callback = (key: string) => {
     // console.log(key);
@@ -30,8 +64,8 @@ function LeftConfig() {
     <Tabs defaultActiveKey="1" onChange={callback} className={styles.baseTabs}>
       <TabPane tab="系统组件" key="1">
         <div className={styles.ly_left_render}>
-          {SysAssembly.map((m) => {
-            const isExpand = expandObj[m.name] ?? true;
+          {assetList.map((m) => {
+            const isExpand = expandObj[m.name] ?? false;
             return (
               <div className={styles.ly_left_render_group} key={m.name}>
                 <div
@@ -54,7 +88,10 @@ function LeftConfig() {
                             {...dragEventResolve(n)}
                             className={styles.ly_left_render_group_list_item}
                           >
-                            <i className={`iconfont ${n.icon}`} title={n.name} />
+                            <i
+                              className={`${m.iconFamily ?? 'iconfont'} ${n.icon}`}
+                              title={n.name}
+                            />
                           </div>
                         );
                       })

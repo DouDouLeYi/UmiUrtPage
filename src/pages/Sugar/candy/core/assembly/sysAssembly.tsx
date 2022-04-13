@@ -2,6 +2,15 @@ import { toolsHelper } from './helper';
 import { EventAction, s8 } from '@topology/core';
 const SysAssems = [
   {
+    name: '天润',
+    expand: true,
+    list: [],
+  },
+  {
+    name: '电气工程常用字母和字符',
+    list: [],
+  },
+  {
     name: '基本形状',
     expand: true,
     list: [
@@ -642,11 +651,6 @@ const SysAssems = [
         },
       },
     ],
-  },
-  {
-    name: '天润',
-    expand: true,
-    list: [],
   },
   {
     name: '流程图',
