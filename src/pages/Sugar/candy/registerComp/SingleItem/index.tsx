@@ -12,8 +12,6 @@ const hw = {
 const SingleItem = (props) => {
   const { propsStyle, width, height } = props;
   const config = useContext(ConfigContext);
-  console.log(config);
-
   //   const [force, setForce] = useState(0);
   //   console.log('执行了');
 

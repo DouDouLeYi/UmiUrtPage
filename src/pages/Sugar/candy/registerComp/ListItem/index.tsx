@@ -12,7 +12,6 @@ const hw = {
 const ListItem = (props) => {
   const { propsStyle } = props;
   const config = useContext(ConfigContext);
-  console.log(config);
 
   //   const [force, setForce] = useState(0);
   //   console.log('执行了');

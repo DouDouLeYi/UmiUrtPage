@@ -4,3 +4,21 @@
   justify-content: center;
   color: #fff;
 }
+
+.drawercontent {
+  padding: 1px 0px 10px;
+  td[class~='ant-table-cell'] {
+    padding: 3px 2px;
+  }
+  th[class~='ant-table-cell'] {
+    padding: 2px 9px;
+  }
+  [class~='ant-form-item'] {
+    margin-bottom: 0;
+  }
+  [data-batch-table] {
+    [class~='ant-table-tbody'] > tr > td {
+      height: 0;
+    }
+  }
+}
