@@ -680,3 +680,28 @@ export async function getMenuIconList() {
     method: 'GET',
   });
 }
+
+/**
+ * 获取组合组件
+ * @returns
+ */
+export async function getCutom() {
+  const customList = JSON.parse(sessionStorage.getItem('cutom') || '[]');
+  return {
+    statusCode: '1000',
+    data: customList,
+  };
+}
+
+/**
+ * 新建组合组件
+ * @returns
+ */
+export async function setCutom(params) {
+  const customList = JSON.parse(sessionStorage.getItem('cutom') || '[]');
+  customList.push(params);
+  sessionStorage.setItem('cutom', JSON.stringify(customList));
+  return {
+    statusCode: '1000',
+  };
+}

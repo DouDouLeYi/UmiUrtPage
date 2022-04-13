@@ -73,7 +73,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/font_3325292_k7c5o0wt6z.css',
+      href: 'https://at.alicdn.com/t/font_3325292_srmofsbvibm.css',
     },
   ],
   runtimePublicPath:true,

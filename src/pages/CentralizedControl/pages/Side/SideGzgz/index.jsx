@@ -11,6 +11,7 @@ import { ImageRes } from '@/assets/img/control';
 import { isTRDate } from '#/utils/attribute';
 import moment from 'moment';
 import { eventSecondSelectCodeModal } from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow/helper';
+import emitter from '#/utils/events';
 
 const EVENT_TYPE_ENUM = [
   {
@@ -55,6 +56,7 @@ let eventProps = {
   ],
 };
 const SideCzgz = forwardRef((props) => {
+  const activeAsset = props?.activeAsset || currency?.activeAsset || {};
   const [state, setState] = useSetState({
     spinLoading: true,
     errMessage: '',
@@ -66,7 +68,6 @@ const SideCzgz = forwardRef((props) => {
   });
 
   const onInit = async (eventType = '') => {
-    const activeAsset = props?.activeAsset || currency?.activeAsset || {};
     eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
     eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
     eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
@@ -113,8 +114,29 @@ const SideCzgz = forwardRef((props) => {
     }
   };
 
+  const gzgzGetData = () => {
+    let dataObj = {},
+      headerObj = {};
+    Object.values(currency?.eventObj || {})?.forEach((e) => {
+      const { workType = '', assetNum = '', id = '' } = e;
+      if (assetNum === activeAsset?.assetNum) {
+        dataObj[id] = { ...e };
+        if (headerObj[workType]) headerObj[workType].count += 1;
+        else headerObj[workType] = { count: 1 };
+      }
+    });
+    setState({
+      dataObj,
+      headerDataObj: headerObj,
+    });
+  };
+
   useEffect(() => {
     onInit();
+    emitter.on('onDeptDatas', gzgzGetData);
+    return () => {
+      emitter.off('onDeptDatas', gzgzGetData);
+    };
   }, []);
 
   const eventTypeChange = (obj = {}) => {
@@ -144,7 +166,7 @@ const SideCzgz = forwardRef((props) => {
           return (
             <div key={d?.id} className={styles.container_list_slide}>
               <div className={styles.cls_top}>
-                <div>{d?.content || ''}</div>
+                <div>{d?.description || ''}</div>
                 {/*<div className={styles[GRADE_ENUM[alertType].style]}>*/}
                 {/*  {GRADE_ENUM[alertType].text}*/}
                 {/*</div>*/}

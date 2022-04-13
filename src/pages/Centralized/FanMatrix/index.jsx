@@ -88,6 +88,8 @@ const FanMatrix = (props) => {
     }
   };
 
+  const renderAnimate = (cProps) => <CarouselC {...cProps} />;
+
   if (isFist || errMsg.length)
     return (
       <div className={styles.container}>
@@ -112,7 +114,7 @@ const FanMatrix = (props) => {
         getViewType={getViewType}
         changeStatus={props.changeStatus}
       />
-      {carouselClass.isShow ? <AnimateC Com={CarouselC} /> : null}
+      {carouselClass.isShow ? <AnimateC Com={renderAnimate} /> : null}
     </div>
   );
 };

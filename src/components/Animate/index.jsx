@@ -59,10 +59,6 @@ export default class AnimateC extends Component {
     const { moveStop } = this.state;
     const { Com } = this.props;
     if (!moveStop) return null;
-    return (
-      <div className={styles.animate}>
-        <Com autoplaySpeed={autoplaySpeed} />
-      </div>
-    );
+    return <div className={styles.animate}>{Com({ autoplaySpeed })}</div>;
   }
 }

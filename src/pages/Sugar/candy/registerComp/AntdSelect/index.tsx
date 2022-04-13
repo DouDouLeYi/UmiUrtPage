@@ -8,18 +8,21 @@ interface antdSelectType {
   style: any;
 }
 
-const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [], style }) => {
-  console.log('slllllllll', config);
+const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
   const handleChange = (value: string): void => {
-    console.log('kkkkkkkkkkk', value);
-
-    // config.onChangeTopologyData(value);
+    config.onChangeTopologyData(value);
   };
   useEffect(() => {}, [dataSource]);
 
   return (
     <div className={styles.selectContainer}>
-      <Select onChange={handleChange} defaultValue={dataSource[0].label} className={styles.select}>
+      <Select
+        onChange={handleChange}
+        className={styles.select}
+        defaultValue={dataSource[0].label}
+        dropdownClassName={styles.dropddown}
+        dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
+      >
         {dataSource.map((item) => (
           <Option value={item.value} key={item.value}>
             {item.label}

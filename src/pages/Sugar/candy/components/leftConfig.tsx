@@ -3,20 +3,23 @@
  * @Date 2022-02-21 12:52:05
  * @FilePath /Users/yangli/topology-react/src/sugar/components/leftConfig.tsx
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './index.less';
-import {
-  SysAssembly,
-  AssemblyListProps,
-  AssemblyItemProps,
-} from '@/pages/Sugar/candy/core/assembly';
-import { dragEventResolve, dragCustomEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
-import { iconfontConfig } from '@/services/sugar';
+import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
+import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs } from 'antd';
-import { customWidget } from '@/pages/Sugar/candy/core/customWidget';
-import { toolsHelper } from '@/pages/Sugar/candy/core/assembly/helper';
-
+import { getCutom } from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts.js';
+import { getDvaApp } from 'umi';
+import { iconfontConfig } from '@/services/sugar.js';
+import { createFromIconfontCN } from '#/utils/antdIcons.js';
 const { TabPane } = Tabs;
+
+const iconUrl = getDvaApp()?._store?.getState()?.global?.iconUrl || '';
+const MyIcon = createFromIconfontCN({
+  scriptUrl: iconUrl.length > 0 ? iconUrl : '//at.alicdn.com/t/font_1635810_68dzwfm4vi7.js',
+});
 
 function LeftConfig() {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
@@ -55,13 +58,23 @@ function LeftConfig() {
   React.useEffect(() => {
     onFetchConfig();
   }, []);
-
-  const callback = (key: string) => {
-    // console.log(key);
+  const [cutomList, setCutomList] = useState<any>([]);
+  const feachCutom = async () => {
+    const res = await getCutom();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setCutomList(res.data || []);
+    }
   };
-
+  const changeTabs = (key: string) => {
+    if (key === '2') feachCutom();
+  };
   return (
-    <Tabs defaultActiveKey="1" onChange={callback} className={styles.baseTabs}>
+    <Tabs
+      defaultActiveKey="1"
+      className={styles.baseTabs}
+      destroyInactiveTabPane={true}
+      onChange={changeTabs}
+    >
       <TabPane tab="系统组件" key="1">
         <div className={styles.ly_left_render}>
           {assetList.map((m) => {
@@ -106,15 +119,16 @@ function LeftConfig() {
       <TabPane tab="我的组件" key="2">
         <div className={styles.ly_left_render}>
           <div className={styles.ly_left_render_group_list}>
-            {customWidget.map((n) => {
+            {cutomList.map((n: AssemblyItemProps) => {
               return (
                 <div
                   key={n.icon}
                   // @ts-ignore
-                  {...dragCustomEventResolve(n)}
+                  {...dragEventResolve(n)}
                   className={styles.ly_left_render_group_list_item}
                 >
-                  <i className={`iconfont ${n.icon}`} title={n.name} />
+                  {/* <i className={`iconfont ${n.icon}`} title={n.name} /> */}
+                  <MyIcon style={{ fontSize: 24 }} type={n.icon} />
                 </div>
               );
             })}

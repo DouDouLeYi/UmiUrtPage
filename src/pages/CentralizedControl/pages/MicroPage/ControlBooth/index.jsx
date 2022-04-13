@@ -72,7 +72,7 @@ const ControlSlide = (props = {}) => {
     } else if (Comps) {
       hocModal.show(
         {
-          title: obj?.assetName || '风机',
+          title: obj?.name || '风机',
           closeIcon: ImageRes.close,
           type: '',
           columns,
@@ -194,7 +194,7 @@ const ControlBooth = (props) => {
         status: currency?.activeControlInfo?.status || {},
       },
     });
-    props?.AMapReset && props?.AMapReset(true);
+    props?.AMapReset && props?.AMapReset();
     // 地图整体重新渲染一遍
     setState({
       controlBoothObj: { ...(currency?.controlBoothObj || {}) },
@@ -277,7 +277,7 @@ const ControlBooth = (props) => {
       });
     }
     controlBoothObj[obj?.id] = { ...obj };
-    props?.AMapReset && props?.AMapReset(true);
+    props?.AMapReset && props?.AMapReset();
     setState({
       controlBoothObj,
     });

@@ -1,4 +1,9 @@
-import { REVEAL_DATA, assetCodeModal, MARKER_LABEL_ICON } from '@/pages/CentralizedControl/helper';
+import {
+  REVEAL_DATA,
+  assetCodeModal,
+  MARKER_LABEL_ICON,
+  MARKER_INFO_EVENT_LIST,
+} from '@/pages/CentralizedControl/helper';
 import styles from './amap.less';
 import { ImageRes } from '@/assets/img/control';
 import { currency } from '@/pages/CentralizedControl/js/currency';
@@ -62,7 +67,7 @@ ${eventSort
   .map((e) => {
     const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null,
       activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
-    if (!eventSlide || !activeEvent) return '';
+    if (!eventSlide?.length || !activeEvent) return ''; // TODO 聚合
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
@@ -73,7 +78,7 @@ ${eventSort
 }
 
 // 信息窗体
-export function _renderMarkerInfo(curData = {}) {
+export function _renderMarkerInfo(curData = {}, option = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {};
   if (!asset?.isActive) return '';
   let scheduleInfo = asset?.eventObj?.fault
@@ -93,14 +98,16 @@ ${
 <span>(${asset?.statusDesc || ''})</span>
 </div>
 <div class=${styles.mci_top_event}>
-${Object.keys(asset?.eventObj || {})
+${Object.keys(MARKER_INFO_EVENT_LIST || {})
   .map((e) => {
+    const activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
+    if (!asset?.eventObj[e]?.length || !activeEvent) return '';
     return `<div class=${styles.mte_slide} key=${e}>
 <div class=${styles.mte_slide_type}><span class=${styles.mst_event} style="background: ${
       MARKER_LABEL_ICON[e]?.bg || ''
     }">${MARKER_LABEL_ICON[e]?.name || ''}</span>${asset?.eventObj[e]?.length || 0}</div>
 <span class=${styles.mte_slide_content}>${
-      currency?.eventObj[asset?.eventObj[e][asset?.eventObj[e]?.length - 1]]?.content || ''
+      currency?.eventObj[asset?.eventObj[e][asset?.eventObj[e]?.length - 1]]?.description || ''
     }</span>
 </div>`;
   })
@@ -151,9 +158,9 @@ export function _renderPolymerizationContent(context) {
 
     _.map(eventKeys, (e) => {
       if (eventCount[e]) {
-        eventCount[e] += eventKeys?.length;
+        eventCount[e] = [].concat(eventCount[e], curData?.eventObj[e] || []);
       } else {
-        eventCount[e] = eventKeys?.length;
+        eventCount[e] = curData?.eventObj[e] || [];
       }
     });
   });
