@@ -71,33 +71,6 @@ export const dragEventResolve = function (item: AssemblyItemProps) {
   };
 };
 
-// 组合组件
-export const dragCustomEventResolve = function (item: AssemblyItemProps) {
-  return {
-    draggable: true,
-    onDragStart: () => {
-      currentDrag = item;
-    },
-    onDragOver: (e: DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
-    },
-    onDrop: () => {},
-    onDragEnd: () => {},
-    onDoubleClick: (e: React.MouseEvent) => {
-      const container = getContainer();
-      resolveDrop(
-        item,
-        e,
-        // @ts-ignore
-        (container?.offsetWidth || 0) / 2 || 0,
-        // @ts-ignore
-        (container?.offsetHeight || 0) / 2 || 0,
-        true,
-      );
-    },
-  };
-};
-
 export const containerDragResolve = () => {
   return {
     onDragStart: () => {},
@@ -108,10 +81,42 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         const offsetX = Math.round(e.nativeEvent.offsetX);
         const offestY = Math.round(e.nativeEvent.offsetY);
-        resolveDrop(currentDrag, e, offsetX, offestY);
+        if (currentDrag.type === 'cutom') {
+          resolveCutomDrop(currentDrag, e, offsetX, offestY);
+        } else {
+          resolveDrop(currentDrag, e, offsetX, offestY);
+        }
       }
       currentDrag = null;
     },
     onDragEnd: () => {},
   };
 };
+
+function resolveCutomDrop(
+  item: AssemblyItemProps,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  _dbclick: boolean = false,
+) {
+  const canvas = getCanvas();
+
+  /**
+   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+   */
+  const minX = Math.min(...item.pen.map((o: { x: any }) => o.x)); // 计算组件最小X轴位置
+  const minY = Math.min(...item.pen.map((o: { y: any }) => o.y)); // 计算组件最小Y轴位置
+
+  const xOffset = minX - x; // 计算组件X轴偏移量
+  const yOffset = minY - y; // 计算组件Y轴偏移量
+  const newPen = item.pen.map((o: { id: string | undefined; x: number; y: number }) => {
+    delete o.id;
+    return {
+      ...o,
+      x: Math.max(o.x - xOffset),
+      y: Math.max(o.y - yOffset),
+    };
+  });
+  canvas?.addPens(deepClone(newPen));
+}
