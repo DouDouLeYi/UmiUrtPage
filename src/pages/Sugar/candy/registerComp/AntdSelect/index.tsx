@@ -8,12 +8,9 @@ interface antdSelectType {
   style: any;
 }
 
-const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [], style }) => {
-  console.log('slllllllll', config);
+const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
   const handleChange = (value: string): void => {
-    console.log('kkkkkkkkkkk', value);
-
-    // config.onChangeTopologyData(value);
+    config.onChangeTopologyData(value);
   };
   useEffect(() => {}, [dataSource]);
 

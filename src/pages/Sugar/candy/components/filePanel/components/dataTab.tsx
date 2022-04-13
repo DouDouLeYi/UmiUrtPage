@@ -78,7 +78,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
     }
     TableModal.dismiss(key);
   };
-
+  const returnButtonChange = (value: string) => {
+    props.config.getTopology()?.setValue({ id: activePen.id, data: { dataSource: value } });
+    props.config.onForceUpdate();
+  };
   const reactTableRowClick = async () => {
     const key = new Date().getTime() + '';
     const result = await ReactTableConfig.show(
@@ -324,6 +327,15 @@ export default function (props: PropsWithChildren<PanelProps>) {
             dataSource={dataList}
           />
         </div>
+      );
+    }
+    if (activePen.name === 'returnButton') {
+      return (
+        <Input
+          style={{ width: '200px', marginLeft: '15px' }}
+          defaultValue={activePen.data.dataSource}
+          onChange={(e) => returnButtonChange(e.target.value)}
+        />
       );
     }
 

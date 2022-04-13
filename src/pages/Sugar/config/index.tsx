@@ -20,6 +20,7 @@ import CustomTable from '@/pages/Sugar/candy/registerComp/customTable';
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 import ListItem from '../candy/registerComp/ListItem';
 import SingleItem from '../candy/registerComp/SingleItem';
+import ReturnButton from '../candy/registerComp/ReturnButton';
 
 // 设置部分
 export interface InitConfig {
@@ -129,6 +130,7 @@ export class UserConfig {
       antdTable: registerNode(Table),
       customTable: registerNode(CustomTable),
       antdSelect: registerNode(AntdSelect),
+      returnButton: registerNode(ReturnButton),
       listitem: registerNode(ListItem),
       singleitem: registerNode(SingleItem),
     });

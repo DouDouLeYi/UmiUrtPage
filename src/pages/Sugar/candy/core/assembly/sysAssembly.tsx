@@ -375,6 +375,31 @@ const SysAssems = [
         },
       },
       {
+        name: '返回按钮',
+        icon: 'icon-size t-icon t-anniu',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 120,
+            height: 35,
+          },
+          name: 'returnButton',
+          data: {
+            dataSource: '一次性接线图',
+          },
+          events: [
+            {
+              name: 'click',
+              action: EventAction.Function, // 执行动作
+            },
+          ],
+        },
+      },
+      {
         name: '自定义表格',
         icon: 'icon-size t-icon t-biaoge',
         type: 'react',
