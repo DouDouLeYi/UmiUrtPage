@@ -9,7 +9,9 @@ import type React from 'react';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
+import type { Pen, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
+import SiSettingModal from '../../registerComp/SingleItem/SettingModal';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -23,6 +25,7 @@ function resolveDrop(
 ) {
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
+  const { name = '' } = item?.data; // 唯一标识
   const extendObj: any = {};
   if (item.type === 'tianrun') {
     extendObj.data = {
@@ -32,6 +35,13 @@ function resolveDrop(
       _typename: item.name,
     };
     extendObj.cType = item.type;
+  }
+  // 拦截 弹窗配置
+  if (item.type === 'react') {
+    if (name === 'singleitem') {
+      handleEventModal(canvas, item, x, y);
+      return;
+    }
   }
   canvas?.addPen(
     deepClone({
@@ -43,6 +53,29 @@ function resolveDrop(
       ...extendObj,
     }),
   );
+}
+
+// 事件弹窗
+
+async function handleEventModal(
+  canvas: Topology | null,
+  item: AssemblyItemProps,
+  x: number,
+  y: number,
+) {
+  const key = new Date().getTime() + '';
+  // 传入初始化点位 根据配置生成
+  const result = await SiSettingModal.show(
+    {
+      x,
+      y,
+      name: item?.data?.name,
+    },
+    key,
+  );
+  if (result) {
+    canvas?.addPens(result);
+  }
 }
 
 export const dragEventResolve = function (item: AssemblyItemProps) {
