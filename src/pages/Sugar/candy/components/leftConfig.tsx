@@ -23,7 +23,7 @@ const MyIcon = createFromIconfontCN({
 
 function LeftConfig() {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
-  const [expandObj, setExpandObj] = useState<any>({ 天润: true });
+  const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };

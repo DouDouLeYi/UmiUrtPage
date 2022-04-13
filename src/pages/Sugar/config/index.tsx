@@ -45,7 +45,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    rotateCursor: `${window.publicPath ?? '/'}rotate.cur`,
+    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
@@ -125,7 +125,7 @@ export class UserConfig {
     this.topology?.register(classPens());
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
-    this.topology?.registerCanvasDraw(formPens());
+    // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
     this.topology?.register({
       antdTable: registerNode(Table),
       customTable: registerNode(CustomTable),
