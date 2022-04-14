@@ -39,7 +39,7 @@ function resolveDrop(
   }
   // 拦截 弹窗配置
   if (item.type === 'react') {
-    if (name === 'singleitem') {
+    if (name === 'singleitem' || name === 'listitem') {
       handleEventModal(canvas, item, x, y);
       return;
     }
