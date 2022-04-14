@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
-import { Modal, Form, Input } from 'antd';
+import { Modal, Form, Input, Card } from 'antd';
 import PropTypes from 'prop-types';
+import type { ITrModel, IProps, IData } from './helper';
 
 const layout = {
   labelCol: { span: 6 },
@@ -10,20 +11,71 @@ const layout = {
 
 const FormItem = Form.Item;
 
-const TrModel = ({ onPress }) => {
+const Model = ({ onPress, trProps }) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setVisible(true);
+  }, []);
   const onCancel = () => {
     setVisible(false);
     onPress({ index: 0 });
   };
-  const onOk = () => {
+  const onOk = async () => {
+    const values = await form.validateFields();
     setVisible(false);
-    onPress({ index: 1 });
+    onPress({ index: 1, values });
   };
+
+  const hanldeFormItem = (item: IProps) => {
+    switch (item.cType) {
+      case 'tianrun':
+        return (
+          <Card title={item.cType}>
+            {(item.data as IData[]).map((c) => (
+              <FormItem
+                key={c.label}
+                label={c.label}
+                name={[item.id, c.name]}
+                rules={[
+                  {
+                    required: c.required ?? false,
+                    message: '请输入',
+                  },
+                ]}
+              >
+                <Input />
+              </FormItem>
+            ))}
+          </Card>
+        );
+      default:
+        return (
+          <Card title={item.cType}>
+            {(item.data as IData[]).map((c) => (
+              <FormItem
+                key={c.label}
+                label={c.label}
+                name={[item.id, c.name]}
+                rules={[
+                  {
+                    required: c.required ?? false,
+                    message: '请输入',
+                  },
+                ]}
+              >
+                <Input.TextArea />
+              </FormItem>
+            ))}
+          </Card>
+        );
+    }
+  };
+
   return (
     <Modal
-      title={'配置'}
+      title={trProps?.title || '配置'}
       centered={true}
       closable={false}
       okText="提交"
@@ -34,13 +86,9 @@ const TrModel = ({ onPress }) => {
       onOk={onOk}
     >
       <Form form={form} {...layout}>
-        <FormItem
-          label="部门编码"
-          name="deptNum"
-          rules={[{ required: true, message: '请输入部门编码' }]}
-        >
-          <Input />
-        </FormItem>
+        {trProps?.props?.map((item: IProps) => {
+          return hanldeFormItem(item);
+        })}
       </Form>
     </Modal>
   );
@@ -48,7 +96,7 @@ const TrModel = ({ onPress }) => {
 
 class ModalClass {
   __key__ = '';
-  show = () => {
+  show = (trProps: ITrModel) => {
     return new window.Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
@@ -57,7 +105,8 @@ class ModalClass {
       TRNotification.add({
         key: this.__key__,
         content: (
-          <TrModel
+          <Model
+            trProps={trProps}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
@@ -71,8 +120,9 @@ class ModalClass {
   };
 }
 
-TrModel.propTypes = {
+Model.propTypes = {
   onPress: PropTypes.func,
+  props: PropTypes.object,
 };
-const drawer = new ModalClass();
-export default drawer;
+const TrModel = new ModalClass();
+export default TrModel;

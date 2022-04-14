@@ -104,3 +104,67 @@ export const containerDragResolve = () => {
     onDragEnd: () => {},
   };
 };
+
+// async function resolveCutomDrop(
+//   item: AssemblyItemProps,
+//   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+//   x: number,
+//   y: number,
+//   _dbclick: boolean = false,
+// ) {
+//   const canvas = getCanvas();
+//
+//   /**
+//    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+//    */
+//   const minX = Math.min(...item.pen.map((o: { x: any }) => o.x)); // 计算组件最小X轴位置
+//   const minY = Math.min(...item.pen.map((o: { y: any }) => o.y)); // 计算组件最小Y轴位置
+//
+//   const xOffset = minX - x; // 计算组件X轴偏移量
+//   const yOffset = minY - y; // 计算组件Y轴偏移量
+//   const newPen = item.pen.map((o: { id: string | undefined; x: number; y: number }) => {
+//     delete o.id;
+//     return {
+//       ...o,
+//       x: Math.max(o.x - xOffset),
+//       y: Math.max(o.y - yOffset),
+//     };
+//   });
+//   console.log(newPen);
+//
+//   const obj: ITrModel = {
+//     title: '组合组件配置',
+//     props: newPen.map((v: { cType: any; data: any }) => {
+//       const id = s8();
+//       if (v.cType === 'tianrun') {
+//         return {
+//           id: id,
+//           cType: v.cType,
+//           data: Object.keys(v.data).map((item) => {
+//             return {
+//               label: TianRunEnum[item],
+//               name: item,
+//               required: true,
+//             };
+//           }),
+//         };
+//       } else {
+//         return {
+//           id: s8(),
+//           cType: v.cType,
+//           data: [
+//             {
+//               label: '数据',
+//               name: `data`,
+//               required: false,
+//             },
+//           ],
+//         };
+//       }
+//     }),
+//   };
+//   const res = await TrModel.show(obj);
+//   // console.log(res);
+//
+//   canvas?.addPens(deepClone(newPen));
+// }

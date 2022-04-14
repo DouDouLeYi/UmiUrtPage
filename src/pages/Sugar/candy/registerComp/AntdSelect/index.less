@@ -77,3 +77,32 @@
     }
   }
 }
+.dropddown {
+  :global {
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: #fff !important;
+      background-color: @bgColor !important;
+    }
+    .ant-select-item {
+      position: relative;
+      display: block;
+      min-height: 32px;
+      padding: 5px 12px;
+      color: #b0b3b5;
+      font-weight: normal;
+      font-size: 14px;
+      line-height: 22px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: @bgColor !important;
+      .ant-select-item-option-active {
+        background: @bgColor !important;
+        .ant-select-item-option-content {
+          color: white !important;
+        }
+      }
+    }
+  }
+}
