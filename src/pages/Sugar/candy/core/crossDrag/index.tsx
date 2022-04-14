@@ -12,6 +12,7 @@ import _ from 'lodash';
 import type { Pen, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
 import SiSettingModal from '../../registerComp/SingleItem/SettingModal';
+import { config } from '@/layouts/SugarLayout';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -112,12 +113,12 @@ export const containerDragResolve = () => {
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
       if (currentDrag) {
-        const offsetX = Math.round(e.nativeEvent.offsetX);
-        const offestY = Math.round(e.nativeEvent.offsetY);
+        const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
+        const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
         if (currentDrag.type === 'cutom') {
-          resolveCutomDrop(currentDrag, e, offsetX, offestY);
+          resolveCutomDrop(currentDrag, e, offsetX, offsetY);
         } else {
-          resolveDrop(currentDrag, e, offsetX, offestY);
+          resolveDrop(currentDrag, e, offsetX, offsetY);
         }
       }
       currentDrag = null;

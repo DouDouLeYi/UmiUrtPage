@@ -37,6 +37,7 @@ export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
   public current: HTMLElement | null = null;
+  public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
   public pensData: { [key: string]: Pen[] } = {};
   public currentId: string = 'main';
@@ -149,7 +150,7 @@ export class UserConfig {
         break;
     }
   };
-  onHandlerTopology = async (event: EventType, data: Pen[]) => {
+  onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         let key = new Date().getTime() + '';
@@ -183,6 +184,9 @@ export class UserConfig {
         break;
       case 'click':
         this.onClick();
+        break;
+      case 'translate':
+        this.translate = data;
         break;
       case 'translatePens':
       case 'resizePens':

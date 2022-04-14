@@ -256,18 +256,18 @@ export default function Header(props: IHeaderProps) {
             重置
           </span>
         </div>
-        {/* <div
+        <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.fitView)}
         >
           自适应
-        </div> */}
-        {/* <div
+        </div>
+        <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.center)}
         >
           居中
-        </div> */}
+        </div>
         {pageState === PAGE_TYPE.EDIT ? (
           <>
             <div
