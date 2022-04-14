@@ -9,14 +9,13 @@ import type React from 'react';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
-import type { Pen, Topology } from '@topology/core';
-import { deepClone, s8 } from '@topology/core';
-import SiSettingModal from '../../registerComp/SingleItem/SettingModal';
+import { deepClone } from '@topology/core';
+import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
 
 let currentDrag: AssemblyItemProps | null = null;
 
-function resolveDrop(
+async function resolveDrop(
   item: AssemblyItemProps,
   e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
@@ -37,12 +36,18 @@ function resolveDrop(
     };
     extendObj.cType = item.type;
   }
-  // 拦截 弹窗配置
-  if (item.type === 'react') {
-    if (name === 'singleitem' || name === 'listitem') {
-      handleEventModal(canvas, item, x, y);
+  let obj = {};
+  if ((item.data?.attributeList ?? []).length > 0) {
+    const res = await modalRender.show({
+      column: item.data?.attributeList ?? [],
+      ...(item.data?.staticParams ?? {}),
+    });
+    // @ts-ignore
+    if (res?.index === 0) {
       return;
     }
+    // @ts-ignore
+    obj = { ...(res?.data || {}) };
   }
   canvas?.addPen(
     deepClone({
@@ -54,29 +59,6 @@ function resolveDrop(
       ...extendObj,
     }),
   );
-}
-
-// 事件弹窗
-
-async function handleEventModal(
-  canvas: Topology | null,
-  item: AssemblyItemProps,
-  x: number,
-  y: number,
-) {
-  const key = new Date().getTime() + '';
-  // 传入初始化点位 根据配置生成
-  const result = await SiSettingModal.show(
-    {
-      x,
-      y,
-      name: item?.data?.name,
-    },
-    key,
-  );
-  if (result) {
-    canvas?.addPens(result);
-  }
 }
 
 export const dragEventResolve = function (item: AssemblyItemProps) {
@@ -93,7 +75,7 @@ export const dragEventResolve = function (item: AssemblyItemProps) {
     onDoubleClick: (e: React.MouseEvent) => {
       const container = getContainer();
       resolveDrop(
-        item,
+        deepClone(currentDrag),
         e,
         // @ts-ignore
         (container?.offsetWidth || 0) / 2 || 0,
@@ -115,47 +97,10 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
-        switch (currentDrag.type) {
-          case 'cutom':
-            resolveCutomDrop(currentDrag, e, offsetX, offsetY);
-            break;
-          default:
-            resolveDrop(currentDrag, e, offsetX, offsetY);
-            break;
-        }
+        resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
       }
       currentDrag = null;
     },
     onDragEnd: () => {},
   };
 };
-
-function resolveCutomDrop(
-  item: AssemblyItemProps,
-  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
-  x: number,
-  y: number,
-  _dbclick: boolean = false,
-) {
-  const canvas = getCanvas();
-
-  /**
-   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
-   */
-  const minX = Math.min(...item.pen.map((o: { x: any }) => o.x)); // 计算组件最小X轴位置
-  const minY = Math.min(...item.pen.map((o: { y: any }) => o.y)); // 计算组件最小Y轴位置
-
-  const xOffset = minX - x; // 计算组件X轴偏移量
-  const yOffset = minY - y; // 计算组件Y轴偏移量
-  const newPen = item.pen.map((o: { id: string | undefined; x: number; y: number }) => {
-    delete o.id;
-    return {
-      ...o,
-      x: Math.max(o.x - xOffset),
-      y: Math.max(o.y - yOffset),
-    };
-  });
-  // console.log(newPen);
-  // const props = newPen.map((o: { x: number; y: number; width: number; height: number }) => {});
-  canvas?.addPens(deepClone(newPen));
-}

@@ -4,7 +4,7 @@ export default [
   {
     name: '选择框',
     icon: 'icon-select',
-    type: 'react',
+    type: 'select',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
@@ -15,6 +15,33 @@ export default [
         width: 120,
       },
       name: 'antdSelect',
+      staticParams: {
+        operation: 'partition',
+      },
+      attributeList: [
+        {
+          type: 'switch',
+          label: '是否在全部分图中显示',
+          id: 'isOverall',
+          defaultValue: true,
+        },
+        {
+          type: 'table',
+          label: '数据',
+          id: 'dataSource',
+          columns: [
+            {
+              title: '属性值',
+              dataIndex: 'label',
+            },
+            {
+              title: '属性ID',
+              dataIndex: 'value',
+              editable: false,
+            },
+          ],
+        },
+      ],
       data: {
         dataSource: [
           { label: '选项1', value: 'main' },
@@ -70,7 +97,6 @@ export default [
         height: 50,
       },
       name: 'listitem',
-      data: {},
     },
   },
   {

@@ -7,6 +7,8 @@ export interface AssemblyItemDataProps {
   paddingBottom?: number;
   paddingRight?: number;
   paddingTop?: number;
+  attributeList?: any[];
+  staticParams?: object;
 }
 
 export interface AssemblyItemProps {
