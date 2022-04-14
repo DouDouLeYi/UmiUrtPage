@@ -6,6 +6,8 @@ import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
 import SavaCutomModal from '../savaCutom';
+import { setCutom, getCutom } from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts.js';
 
 function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -31,7 +33,8 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
       if (activeLen < 2) {
         if (activeChildrenL)
           floatArr = floatArr?.filter(
-            (f: FloatMenuProps) => ![FLOAT_ID_ENUM.makeupStatus].includes(f?.id),
+            (f: FloatMenuProps) =>
+              ![FLOAT_ID_ENUM.makeupStatus, FLOAT_ID_ENUM.custom].includes(f?.id),
           );
         else
           floatArr = floatArr?.filter(
@@ -54,6 +57,7 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         )
           f.noDrop = true;
       });
+
       setFloat(floatArr);
       setBounds(config?.bounding?.e || {});
       setShow(true);
@@ -81,6 +85,7 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         FLOAT_ID_ENUM.cut,
         FLOAT_ID_ENUM.copy,
         FLOAT_ID_ENUM.paste,
+        FLOAT_ID_ENUM.custom,
       ].includes(type)
     ) {
       pens = topology?.store?.active || [];
@@ -104,9 +109,18 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         }
       }
     } else if (propsType === 'custom') {
-      // console.log(pens);
       const obj = await SavaCutomModal.show();
-      // console.log(obj);
+      if ((obj as any).index === 1) {
+        const pen = pens.map((item: Pen) => {
+          delete item.calculative;
+          delete item.anchors;
+          return item;
+        });
+        const res = await setCutom({ ...((obj as any)?.values || {}), pen, type: 'cutom' });
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          console.log('first');
+        }
+      }
     } else {
       topology[type]();
     }
