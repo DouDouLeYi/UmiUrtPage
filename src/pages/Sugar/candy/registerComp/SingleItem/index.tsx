@@ -10,10 +10,10 @@ const hw = {
 };
 
 const SingleItem = (props) => {
-  const { propsStyle, width, height } = props;
+  const { propsStyle, width, height, text, status, style } = props;
   const config = useContext(ConfigContext);
   //   const [force, setForce] = useState(0);
-  //   console.log('执行了');
+  //
 
   //   //   config.rightForceUpdate = () => {
   //   //     setForce((v) => v + 1);
@@ -23,7 +23,7 @@ const SingleItem = (props) => {
   //     config.rightForceUpdate = () => {
   //       setForce((v) => v + 1);
   //     };
-  //     console.log('执行了');
+  //
   //   }, [config]);
 
   return (
@@ -34,6 +34,7 @@ const SingleItem = (props) => {
         width: width || hw.width,
         border: '1px solid gray',
         ...propsStyle,
+        ...style,
       }}
     >
       <span
@@ -41,9 +42,9 @@ const SingleItem = (props) => {
           marginRight: '10px',
         }}
       >
-        图片
+        图片状态{status}
       </span>
-      <span>装置检修</span>
+      <span>{text}</span>
     </div>
   );
 };

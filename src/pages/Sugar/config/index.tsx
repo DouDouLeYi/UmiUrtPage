@@ -112,6 +112,7 @@ export class UserConfig {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.cache = {};
+    this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
     Object.keys(EMIT_TYPE).forEach((key) => {
