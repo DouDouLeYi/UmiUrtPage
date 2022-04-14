@@ -220,17 +220,26 @@ export class UserConfig {
     this.pensData = deepClone(data);
     this.onPenTopologyData();
   }
-  onChangeTopologyData(id: string = 'main') {
+  onChangeTopologyData(id: string = 'main', isSelectChange?: boolean) {
     const topologyData = this.topology?.data();
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
       this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
-      const _pensData = [...this.pensData['main']];
-      const selectCmpPens = _pensData.filter((item) => item.name === 'antdSelect');
-      console.log('skkkk', id);
-      console.log(this.pensData);
-      if (id !== 'main' && this.pensData[id] === undefined) {
-        this.pensData[id] = deepClone(selectCmpPens);
+      //自定义select组件下来选择时出发
+      if (isSelectChange) {
+        const _pensData = [...this.pensData['main']];
+        const selectCmpPens = _pensData.filter((item) => item.name === 'antdSelect');
+        if (id !== 'main' && this.pensData[id] === undefined) {
+          //第一次切换页面时
+          this.pensData[id] = [...selectCmpPens];
+        } else {
+          //主页select选择框位置改变时，其他页面当前组件也要更新
+          const upadeSelectPensData = _.concat(
+            this.pensData[id].filter((item) => item.name !== 'antdSelect'),
+            selectCmpPens,
+          );
+          this.pensData[id] = upadeSelectPensData;
+        }
       }
       this.onPenTopologyData(id);
       this.rightForceUpdate();

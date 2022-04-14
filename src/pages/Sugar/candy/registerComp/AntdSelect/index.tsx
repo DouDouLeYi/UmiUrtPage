@@ -13,9 +13,7 @@ const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
   useEffect(() => {}, [dataSource]);
 
   const handleChange = (value: string): void => {
-    //const selectCmpPen = config.pensData.main?.filter((item) => item.name === 'antdSelect');
-
-    config.onChangeTopologyData(value);
+    config.onChangeTopologyData(value, true);
   };
   return (
     <div className={styles.selectContainer}>

@@ -10,6 +10,7 @@ export default [
       disableInput: true,
       disableAnchor: true,
       lineWidth: 0,
+      locked: 1,
       text: '',
       rect: {
         width: 120,
@@ -17,7 +18,7 @@ export default [
       name: 'antdSelect',
       data: {
         dataSource: [
-          { label: '选项1', value: 'main' },
+          { label: '主页', value: 'main' },
           { label: '选项2', value: s8() },
           { label: '选项3', value: s8() },
         ],
