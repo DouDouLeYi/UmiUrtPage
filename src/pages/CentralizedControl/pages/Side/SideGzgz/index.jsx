@@ -56,7 +56,6 @@ let eventProps = {
   ],
 };
 const SideCzgz = forwardRef((props) => {
-  const activeAsset = props?.activeAsset || currency?.activeAsset || {};
   const [state, setState] = useSetState({
     spinLoading: true,
     errMessage: '',
@@ -64,10 +63,15 @@ const SideCzgz = forwardRef((props) => {
     dataObj: {},
     headerDataObj: {},
     isChoice: true,
+    activeAsset: currency?.activeAsset || props?.activeAsset || {},
     eventProps,
   });
 
   const onInit = async (eventType = '') => {
+    setState({
+      spinLoading: true,
+    });
+    const { activeAsset } = state;
     eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
     eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
     eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
@@ -119,17 +123,23 @@ const SideCzgz = forwardRef((props) => {
       headerObj = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
       const { workType = '', assetNum = '', id = '' } = e;
-      if (assetNum === activeAsset?.assetNum) {
+      if (assetNum === state.activeAsset?.assetNum) {
         dataObj[id] = { ...e };
         if (headerObj[workType]) headerObj[workType].count += 1;
         else headerObj[workType] = { count: 1 };
       }
     });
+
     setState({
       dataObj,
       headerDataObj: headerObj,
+      activeAsset: currency?.activeAsset || props?.activeAsset || {},
     });
   };
+
+  useEffect(() => {
+    onInit();
+  }, [state.activeAsset?.assetNum]);
 
   useEffect(() => {
     onInit();

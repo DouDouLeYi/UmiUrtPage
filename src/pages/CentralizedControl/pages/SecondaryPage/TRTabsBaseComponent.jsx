@@ -37,7 +37,7 @@ class TabsBase extends React.Component {
   getPartsData = () => {
     const obj = { ...(this.state.activeParts || {}) },
       { activeAsset = {} } = this.props;
-    this.comRef?.current?.init([activeAsset?.assetNum], [], {
+    this.comRef?.current?.init([], {
       modularCode: `${obj?.partCode || activeAsset?.thirdClass || ''}${
         sideModularCodeModal.er[this.state.activeTab?.key] || ''
       }`,
