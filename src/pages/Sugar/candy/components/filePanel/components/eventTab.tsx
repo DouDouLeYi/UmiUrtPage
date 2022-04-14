@@ -195,9 +195,6 @@ function EventComp(props: IEventComp) {
                 type={'primary'}
                 onClick={() => {
                   if (activeId) {
-                    console.log('activeId', activeId);
-                    console.log('config', config);
-
                     config.onChangeTopologyData(value === EMIT_TYPE.CALL_BACK ? 'main' : activeId);
                   }
                 }}

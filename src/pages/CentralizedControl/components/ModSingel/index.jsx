@@ -17,8 +17,14 @@ import { ImageRes } from '@/assets/img/control';
 import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 const MyIcon = createFromIconfontCN({
-  scriptUrl: iconUrl,
-});
+    scriptUrl: iconUrl,
+  }),
+  calculationModal = {
+    FJ_P: {
+      divisor: 'FJ_P',
+      coverDivisor: 'FJ_rated_P',
+    },
+  };
 
 class ModSingel extends Component {
   constructor(props) {
@@ -110,8 +116,15 @@ class ModSingel extends Component {
               <div className={styles.wind} key={bal?.label}>
                 <div>
                   <div>{bal?.name || ''}</div>
-                  {['active_power', ' WT51']?.includes(bal?.label) ? (
-                    <ScheduleStip val={slide?.powerPercentage || 0} size={'large'} />
+                  {/*实际有功功率*/}
+                  {Object.keys(calculationModal)?.includes(bal?.label) &&
+                  slide[calculationModal[bal?.label]?.coverDivisor] ? (
+                    <ScheduleStip
+                      val={Math.ceil(
+                        slide[bal?.label] / slide[calculationModal[bal?.label]?.coverDivisor],
+                      )}
+                      size={'large'}
+                    />
                   ) : null}
                 </div>
                 <div>
@@ -200,9 +213,15 @@ class ModSingel extends Component {
                 );
               })}
           </div>
-          {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN && (
-            <ScheduleStip val={val?.powerPercentage || 0} size={'small'} />
-          )}
+          {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN &&
+          val[calculationModal.FJ_P.coverDivisor] ? (
+            <ScheduleStip
+              val={Math.ceil(
+                val[calculationModal.FJ_P.divisor] / val[calculationModal.FJ_P.coverDivisor],
+              )}
+              size={'small'}
+            />
+          ) : null}
         </div>
       </div>
     );

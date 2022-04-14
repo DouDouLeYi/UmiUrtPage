@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Select } from 'antd';
 import { config } from '@/layouts/SugarLayout';
 import styles from './index.less';
@@ -6,14 +6,16 @@ const { Option } = Select;
 interface antdSelectType {
   dataSource: { label: string; value: string }[];
   style: any;
+  openDrop: boolean;
 }
 
 const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
+  useEffect(() => {}, [dataSource]);
   const handleChange = (value: string): void => {
+    console.log('sksksk', config);
+
     config.onChangeTopologyData(value);
   };
-  useEffect(() => {}, [dataSource]);
-
   return (
     <div className={styles.selectContainer}>
       <Select

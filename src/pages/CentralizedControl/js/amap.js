@@ -67,7 +67,7 @@ ${eventSort
   .map((e) => {
     const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null,
       activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
-    if (!eventSlide?.length || !activeEvent) return ''; // TODO 聚合
+    if (!eventSlide?.length || (!curData ? false : !activeEvent)) return '';
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;

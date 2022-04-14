@@ -12,7 +12,6 @@
     }
     .ant-select:not(.ant-select-customize-input) .ant-select-selector {
       position: relative;
-      color: #b0b3b5;
       background-color: @bgColor;
       border: none;
       border-radius: 5px;
@@ -23,8 +22,25 @@
       border: none !important;
       box-shadow: none !important;
     }
-    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
-      background-color: @bgColor;
+    .ant-select-dropdown {
+      background: @bgColor !important;
+    }
+    .ant-select-item-option-selected {
+      color: #b0b3b5 !important;
+      background: @bgColor !important;
+    }
+    .ant-select-item,
+    .ant-select-item-option,
+    .ant-select-item-option-selected {
+      color: #b0b3b5 !important;
+      background: @bgColor;
+      border: 0 !important;
+    }
+    .ant-select-item-option-active {
+      background: @bgColor !important;
+      .ant-select-item-option-content {
+        color: white !important;
+      }
     }
     .ant-select-arrow {
       position: absolute;
@@ -45,34 +61,19 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
-  }
-}
-.dropddown {
-  :global {
-    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-      color: #fff !important;
-      background-color: @bgColor !important;
-    }
-    .ant-select-item {
+    .ant-select {
       position: relative;
-      display: block;
-      min-height: 32px;
-      padding: 5px 12px;
+      display: inline-block;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       color: #b0b3b5;
-      font-weight: normal;
       font-size: 14px;
-      line-height: 22px;
+      font-variant: tabular-nums;
+      line-height: 1.5715;
+      list-style: none;
       cursor: pointer;
-      transition: background 0.3s ease;
-    }
-    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
-      background-color: @bgColor !important;
-      .ant-select-item-option-active {
-        background: @bgColor !important;
-        .ant-select-item-option-content {
-          color: white !important;
-        }
-      }
+      font-feature-settings: 'tnum', 'tnum';
     }
   }
 }

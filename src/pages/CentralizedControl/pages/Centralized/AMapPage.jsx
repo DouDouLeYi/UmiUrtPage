@@ -30,6 +30,7 @@ class AMapPage extends React.Component {
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
     const statusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
+    this.eventObj = { ...(currency?.eventObj || {}) };
     this.state = {
       alertLoading: true,
       alertObj: {},
@@ -43,7 +44,6 @@ class AMapPage extends React.Component {
           option: { code: 'assetNum', isFitView: true, showCode: {} },
           render: _renderMarkerContent,
           maskInfoRender: _renderMarkerInfo,
-          polymerizationRender: _renderPolymerizationContent,
           pushAllAsset: this.pushAllAsset,
           dblclick: this.dblclick,
         },
@@ -76,7 +76,12 @@ class AMapPage extends React.Component {
   };
 
   getDeptDatas = (isFit = false) => {
+    if (!Object.keys(currency?.assetObj)?.length) return;
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
+    if (Object.keys(this.eventObj)?.length !== Object.keys(currency?.eventObj)?.length) {
+      this.VisualMapRef?.current?.upDataPolymerization({ render: _renderPolymerizationContent });
+      this.eventObj = { ...(currency?.eventObj || {}) };
+    }
 
     // if (!init) return; TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
     this.setState({
