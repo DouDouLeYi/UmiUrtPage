@@ -13,6 +13,9 @@ import type { Pen, Topology } from '@topology/core';
 import { deepClone, s8 } from '@topology/core';
 import SiSettingModal from '../../registerComp/SingleItem/SettingModal';
 import { config } from '@/layouts/SugarLayout';
+import TrModel from '@/pages/Sugar/candy/registerComp/TrModel';
+import type { ITrModel } from '@/pages/Sugar/candy/registerComp/TrModel/helper';
+import { TianRunEnum } from '@/pages/Sugar/candy/registerComp/TrModel/helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -130,7 +133,7 @@ export const containerDragResolve = () => {
   };
 };
 
-function resolveCutomDrop(
+async function resolveCutomDrop(
   item: AssemblyItemProps,
   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
@@ -155,7 +158,41 @@ function resolveCutomDrop(
       y: Math.max(o.y - yOffset),
     };
   });
-  // console.log(newPen);
-  // const props = newPen.map((o: { x: number; y: number; width: number; height: number }) => {});
+  console.log(newPen);
+
+  const obj: ITrModel = {
+    title: '组合组件配置',
+    props: newPen.map((v: { cType: any; data: any }) => {
+      const id = s8();
+      if (v.cType === 'tianrun') {
+        return {
+          id: id,
+          cType: v.cType,
+          data: Object.keys(v.data).map((item) => {
+            return {
+              label: TianRunEnum[item],
+              name: item,
+              required: true,
+            };
+          }),
+        };
+      } else {
+        return {
+          id: s8(),
+          cType: v.cType,
+          data: [
+            {
+              label: '数据',
+              name: `data`,
+              required: false,
+            },
+          ],
+        };
+      }
+    }),
+  };
+  const res = await TrModel.show(obj);
+  // console.log(res);
+
   canvas?.addPens(deepClone(newPen));
 }
