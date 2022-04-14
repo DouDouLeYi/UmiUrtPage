@@ -2,7 +2,7 @@ import React, { useContext, useMemo, useState } from 'react';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import styles from './index.less';
 
-interface IAppProps {}
+// interface IAppProps {}
 
 const hw = {
   width: 200,

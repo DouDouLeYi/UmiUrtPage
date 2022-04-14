@@ -10,7 +10,7 @@ import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import type { Pen, Topology } from '@topology/core';
-import { deepClone } from '@topology/core';
+import { deepClone, s8 } from '@topology/core';
 import SiSettingModal from '../../registerComp/SingleItem/SettingModal';
 import { config } from '@/layouts/SugarLayout';
 
@@ -115,10 +115,13 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
-        if (currentDrag.type === 'cutom') {
-          resolveCutomDrop(currentDrag, e, offsetX, offsetY);
-        } else {
-          resolveDrop(currentDrag, e, offsetX, offsetY);
+        switch (currentDrag.type) {
+          case 'cutom':
+            resolveCutomDrop(currentDrag, e, offsetX, offsetY);
+            break;
+          default:
+            resolveDrop(currentDrag, e, offsetX, offsetY);
+            break;
         }
       }
       currentDrag = null;
@@ -152,5 +155,7 @@ function resolveCutomDrop(
       y: Math.max(o.y - yOffset),
     };
   });
+  // console.log(newPen);
+  // const props = newPen.map((o: { x: number; y: number; width: number; height: number }) => {});
   canvas?.addPens(deepClone(newPen));
 }
