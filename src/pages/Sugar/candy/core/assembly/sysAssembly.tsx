@@ -11,61 +11,74 @@ const SysAssems = [
     expand: true,
     list: [
       {
-        name: '表格',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
+        name: 'line',
+        icon: 'icon-line',
         data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
+          text: '',
+          anchors: [
+            { x: 0, y: 0.5 },
+            { x: 1, y: 0.5 },
+          ],
+          rect: {
+            width: 200,
+            height: 60,
+          },
+          name: 'line',
+        },
+      },
+      {
+        name: 'text',
+        icon: 'icon-text',
+        data: {
+          text: '天润',
+          rect: {
+            width: 160,
+            height: 30,
+          },
+          name: 'text',
+        },
+      },
+      {
+        name: 'image',
+        icon: 'icon-image',
+        iconFamily: 'schemaform',
+        data: {
           text: '',
           rect: {
-            width: 600,
+            width: 320,
             height: 180,
           },
-          name: 'antdTable',
-          data: {
-            pagination: false,
-            dataSource: [
-              {
-                key: '1',
-                name: '胡彦斌',
-                age: 32,
-                address: '西湖区湖底公园1号',
-              },
-              {
-                key: '2',
-                name: '胡彦祖',
-                age: 42,
-                address: '西湖区湖底公园1号',
-              },
-            ],
-            columns: [
-              {
-                title: '姓名',
-                dataIndex: 'name',
-              },
-              {
-                title: '年龄',
-                dataIndex: 'age',
-              },
-              {
-                title: '住址',
-                dataIndex: 'address',
-              },
-            ],
+          name: 'image',
+          image:
+            'https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fimg.jj20.com%2Fup%2Fallimg%2F4k%2Fs%2F02%2F2109242332225H9-0-lp.jpg&refer=http%3A%2F%2Fimg.jj20.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=jpeg?sec=1648884150&t=c21fe9a25045142443384b50fd94fb6f',
+        },
+      },
+      {
+        name: '视频/网页',
+        icon: 'icon-pc',
+        data: {
+          rect: {
+            width: 700,
+            height: 300,
           },
+          paddingLeft: 10,
+          paddingRight: 10,
+          paddingTop: 10,
+          paddingBottom: 10,
+          iframe: 'http://www.tianrun.cn/',
+          // strokeStyle: 'transparent',
+          name: 'iframe',
         },
       },
       {
         name: '选择框',
-        icon: 'icon-size t-icon t-xialacaidan',
+        icon: 'icon-select',
         type: 'react',
+        iconFamily: 'schemaform',
         data: {
           disableInput: true,
           disableAnchor: true,
           lineWidth: 0,
-          locked: 1,
           text: '',
           rect: {
             width: 120,
@@ -93,8 +106,9 @@ const SysAssems = [
       },
       {
         name: '返回按钮',
-        icon: 'icon-size t-icon t-anniu',
+        icon: 'icon-fanhui',
         type: 'react',
+        iconFamily: 'schemaform',
         data: {
           disableInput: true,
           disableAnchor: true,
@@ -111,49 +125,10 @@ const SysAssems = [
         },
       },
       {
-        name: '自定义表格',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 600,
-            height: 180,
-          },
-          name: 'customTable',
-          data: {
-            data: [
-              [
-                {
-                  text: '事故',
-                  span: 24,
-                },
-              ],
-              [
-                {
-                  text: '出口',
-                  span: 6,
-                },
-                {
-                  text: '复压过流保护出口',
-                  span: 9,
-                },
-                {
-                  text: '复压过流保护出口',
-                  span: 9,
-                },
-              ],
-            ],
-          },
-        },
-      },
-      {
         name: '列表组',
-        icon: 'icon-size t-icon t-biaoge',
+        icon: 'icon-list',
         type: 'react',
+        iconFamily: 'schemaform',
         data: {
           disableInput: true,
           disableAnchor: true,
@@ -168,9 +143,10 @@ const SysAssems = [
         },
       },
       {
-        name: '',
-        icon: 'icon-size t-icon t-biaoge',
+        name: '列表列',
+        icon: 'icon-col',
         type: 'react',
+        iconFamily: 'schemaform',
         data: {
           disableInput: true,
           disableAnchor: true,
@@ -191,7 +167,7 @@ const SysAssems = [
     list: [],
   },
   {
-    name: '基本形状',
+    name: '流程图',
     expand: true,
     list: [
       {
@@ -339,22 +315,6 @@ const SysAssems = [
         },
       },
       {
-        name: 'line',
-        icon: 'icon-line',
-        data: {
-          text: '',
-          anchors: [
-            { x: 0, y: 0.5 },
-            { x: 1, y: 0.5 },
-          ],
-          rect: {
-            width: 200,
-            height: 60,
-          },
-          name: 'line',
-        },
-      },
-      {
         name: 'cloud',
         icon: 'icon-cloud',
         data: {
@@ -398,278 +358,6 @@ const SysAssems = [
           name: 'file',
         },
       },
-      {
-        name: 'text',
-        icon: 'icon-text',
-        data: {
-          text: 'le5le-topology / 乐吾乐',
-          rect: {
-            width: 160,
-            height: 30,
-          },
-          name: 'text',
-        },
-      },
-      {
-        name: 'image',
-        icon: 'icon-image',
-        data: {
-          text: '',
-          rect: {
-            width: 320,
-            height: 180,
-          },
-          name: 'image',
-          image:
-            'https://gimg2.baidu.com/image_search/src=http%3A%2F%2Fimg.jj20.com%2Fup%2Fallimg%2F4k%2Fs%2F02%2F2109242332225H9-0-lp.jpg&refer=http%3A%2F%2Fimg.jj20.com&app=2002&size=f9999,10000&q=a80&n=0&g=0n&fmt=jpeg?sec=1648884150&t=c21fe9a25045142443384b50fd94fb6f',
-        },
-      },
-      {
-        name: 'cube',
-        icon: 'icon-cube',
-        data: {
-          rect: {
-            width: 50,
-            height: 70,
-          },
-          is3D: true,
-          z: 10,
-          zRotate: 15,
-          fillStyle: '#ddd',
-          name: 'cube',
-          icon: '\ue63c',
-          iconFamily: 'topology',
-          iconColor: '#777',
-          iconSize: 30,
-        },
-      },
-      {
-        name: 'people',
-        icon: 'icon-people',
-        data: {
-          rect: {
-            width: 70,
-            height: 100,
-          },
-          name: 'people',
-        },
-      },
-      {
-        name: '视频/网页',
-        icon: 'icon-pc',
-        data: {
-          rect: {
-            width: 700,
-            height: 300,
-          },
-          paddingLeft: 10,
-          paddingRight: 10,
-          paddingTop: 10,
-          paddingBottom: 10,
-          iframe: 'http://www.tianrun.cn/',
-          // strokeStyle: 'transparent',
-          name: 'iframe',
-        },
-      },
-    ],
-  },
-  // {
-  //   name: '表单',
-  //   expand: true,
-  //   list: [
-  //     {
-  //       name: '表格',
-  //       icon: 'icon-size t-icon t-biaoge',
-  //       data: {
-  //         disableAnchor: true,
-  //         name: 'table',
-  //         rect: {
-  //           width: 550,
-  //           height: 210,
-  //         },
-  //         specialProp: 'data',
-  //         hideAnchor: true,
-  //         table: {
-  //           colWidth: 150,
-  //           rowHeight: 40,
-  //           header: {
-  //             height: 50,
-  //             fontWeight: 'bold',
-  //             // show: false,
-  //             data: [
-  //               {
-  //                 width: 100,
-  //                 text: '设备 ID',
-  //               },
-  //               {
-  //                 text: '设备名称',
-  //               },
-  //               {
-  //                 text: '数据协议',
-  //               },
-  //               {
-  //                 text: '状态',
-  //               },
-  //             ],
-  //           },
-  //           data: [
-  //             {
-  //               data: [
-  //                 '1',
-  //                 '温度传感器',
-  //                 'MQTT',
-  //                 {
-  //                   text: '正在运行',
-  //                   color: 'red',
-  //                 },
-  //               ],
-  //             },
-  //             {
-  //               data: ['2', '湿度传感器', 'MQTT', '正在运行'],
-  //             },
-  //             {
-  //               data: ['3', '物联网设备', 'MQTT', '正在运行'],
-  //             },
-  //             {
-  //               data: ['4', '物联网设备/智能家居/智慧城市', 'MQTT', '正在运行'],
-  //             },
-  //           ],
-  //         },
-  //       },
-  //     },
-  //     {
-  //       name: '复选框',
-  //       icon: 'icon-size t-icon t-xuanzeqi',
-  //       data: {
-  //         disableInput: true,
-  //         disableAnchor: true,
-  //         name: 'checkbox',
-  //         rect: {
-  //           width: 150,
-  //           height: 100,
-  //         },
-  //         direction: 'vertical',
-  //         options: [
-  //           { text: '水果', background: '#ff0000' },
-  //           { text: '蔬菜', background: '#00ff00', isChecked: true },
-  //           { text: '谷物', background: '#0000ff', isForbidden: true },
-  //         ],
-  //       },
-  //     },
-  //     {
-  //       name: '单选框',
-  //       icon: 'icon-size t-icon t-danxuankuang',
-  //       data: {
-  //         disableInput: true,
-  //         disableAnchor: true,
-  //         rect: {
-  //           width: 150,
-  //           height: 100,
-  //         },
-  //         name: 'radio',
-  //         direction: 'vertical',
-  //         options: [
-  //           { text: '水果', background: '#ff0000' },
-  //           { text: '蔬菜', background: '#00ff00', isChecked: true },
-  //           { text: '谷物', background: '#0000ff', isForbidden: true },
-  //         ],
-  //       },
-  //     },
-  //     {
-  //       name: '开关',
-  //       icon: 'icon-size t-icon t-kaiguan',
-  //       data: {
-  //         disableInput: true,
-  //         disableAnchor: true,
-  //         rect: {
-  //           height: 30,
-  //           width: 60,
-  //         },
-  //         name: 'switch',
-  //         checked: false,
-  //         offColor: '#BFBFBF',
-  //         onColor: '#1890ff',
-  //         disableOffColor: '#E5E5E5',
-  //         disableOnColor: '#A3D3FF',
-  //       },
-  //     },
-  //     {
-  //       name: '按钮',
-  //       icon: 'icon-size t-icon t-anniu',
-  //       data: {
-  //         name: 'rectangle',
-  //         disableAnchor: true,
-  //         rect: {
-  //           width: 80,
-  //           height: 30,
-  //         },
-  //         borderRadius: 0.2,
-  //         text: '按钮',
-  //         background: '#1890ff',
-  //         color: '#1890ff',
-  //         textColor: '#ffffff',
-  //         activeBackground: '#40a9ff', //选中
-  //         activeColor: '#40a9ff',
-  //         activeTextColor: '#ffffff',
-  //         hoverBackground: '#40a9ff', //鼠标经过
-  //         hoverColor: '#40a9ff',
-  //         hoverTextColor: '#ffffff',
-  //       },
-  //     },
-  //     {
-  //       name: '输入框',
-  //       icon: 'icon-size t-icon t-shurukuang',
-  //       data: {
-  //         name: 'rectangle',
-  //         rect: {
-  //           height: 50,
-  //           width: 200,
-  //         },
-  //         input: true,
-  //         borderRadius: 0.05,
-  //         ellipsis: true,
-  //         text: '输入数据',
-  //         textAlign: 'left',
-  //         color: '#D9D9D9FF',
-  //         textColor: '#000000FF',
-  //         hoverTextColor: '#000000FF',
-  //         activeTextColor: '#000000FF',
-  //         textLeft: 10,
-  //       },
-  //     },
-  //     {
-  //       name: '选择器',
-  //       icon: 'icon-size t-icon t-xialacaidan',
-  //       data: {
-  //         // disableInput: true,
-  //         // disableAnchor: true,
-  //         name: 'rectangle',
-  //         rect: {
-  //           height: 50,
-  //           width: 200,
-  //         },
-  //         borderRadius: 0.05,
-  //         ellipsis: true,
-  //         text: '选项1',
-  //         textAlign: 'left',
-  //         color: '#D9D9D9FF',
-  //         textColor: '#000000FF',
-  //         hoverTextColor: '#000000FF',
-  //         activeTextColor: '#000000FF',
-  //         textLeft: 10,
-  //         dropdownList: [
-  //           { text: '选项1', background: '#ff0000' },
-  //           { text: '选项2', background: '#00ff00' },
-  //           { text: '选项3', background: '#0000ff' },
-  //         ],
-  //       },
-  //     },
-  //   ],
-  // },
-  {
-    name: '流程图',
-    expand: true,
-    list: [
       {
         name: '开始/结束',
         icon: 'icon-flow-start',
@@ -849,6 +537,36 @@ const SysAssems = [
             height: 100,
           },
           name: 'flowComment',
+        },
+      },
+      {
+        name: 'cube',
+        icon: 'icon-cube',
+        data: {
+          rect: {
+            width: 50,
+            height: 70,
+          },
+          is3D: true,
+          z: 10,
+          zRotate: 15,
+          fillStyle: '#ddd',
+          name: 'cube',
+          icon: '\ue63c',
+          iconFamily: 'topology',
+          iconColor: '#777',
+          iconSize: 30,
+        },
+      },
+      {
+        name: 'people',
+        icon: 'icon-people',
+        data: {
+          rect: {
+            width: 70,
+            height: 100,
+          },
+          name: 'people',
         },
       },
       {

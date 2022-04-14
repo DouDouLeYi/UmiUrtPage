@@ -87,7 +87,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           alertObj,
         });
       }
-      this.initData();
+      this.initData(true);
     });
   }
 
@@ -209,7 +209,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     });
   };
 
-  initData = async () => {
+  initData = async (bool = false) => {
     const { menuCode = '' } = this.props;
     const { selectDeptObj = {} } = this.state;
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
@@ -221,16 +221,19 @@ class CentralizedControl extends TCentralizedControlBasePage {
       deptNums: Object.keys(selectDeptObj),
       menuCode,
     });
-    deptRes = await currency?.getDeptList({
-      deptNumList: Object.keys(selectDeptObj || {}),
-      thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
-        Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
-      ]),
-      menuCode,
-      size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 10 : 1,
-      currentPage: 1,
-      modularCode: 'assetMatrix',
-    });
+    deptRes = await currency?.getDeptList(
+      {
+        deptNumList: Object.keys(selectDeptObj || {}),
+        thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
+          Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
+        ]),
+        menuCode,
+        size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 10 : 1,
+        currentPage: 1,
+        modularCode: 'assetMatrix',
+      },
+      bool,
+    );
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }

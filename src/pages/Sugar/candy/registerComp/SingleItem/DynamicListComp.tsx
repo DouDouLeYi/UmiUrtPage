@@ -183,8 +183,8 @@ const DynamicListComp = (props, ref) => {
           title: '错误提示',
           content: (
             <div>
-              {errorList.map((er) => (
-                <span>
+              {errorList.map((er, i) => (
+                <span key={i}>
                   {er}
                   <br />
                 </span>

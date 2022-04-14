@@ -11,12 +11,20 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
 
 const SWITCH_STYLE = {
-  //开关样式
-  shut: { color: '#9DA0A6', fontWeight: 'normal' }, //关
-  open: { color: '#18A0FB', fontWeight: 'bolder' }, //开
-};
+    //开关样式
+    shut: { color: '#9DA0A6', fontWeight: 'normal' }, //关
+    open: { color: '#18A0FB', fontWeight: 'bolder' }, //开
+  },
+  calculationModal = [
+    {
+      divisor: 'FJ_P',
+      coverDivisor: 'FJ_rated_P',
+      key: 'powerPercentage',
+    },
+  ];
 class List extends React.Component {
   MQTTList = [];
   prefix = 'list';
@@ -26,14 +34,13 @@ class List extends React.Component {
 
   constructor(props) {
     super(props);
-    this.activeAsset = props?.activeAsset || currency?.activeAsset || {};
     this.state = {
       spinLoading: true,
       errorMessage: '',
       flex: this.props?.flex || 'initial',
       data: { ...(props?.data || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      assetNumList: this.activeAsset?.assetNum ? [this.activeAsset?.assetNum] : [],
+      activeAsset: currency?.activeAsset || props?.activeAsset || {},
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -57,7 +64,7 @@ class List extends React.Component {
       const { apiParams = {}, asset = '', selectDeptObj = {}, menuCode = '' } = this.props;
       const params = {
         modularCode: apiParams?.modularCode || '',
-        assetNumList: this.state.assetNumList,
+        assetNumList: this.state.activeAsset?.assetNum ? [this.state.activeAsset?.assetNum] : [],
         deptNumList: !asset ? Object.keys(selectDeptObj || {}) : [],
         menuCode,
       };
@@ -116,8 +123,9 @@ class List extends React.Component {
   };
 
   clientMessage = (res, key, topic = '') => {
-    let { data = {} } = this.state;
-    let dataObj = { ...(data || {}) };
+    const { activeAsset = {}, spinLoading, data = {} } = this.state;
+    if (spinLoading) return;
+    let dataObj = JSON.parse(JSON.stringify(data));
     if (!Object.keys(dataObj)?.length) return;
 
     if (topic !== 'assetMessage') return;
@@ -126,8 +134,8 @@ class List extends React.Component {
       const mNum = deptNum || currency?.assetObj[assetNum]?.deptNum || '';
       if (
         topic === 'assetMessage' &&
-        (this.activeAsset?.assetNum
-          ? this.activeAsset?.assetNum === assetNum
+        (activeAsset?.assetNum
+          ? activeAsset?.assetNum === assetNum
           : dataObj[deptNum] && dataObj[deptNum][label])
       ) {
         if (this.mqttObj[mNum]) {
@@ -169,10 +177,11 @@ class List extends React.Component {
   };
 
   getListMqttDataSide = () => {
-    if (this.activeAsset?.assetNum === this.state.assetNumList[0]) return;
+    let obj = currency?.activeAsset || this.props?.activeAsset || {};
+    if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
     this.setState(
       {
-        assetNumList: this.activeAsset?.assetNum ? [this.activeAsset?.assetNum] : [],
+        activeAsset: obj,
         spinLoading: true,
       },
       () => {
@@ -186,17 +195,17 @@ class List extends React.Component {
     if (!this.props?.asset) {
       deptNumList = Object.keys(this.props?.selectDeptObj || {});
     }
-    this.init([], deptNumList);
+    this.init(deptNumList);
   };
 
-  init = async (assetNumList, deptNumList, obj = {}) => {
+  init = async (deptNumList, obj = {}) => {
     const { apiParams = {}, menuCode = '' } = this.props;
     this.setState({
       spinLoading: true,
     });
     const params = {
       modularCode: apiParams?.modularCode || '',
-      assetNumList: this.state.assetNumList,
+      assetNumList: this.state.activeAsset?.assetNum ? [this.state.activeAsset?.assetNum] : [],
       deptNumList,
       menuCode: menuCode || '',
       ...obj,
@@ -212,6 +221,11 @@ class List extends React.Component {
             ...s,
             value: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
           };
+          calculationModal?.forEach((c) => {
+            if (c?.divisor === s?.label) {
+              o[s?.label][c?.key] = Math.ceil(o[c?.divisor]?.value / o[c?.coverDivisor]?.value);
+            }
+          });
           if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
             if (objd.all[s?.label]) {
               objd.all[s?.label].value += Number(s?.value || 0);
@@ -239,12 +253,15 @@ class List extends React.Component {
     const { flex = '' } = this.state;
     return (
       <>
-        <span className={styles.list_slide_tit}>
+        <div className={styles.list_slide_tit}>
           {slide?.name || ''}
           {(flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status) && slide?.unitName
             ? `(${slide?.unitName || ''})`
             : null}
-        </span>
+          {slide?.powerPercentage ? (
+            <ScheduleStip val={slide?.powerPercentage || 0} size={'large'} />
+          ) : null}
+        </div>
         {slide.state === 'lamp' ? (
           <img
             src={slide?.deFaultVvalue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
@@ -278,7 +295,8 @@ class List extends React.Component {
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
     if (spinLoading) return <SpinLoading />;
-    const showData = Object.keys(data[deptN] || {});
+    const showData = [];
+    Object.keys(data[deptN] || {})?.forEach((d) => data[deptN][d]?.display && showData.push(d));
     return (
       <div
         className={`${styles.list} ${!showData?.length ? styles.centerList : ''} ${

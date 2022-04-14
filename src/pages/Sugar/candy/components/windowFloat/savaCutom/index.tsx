@@ -5,7 +5,6 @@ import PropTypes from 'prop-types';
 import { getMenuIconList } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { getDvaApp } from 'umi';
-import { createFromIconfontCN } from '#/utils/antdIcons.js';
 import style from './index.less';
 import classnames from 'classnames';
 
@@ -14,11 +13,6 @@ const layout = {
   wrapperCol: { span: 18 },
 };
 
-const iconUrl = getDvaApp()?._store?.getState()?.global?.iconUrl || '';
-const MyIcon = createFromIconfontCN({
-  scriptUrl: iconUrl.length > 0 ? iconUrl : '//at.alicdn.com/t/font_1635810_68dzwfm4vi7.js',
-});
-
 interface IIcon {
   icon: string;
 }
@@ -26,27 +20,10 @@ interface IIcon {
 const SavaCutom = ({ onPress }) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
-  const [iconList, setIconList] = useState<IIcon[]>([]);
-  const [loading, setLoading] = useState(false); // LOADING
-  const [state, setState] = useState({
-    icon: '',
-    name: '',
-  });
+
   useEffect(() => {
     setVisible(true);
-    _getMenuIconList();
   }, []);
-
-  const _getMenuIconList = async () => {
-    setLoading(true);
-    const res = await getMenuIconList();
-    setLoading(false);
-    if (res && res.statusCode === HttpCode.SUCCESS) {
-      setIconList(res.data);
-    } else {
-      setIconList([]);
-    }
-  };
 
   const onCancel = () => {
     setVisible(false);
@@ -78,38 +55,6 @@ const SavaCutom = ({ onPress }) => {
           rules={[{ required: true, message: '请输入组件名称' }]}
         >
           <Input />
-        </Form.Item>
-        <Form.Item
-          label="组件icon"
-          required
-          name="icon"
-          rules={[{ required: true, message: '请选择组件icon' }]}
-        >
-          <Input type={'hidden'} />
-          <Spin spinning={loading}>
-            <div className={style.iconModel}>
-              {iconList.map((_icon) => (
-                <div
-                  key={_icon.icon}
-                  className={classnames(
-                    style.iconItem,
-                    state.icon === _icon.icon ? style.iconAction : '',
-                  )}
-                  onClick={() => {
-                    form.setFieldsValue({
-                      icon: _icon.icon,
-                    });
-                    setState({
-                      ...state,
-                      icon: _icon.icon,
-                    });
-                  }}
-                >
-                  <MyIcon style={{ fontSize: 24 }} type={_icon.icon} />
-                </div>
-              ))}
-            </div>
-          </Spin>
         </Form.Item>
       </Form>
     </Modal>

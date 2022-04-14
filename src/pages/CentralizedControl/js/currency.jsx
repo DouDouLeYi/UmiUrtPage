@@ -17,7 +17,7 @@ class Currency {
     this.deptObj = {}; // 场集合
     this.assetObj = {}; // 设备集合
     this.eventObj = {}; // 事件集合
-    this.statusObj = {}; // 设备状态集合
+    this.statusObj = { all: {} }; // 设备状态集合
     this.controlBoothData = []; // 控制台数据
     this.controlBoothObj = {}; // 控制台数据
     this.activeAsset = null; // 选中的设备
@@ -94,6 +94,7 @@ class Currency {
    */
   getDeptList = async (
     params = {},
+    isMqtt = false,
     keyList = [
       { label: 'eDingGongLv', name: '容量', unitName: 'MW' },
       { label: 'FJ_wind_speed', name: '平均风速', unitName: 'm/s', average: true },
@@ -107,10 +108,11 @@ class Currency {
     this.assetObj = {};
     this.activeAsset = null;
     this.eventObj = {};
-    this.controlBoothData = []; // 控制台数据
-    this.controlBoothObj = {}; // 控制台数据
-    this.activeControlInfo = {}; // 选中的控制台数据
-    this.defaultActiveControlInfo = {};
+    if (!isMqtt) {
+      this.controlBoothObj = {}; // 控制台数据
+      this.activeControlInfo = {}; // 选中的控制台数据
+      this.defaultActiveControlInfo = {};
+    }
     this.errorMessage = '';
     let res = await getMatrixData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -263,7 +265,6 @@ class Currency {
    * @returns {Promise<void>}
    */
   getDeviceStatus = async (params = {}) => {
-    this.statusObj = { all: {} };
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
@@ -334,23 +335,24 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
     case 'alertMessage': // 事件信息
       res?.forEach((n) => {
         const { assetNum = '', id = '', workType = '', thirdClass = '', confirmed = '' } = n;
+        const isConfirmed = Number(confirmed);
         if (assetNum && this.assetObj[assetNum]) {
           Object.values(this.controlBoothObj)?.forEach((c) => {
             if (workType === 'limitRun' && c?.label === workType) {
-              if (this.eventObj[id] && confirmed === '1') {
+              if (this.eventObj[id] && isConfirmed) {
                 c.count -= 1;
                 delete this.eventObj[id];
-              } else if (!this.eventObj[id] && confirmed === '0') {
+              } else if (!this.eventObj[id] && !isConfirmed) {
                 c.count += 1;
                 this.eventObj[id] = { ...n };
               }
             }
             if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
-              if (this.eventObj[id] && confirmed === '1') {
+              if (this.eventObj[id] && isConfirmed) {
                 c.count -= 1;
                 this.controlBoothObj[c?.parentId].count -= 1;
                 delete this.eventObj[id];
-              } else if (!this.eventObj[id] && confirmed === '0') {
+              } else if (!this.eventObj[id] && !isConfirmed) {
                 c.count += 1;
                 this.controlBoothObj[c?.parentId].count += 1;
                 this.eventObj[id] = { ...n };
@@ -358,14 +360,11 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
             }
           });
 
-          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && confirmed === '1') {
+          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && isConfirmed) {
             this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
               workType
             ]?.filter((e) => e !== id);
-          } else if (
-            !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
-            confirmed === '0'
-          ) {
+          } else if (!this.assetObj[assetNum].eventObj[workType]?.includes(id) && !isConfirmed) {
             this.assetObj[assetNum].eventObj[workType]
               ? this.assetObj[assetNum].eventObj[workType].push(id)
               : (this.assetObj[assetNum].eventObj[workType] = [id]);
@@ -422,7 +421,7 @@ Currency.prototype.destroy = function () {
   this.deptObj = {}; // 场集合
   this.assetObj = {}; // 设备集合
   this.eventObj = {}; // 事件集合
-  this.statusObj = {}; // 设备状态集合
+  this.statusObj = { all: {} }; // 设备状态集合
   this.controlBoothData = []; // 控制台数据
   this.controlBoothObj = {}; // 控制台数据
   this.activeAsset = null; // 选中的设备

@@ -19,6 +19,8 @@ function SettingModal(props) {
   const [visible, setVisible] = useState(true);
   const [dataSource, setDataSource] = useState([]);
 
+  const hideStyle = name === 'listitem' ? { display: 'none' } : { display: '' };
+
   const [form] = Form.useForm();
   const tableRef = useRef<any>();
 
@@ -34,45 +36,65 @@ function SettingModal(props) {
     const values = await form.validateFields();
     if (values) {
       const { dataList } = callBackData;
-      console.log(values, callBackData);
-      // 分组
-      const groupList = _.chunk(dataList, values.colNum);
-      const colList: any = [];
-      for (let index = 0; index < values?.colNum; index++) {
-        colList.push([]);
-      }
-      groupList.forEach((itemlist) => {
-        itemlist.forEach((item, index) => {
-          colList[index].push(item);
-        });
-      });
-      console.log(colList);
-
       const finalList: any = [];
-      // 几列数据作处理
-      colList.forEach((el, colNum) => {
-        // 列
-        // 计算点位 X， Y
-        // X = x + 宽* 1 + 列间距* 1
-        const X = x + colNum * (values.width + values.colSpacing);
-        el.forEach((s, rowNum) => {
-          const Y = y + rowNum * (values.height + values.rowSpacing);
+      if (name === 'singleitem') {
+        // 分组
+        const groupList = _.chunk(dataList, values.colNum);
+        const colList: any = [];
+        for (let index = 0; index < values?.colNum; index++) {
+          colList.push([]);
+        }
+        groupList.forEach((itemlist) => {
+          itemlist.forEach((item, index) => {
+            colList[index].push(item);
+          });
+        });
+
+        // 几列数据作处理
+        colList.forEach((el, colNum) => {
+          // 列
+          // 计算点位 X， Y
+          // X = x + 宽* 1 + 列间距* 1
+          const X = x + colNum * (values.width + values.colSpacing);
+          el.forEach((s, rowNum) => {
+            const Y = y + rowNum * (values.height + values.rowSpacing);
+            finalList.push({
+              data: {
+                ...values, // 组件属性
+                ...s,
+              },
+              name,
+              id: s.pointId,
+              width: values.width,
+              height: values.height,
+              x: X,
+              y: Y,
+              disableAnchor: true,
+              disableInput: true,
+              lineWidth: 0,
+            });
+          });
+        });
+      } else if (name === 'listitem') {
+        dataList.forEach((t, index) => {
+          const Y = y + index * (values.height + values.rowSpacing);
           finalList.push({
             data: {
               ...values, // 组件属性
-              ...s,
+              ...t,
             },
             name,
-            id: s.pointId,
+            id: t.pointId,
             width: values.width,
             height: values.height,
-            x: X,
+            disableAnchor: true,
+            disableInput: true,
+            lineWidth: 0,
+            x,
             y: Y,
           });
         });
-      });
-      console.log(finalList);
-
+      }
       props.onPress(finalList);
       setVisible(false);
     }
@@ -88,7 +110,7 @@ function SettingModal(props) {
       <Form {...layout} form={form} name="control-hooks">
         <p>整体外观</p>
         <Row>
-          <Col span={12}>
+          <Col span={12} style={hideStyle}>
             <Form.Item
               name="colNum"
               label="一行几列"
@@ -100,7 +122,7 @@ function SettingModal(props) {
           </Col>
         </Row>
         <Row>
-          <Col span={12}>
+          <Col span={12} style={hideStyle}>
             <Form.Item
               name="colSpacing"
               label="列间距"
