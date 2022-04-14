@@ -102,7 +102,7 @@ function LeftConfig() {
                             className={styles.ly_left_render_group_list_item}
                           >
                             <i
-                              className={`${m.iconFamily ?? 'iconfont'} ${n.icon}`}
+                              className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
                               title={n.name}
                             />
                           </div>
