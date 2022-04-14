@@ -17,7 +17,7 @@ export default [
       name: 'antdSelect',
       data: {
         dataSource: [
-          { label: '选项1', value: s8() },
+          { label: '选项1', value: 'main' },
           { label: '选项2', value: s8() },
           { label: '选项3', value: s8() },
         ],
@@ -46,7 +46,7 @@ export default [
       lineWidth: 0,
       text: '',
       rect: {
-        width: 120,
+        width: 130,
         height: 35,
       },
       name: 'returnButton',

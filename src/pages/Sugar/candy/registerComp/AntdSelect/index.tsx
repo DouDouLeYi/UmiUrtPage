@@ -11,8 +11,9 @@ interface antdSelectType {
 
 const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
   useEffect(() => {}, [dataSource]);
+
   const handleChange = (value: string): void => {
-    console.log('sksksk', config);
+    //const selectCmpPen = config.pensData.main?.filter((item) => item.name === 'antdSelect');
 
     config.onChangeTopologyData(value);
   };

@@ -225,6 +225,13 @@ export class UserConfig {
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
       this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
+      const _pensData = [...this.pensData['main']];
+      const selectCmpPens = _pensData.filter((item) => item.name === 'antdSelect');
+      console.log('skkkk', id);
+      console.log(this.pensData);
+      if (id !== 'main' && this.pensData[id] === undefined) {
+        this.pensData[id] = deepClone(selectCmpPens);
+      }
       this.onPenTopologyData(id);
       this.rightForceUpdate();
     }
