@@ -5,6 +5,7 @@ import { FLOAT_ENUM, FLOAT_CANVAS, FLOAT_ONE, FLOAT_OR, FLOAT_ID_ENUM } from './
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
+import { s8, deepClone } from '@topology/core';
 import SavaCutomModal from '../savaCutom';
 import { setCutom, getCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
@@ -110,13 +111,19 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
       }
     } else if (propsType === 'custom') {
       const obj = await SavaCutomModal.show();
+      const deepPens = deepClone(pens);
       if ((obj as any).index === 1) {
-        const pen = pens.map((item: Pen) => {
+        const pen = deepPens.map((item: Pen) => {
           delete item.calculative;
           delete item.anchors;
           return item;
         });
-        const res = await setCutom({ ...((obj as any)?.values || {}), pen, type: 'cutom' });
+        const res = await setCutom({
+          ...((obj as any)?.values || {}),
+          pen,
+          type: 'cutom',
+          icon: s8(),
+        });
         if (res?.statusCode === HttpCode.SUCCESS) {
           console.log('first');
         }

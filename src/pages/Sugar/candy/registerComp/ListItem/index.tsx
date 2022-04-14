@@ -2,7 +2,7 @@ import React, { useContext, useMemo, useState } from 'react';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import styles from './index.less';
 
-interface IAppProps {}
+// interface IAppProps {}
 
 const hw = {
   width: 100,
@@ -10,7 +10,7 @@ const hw = {
 };
 
 const ListItem = (props) => {
-  const { propsStyle } = props;
+  const { propsStyle, width, height, style } = props;
   const config = useContext(ConfigContext);
 
   //   const [force, setForce] = useState(0);
@@ -31,11 +31,12 @@ const ListItem = (props) => {
     <div
       className={styles.listwrap}
       style={{
-        height: hw.height,
-        width: hw.width,
+        height: height || hw.height,
+        width: width || hw.width,
         paddingBottom: '10px',
         borderBottom: '1px solid gray',
         ...propsStyle,
+        ...style,
       }}
     >
       <span>la</span>

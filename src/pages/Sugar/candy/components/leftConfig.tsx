@@ -11,15 +11,10 @@ import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs } from 'antd';
 import { getCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
-import { getDvaApp } from 'umi';
 import { iconfontConfig } from '@/services/sugar.js';
-import { createFromIconfontCN } from '#/utils/antdIcons.js';
-const { TabPane } = Tabs;
+import classnames from 'classnames';
 
-const iconUrl = getDvaApp()?._store?.getState()?.global?.iconUrl || '';
-const MyIcon = createFromIconfontCN({
-  scriptUrl: iconUrl.length > 0 ? iconUrl : '//at.alicdn.com/t/font_1635810_68dzwfm4vi7.js',
-});
+const { TabPane } = Tabs;
 
 function LeftConfig() {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
@@ -125,10 +120,12 @@ function LeftConfig() {
                   key={n.icon}
                   // @ts-ignore
                   {...dragEventResolve(n)}
-                  className={styles.ly_left_render_group_list_item}
+                  className={classnames(
+                    styles.ly_left_render_group_list_item,
+                    styles.ly_left_render_group_list_charAtItem,
+                  )}
                 >
-                  {/* <i className={`iconfont ${n.icon}`} title={n.name} /> */}
-                  <MyIcon style={{ fontSize: 24 }} type={n.icon} />
+                  {n.name.charAt(0)}
                 </div>
               );
             })}
