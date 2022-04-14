@@ -1,5 +1,5 @@
 import { toolsHelper } from './helper';
-import { EventAction, s8 } from '@topology/core';
+import { s8 } from '@topology/core';
 const SysAssems = [
   {
     name: '基本形状',
@@ -343,7 +343,9 @@ const SysAssems = [
           disableInput: true,
           disableAnchor: true,
           lineWidth: 0,
+          locked: 1,
           text: '',
+          tag: ['select'],
           rect: {
             width: 120,
           },
@@ -366,12 +368,6 @@ const SysAssems = [
               },
             ],
           },
-          events: [
-            {
-              name: 'click',
-              action: EventAction.Function, // 执行动作
-            },
-          ],
         },
       },
       {
@@ -391,12 +387,6 @@ const SysAssems = [
           data: {
             dataSource: '一次性接线图',
           },
-          events: [
-            {
-              name: 'click',
-              action: EventAction.Function, // 执行动作
-            },
-          ],
         },
       },
       {
