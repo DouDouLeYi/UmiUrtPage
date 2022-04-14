@@ -1,6 +1,195 @@
 import { toolsHelper } from './helper';
-import { EventAction, s8 } from '@topology/core';
+import { s8 } from '@topology/core';
 const SysAssems = [
+  {
+    name: '天润电气组件',
+    expand: true,
+    list: [],
+  },
+  {
+    name: '常用组件',
+    expand: true,
+    list: [
+      {
+        name: '表格',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 600,
+            height: 180,
+          },
+          name: 'antdTable',
+          data: {
+            pagination: false,
+            dataSource: [
+              {
+                key: '1',
+                name: '胡彦斌',
+                age: 32,
+                address: '西湖区湖底公园1号',
+              },
+              {
+                key: '2',
+                name: '胡彦祖',
+                age: 42,
+                address: '西湖区湖底公园1号',
+              },
+            ],
+            columns: [
+              {
+                title: '姓名',
+                dataIndex: 'name',
+              },
+              {
+                title: '年龄',
+                dataIndex: 'age',
+              },
+              {
+                title: '住址',
+                dataIndex: 'address',
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: '选择框',
+        icon: 'icon-size t-icon t-xialacaidan',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          locked: 1,
+          text: '',
+          rect: {
+            width: 120,
+          },
+          name: 'antdSelect',
+          data: {
+            dataSource: [
+              { label: '选项1', value: s8() },
+              { label: '选项2', value: s8() },
+              { label: '选项3', value: s8() },
+            ],
+            columns: [
+              {
+                title: '属性值',
+                dataIndex: 'label',
+              },
+              {
+                title: '属性ID',
+                dataIndex: 'value',
+                editable: false,
+              },
+            ],
+          },
+        },
+      },
+      {
+        name: '返回按钮',
+        icon: 'icon-size t-icon t-anniu',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 120,
+            height: 35,
+          },
+          name: 'returnButton',
+          data: {
+            dataSource: '一次性接线图',
+          },
+        },
+      },
+      {
+        name: '自定义表格',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 600,
+            height: 180,
+          },
+          name: 'customTable',
+          data: {
+            data: [
+              [
+                {
+                  text: '事故',
+                  span: 24,
+                },
+              ],
+              [
+                {
+                  text: '出口',
+                  span: 6,
+                },
+                {
+                  text: '复压过流保护出口',
+                  span: 9,
+                },
+                {
+                  text: '复压过流保护出口',
+                  span: 9,
+                },
+              ],
+            ],
+          },
+        },
+      },
+      {
+        name: '列表组',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 100,
+            height: 50,
+          },
+          name: 'listitem',
+          data: {},
+        },
+      },
+      {
+        name: '',
+        icon: 'icon-size t-icon t-biaoge',
+        type: 'react',
+        data: {
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 200,
+            height: 50,
+          },
+          name: 'singleitem',
+          data: {},
+        },
+      },
+    ],
+  },
+  {
+    name: '电气工程常用字母和字符',
+    list: [],
+  },
   {
     name: '基本形状',
     expand: true,
@@ -284,370 +473,199 @@ const SysAssems = [
       },
     ],
   },
-  {
-    name: 'react组件',
-    expand: true,
-    list: [
-      {
-        name: '表格',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 600,
-            height: 180,
-          },
-          name: 'antdTable',
-          data: {
-            pagination: false,
-            dataSource: [
-              {
-                key: '1',
-                name: '胡彦斌',
-                age: 32,
-                address: '西湖区湖底公园1号',
-              },
-              {
-                key: '2',
-                name: '胡彦祖',
-                age: 42,
-                address: '西湖区湖底公园1号',
-              },
-            ],
-            columns: [
-              {
-                title: '姓名',
-                dataIndex: 'name',
-              },
-              {
-                title: '年龄',
-                dataIndex: 'age',
-              },
-              {
-                title: '住址',
-                dataIndex: 'address',
-              },
-            ],
-          },
-        },
-      },
-      {
-        name: '选择框',
-        icon: 'icon-size t-icon t-xialacaidan',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 120,
-          },
-          name: 'antdSelect',
-          data: {
-            dataSource: [
-              { label: '选项1', value: s8() },
-              { label: '选项2', value: s8() },
-              { label: '选项3', value: s8() },
-            ],
-            columns: [
-              {
-                title: '属性值',
-                dataIndex: 'label',
-              },
-              {
-                title: '属性ID',
-                dataIndex: 'value',
-                editable: false,
-              },
-            ],
-          },
-          events: [
-            {
-              name: 'click',
-              action: EventAction.Function, // 执行动作
-            },
-          ],
-        },
-      },
-      {
-        name: '自定义表格',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 600,
-            height: 180,
-          },
-          name: 'customTable',
-          data: {
-            data: [
-              [
-                {
-                  text: '事故',
-                  span: 24,
-                },
-              ],
-              [
-                {
-                  text: '出口',
-                  span: 6,
-                },
-                {
-                  text: '复压过流保护出口',
-                  span: 9,
-                },
-                {
-                  text: '复压过流保护出口',
-                  span: 9,
-                },
-              ],
-            ],
-          },
-        },
-      },
-      {
-        name: '列表组',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 100,
-            height: 50,
-          },
-          name: 'listitem',
-          data: {},
-        },
-      },
-      {
-        name: '',
-        icon: 'icon-size t-icon t-biaoge',
-        type: 'react',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          lineWidth: 0,
-          text: '',
-          rect: {
-            width: 200,
-            height: 50,
-          },
-          name: 'singleitem',
-          data: {},
-        },
-      },
-    ],
-  },
-  {
-    name: '表单',
-    expand: true,
-    list: [
-      {
-        name: '表格',
-        icon: 'icon-size t-icon t-biaoge',
-        data: {
-          disableAnchor: true,
-          name: 'table',
-          rect: {
-            width: 550,
-            height: 210,
-          },
-          specialProp: 'data',
-          hideAnchor: true,
-          table: {
-            colWidth: 150,
-            rowHeight: 40,
-            header: {
-              height: 50,
-              fontWeight: 'bold',
-              // show: false,
-              data: [
-                {
-                  width: 100,
-                  text: '设备 ID',
-                },
-                {
-                  text: '设备名称',
-                },
-                {
-                  text: '数据协议',
-                },
-                {
-                  text: '状态',
-                },
-              ],
-            },
-            data: [
-              {
-                data: [
-                  '1',
-                  '温度传感器',
-                  'MQTT',
-                  {
-                    text: '正在运行',
-                    color: 'red',
-                  },
-                ],
-              },
-              {
-                data: ['2', '湿度传感器', 'MQTT', '正在运行'],
-              },
-              {
-                data: ['3', '物联网设备', 'MQTT', '正在运行'],
-              },
-              {
-                data: ['4', '物联网设备/智能家居/智慧城市', 'MQTT', '正在运行'],
-              },
-            ],
-          },
-        },
-      },
-      {
-        name: '复选框',
-        icon: 'icon-size t-icon t-xuanzeqi',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          name: 'checkbox',
-          rect: {
-            width: 150,
-            height: 100,
-          },
-          direction: 'vertical',
-          options: [
-            { text: '水果', background: '#ff0000' },
-            { text: '蔬菜', background: '#00ff00', isChecked: true },
-            { text: '谷物', background: '#0000ff', isForbidden: true },
-          ],
-        },
-      },
-      {
-        name: '单选框',
-        icon: 'icon-size t-icon t-danxuankuang',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          rect: {
-            width: 150,
-            height: 100,
-          },
-          name: 'radio',
-          direction: 'vertical',
-          options: [
-            { text: '水果', background: '#ff0000' },
-            { text: '蔬菜', background: '#00ff00', isChecked: true },
-            { text: '谷物', background: '#0000ff', isForbidden: true },
-          ],
-        },
-      },
-      {
-        name: '开关',
-        icon: 'icon-size t-icon t-kaiguan',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          rect: {
-            height: 30,
-            width: 60,
-          },
-          name: 'switch',
-          checked: false,
-          offColor: '#BFBFBF',
-          onColor: '#1890ff',
-          disableOffColor: '#E5E5E5',
-          disableOnColor: '#A3D3FF',
-        },
-      },
-      {
-        name: '按钮',
-        icon: 'icon-size t-icon t-anniu',
-        data: {
-          name: 'rectangle',
-          disableAnchor: true,
-          rect: {
-            width: 80,
-            height: 30,
-          },
-          borderRadius: 0.2,
-          text: '按钮',
-          background: '#1890ff',
-          color: '#1890ff',
-          textColor: '#ffffff',
-          activeBackground: '#40a9ff', //选中
-          activeColor: '#40a9ff',
-          activeTextColor: '#ffffff',
-          hoverBackground: '#40a9ff', //鼠标经过
-          hoverColor: '#40a9ff',
-          hoverTextColor: '#ffffff',
-        },
-      },
-      {
-        name: '输入框',
-        icon: 'icon-size t-icon t-shurukuang',
-        data: {
-          name: 'rectangle',
-          rect: {
-            height: 50,
-            width: 200,
-          },
-          input: true,
-          borderRadius: 0.05,
-          ellipsis: true,
-          text: '输入数据',
-          textAlign: 'left',
-          color: '#D9D9D9FF',
-          textColor: '#000000FF',
-          hoverTextColor: '#000000FF',
-          activeTextColor: '#000000FF',
-          textLeft: 10,
-        },
-      },
-      {
-        name: '选择器',
-        icon: 'icon-size t-icon t-xialacaidan',
-        data: {
-          // disableInput: true,
-          // disableAnchor: true,
-          name: 'rectangle',
-          rect: {
-            height: 50,
-            width: 200,
-          },
-          borderRadius: 0.05,
-          ellipsis: true,
-          text: '选项1',
-          textAlign: 'left',
-          color: '#D9D9D9FF',
-          textColor: '#000000FF',
-          hoverTextColor: '#000000FF',
-          activeTextColor: '#000000FF',
-          textLeft: 10,
-          dropdownList: [
-            { text: '选项1', background: '#ff0000' },
-            { text: '选项2', background: '#00ff00' },
-            { text: '选项3', background: '#0000ff' },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    name: '天润',
-    expand: true,
-    list: [],
-  },
+  // {
+  //   name: '表单',
+  //   expand: true,
+  //   list: [
+  //     {
+  //       name: '表格',
+  //       icon: 'icon-size t-icon t-biaoge',
+  //       data: {
+  //         disableAnchor: true,
+  //         name: 'table',
+  //         rect: {
+  //           width: 550,
+  //           height: 210,
+  //         },
+  //         specialProp: 'data',
+  //         hideAnchor: true,
+  //         table: {
+  //           colWidth: 150,
+  //           rowHeight: 40,
+  //           header: {
+  //             height: 50,
+  //             fontWeight: 'bold',
+  //             // show: false,
+  //             data: [
+  //               {
+  //                 width: 100,
+  //                 text: '设备 ID',
+  //               },
+  //               {
+  //                 text: '设备名称',
+  //               },
+  //               {
+  //                 text: '数据协议',
+  //               },
+  //               {
+  //                 text: '状态',
+  //               },
+  //             ],
+  //           },
+  //           data: [
+  //             {
+  //               data: [
+  //                 '1',
+  //                 '温度传感器',
+  //                 'MQTT',
+  //                 {
+  //                   text: '正在运行',
+  //                   color: 'red',
+  //                 },
+  //               ],
+  //             },
+  //             {
+  //               data: ['2', '湿度传感器', 'MQTT', '正在运行'],
+  //             },
+  //             {
+  //               data: ['3', '物联网设备', 'MQTT', '正在运行'],
+  //             },
+  //             {
+  //               data: ['4', '物联网设备/智能家居/智慧城市', 'MQTT', '正在运行'],
+  //             },
+  //           ],
+  //         },
+  //       },
+  //     },
+  //     {
+  //       name: '复选框',
+  //       icon: 'icon-size t-icon t-xuanzeqi',
+  //       data: {
+  //         disableInput: true,
+  //         disableAnchor: true,
+  //         name: 'checkbox',
+  //         rect: {
+  //           width: 150,
+  //           height: 100,
+  //         },
+  //         direction: 'vertical',
+  //         options: [
+  //           { text: '水果', background: '#ff0000' },
+  //           { text: '蔬菜', background: '#00ff00', isChecked: true },
+  //           { text: '谷物', background: '#0000ff', isForbidden: true },
+  //         ],
+  //       },
+  //     },
+  //     {
+  //       name: '单选框',
+  //       icon: 'icon-size t-icon t-danxuankuang',
+  //       data: {
+  //         disableInput: true,
+  //         disableAnchor: true,
+  //         rect: {
+  //           width: 150,
+  //           height: 100,
+  //         },
+  //         name: 'radio',
+  //         direction: 'vertical',
+  //         options: [
+  //           { text: '水果', background: '#ff0000' },
+  //           { text: '蔬菜', background: '#00ff00', isChecked: true },
+  //           { text: '谷物', background: '#0000ff', isForbidden: true },
+  //         ],
+  //       },
+  //     },
+  //     {
+  //       name: '开关',
+  //       icon: 'icon-size t-icon t-kaiguan',
+  //       data: {
+  //         disableInput: true,
+  //         disableAnchor: true,
+  //         rect: {
+  //           height: 30,
+  //           width: 60,
+  //         },
+  //         name: 'switch',
+  //         checked: false,
+  //         offColor: '#BFBFBF',
+  //         onColor: '#1890ff',
+  //         disableOffColor: '#E5E5E5',
+  //         disableOnColor: '#A3D3FF',
+  //       },
+  //     },
+  //     {
+  //       name: '按钮',
+  //       icon: 'icon-size t-icon t-anniu',
+  //       data: {
+  //         name: 'rectangle',
+  //         disableAnchor: true,
+  //         rect: {
+  //           width: 80,
+  //           height: 30,
+  //         },
+  //         borderRadius: 0.2,
+  //         text: '按钮',
+  //         background: '#1890ff',
+  //         color: '#1890ff',
+  //         textColor: '#ffffff',
+  //         activeBackground: '#40a9ff', //选中
+  //         activeColor: '#40a9ff',
+  //         activeTextColor: '#ffffff',
+  //         hoverBackground: '#40a9ff', //鼠标经过
+  //         hoverColor: '#40a9ff',
+  //         hoverTextColor: '#ffffff',
+  //       },
+  //     },
+  //     {
+  //       name: '输入框',
+  //       icon: 'icon-size t-icon t-shurukuang',
+  //       data: {
+  //         name: 'rectangle',
+  //         rect: {
+  //           height: 50,
+  //           width: 200,
+  //         },
+  //         input: true,
+  //         borderRadius: 0.05,
+  //         ellipsis: true,
+  //         text: '输入数据',
+  //         textAlign: 'left',
+  //         color: '#D9D9D9FF',
+  //         textColor: '#000000FF',
+  //         hoverTextColor: '#000000FF',
+  //         activeTextColor: '#000000FF',
+  //         textLeft: 10,
+  //       },
+  //     },
+  //     {
+  //       name: '选择器',
+  //       icon: 'icon-size t-icon t-xialacaidan',
+  //       data: {
+  //         // disableInput: true,
+  //         // disableAnchor: true,
+  //         name: 'rectangle',
+  //         rect: {
+  //           height: 50,
+  //           width: 200,
+  //         },
+  //         borderRadius: 0.05,
+  //         ellipsis: true,
+  //         text: '选项1',
+  //         textAlign: 'left',
+  //         color: '#D9D9D9FF',
+  //         textColor: '#000000FF',
+  //         hoverTextColor: '#000000FF',
+  //         activeTextColor: '#000000FF',
+  //         textLeft: 10,
+  //         dropdownList: [
+  //           { text: '选项1', background: '#ff0000' },
+  //           { text: '选项2', background: '#00ff00' },
+  //           { text: '选项3', background: '#0000ff' },
+  //         ],
+  //       },
+  //     },
+  //   ],
+  // },
   {
     name: '流程图',
     expand: true,
@@ -833,12 +851,6 @@ const SysAssems = [
           name: 'flowComment',
         },
       },
-    ],
-  },
-  {
-    name: '活动图',
-    expand: true,
-    list: [
       {
         name: '开始',
         icon: 'icon-inital',
@@ -942,12 +954,6 @@ const SysAssems = [
           strokeStyle: 'transparent',
         },
       },
-    ],
-  },
-  {
-    name: '时序图和类图',
-    expand: true,
-    list: [
       {
         name: '生命线',
         icon: 'icon-lifeline',
@@ -1264,7 +1270,7 @@ const SysAssems = [
 
 let __obj__ = {};
 SysAssems.map((item) => {
-  if (item.name === '天润') {
+  if (item.name === '天润电气组件') {
     toolsHelper.name.map((n: string, i: number) => {
       __obj__ = {
         name: n,

@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
-import { Input, Table, Tag } from 'antd';
+import { Input, Table, Tag, Button } from 'antd';
 import type { Pen } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
@@ -10,6 +10,7 @@ import { describe } from '../helper';
 import TableModal from './tableModal';
 import ReactTableConfig from './reactTableConfig';
 import { getCanvas } from '../../../utils';
+import { EditOutlined } from '#/utils/antdIcons';
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -78,7 +79,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
     }
     TableModal.dismiss(key);
   };
-
+  const returnButtonChange = (value: string) => {
+    props.config.getTopology()?.setValue({ id: activePen.id, data: { dataSource: value } });
+    props.config.onForceUpdate();
+  };
   const reactTableRowClick = async () => {
     const key = new Date().getTime() + '';
     const result = await ReactTableConfig.show(
@@ -98,153 +102,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
         .getTopology()
         ?.setValue({ id: activePen.id, data: { ...activePen.data, ...(result as {}) } });
       props.config.onForceUpdate();
-      // 测试 by Licai
-      // 第一行宽高
-      // 后面
-      /**
-       * // 一排
-       * x: 30,   
-          y: 355,
-
-           x: 250, // 200 宽+ 初始化点位30 + 间距20 =>  
-          y: 355,
-
-          // 2排
-          x: 30,
-          y: 425, // 355+ 50* 1 高 + 20 * 1间距
-
-           x: 250,
-          y: 425,
-          // 3排
-          x: 30,
-          y: 495, // 355+ 2*50高 + 2*20间距
-
-
-          x: 250,
-          y: 495,
-
-       */
-
-      // const canvas = getCanvas();
-      // canvas.addPens([
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //       propsStyle: {
-      //         background: 'red',
-      //       },
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 30,
-      //     y: 355,
-      //   },
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 250, // 200 宽+ 初始化点位30 + 间距20
-      //     y: 355, //
-      //   },
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 30,
-      //     y: 425, // 355+ 50高 + 20间距
-      //   },
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 250,
-      //     y: 425,
-      //   },
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 30,
-      //     y: 495, // 355+ 2* 50高 + 2* 20间距
-      //   },
-      //   {
-      //     disableInput: true,
-      //     disableAnchor: true,
-      //     lineWidth: 0,
-      //     text: '',
-      //     rect: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     name: 'singleitem',
-      //     data: {
-      //       width: 200,
-      //       height: 50,
-      //     },
-      //     width: 200,
-      //     height: 50,
-      //     x: 250,
-      //     y: 495,
-      //   },
-      // ]);
     }
     TableModal.dismiss(key);
   };
@@ -255,6 +112,28 @@ export default function (props: PropsWithChildren<PanelProps>) {
       obj[n.likely] = n.lvalue;
     });
     return obj;
+  };
+
+  // 配置按钮入口 + 配置json预览
+  const settingComp = () => {
+    return (
+      <section
+        style={{
+          padding: '10px',
+        }}
+      >
+        <Button icon={<EditOutlined />}>编辑</Button>
+        <Input.TextArea
+          id={'use-click-away-button'}
+          className={styles.textarea}
+          style={{ margin: '10px 0px 0px' }}
+          value={dataStr}
+          onChange={(event) => {
+            setDataStr(event.target.value);
+          }}
+        />
+      </section>
+    );
   };
 
   const dateRender = () => {
@@ -326,7 +205,19 @@ export default function (props: PropsWithChildren<PanelProps>) {
         </div>
       );
     }
+    if (activePen.name === 'returnButton') {
+      return (
+        <Input
+          style={{ width: '200px', marginLeft: '15px' }}
+          defaultValue={activePen.data.dataSource}
+          onChange={(e) => returnButtonChange(e.target.value)}
+        />
+      );
+    }
 
+    if (activePen.name === 'singleitem') {
+      return settingComp();
+    }
     return (
       <Input.TextArea
         id={'use-click-away-button'}
