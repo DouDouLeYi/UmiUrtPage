@@ -7,3 +7,8 @@ export const Assembly_FILIATION = {
   table: TRTable,
   // 自定义组件
 };
+
+export interface Iprops {
+  id: string;
+  onChangeFormData: Function;
+}

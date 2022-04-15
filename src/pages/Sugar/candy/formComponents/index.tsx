@@ -8,7 +8,7 @@ export type FormContextProps = 'edit' | 'preview';
 export interface FormComponentsProps {
   formContext: FormContextProps;
   column: any[];
-  onChangeFormData: () => void;
+  onChangeFormData: Function;
   formData: any;
 }
 

@@ -1,13 +1,14 @@
 import * as React from 'react';
-import { Input } from 'antd';
+import { Form, Input } from 'antd';
+import type { Iprops } from '../../helper';
 
-interface Iprops {
-  id: string;
-  onChangeFormData: any;
-}
 const TRInput = (props: Iprops) => {
   const { id, onChangeFormData } = props;
-  return <Input onChange={(e) => onChangeFormData({ [id]: e.target.value })} />;
+  return (
+    <Form.Item name={id}>
+      <Input onChange={(e) => onChangeFormData({ [id]: e.target.value })} />
+    </Form.Item>
+  );
 };
 
 export default TRInput;
