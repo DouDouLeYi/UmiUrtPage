@@ -4,6 +4,8 @@ import TRNotification from '#/utils/notification';
 import { Modal } from 'antd';
 import styles from './index.less';
 import alert from '#/components/Alert';
+import FormComponents from '@/pages/Sugar/candy/formComponents';
+
 const { NODE_ENV } = process.env;
 
 interface ModalRenderProps {
@@ -43,7 +45,9 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       okText="确定"
       cancelText="取消"
     >
-      <div className={styles.container_render}>测试内容</div>
+      <div className={styles.container_render}>
+        <FormComponents column={props.column} formContext={'edit'} />
+      </div>
     </Modal>
   );
 }
