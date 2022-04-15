@@ -24,7 +24,6 @@ export default [
           type: 'switch',
           label: '是否在全部分图中显示',
           id: 'isOverall',
-          initialValues: true,
         },
         {
           type: 'select',
@@ -55,6 +54,7 @@ export default [
         },
       ],
       initialValue: {
+        isOverall: true,
         dataSource: [
           { label: '主页', value: 'main' },
           { label: '选项2', value: s8() },

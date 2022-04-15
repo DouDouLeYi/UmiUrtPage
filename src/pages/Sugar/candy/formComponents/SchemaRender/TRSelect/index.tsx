@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Select } from 'antd';
+import type { Iprops } from '../../helper';
 import { getSelectOptionsApi } from '@/services/sugar';
+import BaseComponent from '../BaseComponent';
 import { HttpCode } from '#/utils/contacts';
 const { Option } = Select;
 
-interface TRSelectType {
+interface TRSelectType extends Iprops {
   options?: optionsType[];
   isAskServece: boolean;
   request?: requestType;
@@ -19,12 +21,13 @@ interface requestType {
   method: 'POST' | 'GET';
   params: Object;
 }
-const TRSelect: React.FC<TRSelectType> = ({
-  options = [],
-  isAskServece = false,
-  request = {},
-  optionsField = { cValue: 'value', cLabel: 'label' },
-}) => {
+const TRSelect: React.FC<TRSelectType> = (props) => {
+  const {
+    options = [],
+    isAskServece = false,
+    request = {},
+    optionsField = { cValue: 'value', cLabel: 'label' },
+  } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
   useEffect(() => {
     getSelectData();
@@ -45,13 +48,15 @@ const TRSelect: React.FC<TRSelectType> = ({
     }
   };
   return (
-    <Select>
-      {selectData.map((item) => (
-        <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
-          {item[optionsField.cLabel]}
-        </Option>
-      ))}
-    </Select>
+    <BaseComponent {...props}>
+      <Select>
+        {selectData.map((item) => (
+          <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
+            {item[optionsField.cLabel]}
+          </Option>
+        ))}
+      </Select>
+    </BaseComponent>
   );
 };
 
