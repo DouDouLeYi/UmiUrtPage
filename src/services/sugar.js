@@ -705,3 +705,14 @@ export async function setCutom(params) {
     statusCode: '1000',
   };
 }
+
+/**
+ * 配置select框请求数据事接口
+ * @returns
+ */
+export async function getSelectOptionsApi(url, method, params) {
+  return request(url, {
+    method: method,
+    data: params,
+  });
+}

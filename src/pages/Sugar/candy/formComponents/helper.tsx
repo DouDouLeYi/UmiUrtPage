@@ -1,4 +1,4 @@
-import { TRInput, TRLabel, TRSwitch, TRTable, TRTest } from './SchemaRender';
+import { TRInput, TRLabel, TRSwitch, TRTable, TRTest, TRSelect } from './SchemaRender';
 
 export const Assembly_FILIATION = {
   input: TRInput,
@@ -6,6 +6,7 @@ export const Assembly_FILIATION = {
   label: TRLabel,
   switch: TRSwitch,
   table: TRTable,
+  select: TRSelect,
   // 自定义组件
 };
 
