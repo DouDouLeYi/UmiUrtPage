@@ -27,6 +27,16 @@ export default [
           defaultValue: true,
         },
         {
+          type: 'input',
+          label: '输入框label',
+          id: 'inputid',
+        },
+        {
+          type: 'test',
+          label: '输入框label',
+          id: 'labelid',
+        },
+        {
           type: 'table',
           label: '数据',
           id: 'dataSource',

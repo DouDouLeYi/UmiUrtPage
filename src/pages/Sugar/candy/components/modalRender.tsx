@@ -15,6 +15,9 @@ interface ModalRenderProps {
 
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const [visible, setVisible] = useState(false);
+  const [formData, setFormData] = useState({});
+  const formRef = useRef<HTMLElement>();
+
   useEffect(() => {
     setVisible(true);
   }, []);
@@ -28,10 +31,20 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       props.onPress && props.onPress({ index: 0 });
     }
   };
-  const onOk = () => {
+  const onOk = async () => {
+    const formValues = await formRef?.current?.getFormData();
+    console.log(formValues);
+
+    console.log(JSON.stringify(Object.assign(formData, formValues)));
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: {} });
   };
+
+  const onChangeFormData = (newData) => {
+    const newFormData = Object.assign(formData, newData);
+    console.log(newFormData);
+  };
+
   return (
     <Modal
       title={'属性配置'}
@@ -46,7 +59,13 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       cancelText="取消"
     >
       <div className={styles.container_render}>
-        <FormComponents column={props.column} formContext={'edit'} />
+        <FormComponents
+          column={props.column}
+          formContext={'edit'}
+          onChangeFormData={onChangeFormData}
+          formData={formData}
+          ref={formRef}
+        />
       </div>
     </Modal>
   );
