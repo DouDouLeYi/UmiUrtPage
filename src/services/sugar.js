@@ -698,10 +698,118 @@ export async function getCutom() {
  * @returns
  */
 export async function setCutom(params) {
-  const customList = JSON.parse(sessionStorage.getItem('cutom') || '[]');
-  customList.push(params);
-  sessionStorage.setItem('cutom', JSON.stringify(customList));
+  if (!params.name)
+    return {
+      statusCode: '1001',
+      message: '请选择需要添加的文件夹',
+    };
+  // 新增组件
+  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
+  if (!params.id) {
+    folderList.forEach((v) => {
+      if (v.name === params.name) {
+        v.list.push({
+          id: params.id,
+          pens: params.pens,
+          name: params.coutomName,
+        });
+      }
+    });
+    sessionStorage.setItem('folder', JSON.stringify(folderList));
+    return {
+      statusCode: '1000',
+    };
+  } else {
+    // 修改组件
+    folderList.forEach((v) => {
+      if (v.name === params.name) {
+        v.list.forEach((item) => {
+          if (item.id === params.id) {
+            item.pens = params.pens;
+            item.name = params.coutomName;
+          }
+        });
+      }
+    });
+    sessionStorage.setItem('folder', JSON.stringify(folderList));
+    return {
+      statusCode: '1000',
+    };
+  }
+}
+
+/**
+ * 删除组合组件
+ * @returns
+ */
+export async function removeCutom(params) {
+  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
+  folderList.forEach((cur) => {
+    if (cur.name === params.name) {
+      cur.list.forEach((v, i) => {
+        if (v.id === params.id) {
+          cur.list.splice(i, 1);
+        }
+      });
+      return cur;
+    }
+  }, []);
+  sessionStorage.setItem('folder', JSON.stringify(folderList));
   return {
     statusCode: '1000',
   };
+}
+
+/**
+ * 获取文件夹
+ * @returns
+ */
+export async function getFolder() {
+  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
+  return {
+    statusCode: '1000',
+    data: folderList,
+  };
+}
+
+/**
+ * 新建文件夹
+ * @returns
+ */
+export async function addFolder(name) {
+  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
+  const folderName = folderList.find((item) => item.name === name);
+  if (folderName) {
+    return {
+      statusCode: '1001',
+      message: `${name}已存在`,
+    };
+  } else {
+    folderList.push({ name, list: [] });
+    sessionStorage.setItem('folder', JSON.stringify(folderList));
+    return {
+      statusCode: '1000',
+    };
+  }
+}
+
+/**
+ * 删除文件夹
+ * @returns
+ */
+export async function removeFolder(params) {
+  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
+  const folderItem = folderList.find((item) => item.name === params.name).list;
+  if (folderItem?.length) {
+    return {
+      statusCode: '1001',
+      message: '文件夹必须为空',
+    };
+  } else {
+    const newFolderList = folderList.filter((item) => item.name !== params.name);
+    sessionStorage.setItem('folder', JSON.stringify(newFolderList));
+    return {
+      statusCode: '1000',
+    };
+  }
 }

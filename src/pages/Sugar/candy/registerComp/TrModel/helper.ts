@@ -5,9 +5,9 @@ export interface ITrModel {
 export interface IProps {
   id: string;
   cType?: string;
-  data?: IData[];
+  culums?: ICulums[];
 }
-export interface IData {
+export interface ICulums {
   label?: string;
   name: string;
   required: boolean;

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
 import { Modal, Form, Input, Card } from 'antd';
 import PropTypes from 'prop-types';
-import type { ITrModel, IProps, IData } from './helper';
+import type { ITrModel, IProps, ICulums } from './helper';
 
 const layout = {
   labelCol: { span: 6 },
@@ -33,7 +33,7 @@ const Model = ({ onPress, trProps }) => {
       case 'tianrun':
         return (
           <Card title={item.cType}>
-            {(item.data as IData[]).map((c) => (
+            {(item.culums as ICulums[]).map((c) => (
               <FormItem
                 key={c.label}
                 label={c.label}
@@ -53,7 +53,7 @@ const Model = ({ onPress, trProps }) => {
       default:
         return (
           <Card title={item.cType}>
-            {(item.data as IData[]).map((c) => (
+            {(item.culums as ICulums[]).map((c) => (
               <FormItem
                 key={c.label}
                 label={c.label}

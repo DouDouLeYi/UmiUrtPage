@@ -8,13 +8,20 @@ import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
-import { Tabs } from 'antd';
-import { getCutom } from '@/services/sugar.js';
+import { Tabs, Collapse, Tooltip, Popconfirm } from 'antd';
+import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig } from '@/services/sugar.js';
 import classnames from 'classnames';
+import { PlusSquareOutlined } from '#/utils/antdIcons.js';
+import NewFolder from './newFolder';
+import { FormOutlined, DeleteOutlined } from '#/utils/antdIcons.js';
+import Message from '#/components/Message';
+import { config } from '@/layouts/SugarLayout';
+import type { Pen } from '@topology/core';
 
 const { TabPane } = Tabs;
+const { Panel } = Collapse;
 
 function LeftConfig() {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
@@ -24,9 +31,9 @@ function LeftConfig() {
   };
   const onFetchConfig = async () => {
     const res = iconfontConfig();
-    const array = assetList.map((n) => {
+    const array = assetList.map((n: { name: string }) => {
       if (n.name === '电气工程常用字母和字符') {
-        const list = res.map((m) => {
+        const list = res.map((m: { name: any; unicode: any }) => {
           return {
             name: m.name,
             icon: `dianqi-a-${m.name}`,
@@ -53,15 +60,110 @@ function LeftConfig() {
   React.useEffect(() => {
     onFetchConfig();
   }, []);
-  const [cutomList, setCutomList] = useState<any>([]);
-  const feachCutom = async () => {
-    const res = await getCutom();
+  const [folderList, setFolderList] = useState<any>([]);
+  // 获取文件夹
+  const feachFolder = async () => {
+    const res = await getFolder();
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setCutomList(res.data || []);
+      setFolderList(res.data || []);
     }
   };
   const changeTabs = (key: string) => {
-    if (key === '2') feachCutom();
+    if (key === '2') feachFolder();
+  };
+
+  const newFolder = async () => {
+    const res = await NewFolder.show();
+    if ((res as any).index === 1) {
+      feachFolder();
+    }
+  };
+
+  const onHeader = (name: string) => {
+    return (
+      <div className={'folder_tabpan_header'}>
+        <Tooltip title={name}>
+          <span
+            style={{
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {name}
+          </span>
+        </Tooltip>
+        <div className={'folder_tabpan_header_icons'}>
+          <Tooltip title="创建组件">
+            <FormOutlined
+              style={{ paddingLeft: '5px' }}
+              onClick={(e: { stopPropagation: () => void }) => {
+                createComponents(name);
+                e.stopPropagation();
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="删除文件夹">
+            <Popconfirm
+              placement="rightTop"
+              title="确定删除吗？"
+              onConfirm={(e) => {
+                deleteFolder(name);
+                (e as any).stopPropagation();
+              }}
+              onCancel={(e) => {
+                (e as any).stopPropagation();
+              }}
+              okText="确定"
+              cancelText="取消"
+            >
+              <DeleteOutlined
+                style={{ paddingLeft: '5px' }}
+                onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </div>
+      </div>
+    );
+  };
+  // 创建组件
+  const createComponents = (name: string) => {
+    config.setFolder(name);
+    config.getTopology()?.clear();
+    config.getTopology()?.render(Infinity);
+  };
+  // 删除文件夹
+  const deleteFolder = async (name: string) => {
+    const params = {
+      name,
+    };
+    const res = await removeFolder(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      feachFolder();
+    } else {
+      Message.error(res?.message || '删除失败');
+    }
+  };
+  // 删除组合组件
+  const deleteCutom = async (name: string, id: string) => {
+    const params = {
+      name,
+      id,
+    };
+    const res = await removeCutom(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      feachFolder();
+    } else {
+      Message.error(res?.message || '删除失败');
+    }
+  };
+  // 修改组件
+  const modifyComponents = (pens: Pen[], name: string, id: string, cutomName: string) => {
+    config.getTopology()?.clear();
+    config.getTopology()?.render(Infinity);
+    config.getTopology()?.canvas.addPens(pens);
+    config.setFolder(name, id, cutomName);
   };
   return (
     <Tabs
@@ -88,7 +190,7 @@ function LeftConfig() {
                 </div>
                 <div className={styles.ly_left_render_group_list}>
                   {true === isExpand
-                    ? m?.list.map((n) => {
+                    ? m?.list.map((n: AssemblyItemProps) => {
                         return (
                           <div
                             key={n.icon}
@@ -112,24 +214,58 @@ function LeftConfig() {
         </div>
       </TabPane>
       <TabPane tab="我的组件" key="2">
-        <div className={styles.ly_left_render}>
-          <div className={styles.ly_left_render_group_list}>
-            {cutomList.map((n: AssemblyItemProps) => {
-              return (
-                <div
-                  key={n.icon}
-                  // @ts-ignore
-                  {...dragEventResolve(n)}
-                  className={classnames(
-                    styles.ly_left_render_group_list_item,
-                    styles.ly_left_render_group_list_charAtItem,
-                  )}
-                >
-                  {n.name.charAt(0)}
-                </div>
-              );
-            })}
+        <div className={styles.cutom_tabPane}>
+          <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
+            <PlusSquareOutlined style={{ marginRight: '5px' }} />
+            <span>新建文件夹</span>
           </div>
+          {folderList.map((n) => {
+            return (
+              <Collapse key={n.name} ghost expandIconPosition="right">
+                <Panel header={onHeader(n.name)} key="1" className={styles.my_panel}>
+                  <div className={styles.cutom_tabPane_group_list}>
+                    {n.list.map((m) => {
+                      return (
+                        <div
+                          key={m.id}
+                          className={styles.cutom_tabPane_group_list_item}
+                          {...dragEventResolve(m)}
+                        >
+                          <span>{m.name}</span>
+                          <div className={styles.cutom_tabPane_group_list_item_icons}>
+                            <Tooltip title="修改组件">
+                              <FormOutlined
+                                style={{ paddingLeft: '5px' }}
+                                onClick={() => {
+                                  modifyComponents(m.pens, n.name, m.id, m.name);
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="删除组件">
+                              <Popconfirm
+                                placement="rightTop"
+                                title="确定删除吗？"
+                                onConfirm={() => {
+                                  deleteCutom(n.name, m.id);
+                                }}
+                                onCancel={(e) => {
+                                  (e as any).stopPropagation();
+                                }}
+                                okText="确定"
+                                cancelText="取消"
+                              >
+                                <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                              </Popconfirm>
+                            </Tooltip>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Panel>
+              </Collapse>
+            );
+          })}
         </div>
       </TabPane>
     </Tabs>

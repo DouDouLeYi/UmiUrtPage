@@ -1,23 +1,14 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
-import { Modal, Form, Input, Spin } from 'antd';
+import { Modal, Form, Input } from 'antd';
 import PropTypes from 'prop-types';
-import { getMenuIconList } from '@/services/sugar.js';
-import { HttpCode } from '#/utils/contacts.js';
-import { getDvaApp } from 'umi';
-import style from './index.less';
-import classnames from 'classnames';
 
 const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
 
-interface IIcon {
-  icon: string;
-}
-
-const SavaCutom = ({ onPress }) => {
+const SavaCutom = (props) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
 
@@ -27,14 +18,13 @@ const SavaCutom = ({ onPress }) => {
 
   const onCancel = () => {
     setVisible(false);
-    onPress({ index: 0 });
+    props.onPress({ index: 0 });
   };
   const onOk = async () => {
     const values = await form.validateFields();
     setVisible(false);
-    onPress({ index: 1, values });
+    props.onPress({ index: 1, ...values });
   };
-
   return (
     <Modal
       title={'新增组合组件'}
@@ -47,11 +37,17 @@ const SavaCutom = ({ onPress }) => {
       onCancel={onCancel}
       onOk={onOk}
     >
-      <Form form={form} {...layout}>
+      <Form
+        form={form}
+        {...layout}
+        initialValues={{
+          ...props,
+        }}
+      >
         <Form.Item
           label="组件名称"
           required
-          name="name"
+          name="cutomName"
           rules={[{ required: true, message: '请输入组件名称' }]}
         >
           <Input />
@@ -63,7 +59,7 @@ const SavaCutom = ({ onPress }) => {
 
 class TRSavaCutomModal {
   __key__ = '';
-  show = () => {
+  show = (props) => {
     return new window.Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
@@ -73,6 +69,7 @@ class TRSavaCutomModal {
         key: this.__key__,
         content: (
           <SavaCutom
+            {...props}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
