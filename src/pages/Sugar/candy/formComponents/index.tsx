@@ -5,11 +5,25 @@ import { Assembly_FILIATION } from './helper';
 
 export type FormContextProps = 'edit' | 'preview';
 
+/**
+ * @description
+ * @export
+ * @param column : 渲染组件数组
+ * @param formData: 所有modal表单域值及自定义组件值
+ * @interface FormComponentsProps
+ */
 export interface FormComponentsProps {
   formContext: FormContextProps;
   formData: object;
   column: any[];
 }
+/**
+ * @description
+ * @param type 组件类型
+ * @param label 组件label
+ * @param id 组件form id 独一无二
+ * @interface nParams
+ */
 export interface nParams {
   type: string;
   label: string | React.ReactNode;
