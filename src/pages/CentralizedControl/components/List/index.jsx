@@ -37,8 +37,8 @@ class List extends React.Component {
     this.state = {
       spinLoading: true,
       errorMessage: '',
-      flex: this.props?.flex || 'initial',
-      data: { ...(props?.data || {}) },
+      flex: props?.flex || 'initial',
+      data: { ...(props?.responseData || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
       activeAsset: currency?.activeAsset || props?.activeAsset || {},
     };
@@ -56,16 +56,17 @@ class List extends React.Component {
 
   async componentDidMount() {
     emitter.on('onDeptDatas', this._getListMqttDataSide);
-    if (!this.props?.data) {
+    if (!this.props?.responseData) {
       await this.getDeptMqttData();
     }
     this.monitorMqttChange();
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
-      const { apiParams = {}, asset = '', selectDeptObj = {}, menuCode = '' } = this.props;
+      const { apiParams = {}, selectDeptObj = {}, menuCode = '' } = this.props;
+      const { activeAsset = {} } = this.state;
       const params = {
         modularCode: apiParams?.modularCode || '',
-        assetNumList: this.state.activeAsset?.assetNum ? [this.state.activeAsset?.assetNum] : [],
-        deptNumList: !asset ? Object.keys(selectDeptObj || {}) : [],
+        assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
+        deptNumList: activeAsset?.assetNum ? [] : Object.keys(selectDeptObj || {}),
         menuCode,
       };
 
@@ -103,10 +104,10 @@ class List extends React.Component {
   }
 
   monitorMqttChange = () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    const { selectDeptObj = {}, apiParams = {}, menuCode = '' } = this.props;
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
-        key: `${this.props?.apiParams?.modularCode || ''}List`,
+        key: `${apiParams?.modularCode || ''}List`,
         side: 'web',
         value: '/#',
         mqttType: 'common',
@@ -179,20 +180,15 @@ class List extends React.Component {
   getListMqttDataSide = () => {
     let obj = currency?.activeAsset || this.props?.activeAsset || {};
     if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
-    this.setState(
-      {
-        activeAsset: obj,
-        spinLoading: true,
-      },
-      () => {
-        this.getDeptMqttData();
-      },
-    );
+    this.setState({
+      activeAsset: obj,
+      spinLoading: true,
+    });
   };
 
   getDeptMqttData = () => {
     let deptNumList = [];
-    if (!this.props?.asset) {
+    if (!this.state.activeAsset?.assetNum) {
       deptNumList = Object.keys(this.props?.selectDeptObj || {});
     }
     this.init(deptNumList);
@@ -200,12 +196,13 @@ class List extends React.Component {
 
   init = async (deptNumList, obj = {}) => {
     const { apiParams = {}, menuCode = '' } = this.props;
+    const { activeAsset = {} } = this.state;
     this.setState({
       spinLoading: true,
     });
     const params = {
       modularCode: apiParams?.modularCode || '',
-      assetNumList: this.state.activeAsset?.assetNum ? [this.state.activeAsset?.assetNum] : [],
+      assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
       deptNumList,
       menuCode: menuCode || '',
       ...obj,

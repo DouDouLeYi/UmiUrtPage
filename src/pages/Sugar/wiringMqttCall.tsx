@@ -13,12 +13,12 @@ export default function (canvas, data, type) {
                 let typeName = def?.data?.typeName ? def?.data?.typeName : '',
                   iconColor = '';
                 if (def.icon && def?.data?.typeName) {
-                  switch (item.value) {
-                    case 'True':
+                  switch (item?.value === item?.defaultValue) {
+                    case true:
                       typeName = def?.data?.typeName.split('-')[0] + '-bihe';
                       iconColor = ICON_COLOR_ENUM.true;
                       break;
-                    case 'False':
+                    case false:
                       typeName = def?.data?.typeName.split('-')[0] + '-duankai';
                       iconColor = ICON_COLOR_ENUM.false;
                       break;

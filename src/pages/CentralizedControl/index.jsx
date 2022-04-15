@@ -59,7 +59,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       },
       {
         optionPageInfo: {
-          deptName: '光伏111',
+          deptName: '光伏',
           deptNum: '01003080',
           deptViewType: 'photovoltaic',
           id: 1,
@@ -164,7 +164,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     const isNot = n.eliminateStatus === DEPT_CODE_ENUM.notEliminated;
     return `${moment(isNot ? n?.createTime || '' : n?.updateTime || '').format(
       'YYYY-MM-DD HH:mm:ss',
-    )} ${n?.assetName || ''}：${n?.description || ''}`;
+    )} ${n?.assetName || ''}：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
   };
 
   voiceCallBack = async (cur = {}) => {
@@ -295,7 +295,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   renderHeader = () => {
-    const { alertLoading, selectDeptObj = {} } = this.state;
+    const { alertLoading, alertObj = {} } = this.state;
     return (
       <div className={styles.centralizedControl_left_header}>
         {this.renderContent()}
@@ -305,9 +305,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
             modal={AlertModal}
             dataEnum={ALERT_SHOW_ENUM}
             ref={this.marqueeRef}
-            selectDeptObj={selectDeptObj}
-            {...this.props}
-            {...this.state}
+            alertObj={alertObj}
           />
         ) : (
           <div className={styles.alertSpin}>
@@ -360,19 +358,37 @@ class CentralizedControl extends TCentralizedControlBasePage {
           </div>
         </div>
         <div className={styles.centralizedControl_side}>
-          <Side {...this.props} {...this.state} amapBounds={this.state.amapBounds} />
+          <Side {...this.props} {...this.state} />
         </div>
       </>
     );
   };
 
   render() {
-    if (this.state.spinLoading) {
+    const {
+      spinLoading,
+      amapBounds = [],
+      deptList = [],
+      deptSelectType = '',
+      optionPageInfo = {},
+      selectDeptObj = {},
+    } = this.state;
+    const { buttonPermissions = [], menuCode = '' } = this.props;
+    if (spinLoading) {
       return this._onLoadingRender(false, true);
     }
+    let contextProps = {
+      amapBounds,
+      deptList,
+      deptSelectType,
+      optionPageInfo,
+      selectDeptObj,
+      menuCode,
+      buttonPermissions,
+    };
     return (
       <div className={styles.centralizedControl} id="centralizedControl">
-        <ThemeContext.Provider value={{ ...this.state, ...this.props }}>
+        <ThemeContext.Provider value={{ ...contextProps }}>
           {this.renderSon()}
         </ThemeContext.Provider>
       </div>

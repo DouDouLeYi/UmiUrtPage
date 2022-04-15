@@ -25,7 +25,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
               title: m.desc,
               nType: 'all',
               codeOrder: m.codeOrder,
-              isNumber: m.type === 'status',
+              isNumber: n === 'status',
               parent: data.filter((q) => q.type == m.type && q.code !== 'all').map((d) => d.code),
             };
           }
@@ -34,7 +34,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
             title: m.desc,
             nType: m.code,
             codeOrder: m.codeOrder,
-            isNumber: m.type === 'status',
+            isNumber: n === 'status',
           };
         }),
     };

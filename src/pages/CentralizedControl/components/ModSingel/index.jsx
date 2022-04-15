@@ -92,7 +92,7 @@ class ModSingel extends Component {
                     {eventCount}
                   </div>
                   <div className={styles.martContent}>
-                    {currency?.eventObj[slide?.eventObj[bal][eventCount - 1]]?.content || ''}
+                    {currency?.eventObj[slide?.eventObj[bal][eventCount - 1]]?.description || ''}
                   </div>
                 </div>
               </Fragment>
@@ -139,6 +139,40 @@ class ModSingel extends Component {
     );
   };
 
+  renderListCenterSlide = (obj = {}, val = {}) => {
+    switch (obj?.label) {
+      case 'eventList':
+        return Object.keys(val?.eventObj || {})?.length ? (
+          <div className={styles.listCenter_slide_right}>
+            {Object.keys(MARKER_LABEL_ICON)?.map((v, index) => {
+              if (!val?.eventObj[v]?.length) return;
+              return (
+                <MyIcon
+                  type={MARKER_LABEL_ICON[v]?.iconName || ''}
+                  className={styles.allIcon}
+                  style={{
+                    color: MARKER_LABEL_ICON[v]?.color || '',
+                    border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
+                    width: '14px',
+                    height: '14px',
+                  }}
+                  key={index}
+                />
+              );
+            })}
+          </div>
+        ) : null;
+        break;
+      default:
+        return (
+          <div className={styles.listCenter_slide_name}>
+            {isEmpty(val[obj?.label] || '')}
+            <span>{obj?.unitName || ''}</span>
+          </div>
+        );
+    }
+  };
+
   renderList = () => {
     const { val = {}, handelTab, width, singelShow } = this.props;
     let isCheck = val?.assetNum && singelShow === val.assetNum;
@@ -182,31 +216,7 @@ class ModSingel extends Component {
             {val?.listInfo?.map((l) => {
               return (
                 <div key={l?.label} className={styles.listCenter_slide}>
-                  <div className={styles.listCenter_slide_name}>
-                    {isEmpty(val[l?.label] || '')}
-                    <span>{l?.unitName || ''}</span>
-                  </div>
-                  {Object.keys(val?.eventObj || {})?.length && l?.label === 'assetName' ? (
-                    <div className={styles.listCenter_slide_right}>
-                      {Object.keys(MARKER_LABEL_ICON)?.map((v, index) => {
-                        if (!val?.eventObj[v]?.length) return;
-
-                        return (
-                          <MyIcon
-                            type={MARKER_LABEL_ICON[v]?.iconName || ''}
-                            className={styles.allIcon}
-                            style={{
-                              color: MARKER_LABEL_ICON[v]?.color || '',
-                              border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
-                              width: '14px',
-                              height: '14px',
-                            }}
-                            key={index}
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : null}
+                  {this.renderListCenterSlide(l, val)}
                 </div>
               );
             })}

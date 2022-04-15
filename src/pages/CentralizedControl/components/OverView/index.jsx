@@ -91,7 +91,7 @@ class OverView extends React.Component {
   _complete = async () => {
     await this._markers();
     this.polygon = new AMap.Polygon({
-      path: this.props.amapBounds || [],
+      path: this.context.amapBounds || [],
       map: this.aMap,
       strokeOpacity: 1,
       fillOpacity: 0,

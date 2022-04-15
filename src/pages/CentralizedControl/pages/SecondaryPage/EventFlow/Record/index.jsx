@@ -138,7 +138,7 @@ export default class Record extends React.Component {
     //风电场需要加 通讯状态：字段，光伏不需要
     const _content = `${currency?.assetObj[slide?.assetNum]?.assetName || ''}${
       stationType === STATIONTYPE_ENUM.CENTRALIZED ? '：' : ''
-    }${slide?.content || ''}`;
+    }${slide?.description || ''}`;
     return (
       <div
         className={`${styles[cssName]} ${styles.rcs_left_box} ${

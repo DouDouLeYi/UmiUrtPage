@@ -131,11 +131,12 @@ class dModal {
       if (params && params.clear) {
         await TRNotification.clear();
       }
+      const { title = '', type = '', ...rest } = params;
       TRNotification.add({
         key: this.__key__,
         dismiss: this.dismiss,
         content: (
-          <ModalThemeContext.Provider value={{ ...params }}>
+          <ModalThemeContext.Provider value={{ ...rest }}>
             <Provider store={getDvaApp()._store}>
               <Child
                 {...params}

@@ -11,11 +11,12 @@ import { ThemeContext } from '@/pages/CentralizedControl/helper';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 
 const Marquee = forwardRef((props = {}, ref) => {
-  const { time = 3000, modal, modalInfo = {}, selectDeptObj = {}, dataEnum = [] } = props;
+  const { time = 3000, modal, modalInfo = {}, dataEnum = [], alertObj = {} } = props;
   const contextValue = React.useContext(ThemeContext);
+  const { selectDeptObj = {} } = contextValue;
   const [state, setState] = useSetState({
     showIndex: 0,
-    data: { ...(contextValue?.alertObj || {}) },
+    data: { ...(alertObj || {}) },
   });
 
   // mqtt更新
@@ -25,10 +26,11 @@ const Marquee = forwardRef((props = {}, ref) => {
     let _dataObj = { ...data };
     _.map(res || [], (_d) => {
       const { confirmed, id = '', deptNum = '' } = _d;
+      const isConfirmed = Number(confirmed);
       if (selectDeptObj[deptNum]) {
-        if (data[id] && confirmed) {
+        if (data[id] && isConfirmed) {
           delete _dataObj[id];
-        } else if (!confirmed) {
+        } else if (!isConfirmed) {
           _dataObj[id] = { ..._d };
         }
       }
@@ -70,7 +72,7 @@ const Marquee = forwardRef((props = {}, ref) => {
     hocModal.show(
       {
         ...(modalInfo || {}),
-        ...props,
+        ...contextValue,
       },
       () => {
         return TRContextBase(modal);
@@ -116,6 +118,9 @@ const Marquee = forwardRef((props = {}, ref) => {
                 break;
               case 'deptName':
                 val = _deptSlide?.deptName || '';
+                break;
+              case 'description':
+                val = `${_slide?.description || ''}${Number(_slide?.actived) ? '动作' : '复归'}`;
                 break;
               default:
                 val = _slide[name] || '';

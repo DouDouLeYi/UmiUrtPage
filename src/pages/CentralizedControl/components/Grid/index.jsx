@@ -85,7 +85,8 @@ const ToolTipCom = (props = {}) => {
                     {eventCount}
                   </div>
                   <div className={styles.martContent}>
-                    {currency?.eventObj[assetInfo?.eventObj[bal][eventCount - 1]]?.content || ''}
+                    {currency?.eventObj[assetInfo?.eventObj[bal][eventCount - 1]]?.description ||
+                      ''}
                   </div>
                 </div>
               </Fragment>

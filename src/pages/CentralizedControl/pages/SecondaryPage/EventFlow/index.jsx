@@ -24,10 +24,6 @@ export default class EventFlow extends React.Component {
   _selectRef = React.createRef();
   isReceiveMQTT = false;
   _quad_ = 'EventFlow';
-  _MQTT_CLIENT_ = [
-    { key: 'event', value: '/event', side: '' },
-    { key: 'eventSchedule', value: '/event/schedule', side: '' },
-  ];
   static defaultProps = {
     displaySelectList: [
       eventSecondSelectCodeModal.assetType,
@@ -39,6 +35,16 @@ export default class EventFlow extends React.Component {
   };
   constructor(props) {
     super(props);
+    this._MQTT_CLIENT_ = [
+      {
+        key: 'eventAlertMessage',
+        value: '/alertMessage',
+        side: 'web',
+        mqttType: 'common',
+        deptNum: props?.apiParams?.deptNum || '',
+      },
+      { key: 'eventSchedule', value: '/event/schedule', side: '' },
+    ];
     this.state = {
       consObj: {},
       spinLoding: true,
@@ -152,8 +158,8 @@ export default class EventFlow extends React.Component {
     if (this.isReceiveMQTT) return;
     if (key === `${this._quad_}eventSchedule`) {
       this.eventInfoMqttCalalback(res || {});
-    } else if (key === `${this._quad_}event`) {
-      this.eventListMqttCalalback(res?.data || []);
+    } else if (key === `${this._quad_}eventAlertMessage`) {
+      this.eventListMqttCalalback(res || []);
     }
   };
 
@@ -163,13 +169,13 @@ export default class EventFlow extends React.Component {
    */
   eventInfoMqttCalalback = (ele = {}) => {
     let _eventListObj = new window.Map([...this.state.eventListObj]),
-      _eventInfoId = ele?.eventInfoId;
-    let _isTrue = _eventListObj.has(_eventInfoId);
+      eventId = ele?.id;
+    let _isTrue = _eventListObj.has(eventId);
     if (_isTrue) {
-      let _slide = _eventListObj.get(_eventInfoId);
+      let _slide = _eventListObj.get(eventId);
       let _newSlide = { ...(_slide || {}), ...ele };
-      _eventListObj.set(_eventInfoId, _newSlide);
-      if (this.state.activedId === _eventInfoId) {
+      _eventListObj.set(eventId, _newSlide);
+      if (this.state.activedId === eventId) {
         this._progressRef.current &&
           this._progressRef.current.onChangeEvent({ ..._newSlide }, true);
       }
@@ -211,9 +217,9 @@ export default class EventFlow extends React.Component {
       _activedId = '';
     let isUpdata = _.map(list, (_l) => {
       if (
-        (eventSelectData?.assetType === _l?.thirdClass ||
+        (eventSelectData?.thirdClass === _l?.thirdClass ||
           _isTabs ||
-          eventSelectData?.assetType === STATIC_CODE.STATIC_ALL) &&
+          eventSelectData?.thirdClass === STATIC_CODE.STATIC_ALL) &&
         (eventSelectData?.workType === _l?.workType ||
           eventSelectData?.workType === STATIC_CODE.STATIC_ALL) &&
         (eventSelectData?.assetNum === _l?.assetNum || !eventSelectData?.assetNum) &&
@@ -424,10 +430,12 @@ export default class EventFlow extends React.Component {
    * @param {object} slide mqtt推送那条数据
    */
   setHeaderCalculateCount = (slide = {}) => {
-    let { headerDataObj } = this.state;
+    let { headerDataObj, eventListObj } = this.state;
+    let eventSlide = eventListObj.get(slide?.id);
+    if (!slide?.eliminateStatus || !eventSlide?.id) return;
+
     let _headersCount = { ...headerDataObj };
     _headersCount[slide?.eliminateStatus] = _headersCount[slide?.eliminateStatus] + 1;
-
     if (slide?.eliminateStatus === STATIC_CODE.STATIC_ELIMINATE) {
       _headersCount.notEliminated = _headersCount?.notEliminated - 1;
     }

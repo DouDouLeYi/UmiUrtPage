@@ -67,7 +67,7 @@ ${eventSort
   .map((e) => {
     const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null,
       activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
-    if (!eventSlide?.length || (!curData ? false : !activeEvent)) return '';
+    if (!eventSlide?.length || !activeEvent) return '';
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
     }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
@@ -145,7 +145,7 @@ ${
 }
 
 // 聚合点
-export function _renderPolymerizationContent(context) {
+export function _renderPolymerizationContent(context, option = {}) {
   let revelCount = 0, // 每个聚合点的数量
     eventCount = {},
     isOpacityCount = 0; // 每个聚合点未选中的数量
@@ -169,7 +169,9 @@ export function _renderPolymerizationContent(context) {
       <div class="${styles.cluster_marker} ${
     isOpacityCount === context?.markers?.length ? styles.cluster_marker_o : ''
   }">${revelCount}${
-    Object.keys(eventCount)?.length ? _renderMarkerLabel(null, { eventObj: eventCount }) : ''
+    Object.keys(eventCount)?.length
+      ? _renderMarkerLabel(null, { eventObj: eventCount }, option)
+      : ''
   }</div>
     `;
 }

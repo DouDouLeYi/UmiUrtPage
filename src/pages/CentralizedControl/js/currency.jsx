@@ -220,7 +220,14 @@ class Currency {
       count =
         Object.values(this.assetObj || {})?.filter((v) => v?.thirdClass === label)?.length || count;
     } else if (groupCode === 'event') {
-      count = this.controlBoothObj[label]?.count || count;
+      count =
+        this.controlBoothObj[
+          `${label}${
+            this.controlBoothObj[parentId]?.parentId < 0
+              ? ''
+              : this.controlBoothObj[parentId]?.label || ''
+          }`
+        ]?.count || count;
     }
     if (defaultClick) {
       this.setActiveControlInfo(
@@ -334,25 +341,25 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
   switch (topic) {
     case 'alertMessage': // 事件信息
       res?.forEach((n) => {
-        const { assetNum = '', id = '', workType = '', thirdClass = '', confirmed = '' } = n;
-        const isConfirmed = Number(confirmed);
+        const { assetNum = '', id = '', workType = '', thirdClass = '', eliminateStatus = '' } = n;
+        const isEliminateStatus = eliminateStatus === 'eliminate';
         if (assetNum && this.assetObj[assetNum]) {
           Object.values(this.controlBoothObj)?.forEach((c) => {
             if (workType === 'limitRun' && c?.label === workType) {
-              if (this.eventObj[id] && isConfirmed) {
+              if (this.eventObj[id] && isEliminateStatus) {
                 c.count -= 1;
                 delete this.eventObj[id];
-              } else if (!this.eventObj[id] && !isConfirmed) {
+              } else if (!this.eventObj[id] && !isEliminateStatus) {
                 c.count += 1;
                 this.eventObj[id] = { ...n };
               }
             }
             if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
-              if (this.eventObj[id] && isConfirmed) {
+              if (this.eventObj[id] && isEliminateStatus) {
                 c.count -= 1;
                 this.controlBoothObj[c?.parentId].count -= 1;
                 delete this.eventObj[id];
-              } else if (!this.eventObj[id] && !isConfirmed) {
+              } else if (!this.eventObj[id] && !isEliminateStatus) {
                 c.count += 1;
                 this.controlBoothObj[c?.parentId].count += 1;
                 this.eventObj[id] = { ...n };
@@ -360,11 +367,14 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
             }
           });
 
-          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && isConfirmed) {
+          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && isEliminateStatus) {
             this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
               workType
             ]?.filter((e) => e !== id);
-          } else if (!this.assetObj[assetNum].eventObj[workType]?.includes(id) && !isConfirmed) {
+          } else if (
+            !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            !isEliminateStatus
+          ) {
             this.assetObj[assetNum].eventObj[workType]
               ? this.assetObj[assetNum].eventObj[workType].push(id)
               : (this.assetObj[assetNum].eventObj[workType] = [id]);

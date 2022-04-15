@@ -29,10 +29,11 @@
     height: auto;
   }
   .list_slide_val {
-    display: flex;
-    align-items: center;
+    overflow: hidden;
     font-weight: bold;
     font-size: @fontSize18;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     .lsv_c {
       width: 10px;
       height: 10px;

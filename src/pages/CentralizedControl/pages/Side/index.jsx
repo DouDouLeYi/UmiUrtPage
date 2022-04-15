@@ -5,15 +5,20 @@ import hocModal from '@/components/ModalHoc';
 import OverView from '@/pages/CentralizedControl/components/OverView'; //资产信息
 import { SIDE_CODE_ENUM, sideCodeModal, sideModularCodeModal } from './helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { DEPT_CODE_ENUM, SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
+import {
+  DEPT_CODE_ENUM,
+  SecondPagesCodeStyleModal,
+  ThemeContext,
+} from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import { useSetState } from 'ahooks';
 import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
 const Side = (props) => {
+  const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
-    activeDeptType: props?.menuCode || '',
+    activeDeptType: contextValue?.menuCode || '',
     activeProject:
       Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
         ? { name: '风电', key: 'fd' }
@@ -30,7 +35,7 @@ const Side = (props) => {
       });
     } else {
       setState({
-        activeDeptType: props?.menuCode || '',
+        activeDeptType: contextValue?.menuCode || '',
       });
     }
   };
@@ -49,7 +54,7 @@ const Side = (props) => {
   };
 
   useEffect(() => {
-    const { optionPageInfo = {} } = props;
+    const { optionPageInfo = {} } = contextValue;
     let sideCodeModalData = { ...state.sideCodeModalData };
     if (optionPageInfo?.deptViewType !== 'DeptView') {
       sideCodeModalData.StationMonitor.czxx.Com = SideCzxx;
@@ -59,7 +64,7 @@ const Side = (props) => {
     setState({
       sideCodeModalData,
     });
-  }, [props?.optionPageInfo]);
+  }, [contextValue?.optionPageInfo]);
 
   useEffect(() => {
     emitter.on('visualMapData', getSideVisualMapData);
@@ -85,13 +90,13 @@ const Side = (props) => {
         title: ' ',
         closeIcon: ImageRes.close,
         type: '',
-        ...props,
+        ...contextValue,
         style: SecondPagesCodeStyleModal[state.activeDeptType]?.style || {},
         activeTab: { ...slide, ...(slide?.key === SIDE_CODE_ENUM.ENUM_SIDE_CZXX ? obj?.czxx : {}) },
         tabs: { ...(sideCodeModal[state.activeDeptType] || {}), ...obj },
         activeAsset: currency?.activeAsset || {},
       },
-      SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
+      SecondPagesCodeStyleModal[contextValue.menuCode]?.Com || null,
     );
   };
 
@@ -126,7 +131,7 @@ const Side = (props) => {
   }, [state.amapZoom]);
 
   const renderSideHeader = (slide = {}) => {
-    const { optionPageInfo = {} } = props;
+    const { optionPageInfo = {} } = contextValue;
     return (
       <div className={styles.container_slide_header}>
         <div className={styles.csh_left}>
@@ -159,7 +164,6 @@ const Side = (props) => {
             <Com
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
-              amapBounds={props?.amapBounds || []}
             />
           ) : null}
         </div>

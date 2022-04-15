@@ -496,6 +496,11 @@ export default class AlertModal extends Component {
         {columnSlide?.render
           ? columnSlide?.render(dataSlide[columnSlide?.dataIndex])
           : dataSlide[columnSlide?.dataIndex] || ''}
+        {columnSlide?.dataIndex === 'description'
+          ? Number(dataSlide?.actived)
+            ? '动作'
+            : '复归'
+          : ''}
       </div>
     );
   };
@@ -724,7 +729,7 @@ export default class AlertModal extends Component {
       confirmedObj = {},
       activeAlertInfo = {},
     } = this.state;
-    const { menuCode = '' } = this.props;
+    const { menuCode = '', buttonPermissions = [] } = this.props;
     if (spinLoading) {
       return <Spin className={styles.alert_spin} />;
     }
@@ -744,7 +749,7 @@ export default class AlertModal extends Component {
     }, 0);
 
     const clearJurisdiction =
-        !this.props?.buttonPermissions?.filter(
+        !buttonPermissions?.filter(
           (_b) => _b?.menuCode === buttonPermissionsCodeModal[menuCode].clear,
         )?.length || activeAlertInfo?.success?.code === '2',
       successJurisdiction =

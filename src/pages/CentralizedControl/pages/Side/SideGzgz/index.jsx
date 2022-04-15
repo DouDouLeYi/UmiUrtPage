@@ -1,9 +1,6 @@
 import React, { forwardRef, useEffect } from 'react';
 import styles from './index.less';
 import { useSetState } from 'ahooks';
-import { getAssetWorkTracking } from '@/services/centralizedControl';
-import { HttpCode } from '#/utils/contacts';
-import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
 import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { Empty } from 'antd';
@@ -64,69 +61,12 @@ let eventProps = {
 };
 const SideCzgzCom = (props) => {
   const [state, setState] = useSetState({
-    spinLoading: true,
-    errMessage: '',
     activeEventType: EVENT_TYPE_ENUM[0]?.code,
     dataObj: {},
     headerDataObj: {},
-    isChoice: true,
     activeAsset: currency?.activeAsset || props?.activeAsset || {},
     eventProps,
   });
-
-  const onInit = async (eventType = '') => {
-    setState({
-      spinLoading: true,
-    });
-    const { activeAsset } = state;
-    eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
-    eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
-    eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
-    eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
-    eventProps.eventSelectData.eliminateStatus =
-      props?.eventSelectData?.eliminateStatus || 'notEliminated';
-    eventProps.apiParams.eventState = props?.eventSelectData?.eliminateStatus || 'notEliminated';
-
-    setState({
-      eventProps,
-    });
-    if (props?.apiParams?.modularCode !== 'CommonJobTracking') return;
-    const params = {
-      assetNum: activeAsset?.assetNum || '',
-      assetType: activeAsset?.thirdClass || '',
-      current: 1,
-      eventState: 'notEliminated',
-      eventType: eventType || state.activeEventType,
-      modularCode: props?.apiParams?.modularCode || 'CommonJobTracking',
-      size: 1000,
-    };
-    let res = await getAssetWorkTracking(params);
-
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      let dataObj = {},
-        headerDataObj = {};
-      res?.data?.forEach((d) => {
-        dataObj[d?.id] = { ...d };
-      });
-      res?.headers?.forEach((d) => {
-        if (d?.type === 'workType') {
-          headerDataObj[d?.code] = { ...d };
-        }
-      });
-      setState({
-        spinLoading: false,
-        dataObj,
-        headerDataObj,
-        isChoice: false,
-      });
-    } else {
-      setState({
-        spinLoading: false,
-        isChoice: false,
-        errMessage: res?.message || '请求接口失败',
-      });
-    }
-  };
 
   const gzgzGetData = () => {
     let dataObj = {},
@@ -147,6 +87,22 @@ const SideCzgzCom = (props) => {
     });
   };
 
+  const onInit = async () => {
+    const { activeAsset } = state;
+    eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
+    eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
+    eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
+    eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
+    eventProps.eventSelectData.eliminateStatus =
+      props?.eventSelectData?.eliminateStatus || 'notEliminated';
+    eventProps.apiParams.eventState = props?.eventSelectData?.eliminateStatus || 'notEliminated';
+
+    gzgzGetData();
+    setState({
+      eventProps,
+    });
+  };
+
   useEffect(() => {
     onInit();
   }, [state.activeAsset?.assetNum]);
@@ -160,13 +116,10 @@ const SideCzgzCom = (props) => {
   }, []);
 
   const eventTypeChange = (obj = {}) => {
-    if (state.isChoice) return;
     setState({
       activeEventType: obj?.code || '',
-      spinLoading: true,
-      isChoice: true,
     });
-    onInit(obj?.code || '');
+    onInit();
   };
 
   const openEventSecond = () => {
@@ -189,14 +142,15 @@ const SideCzgzCom = (props) => {
   };
 
   const renderList = () => {
-    if (state.spinLoading) return <SpinLoading />;
-    if (!Object.keys(state.dataObj)?.length)
+    if (!Object.values(state.dataObj)?.filter((d) => d?.workType === state.activeEventType)?.length)
       return (
-        <Empty
-          description="暂无数据"
-          image={ImageRes.work_empty}
-          imageStyle={{ height: '80px', marginTop: '5%' }}
-        />
+        <div className={styles.container_empty}>
+          <Empty
+            description="暂无数据"
+            image={ImageRes.work_empty}
+            imageStyle={{ height: '80px', marginTop: '5%' }}
+          />
+        </div>
       );
     return (
       <div className={styles.container_list}>
@@ -206,6 +160,7 @@ const SideCzgzCom = (props) => {
             <div key={d?.id} className={styles.container_list_slide}>
               <div className={styles.cls_top}>
                 <div>{d?.description || ''}</div>
+                {/*TODO*/}
                 {/*<div className={styles[GRADE_ENUM[alertType].style]}>*/}
                 {/*  {GRADE_ENUM[alertType].text}*/}
                 {/*</div>*/}

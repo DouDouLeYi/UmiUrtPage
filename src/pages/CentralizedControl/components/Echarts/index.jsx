@@ -14,6 +14,7 @@ import QueueAnim from 'rc-queue-anim';
 import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
 import { mqttCentre } from '#/utils/mqttCentre';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 
 //每一个echarts
@@ -71,15 +72,16 @@ class Echarts extends React.Component {
       loadCureData: {}, // echarts数据
       loadCureTabs: {}, //
       activeTabs: {}, // 选中的echarts线条
-      selectDeptObj: {}, // 选中的场
+      selectDeptObj: { ...(props?.selectDeptObj || {}) }, // 选中的场
       activeProject: {}, // 选中的场站类型
       countProgress: 0, // echarts当前在第几页
       projectEcharts: {}, // 按照场站类型分类，用来做echarts翻页
       activeEchartsNum: '', // echarts翻页选中的曲线编码
+      activeAsset: currency?.activeAsset || props?.activeAsset || {},
     };
   }
   shouldComponentUpdate(nextProps, nextState) {
-    if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
+    if (JSON.stringify(nextProps.selectDeptObj) !== JSON.stringify(nextState.selectDeptObj)) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
       this.getLoadCures();
@@ -100,10 +102,11 @@ class Echarts extends React.Component {
 
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
       const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
+      const { activeAsset = {} } = this.state || {};
       let params = {
         modularCode: apiParams?.modularCode || 'loadCure',
-        deptNumList: Object.keys(selectDeptObj || {}),
-        assetNumList: [],
+        deptNumList: activeAsset?.assetNum ? [] : Object.keys(selectDeptObj || {}),
+        assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
         menuCode,
       };
       let res = await listLoadCures(params);
@@ -356,10 +359,11 @@ class Echarts extends React.Component {
 
   getLoadCures = async () => {
     const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
+    const { activeAsset = {} } = this.state || {};
     let params = {
       modularCode: apiParams?.modularCode || 'loadCure',
-      deptNumList: Object.keys(selectDeptObj || {}),
-      assetNumList: [],
+      deptNumList: activeAsset?.assetNum ? [] : Object.keys(selectDeptObj || {}),
+      assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
       menuCode,
     };
     let res = await listLoadCures(params);

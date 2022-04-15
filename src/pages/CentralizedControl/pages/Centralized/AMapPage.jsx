@@ -49,6 +49,7 @@ class AMapPage extends React.Component {
         },
         polymerization: {
           name: 'polymerization',
+          option: { code: 'assetNum', isFitView: true, showCode: {} },
           render: _renderPolymerizationContent,
         },
       },
@@ -60,8 +61,9 @@ class AMapPage extends React.Component {
   componentDidMount() {
     emitter.on('onDeptDatas', this._getDeptDatas);
     emitter.on('overViewMapData', this._getOverViewData);
-    this.timer = setTimeout(() => {
-      this.getDeptDatas();
+    this.timer = setTimeout(async () => {
+      await this.getDeptDatas();
+      this.VisualMapRef?.current?.upDataPolymerization(this.state.subComponents.polymerization);
     });
   }
 
@@ -78,10 +80,6 @@ class AMapPage extends React.Component {
   getDeptDatas = (isFit = false) => {
     if (!Object.keys(currency?.assetObj)?.length) return;
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
-    if (Object.keys(this.eventObj)?.length !== Object.keys(currency?.eventObj)?.length) {
-      this.VisualMapRef?.current?.upDataPolymerization({ render: _renderPolymerizationContent });
-      this.eventObj = { ...(currency?.eventObj || {}) };
-    }
 
     // if (!init) return; TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
     this.setState({
@@ -92,8 +90,11 @@ class AMapPage extends React.Component {
     }
     let newAssetObj = { ...(currency?.assetObj || {}) },
       markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}), data: [] },
+      polymerization = { ...(this.state.subComponents?.polymerization || {}) },
       activeControlList = Object.values(currency?.activeControlInfo || {});
     markersAttribute.option.showEvent = {};
+    polymerization.option.showEvent = {};
+
     Object.values(newAssetObj)?.forEach((a) => {
       a.isShow = true;
       markersAttribute.data.push(a);
@@ -112,9 +113,16 @@ class AMapPage extends React.Component {
           markersAttribute.option.showEvent[currency?.activeControlInfo[c?.parentId]?.value] = {
             ...c,
           };
+          polymerization.option.showEvent[currency?.activeControlInfo[c?.parentId]?.value] = {
+            ...c,
+          };
         }
       });
     });
+    if (Object.keys(this.eventObj)?.length !== Object.keys(currency?.eventObj)?.length) {
+      this.VisualMapRef?.current?.upDataPolymerization(polymerization);
+      this.eventObj = { ...(currency?.eventObj || {}) };
+    }
     this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
     this.setState({
       subComponents: {
@@ -182,6 +190,9 @@ class AMapPage extends React.Component {
     this.setState({
       activeStatus: {},
     });
+    this.VisualMapRef?.current?.upDataPolymerization(
+      this.state.subComponents?.polymerization || {},
+    );
     this.VisualMapRef?.current?.upDataMarkers(this.state.subComponents?.markersAttribute || {});
   };
 

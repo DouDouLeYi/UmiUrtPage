@@ -127,14 +127,15 @@ class FaultModal extends Component {
               </div>
               {moment(
                 curObj.eventState === DEPT_CODE_ENUM.notEliminated
-                  ? curObj.createAt || []
-                  : curObj?.updateAt || [],
+                  ? curObj.createTime || []
+                  : curObj?.updateTime || [],
               ).format('YYYY.MM.DD HH:mm:ss')}
             </div>
             <div className={style.content}>
               {curObj.assetName || ''}
               {showName ? '：' : ''}
               {curObj.description}
+              {Number(curObj?.actived) ? '动作' : '复归'}
             </div>
           </div>
         </div>

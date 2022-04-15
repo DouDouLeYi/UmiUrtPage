@@ -33,12 +33,13 @@
   &_inner {
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
     &_his {
       flex-shrink: 0;
-      height: 20px;
+      height: 28px;
       color: #ccc;
       font-size: 12px;
-      line-height: 20px;
+      line-height: 28px;
       text-align: right;
       cursor: pointer;
     }
@@ -99,5 +100,11 @@
         zoom: 0.7;
       }
     }
+  }
+  &_empty {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
   }
 }

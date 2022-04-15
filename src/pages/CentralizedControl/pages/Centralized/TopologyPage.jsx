@@ -173,9 +173,10 @@ export default class Topology extends controlMainBasePage {
 
   render() {
     const { spinLoading, errMessage, data } = this.state;
+
     if (spinLoading)
       return <div className={styles.spinLoading}>{this.renderLoading(false, false)}</div>;
-    if (errMessage || !data?.data?.length || !data?.draw) {
+    if (errMessage || !data?.data?.deptList?.length || !data?.draw) {
       return this._onErrorRender(errMessage || '', true, true, errMessage || '暂无数据');
     }
     return (
