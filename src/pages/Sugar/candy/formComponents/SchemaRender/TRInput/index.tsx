@@ -1,13 +1,13 @@
 import * as React from 'react';
-import { Form, Input } from 'antd';
+import { Input } from 'antd';
 import type { Iprops } from '../../helper';
+import BaseComponent from '../BaseComponent';
 
 const TRInput = (props: Iprops) => {
-  const { id } = props;
   return (
-    <Form.Item name={id}>
+    <BaseComponent {...props}>
       <Input />
-    </Form.Item>
+    </BaseComponent>
   );
 };
 

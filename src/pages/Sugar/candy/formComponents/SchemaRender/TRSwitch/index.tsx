@@ -1,13 +1,13 @@
 import * as React from 'react';
-import { Form, Switch } from 'antd';
+import { Switch } from 'antd';
 import type { Iprops } from '../../helper';
+import BaseComponent from '../BaseComponent';
 
 const TRSwitch = (props: Iprops) => {
-  const { id } = props;
   return (
-    <Form.Item name={id}>
+    <BaseComponent {...props}>
       <Switch />
-    </Form.Item>
+    </BaseComponent>
   );
 };
 

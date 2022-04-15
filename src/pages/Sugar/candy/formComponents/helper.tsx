@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { TRInput, TRLabel, TRSwitch, TRTable, TRTest } from './SchemaRender';
 
 export const Assembly_FILIATION = {
@@ -9,7 +10,15 @@ export const Assembly_FILIATION = {
   // 自定义组件
 };
 
-export interface Iprops {
+interface formpRrops {
   id: string;
-  onChangeFormData: Function;
+  label: string | ReactNode;
+  children: ReactNode;
+  rules?: [];
+}
+
+export interface Iprops extends formpRrops {
+  otherParams: any;
+  columns?: [];
+  form: React.ReactDOM;
 }
