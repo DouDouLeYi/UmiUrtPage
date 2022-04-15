@@ -930,7 +930,7 @@ SysAssems.map((item) => {
               id: 'typeName',
             },
             {
-              type: 'input',
+              type: 'label',
               label: '点位类别',
               id: '_typename',
               defaultValue: true,

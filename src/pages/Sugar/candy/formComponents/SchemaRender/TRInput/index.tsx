@@ -3,10 +3,10 @@ import { Form, Input } from 'antd';
 import type { Iprops } from '../../helper';
 
 const TRInput = (props: Iprops) => {
-  const { id, onChangeFormData } = props;
+  const { id } = props;
   return (
     <Form.Item name={id}>
-      <Input onChange={(e) => onChangeFormData({ [id]: e.target.value })} />
+      <Input />
     </Form.Item>
   );
 };

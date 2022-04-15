@@ -54,7 +54,7 @@ const FormComponents = React.forwardRef(
     const _onRenderSchema = (n: nParams) => {
       const ItemComponent = Assembly_FILIATION[n.type];
       // 传入属性参数等
-      return <ItemComponent {...n} />;
+      return <ItemComponent {...n} form={form} />;
     };
     return (
       <React.Fragment>
