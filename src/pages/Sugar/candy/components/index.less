@@ -100,3 +100,66 @@
     }
   }
 }
+.cutom_tabPane {
+  width: 250px;
+  &_new_folder {
+    position: relative;
+    margin-top: 12px;
+    padding-left: 16px;
+    &:hover {
+      color: #1890ff;
+      cursor: pointer;
+    }
+  }
+  &_group_list {
+    display: grid;
+    grid-row-gap: 10px;
+    grid-column-gap: 10px;
+    grid-template-rows: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+    &_item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 104px;
+      border: 1px solid #b3b3b3;
+      &_icons {
+        position: absolute;
+        top: 0;
+        right: 0;
+        color: transparent;
+      }
+      &:hover {
+        color: #1890ff;
+        border-color: #1890ff;
+        box-shadow: 5px 5px 5px #75b6f3;
+        .cutom_tabPane_group_list_item_icons {
+          color: #1890ff;
+        }
+      }
+    }
+  }
+}
+.my_panel {
+  :global {
+    .ant-collapse-header {
+      &:hover {
+        color: #1890ff;
+        .folder_tabpan_header_icons {
+          color: #1890ff;
+        }
+      }
+      .folder_tabpan_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        &_icons {
+          width: 60px;
+          color: transparent;
+        }
+      }
+    }
+  }
+}

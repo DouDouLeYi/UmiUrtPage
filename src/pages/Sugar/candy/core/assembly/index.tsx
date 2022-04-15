@@ -13,6 +13,7 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  iconFamily: string;
   pen: any;
   name: string;
   icon: string;

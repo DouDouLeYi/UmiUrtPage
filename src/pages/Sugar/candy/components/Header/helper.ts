@@ -122,6 +122,8 @@ export function operation(name: string, otherPrams?: any) {
       break;
     case operationType.importString:
       if (otherPrams) {
+        console.log(otherPrams);
+
         try {
           config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
           canvasTopology?.clear();

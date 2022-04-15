@@ -5,10 +5,6 @@ import { FLOAT_ENUM, FLOAT_CANVAS, FLOAT_ONE, FLOAT_OR, FLOAT_ID_ENUM } from './
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
-import { s8, deepClone } from '@topology/core';
-import SavaCutomModal from '../savaCutom';
-import { setCutom, getCutom } from '@/services/sugar.js';
-import { HttpCode } from '#/utils/contacts.js';
 
 function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -27,22 +23,19 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         ? FLOAT_CANVAS
         : activeLen === 1
         ? activeChildrenL
-          ? [...FLOAT_ONE, FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.custom]
+          ? [...FLOAT_ONE, FLOAT_ID_ENUM.combine]
           : FLOAT_ONE
         : FLOAT_OR;
 
       if (activeLen < 2) {
         if (activeChildrenL)
           floatArr = floatArr?.filter(
-            (f: FloatMenuProps) =>
-              ![FLOAT_ID_ENUM.makeupStatus, FLOAT_ID_ENUM.custom].includes(f?.id),
+            (f: FloatMenuProps) => ![FLOAT_ID_ENUM.makeupStatus].includes(f?.id),
           );
         else
           floatArr = floatArr?.filter(
             (f: FloatMenuProps) =>
-              ![FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.custom, FLOAT_ID_ENUM.makeupStatus].includes(
-                f?.id,
-              ),
+              ![FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.makeupStatus].includes(f?.id),
           );
       }
 
@@ -86,7 +79,6 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         FLOAT_ID_ENUM.cut,
         FLOAT_ID_ENUM.copy,
         FLOAT_ID_ENUM.paste,
-        FLOAT_ID_ENUM.custom,
       ].includes(type)
     ) {
       pens = topology?.store?.active || [];
@@ -107,25 +99,6 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
           case FLOAT_ID_ENUM.lock:
             item.locked = lockInfo?.left === '解锁' ? 0 : 2;
             break;
-        }
-      }
-    } else if (propsType === 'custom') {
-      const obj = await SavaCutomModal.show();
-      const deepPens = deepClone(pens);
-      if ((obj as any).index === 1) {
-        const pen = deepPens.map((item: Pen) => {
-          delete item.calculative;
-          delete item.anchors;
-          return item;
-        });
-        const res = await setCutom({
-          ...((obj as any)?.values || {}),
-          pen,
-          type: 'cutom',
-          icon: s8(),
-        });
-        if (res?.statusCode === HttpCode.SUCCESS) {
-          console.log('first');
         }
       }
     } else {
@@ -177,9 +150,6 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         break;
       case FLOAT_ID_ENUM.lock:
         pensList(FLOAT_ID_ENUM.lock, 'attribute');
-        break;
-      case FLOAT_ID_ENUM.custom:
-        pensList(FLOAT_ID_ENUM.custom, 'custom');
         break;
       default:
         break;

@@ -70,6 +70,7 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
+  public folderData: any = null;
   setContext(c: ContextProps) {
     this.context = c;
   }
@@ -255,6 +256,16 @@ export class UserConfig {
     // @ts-ignore
     obj[this.currentId] = topologyData.pens || [];
     return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
+  }
+  setFolder(name: string | undefined = '', id: string = '', cutomName: string = '') {
+    this.folderData = {
+      name,
+      id,
+      cutomName,
+    };
+  }
+  getFolder() {
+    return this.folderData;
   }
 }
 

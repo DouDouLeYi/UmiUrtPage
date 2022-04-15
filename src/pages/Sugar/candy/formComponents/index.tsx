@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Col, Form, Row, Input } from 'antd';
 import styles from './index.less';
 import { Assembly_FILIATION } from './helper';
@@ -33,8 +33,10 @@ export interface nParams {
 const FormComponents = React.forwardRef(
   (props: React.PropsWithChildren<FormComponentsProps>, ref) => {
     const [form] = Form.useForm();
+    const [_, setCount] = useState(0);
     React.useEffect(() => {
       form.setFieldsValue(props.formData);
+      setCount((v) => v + 1);
     }, []);
     React.useImperativeHandle(
       ref,
@@ -51,10 +53,10 @@ const FormComponents = React.forwardRef(
       [],
     );
     // 根据类型渲染组件
-    const _onRenderSchema = (n: nParams) => {
+    const _onRenderSchema = (n: nParams, obj: object) => {
       const ItemComponent = Assembly_FILIATION[n.type];
       // 传入属性参数等
-      return <ItemComponent {...n} form={form} />;
+      return <ItemComponent {...n} form={form} otherParams={obj} />;
     };
     return (
       <React.Fragment>
@@ -65,6 +67,9 @@ const FormComponents = React.forwardRef(
               if (props.formContext === 'preview') {
                 obj.required = false;
               }
+              if (n.type === 'switch') {
+                obj.valuePropName = 'checked';
+              }
               return (
                 <Col
                   key={n.id}
@@ -72,9 +77,7 @@ const FormComponents = React.forwardRef(
                   span={['table'].includes(n.type) ? 24 : 12}
                   style={{ paddingRight: '10px', paddingLeft: '10px' }}
                 >
-                  <Form.Item label={n.label} rules={n.rules || []} name={n.id} {...obj}>
-                    {_onRenderSchema(n)}
-                  </Form.Item>
+                  {_onRenderSchema(n, obj)}
                 </Col>
               );
             })}

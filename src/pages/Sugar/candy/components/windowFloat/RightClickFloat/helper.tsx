@@ -21,7 +21,6 @@ export const FLOAT_ID_ENUM: any = {
   cut: 'cut',
   copy: 'copy',
   paste: 'paste',
-  custom: 'custom',
 };
 
 export const FLOAT_ENUM = [
@@ -51,12 +50,6 @@ export const FLOAT_ENUM = [
   },
   {
     type: 'line',
-  },
-  {
-    left: '保存为组合组件',
-    right: '',
-    type: 'text',
-    id: FLOAT_ID_ENUM.custom,
   },
   {
     left: '组合',
@@ -136,9 +129,4 @@ export const FLOAT_ONE = [
   FLOAT_ID_ENUM.cut,
   FLOAT_ID_ENUM.copy,
 ];
-export const FLOAT_OR = [
-  ...FLOAT_ONE,
-  FLOAT_ID_ENUM.combine,
-  FLOAT_ID_ENUM.makeupStatus,
-  FLOAT_ID_ENUM.custom,
-];
+export const FLOAT_OR = [...FLOAT_ONE, FLOAT_ID_ENUM.combine, FLOAT_ID_ENUM.makeupStatus];

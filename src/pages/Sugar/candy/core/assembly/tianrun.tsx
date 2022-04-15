@@ -116,6 +116,69 @@ export default [
       },
       name: 'singleitem',
       data: {},
+
+      initialValue: {
+        dataSource: [
+          {
+            label: 'ces',
+            value: '111',
+          },
+        ],
+        isOverall: true,
+        colNum: 2,
+        colSpacing: 18,
+        height: 200,
+        width: 50,
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '一行几列',
+          id: 'colNum',
+          rules: [{ required: true, message: '一行几列必须' }],
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          rules: [{ required: true, message: '列间距必须' }],
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          rules: [{ required: true, message: '长必须' }],
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          rules: [{ required: true, message: '宽必须' }],
+        },
+        {
+          type: 'switch',
+          label: '是否在全部分图中显示',
+          id: 'isOverall',
+          defaultValue: true,
+          rules: [{ required: true, message: '宽必须' }],
+        },
+        {
+          type: 'table',
+          label: '数据',
+          id: 'dataSource',
+          columns: [
+            {
+              title: '属性值',
+              dataIndex: 'label',
+            },
+            {
+              title: '属性ID',
+              dataIndex: 'value',
+              editable: false,
+            },
+          ],
+        },
+      ],
     },
   },
 ];

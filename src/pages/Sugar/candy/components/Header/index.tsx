@@ -13,11 +13,15 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
+import { showLineStyle, addOrUpdateDrawInfo, setCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
+import type { Pen } from '@topology/core';
+import { s8, deepClone } from '@topology/core';
+import { config as sugarConfig } from '@/layouts/SugarLayout';
+import savaCutom from '../savaCutom';
 
 interface IState {
   deptNum?: string | undefined;
@@ -174,24 +178,52 @@ export default function Header(props: IHeaderProps) {
       history.push('/powerDistributionConfig');
     }
   };
-  // 保存
 
+  // 保存
   const handleSave = async () => {
-    const { handleLoading } = props;
-    handleLoading(true);
-    const jsonText = operation(operationType.saveJson);
-    const params = {
-      deptNum: props?.state?.deptNum || '',
-      jsonText,
-      id: props?.state?.id || undefined,
-      description: props?.state?.description || '',
-    };
-    const res = await addOrUpdateDrawInfo(params);
-    handleLoading(false);
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      history.push('/powerDistributionConfig');
+    const { handleLoading, state } = props;
+    if (state) {
+      handleLoading(true);
+      const jsonText = operation(operationType.saveJson);
+      const params = {
+        deptNum: state?.deptNum || '',
+        jsonText,
+        id: state?.id || undefined,
+        description: state?.description || '',
+      };
+      const res = await addOrUpdateDrawInfo(params);
+      handleLoading(false);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        history.push('/powerDistributionConfig');
+      } else {
+        tMessage.error(res.message || '保存失败');
+      }
     } else {
-      tMessage.error(res.message || '保存失败');
+      const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
+      const newPens = deepClone(pens).map((item) => {
+        delete item.anchors;
+        delete item.calculative;
+        delete item.id;
+        return item;
+      });
+      if (pens?.length) {
+        const coutomRes: { index: number } | any = await savaCutom.show(sugarConfig.getFolder());
+        if (coutomRes?.index === 0) return;
+        const paramCutom = {
+          id: s8(),
+          ...(sugarConfig.getFolder() || {}),
+          pens: newPens,
+          coutomName: coutomRes.cutomName,
+        };
+        const request = await setCutom(paramCutom);
+        if (request?.statusCode === HttpCode.SUCCESS) {
+          sugarConfig.setFolder();
+        } else {
+          tMessage.error(request.message || '保存失败');
+        }
+      } else {
+        tMessage.error('接线图不能为空');
+      }
     }
   };
   return (
