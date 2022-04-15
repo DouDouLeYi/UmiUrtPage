@@ -911,11 +911,45 @@ SysAssems.map((item) => {
             width: 50,
             height: 50,
           },
-          name: n === '变压器' ? 'byq' : 'images',
+          name: 'images',
           icon: toolsHelper.iconUni[i],
           iconFamily: 'iconfont',
           iconColor: '#808080',
           strokeStyle: '#fff',
+          staticParams: {
+            cType: 'tianrun',
+          },
+          initialValue: {
+            typeName: toolsHelper.iconName[i],
+            _typename: n,
+          },
+          attributeList: [
+            {
+              type: 'label',
+              label: '类型',
+              id: 'typeName',
+            },
+            {
+              type: 'input',
+              label: '点位类别',
+              id: '_typename',
+              defaultValue: true,
+            },
+            {
+              type: 'input',
+              label: '设备编号',
+              id: 'deviceId',
+              rules: [{ required: true, message: '请输入设备编号' }],
+              defaultValue: true,
+            },
+            {
+              type: 'input',
+              label: '点位名称',
+              rules: [{ required: true, message: '请输入点位名称' }],
+              id: 'tagName',
+              defaultValue: true,
+            },
+          ],
         },
       };
       // @ts-ignore

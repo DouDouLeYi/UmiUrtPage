@@ -25,23 +25,16 @@ async function resolveDrop(
 ) {
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
-  const { name = '' } = item?.data; // 唯一标识
-  const extendObj: any = {};
-  if (item.type === 'tianrun') {
-    extendObj.data = {
-      typeName: item.icon,
-      deviceId: '',
-      tagName: '',
-      _typename: item.name,
-    };
-    extendObj.cType = item.type;
-  }
+  // attributeList 组件配置列表项
+  // initialValue  默认数据值
+  // staticParams 静态数据项 组件类型等固定判断属性
+  const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
   let obj = {};
-
-  if ((item.data?.attributeList ?? []).length > 0) {
+  if (attributeList.length > 0) {
     const res = await modalRender.show({
-      column: item.data?.attributeList ?? [],
-      ...(item.data?.staticParams ?? {}),
+      column: attributeList,
+      initialValue: initialValue,
+      ...staticParams,
     });
     // @ts-ignore
     if (res?.index === 0) {
@@ -57,10 +50,9 @@ async function resolveDrop(
       height,
       x: Math.max(0, x - width / 2),
       y: Math.max(0, y - height / 2),
-      ...extendObj,
+      ...(item.data?.staticParams ?? {}),
       data: {
-        ...(item.data?.data ?? {}),
-        ...(item.data?.staticParams ?? {}),
+        ...obj,
       },
     }),
   );

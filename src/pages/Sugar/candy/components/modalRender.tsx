@@ -10,10 +10,12 @@ const { NODE_ENV } = process.env;
 
 interface ModalRenderProps {
   column: any[];
+  initialValue: object;
   onPress?: (params: any) => void;
 }
 
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
+  const formRef = useRef();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     setVisible(true);
@@ -28,9 +30,13 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       props.onPress && props.onPress({ index: 0 });
     }
   };
-  const onOk = () => {
+  const onOk = async () => {
+    // @ts-ignore
+    const { validate, getFormData } = formRef.current;
+    const res = await validate();
+    if (res.errorFields) return;
     setVisible(false);
-    props.onPress && props.onPress({ index: 1, data: {} });
+    props.onPress && props.onPress({ index: 1, data: getFormData() });
   };
   return (
     <Modal
@@ -46,7 +52,12 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       cancelText="取消"
     >
       <div className={styles.container_render}>
-        <FormComponents column={props.column} formContext={'edit'} />
+        <FormComponents
+          ref={formRef}
+          column={props.column}
+          formData={props.initialValue}
+          formContext={'edit'}
+        />
       </div>
     </Modal>
   );

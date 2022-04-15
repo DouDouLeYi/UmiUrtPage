@@ -10,7 +10,7 @@ interface returnButtonType {
 
 const ReturnButton: React.FC<returnButtonType> = ({ dataSource = '一次性接线图', style }) => {
   return (
-    <div onClick={() => config.onChangeTopologyData()} className={styles.btn} style={style}>
+    <div onClick={(e) => config.onChangeTopologyData()} className={styles.btn} style={style}>
       <LeftOutlined style={{ marginRight: '5px' }} />
       {dataSource}
     </div>
