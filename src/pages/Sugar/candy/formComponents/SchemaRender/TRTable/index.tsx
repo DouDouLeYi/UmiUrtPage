@@ -6,10 +6,6 @@ import type { Iprops } from '../../helper';
 const TRTable = (props: Iprops) => {
   const { form } = props;
   const [refresh, setrefresh] = useState(1);
-  console.log(props);
-
-  console.log(form?.getFieldsValue(true));
-
   const data = form?.getFieldValue(props.id);
 
   const setData = () => {

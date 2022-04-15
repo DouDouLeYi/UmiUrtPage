@@ -3,7 +3,7 @@
  * @Date 2022-02-21 12:52:05
  * @FilePath /Users/yangli/topology-react/src/sugar/components/leftConfig.tsx
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
@@ -12,7 +12,6 @@ import { Tabs, Collapse, Tooltip, Popconfirm } from 'antd';
 import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig } from '@/services/sugar.js';
-import classnames from 'classnames';
 import { PlusSquareOutlined } from '#/utils/antdIcons.js';
 import NewFolder from './newFolder';
 import { FormOutlined, DeleteOutlined } from '#/utils/antdIcons.js';
@@ -22,13 +21,25 @@ import type { Pen } from '@topology/core';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+interface IState {
+  deptNum?: string | undefined;
+  action?: string | undefined;
+  id?: number | undefined;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
+}
+interface ILeftConfigPorops {
+  state: IState | null | undefined;
+}
 
-function LeftConfig() {
+function LeftConfig(props: ILeftConfigPorops) {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
+  console.log(props);
+
   const onFetchConfig = async () => {
     const res = iconfontConfig();
     const array = assetList.map((n: { name: string }) => {
@@ -93,37 +104,39 @@ function LeftConfig() {
             {name}
           </span>
         </Tooltip>
-        <div className={'folder_tabpan_header_icons'}>
-          <Tooltip title="创建组件">
-            <FormOutlined
-              style={{ paddingLeft: '5px' }}
-              onClick={(e: { stopPropagation: () => void }) => {
-                createComponents(name);
-                e.stopPropagation();
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="删除文件夹">
-            <Popconfirm
-              placement="rightTop"
-              title="确定删除吗？"
-              onConfirm={(e) => {
-                deleteFolder(name);
-                (e as any).stopPropagation();
-              }}
-              onCancel={(e) => {
-                (e as any).stopPropagation();
-              }}
-              okText="确定"
-              cancelText="取消"
-            >
-              <DeleteOutlined
+        {!props.state ? (
+          <div className={'folder_tabpan_header_icons'}>
+            <Tooltip title="创建组件">
+              <FormOutlined
                 style={{ paddingLeft: '5px' }}
-                onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}
+                onClick={(e: { stopPropagation: () => void }) => {
+                  createComponents(name);
+                  e.stopPropagation();
+                }}
               />
-            </Popconfirm>
-          </Tooltip>
-        </div>
+            </Tooltip>
+            <Tooltip title="删除文件夹">
+              <Popconfirm
+                placement="rightTop"
+                title="确定删除吗？"
+                onConfirm={(e) => {
+                  deleteFolder(name);
+                  (e as any).stopPropagation();
+                }}
+                onCancel={(e) => {
+                  (e as any).stopPropagation();
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <DeleteOutlined
+                  style={{ paddingLeft: '5px' }}
+                  onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}
+                />
+              </Popconfirm>
+            </Tooltip>
+          </div>
+        ) : null}
       </div>
     );
   };
@@ -215,10 +228,13 @@ function LeftConfig() {
       </TabPane>
       <TabPane tab="我的组件" key="2">
         <div className={styles.cutom_tabPane}>
-          <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
-            <PlusSquareOutlined style={{ marginRight: '5px' }} />
-            <span>新建文件夹</span>
-          </div>
+          {!props.state ? (
+            <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
+              <PlusSquareOutlined style={{ marginRight: '5px' }} />
+              <span>新建文件夹</span>
+            </div>
+          ) : null}
+
           {folderList.map((n) => {
             return (
               <Collapse key={n.name} ghost expandIconPosition="right">
@@ -232,32 +248,34 @@ function LeftConfig() {
                           {...dragEventResolve(m)}
                         >
                           <span>{m.name}</span>
-                          <div className={styles.cutom_tabPane_group_list_item_icons}>
-                            <Tooltip title="修改组件">
-                              <FormOutlined
-                                style={{ paddingLeft: '5px' }}
-                                onClick={() => {
-                                  modifyComponents(m.pens, n.name, m.id, m.name);
-                                }}
-                              />
-                            </Tooltip>
-                            <Tooltip title="删除组件">
-                              <Popconfirm
-                                placement="rightTop"
-                                title="确定删除吗？"
-                                onConfirm={() => {
-                                  deleteCutom(n.name, m.id);
-                                }}
-                                onCancel={(e) => {
-                                  (e as any).stopPropagation();
-                                }}
-                                okText="确定"
-                                cancelText="取消"
-                              >
-                                <DeleteOutlined style={{ paddingLeft: '5px' }} />
-                              </Popconfirm>
-                            </Tooltip>
-                          </div>
+                          {!props.state ? (
+                            <div className={styles.cutom_tabPane_group_list_item_icons}>
+                              <Tooltip title="修改组件">
+                                <FormOutlined
+                                  style={{ paddingLeft: '5px' }}
+                                  onClick={() => {
+                                    modifyComponents(m.pens, n.name, m.id, m.name);
+                                  }}
+                                />
+                              </Tooltip>
+                              <Tooltip title="删除组件">
+                                <Popconfirm
+                                  placement="rightTop"
+                                  title="确定删除吗？"
+                                  onConfirm={() => {
+                                    deleteCutom(n.name, m.id);
+                                  }}
+                                  onCancel={(e) => {
+                                    (e as any).stopPropagation();
+                                  }}
+                                  okText="确定"
+                                  cancelText="取消"
+                                >
+                                  <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                                </Popconfirm>
+                              </Tooltip>
+                            </div>
+                          ) : null}
                         </div>
                       );
                     })}
