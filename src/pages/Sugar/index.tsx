@@ -73,7 +73,7 @@ export default function IndexPage(props: IPageProps) {
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
-          <LeftConfig />
+          <LeftConfig state={props.history.location.state} />
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
