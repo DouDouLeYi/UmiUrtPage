@@ -34,8 +34,6 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const onOk = async () => {
     const formValues = await formRef?.current?.getFormData();
     console.log(formValues);
-
-    console.log(JSON.stringify(Object.assign(formData, formValues)));
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: {} });
   };
