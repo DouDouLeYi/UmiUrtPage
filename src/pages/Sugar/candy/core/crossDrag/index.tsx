@@ -10,6 +10,7 @@ import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone } from '@topology/core';
+import { s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
 
@@ -61,6 +62,7 @@ async function resolveDrop(
       data: {
         ...(item.data?.data ?? {}),
         ...(item.data?.staticParams ?? {}),
+        id: s8(),
       },
     }),
   );
