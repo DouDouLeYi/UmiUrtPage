@@ -1,8 +1,7 @@
-import * as React from 'react';
 import { Table } from 'antd';
 
 const TRTable = (props) => {
-  return <Table columns={props.columns} dataSource={[]} />;
+  return <Table columns={props.columns} dataSource={props.value ?? []} />;
 };
 
 export default TRTable;

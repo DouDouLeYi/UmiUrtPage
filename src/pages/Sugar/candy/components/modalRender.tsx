@@ -10,14 +10,13 @@ const { NODE_ENV } = process.env;
 
 interface ModalRenderProps {
   column: any[];
+  initialValue: object;
   onPress?: (params: any) => void;
 }
 
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
+  const formRef = useRef();
   const [visible, setVisible] = useState(false);
-  const [formData, setFormData] = useState({});
-  const formRef = useRef<HTMLElement>();
-
   useEffect(() => {
     setVisible(true);
   }, []);
@@ -32,15 +31,12 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     }
   };
   const onOk = async () => {
-    const formValues = await formRef?.current?.getFormData();
-    console.log(formValues);
+    // @ts-ignore
+    const { validate, getFormData } = formRef.current;
+    const res = await validate();
+    if (res.errorFields) return;
     setVisible(false);
-    props.onPress && props.onPress({ index: 1, data: {} });
-  };
-
-  const onChangeFormData = (newData) => {
-    const newFormData = Object.assign(formData, newData);
-    console.log(newFormData);
+    props.onPress && props.onPress({ index: 1, data: getFormData() });
   };
 
   return (
@@ -58,11 +54,10 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     >
       <div className={styles.container_render}>
         <FormComponents
-          column={props.column}
-          formContext={'edit'}
-          onChangeFormData={onChangeFormData}
-          formData={formData}
           ref={formRef}
+          column={props.column}
+          formData={props.initialValue}
+          formContext={'edit'}
         />
       </div>
     </Modal>

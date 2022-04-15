@@ -228,25 +228,15 @@ export class UserConfig {
       this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
       //自定义select组件下拉选择时触发
       if (isSelectChange) {
-        //当前分图数据
-        const _pensData = deepClone(this.pensData[this.currentId]);
+        //将所有组件的数据处理成一个总的数组
+        const _pensData = deepClone(_.uniqBy(_.flatten(Object.values(this.pensData)), 'id'));
         // @ts-ignore
-        const selectCmpPens = _pensData.filter(
-          (item) => item.data.operation === 'partition' && item.data.id === currentSelectId,
+        //找到需要在所有图层展示的组件
+        const newPensData = _pensData.filter((item) => item.data.isOverall === true);
+        //切换分图的数据
+        this.pensData[id] = deepClone(
+          _.uniqBy([...newPensData, ...(this.pensData[id] ?? [])], 'id'),
         );
-        if (this.pensData[id] === undefined) {
-          //第一次切换页面时
-          this.pensData[id] = [...selectCmpPens];
-        } else {
-          //select选择框位置改变时，其他页面当前组件也要更新
-          const upadeSelectPensData = _.concat(
-            // @ts-ignore
-            this.pensData[id].filter((item) => item.data.operation !== 'partition'),
-            selectCmpPens,
-          );
-          //切换下次分图的数据
-          this.pensData[id] = upadeSelectPensData;
-        }
       }
       this.onPenTopologyData(id);
       this.rightForceUpdate();

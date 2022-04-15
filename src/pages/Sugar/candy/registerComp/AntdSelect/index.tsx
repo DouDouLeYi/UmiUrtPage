@@ -8,15 +8,14 @@ interface antdSelectType {
   style: any;
   openDrop: boolean;
   operation: string;
-  id: string;
 }
 
 const AntdSelect: React.FC<antdSelectType> = (props) => {
-  const { dataSource = [], operation = 'partition', id = '' } = props;
+  const { dataSource = [], operation = 'partition' } = props;
   useEffect(() => {}, [dataSource]);
   const handleChange = (value: string): void => {
     if (operation === 'partition') {
-      config.onChangeTopologyData(value, true, id);
+      config.onChangeTopologyData(value, true);
     }
   };
   return (

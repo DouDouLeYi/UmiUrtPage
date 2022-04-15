@@ -3,11 +3,10 @@ import { Form, Switch } from 'antd';
 import type { Iprops } from '../../helper';
 
 const TRSwitch = (props: Iprops) => {
-  const { id, onChangeFormData } = props;
-
+  const { id } = props;
   return (
     <Form.Item name={id}>
-      <Switch onChange={(checked, e) => onChangeFormData({ [id]: checked })} />
+      <Switch />
     </Form.Item>
   );
 };
