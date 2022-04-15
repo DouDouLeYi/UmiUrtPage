@@ -38,6 +38,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData() });
   };
+
   return (
     <Modal
       title={'属性配置'}

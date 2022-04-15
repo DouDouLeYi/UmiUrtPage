@@ -6,6 +6,8 @@ import { EditOutlined } from '#/utils/antdIcons';
 import DynamicListComp from './DynamicListComp';
 import { CONFIG_TABLE_COLUMN } from './helper';
 import type { Pen } from '@topology/core';
+import ColorConfig from './ColorConfig';
+import styles from './index.less';
 
 const layout = {
   labelCol: { span: 8 },
@@ -106,9 +108,17 @@ function SettingModal(props) {
   // 属性、属性值 属性ID
 
   return (
-    <Modal title={'配置项'} visible={visible} onOk={handleOk} onCancel={handleCancel} width={670}>
+    <Modal
+      title={'配置项'}
+      visible={visible}
+      onOk={handleOk}
+      onCancel={handleCancel}
+      width={670}
+      centered
+      zIndex={50}
+    >
       <Form {...layout} form={form} name="control-hooks">
-        <p>整体外观</p>
+        <p className={styles.ptitle}>整体外观</p>
         <Row>
           <Col span={12} style={hideStyle}>
             <Form.Item
@@ -143,7 +153,7 @@ function SettingModal(props) {
             </Form.Item>
           </Col>
         </Row>
-        <p>组件外观</p>
+        <p className={styles.ptitle}>组件外观</p>
         <Row>
           <Col span={12}>
             <Form.Item
@@ -164,6 +174,10 @@ function SettingModal(props) {
             </Form.Item>
           </Col>
         </Row>
+        <div style={hideStyle}>
+          <p className={styles.ptitle}>颜色参数</p>
+          <ColorConfig />
+        </div>
       </Form>
       <DynamicListComp
         tableColumn={CONFIG_TABLE_COLUMN}

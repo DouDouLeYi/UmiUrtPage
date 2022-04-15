@@ -1,40 +1,36 @@
-import React, { useContext, useMemo, useState } from 'react';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import React from 'react';
 import styles from './index.less';
+import voice_icon from '@/assets/voice.png';
+import voice_icon_mute from '@/assets/voice_mute.png';
 
-// interface IAppProps {}
-
-const hw = {
-  width: 200,
-  height: 50,
+const StyleObj = {
+  backgroundColor: {
+    conf: {
+      1: 'red',
+      2: 'green',
+    },
+    attr: 'status',
+  },
 };
 
 const SingleItem = (props) => {
-  const { propsStyle, width, height, text, status, style } = props;
-  const config = useContext(ConfigContext);
-  //   const [force, setForce] = useState(0);
-  //
+  const { propsStyle, text, status, style } = props;
 
-  //   //   config.rightForceUpdate = () => {
-  //   //     setForce((v) => v + 1);
-  //   //   };
-  //   hw = hw;
-  //   useMemo(() => {
-  //     config.rightForceUpdate = () => {
-  //       setForce((v) => v + 1);
-  //     };
-  //
-  //   }, [config]);
-
+  const obj = {};
+  Object.keys(StyleObj).forEach((s) => {
+    const attr = StyleObj[s]?.attr;
+    if (props[attr]) {
+      obj[s] = StyleObj[s].conf[props[attr]];
+    }
+  });
   return (
     <div
       className={styles.listwrap}
       style={{
-        height: height || hw.height,
-        width: width || hw.width,
         border: '1px solid gray',
         ...propsStyle,
         ...style,
+        ...obj,
       }}
     >
       <span
@@ -42,9 +38,14 @@ const SingleItem = (props) => {
           marginRight: '10px',
         }}
       >
-        图片状态{status}
+        <img
+          style={{ cursor: 'pointer' }}
+          className={style.img}
+          src={status === '1' ? voice_icon_mute : voice_icon}
+        />
+        {status || '1'}
       </span>
-      <span>{text}</span>
+      <span>{text || '暂无'}</span>
     </div>
   );
 };

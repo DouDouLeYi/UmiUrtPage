@@ -1,6 +1,7 @@
 import React from 'react';
-import { Col, Form, Input, Row } from 'antd';
+import { Col, Form, Row, Input } from 'antd';
 import styles from './index.less';
+import { Assembly_FILIATION } from './helper';
 
 export type FormContextProps = 'edit' | 'preview';
 
@@ -8,6 +9,11 @@ export interface FormComponentsProps {
   formContext: FormContextProps;
   formData: object;
   column: any[];
+}
+export interface nParams {
+  type: string;
+  label: string | React.ReactNode;
+  id: string;
 }
 
 const FormComponents = React.forwardRef(
@@ -30,6 +36,12 @@ const FormComponents = React.forwardRef(
       },
       [],
     );
+    // 根据类型渲染组件
+    const _onRenderSchema = (n: nParams) => {
+      const ItemComponent = Assembly_FILIATION[n.type];
+      // 传入属性参数等
+      return <ItemComponent {...n} />;
+    };
     return (
       <React.Fragment>
         <Form name={'base'} form={form} layout={'vertical'}>
@@ -47,7 +59,7 @@ const FormComponents = React.forwardRef(
                   style={{ paddingRight: '10px', paddingLeft: '10px' }}
                 >
                   <Form.Item label={n.label} rules={n.rules || []} name={n.id} {...obj}>
-                    <Input />
+                    {_onRenderSchema(n)}
                   </Form.Item>
                 </Col>
               );

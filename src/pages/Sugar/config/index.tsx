@@ -220,7 +220,7 @@ export class UserConfig {
     this.pensData = deepClone(data);
     this.onPenTopologyData();
   }
-  onChangeTopologyData(id: string = 'main', isSelectChange?: boolean) {
+  onChangeTopologyData(id: string = 'main', isSelectChange?: boolean, currentSelectId?: string) {
     const topologyData = this.topology?.data();
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
@@ -230,7 +230,9 @@ export class UserConfig {
         //当前分图数据
         const _pensData = deepClone(this.pensData[this.currentId]);
         // @ts-ignore
-        const selectCmpPens = _pensData.filter((item) => item.data.operation === 'partition');
+        const selectCmpPens = _pensData.filter(
+          (item) => item.data.operation === 'partition' && item.data.id === currentSelectId,
+        );
         if (this.pensData[id] === undefined) {
           //第一次切换页面时
           this.pensData[id] = [...selectCmpPens];
