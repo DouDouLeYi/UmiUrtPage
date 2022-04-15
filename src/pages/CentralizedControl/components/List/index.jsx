@@ -279,10 +279,10 @@ class List extends React.Component {
           {slide?.label === DEPT_CODE_ENUM.status ? (
             <span
               className={styles.lsv_c}
-              style={{ background: REVEAL_DATA[slide?.state]?.color || REVEAL_DATA.run.color }}
+              style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
             />
           ) : null}
-          {slide?.value || '--'}
+          {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
         </span>
       </>
     );

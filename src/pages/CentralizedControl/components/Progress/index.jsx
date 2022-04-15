@@ -3,10 +3,9 @@ import { Spin } from 'antd';
 import Fault from './fault';
 import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
-import { getWorkTrackingDetail } from '@/services/centralized';
+import { getWorkTrackingDetail } from '@/services/centralizedControl';
 import PropTypes from 'prop-types';
 import Empty from '#/components/Empty/index';
-import { connect } from 'dva';
 import styles from './style.less';
 
 export const STATUS_DATA = {
@@ -39,14 +38,6 @@ export class OverStatus extends PureComponent {
   }
 }
 
-@connect(
-  ({ PhotovoltaicTV }) => ({
-    stationType: PhotovoltaicTV.stationType, //判断是风电场还是光伏场
-  }),
-  null,
-  null,
-  { forwardRef: true },
-)
 //最外层大盒子
 class Progress extends PureComponent {
   constructor(props) {
@@ -79,7 +70,7 @@ class Progress extends PureComponent {
   }
   onFetchData = async (id) => {
     if (id === undefined) return; //如果事件为暂无数据,id是空字符串
-    const response = await getWorkTrackingDetail(id, this.props.stationType);
+    const response = await getWorkTrackingDetail(id);
     if (response && response.statusCode === HttpCode.SUCCESS) {
       this.setState({
         checkEventSlideId: id,

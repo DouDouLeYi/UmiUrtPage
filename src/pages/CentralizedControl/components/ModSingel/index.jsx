@@ -179,39 +179,37 @@ class ModSingel extends Component {
         ) : null}
         <div className={styles.content} style={{ fontSize: `${Math.ceil(width / 11)}px` }}>
           <div className={styles.listCenter}>
-            {val?.listInfo
-              ?.sort((a, b) => a?.sort - b?.sort)
-              ?.map((l) => {
-                return (
-                  <div key={l?.label} className={styles.listCenter_slide}>
-                    <div className={styles.listCenter_slide_name}>
-                      {isEmpty(val[l?.label] || '')}
-                      <span>{l?.unitName || ''}</span>
-                    </div>
-                    {Object.keys(val?.eventObj || {})?.length && l?.label === 'assetName' ? (
-                      <div className={styles.listCenter_slide_right}>
-                        {Object.keys(MARKER_LABEL_ICON)?.map((v, index) => {
-                          if (!val?.eventObj[v]?.length) return;
-
-                          return (
-                            <MyIcon
-                              type={MARKER_LABEL_ICON[v]?.iconName || ''}
-                              className={styles.allIcon}
-                              style={{
-                                color: MARKER_LABEL_ICON[v]?.color || '',
-                                border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
-                                width: '14px',
-                                height: '14px',
-                              }}
-                              key={index}
-                            />
-                          );
-                        })}
-                      </div>
-                    ) : null}
+            {val?.listInfo?.map((l) => {
+              return (
+                <div key={l?.label} className={styles.listCenter_slide}>
+                  <div className={styles.listCenter_slide_name}>
+                    {isEmpty(val[l?.label] || '')}
+                    <span>{l?.unitName || ''}</span>
                   </div>
-                );
-              })}
+                  {Object.keys(val?.eventObj || {})?.length && l?.label === 'assetName' ? (
+                    <div className={styles.listCenter_slide_right}>
+                      {Object.keys(MARKER_LABEL_ICON)?.map((v, index) => {
+                        if (!val?.eventObj[v]?.length) return;
+
+                        return (
+                          <MyIcon
+                            type={MARKER_LABEL_ICON[v]?.iconName || ''}
+                            className={styles.allIcon}
+                            style={{
+                              color: MARKER_LABEL_ICON[v]?.color || '',
+                              border: `1px solid ${MARKER_LABEL_ICON[v]?.color || ''}`,
+                              width: '14px',
+                              height: '14px',
+                            }}
+                            key={index}
+                          />
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
           {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN &&
           val[calculationModal.FJ_P.coverDivisor] ? (

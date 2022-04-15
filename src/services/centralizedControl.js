@@ -41,6 +41,13 @@ export async function getAssetWorkTracking(params) {
   });
 }
 
+// 工作跟踪详情
+export async function getWorkTrackingDetail(faultId) {
+  return request(`/common-monitor/common/alert/getWorkTrackingDetail/${faultId}`, {
+    method: 'GET',
+  });
+}
+
 // 页面视图
 export async function getStationInformation(params) {
   return request('/common-monitor/deptView/getDeptView', {
@@ -68,7 +75,7 @@ export async function listBusinessValues(params) {
 // 场站信息
 export async function getMatrixData(params) {
   return request(`/common-monitor/common/listAssetBusinessDatas`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }
@@ -76,7 +83,7 @@ export async function getMatrixData(params) {
 // 设备状态
 export async function getDeviceStatusInfo(params) {
   return request(`/common-monitor/common/deviceStatus/deviceStatusInfo`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }
@@ -84,28 +91,28 @@ export async function getDeviceStatusInfo(params) {
 // 光伏运行指标二级页
 export async function getPVOperationIndex(params) {
   return request(`/center-monitor/centralizedMonitoring/secondaryPage/operationIndex`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }
 // 光伏工作进度
 export async function getPVWorkProgress(params) {
   return request(`/center-monitor/centralizedMonitoring/centralizedMonitoring/workProgress`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }
 // 光伏组串
 export async function getPVString(params) {
   return request(`/center-monitor/centralizedMonitoring/deviceList/assetInfo`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }
 // 光伏二级页设备数据
 export async function getPVDeviceList(params) {
   return request(`/center-monitor/asset/childAsset/deviceList`, {
-    method: 'post',
+    method: 'POST',
     data: params,
   });
 }

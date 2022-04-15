@@ -55,7 +55,7 @@ class OverView extends React.Component {
     let _assetObj = { ...(this.state.assetObj || {}) };
     Object.keys(currency?.assetObj || {})?.forEach((s) => {
       const slide = currency?.assetObj[s] || {};
-      if (slide?.status !== _assetObj[s]?.status) {
+      if (_assetObj[s] && slide?.status !== _assetObj[s]?.status) {
         _assetObj[s].status = slide?.status;
         this.upDataMarker(slide);
       }
