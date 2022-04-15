@@ -37,6 +37,7 @@ async function resolveDrop(
     extendObj.cType = item.type;
   }
   let obj = {};
+
   if ((item.data?.attributeList ?? []).length > 0) {
     const res = await modalRender.show({
       column: item.data?.attributeList ?? [],
@@ -57,6 +58,10 @@ async function resolveDrop(
       x: Math.max(0, x - width / 2),
       y: Math.max(0, y - height / 2),
       ...extendObj,
+      data: {
+        ...(item.data?.data ?? {}),
+        ...(item.data?.staticParams ?? {}),
+      },
     }),
   );
 }

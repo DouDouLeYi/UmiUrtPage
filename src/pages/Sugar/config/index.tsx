@@ -225,19 +225,23 @@ export class UserConfig {
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
       this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
-      //自定义select组件下来选择时出发
+      //自定义select组件下拉选择时触发
       if (isSelectChange) {
-        const _pensData = [...this.pensData['main']];
-        const selectCmpPens = _pensData.filter((item) => item.name === 'antdSelect');
-        if (id !== 'main' && this.pensData[id] === undefined) {
+        //当前分图数据
+        const _pensData = deepClone(this.pensData[this.currentId]);
+        // @ts-ignore
+        const selectCmpPens = _pensData.filter((item) => item.data.operation === 'partition');
+        if (this.pensData[id] === undefined) {
           //第一次切换页面时
           this.pensData[id] = [...selectCmpPens];
         } else {
-          //主页select选择框位置改变时，其他页面当前组件也要更新
+          //select选择框位置改变时，其他页面当前组件也要更新
           const upadeSelectPensData = _.concat(
-            this.pensData[id].filter((item) => item.name !== 'antdSelect'),
+            // @ts-ignore
+            this.pensData[id].filter((item) => item.data.operation !== 'partition'),
             selectCmpPens,
           );
+          //切换下次分图的数据
           this.pensData[id] = upadeSelectPensData;
         }
       }

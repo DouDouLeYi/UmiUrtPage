@@ -7,13 +7,17 @@ interface antdSelectType {
   dataSource: { label: string; value: string }[];
   style: any;
   openDrop: boolean;
+  operation: string;
 }
 
-const AntdSelect: React.FC<antdSelectType> = ({ dataSource = [] }) => {
+const AntdSelect: React.FC<antdSelectType> = (props) => {
+  const { dataSource = [], operation = 'partition' } = props;
   useEffect(() => {}, [dataSource]);
 
   const handleChange = (value: string): void => {
-    config.onChangeTopologyData(value, true);
+    if (operation === 'partition') {
+      config.onChangeTopologyData(value, true);
+    }
   };
   return (
     <div className={styles.selectContainer}>
