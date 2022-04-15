@@ -24,7 +24,18 @@ export default [
           type: 'switch',
           label: '是否在全部分图中显示',
           id: 'isOverall',
-          defaultValue: true,
+          initialValues: true,
+        },
+        {
+          type: 'select',
+          label: '下拉框测试',
+          id: 'test',
+          isAskServece: false,
+          options: [{ value: '1', label: 'kkkk' }],
+          optionsField: {
+            cValue: 'value',
+            cLabel: 'label',
+          },
         },
         {
           type: 'table',
