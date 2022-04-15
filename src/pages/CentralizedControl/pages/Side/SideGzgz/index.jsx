@@ -10,8 +10,15 @@ import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
 import { isTRDate } from '#/utils/attribute';
 import moment from 'moment';
-import { eventSecondSelectCodeModal } from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow/helper';
+import {
+  eventSecondSelectCodeModal,
+  STATIC_CODE,
+} from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow/helper';
 import emitter from '#/utils/events';
+import hocModal from '@/components/ModalHoc';
+import { SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
+import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
+import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 
 const EVENT_TYPE_ENUM = [
   {
@@ -39,11 +46,11 @@ let eventProps = {
   eventSelectData: {
     assetNum: '',
     thirdClass: '',
-    eliminateStatus: 'notEliminated',
+    eliminateStatus: '',
     workType: 'fault',
   },
   apiParams: {
-    eventState: 'notEliminated',
+    eventState: '',
     eventType: 'fault',
     assetType: '',
     assetNum: '',
@@ -55,7 +62,7 @@ let eventProps = {
     eventSecondSelectCodeModal.time,
   ],
 };
-const SideCzgz = forwardRef((props) => {
+const SideCzgzCom = (props) => {
   const [state, setState] = useSetState({
     spinLoading: true,
     errMessage: '',
@@ -76,6 +83,9 @@ const SideCzgz = forwardRef((props) => {
     eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
     eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
     eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
+    eventProps.eventSelectData.eliminateStatus =
+      props?.eventSelectData?.eliminateStatus || 'notEliminated';
+    eventProps.apiParams.eventState = props?.eventSelectData?.eliminateStatus || 'notEliminated';
 
     setState({
       eventProps,
@@ -159,6 +169,25 @@ const SideCzgz = forwardRef((props) => {
     onInit(obj?.code || '');
   };
 
+  const openEventSecond = () => {
+    let hisEventProps = JSON.parse(JSON.stringify(eventProps));
+    hisEventProps.eventSelectData.eliminateStatus = STATIC_CODE.STATIC_ELIMINATE;
+    hisEventProps.apiParams.eventState = STATIC_CODE.STATIC_ELIMINATE;
+    hocModal.show(
+      {
+        title: '',
+        closeIcon: ImageRes.close,
+        controlActiveData: {},
+        ...hisEventProps,
+        style: SecondPagesCodeStyleModal.StationMonitor?.style || {},
+        activeTab: { ...sideCodeModal.asset.gzgz },
+        tabs: { ...(sideCodeModal.asset || {}) },
+        activeAsset: currency?.activeAsset || {},
+      },
+      SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
+    );
+  };
+
   const renderList = () => {
     if (state.spinLoading) return <SpinLoading />;
     if (!Object.keys(state.dataObj)?.length)
@@ -214,8 +243,17 @@ const SideCzgz = forwardRef((props) => {
           );
         })}
       </div>
-      {renderList()}
+      <div className={styles.container_inner}>
+        {renderList()}
+        <div className={styles.container_inner_his} onClick={() => openEventSecond()}>
+          查看历史记录
+        </div>
+      </div>
     </div>
   );
+};
+
+const SideCzgz = forwardRef((props = {}) => {
+  return TRContextBase(SideCzgzCom, { ...props });
 });
 export default SideCzgz;

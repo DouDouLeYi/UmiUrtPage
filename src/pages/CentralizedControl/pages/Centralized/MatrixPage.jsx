@@ -440,7 +440,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                       <span className={styles.chc_slide_num}>
                         {sumSlide?.average
                           ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
-                          : sumSlide?.sum || 0}
+                          : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
                         {sumSlide?.unitName || ''}
                       </span>
                     </div>
