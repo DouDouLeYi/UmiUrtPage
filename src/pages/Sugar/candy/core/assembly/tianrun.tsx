@@ -27,16 +27,6 @@ export default [
           defaultValue: true,
         },
         {
-          type: 'input',
-          label: '输入框label',
-          id: 'inputid',
-        },
-        {
-          type: 'test',
-          label: '输入框label',
-          id: 'labelid',
-        },
-        {
           type: 'table',
           label: '数据',
           id: 'dataSource',
@@ -53,22 +43,11 @@ export default [
           ],
         },
       ],
-      data: {
+      initialValue: {
         dataSource: [
           { label: '主页', value: 'main' },
           { label: '选项2', value: s8() },
           { label: '选项3', value: s8() },
-        ],
-        columns: [
-          {
-            title: '属性值',
-            dataIndex: 'label',
-          },
-          {
-            title: '属性ID',
-            dataIndex: 'value',
-            editable: false,
-          },
         ],
       },
     },
