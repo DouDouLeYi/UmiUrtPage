@@ -35,8 +35,6 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     const { validate, getFormData } = formRef.current;
     const res = await validate();
     if (res.errorFields) return;
-    console.log(res);
-
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData() });
   };

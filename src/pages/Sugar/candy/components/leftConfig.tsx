@@ -38,8 +38,6 @@ function LeftConfig(props: ILeftConfigPorops) {
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
-  console.log(props);
-
   const onFetchConfig = async () => {
     const res = iconfontConfig();
     const array = assetList.map((n: { name: string }) => {

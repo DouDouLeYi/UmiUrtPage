@@ -37,7 +37,7 @@ const FormComponents = React.forwardRef(
     React.useEffect(() => {
       form.setFieldsValue(props.formData);
       setCount((v) => v + 1);
-    }, []);
+    }, [props.formData]);
     React.useImperativeHandle(
       ref,
       () => {
@@ -53,31 +53,24 @@ const FormComponents = React.forwardRef(
       [],
     );
     // 根据类型渲染组件
-    const _onRenderSchema = (n: nParams, obj: object) => {
+    const _onRenderSchema = (n: nParams) => {
       const ItemComponent = Assembly_FILIATION[n.type];
       // 传入属性参数等
-      return <ItemComponent {...n} form={form} otherParams={obj} />;
+      return <ItemComponent {...n} formContext={props.formContext} form={form} />;
     };
     return (
       <React.Fragment>
         <Form name={'base'} form={form} layout={'vertical'}>
           <Row>
             {props.column.map((n) => {
-              const obj: Record<string, any> = {};
-              if (props.formContext === 'preview') {
-                obj.required = false;
-              }
-              if (n.type === 'switch') {
-                obj.valuePropName = 'checked';
-              }
               return (
                 <Col
                   key={n.id}
                   className={styles.form_cell}
-                  span={['table'].includes(n.type) ? 24 : 12}
+                  span={props.formContext === 'preview' || ['table'].includes(n.type) ? 24 : 12}
                   style={{ paddingRight: '10px', paddingLeft: '10px' }}
                 >
-                  {_onRenderSchema(n, obj)}
+                  {_onRenderSchema(n)}
                 </Col>
               );
             })}

@@ -127,6 +127,16 @@
   margin: 10px 10px 20px;
   font-size: @font-size;
 }
+.data_button {
+  display: flex;
+  flex-direction: row;
+  justify-content: right;
+  :global {
+    .ant-btn > span {
+      font-size: 12px;
+    }
+  }
+}
 
 .table {
   :global {

@@ -24,6 +24,9 @@ export default [
           type: 'switch',
           label: '是否在全部分图中显示',
           id: 'isOverall',
+          otherAttribute: {
+            valuePropName: 'checked',
+          },
         },
         {
           type: 'select',

@@ -24,7 +24,7 @@ const TRTable = (props: Iprops) => {
     <BaseComponent {...props}>
       {/* <Button onClick={() => setData()}>测试修改数据</Button>
       <p>我还有其他组件,我也受表单域</p> */}
-      <Table columns={props.columns} dataSource={data || []} />
+      <Table size={'small'} columns={props.columns} dataSource={data || []} />
     </BaseComponent>
   );
 };

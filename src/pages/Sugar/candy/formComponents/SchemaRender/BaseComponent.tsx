@@ -3,9 +3,13 @@ import { Form } from 'antd';
 import type { Iprops } from '../helper';
 
 const BaseComponent = (props: Iprops) => {
-  const { label, rules, id, otherParams } = props;
+  const { label, id, formContext, otherAttribute } = props;
   return (
-    <Form.Item label={label} rules={rules || []} name={id} {...otherParams}>
+    <Form.Item
+      label={label + ' :'}
+      name={id}
+      {...(formContext === 'preview' ? {} : otherAttribute || {})}
+    >
       {props?.children}
     </Form.Item>
   );

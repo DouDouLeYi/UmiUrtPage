@@ -1,5 +1,6 @@
 import { TRInput, TRLabel, TRSwitch, TRTable, TRTest, TRSelect } from './SchemaRender';
 import type { ReactNode } from 'react';
+import type { FormInstance } from 'antd';
 
 export const Assembly_FILIATION = {
   input: TRInput,
@@ -21,5 +22,7 @@ interface formpRrops {
 export interface Iprops extends formpRrops {
   otherParams: any;
   columns?: [];
-  form: React.ReactDOM;
+  formContext: 'edit' | 'preview';
+  form: FormInstance;
+  otherAttribute?: object;
 }

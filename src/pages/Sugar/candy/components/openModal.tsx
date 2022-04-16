@@ -41,6 +41,7 @@ class OpenModalClass {
             }}
           />
         ),
+        dismiss: this.dismiss,
         duration: null,
       });
     });

@@ -939,13 +939,17 @@ SysAssems.map((item) => {
               type: 'input',
               label: '设备编号',
               id: 'deviceId',
-              rules: [{ required: true, message: '请输入设备编号' }],
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入设备编号' }],
+              },
               defaultValue: true,
             },
             {
               type: 'input',
               label: '点位名称',
-              rules: [{ required: true, message: '请输入点位名称' }],
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入点位名称' }],
+              },
               id: 'tagName',
               defaultValue: true,
             },
