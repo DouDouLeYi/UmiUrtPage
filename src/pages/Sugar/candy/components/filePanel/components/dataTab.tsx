@@ -2,15 +2,10 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
-import { Input, Table, Tag, Button } from 'antd';
+import { Input, Tag } from 'antd';
 import type { Pen } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
-import { describe } from '../helper';
-import TableModal from './tableModal';
-import ReactTableConfig from './reactTableConfig';
-import { getCanvas } from '../../../utils';
-import { EditOutlined } from '#/utils/antdIcons';
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -18,35 +13,18 @@ interface TrPen extends Pen {
 
 export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
-  const [dataList, setDataList] = React.useState<any>([]);
   const [dataStr, setDataStr] = React.useState<string>('');
   const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
   const [tagsValue, setTagValue] = React.useState<any>('');
-  let count = 1;
-  const antdTableCount = 400;
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
   React.useEffect(() => {
-    if (activePen.cType === 'tianrun') {
-      if (_.isObject(activePen.data)) {
-        const array: { likely: string; lvalue: any }[] = [];
-        Object.keys(activePen.data).forEach((value: string) => {
-          array.push({ likely: value, lvalue: activePen.data[value] || '' });
-        });
-        setDataList(array);
-      }
-    } else if (activePen.name === 'antdTable') {
-      setDataList(activePen.data.dataSource);
-    } else if (activePen.name === 'antdSelect') {
-      setDataList(activePen.data.dataSource);
-    } else {
-      setDataStr(
-        _.isObject(activePen.data)
-          ? JSON.stringify(activePen.data, null, 2)
-          : String(activePen?.data || ''),
-      );
-    }
+    setDataStr(
+      _.isObject(activePen.data)
+        ? JSON.stringify(activePen.data, null, 2)
+        : String(activePen?.data || ''),
+    );
     setTags(activePen.tags || []);
     setTagValue('');
   }, [activePen.data]);
@@ -60,164 +38,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
     },
     () => document.getElementById('use-click-away-button'),
   );
-
-  const TableRowClick = async () => {
-    const key = new Date().getTime() + '';
-    const result = await TableModal.show(
-      {
-        dataSource: dataList,
-      },
-      key,
-      props.state,
-    );
-    if (result) {
-      const _data = _.cloneDeep(result);
-      setDataList(_data);
-      const resultObj = handleArrToObj(result);
-      props.config.getTopology()?.setValue({ id: activePen.id, data: resultObj });
-      props.config.onForceUpdate();
-    }
-    TableModal.dismiss(key);
-  };
-  const returnButtonChange = (value: string) => {
-    props.config.getTopology()?.setValue({ id: activePen.id, data: { dataSource: value } });
-    props.config.onForceUpdate();
-  };
-  const reactTableRowClick = async () => {
-    const key = new Date().getTime() + '';
-    const result = await ReactTableConfig.show(
-      {
-        dataSource: dataList,
-        columns: activePen.data.columns,
-      },
-      key,
-      activePen.name,
-    );
-
-    if (result) {
-      // @ts-ignore
-      const _data = _.cloneDeep([...result.dataSource]);
-      setDataList(_data);
-      props.config
-        .getTopology()
-        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...(result as {}) } });
-      props.config.onForceUpdate();
-    }
-    TableModal.dismiss(key);
-  };
-
-  const handleArrToObj = (array) => {
-    const obj = {};
-    array.forEach((n) => {
-      obj[n.likely] = n.lvalue;
-    });
-    return obj;
-  };
-
-  // 配置按钮入口 + 配置json预览
-  const settingComp = () => {
-    return (
-      <section
-        style={{
-          padding: '10px',
-        }}
-      >
-        <Button icon={<EditOutlined />}>编辑</Button>
-        <Input.TextArea
-          id={'use-click-away-button'}
-          className={styles.textarea}
-          style={{ margin: '10px 0px 0px' }}
-          value={dataStr}
-          onChange={(event) => {
-            setDataStr(event.target.value);
-          }}
-        />
-      </section>
-    );
-  };
-
   const dateRender = () => {
-    if (activePen.cType === 'tianrun') {
-      return (
-        <div className={styles.table}>
-          <Table
-            dataSource={dataList}
-            size={'small'}
-            rowKey={() => {
-              count++;
-              return count;
-            }}
-            pagination={false}
-            onRow={() => {
-              return {
-                onClick: TableRowClick,
-              };
-            }}
-            columns={[
-              {
-                title: '属性名',
-                dataIndex: 'likely',
-                render: (val, record) => {
-                  return <div>{describe[record.likely || ''] || val}</div>;
-                },
-              },
-              { title: '属性值', dataIndex: 'lvalue' },
-            ]}
-          />
-        </div>
-      );
-    }
-    if (activePen.name === 'antdTable') {
-      return (
-        <div className={styles.table}>
-          <Table
-            size={'small'}
-            onRow={() => {
-              return {
-                onClick: reactTableRowClick,
-              };
-            }}
-            rowKey={(record, index?) => {
-              return `${index}er`;
-            }}
-            pagination={false}
-            columns={[...activePen.data.columns]}
-            dataSource={dataList}
-          />
-        </div>
-      );
-    }
-    if (activePen.name === 'antdSelect') {
-      return (
-        <div className={styles.table}>
-          <Table
-            size={'small'}
-            onRow={() => {
-              return {
-                onClick: reactTableRowClick,
-              };
-            }}
-            rowKey="value"
-            pagination={false}
-            columns={[...activePen.data.columns]}
-            dataSource={dataList}
-          />
-        </div>
-      );
-    }
-    if (activePen.name === 'returnButton') {
-      return (
-        <Input
-          style={{ width: '200px', marginLeft: '15px' }}
-          defaultValue={activePen.data.dataSource}
-          onChange={(e) => returnButtonChange(e.target.value)}
-        />
-      );
-    }
-
-    if (activePen.name === 'singleitem') {
-      return settingComp();
-    }
     return (
       <Input.TextArea
         id={'use-click-away-button'}
