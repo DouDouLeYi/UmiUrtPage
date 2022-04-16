@@ -82,6 +82,7 @@ class AMapPage extends React.Component {
     const curStatusObj = currency?.statusObj[this.deptN]?.G0001?.statusObj || {};
 
     // if (!init) return; TODO JSON.stringify(this.state.statusObj) === JSON.stringify(curStatusObj) &&
+    const { subComponents = {} } = this.state;
     this.setState({
       statusObj: curStatusObj,
     });
@@ -89,8 +90,11 @@ class AMapPage extends React.Component {
       this.VisualMapRef?.current?.setFitView();
     }
     let newAssetObj = { ...(currency?.assetObj || {}) },
-      markersAttribute = { ...(this.state.subComponents?.markersAttribute || {}), data: [] },
-      polymerization = { ...(this.state.subComponents?.polymerization || {}) },
+      markersAttribute = { ...(subComponents?.markersAttribute || {}), data: [] },
+      polymerization = {
+        ...JSON.parse(JSON.stringify(subComponents?.polymerization || {})),
+        render: _renderPolymerizationContent,
+      },
       activeControlList = Object.values(currency?.activeControlInfo || {});
     markersAttribute.option.showEvent = {};
     polymerization.option.showEvent = {};
@@ -109,17 +113,29 @@ class AMapPage extends React.Component {
           (c) => !c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'device',
         )[0] || {};
       activeControlList?.forEach((c) => {
-        if (!c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'event') {
-          markersAttribute.option.showEvent[currency?.activeControlInfo[c?.parentId]?.value] = {
+        let isLimitRun = c?.value === 'limitRun';
+        if (
+          (!c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'event') ||
+          isLimitRun
+        ) {
+          markersAttribute.option.showEvent[
+            currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value
+          ] = {
             ...c,
           };
-          polymerization.option.showEvent[currency?.activeControlInfo[c?.parentId]?.value] = {
+          polymerization.option.showEvent[
+            currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value
+          ] = {
             ...c,
           };
         }
       });
     });
-    if (Object.keys(this.eventObj)?.length !== Object.keys(currency?.eventObj)?.length) {
+    if (
+      Object.keys(this.eventObj)?.length !== Object.keys(currency?.eventObj)?.length ||
+      Object.keys(polymerization?.option?.showEvent || {})?.length !==
+        Object.keys(subComponents?.polymerization?.option?.showEvent || {})?.length
+    ) {
       this.VisualMapRef?.current?.upDataPolymerization(polymerization);
       this.eventObj = { ...(currency?.eventObj || {}) };
     }
@@ -128,6 +144,7 @@ class AMapPage extends React.Component {
       subComponents: {
         ...this.state.subComponents,
         markersAttribute,
+        polymerization,
       },
       reset: false,
     });

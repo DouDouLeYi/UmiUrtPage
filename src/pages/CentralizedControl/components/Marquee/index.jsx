@@ -25,7 +25,8 @@ const Marquee = forwardRef((props = {}, ref) => {
     const { data } = state;
     let _dataObj = { ...data };
     _.map(res || [], (_d) => {
-      const { confirmed, id = '', deptNum = '' } = _d;
+      const { confirmed, id = '', deptNum = '', workType = '' } = _d;
+      if (workType === 'limitRun') return;
       const isConfirmed = Number(confirmed);
       if (selectDeptObj[deptNum]) {
         if (data[id] && isConfirmed) {

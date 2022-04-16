@@ -201,6 +201,7 @@ export default class EventFlow extends React.Component {
   eventListMqttCalalback = (list = []) => {
     let newList = [];
     _.map(list, (_t) => {
+      if (_t?.workType === 'limitRun') return;
       if (currency?.assetObj[_t?.assetNum]) {
         newList.push({ ..._t });
       }

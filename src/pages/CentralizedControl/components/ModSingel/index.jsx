@@ -121,7 +121,8 @@ class ModSingel extends Component {
                   slide[calculationModal[bal?.label]?.coverDivisor] ? (
                     <ScheduleStip
                       val={Math.ceil(
-                        slide[bal?.label] / slide[calculationModal[bal?.label]?.coverDivisor],
+                        (slide[bal?.label] / slide[calculationModal[bal?.label]?.coverDivisor]) *
+                          10,
                       )}
                       size={'large'}
                     />
@@ -225,7 +226,7 @@ class ModSingel extends Component {
           val[calculationModal.FJ_P.coverDivisor] ? (
             <ScheduleStip
               val={Math.ceil(
-                val[calculationModal.FJ_P.divisor] / val[calculationModal.FJ_P.coverDivisor],
+                (val[calculationModal.FJ_P.divisor] / val[calculationModal.FJ_P.coverDivisor]) * 10,
               )}
               size={'small'}
             />

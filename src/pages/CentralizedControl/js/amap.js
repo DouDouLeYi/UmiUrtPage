@@ -70,7 +70,9 @@ ${eventSort
     if (!eventSlide?.length || !activeEvent) return '';
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
-    }><i style='background-image: url(${MARKER_LABEL_ICON[e]?.icon || ''})' /></div>`;
+    }><i style='background-image: url(${
+      MARKER_LABEL_ICON[e]?.fIcon || MARKER_LABEL_ICON[e]?.icon || ''
+    })' /></div>`;
   })
   .join('')}
 </div>`;

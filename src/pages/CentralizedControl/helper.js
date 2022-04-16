@@ -19,6 +19,7 @@ import icon_gzICON from '@/pages/CentralizedControl/assets/icon_gzICON.png';
 import icon_qxICON from '@/pages/CentralizedControl/assets/icon_qxICON.png';
 import icon_gzpICON from '@/pages/CentralizedControl/assets/icon_gzpICON.png';
 import icon_xdyxICON from '@/pages/CentralizedControl/assets/icon_xdyxICON.png'; // 紫色
+import icon_cxdyxICON from '@/pages/CentralizedControl/assets/icon_cxdyxICON.jpg'; // 紫色
 
 export const ThemeContext = React.createContext(null);
 
@@ -254,6 +255,7 @@ export const MARKER_LABEL_ICON = {
     bg: '#BF5AF2',
     key: eventCodeModal.limitRun,
     icon: icon_xdyxICON,
+    fIcon: icon_cxdyxICON,
     name: '限功率运行',
     iconName: 'iconxiandianyunhang',
   },

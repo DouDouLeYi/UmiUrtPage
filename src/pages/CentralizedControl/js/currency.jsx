@@ -407,6 +407,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       res?.forEach((n) => {
         if (!this.statusObj[n?.deptNum]) return;
         n?.dataList?.forEach((d) => {
+          if (!this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode]) return;
           this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count -=
             this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count || 0;
           this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);

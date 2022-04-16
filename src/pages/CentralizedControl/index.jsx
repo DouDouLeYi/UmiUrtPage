@@ -130,7 +130,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
         currency.monitorMqtt(res, topic);
         let voiceArr = [];
         res?.forEach((n) => {
-          if (!n?.popup) return;
+          if (!n?.popup || n?.workType === 'limitRun') return;
           obj[n.id] = { ...n };
           voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '' });
         });

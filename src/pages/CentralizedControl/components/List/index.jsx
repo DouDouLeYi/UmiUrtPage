@@ -166,6 +166,14 @@ class List extends React.Component {
             dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
           }
           if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
+
+          calculationModal?.forEach((c) => {
+            if (c?.divisor === ms) {
+              dataObj[m][ms][c?.key] = Math.ceil(
+                (dataObj[m][ms]?.value / dataObj[m][c?.coverDivisor]?.value) * 10,
+              );
+            }
+          });
         });
       });
       this.setState({
@@ -183,10 +191,15 @@ class List extends React.Component {
       ? this.props?.activeAsset
       : currency?.activeAsset || {};
     if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
-    this.setState({
-      activeAsset: obj,
-      spinLoading: true,
-    });
+    this.setState(
+      {
+        activeAsset: obj,
+        spinLoading: true,
+      },
+      () => {
+        this.getDeptMqttData();
+      },
+    );
   };
 
   getDeptMqttData = () => {
@@ -233,7 +246,11 @@ class List extends React.Component {
           };
           calculationModal?.forEach((c) => {
             if (c?.divisor === s?.label) {
-              o[s?.label][c?.key] = Math.ceil(o[c?.divisor]?.value / o[c?.coverDivisor]?.value);
+              o[s?.label][c?.key] = Math.ceil(
+                (s?.value /
+                  d?.deptDataList?.filter((ds) => ds?.label === c?.coverDivisor)[0]?.value) *
+                  10,
+              );
             }
           });
           if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
@@ -265,6 +282,13 @@ class List extends React.Component {
       <>
         <div className={styles.list_slide_tit}>
           {slide?.name || ''}
+          {slide?.label === 'status' &&
+          Object.keys(currency?.assetObj[slide?.assetNum]?.eventObj?.limitRun || {})?.length ? (
+            <img
+              className={styles.lst_limit}
+              src={require('@/pages/CentralizedControl/assets/icon_xdyxICON.png')}
+            />
+          ) : null}
           {(flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status) && slide?.unitName
             ? `(${slide?.unitName || ''})`
             : null}
@@ -274,7 +298,7 @@ class List extends React.Component {
         </div>
         {slide.state === 'lamp' ? (
           <img
-            src={slide?.deFaultVvalue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
+            src={slide?.defaultValue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
             className={styles.img}
           />
         ) : null}
@@ -300,12 +324,13 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading } = this.state;
-    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
     if (spinLoading) return <SpinLoading />;
-    const showData = [];
+    const showData = [],
+      styleName = `list_slide${flex}`;
     Object.keys(data[deptN] || {})?.forEach((d) => data[deptN][d]?.display && showData.push(d));
     return (
       <div
@@ -313,10 +338,22 @@ class List extends React.Component {
           showData?.length === 0 ? styles.list_empty : ''
         }`}
       >
+        {apiParams?.modularCode === 'assetRealTimeData' ? (
+          <div className={styles[styleName]} style={{ flexDirection: flex }}>
+            {this.renderSlide({
+              assetNum: currency?.activeAsset?.assetNum || '',
+              display: 1,
+              label: 'status',
+              name: currency?.activeAsset?.assetName || '',
+              unitName: '',
+              value: currency?.assetObj[currency?.activeAsset?.assetNum]?.status || 'run',
+              realState: currency?.assetObj[currency?.activeAsset?.assetNum]?.statusDesc || '',
+            })}
+          </div>
+        ) : null}
         {showData?.length ? (
           showData?.map((d) => {
-            const slide = data[deptN][d] || {},
-              styleName = `list_slide${flex}`;
+            const slide = data[deptN][d] || {};
             return (
               <div key={d} className={styles[styleName]} style={{ flexDirection: flex }}>
                 {this.renderSlide(slide)}

@@ -114,7 +114,8 @@ class Echarts extends React.Component {
         let loadCureTabs = { all: {} },
           loadCureData = { all: {} };
         res?.dataList?.forEach((l) => {
-          const { nowNodeList = [], curvelist = [], projectType = '' } = l?.deptData || {};
+          const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
+            l?.deptData || {};
           loadCureTabs[projectTypeCodeModal[projectType]] = {};
           loadCureData[projectTypeCodeModal[projectType]] = {};
           let nodeObj = {},
@@ -167,8 +168,8 @@ class Echarts extends React.Component {
               );
             }
           });
-          loadCureTabs[l?.deptNum] = { ...nodeObj };
-          loadCureData[l?.deptNum] = { ...dataObj };
+          loadCureTabs[l?.deptNum || assetNum] = { ...nodeObj };
+          loadCureData[l?.deptNum || assetNum] = { ...dataObj };
         });
         this.loadCureData = loadCureData;
 
@@ -196,10 +197,10 @@ class Echarts extends React.Component {
   }
 
   monitorMqttChange = () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    const { selectDeptObj = {}, menuCode = '', apiParams = {}, activeTab = {} } = this.props;
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
-        key: `${this.props?.apiParams?.modularCode || ''}Echarts`,
+        key: `${activeTab?.key || ''}${apiParams?.modularCode || ''}Echarts`,
         side: 'web',
         value: '/#',
         mqttType: 'common',
@@ -216,9 +217,21 @@ class Echarts extends React.Component {
   };
 
   clientMessage = (res, key, topic = '') => {
-    const { loadCureTabs = {}, loadCureData = {}, selectDeptObj = {} } = this.state;
+    const {
+      loadCureTabs = {},
+      loadCureData = {},
+      selectDeptObj = {},
+      activeTabs = {},
+      activeAsset = {},
+      activeEchartsNum,
+      activeProject = {},
+    } = this.state;
+    const { menuCode = '' } = this.props || {};
     let _loadCureTabs = { ...(loadCureTabs || {}) },
-      _loadCureData = { ...(loadCureData || {}) };
+      _loadCureData = { ...(loadCureData || {}) },
+      deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+        ? 'all'
+        : Object.keys(selectDeptObj)[0] || '';
 
     if (topic === 'assetMessage') {
       res?.forEach((r) => {
@@ -269,6 +282,7 @@ class Echarts extends React.Component {
     } else if (topic === 'loadCurve') {
       res?.forEach((r) => {
         const deptSlide = selectDeptObj[r?.deptNum] || {};
+        if (!_loadCureData.all[r?.label]) return;
         if (_loadCureData.all[r?.label].listObj[r?.title]) {
           _loadCureData.all[r?.label].listObj[r?.title].value += Number(r?.value || 0);
         } else {
@@ -290,19 +304,27 @@ class Echarts extends React.Component {
             ] = { title: r?.title || '', value: Number(r?.value || 0) };
           }
         }
-        _loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
-          title: r?.title || '',
-          value: Number(r?.value || 0),
-        };
+        if (_loadCureData[r?.deptNum || r?.assetNum][r?.label])
+          _loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
+            title: r?.title || '',
+            value: Number(r?.value || 0),
+          };
       });
-      this.loadCureData = _loadCureData;
-      this.setState(
-        {
-          loadCureData: _loadCureData,
-        },
-        () => {
-          this.initEcharts();
-        },
+      let stateLoadCureData = {};
+      Object.keys(_loadCureData || {})?.forEach((l) => {
+        stateLoadCureData[l] = {};
+        Object.keys(_loadCureData[l])?.forEach((ls) => {
+          if (!activeTabs[ls]) stateLoadCureData[l][ls] = { ...(_loadCureData[l][ls] || {}) };
+        });
+      });
+
+      this.loadCureData = stateLoadCureData;
+      this.setOption(
+        stateLoadCureData[
+          activeAsset?.assetNum
+            ? activeAsset?.assetNum
+            : activeEchartsNum || activeProject?.key || deptN
+        ] || {},
       );
     }
   };
@@ -339,7 +361,7 @@ class Echarts extends React.Component {
 
   initEcharts = () => {
     const { selectDeptObj = {}, menuCode = '' } = this.props || {};
-    const { loadCureData = {}, activeProject = {} } = this.state;
+    const { loadCureData = {}, activeProject = {}, activeAsset = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
     }
@@ -348,7 +370,10 @@ class Echarts extends React.Component {
       let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'all'
         : Object.keys(selectDeptObj)[0] || '';
-      this.setOption(loadCureData[activeProject?.key || deptN] || {});
+      this.setOption(
+        loadCureData[activeAsset?.assetNum ? activeAsset?.assetNum : activeProject?.key || deptN] ||
+          {},
+      );
     }
   };
 
@@ -371,7 +396,8 @@ class Echarts extends React.Component {
       let loadCureTabs = { all: {} },
         loadCureData = { all: {} };
       res?.dataList?.forEach((l) => {
-        const { nowNodeList = [], curvelist = [], projectType = '' } = l?.deptData || {};
+        const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
+          l?.deptData || {};
         loadCureTabs[projectTypeCodeModal[projectType]] = {};
         loadCureData[projectTypeCodeModal[projectType]] = {};
         let nodeObj = {},
@@ -424,8 +450,8 @@ class Echarts extends React.Component {
             );
           }
         });
-        loadCureTabs[l?.deptNum] = { ...nodeObj };
-        loadCureData[l?.deptNum] = { ...dataObj };
+        loadCureTabs[l?.deptNum || assetNum] = { ...nodeObj };
+        loadCureData[l?.deptNum || assetNum] = { ...dataObj };
       });
       this.loadCureData = loadCureData;
 
@@ -449,7 +475,12 @@ class Echarts extends React.Component {
 
   echartsChange = (slide = {}) => {
     const { selectDeptObj = {}, menuCode = '' } = this.props || {};
-    const { activeProject = {}, activeTabs = {}, activeEchartsNum = '' } = this.state;
+    const {
+      activeProject = {},
+      activeTabs = {},
+      activeEchartsNum = '',
+      activeAsset = {},
+    } = this.state;
     let _activeTabs = { ...activeTabs },
       deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'all'
@@ -458,15 +489,31 @@ class Echarts extends React.Component {
 
     if (_activeTabs[slide?.label]) {
       delete _activeTabs[slide?.label];
-      loadCureData[activeEchartsNum || activeProject?.key || deptN][
-        slide?.label
-      ] = this.state.loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.label];
+      loadCureData[
+        activeAsset?.assetNum
+          ? activeAsset?.assetNum
+          : activeEchartsNum || activeProject?.key || deptN
+      ][slide?.label] = this.state.loadCureData[
+        activeAsset?.assetNum
+          ? activeAsset?.assetNum
+          : activeEchartsNum || activeProject?.key || deptN
+      ][slide?.label];
     } else {
       _activeTabs[slide?.label] = { ...slide };
-      delete loadCureData[activeEchartsNum || activeProject?.key || deptN][slide?.label];
+      delete loadCureData[
+        activeAsset?.assetNum
+          ? activeAsset?.assetNum
+          : activeEchartsNum || activeProject?.key || deptN
+      ][slide?.label];
     }
     this.loadCureData = loadCureData;
-    this.setOption(loadCureData[activeEchartsNum || activeProject?.key || deptN] || {});
+    this.setOption(
+      loadCureData[
+        activeAsset?.assetNum
+          ? activeAsset?.assetNum
+          : activeEchartsNum || activeProject?.key || deptN
+      ] || {},
+    );
     this.setState({
       activeTabs: _activeTabs,
     });
@@ -548,6 +595,7 @@ class Echarts extends React.Component {
       projectEcharts = {},
       activeEchartsNum = '',
       errorMessage = '',
+      activeAsset = {},
     } = this.state;
     const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
       isCore = activeTab?.key === 'glqx' && echartsMenuCodeModal.includes(menuCode);
@@ -581,7 +629,13 @@ class Echarts extends React.Component {
         ) : null}
         <div className={styles.container_tabs}>
           {_.map(
-            Object.values(loadCureTabs[activeEchartsNum || activeProject?.key || deptN] || {}),
+            Object.values(
+              loadCureTabs[
+                activeAsset?.assetNum
+                  ? activeAsset?.assetNum
+                  : activeEchartsNum || activeProject?.key || deptN
+              ] || {},
+            ),
             (l) => {
               return (
                 <div
