@@ -221,23 +221,10 @@ export class UserConfig {
     this.pensData = deepClone(data);
     this.onPenTopologyData();
   }
-  onChangeTopologyData(id: string = 'main', isSelectChange?: boolean, currentSelectId?: string) {
+  onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
-      this.topologyData = deepClone(_.omit(topologyData, ['topologyData', 'pens']));
-      //自定义select组件下拉选择时触发
-      if (isSelectChange) {
-        //将所有组件的数据处理成一个总的数组
-        const _pensData = deepClone(_.uniqBy(_.flatten(Object.values(this.pensData)), 'id'));
-        // @ts-ignore
-        //找到需要在所有图层展示的组件
-        const newPensData = _pensData.filter((item) => item.data.isOverall === true);
-        //切换分图的数据
-        this.pensData[id] = deepClone(
-          _.uniqBy([...newPensData, ...(this.pensData[id] ?? [])], 'id'),
-        );
-      }
       this.onPenTopologyData(id);
       this.rightForceUpdate();
     }
@@ -245,8 +232,14 @@ export class UserConfig {
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     try {
+      let array = _.flatten(Object.values(this.pensData));
       // @ts-ignore
-      this.topology?.open({ ...this.topologyData, pens: this.pensData[id] ?? [] });
+      array = array.filter((n) => n?.data?.isOverall === true);
+      // @ts-ignore
+      this.topology?.open({
+        ...this.topologyData,
+        pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
+      });
       this.rightForceUpdate();
     } catch (e) {}
   }
