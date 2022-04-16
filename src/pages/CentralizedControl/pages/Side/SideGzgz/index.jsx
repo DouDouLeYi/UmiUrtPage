@@ -64,7 +64,7 @@ const SideCzgzCom = (props) => {
     activeEventType: EVENT_TYPE_ENUM[0]?.code,
     dataObj: {},
     headerDataObj: {},
-    activeAsset: currency?.activeAsset || props?.activeAsset || {},
+    activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     eventProps,
   });
 
@@ -83,14 +83,14 @@ const SideCzgzCom = (props) => {
     setState({
       dataObj,
       headerDataObj: headerObj,
-      activeAsset: currency?.activeAsset || props?.activeAsset || {},
+      activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     });
   };
 
   const onInit = async () => {
     const { activeAsset } = state;
     eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
-    eventProps.eventSelectData.assetType = activeAsset?.thirdClass || '';
+    eventProps.eventSelectData.thirdClass = activeAsset?.thirdClass || '';
     eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
     eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
     eventProps.eventSelectData.eliminateStatus =
@@ -177,8 +177,11 @@ const SideCzgzCom = (props) => {
     );
   };
 
-  if (props?.apiParams?.modularCode !== 'CommonJobTracking')
-    return <EventFlow {...eventProps} {...props} />;
+  if (
+    props?.apiParams?.modularCode !== 'CommonJobTracking' &&
+    state.eventProps?.eventSelectData?.assetNum
+  )
+    return <EventFlow {...state.eventProps} {...props} />;
   return (
     <div className={styles.container}>
       <div className={styles.container_header}>

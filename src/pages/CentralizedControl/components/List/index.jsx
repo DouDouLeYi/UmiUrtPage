@@ -40,7 +40,8 @@ class List extends React.Component {
       flex: props?.flex || 'initial',
       data: { ...(props?.responseData || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      activeAsset: currency?.activeAsset || props?.activeAsset || {},
+      activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
+      activeParts: props?.activeParts || {},
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -178,7 +179,9 @@ class List extends React.Component {
   };
 
   getListMqttDataSide = () => {
-    let obj = currency?.activeAsset || this.props?.activeAsset || {};
+    let obj = this.props?.activeAsset?.assetNum
+      ? this.props?.activeAsset
+      : currency?.activeAsset || {};
     if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
     this.setState({
       activeAsset: obj,
@@ -194,18 +197,28 @@ class List extends React.Component {
     this.init(deptNumList);
   };
 
-  init = async (deptNumList, obj = {}) => {
+  setParts = (deptNumList, parts = {}) => {
+    this.setState(
+      {
+        activeParts: parts,
+      },
+      () => {
+        this.init(deptNumList);
+      },
+    );
+  };
+
+  init = async (deptNumList) => {
     const { apiParams = {}, menuCode = '' } = this.props;
-    const { activeAsset = {} } = this.state;
+    const { activeAsset = {}, activeParts = {} } = this.state;
     this.setState({
       spinLoading: true,
     });
     const params = {
-      modularCode: apiParams?.modularCode || '',
+      modularCode: `${activeParts?.partCode || ''}${apiParams?.modularCode || ''}`,
       assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
-      deptNumList,
+      deptNumList: activeAsset?.assetNum ? [] : [...deptNumList],
       menuCode: menuCode || '',
-      ...obj,
     };
 
     let res = await listBusinessValues(params);

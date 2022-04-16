@@ -139,7 +139,7 @@ export default class AlertModal extends Component {
     let res = await getAlertType(params);
     if (res?.statusCode === HttpCode.SUCCESS && res?.dataList?.length) {
       const whole = { code: 'whole', name: '全部', num: 0 };
-      let obj = { system: { whole }, alert: { whole: { whole } } };
+      let obj = { system: { whole: { ...whole } }, alert: { whole: { whole: { ...whole } } } };
       res?.dataList?.forEach((d) => {
         const { alertTypes = [], ...rest } = d;
         setTableColumnsType(d, 'systemType');

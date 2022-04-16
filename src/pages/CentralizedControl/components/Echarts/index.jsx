@@ -77,7 +77,7 @@ class Echarts extends React.Component {
       countProgress: 0, // echarts当前在第几页
       projectEcharts: {}, // 按照场站类型分类，用来做echarts翻页
       activeEchartsNum: '', // echarts翻页选中的曲线编码
-      activeAsset: currency?.activeAsset || props?.activeAsset || {},
+      activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     };
   }
   shouldComponentUpdate(nextProps, nextState) {

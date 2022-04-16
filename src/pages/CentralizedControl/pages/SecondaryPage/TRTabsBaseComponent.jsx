@@ -35,13 +35,7 @@ class TabsBase extends React.Component {
   };
 
   getPartsData = () => {
-    const obj = { ...(this.state.activeParts || {}) },
-      { activeAsset = {} } = this.props;
-    this.comRef?.current?.init([], {
-      modularCode: `${
-        obj?.partCode || (this.state.activeTab?.key === 'zcxx' ? activeAsset?.thirdClass || '' : '')
-      }${sideModularCodeModal.er[this.state.activeTab?.key] || ''}`,
-    });
+    this.comRef?.current?.setParts([], this.state.activeParts);
   };
 
   tabsHandleChange = (obj = {}) => {
@@ -106,11 +100,12 @@ class TabsBase extends React.Component {
               apiParams={{
                 modularCode:
                   activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_ZCXX
-                    ? `${activeParts?.partCode || activeAsset?.thirdClass || ''}${
+                    ? `${activeParts?.partCode ? '' : activeAsset?.thirdClass || ''}${
                         sideModularCodeModal.er[activeTab?.key] || ''
                       }`
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
+              activeParts={activeParts}
               menuCode={this.props?.menuCode || ''}
               style={{
                 position: 'absolute',

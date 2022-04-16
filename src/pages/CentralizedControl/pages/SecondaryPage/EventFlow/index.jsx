@@ -41,7 +41,7 @@ export default class EventFlow extends React.Component {
         value: '/alertMessage',
         side: 'web',
         mqttType: 'common',
-        deptNum: props?.apiParams?.deptNum || '',
+        deptNum: props?.activeAsset?.deptNum || currency?.activeAsset?.deptNum || '',
       },
       { key: 'eventSchedule', value: '/event/schedule', side: '' },
     ];
@@ -51,7 +51,7 @@ export default class EventFlow extends React.Component {
       errorMsg: '',
       current: 1,
       activedId: 0,
-      eventSelectData: this.props?.eventSelectData || {},
+      eventSelectData: { ...(this.props?.eventSelectData || {}) },
       eventListObj: new window.Map(), //事件数据
       eventRenderObj: {}, //事件显示对象
       headerList: [], //头部显示数据列表
@@ -297,7 +297,16 @@ export default class EventFlow extends React.Component {
         spinLoding: true,
       });
     }
-    let params = { ...apiParams, ...eventSelectData, current, size };
+    let params = {
+      ...apiParams,
+      current,
+      size,
+      assetType: eventSelectData?.thirdClass || '',
+      eventState: eventSelectData?.eliminateStatus || '',
+      eventType: eventSelectData?.workType || '',
+      assetNum: this.props?.activeAsset?.assetNum || eventSelectData?.assetNum || '',
+    };
+
     let res = await getRequestByFormId(dicUrl, { ...params }, 'POST');
     if (res && res.statusCode === HttpCode.SUCCESS) {
       this.isReceiveMQTT = false;
