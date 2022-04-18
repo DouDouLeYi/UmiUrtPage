@@ -14,15 +14,21 @@ const StyleObj = {
 };
 
 const SingleItem = (props) => {
-  const { propsStyle, leftText, status, style, rightText, initStyle } = props;
+  const { propsStyle, leftText, status, style, rightText, isBorderBottom, isBorder } = props;
 
-  const obj = {};
+  const obj: any = {};
   Object.keys(StyleObj).forEach((s) => {
     const attr = StyleObj[s]?.attr;
     if (props[attr]) {
       obj[s] = StyleObj[s].conf[props[attr]];
     }
   });
+  if (isBorderBottom) {
+    obj.borderBottom = '1px solid gray';
+  }
+  if (isBorder) {
+    obj.border = '1px solid gray';
+  }
   return (
     <div
       className={styles.listwrap}
@@ -30,7 +36,7 @@ const SingleItem = (props) => {
         ...propsStyle,
         ...style,
         ...obj,
-        ...initStyle,
+        ...props,
       }}
     >
       <span

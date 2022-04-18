@@ -1,6 +1,6 @@
 import _ from 'lodash';
 
-export const calculatePoint = (values, x: number, y: number, name: string) => {
+export const calculatePoint = (values, x: number, y: number, pdata: object) => {
   // 分组
   const groupList = _.chunk(values?.stepId, values.colNum);
   const colList: any = [];
@@ -24,13 +24,10 @@ export const calculatePoint = (values, x: number, y: number, name: string) => {
       finalList.push({
         data: {
           ...s,
-          initStyle: {
-            border: '1px solid gray',
-            backgroundColor: s.bgColor,
-            ...values,
-          },
+          justifyContent: values.justifyContent,
+          isBorder: values.isBorder,
         },
-        name,
+        name: pdata?.name,
         id: s.pointId,
         width: values.width,
         height: values.height,
@@ -39,23 +36,22 @@ export const calculatePoint = (values, x: number, y: number, name: string) => {
         disableAnchor: true,
         disableInput: true,
         lineWidth: 0,
+        attributeList: pdata?.preAttributeList,
       });
     });
   });
   return finalList;
 };
 
-export const calculatePointForList = (values, x: number, y: number, name: string) => {
+export const calculatePointForList = (values, x: number, y: number, pdata: object) => {
   const finalList: object[] = [];
   values?.stepId.forEach((t, index) => {
     const Y = y + index * (values.height + values.rowSpacing);
     finalList.push({
       data: {
         ...t,
-        initStyle: {
-          ...values,
-          borderBottom: '1px solid gray',
-        },
+        justifyContent: values.justifyContent,
+        isBorderBottom: values.isBorderBottom,
       },
       name: 'singleitem',
       id: t.pointId,
@@ -66,6 +62,7 @@ export const calculatePointForList = (values, x: number, y: number, name: string
       lineWidth: 0,
       x,
       y: Y,
+      attributeList: pdata?.preAttributeList,
     });
   });
   return finalList;

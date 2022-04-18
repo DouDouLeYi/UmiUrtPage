@@ -104,6 +104,7 @@ export default [
         height: 50,
         width: 200,
         justifyContent: 'space-between',
+        isBorderBottom: true,
       },
       attributeList: [
         {
@@ -149,6 +150,15 @@ export default [
           },
         },
         {
+          type: 'switch',
+          label: '是否存在下边框',
+          id: 'isBorderBottom',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
           type: 'trstep',
           id: 'stepId',
           label: 'table数据:',
@@ -171,6 +181,57 @@ export default [
               placeholder: '请输入右侧文本',
             },
           ],
+        },
+      ],
+      preAttributeList: [
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'switch',
+          label: '是否存在下边框',
+          id: 'isBorderBottom',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          label: '左侧文本',
+          id: 'leftText',
+          type: 'input',
+          span: 11,
+          key: 'leftText',
+          placeholder: '请输入左侧文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '左侧文本必须' }],
+          },
+        },
+        {
+          label: '左侧文本',
+          id: 'rightText',
+          type: 'input',
+          span: 11,
+          key: 'rightText',
+          placeholder: '请输入右侧文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '右侧文本必须' }],
+          },
         },
       ],
     },
@@ -210,6 +271,7 @@ export default [
         width: 200,
         bcKey: 'status',
         justifyContent: 'center',
+        isBorder: true,
       },
       staticParams: {
         modalWidth: 700,
@@ -277,6 +339,15 @@ export default [
             },
           ],
         },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
         /* {
           type: 'input',
           label: '背景取值key',
@@ -293,10 +364,10 @@ export default [
           rowConfig: [
             {
               label: '文本',
-              id: 'text',
+              id: 'rightText',
               type: 'input',
               span: 7,
-              key: 'text',
+              key: 'rightText',
               placeholder: '请输入文本',
             },
             {
@@ -309,11 +380,11 @@ export default [
             },
             {
               label: '背景颜色',
-              id: 'bgColor',
+              id: 'backgroundColor',
               type: 'input',
               span: 7,
               placeholder: '请输入背景颜色',
-              key: 'bgColor',
+              key: 'backgroundColor',
             },
           ],
         },
@@ -323,6 +394,68 @@ export default [
         //   id: 'colorConfig',
         //   span: 24,
         // },
+      ],
+      preAttributeList: [
+        {
+          label: '文本',
+          id: 'rightText',
+          type: 'input',
+          span: 7,
+          key: 'rightText',
+          placeholder: '请输入文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '文本必须' }],
+          },
+        },
+        {
+          label: '状态值',
+          id: 'status',
+          type: 'input',
+          span: 7,
+          placeholder: '请输入状态',
+          key: 'status',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态值必须' }],
+          },
+        },
+        {
+          label: '背景颜色',
+          id: 'backgroundColor',
+          type: 'input',
+          span: 7,
+          placeholder: '请输入背景颜色',
+          key: 'backgroundColor',
+          otherAttribute: {
+            rules: [{ required: true, message: '背景颜色必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
       ],
     },
   },
