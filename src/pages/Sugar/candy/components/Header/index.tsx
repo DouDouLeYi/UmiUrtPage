@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
-import { Divider, Dropdown, Upload } from 'antd';
+import { Divider, Dropdown, Select, Upload } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import {
   EnvironmentOutlined,
@@ -248,6 +248,16 @@ export default function Header(props: IHeaderProps) {
         <div />
       )}
       <div className={styles.header_right}>
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div className={styles.header_right_preview}>
+            <span>分图列表:</span>
+            <Select
+              placeholder={'请选择分图'}
+              style={{ minWidth: '120px', marginLeft: '10px' }}
+              size={'small'}
+            />
+          </div>
+        ) : null}
         <div className={styles.header_right_preview} onClick={handlePreview}>
           {pageState === PAGE_TYPE.EDIT ? '预览' : '返回'}
         </div>
