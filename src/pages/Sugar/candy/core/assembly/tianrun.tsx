@@ -1,8 +1,6 @@
-import { s8 } from '@topology/core';
-
 export default [
   {
-    name: '选择框',
+    name: '分图选择框',
     icon: 'icon-select',
     type: 'select',
     iconFamily: 'schemaform',
@@ -13,7 +11,7 @@ export default [
       locked: 1,
       text: '',
       rect: {
-        width: 120,
+        width: 128,
       },
       name: 'antdSelect',
       staticParams: {
@@ -32,6 +30,7 @@ export default [
           type: 'table',
           label: '数据',
           id: 'dataSource',
+          rowKey: 'value',
           columns: [
             {
               title: '属性值',
@@ -48,9 +47,9 @@ export default [
       initialValue: {
         isOverall: true,
         dataSource: [
-          { label: '主页', value: 'main' },
-          { label: '选项2', value: s8() },
-          { label: '选项3', value: s8() },
+          { label: '一次主接线图', value: 'main' },
+          { label: '遥测总览', value: 'lettering' },
+          { label: '通讯状态总览', value: 'communication' },
         ],
       },
     },
