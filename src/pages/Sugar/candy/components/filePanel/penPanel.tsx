@@ -6,12 +6,13 @@ import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab
 import EventTab from '@/pages/Sugar/candy/components/filePanel/components/eventTab';
 import StyleTab from '@/pages/Sugar/candy/components/filePanel/components/styleTab';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
-
+import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/animateTab';
 const TAB_TYPE = {
   STYLE: 'style',
   DATA: 'data',
   EVENT: 'event',
   STRUCT: 'struct',
+  ANIMATE: 'animate',
 };
 
 export default function PenPanel(props: PropsWithChildren<PanelProps>) {
@@ -20,6 +21,7 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
     { title: '外观', type: TAB_TYPE.STYLE },
     { title: '属性', type: TAB_TYPE.DATA },
     { title: '事件', type: TAB_TYPE.EVENT },
+    { title: '动效', type: TAB_TYPE.ANIMATE },
     { title: '结构', type: TAB_TYPE.STRUCT },
   ];
   return (
@@ -28,6 +30,7 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
       {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
       {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
       {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
+      {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
       {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
     </div>
   );
