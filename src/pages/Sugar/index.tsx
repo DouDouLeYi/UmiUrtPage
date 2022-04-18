@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState, useRef } from 'react';
 import { Container, LeftConfig, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/layouts/SugarLayout';
@@ -9,9 +9,15 @@ export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
 
+interface RefObject<T> {
+  readonly current: T | null;
+  readonly feachFolder: () => void;
+}
+
 export default function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
+  const LeftConfigRef = useRef<RefObject<() => void>>();
   config.setContext('edit');
   const [force, setForce] = useState(0);
   useMemo(() => {
@@ -57,7 +63,9 @@ export default function IndexPage(props: IPageProps) {
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
-
+  const hanldeFolder = () => {
+    LeftConfigRef?.current?.feachFolder();
+  };
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>
@@ -68,12 +76,13 @@ export default function IndexPage(props: IPageProps) {
           changePageState={changePageState}
           state={props.history.location.state}
           handleLoading={handleLoading}
+          hanldeFolder={hanldeFolder}
         />
         <div
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
-          <LeftConfig state={props.history.location.state} />
+          <LeftConfig ref={LeftConfigRef} state={props.history.location.state} />
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}

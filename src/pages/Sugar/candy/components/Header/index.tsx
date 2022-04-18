@@ -37,6 +37,7 @@ interface IHeaderProps {
   pageState?: PAGE_TYPE;
   state: IState | null | undefined;
   handleLoading: Function;
+  hanldeFolder: Function;
 }
 
 export default function Header(props: IHeaderProps) {
@@ -207,17 +208,20 @@ export default function Header(props: IHeaderProps) {
         return item;
       });
       if (pens?.length) {
-        const coutomRes: { index: number } | any = await savaCutom.show(sugarConfig.getFolder());
+        const folder = history.location.query;
+        const coutomRes: { index: number } | any = await savaCutom.show(folder);
         if (coutomRes?.index === 0) return;
         const paramCutom = {
-          id: s8(),
-          ...(sugarConfig.getFolder() || {}),
+          ...(folder || {}),
           pens: newPens,
           coutomName: coutomRes.cutomName,
         };
         const request = await setCutom(paramCutom);
         if (request?.statusCode === HttpCode.SUCCESS) {
-          sugarConfig.setFolder();
+          props.hanldeFolder();
+          history.push({
+            pathname: history.location.pathname,
+          });
         } else {
           tMessage.error(request.message || '保存失败');
         }

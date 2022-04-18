@@ -1,4 +1,5 @@
 import request from '#/utils/request';
+import { s8 } from '@topology/core';
 
 /**
  * 点位信息列表
@@ -698,7 +699,7 @@ export async function getCutom() {
  * @returns
  */
 export async function setCutom(params) {
-  if (!params.name)
+  if (!params.folder)
     return {
       statusCode: '1001',
       message: '请选择需要添加的文件夹',
@@ -707,9 +708,9 @@ export async function setCutom(params) {
   const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
   if (!params.id) {
     folderList.forEach((v) => {
-      if (v.name === params.name) {
+      if (v.folder === params.folder) {
         v.list.push({
-          id: params.id,
+          id: s8(),
           pens: params.pens,
           name: params.coutomName,
         });
@@ -722,7 +723,7 @@ export async function setCutom(params) {
   } else {
     // 修改组件
     folderList.forEach((v) => {
-      if (v.name === params.name) {
+      if (v.folder === params.folder) {
         v.list.forEach((item) => {
           if (item.id === params.id) {
             item.pens = params.pens;
@@ -745,7 +746,7 @@ export async function setCutom(params) {
 export async function removeCutom(params) {
   const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
   folderList.forEach((cur) => {
-    if (cur.name === params.name) {
+    if (cur.folder === params.folder) {
       cur.list.forEach((v, i) => {
         if (v.id === params.id) {
           cur.list.splice(i, 1);
@@ -786,16 +787,16 @@ export async function getFolder() {
  * 新建文件夹
  * @returns
  */
-export async function addFolder(name) {
+export async function addFolder(folder) {
   const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  const folderName = folderList.find((item) => item.name === name);
+  const folderName = folderList.find((item) => item.folder === folder);
   if (folderName) {
     return {
       statusCode: '1001',
-      message: `${name}已存在`,
+      message: `${folder}已存在`,
     };
   } else {
-    folderList.push({ name, list: [] });
+    folderList.push({ folder, list: [] });
     sessionStorage.setItem('folder', JSON.stringify(folderList));
     return {
       statusCode: '1000',
@@ -809,14 +810,14 @@ export async function addFolder(name) {
  */
 export async function removeFolder(params) {
   const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  const folderItem = folderList.find((item) => item.name === params.name).list;
+  const folderItem = folderList.find((item) => item.folder === params.folder).list;
   if (folderItem?.length) {
     return {
       statusCode: '1001',
       message: '文件夹必须为空',
     };
   } else {
-    const newFolderList = folderList.filter((item) => item.name !== params.name);
+    const newFolderList = folderList.filter((item) => item.folder !== params.folder);
     sessionStorage.setItem('folder', JSON.stringify(newFolderList));
     return {
       statusCode: '1000',

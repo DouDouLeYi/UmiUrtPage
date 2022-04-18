@@ -9,16 +9,12 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-// import { register as registerEcharts } from '@topology/chart-diagram';
-import { formPens } from '@topology/form-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
 import registerNode from '../candy/plugs/registerNode';
-import { Table } from 'antd';
-import CustomTable from '@/pages/Sugar/candy/registerComp/customTable';
+
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
-import ListItem from '../candy/registerComp/ListItem';
 import SingleItem from '../candy/registerComp/SingleItem';
 import ReturnButton from '../candy/registerComp/ReturnButton';
 
@@ -71,7 +67,6 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
-  public folderData: any = null;
   setContext(c: ContextProps) {
     this.context = c;
   }
@@ -131,11 +126,8 @@ export class UserConfig {
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
     this.topology?.register({
-      antdTable: registerNode(Table),
-      customTable: registerNode(CustomTable),
       antdSelect: registerNode(AntdSelect),
       returnButton: registerNode(ReturnButton),
-      listitem: registerNode(ListItem),
       singleitem: registerNode(SingleItem),
     });
   };
@@ -196,6 +188,14 @@ export class UserConfig {
       case 'rotatePens':
         this.rightForceUpdate();
         break;
+      case 'delete':
+        let array = data
+          .filter((n) => (n.locked ?? 0) !== 0)
+          .map((m) => {
+            return { ...m, locked: 0 };
+          });
+        this.topology?.delete(array);
+        break;
       default:
         break;
     }
@@ -251,16 +251,6 @@ export class UserConfig {
     // @ts-ignore
     obj[this.currentId] = topologyData.pens || [];
     return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
-  }
-  setFolder(name: string | undefined = '', id: string = '', cutomName: string = '') {
-    this.folderData = {
-      name,
-      id,
-      cutomName,
-    };
-  }
-  getFolder() {
-    return this.folderData;
   }
   setSelectValue(c: string) {
     this.selectValue = c;

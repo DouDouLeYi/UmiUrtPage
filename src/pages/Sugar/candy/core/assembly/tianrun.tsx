@@ -69,27 +69,36 @@ export default [
   {
     name: '返回按钮',
     icon: 'icon-fanhui',
-    type: 'react',
+    type: 'returnBtn',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
-      disableAnchor: true,
       lineWidth: 0,
       text: '',
       rect: {
-        width: 130,
-        height: 35,
+        width: 155,
+        height: 30,
       },
+      initialValue: {
+        dataSource: '返回一次主接线图',
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '按钮内容',
+          id: 'dataSource',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入按钮内容' }],
+          },
+        },
+      ],
       name: 'returnButton',
-      data: {
-        dataSource: '一次性接线图',
-      },
     },
   },
   {
     name: '列表组',
     icon: 'icon-list',
-    type: 'react',
+    type: 'listItem',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
