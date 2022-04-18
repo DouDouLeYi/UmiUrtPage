@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Button, Table } from 'antd';
+import { Button } from 'antd';
+import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
 
@@ -24,7 +25,20 @@ const TRTable = (props: Iprops) => {
     <BaseComponent {...props}>
       {/* <Button onClick={() => setData()}>测试修改数据</Button>
       <p>我还有其他组件,我也受表单域</p> */}
-      <Table size={'small'} columns={props.columns} dataSource={data || []} />
+      <AntdBaseTable
+        className={['compact'].join(' ')}
+        columns={props.columns ?? []}
+        dataSource={data ?? []}
+        defaultColumnWidth={200}
+        pagination={false}
+        useVirtual={true}
+        style={{ height: 200, overflow: 'auto' }}
+        components={{
+          Cell: (row) => {
+            return <td>{row.row[row.column.code]}</td>;
+          },
+        }}
+      />
     </BaseComponent>
   );
 };

@@ -33,13 +33,14 @@ export default [
           rowKey: 'value',
           columns: [
             {
-              title: '属性值',
-              dataIndex: 'label',
+              name: '属性值',
+              code: 'label',
+              width: 100,
             },
             {
-              title: '属性ID',
-              dataIndex: 'value',
-              editable: false,
+              name: '属性ID',
+              code: 'value',
+              width: 150,
             },
           ],
         },
