@@ -925,17 +925,6 @@ SysAssems.map((item) => {
           },
           attributeList: [
             {
-              type: 'label',
-              label: '类型',
-              id: 'typeName',
-            },
-            {
-              type: 'label',
-              label: '点位类别',
-              id: '_typename',
-              defaultValue: true,
-            },
-            {
               type: 'input',
               label: '设备编号',
               id: 'deviceId',
