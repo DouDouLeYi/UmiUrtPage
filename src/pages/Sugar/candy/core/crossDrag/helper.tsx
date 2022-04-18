@@ -23,8 +23,12 @@ export const calculatePoint = (values, x: number, y: number, name: string) => {
       const Y = y + rowNum * (values.height + values.rowSpacing);
       finalList.push({
         data: {
-          ...values, // 组件属性
           ...s,
+          initStyle: {
+            border: '1px solid gray',
+            backgroundColor: s.bgColor,
+            ...values,
+          },
         },
         name,
         id: s.pointId,
@@ -36,6 +40,32 @@ export const calculatePoint = (values, x: number, y: number, name: string) => {
         disableInput: true,
         lineWidth: 0,
       });
+    });
+  });
+  return finalList;
+};
+
+export const calculatePointForList = (values, x: number, y: number, name: string) => {
+  const finalList: object[] = [];
+  values?.stepId.forEach((t, index) => {
+    const Y = y + index * (values.height + values.rowSpacing);
+    finalList.push({
+      data: {
+        ...t,
+        initStyle: {
+          ...values,
+          borderBottom: '1px solid gray',
+        },
+      },
+      name: 'singleitem',
+      id: t.pointId,
+      width: values.width,
+      height: values.height,
+      disableAnchor: true,
+      disableInput: true,
+      lineWidth: 0,
+      x,
+      y: Y,
     });
   });
   return finalList;

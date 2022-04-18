@@ -98,6 +98,81 @@ export default [
         height: 50,
       },
       name: 'listitem',
+      batchaddPens: true,
+      initialValue: {
+        rowSpacing: 0,
+        height: 50,
+        width: 200,
+        justifyContent: 'space-between',
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'trstep',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          rowConfig: [
+            {
+              label: '左侧文本',
+              id: 'leftText',
+              type: 'input',
+              span: 11,
+              key: 'leftText',
+              placeholder: '请输入左侧文本',
+            },
+            {
+              label: '左侧文本',
+              id: 'rightText',
+              type: 'input',
+              span: 11,
+              key: 'rightText',
+              placeholder: '请输入右侧文本',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -134,6 +209,7 @@ export default [
         height: 50,
         width: 200,
         bcKey: 'status',
+        justifyContent: 'center',
       },
       staticParams: {
         modalWidth: 700,
@@ -182,6 +258,24 @@ export default [
           otherAttribute: {
             rules: [{ required: true, message: '宽必须' }],
           },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
         },
         /* {
           type: 'input',

@@ -14,7 +14,7 @@ const StyleObj = {
 };
 
 const SingleItem = (props) => {
-  const { propsStyle, text, status, style } = props;
+  const { propsStyle, leftText, status, style, rightText, initStyle } = props;
 
   const obj = {};
   Object.keys(StyleObj).forEach((s) => {
@@ -27,10 +27,10 @@ const SingleItem = (props) => {
     <div
       className={styles.listwrap}
       style={{
-        border: '1px solid gray',
         ...propsStyle,
         ...style,
         ...obj,
+        ...initStyle,
       }}
     >
       <span
@@ -38,14 +38,16 @@ const SingleItem = (props) => {
           marginRight: '10px',
         }}
       >
-        <img
-          style={{ cursor: 'pointer' }}
-          className={style.img}
-          src={status === '1' ? voice_icon_mute : voice_icon}
-        />
-        {status || '1'}
+        {!leftText && (
+          <img
+            style={{ cursor: 'pointer' }}
+            className={style.img}
+            src={status === '1' ? voice_icon_mute : voice_icon}
+          />
+        )}
+        {leftText}
       </span>
-      <span>{text || '暂无'}</span>
+      <span>{rightText || '暂无'}</span>
     </div>
   );
 };

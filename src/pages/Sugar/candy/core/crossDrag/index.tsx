@@ -12,7 +12,7 @@ import _ from 'lodash';
 import { deepClone } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
-import { calculatePoint } from './helper';
+import { calculatePoint, calculatePointForList } from './helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -46,6 +46,9 @@ async function resolveDrop(
       if (item?.data?.name === 'singleitem') {
         // @ts-ignore
         penList = calculatePoint(res?.data, x, y, item?.data?.name);
+      } else if (item?.data?.name === 'listitem') {
+        // @ts-ignore
+        penList = calculatePointForList(res?.data, x, y, item?.data?.name);
       }
       canvas?.addPens(penList);
       return;
