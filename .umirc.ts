@@ -1,19 +1,18 @@
 import { defineConfig } from 'umi';
 const packageName = require('./package.json').name;
-import routes from "./config/routes";
-import proxy from "./config/proxy";
-import {webpackPlugin} from "./config/webpackPlugin";
+import routes from './config/routes';
+import proxy from './config/proxy';
+import { webpackPlugin } from './config/webpackPlugin';
 
 const { NODE_ENV, TERMINAL_ENV, CLIENT_ENV } = process.env;
 
-const IS_PRODUCTION =  NODE_ENV === 'production';
+const IS_PRODUCTION = NODE_ENV === 'production';
 
 export default defineConfig({
   qiankun: {
-    slave: {
-    },
+    slave: {},
   },
-  antd:{},
+  antd: {},
   dva: {
     hmr: true,
   },
@@ -23,24 +22,24 @@ export default defineConfig({
     antd: true,
     baseNavigator: true,
   },
-  define:{
-    TERMINAL_ENV:TERMINAL_ENV||"SUB",
-    CLIENT_ENV:CLIENT_ENV,
-    "process.env.CLIENT_ENV": CLIENT_ENV
+  define: {
+    TERMINAL_ENV: TERMINAL_ENV || 'SUB',
+    CLIENT_ENV: CLIENT_ENV,
+    'process.env.CLIENT_ENV': CLIENT_ENV,
   },
   alias: {
-    "#": '/src/tool',
+    '#': '/src/tool',
   },
   ignoreMomentLocale: true,
-  mountElementId:`${packageName}`,
+  mountElementId: `${packageName}`,
   routes,
   proxy,
-  base:`/saas/child/${packageName}`,
-  hash:true,
+  base: `/saas/child/${packageName}`,
+  hash: true,
   publicPath: `/saas/child/${packageName}/`, //这里打包地址都要基于主应用的中注册的entry值
   fastRefresh: {},
-  inlineLimit:3000,
-  webpack5:{},
+  inlineLimit: 3000,
+  webpack5: {},
   dynamicImport: {
     loading: '@/components/PageLoading/index',
   },
@@ -79,24 +78,28 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/font_2411184_5im4n47uyp.css',
-    }
+      href: 'https://at.alicdn.com/t/font_2411184_7sppz4phh93.css',
+    },
   ],
-  runtimePublicPath:true,
+  runtimePublicPath: true,
   // chunks:['vendors', 'umi',],
   esbuild: {},
   outputPath: `/${packageName}`,
   // chainWebpack:webpackPlugin
-  externals:IS_PRODUCTION?{
-    'jspdf':'jspdf',
-    'react': 'React',
-    'react-dom': 'ReactDOM',
-    'echarts':'echarts'
-  }:{},
-  scripts: IS_PRODUCTION?[
-    'https://static-pre.gw-greenenergy.com/react.production.min.js',
-    'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',
-    'https://static-pre.gw-greenenergy.com/react-router-dom.min.js',
-    'https://static-pre.gw-greenenergy.com/echarts.min.js'
-  ]:[]
+  externals: IS_PRODUCTION
+    ? {
+        jspdf: 'jspdf',
+        react: 'React',
+        'react-dom': 'ReactDOM',
+        echarts: 'echarts',
+      }
+    : {},
+  scripts: IS_PRODUCTION
+    ? [
+        'https://static-pre.gw-greenenergy.com/react.production.min.js',
+        'https://static-pre.gw-greenenergy.com/react-dom.production.min.js',
+        'https://static-pre.gw-greenenergy.com/react-router-dom.min.js',
+        'https://static-pre.gw-greenenergy.com/echarts.min.js',
+      ]
+    : [],
 });

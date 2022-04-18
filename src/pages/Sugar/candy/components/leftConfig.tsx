@@ -14,7 +14,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig } from '@/services/sugar.js';
 import { PlusSquareOutlined } from '#/utils/antdIcons.js';
 import NewFolder from './newFolder';
-import { FormOutlined, DeleteOutlined } from '#/utils/antdIcons.js';
+import { FormOutlined, DeleteOutlined, EyeOutlined } from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
 import { config } from '@/layouts/SugarLayout';
 import type { Pen } from '@topology/core';
@@ -97,25 +97,34 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     }
   };
 
+  // 文件名
   const onHeader = (folder: string) => {
     return (
       <div className={'folder_tabpan_header'}>
-        <Tooltip title={folder}>
-          <span
-            style={{
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {folder}
-          </span>
-        </Tooltip>
+        <div>
+          <i className={`schemaform iconfont icon-wenjianjia`} title={'修改组件'} />
+          <Tooltip title={folder}>
+            <span
+              style={{
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {folder}
+            </span>
+          </Tooltip>
+        </div>
         {!props.state ? (
           <div className={'folder_tabpan_header_icons'}>
             <Tooltip title="创建组件">
-              <FormOutlined
-                style={{ paddingLeft: '5px' }}
+              <i
+                className={`schemaform iconfont icon-xinjianmulu`}
+                style={{
+                  paddingLeft: '5px',
+                  fontSize: '13px',
+                  color: '#262626',
+                }}
                 onClick={(e: { stopPropagation: () => void }) => {
                   createComponents(folder);
                   e.stopPropagation();
@@ -147,9 +156,9 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       </div>
     );
   };
+
   // 创建组件
   const createComponents = async (folder: string) => {
-    console.log(history);
     if (config?.topology?.store.data.pens.length) {
       const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
       if ((obj as any).index === 1) {
@@ -199,26 +208,34 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     }
   };
   // 修改组件
-  const modifyComponents = (pens: Pen[], folder: string, id: string, cutomName: string) => {
+  const modifyComponents = (
+    pens: Pen[],
+    folder: string,
+    id: string,
+    cutomName: string,
+    key: 'view' | 'modify',
+  ) => {
     config.getTopology()?.clear();
     config.getTopology()?.render(Infinity);
+    // config.getTopology()?.delete([], true);
     config.getTopology()?.canvas.addPens(pens);
-    history.push({
-      pathname: history.location.pathname,
-      query: {
-        folder: folder,
-        id,
-        cutomName,
-      },
-    });
+    if (key === 'modify') {
+      history.push({
+        pathname: history.location.pathname,
+        query: {
+          folder: folder,
+          id,
+          cutomName,
+        },
+      });
+    } else {
+      history.push({
+        pathname: history.location.pathname,
+      });
+    }
   };
   return (
-    <Tabs
-      defaultActiveKey="1"
-      className={styles.baseTabs}
-      destroyInactiveTabPane={true}
-      onChange={changeTabs}
-    >
+    <Tabs defaultActiveKey="1" className={styles.baseTabs} onChange={changeTabs}>
       <TabPane tab="系统组件" key="1">
         <div className={styles.ly_left_render}>
           {assetList.map((m) => {
@@ -264,8 +281,8 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         <div className={styles.cutom_tabPane}>
           {!props.state ? (
             <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
-              <PlusSquareOutlined style={{ marginRight: '5px' }} />
               <span>新建文件夹</span>
+              <PlusSquareOutlined />
             </div>
           ) : null}
           {folderList.map((n) => {
@@ -280,14 +297,30 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                           className={styles.cutom_tabPane_group_list_item}
                           {...dragEventResolve(m)}
                         >
-                          <span>{m.name}</span>
+                          <div className={styles.cutom_tabPane_group_list_item_container}>
+                            <span className={styles.cutom_tabPane_group_list_item_container_img}>
+                              {m.name}
+                            </span>
+                          </div>
                           {!props.state ? (
                             <div className={styles.cutom_tabPane_group_list_item_icons}>
+                              <Tooltip title="查看组件">
+                                <EyeOutlined
+                                  style={{ paddingLeft: '5px' }}
+                                  onClick={(e: { stopPropagation: () => void }) => {
+                                    modifyComponents(m.pens, n.folder, m.id, m.name, 'view');
+                                    e.stopPropagation();
+                                  }}
+                                />
+                              </Tooltip>
                               <Tooltip title="修改组件">
                                 <FormOutlined
-                                  style={{ paddingLeft: '5px' }}
+                                  style={{
+                                    paddingLeft: '5px',
+                                    color: '#b3b3b3',
+                                  }}
                                   onClick={() => {
-                                    modifyComponents(m.pens, n.folder, m.id, m.name);
+                                    modifyComponents(m.pens, n.folder, m.id, m.name, 'modify');
                                   }}
                                 />
                               </Tooltip>

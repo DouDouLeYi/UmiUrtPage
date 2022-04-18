@@ -110,8 +110,11 @@
   width: 250px;
   &_new_folder {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-top: 12px;
-    padding-left: 16px;
+    padding: 0 16px;
     &:hover {
       color: #1890ff;
       cursor: pointer;
@@ -123,25 +126,35 @@
     grid-column-gap: 10px;
     grid-template-columns: repeat(2, 1fr);
     &_item {
-      position: relative;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       height: 104px;
+      overflow: hidden;
       border: 1px solid #b3b3b3;
-      &_icons {
-        position: absolute;
-        top: 0;
-        right: 0;
-        color: transparent;
-      }
       &:hover {
-        color: #1890ff;
-        border-color: #1890ff;
-        box-shadow: 5px 5px 5px #969696;
         .cutom_tabPane_group_list_item_icons {
-          color: #1890ff;
+          height: 25px;
+          transition: all 0.3s;
         }
+      }
+      &_container {
+        display: flex;
+        flex-grow: 1;
+        width: 100%;
+        padding: 5px;
+        &_img {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          background-color: #efefef;
+        }
+      }
+      &_icons {
+        height: 0;
+        margin-right: 5px;
+        color: #b3b3b3;
+        text-align: right;
       }
     }
   }
@@ -150,9 +163,8 @@
   :global {
     .ant-collapse-header {
       &:hover {
-        color: #1890ff;
         .folder_tabpan_header_icons {
-          color: #1890ff;
+          display: block;
         }
       }
       .folder_tabpan_header {
@@ -161,7 +173,9 @@
         justify-content: space-between;
         width: 100%;
         &_icons {
-          color: transparent;
+          // display: flex;
+          // align-items: center;
+          display: block;
           white-space: nowrap;
         }
       }
