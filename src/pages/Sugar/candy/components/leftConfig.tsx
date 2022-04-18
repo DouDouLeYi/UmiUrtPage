@@ -3,7 +3,7 @@
  * @Date 2022-02-21 12:52:05
  * @FilePath /Users/yangli/topology-react/src/sugar/components/leftConfig.tsx
  */
-import React, { useState } from 'react';
+import React, { useState, useImperativeHandle, forwardRef } from 'react';
 import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
@@ -18,6 +18,8 @@ import { FormOutlined, DeleteOutlined } from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
 import { config } from '@/layouts/SugarLayout';
 import type { Pen } from '@topology/core';
+import alert from '@/pages/TransformerDistribution/components/Alert';
+import { history } from 'umi';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -32,12 +34,19 @@ interface ILeftConfigPorops {
   state: IState | null | undefined;
 }
 
-function LeftConfig(props: ILeftConfigPorops) {
+function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      feachFolder,
+    };
+  });
+
   const onFetchConfig = async () => {
     const res = iconfontConfig();
     const array = assetList.map((n: { name: string }) => {
@@ -88,10 +97,10 @@ function LeftConfig(props: ILeftConfigPorops) {
     }
   };
 
-  const onHeader = (name: string) => {
+  const onHeader = (folder: string) => {
     return (
       <div className={'folder_tabpan_header'}>
-        <Tooltip title={name}>
+        <Tooltip title={folder}>
           <span
             style={{
               overflow: 'hidden',
@@ -99,7 +108,7 @@ function LeftConfig(props: ILeftConfigPorops) {
               textOverflow: 'ellipsis',
             }}
           >
-            {name}
+            {folder}
           </span>
         </Tooltip>
         {!props.state ? (
@@ -108,7 +117,7 @@ function LeftConfig(props: ILeftConfigPorops) {
               <FormOutlined
                 style={{ paddingLeft: '5px' }}
                 onClick={(e: { stopPropagation: () => void }) => {
-                  createComponents(name);
+                  createComponents(folder);
                   e.stopPropagation();
                 }}
               />
@@ -118,7 +127,7 @@ function LeftConfig(props: ILeftConfigPorops) {
                 placement="rightTop"
                 title="确定删除吗？"
                 onConfirm={(e) => {
-                  deleteFolder(name);
+                  deleteFolder(folder);
                   (e as any).stopPropagation();
                 }}
                 onCancel={(e) => {
@@ -139,15 +148,35 @@ function LeftConfig(props: ILeftConfigPorops) {
     );
   };
   // 创建组件
-  const createComponents = (name: string) => {
-    config.setFolder(name);
-    config.getTopology()?.clear();
-    config.getTopology()?.render(Infinity);
+  const createComponents = async (folder: string) => {
+    console.log(history);
+    if (config?.topology?.store.data.pens.length) {
+      const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+      if ((obj as any).index === 1) {
+        config.getTopology()?.clear();
+        config.getTopology()?.render(Infinity);
+        history.push({
+          pathname: history.location.pathname,
+          query: {
+            folder: folder,
+          },
+        });
+      }
+    } else {
+      config.getTopology()?.clear();
+      config.getTopology()?.render(Infinity);
+      history.push({
+        pathname: history.location.pathname,
+        query: {
+          folder: folder,
+        },
+      });
+    }
   };
   // 删除文件夹
-  const deleteFolder = async (name: string) => {
+  const deleteFolder = async (folder: string) => {
     const params = {
-      name,
+      folder,
     };
     const res = await removeFolder(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -157,9 +186,9 @@ function LeftConfig(props: ILeftConfigPorops) {
     }
   };
   // 删除组合组件
-  const deleteCutom = async (name: string, id: string) => {
+  const deleteCutom = async (folder: string, id: string) => {
     const params = {
-      name,
+      folder,
       id,
     };
     const res = await removeCutom(params);
@@ -170,11 +199,18 @@ function LeftConfig(props: ILeftConfigPorops) {
     }
   };
   // 修改组件
-  const modifyComponents = (pens: Pen[], name: string, id: string, cutomName: string) => {
+  const modifyComponents = (pens: Pen[], folder: string, id: string, cutomName: string) => {
     config.getTopology()?.clear();
     config.getTopology()?.render(Infinity);
     config.getTopology()?.canvas.addPens(pens);
-    config.setFolder(name, id, cutomName);
+    history.push({
+      pathname: history.location.pathname,
+      query: {
+        folder: folder,
+        id,
+        cutomName,
+      },
+    });
   };
   return (
     <Tabs
@@ -232,11 +268,10 @@ function LeftConfig(props: ILeftConfigPorops) {
               <span>新建文件夹</span>
             </div>
           ) : null}
-
           {folderList.map((n) => {
             return (
-              <Collapse key={n.name} ghost expandIconPosition="right">
-                <Panel header={onHeader(n.name)} key="1" className={styles.my_panel}>
+              <Collapse key={n.folder} ghost expandIconPosition="right">
+                <Panel header={onHeader(n.folder)} key="1" className={styles.my_panel}>
                   <div className={styles.cutom_tabPane_group_list}>
                     {n.list.map((m) => {
                       return (
@@ -252,7 +287,7 @@ function LeftConfig(props: ILeftConfigPorops) {
                                 <FormOutlined
                                   style={{ paddingLeft: '5px' }}
                                   onClick={() => {
-                                    modifyComponents(m.pens, n.name, m.id, m.name);
+                                    modifyComponents(m.pens, n.folder, m.id, m.name);
                                   }}
                                 />
                               </Tooltip>
@@ -261,7 +296,7 @@ function LeftConfig(props: ILeftConfigPorops) {
                                   placement="rightTop"
                                   title="确定删除吗？"
                                   onConfirm={() => {
-                                    deleteCutom(n.name, m.id);
+                                    deleteCutom(n.folder, m.id);
                                   }}
                                   onCancel={(e) => {
                                     (e as any).stopPropagation();
@@ -288,4 +323,4 @@ function LeftConfig(props: ILeftConfigPorops) {
   );
 }
 
-export default LeftConfig;
+export default forwardRef(LeftConfig);
