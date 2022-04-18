@@ -85,6 +85,11 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
     }
     if (!pens?.length) return;
     if (propsType === 'many') {
+      if (type === FLOAT_ID_ENUM.delete) {
+        for (const item of pens) {
+          item.locked = 0;
+        }
+      }
       topology[type](pens);
     } else if (propsType === 'single') {
       for (const item of pens) {

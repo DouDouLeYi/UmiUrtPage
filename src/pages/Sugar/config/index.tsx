@@ -195,6 +195,14 @@ export class UserConfig {
       case 'rotatePens':
         this.rightForceUpdate();
         break;
+      case 'delete':
+        let array = data
+          .filter((n) => (n.locked ?? 0) !== 0)
+          .map((m) => {
+            return { ...m, locked: 0 };
+          });
+        this.topology?.delete(array);
+        break;
       default:
         break;
     }
