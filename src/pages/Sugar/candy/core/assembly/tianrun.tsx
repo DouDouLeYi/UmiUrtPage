@@ -69,7 +69,7 @@ export default [
   {
     name: '返回按钮',
     icon: 'icon-fanhui',
-    type: 'react',
+    type: 'returnBtn',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
@@ -98,7 +98,7 @@ export default [
   {
     name: '列表组',
     icon: 'icon-list',
-    type: 'react',
+    type: 'listItem',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
