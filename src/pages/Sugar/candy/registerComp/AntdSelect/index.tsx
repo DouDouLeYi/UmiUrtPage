@@ -12,18 +12,22 @@ interface antdSelectType {
 
 const AntdSelect: React.FC<antdSelectType> = (props) => {
   const { dataSource = [], operation = 'partition' } = props;
-  useEffect(() => {}, [dataSource]);
-  const handleChange = (value: string): void => {
+  const [selectValue, setSelectValue] = useState('main');
+
+  const onSelect = (value: string) => {
     if (operation === 'partition') {
-      config.onChangeTopologyData(value, true);
+      config.onChangeTopologyData(value);
+      if (selectValue !== value) {
+        setSelectValue(value);
+      }
     }
   };
   return (
     <div className={styles.selectContainer}>
       <Select
-        onChange={handleChange}
+        onSelect={onSelect}
         className={styles.select}
-        defaultValue={dataSource[0].label}
+        value={dataSource.filter((item) => item.value === config.getSelectValue())[0].value}
         dropdownClassName={styles.dropddown}
         dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
       >
