@@ -29,17 +29,6 @@ export default [
           },
         },
         {
-          type: 'select',
-          label: '下拉框测试',
-          id: 'test',
-          isAskServece: false,
-          options: [{ value: '1', label: 'kkkk' }],
-          optionsField: {
-            cValue: 'value',
-            cLabel: 'label',
-          },
-        },
-        {
           type: 'table',
           label: '数据',
           id: 'dataSource',
