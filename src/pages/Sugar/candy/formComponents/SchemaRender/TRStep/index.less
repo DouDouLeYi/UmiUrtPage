@@ -1,0 +1,121 @@
+.stepBox {
+  width: 100%;
+  :global {
+    .ant-space-item {
+      flex: 1;
+    }
+  }
+  .clickComp {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 32px;
+    padding: 0 11px;
+    color: #1f1f1f;
+    font-size: 12px;
+    border: 1px solid #d9d9d9;
+    cursor: pointer;
+    .rightIcon {
+      width: 16px;
+      height: 16px;
+    }
+    .leftTextEllipsis {
+      width: 100%;
+      max-width: 1000px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .placeholder {
+      // width: 100%;
+      flex: 0 0 calc(100% - 20px);
+      overflow: hidden;
+      color: rgba(191, 191, 191, 1);
+      font-size: 14px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+  .labelBox {
+    padding-left: 0;
+    line-height: 32px;
+  }
+  .labelBoxRequired {
+    padding-left: 10px;
+    line-height: 32px;
+  }
+  .empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .title {
+    margin-bottom: 22px;
+    color: #888e95;
+    font-size: 14px;
+  }
+
+  .content {
+    display: flex;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .contentRow {
+    display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
+
+    .item {
+      padding-right: 16px;
+    }
+
+    .item:nth-last-of-type(1) {
+      padding-right: 0;
+    }
+  }
+
+  .delete {
+    display: flex;
+    padding-top: 7px;
+    //align-items: center;
+    padding-left: 17px;
+    .deleteBtn {
+      flex-shrink: 0;
+      color: #acb1c1;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  }
+  .addButton {
+    color: #1e7ce8;
+    font-size: 16px;
+    cursor: pointer;
+    .addIcon {
+      margin-right: 10px;
+      color: #1e7ce8;
+      font-size: 18px;
+    }
+  }
+  .pagination {
+    display: flex;
+    justify-content: flex-end;
+    :global(.ant-select) {
+      width: auto !important;
+    }
+  }
+}
+
+.tRStepSelect {
+  .option {
+    :global {
+      .ant-select-item-option-content {
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+  }
+}

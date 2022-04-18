@@ -12,6 +12,7 @@ interface ModalRenderProps {
   column: any[];
   initialValue: object;
   onPress?: (params: any) => void;
+  modalWidth?: number | string;
 }
 
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
@@ -43,7 +44,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     <Modal
       title={'属性配置'}
       className={styles.tr_modal}
-      width={600}
+      width={props.modalWidth || 600}
       centered={true}
       maskClosable={false}
       visible={visible}

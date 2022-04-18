@@ -115,69 +115,117 @@ export default [
         height: 50,
       },
       name: 'singleitem',
+      batchaddPens: true,
       data: {},
-
       initialValue: {
         dataSource: [
           {
-            label: 'ces',
-            value: '111',
+            status: '1',
+            bc: 'red',
+          },
+          {
+            status: '2',
+            bc: 'green',
           },
         ],
-        isOverall: true,
         colNum: 2,
         colSpacing: 18,
-        height: 200,
-        width: 50,
+        rowSpacing: 18,
+        height: 50,
+        width: 200,
+        bcKey: 'status',
       },
       attributeList: [
         {
           type: 'input',
           label: '一行几列',
           id: 'colNum',
-          rules: [{ required: true, message: '一行几列必须' }],
+          otherAttribute: {
+            rules: [{ required: true, message: '一行几列必须' }],
+          },
+        },
+        {
+          type: 'br',
+          id: 'xx',
         },
         {
           type: 'input',
           label: '列间距',
           id: 'colSpacing',
-          rules: [{ required: true, message: '列间距必须' }],
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
         },
         {
           type: 'input',
           label: '长',
           id: 'width',
-          rules: [{ required: true, message: '长必须' }],
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
         },
         {
           type: 'input',
           label: '宽',
           id: 'height',
-          rules: [{ required: true, message: '宽必须' }],
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
         },
+        /* {
+          type: 'input',
+          label: '背景取值key',
+          id: 'bcKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '背景取值key必须' }],
+          },
+        }, */
         {
-          type: 'switch',
-          label: '是否在全部分图中显示',
-          id: 'isOverall',
-          defaultValue: true,
-          rules: [{ required: true, message: '宽必须' }],
-        },
-        {
-          type: 'table',
-          label: '数据',
-          id: 'dataSource',
-          columns: [
+          type: 'trstep',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          rowConfig: [
             {
-              title: '属性值',
-              dataIndex: 'label',
+              label: '文本',
+              id: 'text',
+              type: 'input',
+              span: 11,
+              key: 'text',
+              placeholder: '请输入文本',
             },
             {
-              title: '属性ID',
-              dataIndex: 'value',
-              editable: false,
+              label: '状态值',
+              id: 'status',
+              type: 'input',
+              span: 11,
+              placeholder: '请输入状态',
+              key: 'status',
+            },
+            {
+              label: '背景颜色',
+              id: 'bgColor',
+              type: 'input',
+              span: 11,
+              placeholder: '请输入背景颜色',
+              key: 'bgColor',
             },
           ],
         },
+        // {
+        //   type: 'colorconfigtable',
+        //   label: '颜色配置',
+        //   id: 'colorConfig',
+        //   span: 24,
+        // },
       ],
     },
   },

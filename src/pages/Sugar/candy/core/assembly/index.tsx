@@ -10,6 +10,7 @@ export interface AssemblyItemDataProps {
   attributeList?: any[];
   staticParams?: object;
   initialValue?: object;
+  batchaddPens?: boolean;
 }
 
 export interface AssemblyItemProps {

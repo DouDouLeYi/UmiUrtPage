@@ -12,6 +12,7 @@ import _ from 'lodash';
 import { deepClone } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
+import { calculatePoint } from './helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -38,6 +39,15 @@ async function resolveDrop(
     });
     // @ts-ignore
     if (res?.index === 0) {
+      return;
+    }
+    if (item?.data?.batchaddPens) {
+      let penList = [];
+      if (item?.data?.name === 'singleitem') {
+        // @ts-ignore
+        penList = calculatePoint(res?.data, x, y, item?.data?.name);
+      }
+      canvas?.addPens(penList);
       return;
     }
     // @ts-ignore

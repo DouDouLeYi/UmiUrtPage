@@ -56,7 +56,10 @@ const FormComponents = React.forwardRef(
     const _onRenderSchema = (n: nParams) => {
       const ItemComponent = Assembly_FILIATION[n.type];
       // 传入属性参数等
-      return <ItemComponent {...n} formContext={props.formContext} form={form} />;
+      if (ItemComponent) {
+        return <ItemComponent {...n} formContext={props.formContext} form={form} />;
+      }
+      return '';
     };
     return (
       <React.Fragment>
@@ -67,7 +70,11 @@ const FormComponents = React.forwardRef(
                 <Col
                   key={n.id}
                   className={styles.form_cell}
-                  span={props.formContext === 'preview' || ['table'].includes(n.type) ? 24 : 12}
+                  span={
+                    props.formContext === 'preview' || ['table'].includes(n.type) || n.span === 24
+                      ? 24
+                      : 12
+                  }
                   style={{ paddingRight: '10px', paddingLeft: '10px' }}
                 >
                   {_onRenderSchema(n)}
