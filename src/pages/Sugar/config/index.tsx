@@ -37,6 +37,7 @@ export class UserConfig {
   public topologyData: object = {};
   public pensData: { [key: string]: Pen[] } = {};
   public currentId: string = 'main';
+  public selectValue: string = 'main';
   public canvasOptions: Options = {
     color: '#808080',
     hoverColor: '#e3e3e3',
@@ -224,6 +225,7 @@ export class UserConfig {
   onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
+      this.setSelectValue(id);
       this.pensData[this.currentId] = deepClone(topologyData.pens);
       this.onPenTopologyData(id);
       this.rightForceUpdate();
@@ -249,6 +251,12 @@ export class UserConfig {
     // @ts-ignore
     obj[this.currentId] = topologyData.pens || [];
     return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
+  }
+  setSelectValue(c: string) {
+    this.selectValue = c;
+  }
+  getSelectValue() {
+    return this.selectValue;
   }
 }
 
