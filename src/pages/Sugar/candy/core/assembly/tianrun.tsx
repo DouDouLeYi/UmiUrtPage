@@ -135,6 +135,9 @@ export default [
         width: 200,
         bcKey: 'status',
       },
+      staticParams: {
+        modalWidth: 700,
+      },
       attributeList: [
         {
           type: 'input',
@@ -198,7 +201,7 @@ export default [
               label: '文本',
               id: 'text',
               type: 'input',
-              span: 11,
+              span: 7,
               key: 'text',
               placeholder: '请输入文本',
             },
@@ -206,7 +209,7 @@ export default [
               label: '状态值',
               id: 'status',
               type: 'input',
-              span: 11,
+              span: 7,
               placeholder: '请输入状态',
               key: 'status',
             },
@@ -214,7 +217,7 @@ export default [
               label: '背景颜色',
               id: 'bgColor',
               type: 'input',
-              span: 11,
+              span: 7,
               placeholder: '请输入背景颜色',
               key: 'bgColor',
             },
