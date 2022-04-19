@@ -235,6 +235,9 @@ export class UserConfig {
       let array = _.flatten(Object.values(this.pensData));
       // @ts-ignore
       array = array.filter((n) => n?.data?.isOverall === true);
+      if (array.length > 0) {
+        this.pensData.main = _.unionBy(_.concat(array, this.pensData.main ?? []), 'id');
+      }
       // @ts-ignore
       this.topology?.open({
         ...this.topologyData,
@@ -248,6 +251,12 @@ export class UserConfig {
     const topologyData = this.topology?.data() || {};
     // @ts-ignore
     obj[this.currentId] = topologyData.pens || [];
+    Object.keys(obj).forEach((ckey) => {
+      if (ckey !== 'main') {
+        // @ts-ignore
+        obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
+      }
+    });
     return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
   }
 }
