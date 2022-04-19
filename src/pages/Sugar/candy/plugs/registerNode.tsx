@@ -43,7 +43,7 @@ const registerNode = (Comp) => (pen) => {
 export default registerNode;
 
 function destory(pen) {
-  reactNodesData[pen.id].div.remove();
+  reactNodesData[pen.id]?.div?.remove();
   reactNodesData[pen.id] = undefined;
 }
 function move(pen) {

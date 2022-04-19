@@ -25,6 +25,14 @@ export interface InitConfig {
 
 type ContextProps = 'edit' | 'preview';
 
+interface TrPen extends Pen {
+  data?: { [key: string]: any };
+}
+
+interface CacheProps {
+  [key: string]: TrPen[];
+}
+
 /**
  * @export  用户配置项
  * @class UserConfig
@@ -35,7 +43,8 @@ export class UserConfig {
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
-  public pensData: { [key: string]: Pen[] } = {};
+  public pensData: CacheProps = {};
+  public globalData: CacheProps = {};
   public currentId: string = 'main';
   public canvasOptions: Options = {
     color: '#808080',
@@ -108,6 +117,7 @@ export class UserConfig {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.cache = {};
+    this.globalData = {};
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
@@ -193,11 +203,8 @@ export class UserConfig {
           .map((m) => {
             return { ...m, locked: 0 };
           });
-        const fList = data.filter((n) => n.cType === 'main-select').map((m) => m.id);
-        if (fList.length > 0) {
-          this.pensData.main = this.pensData.main.filter((m) => !fList.includes(m.id));
-        }
-        this.topology?.delete(array);
+        this.onDeleteGlobalItem(array.map((m) => m.id));
+        this.topology?.delete(array, true);
         break;
       default:
         break;
@@ -223,28 +230,45 @@ export class UserConfig {
     }
     this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
     this.pensData = deepClone(data);
+    this.globalData = deepClone(obj.globalData ?? {});
     this.onPenTopologyData();
   }
   onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
       this.pensData[this.currentId] = deepClone(topologyData.pens);
+      Object.keys(this.pensData).forEach((ckey) => {
+        this.pensData[ckey] = deepClone(
+          this.pensData[ckey].filter((n) => !(n?.data?.isOverall ?? false)),
+        );
+      });
       this.onPenTopologyData(id);
       this.rightForceUpdate();
     }
   }
+  onInitGlobalData(obj: CacheProps) {
+    let array = _.flatten(Object.values(obj));
+    array.forEach((n) => {
+      if (n?.id && n?.data?.isOverall === true) {
+        this.globalData[n?.id] = deepClone(n);
+      }
+    });
+    return Object.values(this.globalData);
+  }
+  onCreatGlobalItem(data: { [key: string]: any }) {
+    this.globalData[data?.id] = deepClone(data);
+  }
+  onDeleteGlobalItem(ids: string[] = []) {
+    this.globalData = deepClone(_.omit(this.globalData, ids));
+  }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     try {
-      let array = _.flatten(Object.values(this.pensData));
-      // @ts-ignore
-      array = array.filter((n) => n?.data?.isOverall === true);
-      if (array.length > 0) {
-        this.pensData.main = _.unionBy(_.concat(array, this.pensData.main ?? []), 'id');
-      }
+      let array = this.onInitGlobalData(this.pensData);
       // @ts-ignore
       this.topology?.open({
         ...this.topologyData,
+        // @ts-ignore
         pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
       });
       this.rightForceUpdate();
@@ -254,14 +278,17 @@ export class UserConfig {
     let obj = { ...this.pensData };
     const topologyData = this.topology?.data() || {};
     // @ts-ignore
-    obj[this.currentId] = topologyData.pens || [];
+    obj[this.currentId] = deepClone(topologyData?.pens || []);
+    this.onInitGlobalData(obj);
     Object.keys(obj).forEach((ckey) => {
-      if (ckey !== 'main') {
-        // @ts-ignore
-        obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
-      }
+      obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
     });
-    return deepClone({ ..._.omit(topologyData, ['pens']), topologyData: obj });
+    // @ts-ignore
+    return deepClone({
+      ..._.omit(topologyData, ['pens']),
+      topologyData: obj,
+      globalData: deepClone(this.globalData),
+    });
   }
 }
 

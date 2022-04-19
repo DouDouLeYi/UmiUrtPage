@@ -8,6 +8,7 @@ export default [
       disableInput: true,
       disableAnchor: true,
       cType: 'main-select',
+      id: 'main-select',
       lineWidth: 0,
       locked: 1,
       text: '',

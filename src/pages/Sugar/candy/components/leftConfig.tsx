@@ -165,7 +165,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
       for (const item of config.topology?.store?.data?.pens || []) {
         item.locked = 0;
-        config.topology?.delete(config.topology?.store?.data?.pens || []);
+        config.topology?.delete(config.topology?.store?.data?.pens || [], true);
       }
       config.topology?.clear();
       config.topology?.render(Infinity);
@@ -221,7 +221,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   ) => {
     for (const item of config.topology?.store?.data?.pens || []) {
       item.locked = 0;
-      config.topology?.delete(config.topology?.store?.data?.pens || []);
+      config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     }
     config.topology?.clear();
     config.topology?.render(Infinity);

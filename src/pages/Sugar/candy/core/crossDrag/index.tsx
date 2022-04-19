@@ -13,6 +13,7 @@ import { deepClone } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, calculatePointForList } from './helper';
+import Message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
 interface CrossDragProps {
@@ -36,6 +37,13 @@ async function resolveDrop(
   // staticParams 静态数据项 组件类型等固定判断属性
   const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
   let obj = {};
+  // 特殊处理判断
+  // @ts-ignore
+
+  const cItem = config.globalData[item.data.id];
+  if (cItem) {
+    return Message.warning('只能存在一个切换选择器');
+  }
   if (attributeList.length > 0) {
     const res = await modalRender.show({
       column: attributeList,
@@ -60,29 +68,24 @@ async function resolveDrop(
     }
     // @ts-ignore
     obj = { ...(res?.data || {}) };
-    // 特殊处理
-    if (item.type === 'main-select') {
-      // @ts-ignore
-      (res.data?.dataSource ?? []).forEach((m) => {
-        if (config.pensData[m.value] === undefined) {
-          config.pensData[m.value] = [];
-        }
-      });
-    }
   }
-  canvas?.addPen(
-    deepClone({
-      ..._.omit(item.data),
-      width,
-      height,
-      x: Math.max(0, x - width / 2),
-      y: Math.max(0, y - height / 2),
-      ...(item.data?.staticParams ?? {}),
-      data: {
-        ...obj,
-      },
-    }),
-  );
+  const trPen = deepClone({
+    ..._.omit(item.data),
+    width,
+    height,
+    x: Math.max(0, x - width / 2),
+    y: Math.max(0, y - height / 2),
+    ...(item.data?.staticParams ?? {}),
+    data: {
+      ...obj,
+    },
+  });
+
+  // 特殊处理
+  if (trPen.data.isOverall === true) {
+    config.onCreatGlobalItem(trPen);
+  }
+  canvas?.addPen(trPen);
 }
 
 export const dragEventResolve = function (item: AssemblyItemProps) {

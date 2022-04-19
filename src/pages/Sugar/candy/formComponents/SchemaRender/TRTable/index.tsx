@@ -21,7 +21,6 @@ const TRTable = (props: Iprops) => {
   ) => {
     // @ts-ignore
     const { row = {}, column = {}, rowIndex = 0, colIndex = 0 } = record;
-    console.log(record);
     let isFistItem = false;
     const field = allData[rowIndex];
     if (operation === 'partition') {
