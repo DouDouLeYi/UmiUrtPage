@@ -1,4 +1,4 @@
-import { TRInput, TRLabel, TRSwitch, TRTable, TRSelect, TRStep } from './SchemaRender';
+import { TRInput, TRLabel, TRSwitch, TRTable, TRSelect, TRStep, TRCanvas } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
 
@@ -10,6 +10,7 @@ export const Assembly_FILIATION = {
   select: TRSelect,
   trstep: TRStep,
   trtable: TRTable,
+  trCanvas: TRCanvas,
   // 自定义组件
 };
 

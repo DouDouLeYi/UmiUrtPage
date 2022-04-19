@@ -175,9 +175,65 @@
         &_icons {
           // display: flex;
           // align-items: center;
-          display: block;
+          display: none;
           white-space: nowrap;
         }
+      }
+    }
+  }
+}
+
+.newFolder {
+  .back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 30px;
+    margin-right: 16px;
+    color: #373e48;
+    background-color: #fff;
+    border: 1px solid #d1d9e9;
+    border-radius: 5px;
+  }
+  .submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 30px;
+    color: #fff;
+    background-color: #8e8e8e;
+    border-radius: 5px;
+  }
+  :global {
+    .ant-modal-content {
+      border-radius: 5px;
+      .ant-modal-header {
+        border-bottom: 0;
+        border-radius: 5px;
+        .ant-modal-title {
+          .title_node {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            .title_node_icon {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 30px;
+              height: 30px;
+              background-color: #e3e3e3;
+              border-radius: 15px;
+            }
+          }
+        }
+      }
+      .ant-modal-footer {
+        display: flex;
+        align-content: center;
+        justify-content: flex-end;
+        border-top: 0;
       }
     }
   }

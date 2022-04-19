@@ -12,13 +12,17 @@ import { Tabs, Collapse, Tooltip, Popconfirm } from 'antd';
 import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig } from '@/services/sugar.js';
-import { PlusSquareOutlined } from '#/utils/antdIcons.js';
 import NewFolder from './newFolder';
-import { FormOutlined, DeleteOutlined, EyeOutlined } from '#/utils/antdIcons.js';
+import {
+  PlusSquareOutlined,
+  FormOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+} from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
 import { config } from '@/layouts/SugarLayout';
 import type { Pen } from '@topology/core';
-import alert from '@/pages/TransformerDistribution/components/Alert';
+import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
 
 const { TabPane } = Tabs;
@@ -91,10 +95,8 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
 
   const newFolder = async () => {
-    const res = await NewFolder.show();
-    if ((res as any).index === 1) {
-      feachFolder();
-    }
+    const res = await NewFolder.show({ title: '新建', name: 'name', isAddFolder: true });
+    if ((res as any).index === 1) feachFolder();
   };
 
   // 文件名
@@ -160,10 +162,14 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   // 创建组件
   const createComponents = async (folder: string) => {
     if (config?.topology?.store.data.pens.length) {
-      const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+      const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
+      for (const item of config.topology?.store?.data?.pens || []) {
+        item.locked = 0;
+        config.topology?.delete(config.topology?.store?.data?.pens || []);
+      }
+      config.topology?.clear();
+      config.topology?.render(Infinity);
       if ((obj as any).index === 1) {
-        config.getTopology()?.clear();
-        config.getTopology()?.render(Infinity);
         history.push({
           pathname: history.location.pathname,
           query: {
@@ -172,8 +178,6 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         });
       }
     } else {
-      config.getTopology()?.clear();
-      config.getTopology()?.render(Infinity);
       history.push({
         pathname: history.location.pathname,
         query: {
@@ -215,10 +219,13 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     cutomName: string,
     key: 'view' | 'modify',
   ) => {
-    config.getTopology()?.clear();
-    config.getTopology()?.render(Infinity);
-    // config.getTopology()?.delete([], true);
-    config.getTopology()?.canvas.addPens(pens);
+    for (const item of config.topology?.store?.data?.pens || []) {
+      item.locked = 0;
+      config.topology?.delete(config.topology?.store?.data?.pens || []);
+    }
+    config.topology?.clear();
+    config.topology?.render(Infinity);
+    config.topology?.addPens(pens);
     if (key === 'modify') {
       history.push({
         pathname: history.location.pathname,
