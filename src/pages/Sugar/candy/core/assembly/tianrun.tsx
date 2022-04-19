@@ -24,24 +24,29 @@ export default [
           id: 'isOverall',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
           type: 'table',
           label: '数据',
           id: 'dataSource',
-          column: [
+          rowKey: 'value',
+          columns: [
             {
-              title: '属性值',
-              dataIndex: 'label',
-              width: '20%',
-              editable: true,
+              name: '键名',
+              code: 'label',
+              width: 100,
+              type: 'input',
+              otherAttribute: {
+                rules: [],
+              },
             },
             {
-              title: '属性ID',
-              dataIndex: 'value',
-              width: '20%',
-              editable: true,
+              name: '键值',
+              code: 'value',
+              width: 150,
+              align: 'center',
             },
           ],
         },
