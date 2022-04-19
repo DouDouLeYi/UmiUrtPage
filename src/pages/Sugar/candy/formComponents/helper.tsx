@@ -9,6 +9,7 @@ export const Assembly_FILIATION = {
   table: TRTable,
   select: TRSelect,
   trstep: TRStep,
+  trtable: TRTable,
   // 自定义组件
 };
 

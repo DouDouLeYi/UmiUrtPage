@@ -159,7 +159,7 @@ export default [
             rules: [{ required: true, message: '字段必须' }],
           },
         },
-        {
+        /* {
           type: 'trstep',
           id: 'stepId',
           label: 'table数据:',
@@ -180,6 +180,26 @@ export default [
               span: 11,
               key: 'rightText',
               placeholder: '请输入右侧文本',
+            },
+          ],
+        }, */
+        {
+          type: 'trtable',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          column: [
+            {
+              title: '左侧文本',
+              dataIndex: 'leftText',
+              width: '50%',
+              editable: true,
+            },
+            {
+              title: '右侧文本',
+              dataIndex: 'rightText',
+              width: '50%',
+              editable: true,
             },
           ],
         },
@@ -358,6 +378,30 @@ export default [
           },
         }, */
         {
+          type: 'trtable',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          column: [
+            {
+              title: '文本',
+              dataIndex: 'rightText',
+              width: '30%',
+              editable: true,
+            },
+            {
+              title: '状态值',
+              dataIndex: 'status',
+              editable: true,
+            },
+            {
+              title: '背景颜色',
+              dataIndex: 'backgroundColor',
+              editable: true,
+            },
+          ],
+        },
+        /* {
           type: 'trstep',
           id: 'stepId',
           label: 'table数据:',
@@ -388,7 +432,7 @@ export default [
               key: 'backgroundColor',
             },
           ],
-        },
+        }, */
         // {
         //   type: 'colorconfigtable',
         //   label: '颜色配置',
