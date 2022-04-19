@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Col, Collapse, Row, Select, InputNumber, Input, Switch, Space, Button, Form } from 'antd';
+import {
+  Col,
+  Collapse,
+  Row,
+  Select,
+  InputNumber,
+  Input,
+  Switch,
+  Space,
+  Button,
+  Form,
+  message,
+} from 'antd';
 import { PlayCircleOutlined, PauseCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { Pen } from '@topology/core';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
@@ -92,6 +104,10 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   useEffect(() => {
     const preValue = JSON.parse(sessionStorage.getItem('animateValue') ?? '{}');
     form.setFieldsValue(preValue);
+    if (preValue.type) {
+      const preSelect = selectData.filter((item) => item.value === preValue.type)[0];
+      setCurrentSelect(preSelect);
+    }
   }, []);
   useEffect(() => {
     sessionStorage.removeItem('animateValue');
@@ -102,6 +118,18 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const animateChange = (value: string) => {
     const newselectData = selectData.filter((item) => item.value === value)[0];
     setCurrentSelect(newselectData);
+  };
+  const autoPlayChange = async (checked) => {
+    const values = form.getFieldsValue();
+    props.config.getTopology()?.setValue({
+      id: activePen.id,
+      frames: currentSelect.animate ?? [],
+      animateCycle: Number(values.cycleTimes),
+      nextAnimate: values.next,
+      autoPlay: checked,
+      linear: values.linePlay ?? true,
+      keepAnimateState: false,
+    });
   };
   const playAnimate = () => {
     const values = form.getFieldsValue();
@@ -128,7 +156,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
       frames: currentSelect.animate ?? [],
       animateCycle: Number(values.cycleTimes),
       nextAnimate: values.next,
-      autoPlay: values.autoPlay ?? false,
+      autoPlay: values.autoPlay ?? true,
       linear: values.linePlay ?? true,
       keepAnimateState: false,
     });
@@ -143,7 +171,6 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const renderHeader = () => {
     return <span style={{ fontWeight: '600' }}>动画</span>;
   };
-
   return (
     <Collapse bordered={false} defaultActiveKey={['1']} ghost={true} expandIconPosition="right">
       <Panel header={renderHeader()} key="1" className={styles.panelContainer}>
@@ -174,13 +201,13 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
           <Form.Item label="下一个动画" name="next">
             <Input placeholder="id" style={{ width: 120 }} />
           </Form.Item>
-          <Form.Item label="自动播放" valuePropName="autoPlay">
+          <Form.Item label="自动播放" name="autoPlay" valuePropName="checked">
+            <Switch onChange={autoPlayChange} />
+          </Form.Item>
+          <Form.Item label="保持动画状态" valuePropName="checked" name="stayPlay">
             <Switch />
           </Form.Item>
-          <Form.Item label="保持动画状态" valuePropName="stayPlay">
-            <Switch />
-          </Form.Item>
-          <Form.Item label="线性播放" valuePropName="linePlay">
+          <Form.Item label="线性播放" valuePropName="checked" name="linePlay">
             <Switch />
           </Form.Item>
         </Form>
