@@ -6,6 +6,7 @@ import { PlusCircleOutlined, MinusCircleOutlined } from '#/utils/antdIcons';
 import styles from './index.less';
 import { s8 } from '@topology/core';
 import BaseComponent from '../BaseComponent';
+import TRColor from '../TRColor';
 
 const EditableContext = React.createContext(null);
 
@@ -42,6 +43,7 @@ const EditableCell = ({
   children,
   dataIndex,
   record,
+  type,
   handleSave,
   ...restProps
 }) => {
@@ -62,6 +64,19 @@ const EditableCell = ({
 
   const CellComponent = VComponents.body.cell;
 
+  const _renderComp = () => {
+    switch (type) {
+      case 'colorpicker':
+        return (
+          <div className={styles.colorpicker}>
+            <TRColor onChange={save} />
+          </div>
+        );
+      default:
+        return <Input ref={inputRef} onPressEnter={save} onBlur={save} />;
+    }
+  };
+
   if (editable) {
     childNode = editing ? (
       <Form.Item
@@ -77,7 +92,7 @@ const EditableCell = ({
         // ]}
         initialValue={record[dataIndex]}
       >
-        <Input ref={inputRef} onPressEnter={save} onBlur={save} />
+        {_renderComp()}
       </Form.Item>
     ) : (
       <div
@@ -137,14 +152,19 @@ class TRtable extends React.Component {
     );
   };
   handleAdd = () => {
-    const { dataSource } = this.state;
-    const newData = { key: s8() };
+    const { dataSource, count } = this.state;
+    const newData = [];
+    for (let index = 0; index < count; index++) {
+      newData.push({
+        key: s8(),
+      });
+    }
     this.setState(
       {
-        dataSource: [newData, ...dataSource],
+        dataSource: [...newData, ...dataSource],
       },
       () => {
-        this.setTableFormValue([newData, ...dataSource]);
+        this.setTableFormValue([...newData, ...dataSource]);
       },
     );
   };
@@ -177,7 +197,6 @@ class TRtable extends React.Component {
 
   render() {
     const { dataSource, count } = this.state;
-    const { label = 'table数据' } = this.props;
 
     const components = {
       ...VComponents,
@@ -199,6 +218,7 @@ class TRtable extends React.Component {
           editable: col.editable,
           dataIndex: col.dataIndex,
           title: col.title,
+          type: col.type,
           handleSave: this.handleSave,
         }),
       };
