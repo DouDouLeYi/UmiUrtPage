@@ -168,81 +168,76 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const stopAnimate = () => {
     props.config.getTopology()?.stopAnimate(activePen.id);
   };
-  const renderHeader = () => {
-    return <span style={{ fontWeight: '600' }}>动画</span>;
-  };
   return (
-    <Collapse bordered={false} defaultActiveKey={['1']} ghost={true} expandIconPosition="right">
-      <Panel header={renderHeader()} key="1" className={styles.panelContainer}>
-        <Form
-          form={form}
-          labelCol={{ span: 10 }}
-          wrapperCol={{ span: 14 }}
-          labelAlign="left"
-          layout="horizontal"
-          colon={false}
-          onValuesChange={onValuesChange}
-        >
-          <Form.Item label="时长" name="time">
-            <span>{currentSelect.time}</span>
-          </Form.Item>
-          <Form.Item label="动画效果" name="type">
-            <Select style={{ width: 120 }} onChange={animateChange}>
-              {selectData.map((item) => (
-                <Option value={item.value} key={item.value}>
-                  {item.label}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item label="循环次数" name="cycleTimes" initialValue={''}>
-            <InputNumber style={{ width: 120 }} placeholder="默认无限循环" />
-          </Form.Item>
-          <Form.Item label="下一个动画" name="next">
-            <Input placeholder="id" style={{ width: 120 }} />
-          </Form.Item>
-          <Form.Item label="自动播放" name="autoPlay" valuePropName="checked">
-            <Switch onChange={autoPlayChange} />
-          </Form.Item>
-          <Form.Item label="保持动画状态" valuePropName="checked" name="stayPlay">
-            <Switch />
-          </Form.Item>
-          <Form.Item label="线性播放" valuePropName="checked" name="linePlay">
-            <Switch />
-          </Form.Item>
-        </Form>
-        <Row className={`${styles.oneRow}`}>
-          <Col span={24}>
-            <Space>
-              <Button
-                type="primary"
-                icon={<PlayCircleOutlined />}
-                style={{ padding: '5px 7px' }}
-                onClick={playAnimate}
-              >
-                播放
-              </Button>
-              <Button
-                type="primary"
-                icon={<PauseCircleOutlined />}
-                style={{ padding: '5px 7px' }}
-                onClick={pauseAnimate}
-              >
-                暂停
-              </Button>
-              <Button
-                type="primary"
-                icon={<CloseCircleOutlined />}
-                style={{ padding: '5px 7px' }}
-                onClick={stopAnimate}
-              >
-                停止
-              </Button>
-            </Space>
-          </Col>
-        </Row>
-      </Panel>
-    </Collapse>
+    <div className={styles.formContainer}>
+      <Form
+        form={form}
+        labelCol={{ span: 10 }}
+        wrapperCol={{ span: 14 }}
+        labelAlign="left"
+        layout="horizontal"
+        colon={false}
+        onValuesChange={onValuesChange}
+      >
+        <Form.Item label="时长" name="time">
+          <span>{currentSelect.time}</span>
+        </Form.Item>
+        <Form.Item label="动画效果" name="type">
+          <Select style={{ width: '100%' }} onChange={animateChange}>
+            {selectData.map((item) => (
+              <Option value={item.value} key={item.value}>
+                {item.label}
+              </Option>
+            ))}
+          </Select>
+        </Form.Item>
+        <Form.Item label="循环次数" name="cycleTimes" initialValue={''}>
+          <InputNumber style={{ width: '100%' }} placeholder="默认无限循环" />
+        </Form.Item>
+        <Form.Item label="下一个动画" name="next">
+          <Input placeholder="id" style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item label="自动播放" name="autoPlay" valuePropName="checked">
+          <Switch onChange={autoPlayChange} />
+        </Form.Item>
+        <Form.Item label="保持动画状态" valuePropName="checked" name="stayPlay">
+          <Switch />
+        </Form.Item>
+        <Form.Item label="线性播放" valuePropName="checked" name="linePlay">
+          <Switch />
+        </Form.Item>
+      </Form>
+      <Row className={`${styles.oneRow}`}>
+        <Col span={24}>
+          <Space>
+            <Button
+              type="primary"
+              icon={<PlayCircleOutlined />}
+              style={{ padding: '5px 7px' }}
+              onClick={playAnimate}
+            >
+              播放
+            </Button>
+            <Button
+              type="primary"
+              icon={<PauseCircleOutlined />}
+              style={{ padding: '5px 7px' }}
+              onClick={pauseAnimate}
+            >
+              暂停
+            </Button>
+            <Button
+              type="primary"
+              icon={<CloseCircleOutlined />}
+              style={{ padding: '5px 7px' }}
+              onClick={stopAnimate}
+            >
+              停止
+            </Button>
+          </Space>
+        </Col>
+      </Row>
+    </div>
   );
 };
 
