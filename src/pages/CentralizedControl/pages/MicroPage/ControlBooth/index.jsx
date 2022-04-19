@@ -131,7 +131,12 @@ const ControlSlide = (props = {}) => {
                 {slide?.rightIcon ? (
                   <MyIcons
                     onClick={() => slideChangeName(slide, 1)}
-                    style={{ fontSize: 12, marginLeft: 10, cursor: 'pointer' }}
+                    style={{
+                      fontSize: 12,
+                      marginLeft: 10,
+                      cursor: 'pointer',
+                      transform: `rotate(${!slide.defaultOpen ? '180deg' : 0})`,
+                    }}
                     type={slide?.rightIcon}
                   />
                 ) : null}

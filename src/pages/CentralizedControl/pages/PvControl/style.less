@@ -123,4 +123,64 @@
       flex-wrap: wrap;
     }
   }
+  .matrix_line {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    &:first-child {
+      .matrix_line_header {
+        height: 40px;
+        .mlh_name,
+        .mlh_count {
+          padding-top: 14px;
+        }
+      }
+    }
+    > div {
+      display: flex;
+      align-items: center;
+    }
+    &_list {
+      flex-wrap: wrap;
+    }
+    &_header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 8px;
+      .mlh_name {
+        display: flex;
+        align-items: center;
+        color: #9da0a6;
+        font-size: 14px;
+        > span {
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+          .chn_img {
+            width: 14px;
+            margin: 0 10px;
+          }
+        }
+      }
+      .mlh_count {
+        display: flex;
+        align-items: center;
+        &_slide {
+          margin-left: 16px;
+          color: #ced0d3;
+          font-size: 12px;
+          .mcs_num {
+            color: transparent;
+            background: linear-gradient(0deg, #20afff, #2ff3ff, #2ff3ff);
+            -webkit-background-clip: text;
+          }
+          &:last-child {
+            margin-right: 0;
+          }
+        }
+      }
+    }
+  }
 }

@@ -14,6 +14,7 @@ import { InfiniteLoader, AutoSizer } from 'react-virtualized';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
+import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -126,7 +127,7 @@ class Photovoltaic extends React.Component {
   };
 
   // 选择设备状态
-  statusChoice = (partsObj = {}, statusObj = {}) => {
+  statusChoice = async (partsObj = {}, statusObj = {}) => {
     const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, currentPage = 1 } = this.state;
     if (!isChoice) return;
@@ -134,8 +135,12 @@ class Photovoltaic extends React.Component {
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
     if (obj[statusObj?.status]) delete obj[statusObj?.status];
     else obj[statusObj?.status] = statusObj?.status || '';
+    this.setState({
+      contentLoading: true,
+      activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
+    });
     if (partsObj?.assetType === 'E02L1') {
-      currency.getDeptZuChuanData({
+      await currency.getDeptZuChuanData({
         states: Object.keys(obj || {}),
         deptNums: Object.keys(selectDeptObj),
         thirdClass: partsObj?.assetType || '',
@@ -144,7 +149,7 @@ class Photovoltaic extends React.Component {
         currentPage,
       });
     } else {
-      currency?.getDeptList({
+      await currency?.getDeptList({
         stateList: [...Object.keys(obj || {})],
         deptNumList: Object.keys(selectDeptObj),
         thirdClassList: [partsObj?.assetType],
@@ -155,7 +160,7 @@ class Photovoltaic extends React.Component {
       });
     }
     this.setState({
-      activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
+      contentLoading: false,
     });
   };
 
@@ -170,7 +175,12 @@ class Photovoltaic extends React.Component {
   // 展开收起
   showFun = (obj = {}) => {
     const deptObj = { ...this.state.deptObj };
-    deptObj[obj?.deptNum].isOpen = !deptObj[obj?.deptNum].isOpen;
+    if (!obj?.deptNum) {
+      deptObj[Object.keys(deptObj)[0]].line[obj?.key].isOpen = !deptObj[Object.keys(deptObj)[0]]
+        ?.line[obj?.key]?.isOpen;
+    } else {
+      deptObj[obj?.deptNum].isOpen = !deptObj[obj?.deptNum].isOpen;
+    }
     this.setState({
       deptObj,
     });
@@ -182,6 +192,7 @@ class Photovoltaic extends React.Component {
     return !!Object.keys(deptObj || {})[index];
   };
   loadMoreRows = () => {
+    // TODO
     // console.log(startIndex, stopIndex, 2)
     // 加载更多数据
     return new Promise(async (resolve) => {
@@ -272,24 +283,85 @@ class Photovoltaic extends React.Component {
 
   // 矩阵
   renderMatrix = (deptInfo = {}) => {
-    const { assetObj = {}, selectAsset = '', size = {} } = this.state,
+    const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state,
       { height, width } = itemSize({ ...size, oW: 210 });
-    return deptInfo?.children?.map((c) => {
-      const itemData = assetObj[c] || {};
-      return (
-        <Fragment key={c}>
-          <ModSingel
-            val={itemData}
-            height={height}
-            width={width}
-            key={c}
-            handelTab={this.handleTab.bind(this)}
-            isShowFloat={true}
-            singelShow={selectAsset}
-          />
-        </Fragment>
-      );
-    });
+    const selectDeptLeng = Object.values(deptObj || {});
+    if (selectDeptLeng?.length > 1) {
+      return deptInfo?.children?.map((c) => {
+        const itemData = assetObj[c] || {};
+        return (
+          <Fragment key={c}>
+            <ModSingel
+              val={itemData}
+              height={height}
+              width={width}
+              key={c}
+              handelTab={this.handleTab.bind(this)}
+              isShowFloat={true}
+              singelShow={selectAsset}
+            />
+          </Fragment>
+        );
+      });
+    } else if (Object.keys(selectDeptLeng[0]?.line || {})?.length) {
+      return Object.keys(selectDeptLeng[0]?.line || {}).map((d) => {
+        const lineSlide = selectDeptLeng[0]?.line[d];
+        if (!lineSlide || !lineSlide?.children?.length) return;
+        return (
+          <div className={styles.matrix_line} key={d}>
+            <div className={styles.matrix_line_header}>
+              <span className={styles.mlh_name}>
+                {lineSlide?.name || ''}
+                <span onClick={this.showFun.bind(this, lineSlide)}>
+                  <img
+                    className={styles.chn_img}
+                    src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+                  />
+                  {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+                </span>
+              </span>
+              <div className={styles.mlh_count}>
+                {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+                  const sumSlide = lineSlide?.theSum[t] || {};
+                  return (
+                    <div key={t} className={styles.mlh_count_slide}>
+                      {sumSlide?.name || t}:{' '}
+                      <span className={styles.mcs_num}>
+                        {sumSlide?.average
+                          ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
+                          : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
+                        {sumSlide?.unitName || ''}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className={styles.matrix_line_list}>
+              {lineSlide?.isOpen
+                ? lineSlide?.children?.map((val) => {
+                    const itemData = assetObj[val];
+                    if (!itemData) return;
+                    return (
+                      <Fragment key={val}>
+                        <ModSingel
+                          val={itemData}
+                          height={height}
+                          width={width}
+                          key={val}
+                          handelTab={this.handleTab.bind(this)}
+                          isShowFloat={true}
+                          singelShow={selectAsset}
+                        />
+                      </Fragment>
+                    );
+                  })
+                : null}
+            </div>
+          </div>
+        );
+      });
+    }
   };
 
   // 场头标题
@@ -319,6 +391,7 @@ class Photovoltaic extends React.Component {
             </div>
           ) : null}
         </div>
+        <WeatherInformation stationInf={{ deptNum: deptInfo?.deptNum || '' }} />
       </div>
     );
   };
@@ -327,14 +400,17 @@ class Photovoltaic extends React.Component {
   renderDept = (obj = {}) => {
     const { index, key, parent, style } = obj,
       { deptObj = {}, activeParts = {}, selectAsset = '' } = this.state,
-      deptInfo = deptObj[Object.keys(deptObj)[index]] || {};
+      deptInfo = deptObj[Object.keys(deptObj)[index]] || {},
+      selectDeptLeng = Object.values(deptObj || {});
 
     if (deptInfo?.children?.length || Object.keys(deptInfo?.childObj)?.length)
       return (
         <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
           {({ measure, registerChild }) => (
             <div ref={registerChild} style={style} onLoad={measure}>
-              {this.renderDeptHeader(deptInfo)}
+              {selectDeptLeng?.length <= 1 && Object.keys(selectDeptLeng[0]?.line || {})?.length
+                ? null
+                : this.renderDeptHeader(deptInfo)}
               <div className={styles.pds_list}>
                 {deptInfo?.isOpen ? (
                   activeParts?.code === 'E02L1' ? (

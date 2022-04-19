@@ -108,6 +108,11 @@ const SideGzgz = forwardRef(() => {
     };
   }, []);
 
+  useEffect(() => {
+    state.spinLoading = true;
+    getData();
+  }, [selectDeptObj]);
+
   useInterval(
     async () => {
       await getData();

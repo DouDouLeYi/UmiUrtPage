@@ -166,17 +166,19 @@ class Currency {
           });
           // 计算总值↑↑↑↑↑↑↑↑↑↑
           // 算集电线路↓↓↓↓↓↓↓↓↓↓
-          if (line[jiDianXianLu]) {
-            line[jiDianXianLu]?.children?.push(assetNum);
-            line[jiDianXianLu].theSum = theSum;
-          } else {
-            line[jiDianXianLu] = {
-              name: jiDianXianLuDesc || '',
-              theSum,
-              isOpen: true,
-              key: jiDianXianLu,
-              children: [assetNum],
-            };
+          if (jiDianXianLu) {
+            if (line[jiDianXianLu]) {
+              line[jiDianXianLu]?.children?.push(assetNum);
+              line[jiDianXianLu].theSum = theSum;
+            } else {
+              line[jiDianXianLu] = {
+                name: jiDianXianLuDesc || '',
+                theSum,
+                isOpen: true,
+                key: jiDianXianLu,
+                children: [assetNum],
+              };
+            }
           }
           // 算集电线路↑↑↑↑↑↑↑↑↑↑
         });
