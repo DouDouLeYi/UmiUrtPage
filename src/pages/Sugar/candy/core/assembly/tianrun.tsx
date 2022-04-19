@@ -30,17 +30,18 @@ export default [
           type: 'table',
           label: '数据',
           id: 'dataSource',
-          rowKey: 'value',
-          columns: [
+          column: [
             {
-              name: '属性值',
-              code: 'label',
-              width: 100,
+              title: '属性值',
+              dataIndex: 'label',
+              width: '20%',
+              editable: true,
             },
             {
-              name: '属性ID',
-              code: 'value',
-              width: 150,
+              title: '属性ID',
+              dataIndex: 'value',
+              width: '20%',
+              editable: true,
             },
           ],
         },
