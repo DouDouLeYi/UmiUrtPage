@@ -32,7 +32,7 @@ export const clientMqtt = (obj = {}) => {
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
       case 'common':
-        topic = `${'dev' || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.deptNum ? '/' : ''}${
+        topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.deptNum ? '/' : ''}${
           t?.deptNum || ''
         }${t?.value || ''}`;
         break;
