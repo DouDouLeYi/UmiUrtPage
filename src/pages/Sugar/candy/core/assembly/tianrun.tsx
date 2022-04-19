@@ -160,26 +160,32 @@ export default [
           },
         },
         {
-          type: 'trstep',
+          type: 'trtable',
           id: 'stepId',
           label: 'table数据:',
           span: 24,
-          rowConfig: [
+          column: [
             {
-              label: '左侧文本',
-              id: 'leftText',
-              type: 'input',
-              span: 11,
-              key: 'leftText',
-              placeholder: '请输入左侧文本',
+              title: '左侧文本',
+              dataIndex: 'leftText',
+              width: '20%',
+              editable: true,
             },
             {
-              label: '左侧文本',
-              id: 'rightText',
-              type: 'input',
-              span: 11,
-              key: 'rightText',
-              placeholder: '请输入右侧文本',
+              title: '右侧文本',
+              dataIndex: 'rightText',
+              width: '20%',
+              editable: true,
+            },
+            {
+              title: '设备编号',
+              dataIndex: 'deviceId',
+              editable: true,
+            },
+            {
+              title: '点位名称',
+              dataIndex: 'tagName',
+              editable: true,
             },
           ],
         },
@@ -224,7 +230,7 @@ export default [
           },
         },
         {
-          label: '左侧文本',
+          label: '右侧文本',
           id: 'rightText',
           type: 'input',
           span: 11,
@@ -233,6 +239,24 @@ export default [
           otherAttribute: {
             rules: [{ required: true, message: '右侧文本必须' }],
           },
+        },
+        {
+          type: 'input',
+          label: '设备编号',
+          id: 'deviceId',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入设备编号' }],
+          },
+          defaultValue: true,
+        },
+        {
+          type: 'input',
+          label: '点位名称',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入点位名称' }],
+          },
+          id: 'tagName',
+          defaultValue: true,
         },
       ],
     },
@@ -275,7 +299,7 @@ export default [
         isBorder: true,
       },
       staticParams: {
-        modalWidth: 700,
+        modalWidth: 800,
       },
       attributeList: [
         {
@@ -358,43 +382,40 @@ export default [
           },
         }, */
         {
-          type: 'trstep',
+          type: 'trtable',
           id: 'stepId',
           label: 'table数据:',
           span: 24,
-          rowConfig: [
+          column: [
             {
-              label: '文本',
-              id: 'rightText',
-              type: 'input',
-              span: 7,
-              key: 'rightText',
-              placeholder: '请输入文本',
+              title: '文本',
+              dataIndex: 'rightText',
+              width: 100,
+              editable: true,
             },
             {
-              label: '状态值',
-              id: 'status',
-              type: 'input',
-              span: 7,
-              placeholder: '请输入状态',
-              key: 'status',
+              title: '状态值',
+              dataIndex: 'status',
+              editable: true,
             },
             {
-              label: '背景颜色',
-              id: 'backgroundColor',
-              type: 'input',
-              span: 7,
-              placeholder: '请输入背景颜色',
-              key: 'backgroundColor',
+              title: '背景颜色',
+              dataIndex: 'backgroundColor',
+              type: 'colorpicker',
+              editable: true,
+            },
+            {
+              title: '设备编号',
+              dataIndex: 'deviceId',
+              editable: true,
+            },
+            {
+              title: '点位名称',
+              dataIndex: 'tagName',
+              editable: true,
             },
           ],
         },
-        // {
-        //   type: 'colorconfigtable',
-        //   label: '颜色配置',
-        //   id: 'colorConfig',
-        //   span: 24,
-        // },
       ],
       preAttributeList: [
         {
@@ -456,6 +477,24 @@ export default [
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
           },
+        },
+        {
+          type: 'input',
+          label: '设备编号',
+          id: 'deviceId',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入设备编号' }],
+          },
+          defaultValue: true,
+        },
+        {
+          type: 'input',
+          label: '点位名称',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入点位名称' }],
+          },
+          id: 'tagName',
+          defaultValue: true,
         },
       ],
     },

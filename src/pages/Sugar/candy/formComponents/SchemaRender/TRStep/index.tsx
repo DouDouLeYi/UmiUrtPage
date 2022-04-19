@@ -4,7 +4,30 @@ import styles from './index.less';
 import BaseComponent from '../BaseComponent';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { FormListFieldData } from 'antd/lib/form/FormList';
-
+/* {
+          type: 'trstep',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          rowConfig: [
+            {
+              label: '左侧文本',
+              id: 'leftText',
+              type: 'input',
+              span: 11,
+              key: 'leftText',
+              placeholder: '请输入左侧文本',
+            },
+            {
+              label: '左侧文本',
+              id: 'rightText',
+              type: 'input',
+              span: 11,
+              key: 'rightText',
+              placeholder: '请输入右侧文本',
+            },
+          ],
+        }, */
 const { Option } = Select;
 
 const TRStep = (props) => {

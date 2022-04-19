@@ -272,6 +272,7 @@ class Currency {
    * @returns {Promise<void>}
    */
   getDeviceStatus = async (params = {}) => {
+    this.statusObj = { all: {} }; // 设备状态集合
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {

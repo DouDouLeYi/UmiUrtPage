@@ -15,7 +15,7 @@ import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import { useSetState } from 'ahooks';
 import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
-const Side = (props) => {
+const Side = () => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     activeDeptType: contextValue?.menuCode || '',

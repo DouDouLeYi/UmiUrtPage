@@ -142,9 +142,12 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
       {
         selectDeptObj: obj,
         comLoading: true,
+        alertLoading: true,
+        isChoice: false,
       },
       async () => {
         await this.getAlertList();
+        dList?.length <= 1 && (await this.setDeptInfo(obj));
         await this.initData();
       },
     );

@@ -205,7 +205,7 @@ class List extends React.Component {
   getDeptMqttData = () => {
     let deptNumList = [];
     if (!this.state.activeAsset?.assetNum) {
-      deptNumList = Object.keys(this.props?.selectDeptObj || {});
+      deptNumList = Object.keys(this.state?.selectDeptObj || {});
     }
     this.init(deptNumList);
   };
@@ -296,28 +296,30 @@ class List extends React.Component {
             <ScheduleStip val={slide?.powerPercentage || 0} size={'large'} />
           ) : null}
         </div>
-        {slide.state === 'lamp' ? (
+        {slide.dataType === 'lamp' ? (
           <img
             src={slide?.defaultValue === slide?.value ? ImageRes.blub_false : ImageRes.blub_true}
             className={styles.img}
           />
         ) : null}
-        {slide.state === 'switch' ? (
+        {slide.dataType === 'switch' ? (
           <p>
             <span style={slide?.value * 1 ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>开</span>
             <span style={slide?.value * 1 ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>/</span>
             <span style={!(slide?.value * 1) ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>关</span>
           </p>
         ) : null}
-        <span className={styles.list_slide_val}>
-          {slide?.label === DEPT_CODE_ENUM.status ? (
-            <span
-              className={styles.lsv_c}
-              style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
-            />
-          ) : null}
-          {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
-        </span>
+        {slide.dataType !== 'lamp' && slide.dataType !== 'switch' ? (
+          <span className={styles.list_slide_val}>
+            {slide?.label === DEPT_CODE_ENUM.status ? (
+              <span
+                className={styles.lsv_c}
+                style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
+              />
+            ) : null}
+            {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
+          </span>
+        ) : null}
       </>
     );
   };

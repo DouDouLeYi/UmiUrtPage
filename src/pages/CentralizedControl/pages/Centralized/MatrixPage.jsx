@@ -417,7 +417,14 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       return Object.keys(state?.deptObj?.line || {}).map((d) => {
         if (!d) return;
         const lineSlide = state?.deptObj?.line[d];
-        if (!lineSlide) return;
+        let isChild = [];
+        lineSlide?.children?.forEach((c) => {
+          if (!activeStatus?.status || assetObj[c]?.status === activeStatus?.status) {
+            isChild.push(c);
+          }
+        });
+
+        if (!lineSlide || !isChild?.length) return;
         return (
           <div className={styles.container_list_line} key={d}>
             <div className={styles.cll_header}>
