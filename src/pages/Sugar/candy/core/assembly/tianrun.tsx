@@ -115,6 +115,9 @@ export default [
         justifyContent: 'space-between',
         isBorderBottom: true,
       },
+      staticParams: {
+        modalWidth: '50%',
+      },
       attributeList: [
         {
           type: 'input',
@@ -168,32 +171,30 @@ export default [
           },
         },
         {
-          type: 'trtable',
+          type: 'table',
           id: 'stepId',
           label: 'table数据:',
           span: 24,
-          column: [
+          columns: [
             {
-              title: '左侧文本',
-              dataIndex: 'leftText',
-              width: '20%',
-              editable: true,
+              name: '左侧文本',
+              code: 'leftText',
+              type: 'input',
             },
             {
-              title: '右侧文本',
-              dataIndex: 'rightText',
-              width: '20%',
-              editable: true,
+              name: '右侧文本',
+              code: 'rightText',
+              type: 'input',
             },
             {
-              title: '设备编号',
-              dataIndex: 'deviceId',
-              editable: true,
+              name: '设备编号',
+              code: 'deviceId',
+              type: 'input',
             },
             {
-              title: '点位名称',
-              dataIndex: 'tagName',
-              editable: true,
+              name: '点位名称',
+              code: 'tagName',
+              type: 'input',
             },
           ],
         },
@@ -287,14 +288,9 @@ export default [
       batchaddPens: true,
       data: {},
       initialValue: {
-        dataSource: [
+        stepId: [
           {
-            status: '1',
-            bc: 'red',
-          },
-          {
-            status: '2',
-            bc: 'green',
+            backgroundColor: 'red',
           },
         ],
         colNum: 2,
@@ -307,7 +303,7 @@ export default [
         isBorder: true,
       },
       staticParams: {
-        modalWidth: 800,
+        modalWidth: '50%',
       },
       attributeList: [
         {
@@ -390,37 +386,36 @@ export default [
           },
         }, */
         {
-          type: 'trtable',
+          type: 'table',
           id: 'stepId',
           label: 'table数据:',
           span: 24,
-          column: [
+          columns: [
             {
-              title: '文本',
-              dataIndex: 'rightText',
+              name: '文本',
+              code: 'rightText',
               width: 100,
-              editable: true,
+              type: 'input',
             },
             {
-              title: '状态值',
-              dataIndex: 'status',
-              editable: true,
+              name: '状态值',
+              code: 'status',
+              type: 'input',
             },
             {
-              title: '背景颜色',
-              dataIndex: 'backgroundColor',
+              name: '背景颜色',
+              code: 'backgroundColor',
               type: 'colorpicker',
-              editable: true,
             },
             {
-              title: '设备编号',
-              dataIndex: 'deviceId',
-              editable: true,
+              name: '设备编号',
+              code: 'deviceId',
+              type: 'input',
             },
             {
-              title: '点位名称',
-              dataIndex: 'tagName',
-              editable: true,
+              name: '点位名称',
+              code: 'tagName',
+              type: 'input',
             },
           ],
         },
