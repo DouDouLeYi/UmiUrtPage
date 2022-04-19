@@ -4,6 +4,7 @@ import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
 import { getSelectOptionsApi } from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
+import TRLabel from '../TRLabel';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 const { Option } = Select;
@@ -51,6 +52,9 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
       setSelectData([]);
     }
   };
+  if (props.formContext === 'preview') {
+    return <TRLabel {...props} />;
+  }
   return (
     <BaseComponent {...props}>
       <Select {..._.omit(otherAttribute, ['rules'])}>

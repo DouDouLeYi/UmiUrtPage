@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Col, Collapse, Row, Select, InputNumber, Input, Switch, Space, Button, Form } from 'antd';
 import { PlayCircleOutlined, PauseCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { Pen } from '@topology/core';
@@ -25,6 +25,10 @@ const bob = [
     y: 10,
   },
   {
+    duration: 100,
+    y: -10,
+  },
+  {
     duration: 200,
     y: -10,
   },
@@ -35,54 +39,98 @@ const leftRightBeat = [
     x: 10,
   },
   {
+    duration: 100,
+    x: -10,
+  },
+  {
     duration: 200,
     x: -10,
   },
 ];
 const heartbeat = [
   {
-    duration: 100,
-    scale: 1.2,
+    duration: 0,
+    scale: 0.99,
   },
   {
     duration: 200,
-    scale: 0.8,
+    scale: 1.03,
+  },
+  {
+    duration: 400,
+    scale: 0.99,
   },
 ];
-const success = [
+const parade = [
   {
     duration: 100,
+    rotate: 10,
   },
   {
-    duration: 200,
-    color: 'green',
+    duration: 100,
+    rotate: -10,
+  },
+  {
+    duration: 100,
+    rotate: 0,
   },
 ];
 const selectData: selectAnimateType[] = [
   { value: 'none', label: '无', time: '', animate: undefined },
   { value: 'bob', label: '上下跳动', time: 400, animate: bob },
-  { value: 'leftRightBeat', label: '左右跳动', animate: leftRightBeat },
-  { value: 'heartbeat', label: '心跳', animate: heartbeat },
-  { value: 'success', label: '成功', animate: success },
+  { value: 'leftRightBeat', label: '左右跳动', time: 300, animate: leftRightBeat },
+  { value: 'heartbeat', label: '心跳', time: 500, animate: heartbeat },
+  { value: 'success', label: '成功', animate: undefined },
   { value: 'warning', label: '警告' },
   { value: 'error', label: '错误' },
-  { value: 'parade', label: '炫耀' },
+  { value: 'parade', label: '炫耀', time: 300, animate: parade },
 ];
 const AnimateTab: React.FC<PanelProps> = (props) => {
   const [form] = Form.useForm();
   const [currentSelect, setCurrentSelect] = useState<selectAnimateType>(selectData[0]);
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
-
+  useEffect(() => {
+    const preValue = JSON.parse(sessionStorage.getItem('animateValue') ?? '{}');
+    form.setFieldsValue(preValue);
+  }, []);
+  useEffect(() => {
+    sessionStorage.removeItem('animateValue');
+  }, [activePen]);
+  const onValuesChange = (changedValues: Object, allValues: Object) => {
+    sessionStorage.setItem('animateValue', JSON.stringify(allValues));
+  };
   const animateChange = (value: string) => {
     const newselectData = selectData.filter((item) => item.value === value)[0];
     setCurrentSelect(newselectData);
   };
   const playAnimate = () => {
     const values = form.getFieldsValue();
+    if (currentSelect.value === 'success') {
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        background: '#52c41a',
+      });
+    }
+    if (currentSelect.value === 'warning') {
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        background: '#faad14',
+      });
+    }
+    if (currentSelect.value === 'error') {
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        background: '#f5222d',
+      });
+    }
     props.config.getTopology()?.setValue({
       id: activePen.id,
       frames: currentSelect.animate ?? [],
       animateCycle: Number(values.cycleTimes),
+      nextAnimate: values.next,
+      autoPlay: values.autoPlay ?? false,
+      linear: values.linePlay ?? true,
+      keepAnimateState: false,
     });
     props.config.getTopology()?.startAnimate(activePen.id);
   };
@@ -106,6 +154,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
           labelAlign="left"
           layout="horizontal"
           colon={false}
+          onValuesChange={onValuesChange}
         >
           <Form.Item label="时长" name="time">
             <span>{currentSelect.time}</span>
@@ -119,8 +168,8 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
               ))}
             </Select>
           </Form.Item>
-          <Form.Item label="循环次数" name="cycleTimes" initialValue={1}>
-            <InputNumber style={{ width: 120 }} />
+          <Form.Item label="循环次数" name="cycleTimes" initialValue={''}>
+            <InputNumber style={{ width: 120 }} placeholder="默认无限循环" />
           </Form.Item>
           <Form.Item label="下一个动画" name="next">
             <Input placeholder="id" style={{ width: 120 }} />
