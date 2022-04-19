@@ -309,7 +309,7 @@ class List extends React.Component {
             <span style={!(slide?.value * 1) ? SWITCH_STYLE.open : SWITCH_STYLE.shut}>关</span>
           </p>
         ) : null}
-        {slide.dataType === 'double' ? (
+        {slide.dataType !== 'lamp' && slide.dataType !== 'switch' ? (
           <span className={styles.list_slide_val}>
             {slide?.label === DEPT_CODE_ENUM.status ? (
               <span
