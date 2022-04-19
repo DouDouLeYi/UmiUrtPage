@@ -122,16 +122,35 @@ const SideCzgzCom = (props) => {
     onInit();
   };
 
-  const openEventSecond = () => {
+  const openEventSecond = (obj = {}) => {
     let hisEventProps = JSON.parse(JSON.stringify(eventProps));
-    hisEventProps.eventSelectData.eliminateStatus = STATIC_CODE.STATIC_ELIMINATE;
-    hisEventProps.apiParams.eventState = STATIC_CODE.STATIC_ELIMINATE;
+    const { activeAsset = {}, activeEventType = '' } = state;
+    if (obj?.id) {
+      hisEventProps.eventSelectData.eliminateStatus = obj?.eliminateStatus;
+      hisEventProps.apiParams.eventState = obj?.eliminateStatus;
+
+      hisEventProps.eventSelectData.thirdClass = obj?.thirdClass;
+      hisEventProps.apiParams.assetType = obj?.thirdClass;
+
+      hisEventProps.apiParams.eventType = obj?.workType;
+      hisEventProps.eventSelectData.workType = obj?.workType;
+    } else {
+      hisEventProps.eventSelectData.eliminateStatus = STATIC_CODE.STATIC_ELIMINATE;
+      hisEventProps.apiParams.eventState = STATIC_CODE.STATIC_ELIMINATE;
+
+      hisEventProps.eventSelectData.thirdClass = activeAsset?.thirdClass;
+      hisEventProps.apiParams.assetType = activeAsset?.thirdClass;
+
+      hisEventProps.apiParams.eventType = activeEventType;
+      hisEventProps.eventSelectData.workType = activeEventType;
+    }
     hocModal.show(
       {
         title: '',
         closeIcon: ImageRes.close,
         controlActiveData: {},
         ...hisEventProps,
+        id: obj?.id || 0,
         style: SecondPagesCodeStyleModal.StationMonitor?.style || {},
         activeTab: { ...sideCodeModal.asset.gzgz },
         tabs: { ...(sideCodeModal.asset || {}) },
@@ -157,7 +176,11 @@ const SideCzgzCom = (props) => {
         {Object.values(state.dataObj || {})?.map((d) => {
           if (d?.workType !== state.activeEventType) return;
           return (
-            <div key={d?.id} className={styles.container_list_slide}>
+            <div
+              key={d?.id}
+              className={styles.container_list_slide}
+              onClick={() => openEventSecond(d)}
+            >
               <div className={styles.cls_top}>
                 <div>{d?.description || ''}</div>
                 {/*TODO*/}

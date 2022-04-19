@@ -205,7 +205,7 @@ class List extends React.Component {
   getDeptMqttData = () => {
     let deptNumList = [];
     if (!this.state.activeAsset?.assetNum) {
-      deptNumList = Object.keys(this.props?.selectDeptObj || {});
+      deptNumList = Object.keys(this.state?.selectDeptObj || {});
     }
     this.init(deptNumList);
   };
