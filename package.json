@@ -9,7 +9,7 @@
     "lint:prettier": "prettier --check \"src/**/*\" --end-of-line auto",
     "lint:style": "stylelint --fix \"src/**/*.less\" --syntax less",
     "precommit:fix": "npm run lint:fix && npm run prettier && npm run lint:prettier && npm run lint:style",
-    "start": "cross-env CLIENT_ENV=test umi dev",
+    "start": "cross-env CLIENT_ENV=dev umi dev",
     "build": "cross-env CLIENT_ENV=release umi build",
     "buildtest": "cross-env CLIENT_ENV=test umi build",
     "buildpre": "cross-env CLIENT_ENV=pre umi build",
