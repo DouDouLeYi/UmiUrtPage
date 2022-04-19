@@ -2,11 +2,12 @@ export default [
   {
     name: '分图选择框',
     icon: 'icon-select',
-    type: 'select',
+    type: 'main-select',
     iconFamily: 'schemaform',
     data: {
       disableInput: true,
       disableAnchor: true,
+      cType: 'main-select',
       lineWidth: 0,
       locked: 1,
       text: '',

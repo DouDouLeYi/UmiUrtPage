@@ -55,6 +55,15 @@ async function resolveDrop(
     }
     // @ts-ignore
     obj = { ...(res?.data || {}) };
+    // 特殊处理
+    if (item.type === 'main-select') {
+      // @ts-ignore
+      (res.data?.dataSource ?? []).forEach((m) => {
+        if (config.pensData[m.value] === undefined) {
+          config.pensData[m.value] = [];
+        }
+      });
+    }
   }
   canvas?.addPen(
     deepClone({

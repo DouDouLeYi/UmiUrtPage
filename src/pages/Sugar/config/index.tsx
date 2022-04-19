@@ -193,6 +193,10 @@ export class UserConfig {
           .map((m) => {
             return { ...m, locked: 0 };
           });
+        const fList = data.filter((n) => n.cType === 'main-select').map((m) => m.id);
+        if (fList.length > 0) {
+          this.pensData.main = this.pensData.main.filter((m) => !fList.includes(m.id));
+        }
         this.topology?.delete(array);
         break;
       default:

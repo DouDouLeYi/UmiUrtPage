@@ -256,6 +256,13 @@ export default function Header(props: IHeaderProps) {
               style={{ minWidth: '120px', marginLeft: '10px' }}
               size={'small'}
             />
+            {Object.keys(config.pensData).map((mKey) => {
+              return (
+                <Select.Option key={mKey} value={mKey}>
+                  {mKey}
+                </Select.Option>
+              );
+            })}
           </div>
         ) : null}
         <div className={styles.header_right_preview} onClick={handlePreview}>
