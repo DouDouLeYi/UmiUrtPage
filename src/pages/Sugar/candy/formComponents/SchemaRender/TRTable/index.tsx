@@ -135,7 +135,7 @@ class TRtable extends React.Component {
       },
     ];
     this.state = {
-      dataSource: originData,
+      dataSource: props.form.getFieldsValue()[props.id] || originData,
       count: 1,
     };
   }
