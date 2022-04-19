@@ -15,6 +15,11 @@ import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, calculatePointForList } from './helper';
 
 let currentDrag: AssemblyItemProps | null = null;
+interface CrossDragProps {
+  id: string;
+  name: string;
+  pens: AssemblyItemProps[];
+}
 
 async function resolveDrop(
   item: AssemblyItemProps,
@@ -107,7 +112,11 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
-        resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        if (deepClone(currentDrag)?.pens) {
+          resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        } else {
+          resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        }
       }
       currentDrag = null;
     },
@@ -115,66 +124,67 @@ export const containerDragResolve = () => {
   };
 };
 
-// async function resolveCutomDrop(
-//   item: AssemblyItemProps,
-//   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
-//   x: number,
-//   y: number,
-//   _dbclick: boolean = false,
-// ) {
-//   const canvas = getCanvas();
-//
-//   /**
-//    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
-//    */
-//   const minX = Math.min(...item.pen.map((o: { x: any }) => o.x)); // 计算组件最小X轴位置
-//   const minY = Math.min(...item.pen.map((o: { y: any }) => o.y)); // 计算组件最小Y轴位置
-//
-//   const xOffset = minX - x; // 计算组件X轴偏移量
-//   const yOffset = minY - y; // 计算组件Y轴偏移量
-//   const newPen = item.pen.map((o: { id: string | undefined; x: number; y: number }) => {
-//     delete o.id;
-//     return {
-//       ...o,
-//       x: Math.max(o.x - xOffset),
-//       y: Math.max(o.y - yOffset),
-//     };
-//   });
-//   console.log(newPen);
-//
-//   const obj: ITrModel = {
-//     title: '组合组件配置',
-//     props: newPen.map((v: { cType: any; data: any }) => {
-//       const id = s8();
-//       if (v.cType === 'tianrun') {
-//         return {
-//           id: id,
-//           cType: v.cType,
-//           data: Object.keys(v.data).map((item) => {
-//             return {
-//               label: TianRunEnum[item],
-//               name: item,
-//               required: true,
-//             };
-//           }),
-//         };
-//       } else {
-//         return {
-//           id: s8(),
-//           cType: v.cType,
-//           data: [
-//             {
-//               label: '数据',
-//               name: `data`,
-//               required: false,
-//             },
-//           ],
-//         };
-//       }
-//     }),
-//   };
-//   const res = await TrModel.show(obj);
-//   // console.log(res);
-//
-//   canvas?.addPens(deepClone(newPen));
-// }
+async function resolveCutomDrop(
+  item: CrossDragProps,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  _dbclick: boolean = false,
+) {
+  const canvas = getCanvas();
+
+  /**
+   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+   */
+  const minX = Math.min(...item.pens.map((o) => o.x)); // 计算组件最小X轴位置
+  const minY = Math.min(...item.pens.map((o) => o.y)); // 计算组件最小Y轴位置
+  // attributeList 组件配置列表项
+  // initialValue  默认数据值
+  // staticParams 静态数据项 组件类型等固定判断属性
+  // const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
+
+  const xOffset = minX - x; // 计算组件X轴偏移量
+  const yOffset = minY - y; // 计算组件Y轴偏移量
+  const newPen = item.pens.map((o) => {
+    delete o.id;
+    return {
+      ...o,
+      x: Math.max(o.x - xOffset),
+      y: Math.max(o.y - yOffset),
+    };
+  });
+  const a = {
+    column: [
+      {
+        type: 'trCanvas',
+        id: 'stepI123d',
+        label: 'IOT相关:',
+        span: 10,
+        pens: newPen,
+      },
+      {
+        type: 'trtable',
+        id: 'stepId',
+        label: 'IOT相关:',
+        span: 14,
+        column: [
+          {
+            title: '设备编号',
+            dataIndex: 'deviceId',
+            editable: true,
+          },
+          {
+            title: '点位名称',
+            dataIndex: 'tagName',
+            editable: true,
+          },
+        ],
+      },
+    ],
+    initialValue: {},
+    type: 'trtable',
+  };
+
+  const res = await modalRender.show(a);
+  // canvas?.addPens(deepClone(newPen));
+}

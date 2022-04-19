@@ -19,9 +19,10 @@ import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
-import { s8, deepClone } from '@topology/core';
-import { config as sugarConfig } from '@/layouts/SugarLayout';
-import savaCutom from '../savaCutom';
+import { deepClone } from '@topology/core';
+import _ from 'lodash';
+import NewFolder from '../newFolder';
+import classnames from 'classnames';
 
 interface IState {
   deptNum?: string | undefined;
@@ -37,7 +38,7 @@ interface IHeaderProps {
   pageState?: PAGE_TYPE;
   state: IState | null | undefined;
   handleLoading: Function;
-  hanldeFolder: Function;
+  hanldeFolder?: Function;
 }
 
 export default function Header(props: IHeaderProps) {
@@ -201,32 +202,34 @@ export default function Header(props: IHeaderProps) {
       }
     } else {
       const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
-      const newPens = deepClone(pens).map((item) => {
+      const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
         delete item.anchors;
         delete item.calculative;
         delete item.id;
         return item;
       });
-      if (pens?.length) {
-        const folder = history.location.query;
-        const coutomRes: { index: number } | any = await savaCutom.show(folder);
-        if (coutomRes?.index === 0) return;
-        const paramCutom = {
-          ...(folder || {}),
-          pens: newPens,
-          coutomName: coutomRes.cutomName,
-        };
-        const request = await setCutom(paramCutom);
-        if (request?.statusCode === HttpCode.SUCCESS) {
-          props.hanldeFolder();
-          history.push({
-            pathname: history.location.pathname,
-          });
-        } else {
-          tMessage.error(request.message || '保存失败');
-        }
+      const folder = history.location.query;
+      if (_.isEmpty(folder)) return tMessage.error('请选择需要添加的文件夹');
+      if (_.isEmpty(pens)) return tMessage.error('接线图不能为空');
+      const coutomRes: { index: number } | any = await NewFolder.show({
+        ...folder,
+        name: 'cutomName',
+      });
+      if (coutomRes?.index === 0) return;
+      const paramCutom = {
+        ...(folder || {}),
+        pens: newPens,
+        coutomName: coutomRes.cutomName,
+      };
+      const request = await setCutom(paramCutom);
+      if (request?.statusCode === HttpCode.SUCCESS) {
+        tMessage.success('保存成功');
+        props?.hanldeFolder?.();
+        history.push({
+          pathname: history.location.pathname,
+        });
       } else {
-        tMessage.error('接线图不能为空');
+        tMessage.error(request.message || '保存失败');
       }
     }
   };
@@ -234,7 +237,11 @@ export default function Header(props: IHeaderProps) {
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
         <div className={styles.header_left}>
-          <a style={{ color: '#000000' }} className={styles.header_left_text} onClick={handleSave}>
+          <a
+            style={{ color: '#000000' }}
+            className={classnames(styles.header_left_text, styles.header_left_active)}
+            onClick={handleSave}
+          >
             保存
           </a>
           <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>

@@ -20,6 +20,9 @@ export interface AssemblyItemProps {
   icon: string;
   type?: string;
   data: AssemblyItemDataProps;
+  y: number;
+  x: number;
+  id?: number | string;
 }
 
 export interface AssemblyListProps {
