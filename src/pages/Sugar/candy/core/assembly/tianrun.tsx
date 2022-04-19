@@ -287,7 +287,11 @@ export default [
       batchaddPens: true,
       data: {},
       initialValue: {
-        stepId: [],
+        stepId: [
+          {
+            backgroundColor: 'red',
+          },
+        ],
         colNum: 2,
         colSpacing: 18,
         rowSpacing: 18,

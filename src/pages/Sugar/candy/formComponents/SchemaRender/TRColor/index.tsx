@@ -1,24 +1,30 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Input, Button } from 'antd';
 import Dropdown from 'antd/lib/dropdown';
 import { SketchPicker } from 'react-color';
 import styles from './index.less';
 interface IColorProps {
   onChange?: Function;
-  color?: string;
+  value?: string;
 }
 
 export default function TRColor(props: IColorProps) {
-  const { color, onChange } = props;
+  const { value, onChange } = props;
 
-  const [internalColor, setInternalColor] = React.useState(color);
+  const [internalColor, setInternalColor] = React.useState(value);
 
   const handleChange = (color) => {
     setInternalColor(color.hex);
-    if (onChange) {
-      onChange(color.hex);
-    }
+    onChange?.(color.hex);
   };
+
+  useEffect(() => {
+    // 需调用onChange 设置默认值
+    handleChange({
+      hex: value || '#fff',
+    });
+    return () => {};
+  }, []);
 
   const overlay = (
     <div>
