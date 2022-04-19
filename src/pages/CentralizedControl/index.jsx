@@ -228,7 +228,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
         ]),
         menuCode,
-        size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 10 : 1,
+        size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
         currentPage: 1,
         modularCode: 'assetMatrix',
       },
