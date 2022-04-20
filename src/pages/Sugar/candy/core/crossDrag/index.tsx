@@ -171,32 +171,50 @@ async function resolveCutomDrop(
         type: 'trCanvas',
         id: 'stepI123d',
         label: 'IOT相关:',
-        span: 10,
+        span: 12,
         pens: newPen,
       },
       {
-        type: 'trtable',
+        type: 'table',
         id: 'stepId',
         label: 'IOT相关:',
-        span: 14,
-        column: [
+        span: 12,
+        columns: [
           {
-            title: '设备编号',
-            dataIndex: 'deviceId',
-            editable: true,
+            name: '设备编号',
+            code: 'deviceId',
+            type: 'input',
           },
           {
-            title: '点位名称',
-            dataIndex: 'tagName',
-            editable: true,
+            name: '点位名称',
+            code: 'tagName',
+            type: 'input',
           },
         ],
       },
     ],
-    initialValue: {},
-    type: 'trtable',
+    initialValue: {
+      stepId: [
+        {
+          deviceId: '123',
+          tagName: '144',
+          penid: 1,
+        },
+        {
+          deviceId: '123',
+          tagName: '144',
+          penid: 2,
+        },
+      ],
+    },
+    staticParams: {
+      modalWidth: '80%',
+    },
+    modalWidth: 860,
   };
 
   const res = await modalRender.show(a);
+  console.log(res);
+
   // canvas?.addPens(deepClone(newPen));
 }
