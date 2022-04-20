@@ -325,9 +325,11 @@ class List extends React.Component {
   };
 
   render() {
-    const { data = {}, flex = '', spinLoading } = this.state;
+    const { data = {}, flex = '', spinLoading, activeAsset = {} } = this.state;
     const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
-    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+    let deptN = activeAsset?.deptNum
+      ? activeAsset?.deptNum
+      : selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
     if (spinLoading) return <SpinLoading />;

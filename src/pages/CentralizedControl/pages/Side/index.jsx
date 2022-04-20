@@ -19,7 +19,10 @@ const Side = () => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     activeDeptType: contextValue?.menuCode || '',
-    activeProject: {},
+    activeProject:
+      Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
+        ? { name: '风电', key: 'fd' }
+        : {},
     sideCodeModalData: { ...sideCodeModal },
     amapZoom: 0,
     initZoom: 0,
@@ -95,6 +98,7 @@ const Side = () => {
         activeTab: { ...slide, ...(slide?.key === SIDE_CODE_ENUM.ENUM_SIDE_CZXX ? obj?.czxx : {}) },
         tabs: { ...(sideCodeModal[state.activeDeptType] || {}), ...obj },
         activeAsset: currency?.activeAsset || {},
+        activeProjectType: { ...(state.activeProject || {}) },
       },
       SecondPagesCodeStyleModal[contextValue.menuCode]?.Com || null,
     );

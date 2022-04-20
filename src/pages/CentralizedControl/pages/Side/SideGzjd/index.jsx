@@ -109,6 +109,7 @@ const SideGzgz = forwardRef(() => {
   }, []);
 
   useEffect(() => {
+    if (!Object.keys(selectDeptObj)?.length) return;
     state.spinLoading = true;
     getData();
   }, [selectDeptObj]);

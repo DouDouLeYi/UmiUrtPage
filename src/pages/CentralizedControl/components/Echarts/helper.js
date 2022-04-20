@@ -197,6 +197,9 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
       type: 'time',
       boundaryGap: false,
       show: false,
+      min: moment().startOf('day').format(formatVal),
+      max: moment().add(1, 'days').startOf('day').format(formatVal),
+      splitNumber: 3,
     },
     yAxis: [
       {
