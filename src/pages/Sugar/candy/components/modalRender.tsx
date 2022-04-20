@@ -11,7 +11,7 @@ const { NODE_ENV } = process.env;
 interface ModalRenderProps {
   column: any[];
   initialValue: object;
-  staticParams: object;
+  staticParams: Record<string, any>;
   onPress?: (params: any) => void;
   modalWidth?: number | string;
 }

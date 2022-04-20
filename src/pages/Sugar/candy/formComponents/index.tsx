@@ -79,9 +79,11 @@ const FormComponents = React.forwardRef(
                   key={n.id}
                   className={styles.form_cell}
                   span={
-                    props.formContext === 'preview' || ['table'].includes(n.type)
+                    n.span
+                      ? n.span
+                      : props.formContext === 'preview' || ['table'].includes(n.type)
                       ? 24
-                      : n.span || 12
+                      : 12
                   }
                   style={{ paddingRight: '10px', paddingLeft: '10px' }}
                 >
