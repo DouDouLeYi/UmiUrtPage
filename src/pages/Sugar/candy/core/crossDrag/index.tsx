@@ -44,7 +44,8 @@ async function resolveDrop(
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
-  if (attributeList.length > 0) {
+
+  if (!dbclick && attributeList.length > 0) {
     const res = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
@@ -110,7 +111,7 @@ export const dragEventResolve = function (item: AssemblyItemProps) {
     onDoubleClick: (e: React.MouseEvent) => {
       const container = getContainer();
       resolveDrop(
-        deepClone(currentDrag),
+        deepClone(item),
         e,
         // @ts-ignore
         (container?.offsetWidth || 0) / 2 || 0,
