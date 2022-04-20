@@ -9,7 +9,7 @@ import type React from 'react';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
-import { deepClone } from '@topology/core';
+import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, calculatePointForList } from './helper';
@@ -145,6 +145,81 @@ async function resolveCutomDrop(
 ) {
   const canvas = getCanvas();
 
+  const initialValue = item.pens.map((pen) => {
+    return {
+      ...pen.data,
+      type: 'input',
+      id: pen.id,
+    };
+  });
+  const emitId = s8();
+  const a = {
+    column: [
+      {
+        type: 'trCanvas',
+        id: 'trCanvas',
+        label: 'IOT相关:',
+        span: 8,
+        pens: item.pens,
+        pageType: 'preview',
+        canvasOptions: {
+          activeColor: '#808080',
+          background: '#ffffff',
+          color: '#808080',
+          hoverColor: '#808080',
+          textColor: '#808080',
+          locked: 1,
+        },
+        otherAttribute: {
+          emitId: emitId,
+        },
+      },
+      {
+        type: 'table',
+        id: 'TRCanvasId',
+        label: 'IOT相关:',
+        span: 16,
+        operation: 'partition',
+        hideAction: true,
+        otherAttribute: {
+          emitId: emitId,
+        },
+        otherTableAttribute: {
+          hideOperationColumn: true,
+        },
+        columns: [
+          {
+            name: '设备编号',
+            code: 'deviceId',
+            type: 'input',
+          },
+          {
+            name: '点位名称',
+            code: 'tagName',
+            type: 'input',
+          },
+        ],
+      },
+    ],
+    initialValue: {
+      TRCanvasId: initialValue,
+    },
+    staticParams: {
+      modalWidth: '800px',
+    },
+  };
+
+  const res = await modalRender.show(a);
+  if ((res as any).index === 0) return;
+  const trPen = item.pens.map((v) => {
+    const pen = deepClone(v);
+    pen.data = {
+      ...pen.data,
+      ...(res as any).data.TRCanvasId.find((v: { id: any }) => v.id === pen.id),
+    };
+    return pen;
+  });
+
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
@@ -157,65 +232,12 @@ async function resolveCutomDrop(
 
   const xOffset = minX - x; // 计算组件X轴偏移量
   const yOffset = minY - y; // 计算组件Y轴偏移量
-  const newPen = item.pens.map((o) => {
-    delete o.id;
+  const newPen = trPen.map((o) => {
     return {
       ...o,
       x: Math.max(o.x - xOffset),
       y: Math.max(o.y - yOffset),
     };
   });
-  const a = {
-    column: [
-      {
-        type: 'trCanvas',
-        id: 'stepI123d',
-        label: 'IOT相关:',
-        span: 8,
-        pens: newPen,
-      },
-      {
-        type: 'table',
-        id: 'stepId',
-        label: 'IOT相关:',
-        span: 16,
-        operation: 'partition',
-        hideAction: true,
-        columns: [
-          {
-            name: '设备编号',
-            code: 'deviceId',
-            type: 'input',
-            rowIndex: 0,
-          },
-          {
-            name: '点位名称',
-            code: 'tagName',
-            type: 'input',
-            rowIndex: 0,
-          },
-        ],
-      },
-    ],
-    initialValue: {
-      stepId: [
-        {
-          deviceId: '123',
-          tagName: '144',
-        },
-        {
-          deviceId: '123',
-          tagName: '144',
-        },
-      ],
-    },
-    staticParams: {
-      modalWidth: '800px',
-    },
-  };
-
-  const res = await modalRender.show(a);
-  console.log(res);
-
-  // canvas?.addPens(deepClone(newPen));
+  canvas?.addPens(deepClone(newPen));
 }

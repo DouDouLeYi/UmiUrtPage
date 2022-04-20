@@ -10,9 +10,15 @@ import { s8 } from '@topology/core';
 import _ from 'lodash';
 import styles from './index.less';
 import TRColor from '../TRColor';
+import emitter from '#/utils/events.js';
+import TRSelect from '../TRSelect';
 
-interface PropsType extends Iprops {
+interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
+  hideOperationCol?: boolean; //是否隐藏操作，默认显示
+}
+interface PropsType extends Iprops {
+  otherTableAttribute: ITRTableProps;
 }
 interface RecordType {
   column: { type: string; code: string; otherAttribute: object };
@@ -22,14 +28,17 @@ interface RecordType {
 
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
-  const { form, operation, label = '表格数据', hideAction = false } = props;
+  const { form, operation, label = '表格数据', otherTableAttribute } = props;
+  const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
-
   const _renderComp = (nodeType: string, attributes = {}) => {
     switch (nodeType) {
-      case 'colorpicker':
+      case 'trcolor':
         // @ts-ignore
-        return <TRColor size="small" />;
+        return <TRColor size="small" {...attributes} />;
+      case 'trselect':
+        // @ts-ignore
+        return <TRSelect size="small" {...attributes} />;
       default:
         return <Input size={'small'} {...attributes} />;
     }
@@ -101,7 +110,6 @@ const TRTable = (props: PropsType) => {
     }
     return optionList;
   }
-
   return (
     <React.Fragment>
       <p
@@ -114,13 +122,14 @@ const TRTable = (props: PropsType) => {
       </p>
       <Form.List name={props.id}>
         {(fields: FormListFieldData[], opts: FormListOperation) => {
-          let columns = props.columns ?? [];
+          let columns: any[] = props.columns ?? [];
           if (props.formContext === 'edit' && columns.length > 0) {
-            // @ts-ignore
-            columns = [
-              ...columns,
-              { lock: true, width: 40, code: 'operationDel', align: 'center' },
-            ];
+            if (!hideOperationCol) {
+              columns = [
+                ...columns,
+                { lock: true, width: 40, code: 'operationDel', align: 'center' },
+              ];
+            }
           }
           return (
             <section>
@@ -139,6 +148,24 @@ const TRTable = (props: PropsType) => {
                         {' '}
                         {onRenderComponent(record, fields, opts)}
                       </td>
+                    );
+                  },
+                  Row: (record: {
+                    trProps: JSX.IntrinsicAttributes &
+                      React.ClassAttributes<HTMLTableRowElement> &
+                      React.HTMLAttributes<HTMLTableRowElement>;
+                  }) => {
+                    return (
+                      <tr
+                        {...record.trProps}
+                        onClick={() => {
+                          emitter.emit(
+                            'TRCanvas_highlight',
+                            record,
+                            props?.otherAttribute?.emitId || '',
+                          );
+                        }}
+                      />
                     );
                   },
                 }}

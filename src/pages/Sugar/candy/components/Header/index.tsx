@@ -212,7 +212,6 @@ export default function Header(props: IHeaderProps) {
       const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
         delete item.anchors;
         delete item.calculative;
-        delete item.id;
         return item;
       });
       const folder = history.location.query;
