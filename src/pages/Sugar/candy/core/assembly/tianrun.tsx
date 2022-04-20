@@ -232,7 +232,6 @@ export default [
           label: '左侧文本',
           id: 'leftText',
           type: 'input',
-          span: 11,
           key: 'leftText',
           placeholder: '请输入左侧文本',
           otherAttribute: {
@@ -243,7 +242,6 @@ export default [
           label: '右侧文本',
           id: 'rightText',
           type: 'input',
-          span: 11,
           key: 'rightText',
           placeholder: '请输入右侧文本',
           otherAttribute: {
@@ -426,7 +424,6 @@ export default [
           label: '文本',
           id: 'rightText',
           type: 'input',
-          span: 7,
           key: 'rightText',
           placeholder: '请输入文本',
           otherAttribute: {
@@ -437,7 +434,6 @@ export default [
           label: '状态值',
           id: 'status',
           type: 'input',
-          span: 7,
           placeholder: '请输入状态',
           key: 'status',
           otherAttribute: {
@@ -447,8 +443,7 @@ export default [
         {
           label: '背景颜色',
           id: 'backgroundColor',
-          type: 'input',
-          span: 7,
+          type: 'color',
           placeholder: '请输入背景颜色',
           key: 'backgroundColor',
           otherAttribute: {

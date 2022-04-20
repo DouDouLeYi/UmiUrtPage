@@ -28,8 +28,8 @@ const TRTable = (props: PropsType) => {
   const _renderComp = (nodeType: string, attributes = {}) => {
     switch (nodeType) {
       case 'colorpicker':
-        return <TRColor />;
-
+        // @ts-ignore
+        return <TRColor size="small" />;
       default:
         return <Input size={'small'} {...attributes} />;
     }
