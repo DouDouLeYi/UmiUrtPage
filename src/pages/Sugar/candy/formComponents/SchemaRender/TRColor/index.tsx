@@ -16,15 +16,12 @@ interface IColorProps extends Iprops {
 export default function TRColor(props: IColorProps) {
   const { value, onChange, formContext, size, id, form } = props;
 
-  const [internalColor, setInternalColor] = React.useState(value);
-
   // 查看模式下，颜色不可编辑
   if (formContext === 'preview') {
-    return <TRLabel {...props} />;
+    return <TRLabel {...{ ...props, label: '' }} />;
   }
 
   const handleChange = (color) => {
-    setInternalColor(color.hex);
     onChange?.(color.hex);
   };
 
@@ -38,23 +35,20 @@ export default function TRColor(props: IColorProps) {
   }, []);
 
   const overlay = (
-    <div>
-      <SketchPicker color={internalColor} enableAlpha={false} onChange={handleChange} />
-    </div>
+    <section>
+      <SketchPicker color={value} enableAlpha={false} onChange={handleChange} width={260} />
+    </section>
   );
 
   return (
     <section className={styles.selectwrap}>
       <Input
         size={size}
-        value={internalColor || value}
+        value={value}
         onChange={(e) => handleChange({ hex: e.target.value })}
         suffix={
           <Dropdown trigger={['click']} overlay={overlay}>
-            <Button
-              style={{ background: internalColor || value, width: '30px', height: '22px' }}
-              size={size}
-            >
+            <Button style={{ background: value, width: '30px', height: '22px' }} size={size}>
               {' '}
             </Button>
           </Dropdown>

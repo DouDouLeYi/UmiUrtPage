@@ -426,17 +426,29 @@ export default [
             {
               name: '背景颜色',
               code: 'backgroundColor',
-              type: 'colorpicker',
+              type: 'trcolor',
               otherAttribute: {
+                size: 'small',
                 rules: [{ required: true, message: '背景颜色必须' }],
               },
             },
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'input',
+              type: 'trselect',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
+                size: 'small',
+                options: [
+                  {
+                    label: '测试',
+                    value: 'test',
+                  },
+                  {
+                    label: 'cshiw2',
+                    value: 'cshiw2',
+                  },
+                ],
               },
             },
             {
