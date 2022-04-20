@@ -181,21 +181,33 @@ export default [
               name: '左侧文本',
               code: 'leftText',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '左侧文本必须' }],
+              },
             },
             {
               name: '右侧文本',
               code: 'rightText',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '右侧文本必须' }],
+              },
             },
             {
               name: '设备编号',
               code: 'deviceId',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+              },
             },
             {
               name: '点位名称',
               code: 'tagName',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
             },
           ],
         },
@@ -395,26 +407,41 @@ export default [
               code: 'rightText',
               width: 100,
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
             },
             {
               name: '状态值',
               code: 'status',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '状态值必须' }],
+              },
             },
             {
               name: '背景颜色',
               code: 'backgroundColor',
               type: 'colorpicker',
+              otherAttribute: {
+                rules: [{ required: true, message: '背景颜色必须' }],
+              },
             },
             {
               name: '设备编号',
               code: 'deviceId',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+              },
             },
             {
               name: '点位名称',
               code: 'tagName',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
             },
           ],
         },
