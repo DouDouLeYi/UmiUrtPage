@@ -213,11 +213,10 @@ export class UserConfig {
           .map((m) => {
             return { ...m, locked: 0 };
           });
-        this.partitionData = _.omit(
-          this.partitionData,
-          data.map((m) => m.id),
-        );
+        const dIds = data.map((m) => m.id);
+        this.partitionData = _.omit(this.partitionData, dIds);
         this.onDeleteGlobalItem(array.map((m) => m.id));
+        this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;
       default:
@@ -308,12 +307,17 @@ export class UserConfig {
   onDeleteGlobalItem(ids: string[] = []) {
     if (ids.includes('main-select')) {
       //特殊处理切换框
-      this.partitionData = _.omit(
-        this.partitionData,
-        Object.values(this.partitionData)
-          .filter((n) => n.formType === 'main-select')
-          .map((n) => n.id),
+      const pIds = Object.values(this.partitionData)
+        .filter((n) => n.formType === 'main-select')
+        .map((n) => n.id);
+      this.partitionData = _.omit(this.partitionData, pIds);
+      this.pensData = _.omit(
+        this.pensData,
+        pIds.filter((k) => k !== 'main'),
       );
+      if (this.pensData[this.currentId] === undefined) {
+        this.onPenTopologyData();
+      }
     }
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
