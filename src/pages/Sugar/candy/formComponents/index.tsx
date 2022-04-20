@@ -15,6 +15,7 @@ export type FormContextProps = 'edit' | 'preview';
 export interface FormComponentsProps {
   formContext: FormContextProps;
   formData: object;
+  staticParams: object;
   column: any[];
 }
 /**
@@ -57,7 +58,14 @@ const FormComponents = React.forwardRef(
       const ItemComponent = Assembly_FILIATION[n.type];
       // 传入属性参数等
       if (ItemComponent) {
-        return <ItemComponent {...n} formContext={props.formContext} form={form} />;
+        return (
+          <ItemComponent
+            {...n}
+            formContext={props.formContext}
+            {...props.staticParams}
+            form={form}
+          />
+        );
       }
       return '';
     };
@@ -71,7 +79,9 @@ const FormComponents = React.forwardRef(
                   key={n.id}
                   className={styles.form_cell}
                   span={
-                    props.formContext === 'preview' || ['table'].includes(n.type) || n.span === 24
+                    n.span
+                      ? n.span
+                      : props.formContext === 'preview' || ['table'].includes(n.type)
                       ? 24
                       : 12
                   }

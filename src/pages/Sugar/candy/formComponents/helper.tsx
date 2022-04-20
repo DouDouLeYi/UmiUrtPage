@@ -1,6 +1,16 @@
-import { TRInput, TRLabel, TRSwitch, TRTable, TRSelect, TRStep, TRCanvas } from './SchemaRender';
+import {
+  TRInput,
+  TRLabel,
+  TRSwitch,
+  TRTable,
+  TRSelect,
+  TRStep,
+  TRCanvas,
+  TRColor,
+} from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
+import { Color } from './SchemaRender/TRColor';
 
 export const Assembly_FILIATION = {
   input: TRInput,
@@ -11,6 +21,8 @@ export const Assembly_FILIATION = {
   trstep: TRStep,
   trtable: TRTable,
   trCanvas: TRCanvas,
+  trcolor: TRColor, // 纯组件，在外包裹FormItem
+  color: Color, // Form表单包裹
   // 自定义组件
 };
 
@@ -24,6 +36,7 @@ interface formpRrops {
 export interface Iprops extends formpRrops {
   otherParams: any;
   columns?: [];
+  operation?: string;
   formContext: 'edit' | 'preview';
   form: FormInstance;
   otherAttribute?: object;

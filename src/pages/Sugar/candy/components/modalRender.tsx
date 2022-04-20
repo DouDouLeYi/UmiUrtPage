@@ -11,6 +11,7 @@ const { NODE_ENV } = process.env;
 interface ModalRenderProps {
   column: any[];
   initialValue: object;
+  staticParams: Record<string, any>;
   onPress?: (params: any) => void;
   modalWidth?: number | string;
 }
@@ -44,7 +45,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     <Modal
       title={'属性配置'}
       className={styles.tr_modal}
-      width={props.modalWidth || 600}
+      width={props?.staticParams?.modalWidth || 600}
       centered={true}
       maskClosable={false}
       visible={visible}
@@ -52,12 +53,14 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       onOk={onOk}
       okText="确定"
       cancelText="取消"
+      destroyOnClose={true}
     >
       <div className={styles.container_render}>
         <FormComponents
           ref={formRef}
           column={props.column}
           formData={props.initialValue}
+          staticParams={props.staticParams}
           formContext={'edit'}
         />
       </div>

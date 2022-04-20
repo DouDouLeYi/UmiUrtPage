@@ -47,11 +47,14 @@ export default function (props: PropsWithChildren<PanelProps>) {
     const res = await modalRender.show({
       column: activePen?.attributeList ?? [],
       initialValue: activePen.data ?? {},
-      ...(activePen?.staticParams ?? {}),
+      staticParams: activePen?.staticParams ?? {},
     });
-    console.log(res);
     // @ts-ignore
     if (res.index === 1) {
+      if (activePen.id === 'main-select') {
+        // @ts-ignore
+        props.config.onCreatGlobalItem({ ...activePen, data: res.data });
+      }
       // @ts-ignore
       props.config.getTopology()?.setValue({ id: activePen.id, data: res.data });
       props.config.onForceUpdate();
@@ -70,6 +73,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
           </div>
           <FormComponents
             column={attributeList}
+            staticParams={activePen?.staticParams ?? {}}
             formData={activePen.data}
             formContext={'preview'}
           />

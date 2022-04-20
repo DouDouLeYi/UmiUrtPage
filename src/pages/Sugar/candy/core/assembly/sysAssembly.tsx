@@ -911,7 +911,7 @@ SysAssems.map((item) => {
             width: 50,
             height: 50,
           },
-          name: 'images',
+          name: n,
           icon: toolsHelper.iconUni[i],
           iconFamily: 'iconfont',
           iconColor: '#808080',

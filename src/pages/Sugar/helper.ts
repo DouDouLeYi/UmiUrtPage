@@ -11,7 +11,7 @@ export const EMIT_TYPE = {
 };
 
 export const EMIT_LABEL = {
-  [EMIT_TYPE.OPEN_MODAL]: '打开弹框',
+  [EMIT_TYPE.OPEN_MODAL]: '切换分图',
   [EMIT_TYPE.CALL_BACK]: '返回',
 };
 export interface IPageProps {

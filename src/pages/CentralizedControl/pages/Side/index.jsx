@@ -29,15 +29,18 @@ const Side = () => {
   });
 
   const getDeptMqttDataSide = () => {
-    if (currency?.activeAsset?.assetNum) {
-      setState({
-        activeDeptType: DEPT_CODE_ENUM.asset,
-      });
-    } else {
-      setState({
-        activeDeptType: contextValue?.menuCode || '',
-      });
-    }
+    let _activeProject =
+        Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
+          ? { name: '风电', key: 'fd' }
+          : {},
+      _activeDeptType = currency?.activeAsset?.assetNum
+        ? DEPT_CODE_ENUM.asset
+        : contextValue?.menuCode || '';
+
+    setState({
+      activeDeptType: _activeDeptType,
+      activeProject: _activeProject,
+    });
   };
 
   const getSideVisualMapData = (obj = {}) => {
@@ -95,6 +98,7 @@ const Side = () => {
         activeTab: { ...slide, ...(slide?.key === SIDE_CODE_ENUM.ENUM_SIDE_CZXX ? obj?.czxx : {}) },
         tabs: { ...(sideCodeModal[state.activeDeptType] || {}), ...obj },
         activeAsset: currency?.activeAsset || {},
+        activeProjectType: { ...(state.activeProject || {}) },
       },
       SecondPagesCodeStyleModal[contextValue.menuCode]?.Com || null,
     );
