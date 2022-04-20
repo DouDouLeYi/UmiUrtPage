@@ -249,6 +249,8 @@ export class UserConfig {
     }
     this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
     this.pensData = deepClone(data);
+    this.globalData = deepClone(obj.globalData??{});
+    this.partitionData = deepClone(obj.partitionData??{});
     this.onPenTopologyData();
   }
 
