@@ -40,7 +40,7 @@
     "@topology/activity-diagram": "1.0.1",
     "@topology/chart-diagram": "1.0.3",
     "@topology/class-diagram": "1.0.1",
-    "@topology/core": "1.1.4",
+    "@topology/core": "1.1.2",
     "@topology/flow-diagram": "1.0.1",
     "@topology/form-diagram": "1.0.0",
     "@topology/layout": "0.3.0",
