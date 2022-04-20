@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
@@ -10,6 +10,7 @@ import { s8 } from '@topology/core';
 import _ from 'lodash';
 import styles from './index.less';
 import TRColor from '../TRColor';
+import emitter from '#/utils/events.js';
 
 interface PropsType extends Iprops {
   hideAction?: boolean; //是否隐藏操作，默认显示
@@ -24,7 +25,6 @@ const { Option } = Select;
 const TRTable = (props: PropsType) => {
   const { form, operation, label = '表格数据', hideAction = false } = props;
   const [count, setCount] = useState(1);
-
   const _renderComp = (nodeType: string, attributes = {}) => {
     switch (nodeType) {
       case 'colorpicker':
@@ -101,7 +101,6 @@ const TRTable = (props: PropsType) => {
     }
     return optionList;
   }
-
   return (
     <React.Fragment>
       <p
@@ -139,6 +138,24 @@ const TRTable = (props: PropsType) => {
                         {' '}
                         {onRenderComponent(record, fields, opts)}
                       </td>
+                    );
+                  },
+                  Row: (record: {
+                    trProps: JSX.IntrinsicAttributes &
+                      React.ClassAttributes<HTMLTableRowElement> &
+                      React.HTMLAttributes<HTMLTableRowElement>;
+                  }) => {
+                    return (
+                      <tr
+                        {...record.trProps}
+                        onClick={() => {
+                          emitter.emit(
+                            'TRCanvas_highlight',
+                            record,
+                            props?.otherAttribute?.emitId || '',
+                          );
+                        }}
+                      />
                     );
                   },
                 }}

@@ -32,12 +32,12 @@ interface formpRrops {
   children: ReactNode;
   rules?: [];
 }
-
+type OtherAttribute = Record<string, any>;
 export interface Iprops extends formpRrops {
   otherParams: any;
   columns?: [];
   operation?: string;
   formContext: 'edit' | 'preview';
   form: FormInstance;
-  otherAttribute?: object;
+  otherAttribute?: OtherAttribute;
 }
