@@ -210,7 +210,6 @@ async function resolveCutomDrop(
     staticParams: {
       modalWidth: '80%',
     },
-    modalWidth: 860,
   };
 
   const res = await modalRender.show(a);
