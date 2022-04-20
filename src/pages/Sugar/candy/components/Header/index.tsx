@@ -273,7 +273,12 @@ export default function Header(props: IHeaderProps) {
               style={{ minWidth: '120px', marginLeft: '10px' }}
               size={'small'}
             >
-              {Object.values(config.partitionData).map((m) => {
+              {_.unionBy(
+                Object.values(config.partitionData).concat([
+                  { id: 'main', label: '主页', value: 'main', formType: '' },
+                ]),
+                'value',
+              ).map((m) => {
                 return (
                   <Select.Option key={m.value} value={m.value}>
                     {m.label}
