@@ -115,9 +115,7 @@ export const SecondPagesCodeStyleModal = {
   },
   [DEPT_CODE_ENUM.CenterMonitor]: {
     // 光伏
-    style: {
-      width: '50%',
-    },
+    style: {},
     Com: CenterMonitor,
   },
   [DEPT_CODE_ENUM.asset]: {

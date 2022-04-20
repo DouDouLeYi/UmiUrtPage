@@ -79,7 +79,9 @@ const FormComponents = React.forwardRef(
                   key={n.id}
                   className={styles.form_cell}
                   span={
-                    props.formContext === 'preview' || ['table'].includes(n.type) || n.span === 24
+                    n.span
+                      ? n.span
+                      : props.formContext === 'preview' || ['table'].includes(n.type)
                       ? 24
                       : 12
                   }

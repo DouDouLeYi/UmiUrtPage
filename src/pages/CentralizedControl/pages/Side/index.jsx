@@ -19,25 +19,25 @@ const Side = () => {
   const contextValue = React.useContext(ThemeContext);
   const [state, setState] = useSetState({
     activeDeptType: contextValue?.menuCode || '',
-    activeProject:
-      Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
-        ? { name: '风电', key: 'fd' }
-        : {},
+    activeProject: {},
     sideCodeModalData: { ...sideCodeModal },
     amapZoom: 0,
     initZoom: 0,
   });
 
   const getDeptMqttDataSide = () => {
-    if (currency?.activeAsset?.assetNum) {
-      setState({
-        activeDeptType: DEPT_CODE_ENUM.asset,
-      });
-    } else {
-      setState({
-        activeDeptType: contextValue?.menuCode || '',
-      });
-    }
+    let _activeProject =
+        Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
+          ? { name: '风电', key: 'fd' }
+          : {},
+      _activeDeptType = currency?.activeAsset?.assetNum
+        ? DEPT_CODE_ENUM.asset
+        : contextValue?.menuCode || '';
+
+    setState({
+      activeDeptType: _activeDeptType,
+      activeProject: _activeProject,
+    });
   };
 
   const getSideVisualMapData = (obj = {}) => {

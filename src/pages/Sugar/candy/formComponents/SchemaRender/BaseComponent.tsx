@@ -6,7 +6,7 @@ const BaseComponent = (props: Iprops) => {
   const { label, id, formContext, otherAttribute } = props;
   return (
     <Form.Item
-      label={label + ' :'}
+      label={label ? label + ' :' : ''}
       name={id}
       {...(formContext === 'preview' ? {} : otherAttribute || {})}
     >

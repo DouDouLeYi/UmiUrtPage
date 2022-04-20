@@ -184,21 +184,33 @@ export default [
               name: '左侧文本',
               code: 'leftText',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '左侧文本必须' }],
+              },
             },
             {
               name: '右侧文本',
               code: 'rightText',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '右侧文本必须' }],
+              },
             },
             {
               name: '设备编号',
               code: 'deviceId',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+              },
             },
             {
               name: '点位名称',
               code: 'tagName',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
             },
           ],
         },
@@ -235,7 +247,6 @@ export default [
           label: '左侧文本',
           id: 'leftText',
           type: 'input',
-          span: 11,
           key: 'leftText',
           placeholder: '请输入左侧文本',
           otherAttribute: {
@@ -246,7 +257,6 @@ export default [
           label: '右侧文本',
           id: 'rightText',
           type: 'input',
-          span: 11,
           key: 'rightText',
           placeholder: '请输入右侧文本',
           otherAttribute: {
@@ -401,26 +411,41 @@ export default [
               code: 'rightText',
               width: 100,
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
             },
             {
               name: '状态值',
               code: 'status',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '状态值必须' }],
+              },
             },
             {
               name: '背景颜色',
               code: 'backgroundColor',
               type: 'colorpicker',
+              otherAttribute: {
+                rules: [{ required: true, message: '背景颜色必须' }],
+              },
             },
             {
               name: '设备编号',
               code: 'deviceId',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+              },
             },
             {
               name: '点位名称',
               code: 'tagName',
               type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
             },
           ],
         },
@@ -430,7 +455,6 @@ export default [
           label: '文本',
           id: 'rightText',
           type: 'input',
-          span: 7,
           key: 'rightText',
           placeholder: '请输入文本',
           otherAttribute: {
@@ -441,7 +465,6 @@ export default [
           label: '状态值',
           id: 'status',
           type: 'input',
-          span: 7,
           placeholder: '请输入状态',
           key: 'status',
           otherAttribute: {
@@ -451,8 +474,7 @@ export default [
         {
           label: '背景颜色',
           id: 'backgroundColor',
-          type: 'input',
-          span: 7,
+          type: 'color',
           placeholder: '请输入背景颜色',
           key: 'backgroundColor',
           otherAttribute: {
