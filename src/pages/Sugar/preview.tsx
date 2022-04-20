@@ -19,7 +19,7 @@ export default function PreviewPage(props: IPageProps) {
   let timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [force, setForce] = useState(0);
+  const [_, setForce] = useState(0);
   useMemo(() => {
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
