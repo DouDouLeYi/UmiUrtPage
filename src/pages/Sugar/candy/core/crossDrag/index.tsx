@@ -48,7 +48,7 @@ async function resolveDrop(
     const res = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
-      ...staticParams,
+      staticParams: staticParams,
     });
     // @ts-ignore
     if (res?.index === 0) {

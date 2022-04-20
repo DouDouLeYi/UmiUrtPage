@@ -4,6 +4,8 @@ import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
 import { Form, Input, Select } from 'antd';
+import { s8 } from '@topology/core';
+import _ from 'lodash';
 import styles from './index.less';
 import TRColor from '../TRColor';
 
@@ -17,13 +19,13 @@ const TRTable = (props: PropsType) => {
   const { form, operation, label = '表格数据', hideAction = false } = props;
   const [count, setCount] = useState(1);
 
-  const _renderComp = (nodeType: string) => {
+  const _renderComp = (nodeType: string, attributes = {}) => {
     switch (nodeType) {
       case 'colorpicker':
         return <TRColor />;
 
       default:
-        return <Input size={'small'} />;
+        return <Input size={'small'} {...attributes} />;
     }
   };
   const onRenderComponent = (
@@ -35,9 +37,10 @@ const TRTable = (props: PropsType) => {
       column: Record<string, any>;
     }>,
     allData: [],
+    opts,
   ) => {
     // @ts-ignore
-    const { row = {}, column = {}, rowIndex = 0, colIndex = 0 } = record;
+    const { column = {}, rowIndex = 0 } = record;
     let isFistItem = false;
     const field = allData[rowIndex];
     if (operation === 'partition') {
@@ -51,41 +54,43 @@ const TRTable = (props: PropsType) => {
         <MinusCircleOutlined
           className={styles.deleteBtn}
           onClick={() => {
-            allData.splice(rowIndex, 1);
-            form.setFieldsValue({ [props.id]: allData });
+            opts.remove(rowIndex);
           }}
         />
       );
     }
     if (!isFistItem && column.type) {
       return (
-        // @ts-ignore
         <Form.Item
+          // @ts-ignore
           name={[field.name, column.code]}
-          rules={[
-            {
-              required: true,
-              message: `请输入${column.name}`,
-            },
-          ]}
+          {...(column.otherAttribute || {})}
         >
-          {_renderComp(column.type)}
+          {_renderComp(column.type, column.otherAttribute || {})}
         </Form.Item>
       );
     }
-    // @ts-ignore
     return (
-      <Form.Item name={[field.name, column.code]}>
-        <Input size={'small'} disabled />
-      </Form.Item>
+      // @ts-ignore
+      <div className={styles.read_label}>
+        <Form.Item shouldUpdate>
+          {({ getFieldValue }) => {
+            return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
+          }}
+        </Form.Item>
+      </div>
     );
   };
 
   const addItem = () => {
     const arr = form?.getFieldsValue()[props.id] || [];
-    const newItem: object[] = [];
-    for (let index = 0; index < count; index++) {
-      newItem.push({});
+    let newItem: object[] = [];
+    if (operation === 'partition') {
+      newItem = _.map(Array(count), () => {
+        return { value: s8() };
+      });
+    } else {
+      newItem = _.fill(Array(count), {});
     }
     const resultData = [...arr, ...newItem];
     form.setFieldsValue({ [props.id]: resultData });
@@ -114,7 +119,7 @@ const TRTable = (props: PropsType) => {
         {label}
       </p>
       <Form.List name={props.id}>
-        {(fields) => {
+        {(fields, opts) => {
           let columns = props.columns ?? [];
           if (props.formContext === 'edit' && columns.length > 0) {
             // @ts-ignore
@@ -143,9 +148,12 @@ const TRTable = (props: PropsType) => {
                       column: Record<string, any>;
                     }>,
                   ) => {
-                    // @ts-ignore
                     return (
-                      <td {...(record?.tdProps || {})}> {onRenderComponent(record, fields)}</td>
+                      // @ts-ignore
+                      <td {...(record?.tdProps || {})}>
+                        {' '}
+                        {onRenderComponent(record, fields, opts)}
+                      </td>
                     );
                   },
                 }}

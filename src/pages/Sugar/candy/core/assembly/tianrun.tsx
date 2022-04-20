@@ -41,7 +41,8 @@ export default [
               width: 100,
               type: 'input',
               otherAttribute: {
-                rules: [],
+                placeholder: '请输入键名',
+                rules: [{ required: true, message: '请输入键名' }],
               },
             },
             {

@@ -47,7 +47,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
     const res = await modalRender.show({
       column: activePen?.attributeList ?? [],
       initialValue: activePen.data ?? {},
-      ...(activePen?.staticParams ?? {}),
+      staticParams: activePen?.staticParams ?? {},
     });
     console.log(res);
     // @ts-ignore
@@ -70,6 +70,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
           </div>
           <FormComponents
             column={attributeList}
+            staticParams={activePen?.staticParams ?? {}}
             formData={activePen.data}
             formContext={'preview'}
           />
