@@ -45,7 +45,7 @@ async function resolveDrop(
     return Message.warning('只能存在一个切换选择器');
   }
 
-  if (!dbclick && attributeList.length > 0) {
+  if (attributeList.length > 0) {
     const res = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
