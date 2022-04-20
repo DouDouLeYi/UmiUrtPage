@@ -73,10 +73,10 @@ class Echarts extends React.Component {
       loadCureTabs: {}, //
       activeTabs: {}, // 选中的echarts线条
       selectDeptObj: { ...(props?.selectDeptObj || {}) }, // 选中的场
-      activeProject: { ...(props.activeProject || {}) }, // 选中的场站类型
+      activeProject: { ...(props.activeProjectType || {}) }, // 选中的场站类型
       countProgress: 0, // echarts当前在第几页
       projectEcharts: {}, // 按照场站类型分类，用来做echarts翻页
-      activeEchartsNum: '', // echarts翻页选中的曲线编码
+      activeEchartsNum: props.activeProjectType?.key || '', // echarts翻页选中的曲线编码
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     };
   }
@@ -86,7 +86,7 @@ class Echarts extends React.Component {
       nextState.spinLoading = true;
       this.getLoadCures();
     }
-    if (nextProps.activeProject !== nextState.activeProject) {
+    if (!nextProps?.activeTab?.key && nextProps.activeProject !== nextState.activeProject) {
       nextState.activeProject = nextProps.activeProject;
       this.initEcharts();
     }
@@ -310,8 +310,7 @@ class Echarts extends React.Component {
     const { loadCureData = {} } = this.state;
     const { selectDeptObj = {} } = this.props;
     let obj = { fd: [], gf: [] },
-      projectEcharts = {},
-      activeEchartsNum = '';
+      projectEcharts = {};
     Object.keys(loadCureData || {})?.forEach((l) => {
       if (obj[l]) obj[l].unshift(l);
       if (obj[projectTypeCodeModal[selectDeptObj[l]?.projectType]])
@@ -319,13 +318,11 @@ class Echarts extends React.Component {
     });
     Object.keys(obj)?.forEach((o) => {
       if (obj[o]?.length) {
-        activeEchartsNum = o;
         projectEcharts[o] = _.chunk(obj[o], 5);
       }
     });
     this.setState({
       projectEcharts,
-      activeEchartsNum,
     });
   };
 
@@ -486,9 +483,12 @@ class Echarts extends React.Component {
   // 翻页
   pageTurning = (m, s) => {
     let { countProgress = 0 } = this.state;
-    if (!countProgress || countProgress === s) return;
+    if ((!countProgress && !m) || countProgress === s) return;
+    let count = countProgress;
+    if (m) count += 1;
+    else count -= 1;
     this.setState({
-      countProgress: m ? countProgress++ : countProgress--,
+      countProgress: count,
     });
   };
 
@@ -505,47 +505,51 @@ class Echarts extends React.Component {
   // 切换场站类型
   projectChange = (obj = {}) => {
     if (obj?.key === this.state.activeProject?.key) return;
-    this.setState({
-      activeEchartsNum: obj?.key || '',
-      activeTabs: {},
-      activeProject: obj,
-    });
+    this.setState(
+      {
+        activeEchartsNum: obj?.key || '',
+        activeTabs: {},
+        countProgress: 0,
+        activeProject: { ...(obj || {}) },
+      },
+      () => {
+        this.initEcharts();
+      },
+    );
   };
 
   // 动画
-  renderQueueAnim = (list = [], ind) => {
+  renderQueueAnim = (list = []) => {
     const { loadCureData = {}, activeEchartsNum = '' } = this.state;
     const { selectDeptObj = {} } = this.props;
-    return (
-      <QueueAnim
-        className={styles.marquee_animate_wrap}
-        type={['right', 'left']}
-        ease={['easeOutQuart', 'easeInOutQuart']}
-        key={ind}
-      >
-        {list?.map((l) => {
-          const data = loadCureData[l] || {};
-          return (
-            <CurveEcharts
-              key={l}
-              changeEcharts={this.activeEchartsChange.bind(this)}
-              data={data}
-              id={l}
-              activeEchartsNum={activeEchartsNum}
-              activeDept={selectDeptObj[l] || {}}
-            />
-          );
-        })}
-      </QueueAnim>
-    );
+    return list?.map((l) => {
+      const data = loadCureData[l] || {};
+      return (
+        <CurveEcharts
+          key={l}
+          changeEcharts={this.activeEchartsChange.bind(this)}
+          data={data}
+          id={l}
+          activeEchartsNum={activeEchartsNum}
+          activeDept={selectDeptObj[l] || {}}
+        />
+      );
+    });
   };
 
   renderEchartsTabs = (list = []) => {
     const { countProgress = 0 } = this.state;
     return (
-      <div className={styles.container_echartstabs_con}>
-        {this.renderQueueAnim(list[countProgress], countProgress)}
-      </div>
+      <QueueAnim
+        className={styles.marquee_animate_wrap}
+        type={['right', 'left']}
+        ease={['easeOutQuart', 'easeInOutQuart']}
+        key={countProgress}
+      >
+        <div className={styles.container_echartstabs_con}>
+          {this.renderQueueAnim(list[countProgress])}
+        </div>
+      </QueueAnim>
     );
   };
 
@@ -562,7 +566,10 @@ class Echarts extends React.Component {
       activeAsset = {},
     } = this.state;
     const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
-      isCore = activeTab?.key === 'glqx' && echartsMenuCodeModal.includes(menuCode);
+      isCore =
+        activeTab?.key === 'glqx' &&
+        echartsMenuCodeModal.includes(menuCode) &&
+        Object.keys(selectDeptObj || {})?.length > 1;
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
         ? 'fd'
         : Object.keys(selectDeptObj)[0] || '',

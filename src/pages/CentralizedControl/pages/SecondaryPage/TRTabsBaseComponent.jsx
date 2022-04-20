@@ -106,6 +106,7 @@ class TabsBase extends React.Component {
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
               activeParts={activeParts}
+              activeTab={activeTab}
               menuCode={this.props?.menuCode || ''}
               style={{
                 position: 'absolute',
