@@ -185,7 +185,8 @@ async function resolveCutomDrop(
           emitId: emitId,
         },
         otherTableAttribute: {
-          hideOperationColumn: true,
+          hideOperationCol: true,
+          hideAction: true,
         },
         columns: [
           {

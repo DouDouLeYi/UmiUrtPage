@@ -158,10 +158,17 @@ const TRTable = (props: PropsType) => {
                     return (
                       <tr
                         {...record.trProps}
-                        onClick={() => {
+                        onMouseMove={() => {
                           emitter.emit(
                             'TRCanvas_highlight',
                             record,
+                            props?.otherAttribute?.emitId || '',
+                          );
+                        }}
+                        onMouseLeave={() => {
+                          emitter.emit(
+                            'TRCanvas_highlight',
+                            -1,
                             props?.otherAttribute?.emitId || '',
                           );
                         }}
