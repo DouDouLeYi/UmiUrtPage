@@ -11,6 +11,7 @@ interface ITableModalClassProps {
 interface ITableModal extends ITableModalClassProps {
   onPress: Function;
   type?: string;
+  id?: string;
 }
 function ReactTableConfig(props: ITableModal) {
   const [visible, setVisible] = useState(true);
@@ -78,7 +79,7 @@ function ReactTableConfig(props: ITableModal) {
     setDataSource(arr);
   };
   const add = () => {
-    if (props.type === 'antdSelect') {
+    if (props.type === 'main-select') {
       const oneData = { label: '', value: s8() };
       setDataSource([...dataSource, oneData]);
     } else {

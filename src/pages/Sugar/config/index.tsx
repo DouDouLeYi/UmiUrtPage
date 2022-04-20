@@ -33,6 +33,13 @@ interface CacheProps {
   [key: string]: TrPen[];
 }
 
+interface PartitionItemProps {
+  id: string;
+  label: string;
+  value: string;
+  formType: string;
+}
+
 /**
  * @export  用户配置项
  * @class UserConfig
@@ -43,8 +50,9 @@ export class UserConfig {
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
-  public pensData: CacheProps = {};
-  public globalData: CacheProps = {};
+  public pensData: CacheProps = {}; //分图的数据
+  public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
+  public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
   public currentId: string = 'main';
   public canvasOptions: Options = {
     color: '#808080',
@@ -72,6 +80,7 @@ export class UserConfig {
   public bounding: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
+  public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
@@ -118,6 +127,7 @@ export class UserConfig {
     }
     this.cache = {};
     this.globalData = {};
+    this.partitionData = {};
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
@@ -203,6 +213,10 @@ export class UserConfig {
           .map((m) => {
             return { ...m, locked: 0 };
           });
+        this.partitionData = _.omit(
+          this.partitionData,
+          data.map((m) => m.id),
+        );
         this.onDeleteGlobalItem(array.map((m) => m.id));
         this.topology?.delete(array, true);
         break;
@@ -221,6 +235,11 @@ export class UserConfig {
     this.topology?.render(Infinity);
     this.rightForceUpdate();
   }
+
+  /**
+   * 初始化数据
+   * @param obj 数据对象
+   */
   onInitTopologyData(obj: any = {}) {
     let data: { [key: string]: [] } = {};
     if (obj.topologyData) {
@@ -230,9 +249,13 @@ export class UserConfig {
     }
     this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
     this.pensData = deepClone(data);
-    this.globalData = deepClone(obj.globalData ?? {});
     this.onPenTopologyData();
   }
+
+  /**
+   * 根据分图id 切换分图数据
+   * @param id 组件的唯一表示 id
+   */
   onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
@@ -244,8 +267,10 @@ export class UserConfig {
       });
       this.onPenTopologyData(id);
       this.rightForceUpdate();
+      this.onHeaderForceUpdate();
     }
   }
+
   onInitGlobalData(obj: CacheProps) {
     let array = _.flatten(Object.values(obj));
     array.forEach((n) => {
@@ -255,16 +280,49 @@ export class UserConfig {
     });
     return Object.values(this.globalData);
   }
+  onCreatPartition(item: PartitionItemProps) {
+    this.partitionData[item.id] = deepClone(item);
+  }
   onCreatGlobalItem(data: { [key: string]: any }) {
+    if (data?.id === 'main-select') {
+      //特殊处理切换框
+      this.partitionData = _.omit(
+        this.partitionData,
+        Object.values(this.partitionData)
+          .filter((n) => n.formType === 'main-select')
+          .map((n) => n.id),
+      );
+      (data?.data?.dataSource ?? []).forEach((m) => {
+        this.partitionData[m.value] = {
+          ...m,
+          id: m.value,
+          formType: 'main-select',
+        };
+      });
+    }
     this.globalData[data?.id] = deepClone(data);
+    this.onHeaderForceUpdate();
   }
   onDeleteGlobalItem(ids: string[] = []) {
+    if (ids.includes('main-select')) {
+      //特殊处理切换框
+      this.partitionData = _.omit(
+        this.partitionData,
+        Object.values(this.partitionData)
+          .filter((n) => n.formType === 'main-select')
+          .map((n) => n.id),
+      );
+    }
     this.globalData = deepClone(_.omit(this.globalData, ids));
+    this.onHeaderForceUpdate();
   }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     try {
-      let array = this.onInitGlobalData(this.pensData);
+      let array =
+        this.partitionData[id]?.formType === 'main-select'
+          ? this.onInitGlobalData(this.pensData)
+          : [];
       // @ts-ignore
       this.topology?.open({
         ...this.topologyData,
@@ -288,6 +346,7 @@ export class UserConfig {
       ..._.omit(topologyData, ['pens']),
       topologyData: obj,
       globalData: deepClone(this.globalData),
+      partitionData: deepClone(this.partitionData),
     });
   }
 }

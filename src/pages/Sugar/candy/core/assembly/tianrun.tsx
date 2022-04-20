@@ -16,6 +16,7 @@ export default [
         width: 128,
       },
       name: 'antdSelect',
+      cname: '分图选择框',
       staticParams: {
         operation: 'partition',
       },
@@ -91,6 +92,7 @@ export default [
         },
       ],
       name: 'returnButton',
+      cname: '返回按钮',
     },
   },
   {
@@ -108,6 +110,7 @@ export default [
         height: 50,
       },
       name: 'listitem',
+      cname: '列表组',
       batchaddPens: true,
       initialValue: {
         rowSpacing: 0,
@@ -286,6 +289,7 @@ export default [
         height: 50,
       },
       name: 'singleitem',
+      cname: '列表列',
       batchaddPens: true,
       data: {},
       initialValue: {

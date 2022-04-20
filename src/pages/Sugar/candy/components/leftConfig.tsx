@@ -65,7 +65,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                 width: 50,
                 height: 50,
               },
-              name: 'images',
+              name: m.name,
               icon: String.fromCharCode(+`0x${m.unicode}`),
               iconFamily: 'dq',
               iconColor: '#808080',

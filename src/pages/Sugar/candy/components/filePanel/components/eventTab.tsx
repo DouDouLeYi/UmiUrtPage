@@ -46,6 +46,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
         return (
           <EventComp
             key={index}
+            // @ts-ignore
+            penName={activePen.cname ?? activePen.name}
             activeId={activePen.id}
             index={index}
             onDelete={onDelete}
@@ -59,13 +61,14 @@ export default function (props: PropsWithChildren<PanelProps>) {
 }
 interface IEventComp extends Event {
   index: number;
+  penName?: string;
   activeId?: string;
   onDelete: Function;
   handleEvent: Function;
 }
 
 function EventComp(props: IEventComp) {
-  const { onDelete, index, name, action, value, handleEvent, params, activeId } = props;
+  const { onDelete, index, name, penName, action, value, handleEvent, params, activeId } = props;
   const [open, setOpen] = useState(true);
   const valueStr = {
     [ACTIVE_TYPE.LINK]: '链接地址',
@@ -195,6 +198,14 @@ function EventComp(props: IEventComp) {
                 type={'primary'}
                 onClick={() => {
                   if (activeId) {
+                    if (value === EMIT_TYPE.OPEN_MODAL) {
+                      config.onCreatPartition({
+                        id: activeId,
+                        value: activeId,
+                        label: `${activeId}-${penName}`,
+                        formType: 'btn',
+                      });
+                    }
                     config.onChangeTopologyData(value === EMIT_TYPE.CALL_BACK ? 'main' : activeId);
                   }
                 }}

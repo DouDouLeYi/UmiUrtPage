@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import styles from './index.less';
 import { Divider, Dropdown, Select, Upload } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
@@ -47,6 +47,7 @@ export default function Header(props: IHeaderProps) {
   const [showMap, setShowMap] = useState(false);
   const [scaleNum, setScaleNum] = useState(1);
   const [startArrow, setStartArrow] = useState('');
+  const [force, setForce] = useState(0);
   const [endArrow, setEndArrow] = useState('');
   const [lock, setLock] = useState(false);
   const [drawingLine, setDrawingLine] = useState('');
@@ -70,6 +71,11 @@ export default function Header(props: IHeaderProps) {
       topology?.off('scaleFn', scaleChange);
     };
   }, []);
+  useMemo(() => {
+    config.onHeaderForceUpdate = () => {
+      setForce((v) => v + 1);
+    };
+  }, [config]);
   const scaleChange = () => {
     const scaleData = getCanvas()?.data()?.scale || 1;
     setScaleNum(scaleData);
@@ -260,16 +266,21 @@ export default function Header(props: IHeaderProps) {
             <span>分图列表:</span>
             <Select
               placeholder={'请选择分图'}
+              value={config.currentId}
+              onChange={(event: string) => {
+                config.onChangeTopologyData(event);
+              }}
               style={{ minWidth: '120px', marginLeft: '10px' }}
               size={'small'}
-            />
-            {Object.keys(config.pensData).map((mKey) => {
-              return (
-                <Select.Option key={mKey} value={mKey}>
-                  {mKey}
-                </Select.Option>
-              );
-            })}
+            >
+              {Object.values(config.partitionData).map((m) => {
+                return (
+                  <Select.Option key={m.value} value={m.value}>
+                    {m.label}
+                  </Select.Option>
+                );
+              })}
+            </Select>
           </div>
         ) : null}
         <div className={styles.header_right_preview} onClick={handlePreview}>

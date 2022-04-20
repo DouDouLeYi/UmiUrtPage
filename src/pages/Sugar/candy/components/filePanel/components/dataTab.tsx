@@ -49,9 +49,12 @@ export default function (props: PropsWithChildren<PanelProps>) {
       initialValue: activePen.data ?? {},
       staticParams: activePen?.staticParams ?? {},
     });
-    console.log(res);
     // @ts-ignore
     if (res.index === 1) {
+      if (activePen.id === 'main-select') {
+        // @ts-ignore
+        props.config.onCreatGlobalItem({ ...activePen, data: res.data });
+      }
       // @ts-ignore
       props.config.getTopology()?.setValue({ id: activePen.id, data: res.data });
       props.config.onForceUpdate();

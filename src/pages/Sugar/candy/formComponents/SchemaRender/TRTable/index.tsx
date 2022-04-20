@@ -60,19 +60,19 @@ const TRTable = (props: PropsType) => {
     }
     if (!isFistItem && column.type) {
       return (
-        <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-          {_renderComp(column.type, column.otherAttribute || {})}
-        </Form.Item>
+        <div className={styles.table_input}>
+          <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
+            {_renderComp(column.type, column.otherAttribute || {})}
+          </Form.Item>
+        </div>
       );
     }
     return (
-      <div className={styles.read_label}>
-        <Form.Item shouldUpdate>
-          {({ getFieldValue }) => {
-            return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
-          }}
-        </Form.Item>
-      </div>
+      <Form.Item shouldUpdate>
+        {({ getFieldValue }) => {
+          return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
+        }}
+      </Form.Item>
     );
   };
 
