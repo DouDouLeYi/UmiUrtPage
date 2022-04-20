@@ -45,7 +45,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     <Modal
       title={'属性配置'}
       className={styles.tr_modal}
-      width={props.modalWidth || 600}
+      width={props?.staticParams?.modalWidth || 600}
       centered={true}
       maskClosable={false}
       visible={visible}
