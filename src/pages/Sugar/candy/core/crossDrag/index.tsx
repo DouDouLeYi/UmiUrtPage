@@ -171,24 +171,28 @@ async function resolveCutomDrop(
         type: 'trCanvas',
         id: 'stepI123d',
         label: 'IOT相关:',
-        span: 12,
+        span: 8,
         pens: newPen,
       },
       {
         type: 'table',
         id: 'stepId',
         label: 'IOT相关:',
-        span: 12,
+        span: 16,
+        operation: 'partition',
+        hideAction: true,
         columns: [
           {
             name: '设备编号',
             code: 'deviceId',
             type: 'input',
+            rowIndex: 0,
           },
           {
             name: '点位名称',
             code: 'tagName',
             type: 'input',
+            rowIndex: 0,
           },
         ],
       },
@@ -198,17 +202,15 @@ async function resolveCutomDrop(
         {
           deviceId: '123',
           tagName: '144',
-          penid: 1,
         },
         {
           deviceId: '123',
           tagName: '144',
-          penid: 2,
         },
       ],
     },
     staticParams: {
-      modalWidth: '80%',
+      modalWidth: '800px',
     },
   };
 

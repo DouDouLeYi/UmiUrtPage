@@ -53,6 +53,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       onOk={onOk}
       okText="确定"
       cancelText="取消"
+      destroyOnClose={true}
     >
       <div className={styles.container_render}>
         <FormComponents
