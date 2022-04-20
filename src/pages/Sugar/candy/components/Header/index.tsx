@@ -51,6 +51,7 @@ export default function Header(props: IHeaderProps) {
   const [endArrow, setEndArrow] = useState('');
   const [lock, setLock] = useState(false);
   const [drawingLine, setDrawingLine] = useState('');
+  const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
@@ -211,7 +212,6 @@ export default function Header(props: IHeaderProps) {
       const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
         delete item.anchors;
         delete item.calculative;
-        delete item.id;
         return item;
       });
       const folder = history.location.query;
@@ -237,6 +237,17 @@ export default function Header(props: IHeaderProps) {
       } else {
         tMessage.error(request.message || '保存失败');
       }
+    }
+  };
+  //钢笔
+  const handleCurve = () => {
+    const topology = getCanvas();
+    if (isDrawingPen === false) {
+      topology?.drawLine('curve');
+      setIsDrawingPen(true);
+    } else {
+      setIsDrawingPen(false);
+      topology?.drawLine();
     }
   };
   return (
@@ -291,6 +302,15 @@ export default function Header(props: IHeaderProps) {
         <div className={styles.header_right_preview} onClick={handlePreview}>
           {pageState === PAGE_TYPE.EDIT ? '预览' : '返回'}
         </div>
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div
+            className={styles.header_right_preview}
+            onClick={handleCurve}
+            style={isDrawingPen ? { color: '#1890ff' } : undefined}
+          >
+            钢笔
+          </div>
+        ) : null}
         {pageState === PAGE_TYPE.EDIT ? (
           <div className={styles.header_right_preview} onClick={handleCB}>
             返回

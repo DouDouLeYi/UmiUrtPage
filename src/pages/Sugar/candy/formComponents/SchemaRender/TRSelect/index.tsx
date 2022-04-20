@@ -7,12 +7,17 @@ import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
+import type { valueType } from 'antd/lib/statistic/utils';
+import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 const { Option } = Select;
 
 interface TRSelectType extends Iprops {
   options?: optionsType[];
   response?: responseType;
   optionsField?: { cValue: string; cLabel: string };
+  value?: any;
+  onChange?: Function;
+  size?: SizeType;
 }
 interface optionsType {
   value: string;
@@ -29,6 +34,9 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
     response = { dicUrl: '', dicMethod: 'GET', otherParams: {} },
     optionsField = { cValue: 'value', cLabel: 'label' },
     otherAttribute = {},
+    value,
+    onChange,
+    size,
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
   useEffect(() => {
@@ -55,9 +63,19 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
+
+  const _handleChange = (value: valueType) => {
+    onChange?.(value);
+  };
+
   return (
     <BaseComponent {...props}>
-      <Select {..._.omit(otherAttribute, ['rules'])}>
+      <Select
+        {..._.omit(otherAttribute, ['rules'])}
+        value={value}
+        onChange={_handleChange}
+        size={size}
+      >
         {selectData.map((item) => (
           <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
             {item[optionsField.cLabel]}
