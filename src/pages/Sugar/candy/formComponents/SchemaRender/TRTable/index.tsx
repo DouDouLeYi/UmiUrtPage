@@ -1,9 +1,11 @@
+import type { PropsWithChildren } from 'react';
 import React, { useState } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
 import { Form, Input, Select } from 'antd';
+import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import { s8 } from '@topology/core';
 import _ from 'lodash';
 import styles from './index.less';
@@ -12,10 +14,14 @@ import TRColor from '../TRColor';
 interface PropsType extends Iprops {
   hideAction?: boolean; //是否隐藏操作，默认显示
 }
+interface RecordType {
+  column: { type: string; code: string; otherAttribute: object };
+  rowIndex: number;
+  tdProps?: object;
+}
 
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
-  // @ts-ignore
   const { form, operation, label = '表格数据', hideAction = false } = props;
   const [count, setCount] = useState(1);
 
@@ -29,18 +35,11 @@ const TRTable = (props: PropsType) => {
     }
   };
   const onRenderComponent = (
-    record: React.ComponentType<{
-      row: Record<string, any>;
-      rowIndex: number;
-      colIndex: number;
-      tdProps: unknown;
-      column: Record<string, any>;
-    }>,
-    allData: [],
-    opts,
+    record: RecordType,
+    allData: FormListFieldData[],
+    opts: FormListOperation,
   ) => {
-    // @ts-ignore
-    const { column = {}, rowIndex = 0 } = record;
+    const { column = { type: '', code: '', otherAttribute: {} }, rowIndex = 0 } = record;
     let isFistItem = false;
     const field = allData[rowIndex];
     if (operation === 'partition') {
@@ -61,17 +60,12 @@ const TRTable = (props: PropsType) => {
     }
     if (!isFistItem && column.type) {
       return (
-        <Form.Item
-          // @ts-ignore
-          name={[field.name, column.code]}
-          {...(column.otherAttribute || {})}
-        >
+        <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
           {_renderComp(column.type, column.otherAttribute || {})}
         </Form.Item>
       );
     }
     return (
-      // @ts-ignore
       <div className={styles.read_label}>
         <Form.Item shouldUpdate>
           {({ getFieldValue }) => {
@@ -119,7 +113,7 @@ const TRTable = (props: PropsType) => {
         {label}
       </p>
       <Form.List name={props.id}>
-        {(fields, opts) => {
+        {(fields: FormListFieldData[], opts: FormListOperation) => {
           let columns = props.columns ?? [];
           if (props.formContext === 'edit' && columns.length > 0) {
             // @ts-ignore
@@ -139,17 +133,8 @@ const TRTable = (props: PropsType) => {
                 useVirtual={true}
                 style={{ height: 200, overflow: 'auto' }}
                 components={{
-                  Cell: (
-                    record: React.ComponentType<{
-                      row: Record<string, any>;
-                      rowIndex: number;
-                      colIndex: number;
-                      tdProps: unknown;
-                      column: Record<string, any>;
-                    }>,
-                  ) => {
+                  Cell: (record: PropsWithChildren<RecordType>) => {
                     return (
-                      // @ts-ignore
                       <td {...(record?.tdProps || {})}>
                         {' '}
                         {onRenderComponent(record, fields, opts)}

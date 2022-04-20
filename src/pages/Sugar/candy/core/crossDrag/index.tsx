@@ -193,6 +193,7 @@ async function resolveCutomDrop(
         ],
       },
     ],
+    staticParams: {},
     initialValue: {},
     type: 'trtable',
   };
