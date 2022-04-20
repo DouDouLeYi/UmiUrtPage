@@ -89,16 +89,24 @@ async function resolveDrop(
 }
 
 export const dragEventResolve = function (item: AssemblyItemProps) {
+  const sugar = document.getElementById('sugarContainer');
   return {
     draggable: true,
     onDragStart: () => {
       currentDrag = item;
+      if (sugar) {
+        sugar.setAttribute('data-mark', 'move');
+      }
     },
     onDragOver: (e: DragEvent<HTMLDivElement>) => {
       e.preventDefault();
     },
     onDrop: () => {},
-    onDragEnd: () => {},
+    onDragEnd: () => {
+      if (sugar) {
+        sugar.setAttribute('data-mark', 'noMove');
+      }
+    },
     onDoubleClick: (e: React.MouseEvent) => {
       const container = getContainer();
       resolveDrop(

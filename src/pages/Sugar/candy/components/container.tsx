@@ -34,12 +34,18 @@ function Container(props: PropsWithChildren<ContainerProps>) {
     <React.Fragment>
       <div
         ref={cRef}
-        {...containerDragResolve()}
         className={styles.container}
         style={{
           ...(props.context === 'edit' ? editContainerStyle : previewContainerStyle),
         }}
-      />
+      >
+        <div
+          id={'sugarContainer'}
+          data-mark={'noMove'}
+          className={styles.container_mark}
+          {...containerDragResolve()}
+        />
+      </div>
       <RightClickFloat config={config} />
     </React.Fragment>
   );

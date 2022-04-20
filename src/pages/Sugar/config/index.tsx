@@ -231,7 +231,7 @@ export class UserConfig {
   }
   setOptions(obj: any = {}) {
     this.topology?.setOptions(obj);
-    this.topology?.render(Infinity);
+    this.topology?.resize();
     this.rightForceUpdate();
   }
 
