@@ -300,8 +300,12 @@ export class UserConfig {
           formType: 'main-select',
         };
       });
+      this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
     }
     this.globalData[data?.id] = deepClone(data);
+    if (this.pensData[this.currentId] === undefined) {
+      this.onPenTopologyData();
+    }
     this.onHeaderForceUpdate();
   }
   onDeleteGlobalItem(ids: string[] = []) {
@@ -323,6 +327,7 @@ export class UserConfig {
     this.onHeaderForceUpdate();
   }
   onPenTopologyData(id: string = 'main') {
+    if (this.currentId === id) return;
     this.currentId = id;
     try {
       let array =
