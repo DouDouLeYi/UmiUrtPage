@@ -50,7 +50,7 @@ const TRTable = (props: PropsType) => {
     allData: FormListFieldData[],
     opts: FormListOperation,
   ) => {
-    const { column = { type: '', code: '', otherAttribute: {} }, rowIndex = 0 } = record;
+    const { column, rowIndex = 0 } = record;
     let isFistItem = false;
     const field = allData[rowIndex];
     if (operation === 'partition') {
