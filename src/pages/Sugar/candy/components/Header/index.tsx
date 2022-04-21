@@ -243,6 +243,7 @@ export default function Header(props: IHeaderProps) {
   const handleCurve = () => {
     const topology = getCanvas();
     if (isDrawingPen === false) {
+      topology?.setOptions({ toArrow: '' });
       topology?.drawLine('curve');
       setIsDrawingPen(true);
     } else {

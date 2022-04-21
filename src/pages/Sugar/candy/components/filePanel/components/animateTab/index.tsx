@@ -60,6 +60,8 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
     });
   };
   const playAnimate = () => {
+    console.log('llll', props.config.getTopology());
+
     const values = form.getFieldsValue();
     if (values.type) {
       switch (currentSelect.value) {
@@ -113,7 +115,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
             animateColor: values.animateColor,
             animateSpan: values.animateSpan,
             animateReverse: values.animateReverse,
-            animateLineDash: dashType,
+            animateLineDash: dashType || [5, 5],
           });
           break;
         case 2:
