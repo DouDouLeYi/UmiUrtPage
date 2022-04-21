@@ -174,6 +174,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           pathname: history.location.pathname,
           query: {
             folder: folder,
+            isAddFolder: '1',
           },
         });
       }
@@ -182,6 +183,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         pathname: history.location.pathname,
         query: {
           folder: folder,
+          isAddFolder: '1',
         },
       });
     }

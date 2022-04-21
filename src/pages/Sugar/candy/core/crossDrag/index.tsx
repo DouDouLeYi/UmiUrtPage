@@ -14,6 +14,7 @@ import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, calculatePointForList } from './helper';
 import Message from '#/components/Message';
+import { history } from 'umi';
 
 let currentDrag: AssemblyItemProps | null = null;
 interface CrossDragProps {
@@ -45,7 +46,7 @@ async function resolveDrop(
     return Message.warning('只能存在一个切换选择器');
   }
 
-  if (attributeList.length > 0) {
+  if (attributeList.length > 0 && !history?.location?.query?.isAddFolder) {
     const res = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
@@ -153,14 +154,13 @@ async function resolveCutomDrop(
   _dbclick: boolean = false,
 ) {
   const canvas = getCanvas();
+  const deepPens: AssemblyItemProps[] = deepClone(item.pens);
+  const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
+    if (cur?.cType === 'tianrun')
+      return [...pre, { ...cur.data, type: 'input', features: { pid: cur.id } }];
+    return pre;
+  }, []);
 
-  const initialValue = item.pens.map((pen) => {
-    return {
-      ...pen.data,
-      type: 'input',
-      id: pen.id,
-    };
-  });
   const emitId = s8();
   const a = {
     column: [
@@ -169,7 +169,7 @@ async function resolveCutomDrop(
         id: 'trCanvas',
         label: 'IOT相关:',
         span: 8,
-        pens: item.pens,
+        pens: deepPens,
         pageType: 'preview',
         canvasOptions: {
           activeColor: '#808080',
@@ -202,11 +202,17 @@ async function resolveCutomDrop(
             name: '设备编号',
             code: 'deviceId',
             type: 'input',
+            otherAttribute: {
+              rules: [{ required: true, message: '请输入设备编号' }],
+            },
           },
           {
             name: '点位名称',
             code: 'tagName',
             type: 'input',
+            otherAttribute: {
+              rules: [{ required: true, message: '请输入点位名称' }],
+            },
           },
         ],
       },
@@ -221,11 +227,11 @@ async function resolveCutomDrop(
 
   const res = await modalRender.show(a);
   if ((res as any).index === 0) return;
-  const trPen = item.pens.map((v) => {
+  const trPen = deepPens.map((v) => {
     const pen = deepClone(v);
     pen.data = {
       ...pen.data,
-      ...(res as any).data.TRCanvasId.find((v: { id: any }) => v.id === pen.id),
+      ...(res as any).data.TRCanvasId.find((v: { pid: any }) => v.pid === pen.pid),
     };
     return pen;
   });
@@ -233,8 +239,8 @@ async function resolveCutomDrop(
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
-  const minX = Math.min(...item.pens.map((o) => o.x)); // 计算组件最小X轴位置
-  const minY = Math.min(...item.pens.map((o) => o.y)); // 计算组件最小Y轴位置
+  const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
   // attributeList 组件配置列表项
   // initialValue  默认数据值
   // staticParams 静态数据项 组件类型等固定判断属性
@@ -250,6 +256,6 @@ async function resolveCutomDrop(
       y: Math.max(o.y - yOffset),
     };
   });
+
   canvas?.addPens(deepClone(newPen));
-  canvas?.render(Infinity);
 }
