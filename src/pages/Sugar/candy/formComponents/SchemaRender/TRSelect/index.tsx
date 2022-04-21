@@ -29,7 +29,7 @@ interface responseType {
   dicMethod: 'POST' | 'GET';
   otherParams: Object;
 }
-const TRSelect: React.FC<TRSelectType> = (props) => {
+export const SelectComp: React.FC<TRSelectType> = (props) => {
   const {
     options = [],
     response = { dicUrl: '', dicMethod: 'GET', otherParams: {} },
@@ -72,22 +72,28 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
   };
 
   return (
-    <BaseComponent {...props}>
-      <Select
-        {..._.omit(otherAttribute, ['rules'])}
-        value={value}
-        onChange={_handleChange}
-        size={size}
-        placeholder={placeholder || `请选择${label}`}
-      >
-        {selectData.map((item) => (
-          <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
-            {item[optionsField.cLabel]}
-          </Option>
-        ))}
-      </Select>
-    </BaseComponent>
+    <Select
+      {..._.omit(otherAttribute, ['rules'])}
+      value={value}
+      onChange={_handleChange}
+      size={size}
+      placeholder={placeholder || `请选择${label}`}
+    >
+      {selectData.map((item) => (
+        <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
+          {item[optionsField.cLabel]}
+        </Option>
+      ))}
+    </Select>
   );
 };
 
+// form 表单包裹组件
+export const TRSelect = (props: Iprops) => {
+  return (
+    <BaseComponent {...props}>
+      <SelectComp {...props} />
+    </BaseComponent>
+  );
+};
 export default TRSelect;

@@ -11,7 +11,7 @@ import _ from 'lodash';
 import styles from './index.less';
 import TRColor from '../TRColor';
 import emitter from '#/utils/events.js';
-import TRSelect from '../TRSelect';
+import { SelectComp as TRSelect } from '../TRSelect';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
