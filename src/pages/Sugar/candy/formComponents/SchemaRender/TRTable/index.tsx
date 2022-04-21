@@ -21,7 +21,7 @@ interface PropsType extends Iprops {
   otherTableAttribute: ITRTableProps;
 }
 interface RecordType {
-  column: { type: string; code: string; otherAttribute: object };
+  column: { type: string; code: string; otherAttribute: object; name: string };
   rowIndex: number;
   tdProps?: object;
 }
@@ -32,16 +32,17 @@ const TRTable = (props: PropsType) => {
   const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
   const isView = formContext === 'preview';
-  const _renderComp = (nodeType: string, attributes = {}) => {
-    switch (nodeType) {
+  const _renderComp = (column: RecordType['column']) => {
+    const { type, otherAttribute = {}, name = '' } = column;
+    switch (type) {
       case 'trcolor':
         // @ts-ignore
-        return <TRColor size="small" {...attributes} />;
+        return <TRColor size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       case 'trselect':
         // @ts-ignore
-        return <TRSelect size="small" {...attributes} />;
+        return <TRSelect size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       default:
-        return <Input size={'small'} {...attributes} />;
+        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
     }
   };
   const onRenderComponent = (
@@ -72,7 +73,7 @@ const TRTable = (props: PropsType) => {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column.type, column.otherAttribute || {})}
+            {_renderComp(column)}
           </Form.Item>
         </div>
       );

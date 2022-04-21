@@ -8,9 +8,10 @@ const TRInput = (props: Iprops) => {
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
+  const { otherAttribute = {}, label } = props;
   return (
     <BaseComponent {...props}>
-      <Input />
+      <Input placeholder={`请输入${label}`} {...otherAttribute} />
     </BaseComponent>
   );
 };
