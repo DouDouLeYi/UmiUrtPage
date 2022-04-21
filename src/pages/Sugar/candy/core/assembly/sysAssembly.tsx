@@ -79,6 +79,10 @@ const SysAssems = [
     list: [],
   },
   {
+    name: '国家电网常用字母和字符',
+    list: [],
+  },
+  {
     name: '流程图',
     expand: true,
     list: [

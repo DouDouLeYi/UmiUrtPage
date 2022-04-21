@@ -284,7 +284,10 @@ class Echarts extends React.Component {
             ] = { title: r?.title || '', value: Number(r?.value || 0) };
           }
         }
-        if (_loadCureData[r?.deptNum || r?.assetNum][r?.label])
+        if (
+          _loadCureData[r?.deptNum || r?.assetNum] &&
+          _loadCureData[r?.deptNum || r?.assetNum][r?.label]
+        )
           _loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
             title: r?.title || '',
             value: Number(r?.value || 0),

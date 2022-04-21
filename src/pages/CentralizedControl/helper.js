@@ -19,7 +19,8 @@ import icon_gzICON from '@/pages/CentralizedControl/assets/icon_gzICON.png';
 import icon_qxICON from '@/pages/CentralizedControl/assets/icon_qxICON.png';
 import icon_gzpICON from '@/pages/CentralizedControl/assets/icon_gzpICON.png';
 import icon_xdyxICON from '@/pages/CentralizedControl/assets/icon_xdyxICON.png'; // 紫色
-import icon_cxdyxICON from '@/pages/CentralizedControl/assets/icon_cxdyxICON.jpg'; // 紫色
+import icon_cxdyxICON from '@/pages/CentralizedControl/assets/icon_cxdyxICON.jpg';
+import { EQUIPMENT_STATUS_ENUM } from '@/pages/helper'; // 紫色
 
 export const ThemeContext = React.createContext(null);
 
@@ -158,13 +159,25 @@ export const assetCodeModal = {
 
 // 设备运行状态
 export const FAN_STATUS_ENUM = {
-  FAN_STATUS_ENUM_RUN: 'run',
+  FAN_STATUS_ENUM_RUN: 'run', // 运行
   FAN_STATUS_ENUM_PLAN_SHUT_DOWN: 'planShutdown',
   FAN_STATUS_ENUM_WRONG_PLAN_SHUT_DOWN: 'wrongPlanShutdown',
-  FAN_STATUS_ENUM_STANDBY: 'standby',
-  FAN_STATUS_ENUM_COMLOSS: 'comloss',
+  FAN_STATUS_ENUM_STANDBY: 'standby', // 待机
+  FAN_STATUS_ENUM_COMLOSS: 'comloss', // 通讯中断
   FAN_STATUS_ENUM_LIMIT_SHUTDOWN: 'limitShutdown',
+  FAN_STATUS_ENUM_SHUTDOWN: 'shutDown', // 停机
+  FAN_STATUS_ENUM_ALERT: 'alert', // 告警
+  FAN_STATUS_ENUM_FAULT: 'fault', // 故障
+  FAN_STATUS_ENUM_LIMITPOWER: 'limitPower', // 限功率
+  FAN_STATUS_ENUM_DISPERSIONRATENORMAL: 'dispersionRateNormal', // 离散率正常
+  FAN_STATUS_ENUM_ZEROCURRENT: 'zeroCurrent', // 零电流
+  FAN_STATUS_ENUM_DISPERSIONRATEGOOD: 'dispersionRateGood', // 离散率良好
+  FAN_STATUS_ENUM_DISPERSIONRATEABNORMAL: 'dispersionRateAbnormal', // 离散率异常
+  FAN_STATUS_ENUM_DISPERSIONRATEBAD: 'dispersionRateBad', // 离散率差
+  FAN_STATUS_ENUM_NORMAL: 'normal', // 正常
+  FAN_STATUS_ENUM_DATAEXCEPTION: 'dataException', // 数据异常
 };
+
 export const REVEAL_DATA = {
   [FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN]: {
     color: '#30D485',
@@ -195,6 +208,61 @@ export const REVEAL_DATA = {
     color: '#9DA0A6',
     tColor: '#878B93',
     url: icon_dj,
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_SHUTDOWN]: {
+    color: '#FD4F43',
+    tColor: '#FD4F43',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_ALERT]: {
+    color: '#FFD60A',
+    tColor: '#FFD60A',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_FAULT]: {
+    color: '#FA752B',
+    tColor: '#FA752B',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_LIMITPOWER]: {
+    color: '#BF5AF2',
+    tColor: '#BF5AF2',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_DISPERSIONRATENORMAL]: {
+    color: '#30D485',
+    tColor: '#30D485',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_ZEROCURRENT]: {
+    color: '#FD4F43',
+    tColor: '#FD4F43',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_DISPERSIONRATEGOOD]: {
+    color: '#18A0FB',
+    tColor: '#18A0FB',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_DISPERSIONRATEABNORMAL]: {
+    color: '#FFD60A',
+    tColor: '#FFD60A',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_DISPERSIONRATEBAD]: {
+    color: '#FA752B',
+    tColor: '#FA752B',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_NORMAL]: {
+    color: '#30D485',
+    tColor: '#30D485',
+    url: '',
+  },
+  [FAN_STATUS_ENUM.FAN_STATUS_ENUM_DATAEXCEPTION]: {
+    color: '#FD4F43',
+    tColor: '#FD4F43',
+    url: '',
   },
 };
 

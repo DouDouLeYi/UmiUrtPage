@@ -1,11 +1,10 @@
 import React, { Fragment } from 'react';
 import styles from './style.less';
 import { currency } from '@/pages/CentralizedControl/js/currency';
-import { EQUIPMENT_STATUS_INFO } from '@/pages/helper';
 import _ from 'lodash';
 import emitter from '#/utils/events';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
-import { itemSize, selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
+import { itemSize, selectDeptMenuCodeModal, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import Empty from '#/components/Empty';
 import GridCom from '@/pages/CentralizedControl/components/Grid';
@@ -74,10 +73,17 @@ class Photovoltaic extends React.Component {
       selectDeptKeys = Object.keys(selectDeptObj || {});
     if (this.isAll) {
       selectDeptKeys?.forEach((d) => {
-        if (currency?.deptObj[d]) deptObj[d] = currency?.deptObj[d] || {};
+        if (currency?.deptObj[d])
+          deptObj[d] = {
+            ...(currency?.deptObj[d] || {}),
+            projectType: selectDeptObj[d]?.projectType || '',
+          };
       });
     } else if (currency?.deptObj[selectDeptKeys[0]]) {
-      deptObj[selectDeptKeys[0]] = currency?.deptObj[selectDeptKeys[0]] || {};
+      deptObj[selectDeptKeys[0]] = {
+        ...(currency?.deptObj[selectDeptKeys[0]] || {}),
+        projectType: selectDeptObj[d]?.projectType || '',
+      };
     }
     return deptObj;
   };
@@ -122,6 +128,7 @@ class Photovoltaic extends React.Component {
         modularCode: 'assetMatrix',
       });
     }
+    this.handleTab();
     let deptObj = await this.setDeptObj();
     this.setState({
       contentLoading: false,
@@ -166,6 +173,7 @@ class Photovoltaic extends React.Component {
         modularCode: 'assetMatrix',
       });
     }
+    this.handleTab();
     this.setState({
       isChoice: true,
       contentLoading: false,
@@ -254,7 +262,7 @@ class Photovoltaic extends React.Component {
               <div className={styles.pss_status}>
                 {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], (s) => {
                   const slide = d?.statusObj[s],
-                    _enums = EQUIPMENT_STATUS_INFO[slide?.status];
+                    _enums = REVEAL_DATA[slide?.status];
                   return (
                     <div
                       className={`
@@ -265,7 +273,7 @@ class Photovoltaic extends React.Component {
                       style={{
                         background:
                           activeParts?.code === d?.assetType && activeParts?.statusObj[s]
-                            ? `${_enums?.statusColor}50` || ''
+                            ? `${_enums?.color}50` || ''
                             : '',
                       }}
                       onClick={this.statusChoice.bind(this, d, slide)}
@@ -273,7 +281,7 @@ class Photovoltaic extends React.Component {
                       <i
                         className={styles.pss_circular}
                         style={{
-                          background: _enums?.statusColor || '',
+                          background: _enums?.color || '',
                         }}
                       />
                       <span>
@@ -295,24 +303,7 @@ class Photovoltaic extends React.Component {
     const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state,
       { height, width } = itemSize({ ...size, oW: 210 });
     const selectDeptLeng = Object.values(deptObj || {});
-    if (selectDeptLeng?.length > 1) {
-      return deptInfo?.children?.map((c) => {
-        const itemData = assetObj[c] || {};
-        return (
-          <Fragment key={c}>
-            <ModSingel
-              val={itemData}
-              height={height}
-              width={width}
-              key={c}
-              handelTab={this.handleTab.bind(this)}
-              isShowFloat={true}
-              singelShow={selectAsset}
-            />
-          </Fragment>
-        );
-      });
-    } else if (Object.keys(selectDeptLeng[0]?.line || {})?.length) {
+    if (selectDeptLeng?.length === 1 && selectDeptLeng[0]?.projectType === '风电') {
       return Object.keys(selectDeptLeng[0]?.line || {}).map((d) => {
         const lineSlide = selectDeptLeng[0]?.line[d];
         if (!lineSlide || !lineSlide?.children?.length) return;
@@ -370,6 +361,23 @@ class Photovoltaic extends React.Component {
           </div>
         );
       });
+    } else {
+      return deptInfo?.children?.map((c) => {
+        const itemData = assetObj[c] || {};
+        return (
+          <Fragment key={c}>
+            <ModSingel
+              val={itemData}
+              height={height}
+              width={width}
+              key={c}
+              handelTab={this.handleTab.bind(this)}
+              isShowFloat={true}
+              singelShow={selectAsset}
+            />
+          </Fragment>
+        );
+      });
     }
   };
 
@@ -385,7 +393,8 @@ class Photovoltaic extends React.Component {
               className={styles.chn_img}
               src={deptInfo?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
             />
-            {deptInfo?.isOpen ? '收起' : '展开'} ({deptInfo?.children?.length || 0})
+            {deptInfo?.isOpen ? '收起' : '展开'} (
+            {deptInfo?.children?.length || Object.keys(deptInfo?.childObj || {})?.length || 0})
           </span>
           {deptTotalList?.length ? (
             <div className={styles.pht_total}>

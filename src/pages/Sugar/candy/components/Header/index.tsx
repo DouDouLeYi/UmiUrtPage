@@ -68,9 +68,11 @@ export default function Header(props: IHeaderProps) {
     }
   }, [config.topology]);
   useEffect(() => {
+    window.addEventListener('keyup', onKeyUpHandle);
     return () => {
       const topology = getCanvas();
       topology?.off('scaleFn', scaleChange);
+      window.removeEventListener('keyup', onKeyUpHandle);
     };
   }, []);
   useMemo(() => {
@@ -78,6 +80,11 @@ export default function Header(props: IHeaderProps) {
       setForce((v) => v + 1);
     };
   }, [config]);
+  const onKeyUpHandle = (event) => {
+    if (event.code === 'Escape') {
+      setIsDrawingPen(false);
+    }
+  };
   const scaleChange = () => {
     const scaleData = getCanvas()?.data()?.scale || 1;
     setScaleNum(scaleData);
