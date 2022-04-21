@@ -18,6 +18,7 @@ interface TRSelectType extends Iprops {
   value?: any;
   onChange?: Function;
   size?: SizeType;
+  placeholder?: string;
 }
 interface optionsType {
   value: string;
@@ -37,6 +38,8 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
     value,
     onChange,
     size,
+    placeholder,
+    label = '',
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
   useEffect(() => {
@@ -75,6 +78,7 @@ const TRSelect: React.FC<TRSelectType> = (props) => {
         value={value}
         onChange={_handleChange}
         size={size}
+        placeholder={placeholder || `请选择${label}`}
       >
         {selectData.map((item) => (
           <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
