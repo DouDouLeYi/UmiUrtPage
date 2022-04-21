@@ -28,9 +28,10 @@ interface RecordType {
 
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
-  const { form, operation, label = '表格数据', otherTableAttribute } = props;
+  const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
   const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
+  const isView = formContext === 'preview';
   const _renderComp = (nodeType: string, attributes = {}) => {
     switch (nodeType) {
       case 'trcolor':
@@ -67,7 +68,7 @@ const TRTable = (props: PropsType) => {
         />
       );
     }
-    if (!isFistItem && column.type) {
+    if (!isFistItem && column.type && !isView) {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
@@ -177,7 +178,7 @@ const TRTable = (props: PropsType) => {
                   },
                 }}
               />
-              {!hideAction && (
+              {!hideAction && !isView && (
                 <section style={{ marginTop: 24 }}>
                   <Select
                     value={count}
