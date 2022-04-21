@@ -6,8 +6,8 @@ import UserConfig from '@/pages/Sugar/config';
 import { ArrowsAltOutlined, MinusOutlined, PlusOutlined, DownOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
 import { operation, operationType } from './helper';
-import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import emitter from '#/utils/events.js';
+import { Menu, Dropdown } from 'antd';
 
 const config = new UserConfig();
 type canvasOptions = Record<string, any>;
@@ -46,7 +46,7 @@ export default function TRCanvas(props: ITRCanvasProps) {
       const topology = config.getTopology();
       pens.forEach((pen, index) => {
         if (record.rowIndex === index) {
-          topology?.setValue({ id: pen.id, iconColor: '#ff0000' });
+          topology?.setValue({ id: pen.id, iconColor: '#ff0000', backupIconColor: pen.iconColor });
         } else {
           topology?.setValue({ id: pen.id, iconColor: '#808080' });
         }
@@ -57,7 +57,7 @@ export default function TRCanvas(props: ITRCanvasProps) {
   useEffect(() => {
     const topology = config.getTopology();
     if (topology) {
-      topology?.on('scaleFn', scaleChange);
+      topology?.on('scale', scaleChange);
       topology.open();
       topology.addPens(pens);
       topology.centerView();
@@ -69,6 +69,9 @@ export default function TRCanvas(props: ITRCanvasProps) {
       }
       topology.render(Infinity);
     }
+    return () => {
+      topology?.off('scale', scaleChange);
+    };
   }, [config.topology]);
 
   const scaleChange = () => {
@@ -76,33 +79,20 @@ export default function TRCanvas(props: ITRCanvasProps) {
     setScaleNum(scaleData);
   };
 
-  const editSVG = async () => {
-    const obj = {
-      column: [
-        {
-          type: 'trCanvas',
-          id: 'stepI123d',
-          label: 'IOT相关:',
-          span: 24,
-          pens: pens,
-          pageType: 'edit',
-          canvasOptions: {
-            activeColor: '#808080',
-            background: '#ffffff',
-            color: '#808080',
-            hoverColor: '#808080',
-            textColor: '#808080',
-            locked: 1,
-          },
-        },
-      ],
-      initialValue: {},
-      staticParams: {
-        modalWidth: '800px',
-      },
-    };
-    const res = await modalRender.show(obj);
-    console.log(res);
+  const menu = () => {
+    return (
+      <Menu>
+        {/* <Menu.Item>
+          <a onClick={() => config.getTopology()?.zoomIn()}>放大</a>
+        </Menu.Item>
+        <Menu.Item>
+          <a onClick={() => config.getTopology()?.zoomOut()}>缩小</a>
+        </Menu.Item> */}
+        <Menu.Item>
+          <a onClick={() => operation(operationType.reset, config)}>重置</a>
+        </Menu.Item>
+      </Menu>
+    );
   };
 
   return (
@@ -114,12 +104,7 @@ export default function TRCanvas(props: ITRCanvasProps) {
         editContainerStyle={{ width: `100%` }}
       />
       <div className={styles.actionBar}>
-        <ArrowsAltOutlined
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            editSVG();
-          }}
-        />
+        <ArrowsAltOutlined style={{ cursor: 'pointer' }} />
         <MinusOutlined
           style={{ cursor: 'pointer' }}
           onClick={() => {
@@ -133,7 +118,9 @@ export default function TRCanvas(props: ITRCanvasProps) {
           }}
         />
         <span>{(scaleNum * 100).toFixed()}%</span>
-        <DownOutlined style={{ cursor: 'pointer' }} />
+        <Dropdown overlay={menu}>
+          <DownOutlined style={{ cursor: 'pointer' }} />
+        </Dropdown>
       </div>
     </div>
   );

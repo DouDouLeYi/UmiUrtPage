@@ -210,7 +210,6 @@ export default function Header(props: IHeaderProps) {
     } else {
       const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
       const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
-        delete item.anchors;
         delete item.calculative;
         return item;
       });
