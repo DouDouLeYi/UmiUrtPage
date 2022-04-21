@@ -14,7 +14,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
   const colList: any = [];
   const finalList: object[] = [];
   // 不能使用 lodash fill方法创造空数组
-  for (let index = 0; index < values?.colNum; index++) {
+  for (let index = 0; index < (values?.colNum || 1); index++) {
     colList.push([]);
   }
   groupList.forEach((itemlist) => {
