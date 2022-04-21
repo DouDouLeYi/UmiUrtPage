@@ -34,11 +34,11 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   };
   const onOk = async () => {
     // @ts-ignore
-    const { validate, getFormData } = formRef.current;
+    const { validate, getFormData, getOtherFormData } = formRef.current;
     const res = await validate();
     if (res.errorFields) return;
     setVisible(false);
-    props.onPress && props.onPress({ index: 1, data: getFormData() });
+    props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
   };
 
   return (

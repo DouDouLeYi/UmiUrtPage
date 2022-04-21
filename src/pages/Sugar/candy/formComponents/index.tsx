@@ -34,6 +34,10 @@ export interface nParams {
 const FormComponents = React.forwardRef(
   (props: React.PropsWithChildren<FormComponentsProps>, ref) => {
     const [form] = Form.useForm();
+    const formRef = React.useRef<object>();
+    React.useEffect(() => {
+      formRef.current = {};
+    }, []);
     const [_, setCount] = useState(0);
     React.useEffect(() => {
       form.setFieldsValue(props.formData);
@@ -49,10 +53,16 @@ const FormComponents = React.forwardRef(
           getFormData: () => {
             return form.getFieldsValue();
           },
+          getOtherFormData: () => {
+            return formRef.current ?? {};
+          },
         };
       },
       [],
     );
+    const onChangeOtherData = (k: Record<string, any>) => {
+      formRef.current = { ...formRef.current, ...k };
+    };
     // 根据类型渲染组件
     const _onRenderSchema = (n: nParams) => {
       const ItemComponent = Assembly_FILIATION[n.type];
@@ -63,6 +73,9 @@ const FormComponents = React.forwardRef(
             {...n}
             formContext={props.formContext}
             {...props.staticParams}
+            // @ts-ignore
+            otherData={formRef.current ? formRef.current[n.id] : {}}
+            onChangeOtherData={onChangeOtherData}
             form={form}
           />
         );
