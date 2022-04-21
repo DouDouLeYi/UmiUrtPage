@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import styles from './index.less';
-import { Divider, Dropdown, Select, Upload } from 'antd';
+import { Divider, Dropdown, Select, Upload, Popover } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import {
   EnvironmentOutlined,
@@ -9,6 +9,7 @@ import {
   PlusOutlined,
   SearchOutlined,
   UnlockOutlined,
+  CaretDownOutlined,
 } from '@ant-design/icons';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
@@ -20,7 +21,7 @@ import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
 import { deepClone } from '@topology/core';
-import _ from 'lodash';
+import _, { divide } from 'lodash';
 import NewFolder from '../newFolder';
 import classnames from 'classnames';
 
@@ -192,7 +193,6 @@ export default function Header(props: IHeaderProps) {
     } else {
       const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
       const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
-        delete item.anchors;
         delete item.calculative;
         return item;
       });
@@ -225,6 +225,7 @@ export default function Header(props: IHeaderProps) {
   const handleCurve = () => {
     const topology = getCanvas();
     if (isDrawingPen === false) {
+      topology?.setOptions({ toArrow: '' });
       topology?.drawLine('curve');
       setIsDrawingPen(true);
     } else {
@@ -232,6 +233,26 @@ export default function Header(props: IHeaderProps) {
       topology?.drawLine();
     }
   };
+  const viewContent = (
+    <div onClick={() => operation(operationType.center)} className={styles.viewContent}>
+      <PlusOutlined
+        className={styles.scaleMenu_icon}
+        onClick={(e) => scale(e, operationType.plus)}
+      />
+      {pageState === PAGE_TYPE.EDIT ? (
+        <span className={styles.scaleMenu_text}>视图：{(scaleNum * 100).toFixed()}%</span>
+      ) : (
+        <span style={{ width: 20 }} />
+      )}
+      <MinusOutlined
+        className={styles.scaleMenu_icon}
+        onClick={(e) => scale(e, operationType.reduce)}
+      />
+      <span onClick={() => operation(operationType.reset)} className={styles.reset}>
+        重置
+      </span>
+    </div>
+  );
   return (
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
@@ -313,24 +334,15 @@ export default function Header(props: IHeaderProps) {
           <EnvironmentOutlined className={styles.header_right_icon_item} />
           {/*地图*/}
         </div>
-        <div onClick={() => operation(operationType.center)}>
-          <PlusOutlined
-            className={styles.scaleMenu_icon}
-            onClick={(e) => scale(e, operationType.plus)}
-          />
-          {pageState === PAGE_TYPE.EDIT ? (
-            <span className={styles.scaleMenu_text}>视图：{(scaleNum * 100).toFixed()}%</span>
-          ) : (
-            <span style={{ width: 20 }} />
-          )}
-          <MinusOutlined
-            className={styles.scaleMenu_icon}
-            onClick={(e) => scale(e, operationType.reduce)}
-          />
-          <span onClick={() => operation(operationType.reset)} className={styles.reset}>
-            重置
-          </span>
-        </div>
+        <Popover content={viewContent}>
+          <div className={styles.header_right_viewdrowp}>
+            <div className={styles.header_right_viewdrowp_box}>
+              {(scaleNum * 100).toFixed()}%
+              <CaretDownOutlined style={{ fontSize: '10px' }} />
+            </div>
+            <div className={styles.header_right_viewdrowp_box}>视图</div>
+          </div>
+        </Popover>
         <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.fitView)}

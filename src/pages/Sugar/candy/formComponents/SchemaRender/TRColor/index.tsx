@@ -11,10 +11,11 @@ interface IColorProps extends Iprops {
   onChange?: Function;
   value?: string;
   size?: SizeType;
+  placeholder?: string;
 }
 
 export default function TRColor(props: IColorProps) {
-  const { value, onChange, formContext, size, id, form } = props;
+  const { value, onChange, formContext, size, placeholder } = props;
 
   // 查看模式下，颜色不可编辑
   if (formContext === 'preview') {
@@ -36,7 +37,7 @@ export default function TRColor(props: IColorProps) {
 
   const overlay = (
     <section>
-      <SketchPicker color={value} enableAlpha={false} onChange={handleChange} width={260} />
+      <SketchPicker color={value} enableAlpha={false} onChangeComplete={handleChange} width={260} />
     </section>
   );
 
@@ -46,6 +47,7 @@ export default function TRColor(props: IColorProps) {
         size={size}
         value={value}
         onChange={(e) => handleChange({ hex: e.target.value })}
+        placeholder={placeholder}
         suffix={
           <Dropdown trigger={['click']} overlay={overlay}>
             <Button style={{ background: value, width: '30px', height: '22px' }} size={size}>

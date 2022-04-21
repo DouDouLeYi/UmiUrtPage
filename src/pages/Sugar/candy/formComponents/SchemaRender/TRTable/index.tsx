@@ -23,26 +23,28 @@ interface PropsType extends Iprops {
   onChangeOtherData: (param: Record<string, any>) => void;
 }
 interface RecordType {
-  column: { type: string; code: string; otherAttribute: object };
+  column: { type: string; code: string; otherAttribute: object; name: string };
   rowIndex: number;
   tdProps?: object;
 }
 
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
-  const { form, operation, label = '表格数据', otherTableAttribute } = props;
+  const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
   const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
-  const _renderComp = (nodeType: string, attributes = {}) => {
-    switch (nodeType) {
+  const isView = formContext === 'preview';
+  const _renderComp = (column: RecordType['column']) => {
+    const { type, otherAttribute = {}, name = '' } = column;
+    switch (type) {
       case 'trcolor':
         // @ts-ignore
-        return <TRColor size="small" {...attributes} />;
+        return <TRColor size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       case 'trselect':
         // @ts-ignore
-        return <TRSelect size="small" {...attributes} />;
+        return <TRSelect size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       default:
-        return <Input size={'small'} {...attributes} />;
+        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
     }
   };
   const onRenderComponent = (
@@ -50,7 +52,7 @@ const TRTable = (props: PropsType) => {
     allData: FormListFieldData[],
     opts: FormListOperation,
   ) => {
-    const { column = { type: '', code: '', otherAttribute: {} }, rowIndex = 0 } = record;
+    const { column, rowIndex = 0 } = record;
     let isFistItem = false;
     const field = allData[rowIndex];
     if (operation === 'partition') {
@@ -75,11 +77,11 @@ const TRTable = (props: PropsType) => {
         />
       );
     }
-    if (!isFistItem && column.type) {
+    if (!isFistItem && column.type && !isView) {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column.type, column.otherAttribute || {})}
+            {_renderComp(column)}
           </Form.Item>
         </div>
       );
@@ -185,7 +187,7 @@ const TRTable = (props: PropsType) => {
                   },
                 }}
               />
-              {!hideAction && (
+              {!hideAction && !isView && (
                 <section style={{ marginTop: 24 }}>
                   <Select
                     value={count}

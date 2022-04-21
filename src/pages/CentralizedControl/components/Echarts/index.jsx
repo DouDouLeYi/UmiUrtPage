@@ -86,7 +86,10 @@ class Echarts extends React.Component {
       nextState.spinLoading = true;
       this.getLoadCures();
     }
-    if (!nextProps?.activeTab?.key && nextProps.activeProject !== nextState.activeProject) {
+    if (
+      !nextProps?.activeTab?.key &&
+      JSON.stringify(nextProps.activeProject) !== JSON.stringify(nextState.activeProject)
+    ) {
       nextState.activeProject = nextProps.activeProject;
       this.initEcharts();
     }
@@ -401,7 +404,7 @@ class Echarts extends React.Component {
                 ].value += Number(tl?.value || 0);
               } else {
                 loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[tl?.title] = {
-                  ...n,
+                  ...tl,
                 };
               }
             });

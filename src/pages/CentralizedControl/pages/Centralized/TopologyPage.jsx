@@ -96,55 +96,24 @@ export default class Topology extends controlMainBasePage {
   };
 
   updateDraw = (res, key = '') => {
-    let cur = this.mqttData[key];
-    if (cur) {
-      (res?.data || []).forEach((item) => {
-        cur.dataIds[item.assetNum] = {
-          ...item,
-          id: item?.assetNum,
-          value: item?.val || '-',
-        };
-      });
-      this.mqttData[key] = cur;
-    } else {
-      let obj = {};
-      (res?.data || []).forEach((n) => {
-        obj[n.assetNum] = {
-          ...n,
-          id: n?.assetNum,
-          value: n?.val || '-',
-        };
-      });
-      this.mqttData[key] = {
-        ...(res?.data || []),
-        dataIds: obj,
+    (res || []).forEach((item) => {
+      this.mqttData[item.id] = {
+        ...item,
+        value: item?.value || '-',
       };
-    }
+    });
     if (this.timeoutFlag) {
       return;
     }
     this.timeoutFlag = true;
     this.timer = setTimeout(() => {
       if (Object.keys(this.mqttData).length) {
-        Object.keys(this.mqttData).forEach((_key) => {
-          this.getMqttData(
-            Object.keys(this.mqttData[_key].dataIds).map((n) => {
-              return this.mqttData[_key].dataIds[n];
-            }),
-            _key,
-          );
-        });
+        this.wiringRef?.current?.renderIcon(Object.values(this.mqttData || {}));
         this.timeoutFlag = false;
         this.mqttData = {};
         clearTimeout(this.timer);
       }
     }, 1000);
-  };
-
-  getMqttData = (obj, key = '') => {
-    if (this.mqttKey?.includes(key)) {
-      this.wiringRef?.current?.renderIcon(obj);
-    }
   };
 
   getDraw = async () => {

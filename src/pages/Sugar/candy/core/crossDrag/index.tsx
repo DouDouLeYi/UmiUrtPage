@@ -243,6 +243,7 @@ async function resolveCutomDrop(
   const xOffset = minX - x; // 计算组件X轴偏移量
   const yOffset = minY - y; // 计算组件Y轴偏移量
   const newPen = trPen.map((o) => {
+    delete o.id;
     return {
       ...o,
       x: Math.max(o.x - xOffset),
@@ -250,4 +251,5 @@ async function resolveCutomDrop(
     };
   });
   canvas?.addPens(deepClone(newPen));
+  canvas?.render(Infinity);
 }
