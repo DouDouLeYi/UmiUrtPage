@@ -12,7 +12,7 @@ import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
-import { calculatePoint, calculatePointForList } from './helper';
+import { calculatePoint } from './helper';
 import Message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
