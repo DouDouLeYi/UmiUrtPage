@@ -13,18 +13,11 @@ interface ITRCanvasProps {
   otherAttribute: any;
   onChange: Function;
   pens: Pen[];
-  pageType: 'preview' | 'edit';
   canvasOptions: Options;
 }
 
 export default function TRCanvas(props: ITRCanvasProps) {
-  const { pens, pageType, canvasOptions } = props;
   const [scaleNum, setScaleNum] = useState(1);
-  // config.setContext(pageType || 'preview');
-  // config.previewCanvasOptions = {
-  //   ...options,
-  //   ...canvasOptions,
-  // };
   useEffect(() => {
     emitter.addListener('TRCanvas_highlight', callback);
     return () => {
@@ -82,8 +75,13 @@ export default function TRCanvas(props: ITRCanvasProps) {
     };
   }, []);
   return (
-    <div className={styles.canvasContainer}>
-      <div ref={cRef} id="canvasContainer" style={{ width: `100%`, height: 'calc(100% - 45px)' }} />
+    <div className={styles.container}>
+      <div
+        ref={cRef}
+        id="canvasContainer"
+        className={styles.canvasContainer}
+        style={{ width: `100%`, height: 'calc(100% - 45px)' }}
+      />
       <div className={styles.actionBar}>
         <ArrowsAltOutlined style={{ cursor: 'pointer' }} />
         <MinusOutlined

@@ -167,7 +167,6 @@ async function resolveCutomDrop(
         label: 'IOT相关:',
         span: 8,
         pens: deepPens,
-        pageType: 'preview',
         canvasOptions: {
           activeColor: '#808080',
           background: '#ffffff',

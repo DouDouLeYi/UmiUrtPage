@@ -6,8 +6,8 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import type { Options, Pen } from '@topology/core';
-import { Topology, deepClone } from '@topology/core';
+import type { Options, Pen, TopologyData } from '@topology/core';
+import { Topology, LockState } from '@topology/core';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
@@ -66,9 +66,9 @@ export class UserConfig {
   }
   onInitTopologyData(pens: Pen[]) {
     this.topology?.addPens(pens);
+    const topologyData = this.topology?.store.data;
+    this.topology?.open({ ...topologyData, locked: LockState.DisableEdit } as TopologyData);
     this.topology?.centerView();
-    console.log(this.topology);
-    // this.topology?.store?.data?.locked = 1;
     this.topology?.render(Infinity);
   }
 
