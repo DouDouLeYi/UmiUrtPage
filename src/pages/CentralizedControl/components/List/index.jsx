@@ -326,7 +326,7 @@ class List extends React.Component {
 
   render() {
     const { data = {}, flex = '', spinLoading, activeAsset = {} } = this.state;
-    const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
+    const { selectDeptObj = {}, menuCode = '', apiParams = {}, deptList = [] } = this.props || {};
     let deptN = activeAsset?.deptNum
       ? activeAsset?.deptNum
       : selectDeptMenuCodeModal.checkbox?.includes(menuCode)
@@ -352,6 +352,16 @@ class List extends React.Component {
               unitName: '',
               value: currency?.assetObj[currency?.activeAsset?.assetNum]?.status || 'run',
               realState: currency?.assetObj[currency?.activeAsset?.assetNum]?.statusDesc || '',
+            })}
+          </div>
+        ) : null}
+        {menuCode === 'CenterMonitor' && apiParams?.modularCode === 'operationIndex' ? (
+          <div className={styles[styleName]} style={{ flexDirection: flex }}>
+            {this.renderSlide({
+              display: 1,
+              name: '电厂个数',
+              unitName: '个',
+              value: deptList?.length || 0,
             })}
           </div>
         ) : null}
