@@ -120,24 +120,6 @@ export default function Header(props: IHeaderProps) {
     e.stopPropagation();
     operation(type);
   };
-  const editMenu = (
-    <div className={styles.editMenu}>
-      <div
-        className={styles.menuItem}
-        onClick={() => {
-          const canvas = getCanvas();
-          canvas?.undo();
-        }}
-      >
-        撤销
-      </div>
-      <div className={styles.menuItem}>恢复</div>
-      <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
-      <div className={styles.menuItem}>剪切</div>
-      <div className={styles.menuItem}>复制</div>
-      <div className={styles.menuItem}>粘贴</div>
-    </div>
-  );
   const magnifier = () => {
     operation(operationType.magnifier, !showMagnifier);
     setShowMagnifier(!showMagnifier);
@@ -211,7 +193,6 @@ export default function Header(props: IHeaderProps) {
     } else {
       const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
       const newPens = deepClone(pens).map((item: { anchors: any; calculative: any; id: any }) => {
-        delete item.anchors;
         delete item.calculative;
         return item;
       });
@@ -285,9 +266,6 @@ export default function Header(props: IHeaderProps) {
           </a>
           <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
             <span className={styles.header_left_text}>文件</span>
-          </Dropdown>
-          <Dropdown overlay={editMenu} overlayClassName={styles.header_dropdown}>
-            <span className={styles.header_left_text}>编辑</span>
           </Dropdown>
         </div>
       ) : (

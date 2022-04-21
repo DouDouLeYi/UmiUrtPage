@@ -18,7 +18,9 @@ interface ITRTableProps {
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
 }
 interface PropsType extends Iprops {
+  otherData: Record<string, any>;
   otherTableAttribute: ITRTableProps;
+  onChangeOtherData: (param: Record<string, any>) => void;
 }
 interface RecordType {
   column: { type: string; code: string; otherAttribute: object; name: string };
@@ -64,6 +66,12 @@ const TRTable = (props: PropsType) => {
         <MinusCircleOutlined
           className={styles.deleteBtn}
           onClick={() => {
+            const other = props.otherData ?? {};
+            other.removeIds = [
+              ...(other.removeIds ?? []),
+              form.getFieldValue([props.id, rowIndex, props?.rowKey ?? 'value']),
+            ];
+            props.onChangeOtherData({ [props.id]: other });
             opts.remove(rowIndex);
           }}
         />

@@ -224,8 +224,8 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     }
     config.topology?.clear();
-    config.topology?.render(Infinity);
     config.topology?.addPens(pens);
+    config.topology?.render(Infinity);
     if (key === 'modify') {
       history.push({
         pathname: history.location.pathname,

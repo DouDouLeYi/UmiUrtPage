@@ -300,8 +300,12 @@ export class UserConfig {
           formType: 'main-select',
         };
       });
+      this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
     }
     this.globalData[data?.id] = deepClone(data);
+    if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
+      this.onPenTopologyData();
+    }
     this.onHeaderForceUpdate();
   }
   onDeleteGlobalItem(ids: string[] = []) {
@@ -315,7 +319,7 @@ export class UserConfig {
         this.pensData,
         pIds.filter((k) => k !== 'main'),
       );
-      if (this.pensData[this.currentId] === undefined) {
+      if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
         this.onPenTopologyData();
       }
     }
