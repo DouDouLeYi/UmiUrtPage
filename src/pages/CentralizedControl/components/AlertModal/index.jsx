@@ -188,9 +188,9 @@ export default class AlertModal extends Component {
     const { currentPage, pageSize, activeAlertInfo = {} } = this.state;
     const params = {
       deptNumList:
-        activeAlertInfo?.dept?.code === 'whole'
+        activeAlertInfo?.dept?.label === 'whole'
           ? Object.keys(selectDeptObj || {})
-          : [activeAlertInfo?.dept?.code || ''],
+          : [activeAlertInfo?.dept?.label || ''],
       currentPage,
       menuCode,
       size: pageSize,

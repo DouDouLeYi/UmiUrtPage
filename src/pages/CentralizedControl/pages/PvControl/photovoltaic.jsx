@@ -44,6 +44,7 @@ class Photovoltaic extends React.Component {
       size: {},
       contentLoading: false,
       selectAsset: '',
+      isChoice: props?.isChoice,
     };
     this._photovoltaicGetData = this.photovoltaicGetData.bind(this);
     this._onResize = this.onResize.bind(this);
@@ -93,13 +94,15 @@ class Photovoltaic extends React.Component {
 
   // 选择设备类型
   choiceParts = async (obj = {}) => {
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { activeParts = {}, currentPage = 1, isChoice } = this.state;
+    if (!isChoice || obj?.assetType === activeParts?.code) return;
+    this.props.setChoice && this.props.setChoice(false);
     this.setState({
       contentLoading: true,
+      isChoice: false,
       activeParts: { code: obj?.assetType || '', statusObj: {} },
     });
-    const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
-    const { activeParts = {}, currentPage = 1 } = this.state;
-    if (!isChoice || obj?.assetType === activeParts?.code) return;
     if (obj?.assetType === 'E02L1') {
       await currency.getDeptZuChuanData({
         states: [],
@@ -122,21 +125,25 @@ class Photovoltaic extends React.Component {
     let deptObj = await this.setDeptObj();
     this.setState({
       contentLoading: false,
+      isChoice: true,
       deptObj,
     });
+    this.props.setChoice && this.props.setChoice(true);
   };
 
   // 选择设备状态
   statusChoice = async (partsObj = {}, statusObj = {}) => {
-    const { isChoice, menuCode = '', selectDeptObj = {} } = this.props;
-    const { activeParts = {}, currentPage = 1 } = this.state;
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { activeParts = {}, currentPage = 1, isChoice } = this.state;
     if (!isChoice) return;
+    this.props.setChoice && this.props.setChoice(false);
     const obj =
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
     if (obj[statusObj?.status]) delete obj[statusObj?.status];
     else obj[statusObj?.status] = statusObj?.status || '';
     this.setState({
       contentLoading: true,
+      isChoice: false,
       activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
     });
     if (partsObj?.assetType === 'E02L1') {
@@ -160,8 +167,10 @@ class Photovoltaic extends React.Component {
       });
     }
     this.setState({
+      isChoice: true,
       contentLoading: false,
     });
+    this.props.setChoice && this.props.setChoice(true);
   };
 
   // 设备选择
@@ -218,8 +227,8 @@ class Photovoltaic extends React.Component {
 
   // 设备状态
   renderStatus = () => {
-    const { pagesType = '', isChoice } = this.props;
-    const { activeParts = {}, partsData = [] } = this.state;
+    const { pagesType = '' } = this.props;
+    const { activeParts = {}, partsData = [], isChoice } = this.state;
     return (
       <div
         className={`${styles.photovoltaic_status} ${
