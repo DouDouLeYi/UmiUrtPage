@@ -80,6 +80,12 @@ export default defineConfig({
       charset: 'utf-8',
       href: 'https://at.alicdn.com/t/font_2411184_7sppz4phh93.css',
     },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_3325152_03o15e5z3pn8.css',
+    },
   ],
   runtimePublicPath: true,
   // chunks:['vendors', 'umi',],

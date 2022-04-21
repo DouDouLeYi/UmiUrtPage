@@ -11,7 +11,7 @@ import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm } from 'antd';
 import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
-import { iconfontConfig } from '@/services/sugar.js';
+import { iconfontConfig, iconConfig } from '@/services/sugar.js';
 import NewFolder from './newFolder';
 import {
   PlusSquareOutlined,
@@ -52,28 +52,20 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   });
 
   const onFetchConfig = async () => {
-    const res = iconfontConfig();
     const array = assetList.map((n: { name: string }) => {
       if (n.name === '电气工程常用字母和字符') {
-        const list = res.map((m: { name: any; unicode: any }) => {
-          return {
-            name: m.name,
-            icon: `dianqi-a-${m.name}`,
-            type: 'tianrun',
-            data: {
-              rect: {
-                width: 50,
-                height: 50,
-              },
-              name: m.name,
-              icon: String.fromCharCode(+`0x${m.unicode}`),
-              iconFamily: 'dq',
-              iconColor: '#808080',
-              strokeStyle: '#fff',
-            },
-          };
-        });
-        return { ...n, iconFamily: 'dq', list: list };
+        return {
+          ...n,
+          iconFamily: iconConfig.dianqi.iconFamily,
+          list: iconfontConfig(iconConfig.dianqi),
+        };
+      }
+      if (n.name === '国家电网常用字母和字符') {
+        return {
+          ...n,
+          iconFamily: iconConfig.dianwang.iconFamily,
+          list: iconfontConfig(iconConfig.dianwang),
+        };
       }
       return n;
     });
@@ -174,6 +166,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           pathname: history.location.pathname,
           query: {
             folder: folder,
+            isAddFolder: '1',
           },
         });
       }
@@ -182,6 +175,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         pathname: history.location.pathname,
         query: {
           folder: folder,
+          isAddFolder: '1',
         },
       });
     }

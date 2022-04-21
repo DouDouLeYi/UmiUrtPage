@@ -1,11 +1,20 @@
 import _ from 'lodash';
 
+/**
+ *
+ * @param values form表单数据
+ * @param x 拖拽点位X
+ * @param y 拖拽点位Y
+ * @param pdata
+ * @returns
+ */
 export const calculatePoint = (values, x: number, y: number, pdata: object) => {
   // 分组
-  const groupList = _.chunk(values?.stepId, values.colNum);
+  const groupList = _.chunk(values?.stepId, values?.colNum || 1);
   const colList: any = [];
   const finalList: object[] = [];
-  for (let index = 0; index < values?.colNum; index++) {
+  // 不能使用 lodash fill方法创造空数组
+  for (let index = 0; index < (values?.colNum || 1); index++) {
     colList.push([]);
   }
   groupList.forEach((itemlist) => {
@@ -18,7 +27,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
     // 列
     // 计算点位 X， Y
     // X = x + 宽* 1 + 列间距* 1
-    const X = x + colNum * (values.width + values.colSpacing);
+    const X = x + colNum * (values.width + values.colSpacing || 0);
     el.forEach((s, rowNum) => {
       const Y = y + rowNum * (values.height + values.rowSpacing);
       finalList.push({
@@ -26,8 +35,9 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
           ...s,
           justifyContent: values.justifyContent,
           isBorder: values.isBorder,
+          isBorderBottom: values.isBorderBottom,
         },
-        name: pdata?.name,
+        name: 'singleitem',
         id: s.pointId,
         width: values.width,
         height: values.height,
@@ -38,31 +48,6 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
         lineWidth: 0,
         attributeList: pdata?.preAttributeList,
       });
-    });
-  });
-  return finalList;
-};
-
-export const calculatePointForList = (values, x: number, y: number, pdata: object) => {
-  const finalList: object[] = [];
-  values?.stepId.forEach((t, index) => {
-    const Y = y + index * (values.height + values.rowSpacing);
-    finalList.push({
-      data: {
-        ...t,
-        justifyContent: values.justifyContent,
-        isBorderBottom: values.isBorderBottom,
-      },
-      name: 'singleitem',
-      id: t.pointId,
-      width: values.width,
-      height: values.height,
-      disableAnchor: true,
-      disableInput: true,
-      lineWidth: 0,
-      x,
-      y: Y,
-      attributeList: pdata?.preAttributeList,
     });
   });
   return finalList;

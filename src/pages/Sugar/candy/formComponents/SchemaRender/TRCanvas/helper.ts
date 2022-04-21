@@ -1,53 +1,89 @@
-import { config } from '@/layouts/SugarLayout';
-import type UserConfig from '@/pages/Sugar/config';
+// import { config } from '@/layouts/SugarLayout';
+// import type UserConfig from '@/pages/Sugar/config';
 
-const LOCK_TYPE = {
-  LOCK: 10,
-  UN_LOCK: 0,
-};
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 15:34:17
+ * @FilePath /Users/yangli/topology-react/src/config/index.tsx
+ */
+import type { Options, Pen } from '@topology/core';
+import { Topology, deepClone } from '@topology/core';
+import { flowPens } from '@topology/flow-diagram';
+import { activityDiagram } from '@topology/activity-diagram';
+import { classPens } from '@topology/class-diagram';
+import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
+import _ from 'lodash';
 
-export const operationType = {
-  center: 'center', //居中
-  fitView: 'fitView', //自适应
-  plus: 'plus', //放大比例
-  reduce: 'reduce', //缩小比例
-  lock: 'lock', // 锁定
-  reset: 'reset', //重置
-};
+export class UserConfig {
+  public topology: Topology | null = null;
+  public current: HTMLElement | null = null;
+  public translate: { x: number; y: number; locked?: number } = { x: 0, y: 0, locked: 1 };
+  public canvasOptions: Options = {
+    color: '#808080',
+    hoverColor: '#808080',
+    textColor: '#808080',
+    activeColor: '#808080',
+    background: '#fff',
+  };
+  public pens: Pen[] = [];
+  public scaleTimer: any = null;
+  getTopology() {
+    return this.topology;
+  }
+  getContainer() {
+    return this.current;
+  }
+  updateValue(pen: Pen, obj: object) {
+    this.topology?.updateValue(pen, obj);
+    this.topology?.render(Infinity);
+  }
+  onInitTopology(ref: HTMLElement, options: Options, pens: Pen[]) {
+    if (!this.topology) {
+      this.topology = new Topology(ref, { ...this.canvasOptions, ...options });
+      this.current = ref;
+      this.onRegisterTopology();
+      this.onInitTopologyData(pens);
+    }
+  }
+  onDestroyTopology() {
+    // this.topology?.destroy(true);
+    this.translate = { x: 0, y: 0 };
+    this.topology = null;
+    this.current = null;
+  }
+  // 注册
+  onRegisterTopology = () => {
+    this.topology?.register(flowPens());
+    this.topology?.register(activityDiagram());
+    this.topology?.register(classPens());
+    this.topology?.register(sequencePens());
+    this.topology?.registerCanvasDraw(sequencePensbyCtx());
+  };
 
-export function operation(name: string, config: UserConfig) {
-  const canvasTopology = config.getTopology();
-  const topologyData = config.onCacheData();
-  const scale = topologyData?.scale || 1;
-  switch (name) {
-    case operationType.center:
-      canvasTopology?.centerView();
-      break;
-    case operationType.fitView:
-      canvasTopology?.fitView();
-      break;
-    case operationType.plus:
-      canvasTopology?.scale(scale + 0.2);
-      break;
-    case operationType.reduce:
-      canvasTopology?.scale(scale - 0.2);
-      break;
-    case operationType.reset:
-      canvasTopology?.scale(1);
-      break;
-    case operationType.lock:
-      handleTopologyData({
-        ...topologyData,
-        locked: topologyData?.locked !== LOCK_TYPE.LOCK ? LOCK_TYPE.LOCK : LOCK_TYPE.UN_LOCK,
-      });
-      break;
+  setOptions(obj: any = {}) {
+    this.topology?.setOptions(obj);
+    this.topology?.resize();
+  }
+  onInitTopologyData(pens: Pen[]) {
+    this.topology?.addPens(pens);
+    this.topology?.centerView();
+    console.log(this.topology);
+    // this.topology?.store?.data?.locked = 1;
+    this.topology?.render(Infinity);
+  }
+
+  // 居中
+  onCenterView() {
+    this.topology?.centerView();
+  }
+  // 缩小
+  onReduce() {
+    const scale = this.topology?.store.data.scale ?? 1;
+    this.topology?.scale(scale - 0.2);
+  }
+  // 放大
+  onPlus() {
+    const scale = this.topology?.store.data.scale ?? 1;
+    this.topology?.scale(scale + 0.2);
   }
 }
-const handleTopologyData = (obj: any) => {
-  // const canvasTopology = getCanvas();
-  // canvasTopology?.open(obj);
-  config.onInitTopologyData(obj);
-  setTimeout(() => {
-    config?.topology?.resize();
-  }, 500);
-};

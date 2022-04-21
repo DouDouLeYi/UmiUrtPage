@@ -165,6 +165,7 @@ const TRTable = (props: PropsType) => {
                       React.ClassAttributes<HTMLTableRowElement> &
                       React.HTMLAttributes<HTMLTableRowElement>;
                   }) => {
+                    // console.log(record);
                     return (
                       <tr
                         {...record.trProps}

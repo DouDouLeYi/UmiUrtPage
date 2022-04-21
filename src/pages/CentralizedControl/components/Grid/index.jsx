@@ -130,6 +130,7 @@ const ToolTipCom = (props = {}) => {
     return (
       <span
         onClick={() => {
+          if (!assetInfo?.assetNum) return;
           clickTime = setTimeout(() => {
             if (clickBool) {
               clickBool = false;
@@ -140,12 +141,14 @@ const ToolTipCom = (props = {}) => {
           }, 200);
         }}
         onDoubleClick={() => {
+          if (!assetInfo?.assetNum) return;
           clickBool = true;
           handleDoubleTab();
         }}
         className={`${styles.windModel} ${
           selectAsset && selectAsset !== assetInfo?.assetNum ? styles.windModelOpc : ''
-        }`}
+        } ${!assetInfo?.assetNum ? styles.windModelCur : ''}
+        `}
         style={{
           background:
             selectAsset && selectAsset === assetInfo?.assetNum
@@ -158,7 +161,7 @@ const ToolTipCom = (props = {}) => {
     );
   };
 
-  return selectAsset && selectAsset !== assetInfo?.assetNum ? (
+  return (selectAsset && selectAsset !== assetInfo?.assetNum) || !assetInfo?.assetNum ? (
     renderText()
   ) : (
     <Tooltip
@@ -189,10 +192,16 @@ const RenderSlide = (props = {}) => {
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
-        width: `${!columnIndex ? size?.width * 0.16 : (size?.width * 0.84) / childList?.length}px`,
+        width: `${
+          !columnIndex
+            ? size?.width * 0.16
+            : childList?.length > 14
+            ? (size?.width * 0.84) / 14
+            : (size?.width * 0.84) / childList?.length
+        }px`,
         color: REVEAL_DATA[assetInfo?.status]?.color || '#ffffff',
         background: rowIndex % 2 ? '#272829' : '#2D3134',
-        paddingLeft: !columnIndex ? '1%' : 0,
+        paddingLeft: !columnIndex ? '10px' : 0,
       }}
     >
       {!columnIndex ? (
@@ -279,7 +288,9 @@ const GridCom = (props = {}) => {
                 width: `${
                   t?.dataIndex === 'title'
                     ? size?.width * 0.16
-                    : (size?.width * 0.84) / (dataObj?.column?.length - 1)
+                    : dataObj?.indexNum > 14
+                    ? (size?.width * 0.84) / 14
+                    : (size?.width * 0.84) / (dataObj?.indexNum || 0)
                 }px`,
               }}
             >
@@ -292,9 +303,13 @@ const GridCom = (props = {}) => {
         <Grid
           ref={GridRef}
           cellRenderer={cellRenderer}
-          columnCount={dataObj?.column?.length || 0}
+          columnCount={dataObj?.indexNum || 0}
           columnWidth={(obj) =>
-            !obj?.index ? size?.width * 0.16 : (size?.width * 0.84) / (dataObj?.column?.length - 1)
+            !obj?.index
+              ? size?.width * 0.16
+              : dataObj?.indexNum > 14
+              ? (size?.width * 0.84) / 14
+              : (size?.width * 0.84) / (dataObj?.indexNum || 0)
           }
           height={32 * Object.keys(dataObj?.childObj || {})?.length || 0}
           width={size?.width || 0}
