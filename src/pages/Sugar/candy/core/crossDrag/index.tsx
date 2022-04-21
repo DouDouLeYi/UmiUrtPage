@@ -57,12 +57,9 @@ async function resolveDrop(
     }
     if (item?.data?.batchaddPens) {
       let penList = [];
-      if (item?.data?.name === 'singleitem') {
+      if (['singleitem', 'listitem'].includes(item?.data?.name)) {
         // @ts-ignore
         penList = calculatePoint(res?.data, x, y, item?.data);
-      } else if (item?.data?.name === 'listitem') {
-        // @ts-ignore
-        penList = calculatePointForList(res?.data, x, y, item?.data);
       }
       canvas?.addPens(penList);
       return;
