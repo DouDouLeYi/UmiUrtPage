@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Col, Row, Select, InputNumber, Input, Switch, Space, Button, Form, Slider } from 'antd';
+import {
+  Col,
+  Row,
+  Select,
+  InputNumber,
+  Input,
+  Switch,
+  Space,
+  Button,
+  Form,
+  Slider,
+  Drawer,
+} from 'antd';
 import { PlayCircleOutlined, PauseCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import Colorpicker from '../colorpicker';
 import { dashArr } from '../../helper';
@@ -60,41 +72,17 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
     });
   };
   const playAnimate = () => {
-    console.log('llll', props.config.getTopology());
-
     const values = form.getFieldsValue();
-    if (values.type) {
-      switch (currentSelect.value) {
-        case 'success':
-          props.config.getTopology()?.setValue({
-            id: activePen.id,
-            background: '#52c41a',
-          });
-          break;
-        case 'warning':
-          props.config.getTopology()?.setValue({
-            id: activePen.id,
-            background: '#faad14',
-          });
-          break;
-        case 'error':
-          props.config.getTopology()?.setValue({
-            id: activePen.id,
-            background: '#f5222d',
-          });
-          break;
-        default:
-          props.config.getTopology()?.setValue({
-            id: activePen.id,
-            frames: currentSelect.animate ?? [],
-            animateCycle: Number(values.cycleTimes),
-            nextAnimate: values.next,
-            autoPlay: values.autoPlay ?? true,
-            linear: values.linePlay ?? true,
-            keepAnimateState: false,
-          });
-          break;
-      }
+    if (activePen.name !== 'line') {
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        frames: currentSelect.animate ?? [],
+        animateCyle: Number(values.cycleTimes),
+        nextAnimate: values.next,
+        autoPlay: values.autoPlay ?? true,
+        linear: values.linePlay ?? true,
+        keepAnimateState: false,
+      });
     } else {
       switch (values.lineAnimateType) {
         case 0:
@@ -241,6 +229,18 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
               ))}
             </Select>
           </Form.Item>
+          {currentSelect.value === 'custom' && (
+            <>
+              <Row style={{ height: '25px', lineHeight: '25px', marginBottom: '10px' }}>
+                <Col span={14} offset={10}>
+                  <span style={{ color: '#1890ff' }}>编辑</span>
+                </Col>
+              </Row>
+              <Drawer title="自定义动画" placement="right">
+                <span>测试</span>
+              </Drawer>
+            </>
+          )}
         </>
       );
     }

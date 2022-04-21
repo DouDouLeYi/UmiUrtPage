@@ -68,15 +68,35 @@ const parade = [
     rotate: 0,
   },
 ];
+const success = [
+  {
+    duration: 100,
+    background: '#52c41a',
+  },
+];
+const warning = [
+  {
+    duration: 100,
+    background: '#faad14',
+  },
+];
+
+const error = [
+  {
+    duration: 100,
+    background: '#f5222d',
+  },
+];
 export const selectData: selectAnimateType[] = [
   { value: 'none', label: '无', time: '', animate: undefined },
   { value: 'bob', label: '上下跳动', time: 400, animate: bob },
   { value: 'leftRightBeat', label: '左右跳动', time: 300, animate: leftRightBeat },
   { value: 'heartbeat', label: '心跳', time: 500, animate: heartbeat },
-  { value: 'success', label: '成功', animate: undefined },
-  { value: 'warning', label: '警告' },
-  { value: 'error', label: '错误' },
+  { value: 'success', label: '成功', animate: success },
+  { value: 'warning', label: '警告', animate: warning },
+  { value: 'error', label: '错误', animate: error },
   { value: 'parade', label: '炫耀', time: 300, animate: parade },
+  { value: 'custom', label: '自定义', time: 1100 },
 ];
 export const lineAnimateTypeSelectData = [
   { value: 0, label: '水流' },
