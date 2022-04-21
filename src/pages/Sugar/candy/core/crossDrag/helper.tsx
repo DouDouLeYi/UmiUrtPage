@@ -11,8 +11,12 @@ import _ from 'lodash';
 export const calculatePoint = (values, x: number, y: number, pdata: object) => {
   // 分组
   const groupList = _.chunk(values?.stepId, values?.colNum || 1);
-  const colList: any = _.fill(Array(values?.colNum), []);
+  const colList: any = [];
   const finalList: object[] = [];
+  // 不能使用 lodash fill方法创造空数组
+  for (let index = 0; index < values?.colNum; index++) {
+    colList.push([]);
+  }
   groupList.forEach((itemlist) => {
     itemlist.forEach((item, index) => {
       colList[index].push(item);
