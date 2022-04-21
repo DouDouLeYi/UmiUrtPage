@@ -6,7 +6,7 @@ import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab
 import EventTab from '@/pages/Sugar/candy/components/filePanel/components/eventTab';
 import StyleTab from '@/pages/Sugar/candy/components/filePanel/components/styleTab';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
-import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/animateTab';
+import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/AnimateTab';
 const TAB_TYPE = {
   STYLE: 'style',
   DATA: 'data',

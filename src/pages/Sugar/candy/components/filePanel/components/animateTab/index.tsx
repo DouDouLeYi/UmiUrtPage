@@ -14,6 +14,7 @@ import {
 } from 'antd';
 import { PlayCircleOutlined, PauseCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import Colorpicker from '../colorpicker';
+import CustomAnimate from '../CustomAnimate';
 import { dashArr } from '../../helper';
 import { selectData, lineAnimateTypeSelectData } from './helper';
 import type { TrPen, selectAnimateType } from './helper';
@@ -26,6 +27,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const [form] = Form.useForm();
   const [currentSelect, setCurrentSelect] = useState<selectAnimateType>(selectData[0]);
   const [lineSelect, setLineSelect] = useState<number>(0);
+  const [customAnimateVisible, setCustomAnimateVisible] = useState(false);
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   useEffect(() => {
     const preValue = JSON.parse(sessionStorage.getItem('animateValue') ?? '{}');
@@ -96,14 +98,14 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
           break;
         case 1:
           const dashType = dashArr.filter((item) => item.dash === values.animateLineDash)[0]
-            .lineDash;
+            .lineDash ?? [5, 5];
           props.config.getTopology()?.setValue({
             id: activePen.id,
             lineAnimateType: 1,
             animateColor: values.animateColor,
             animateSpan: values.animateSpan,
             animateReverse: values.animateReverse,
-            animateLineDash: dashType || [5, 5],
+            animateLineDash: dashType,
           });
           break;
         case 2:
@@ -163,7 +165,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
             </Select>
           </Form.Item>
           {lineSelect === 1 && (
-            <Form.Item label="动画线条" name="animateLineDash">
+            <Form.Item label="动画线条" name="animateLineDash" initialValue={1}>
               <Select style={{ width: '100%' }} onChange={animateLineChange}>
                 {dashArr.map((n, index: number) => {
                   if (n.dash !== 0) {
@@ -233,11 +235,21 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
             <>
               <Row style={{ height: '25px', lineHeight: '25px', marginBottom: '10px' }}>
                 <Col span={14} offset={10}>
-                  <span style={{ color: '#1890ff' }}>编辑</span>
+                  <span style={{ color: '#1890ff' }} onClick={() => setCustomAnimateVisible(true)}>
+                    编辑
+                  </span>
                 </Col>
               </Row>
-              <Drawer title="自定义动画" placement="right">
-                <span>测试</span>
+              <Drawer
+                title="自定义动画"
+                placement="right"
+                width={250}
+                zIndex={2}
+                bodyStyle={{ padding: '10px' }}
+                visible={customAnimateVisible}
+                onClose={() => setCustomAnimateVisible(false)}
+              >
+                <CustomAnimate />
               </Drawer>
             </>
           )}
