@@ -303,7 +303,7 @@ export class UserConfig {
       this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
     }
     this.globalData[data?.id] = deepClone(data);
-    if (this.pensData[this.currentId] === undefined) {
+    if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
       this.onPenTopologyData();
     }
     this.onHeaderForceUpdate();
@@ -319,7 +319,7 @@ export class UserConfig {
         this.pensData,
         pIds.filter((k) => k !== 'main'),
       );
-      if (this.pensData[this.currentId] === undefined) {
+      if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
         this.onPenTopologyData();
       }
     }
@@ -327,7 +327,6 @@ export class UserConfig {
     this.onHeaderForceUpdate();
   }
   onPenTopologyData(id: string = 'main') {
-    if (this.currentId === id) return;
     this.currentId = id;
     try {
       let array =
