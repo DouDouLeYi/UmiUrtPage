@@ -238,6 +238,10 @@
     &_name {
       display: flex;
       align-items: center;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       .ctn_actname {
         cursor: pointer;
         &:last-child {
@@ -263,15 +267,22 @@
     display: flex;
     justify-content: center;
     height: 100%;
+    overflow: hidden;
     &_left {
       display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
+      flex-direction: column;
       width: 30%;
       height: 100%;
-      margin-top: 20px;
+      padding-top: 20px;
       overflow: hidden;
-      overflow-y: auto;
+      .cbl_top {
+        width: 100%;
+        overflow: hidden;
+        font-weight: bold;
+        font-size: 24px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
       .cbl_slide {
         display: flex;
         flex-wrap: wrap;
@@ -317,6 +328,16 @@
       }
       .cbl_opcslide {
         opacity: 0.4;
+      }
+      .cbl_list {
+        display: flex;
+        flex-grow: 1;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        width: 100%;
+        margin-top: 14px;
+        overflow: hidden;
+        overflow-y: auto;
       }
     }
   }

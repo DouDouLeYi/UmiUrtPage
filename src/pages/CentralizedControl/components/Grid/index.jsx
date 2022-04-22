@@ -179,27 +179,19 @@ const ToolTipCom = (props = {}) => {
 };
 
 const RenderSlide = (props = {}) => {
-  const { assetInfo = {}, childList = [], rowInfo = {}, size = {}, selectAsset = '' } = props;
+  const { assetInfo = {}, rowInfo = {}, selectAsset = '' } = props;
 
   const { columnIndex, rowIndex, style } = rowInfo,
-    { width, ...rest } = style,
     textOpacity = selectAsset && selectAsset !== assetInfo?.assetNum ? 0.4 : 1;
   return (
     <div
       className={styles.bodySlide}
       style={{
-        ...rest,
         lineHeight: `${style?.height || 0}px`,
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
-        width: `${
-          !columnIndex
-            ? size?.width * 0.16
-            : childList?.length > 14
-            ? (size?.width * 0.84) / 14
-            : (size?.width * 0.84) / childList?.length
-        }px`,
+        ...style,
         color: REVEAL_DATA[assetInfo?.status]?.color || '#ffffff',
         background: rowIndex % 2 ? '#272829' : '#2D3134',
         paddingLeft: !columnIndex ? '10px' : 0,
@@ -274,14 +266,7 @@ const GridCom = (props = {}) => {
         : state.assetObj[childAsset] || {};
 
     return (
-      <RenderSlide
-        key={key}
-        {...props}
-        assetInfo={assetInfo}
-        childList={childList}
-        rowInfo={obj}
-        size={size}
-      />
+      <RenderSlide key={key} {...props} assetInfo={assetInfo} childList={childList} rowInfo={obj} />
     );
   };
 
@@ -314,13 +299,13 @@ const GridCom = (props = {}) => {
             <MultiGrid
               ref={GridRef}
               cellRenderer={cellRenderer}
-              columnCount={dataObj?.indexNum || 0}
+              columnCount={dataObj?.indexNum + 1 || 0}
               columnWidth={(obj) =>
                 !obj?.index
-                  ? size?.width * 0.16
+                  ? width * 0.16
                   : dataObj?.indexNum > 14
-                  ? (size?.width * 0.84) / 14
-                  : (size?.width * 0.84) / (dataObj?.indexNum || 0)
+                  ? (width * 0.84) / 14
+                  : (width * 0.84) / (dataObj?.indexNum || 0)
               }
               enableFixedColumnScroll
               enableFixedRowScroll

@@ -52,7 +52,11 @@ class List extends React.Component {
       flex: props?.flex || 'initial',
       data: { ...(props?.responseData || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
+      activeAsset: props?.activeChildAsset?.assetNum
+        ? props?.activeChildAsset
+        : props?.activeAsset?.assetNum
+        ? props?.activeAsset
+        : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);

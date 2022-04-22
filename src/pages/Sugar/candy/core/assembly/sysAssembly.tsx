@@ -287,30 +287,30 @@ const SysAssems = [
           name: 'rectangle',
         },
       },
-      {
-        name: '流程',
-        icon: 'icon-rectangle',
-        data: {
-          text: '流程',
-          rect: {
-            width: 120,
-            height: 40,
-          },
-          name: 'rectangle',
-        },
-      },
-      {
-        name: '判定',
-        icon: 'icon-diamond',
-        data: {
-          text: '判定',
-          rect: {
-            width: 120,
-            height: 60,
-          },
-          name: 'diamond',
-        },
-      },
+      // {
+      //   name: '流程',
+      //   icon: 'icon-rectangle',
+      //   data: {
+      //     text: '流程',
+      //     rect: {
+      //       width: 120,
+      //       height: 40,
+      //     },
+      //     name: 'rectangle',
+      //   },
+      // },
+      // {
+      //   name: '判定',
+      //   icon: 'icon-diamond',
+      //   data: {
+      //     text: '判定',
+      //     rect: {
+      //       width: 120,
+      //       height: 60,
+      //     },
+      //     name: 'diamond',
+      //   },
+      // },
       {
         name: '数据',
         icon: 'icon-flow-data',
@@ -511,31 +511,31 @@ const SysAssems = [
           name: 'activityFinal',
         },
       },
-      {
-        name: '活动',
-        icon: 'icon-action',
-        data: {
-          text: '活动',
-          rect: {
-            width: 120,
-            height: 50,
-          },
-          borderRadius: 0.25,
-          name: 'rectangle',
-        },
-      },
-      {
-        name: '决策/合并',
-        icon: 'icon-diamond',
-        data: {
-          text: '决策',
-          rect: {
-            width: 120,
-            height: 50,
-          },
-          name: 'diamond',
-        },
-      },
+      // {
+      //   name: '活动',
+      //   icon: 'icon-action',
+      //   data: {
+      //     text: '活动',
+      //     rect: {
+      //       width: 120,
+      //       height: 50,
+      //     },
+      //     borderRadius: 0.25,
+      //     name: 'rectangle',
+      //   },
+      // },
+      // {
+      //   name: '决策/合并',
+      //   icon: 'icon-diamond',
+      //   data: {
+      //     text: '决策',
+      //     rect: {
+      //       width: 120,
+      //       height: 50,
+      //     },
+      //     name: 'diamond',
+      //   },
+      // },
       {
         name: '垂直泳道',
         icon: 'icon-swimlane-v',

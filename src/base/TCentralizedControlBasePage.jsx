@@ -6,6 +6,7 @@ import ControlMainBasePage from './controlMainBasePage';
 import { HttpCode } from '#/utils/contacts';
 import { selectDeptMenuCodeModal, DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
 import { getStationInformation } from '@/services/centralizedControl.js';
+import { currency } from '@/pages/CentralizedControl/js/currency';
 /**
  * @state isChoice boolean 页面是否可点击
  * @state deptSelectType string 场站选择方式
@@ -138,6 +139,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
     dList.forEach((d) => {
       obj[d?.deptNum] = { ...d };
     });
+    currency.setActiveAsset();
     this.setState(
       {
         selectDeptObj: obj,

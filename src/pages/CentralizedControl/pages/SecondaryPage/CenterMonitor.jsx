@@ -53,18 +53,24 @@ class CenterMonitor extends TRTabsBaseComponent {
   };
 
   childAssetChange = (obj = {}) => {
-    const { breadcrumb = {}, activeChildAsset = {} } = this.state;
-    let _breadcrumb = { ...breadcrumb };
-    _breadcrumb[obj?.assetNum] = obj?.assetName || '';
+    const { breadcrumb = {}, activeChildAsset = {}, showAsset = {} } = this.state;
+    let _breadcrumb = { ...breadcrumb },
+      isZc = obj?.assetType !== 'E02L1',
+      isExist = obj?.assetNum === activeChildAsset?.assetNum;
+    if (isExist) delete _breadcrumb[obj?.assetType];
+    else _breadcrumb[obj?.assetType] = obj?.assetName || '';
     this.setState(
       {
-        activeChildAsset: obj?.assetNum === activeChildAsset?.assetNum ? {} : { ...obj },
+        activeChildAsset: isExist ? {} : { ...obj },
         breadcrumb: _breadcrumb,
-        spinLoading: true,
+        spinLoading: isZc,
       },
       () => {
-        this.onInit();
-        this.comRef?.current?.getDeptMqttData && this.comRef?.current?.setActiveAsset(obj);
+        if (isZc) {
+          this.onInit();
+        }
+        this.comRef?.current?.getDeptMqttData &&
+          this.comRef?.current?.setActiveAsset(isExist ? showAsset : obj);
       },
     );
   };
@@ -76,6 +82,7 @@ class CenterMonitor extends TRTabsBaseComponent {
       assetChildObj = {},
       assetChildList = [],
       activeChildAsset = {},
+      showAsset = {},
     } = this.state;
     if (spinLoading)
       return (
@@ -95,76 +102,84 @@ class CenterMonitor extends TRTabsBaseComponent {
       );
     return (
       <div className={styles.centerContainer_bottom_left}>
-        {assetChildList?.map((a) => {
-          let slide = assetChildObj[a?.assetNum] || {};
-          return (
-            <div
-              key={a?.assetNum}
-              className={`${styles.cbl_slide} ${
-                activeChildAsset?.assetNum && activeChildAsset?.assetNum !== a?.assetNum
-                  ? styles.cbl_opcslide
-                  : ''
-              }`}
-              style={{
-                borderColor: REVEAL_DATA[slide?.status]?.tColor,
-              }}
-              onClick={this.childAssetChange.bind(this, slide)}
-            >
-              {slide?.listInfo?.map((l) => {
-                if (l?.label === 'statusDesc')
+        <div className={styles.cbl_top}>
+          <span>{showAsset?.assetName || ''}</span>
+          {this.renderBreadcrumb()}
+        </div>
+        <div className={styles.cbl_list}>
+          {assetChildList?.map((a) => {
+            let slide = assetChildObj[a?.assetNum] || {};
+            return (
+              <div
+                key={a?.assetNum}
+                className={`${styles.cbl_slide} ${
+                  activeChildAsset?.assetNum && activeChildAsset?.assetNum !== a?.assetNum
+                    ? styles.cbl_opcslide
+                    : ''
+                }`}
+                style={{
+                  borderColor: REVEAL_DATA[slide?.status]?.tColor,
+                }}
+                onClick={this.childAssetChange.bind(this, slide)}
+              >
+                {slide?.listInfo?.map((l) => {
+                  if (l?.label === 'statusDesc')
+                    return (
+                      <div
+                        className={styles.cbl_slide_status}
+                        key={l?.label}
+                        style={{
+                          background: `${REVEAL_DATA[slide?.status]?.tColor}40`,
+                          color: REVEAL_DATA[slide?.status]?.tColor,
+                        }}
+                      >
+                        {slide?.statusDesc || ''}
+                      </div>
+                    );
+                  if (l?.label === 'assetName')
+                    return (
+                      <div key={l?.label} className={styles.cbl_slide_name}>
+                        {slide?.assetName || ''}
+                      </div>
+                    );
                   return (
-                    <div
-                      className={styles.cbl_slide_status}
-                      key={l?.label}
-                      style={{
-                        background: `${REVEAL_DATA[slide?.status]?.tColor}40`,
-                        color: REVEAL_DATA[slide?.status]?.tColor,
-                      }}
-                    >
-                      {slide?.statusDesc || ''}
+                    <div key={l?.label} className={styles.cbl_slide_text}>
+                      {slide[l?.label] || l}
                     </div>
                   );
-                if (l?.label === 'assetName')
-                  return (
-                    <div key={l?.label} className={styles.cbl_slide_name}>
-                      {slide?.assetName || ''}
-                    </div>
-                  );
-                return (
-                  <div key={l?.label} className={styles.cbl_slide_text}>
-                    {slide[l?.label] || l}
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   };
 
+  renderBreadcrumb = () => {
+    const { breadcrumb = {} } = this.state;
+    return Object.keys(breadcrumb || {})?.map((b) => {
+      return (
+        <span key={b} className={styles.ctn_actname}>
+          {breadcrumb[b] ? '/' : ''}
+          {breadcrumb[b] || ''}
+        </span>
+      );
+    });
+  };
+
   render() {
-    const { showAsset = {}, breadcrumb = {} } = this.state;
+    const { showAsset = {} } = this.state,
+      isZc = showAsset?.assetNum && showAsset?.thirdClass !== 'E02L1';
     return (
-      <div
-        className={`${styles.centerContainer} ${
-          showAsset?.assetNum ? styles.centerContainernoPad : ''
-        }`}
-      >
+      <div className={`${styles.centerContainer} ${isZc ? styles.centerContainernoPad : ''}`}>
         {showAsset?.assetNum ? (
           <div className={styles.centerContainer_top}>
             <div className={styles.centerContainer_top_name}>
               <span className={styles.ctn_defname}>
                 {showAsset?.deptName || ''}#{showAsset?.assetName || ''}
               </span>
-              {Object.keys(breadcrumb || {})?.map((b) => {
-                return (
-                  <div key={b} className={styles.ctn_actname}>
-                    {breadcrumb[b] ? '/' : ''}
-                    {breadcrumb[b] || ''}
-                  </div>
-                );
-              })}
+              {this.renderBreadcrumb()}
             </div>
             <div className={styles.centerContainer_top_status}>
               <span
@@ -177,7 +192,7 @@ class CenterMonitor extends TRTabsBaseComponent {
           </div>
         ) : null}
         <div className={styles.centerContainer_bottom}>
-          {showAsset?.assetNum ? this.renderAssetChildCom() : null}
+          {isZc ? this.renderAssetChildCom() : null}
           {this.renderTabs()}
         </div>
       </div>

@@ -12,7 +12,7 @@ import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
-import registerNode from '../candy/plugs/registerNode';
+import registerNode, { clearNodes } from '../candy/plugs/registerNode';
 
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 import SingleItem from '../candy/registerComp/SingleItem';
@@ -84,6 +84,7 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
+  public addTimer: any = null;
   setContext(c: ContextProps) {
     this.context = c;
   }
@@ -131,6 +132,7 @@ export class UserConfig {
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
+    clearNodes();
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
         this.onCustomizeHandler(EMIT_TYPE[key], data);
@@ -191,12 +193,14 @@ export class UserConfig {
         }, 300);
         break;
       case 'add':
+        this.onHasPens();
         break;
       case 'contextmenu':
         this.bounding = data;
         this.onContextmenu();
         break;
       case 'click':
+        this.onHasPens();
         this.onClick();
         break;
       case 'translate':
@@ -208,6 +212,7 @@ export class UserConfig {
         this.rightForceUpdate();
         break;
       case 'delete':
+        this.onHasPens();
         let array = data
           .filter((n) => (n.locked ?? 0) !== 0)
           .map((m) => {
@@ -215,13 +220,22 @@ export class UserConfig {
           });
         const dIds = data.map((m) => m.id);
         this.partitionData = _.omit(this.partitionData, dIds);
-        this.onDeleteGlobalItem(array.map((m) => m.id));
+        this.onDeleteGlobalItem(data.map((m) => m.id));
         this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;
       default:
         break;
     }
+  };
+  onHasPens = () => {
+    clearTimeout(this.addTimer);
+    this.addTimer = setTimeout(() => {
+      if (this.addTimer) {
+        this.topology?.emit('hasPens', 1);
+      }
+      this.addTimer = null;
+    }, 300);
   };
   updateCache(obj: any = {}) {
     this.cache = { ...this.cache, ...obj };
@@ -302,7 +316,8 @@ export class UserConfig {
       });
       this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
     }
-    this.globalData[data?.id] = deepClone(data);
+    // @ts-ignore
+    this.globalData[data?.id] = data;
     if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
       this.onPenTopologyData();
     }
