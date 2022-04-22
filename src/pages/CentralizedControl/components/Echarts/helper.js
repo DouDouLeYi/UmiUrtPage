@@ -176,6 +176,13 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
   });
 
   return {
+    grid: {
+      containLabel: false,
+      left: '4%',
+      right: '4%',
+      top: '4%',
+      bottom: '20%',
+    },
     title: {
       text,
       left: 'center',
@@ -185,13 +192,6 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
         fontSize: 11,
         fontWeight: 'normal',
       },
-    },
-    grid: {
-      containLabel: true,
-      left: !isD ? '6%' : 0,
-      right: !isD || isD === 1 ? '6%' : 0,
-      top: '10%',
-      bottom: '5%',
     },
     xAxis: {
       type: 'time',

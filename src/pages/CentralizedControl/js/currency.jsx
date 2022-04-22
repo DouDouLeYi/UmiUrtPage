@@ -71,7 +71,7 @@ class Currency {
         const { dataList = [], ...rest } = d;
         this.deptObj[d?.deptNum] = {
           ...rest,
-          childObj: {},
+          childObj: { column: column },
           isOpen: true,
           deptTotalObj,
           column,
