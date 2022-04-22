@@ -11,6 +11,7 @@ import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
+import tAlert from '#/components/Alert';
 import _ from 'lodash';
 import registerNode, { clearNodes } from '../candy/plugs/registerNode';
 
@@ -109,6 +110,22 @@ export class UserConfig {
       );
       if (this.context === 'edit') {
         this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
+        this.topology.beforeRemovePens = async (pens) => {
+          const cIds: string[] = pens.map((n) => n.id);
+          let res = { index: 1 };
+          if (cIds.includes('main-select')) {
+            res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
+          }
+          if (res.index === 1) {
+            let p: string[] = Object.keys(this.pensData);
+            let to = _.union([...p, ...cIds]);
+            if (to.length !== p.length + cIds.length) {
+              res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
+            }
+          }
+          if (res.index === 0) return false;
+          return true;
+        };
       } else {
         Object.keys(EMIT_TYPE).forEach((key) => {
           this.topology?.on(EMIT_TYPE[key], (data) => {
