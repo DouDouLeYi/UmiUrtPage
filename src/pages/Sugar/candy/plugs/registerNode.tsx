@@ -1,7 +1,7 @@
 import { setElemPosition, deepClone } from '@topology/core';
 import ReactDOM from 'react-dom';
 import React from 'react';
-import { config } from '@/layouts/SugarLayout';
+import _ from 'lodash';
 
 export let reactNodesData = {};
 
@@ -59,7 +59,7 @@ function getPenId(pen) {
 function destory(pen) {
   const penId = getPenId(pen);
   reactNodesData[penId]?.div?.remove();
-  reactNodesData[penId] = undefined;
+  reactNodesData = _.omit(reactNodesData, [penId]);
 }
 function move(pen) {
   const penId = getPenId(pen);

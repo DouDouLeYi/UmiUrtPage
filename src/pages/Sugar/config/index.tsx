@@ -220,7 +220,7 @@ export class UserConfig {
           });
         const dIds = data.map((m) => m.id);
         this.partitionData = _.omit(this.partitionData, dIds);
-        this.onDeleteGlobalItem(array.map((m) => m.id));
+        this.onDeleteGlobalItem(data.map((m) => m.id));
         this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;
@@ -316,7 +316,8 @@ export class UserConfig {
       });
       this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
     }
-    this.globalData[data?.id] = deepClone(data);
+    // @ts-ignore
+    this.globalData[data?.id] = data;
     if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
       this.onPenTopologyData();
     }
