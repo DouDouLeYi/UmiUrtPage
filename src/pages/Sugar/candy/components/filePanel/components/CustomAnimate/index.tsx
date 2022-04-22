@@ -1,17 +1,32 @@
-import { useState } from 'react';
-import { InputNumber, Input, Switch, Space, Button, Form, Select } from 'antd';
+import React, { useState, useImperativeHandle } from 'react';
+import { InputNumber, Input, Switch, Form, Select, Button, Collapse } from 'antd';
 import Colorpicker from '../colorpicker';
 import { dashArr } from '../../helper';
 import { renderFormItemOptions } from './helper';
 import type { renderFormItemOptionsType } from './helper';
 import styles from './index.less';
+import Item from 'antd/lib/list/Item';
 const { Option } = Select;
-const CustomAnimate = () => {
+const { TextArea } = Input;
+const { Panel } = Collapse;
+
+const CustomAnimate = (props, ref: any) => {
   const [form] = Form.useForm();
   const [gradientType, setGradientType] = useState<any>(0);
+  const [strokeLineType, setStrokeLineType] = useState<any>(0);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getFormValues: () => form.getFieldsValue(),
+    }),
+    [],
+  );
   const selectOnchange = (e: any, name: string) => {
-    if (name === 'bktype') {
+    if (name === 'bkType') {
       setGradientType(e);
+    } else if (Item.name === 'strokeType') {
+      setStrokeLineType(e);
     }
   };
   const renderItem = (arr: renderFormItemOptionsType[]) => {
@@ -94,25 +109,46 @@ const CustomAnimate = () => {
           </Form.Item>
         );
         if (item.renderOtherItem && Object.keys(item.renderOtherItem).length > 0) {
-          return (
-            <>
-              {mainItem}
-              {gradientType}
-              {gradientType === 0 && renderItem(item.renderOtherItem.none)}
-              {gradientType === 1 && renderItem(item.renderOtherItem.linear)}
-              {gradientType === 2 && renderItem(item.renderOtherItem.radial)}
-            </>
-          );
+          if (item.name === 'bkType') {
+            return (
+              <>
+                {mainItem}
+                {gradientType === 0 && renderItem(item.renderOtherItem.none)}
+                {gradientType === 1 && renderItem(item.renderOtherItem.linear)}
+                {gradientType === 2 && renderItem(item.renderOtherItem.radial)}
+              </>
+            );
+          } else if (item.name === 'strokeType') {
+            return (
+              <>
+                {mainItem}
+                {strokeLineType === 0 && renderItem(item.renderOtherItem.none)}
+                {strokeLineType === 1 && renderItem(item.renderOtherItem.linear)}
+              </>
+            );
+          }
         }
         return mainItem;
+      } else if (item.type === 'textArea') {
+        return (
+          <Form.Item label={item.label} name={item.name} key={item.name}>
+            <TextArea rows={item.rows} />
+          </Form.Item>
+        );
       }
       return null;
     });
   };
+
   return (
     <div className={styles.formContainer}>
+      <div className={styles.btn}>
+        <Button>新增动画帧</Button>
+      </div>
+
       <Form
         form={form}
+        name={'frame1'}
         labelCol={{ span: 10 }}
         wrapperCol={{ span: 14 }}
         labelAlign="left"
@@ -125,4 +161,4 @@ const CustomAnimate = () => {
   );
 };
 
-export default CustomAnimate;
+export default React.forwardRef(CustomAnimate);

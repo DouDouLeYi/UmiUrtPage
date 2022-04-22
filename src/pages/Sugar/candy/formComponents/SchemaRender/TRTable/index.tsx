@@ -9,9 +9,9 @@ import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormLis
 import { s8 } from '@topology/core';
 import _ from 'lodash';
 import styles from './index.less';
-import TRColor from '../TRColor';
 import emitter from '#/utils/events.js';
 import { SelectComp as TRSelect } from '../TRSelect';
+import { ColorComp as TRColor } from '../TRColor';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
@@ -160,19 +160,14 @@ const TRTable = (props: PropsType) => {
                       </td>
                     );
                   },
-                  Row: (record: {
-                    trProps: JSX.IntrinsicAttributes &
-                      React.ClassAttributes<HTMLTableRowElement> &
-                      React.HTMLAttributes<HTMLTableRowElement>;
-                  }) => {
-                    // console.log(record);
+                  Row: ({ rowIndex, trProps }) => {
                     return (
                       <tr
-                        {...record.trProps}
+                        {...trProps}
                         onMouseMove={() => {
                           emitter.emit(
                             'TRCanvas_highlight',
-                            record,
+                            form.getFieldValue(props.id)?.[rowIndex],
                             props?.otherAttribute?.emitId || '',
                           );
                         }}
@@ -189,7 +184,7 @@ const TRTable = (props: PropsType) => {
                 }}
               />
               {!hideAction && !isView && (
-                <section style={{ marginTop: 24 }}>
+                <section className={styles.footerwrap}>
                   <Select
                     value={count}
                     style={{ width: '60px' }}

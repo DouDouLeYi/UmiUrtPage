@@ -3,8 +3,7 @@ import { ArrowsAltOutlined, MinusOutlined, PlusOutlined, DownOutlined } from '#/
 import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { Menu, Dropdown } from 'antd';
-
-import { UserConfig } from './helper';
+import { UserConfig, highlightPen } from './helper';
 import type { Options, Pen } from '@topology/core';
 
 const config = new UserConfig();
@@ -22,18 +21,14 @@ export default function TRCanvas(props: ITRCanvasProps) {
     emitter.addListener('TRCanvas_highlight', callback);
     return () => {
       emitter.removeListener('TRCanvas_highlight', callback);
-      config.onDestroyTopology();
     };
   }, []);
   const callback = (record: any, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
       const topology = config.getTopology();
-      props.pens.forEach((pen, index) => {
-        if (record.rowIndex === index) {
-          topology?.setValue({ id: pen.id, iconColor: '#ff0000', backupIconColor: pen.iconColor });
-        } else {
-          topology?.setValue({ id: pen.id, iconColor: '#808080' });
-        }
+      topology?.delete([highlightPen(undefined)]);
+      props.pens.forEach((pen) => {
+        if (record.pid === pen.id) topology?.addPen(highlightPen(pen));
       });
       topology?.render(Infinity);
     }

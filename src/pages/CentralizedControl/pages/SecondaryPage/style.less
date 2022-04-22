@@ -238,6 +238,10 @@
     &_name {
       display: flex;
       align-items: center;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       .ctn_actname {
         cursor: pointer;
         &:last-child {
@@ -263,80 +267,77 @@
     display: flex;
     justify-content: center;
     height: 100%;
+    overflow: hidden;
     &_left {
       display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
+      flex-direction: column;
       width: 30%;
       height: 100%;
-      margin-top: 20px;
+      padding-top: 20px;
       overflow: hidden;
-      overflow-y: auto;
+      .cbl_top {
+        width: 100%;
+        overflow: hidden;
+        font-weight: bold;
+        font-size: 24px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
       .cbl_slide {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: space-between;
         box-sizing: border-box;
         width: 31%;
         height: 100px;
         margin: 0 3% 14px 0;
-        padding: 2%;
+        padding: 3%;
         border: solid 1px;
         border-radius: 5px;
         cursor: pointer;
         &:nth-child(3n + 0) {
           margin-right: 0;
         }
-        &_top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 8px;
-          p {
-            width: 70%;
-            overflow: hidden;
-            color: white;
-            font-weight: 600;
-            font-size: 16px;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-          }
-          .statusStyle {
+        > div {
+          width: 50%;
+          &:nth-child(even) {
             display: flex;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            height: 16px;
-            padding: 3px 2px;
-            border-radius: 3px;
-            span {
-              font-size: 10px;
-              zoom: 0.8;
-            }
+            justify-content: flex-end;
           }
         }
-        &_botm {
+        &_name {
+          width: 70%;
+          overflow: hidden;
+          color: white;
+          font-weight: 600;
+          font-size: 16px;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        &_status {
           display: flex;
-          > div {
-            &:first-child {
-              width: 40%;
-              border-right: 1px solid #56595c;
-            }
-            &:last-child {
-              flex: 1;
-              p {
-                text-align: right;
-              }
-            }
-            p {
-              flex: 1;
-              color: white;
-              font-size: 14px;
-              &:first-child {
-                color: #ced0d3;
-                font-size: 12px;
-                zoom: 0.9;
-              }
-            }
-          }
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: center;
+          height: 16px;
+          padding: 3px 2px;
+          font-size: 10px;
+          border-radius: 3px;
+          zoom: 0.8;
         }
+      }
+      .cbl_opcslide {
+        opacity: 0.4;
+      }
+      .cbl_list {
+        display: flex;
+        flex-grow: 1;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        width: 100%;
+        margin-top: 14px;
+        overflow: hidden;
+        overflow-y: auto;
       }
     }
   }

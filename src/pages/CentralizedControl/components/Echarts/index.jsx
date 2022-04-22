@@ -8,7 +8,6 @@ import { getOptions, getSwiperEcharts, projectTypeCodeModal, echartsMenuCodeModa
 import { listLoadCures } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import { createFromIconfontCN } from '#/utils/antdIcons';
-import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import QueueAnim from 'rc-queue-anim';
 import { Empty } from 'antd';
@@ -26,7 +25,7 @@ const CurveEcharts = forwardRef(
     const getOptionFun = async () => {
       myCurve = echarts.init(curveRef.current);
       let option = getSwiperEcharts(data, activeDept?.deptName || '全部');
-      myCurve.setOption(option);
+      myCurve.setOption(option, true);
     };
 
     const _onResize = () => {
@@ -84,17 +83,24 @@ class Echarts extends React.Component {
     if (JSON.stringify(nextProps.selectDeptObj) !== JSON.stringify(nextState.selectDeptObj)) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
+      nextState.errorMessage = '';
+      nextState.activeTabs = {};
       this.getLoadCures();
-    }
-    if (
-      !nextProps?.activeTab?.key &&
-      JSON.stringify(nextProps.activeProject) !== JSON.stringify(nextState.activeProject)
-    ) {
-      nextState.activeProject = nextProps.activeProject;
-      this.initEcharts();
     }
     return true;
   }
+
+  setProjectEcharts = (obj = {}) => {
+    if (obj?.key === this.state.activeProject?.key) return;
+    this.setState(
+      {
+        activeProject: { ...obj },
+      },
+      () => {
+        this.initEcharts();
+      },
+    );
+  };
 
   async componentDidMount() {
     window.addEventListener('resize', this.onResizeChange, false);
@@ -218,11 +224,14 @@ class Echarts extends React.Component {
       activeProject = {},
     } = this.state;
     const { menuCode = '' } = this.props || {};
+    const deptList = Object.values(selectDeptObj || {});
     let _loadCureTabs = { ...(loadCureTabs || {}) },
       _loadCureData = { ...(loadCureData || {}) },
-      deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-        ? 'fd'
-        : Object.keys(selectDeptObj)[0] || '';
+      deptN = activeAsset?.assetNum
+        ? activeAsset?.assetNum
+        : deptList?.length === 1
+        ? deptList[0]?.deptNum
+        : activeProject?.key || 'fd';
 
     if (topic === 'assetMessage') {
       res?.forEach((r) => {
@@ -302,13 +311,7 @@ class Echarts extends React.Component {
       });
 
       this.loadCureData = stateLoadCureData;
-      this.setOption(
-        stateLoadCureData[
-          activeAsset?.assetNum
-            ? activeAsset?.assetNum
-            : activeEchartsNum || activeProject?.key || deptN
-        ] || {},
-      );
+      this.setOption(stateLoadCureData[deptN] || {});
     }
   };
 
@@ -340,20 +343,20 @@ class Echarts extends React.Component {
   };
 
   initEcharts = () => {
-    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
+    const { selectDeptObj = {} } = this.props || {};
     const { loadCureData = {}, activeProject = {}, activeAsset = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
     }
     if (this?.echartsRef?.current) {
       this.myChart = echarts.init(this.echartsRef?.current);
-      let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-        ? 'fd'
-        : Object.keys(selectDeptObj)[0] || '';
-      this.setOption(
-        loadCureData[activeAsset?.assetNum ? activeAsset?.assetNum : activeProject?.key || deptN] ||
-          {},
-      );
+      const deptList = Object.values(selectDeptObj || {});
+      let deptN = activeAsset?.assetNum
+        ? activeAsset?.assetNum
+        : deptList?.length === 1
+        ? deptList[0]?.deptNum
+        : activeProject?.key || 'fd';
+      this.setOption(loadCureData[deptN] || {});
     }
   };
 
@@ -448,39 +451,24 @@ class Echarts extends React.Component {
       activeEchartsNum = '',
       activeAsset = {},
     } = this.state;
+    const deptList = Object.values(selectDeptObj || {});
     let _activeTabs = { ...activeTabs },
-      deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-        ? 'fd'
-        : Object.keys(selectDeptObj)[0] || '',
+      deptN = activeAsset?.assetNum
+        ? activeAsset?.assetNum
+        : deptList?.length === 1
+        ? deptList[0]?.deptNum
+        : activeProject?.key || 'fd',
       loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
 
     if (_activeTabs[slide?.label]) {
       delete _activeTabs[slide?.label];
-      loadCureData[
-        activeAsset?.assetNum
-          ? activeAsset?.assetNum
-          : activeEchartsNum || activeProject?.key || deptN
-      ][slide?.label] = this.state.loadCureData[
-        activeAsset?.assetNum
-          ? activeAsset?.assetNum
-          : activeEchartsNum || activeProject?.key || deptN
-      ][slide?.label];
+      loadCureData[deptN][slide?.label] = this.state.loadCureData[deptN][slide?.label];
     } else {
       _activeTabs[slide?.label] = { ...slide };
-      delete loadCureData[
-        activeAsset?.assetNum
-          ? activeAsset?.assetNum
-          : activeEchartsNum || activeProject?.key || deptN
-      ][slide?.label];
+      delete loadCureData[deptN][slide?.label];
     }
     this.loadCureData = loadCureData;
-    this.setOption(
-      loadCureData[
-        activeAsset?.assetNum
-          ? activeAsset?.assetNum
-          : activeEchartsNum || activeProject?.key || deptN
-      ] || {},
-    );
+    this.setOption(loadCureData[deptN] || {});
     this.setState({
       activeTabs: _activeTabs,
     });
@@ -572,13 +560,16 @@ class Echarts extends React.Component {
       activeAsset = {},
     } = this.state;
     const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
+      deptList = Object.values(selectDeptObj || {}),
       isCore =
         activeTab?.key === 'glqx' &&
         echartsMenuCodeModal.includes(menuCode) &&
-        Object.keys(selectDeptObj || {})?.length > 1;
-    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
-        ? 'fd'
-        : Object.keys(selectDeptObj)[0] || '',
+        deptList?.length > 1;
+    let deptN = activeAsset?.assetNum
+        ? activeAsset?.assetNum
+        : deptList?.length === 1
+        ? deptList[0]?.deptNum
+        : activeProject?.key || 'fd',
       renderProjectEcharts =
         Object.values(projectEcharts)?.length === 1
           ? Object.values(projectEcharts)[0]
@@ -596,7 +587,7 @@ class Echarts extends React.Component {
       );
     return (
       <div className={styles.container}>
-        {isCore && Object.keys(selectDeptObj)?.length > 1 ? (
+        {isCore ? (
           <div className={styles.container_project}>
             <ProjectType
               projectChange={this.projectChange.bind(this)}
@@ -605,32 +596,23 @@ class Echarts extends React.Component {
           </div>
         ) : null}
         <div className={styles.container_tabs}>
-          {_.map(
-            Object.values(
-              loadCureTabs[
-                activeAsset?.assetNum
-                  ? activeAsset?.assetNum
-                  : activeEchartsNum || activeProject?.key || deptN
-              ] || {},
-            ),
-            (l) => {
-              return (
-                <div
-                  className={`${styles.container_tabs_slide} ${
-                    activeTabs[l?.label] ? styles.container_tabs_activeSlide : ''
-                  }`}
-                  key={l?.label}
-                  onClick={() => this.echartsChange(l)}
-                >
-                  <div className={styles.cts_title}>
-                    <span style={{ background: l?.curveStyle?.color }} />
-                    {l?.name || ''}({l?.unitName || ''})
-                  </div>
-                  <div className={styles.cts_val}>{l?.value?.toFixed(2)}</div>
+          {_.map(Object.values(loadCureTabs[deptN] || {}), (l) => {
+            return (
+              <div
+                className={`${styles.container_tabs_slide} ${
+                  activeTabs[l?.label] ? styles.container_tabs_activeSlide : ''
+                }`}
+                key={l?.label}
+                onClick={() => this.echartsChange(l)}
+              >
+                <div className={styles.cts_title}>
+                  <span style={{ background: l?.curveStyle?.color }} />
+                  {l?.name || ''}({l?.unitName || ''})
                 </div>
-              );
-            },
-          )}
+                <div className={styles.cts_val}>{l?.value?.toFixed(2)}</div>
+              </div>
+            );
+          })}
         </div>
         <div className={styles.container_echarts} ref={this.echartsRef} />
         {isCore ? (

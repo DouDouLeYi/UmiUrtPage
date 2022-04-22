@@ -1,11 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input, Button } from 'antd';
 import Dropdown from 'antd/lib/dropdown';
 import { SketchPicker } from 'react-color';
 import styles from './index.less';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
-import TRLabel from '../TRLabel';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
 interface IColorProps extends Iprops {
   onChange?: Function;
@@ -14,15 +13,14 @@ interface IColorProps extends Iprops {
   placeholder?: string;
 }
 
-export default function TRColor(props: IColorProps) {
+export function ColorComp(props: IColorProps) {
   const { value, onChange, formContext, size, placeholder } = props;
 
-  // 查看模式下，颜色不可编辑
-  if (formContext === 'preview') {
-    return <TRLabel {...{ ...props, label: '' }} />;
-  }
+  const [visible, setVisible] = useState(false);
 
-  const handleChange = (color) => {
+  const isView = formContext === 'preview';
+
+  const handleChange = (color: { hex: React.SetStateAction<string> }) => {
     onChange?.(color.hex);
   };
 
@@ -41,15 +39,27 @@ export default function TRColor(props: IColorProps) {
     </section>
   );
 
+  const _handleVisibleChange = (flag: boolean | ((prevState: boolean) => boolean)) => {
+    setVisible(flag);
+  };
+
   return (
     <section className={styles.selectwrap}>
       <Input
         size={size}
+        readOnly
         value={value}
         onChange={(e) => handleChange({ hex: e.target.value })}
         placeholder={placeholder}
+        disabled={isView}
         suffix={
-          <Dropdown trigger={['click']} overlay={overlay}>
+          <Dropdown
+            trigger={['click']}
+            overlay={overlay}
+            visible={visible}
+            onVisibleChange={_handleVisibleChange}
+            disabled={isView}
+          >
             <Button style={{ background: value, width: '30px', height: '22px' }} size={size}>
               {' '}
             </Button>
@@ -61,10 +71,12 @@ export default function TRColor(props: IColorProps) {
 }
 
 // form 表单包裹组件
-export const Color = (props: Iprops) => {
+const TRColor = (props: Iprops) => {
   return (
     <BaseComponent {...props}>
-      <TRColor {...props} />
+      <ColorComp {...props} />
     </BaseComponent>
   );
 };
+
+export default TRColor;

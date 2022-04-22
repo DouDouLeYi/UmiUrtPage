@@ -74,3 +74,10 @@ export const ICON_COLOR_ENUM = {
   false: '#00FF00',
   null: '#808080',
 };
+
+export enum FOLDER_TYPE {
+  ADD_FOLDER = 'addFolder',
+  EDIT_FOLDER = 'editFolder',
+  ADD_CUSTOM = 'addCutom',
+  EDIT_CUSTOM = 'editCustom',
+}

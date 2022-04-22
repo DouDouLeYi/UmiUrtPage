@@ -24,6 +24,18 @@ const SWITCH_STYLE = {
       coverDivisor: 'FJ_rated_P',
       key: 'powerPercentage',
     },
+    {
+      // 电流
+      divisor: 'Ia',
+      coverDivisor: 'EDDL',
+      key: 'EDDLPowerPercentage',
+    },
+    {
+      // 电压
+      divisor: 'UC',
+      coverDivisor: 'EDDY',
+      key: 'EDDYPowerPercentage',
+    },
   ];
 class List extends React.Component {
   MQTTList = [];
@@ -40,7 +52,11 @@ class List extends React.Component {
       flex: props?.flex || 'initial',
       data: { ...(props?.responseData || {}) },
       selectDeptObj: props?.selectDeptObj ?? {},
-      activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
+      activeAsset: props?.activeChildAsset?.assetNum
+        ? props?.activeChildAsset
+        : props?.activeAsset?.assetNum
+        ? props?.activeAsset
+        : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
@@ -170,7 +186,7 @@ class List extends React.Component {
           calculationModal?.forEach((c) => {
             if (c?.divisor === ms) {
               dataObj[m][ms][c?.key] = Math.ceil(
-                (dataObj[m][ms]?.value / dataObj[m][c?.coverDivisor]?.value) * 10,
+                ((dataObj[m][ms]?.value || 0) / (dataObj[m][c?.coverDivisor]?.value || 0)) * 10,
               );
             }
           });
@@ -221,6 +237,17 @@ class List extends React.Component {
     );
   };
 
+  setActiveAsset = (obj = {}) => {
+    this.setState(
+      {
+        activeAsset: obj,
+      },
+      () => {
+        this.getDeptMqttData();
+      },
+    );
+  };
+
   init = async (deptNumList) => {
     const { apiParams = {}, menuCode = '' } = this.props;
     const { activeAsset = {}, activeParts = {} } = this.state;
@@ -247,8 +274,8 @@ class List extends React.Component {
           calculationModal?.forEach((c) => {
             if (c?.divisor === s?.label) {
               o[s?.label][c?.key] = Math.ceil(
-                (s?.value /
-                  d?.deptDataList?.filter((ds) => ds?.label === c?.coverDivisor)[0]?.value) *
+                ((s?.value || 0) /
+                  d?.deptDataList?.filter((ds) => ds?.label === c?.coverDivisor)[0]?.value || 0) *
                   10,
               );
             }
@@ -293,7 +320,21 @@ class List extends React.Component {
             ? `(${slide?.unitName || ''})`
             : null}
           {slide?.powerPercentage ? (
-            <ScheduleStip val={slide?.powerPercentage || 0} size={'large'} />
+            <ScheduleStip
+              val={slide?.powerPercentage || 0}
+              color={'rgba(48, 212, 133, 0.7)'}
+              size={'large'}
+            />
+          ) : null}
+          {slide?.EDDLPowerPercentage ? (
+            <ScheduleStip
+              val={slide?.EDDLPowerPercentage || 0}
+              color={'rgba(48, 212, 133, 0.7)'}
+              size={'large'}
+            />
+          ) : null}
+          {slide?.EDDYPowerPercentage ? (
+            <ScheduleStip val={slide?.EDDYPowerPercentage || 0} color={'#0075ff'} size={'large'} />
           ) : null}
         </div>
         {slide.dataType === 'lamp' ? (

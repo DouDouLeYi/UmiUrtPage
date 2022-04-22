@@ -58,7 +58,7 @@ class TabsBase extends React.Component {
   };
 
   renderTabs = () => {
-    const { tabs = {}, activeTab = {}, activeParts = {} } = this.state;
+    const { tabs = {}, activeTab = {}, activeParts = {}, activeChildAsset = {} } = this.state;
     const { activeAsset = {} } = this.props;
     const ChildCom = activeTab?.Com || null;
 
@@ -107,6 +107,7 @@ class TabsBase extends React.Component {
               }}
               activeParts={activeParts}
               activeTab={activeTab}
+              activeChildAsset={activeChildAsset}
               menuCode={this.props?.menuCode || ''}
               style={{
                 position: 'absolute',

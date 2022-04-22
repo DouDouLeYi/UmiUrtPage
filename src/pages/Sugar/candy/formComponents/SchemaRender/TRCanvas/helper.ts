@@ -71,7 +71,6 @@ export class UserConfig {
     this.topology?.centerView();
     this.topology?.render(Infinity);
   }
-
   // 居中
   onCenterView() {
     this.topology?.centerView();
@@ -87,3 +86,102 @@ export class UserConfig {
     this.topology?.scale(scale + 0.2);
   }
 }
+
+const pen = {
+  text: '',
+  rect: {
+    width: 100,
+    height: 100,
+  },
+  paddingLeft: 10,
+  paddingRight: 10,
+  paddingTop: 10,
+  paddingBottom: 10,
+  name: 'square',
+  width: 100,
+  height: 100,
+  x: 420,
+  y: 446,
+  data: {},
+  lineWidth: 1,
+  fontSize: 12,
+  lineHeight: 1.5,
+  anchors: [
+    {
+      x: 0.5,
+      y: 0,
+    },
+    {
+      x: 1,
+      y: 0.5,
+    },
+    {
+      x: 0.5,
+      y: 1,
+    },
+    {
+      x: 0,
+      y: 0.5,
+    },
+  ],
+  rotate: 0,
+  background: '#ffffff',
+};
+
+export const highlightPen = (pen: Pen | undefined) => {
+  const tx = pen?.x || 0 - 20;
+  const ty = pen?.y || 0 - 20;
+  const tw = pen?.width || 0 + 40;
+  const th = pen?.height || 0 + 40;
+  return {
+    text: '',
+    rect: {
+      width: tw,
+      height: th,
+    },
+    id: '12833f3a',
+    color: '#ff0000',
+    background: '#fb00003b',
+    lineDash: [5, 5],
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingTop: 10,
+    paddingBottom: 10,
+    name: 'square',
+    width: tw,
+    height: th,
+    x: tx,
+    y: ty,
+    data: {},
+    lineWidth: 1,
+    fontSize: 12,
+    lineHeight: 1.5,
+    anchors: [
+      {
+        id: '0',
+        penId: '12833f3a',
+        x: 0.5,
+        y: 0,
+      },
+      {
+        id: '1',
+        penId: '12833f3a',
+        x: 1,
+        y: 0.5,
+      },
+      {
+        id: '2',
+        penId: '12833f3a',
+        x: 0.5,
+        y: 1,
+      },
+      {
+        id: '3',
+        penId: '12833f3a',
+        x: 0,
+        y: 0.5,
+      },
+    ],
+    rotate: 0,
+  };
+};

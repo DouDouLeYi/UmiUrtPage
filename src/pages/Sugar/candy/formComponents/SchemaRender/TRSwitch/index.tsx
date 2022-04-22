@@ -5,12 +5,10 @@ import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 
 const TRSwitch = (props: Iprops) => {
-  if (props.formContext === 'preview') {
-    return <TRLabel {...props} />;
-  }
+  const isView = props.formContext === 'preview';
   return (
     <BaseComponent {...props}>
-      <Switch />
+      <Switch disabled={isView} />
     </BaseComponent>
   );
 };
