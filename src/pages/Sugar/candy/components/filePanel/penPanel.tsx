@@ -6,7 +6,7 @@ import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab
 import EventTab from '@/pages/Sugar/candy/components/filePanel/components/eventTab';
 import StyleTab from '@/pages/Sugar/candy/components/filePanel/components/styleTab';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
-//import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/AnimateTab';
+import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/AnimateTab';
 const TAB_TYPE = {
   STYLE: 'style',
   DATA: 'data',
@@ -30,7 +30,7 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
       {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
       {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
       {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
-      {/* {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null} */}
+      {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
       {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
     </div>
   );
