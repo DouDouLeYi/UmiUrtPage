@@ -4,9 +4,12 @@ import { Row, Col, Input, InputNumber, Select } from 'antd';
 import { RightOutlined, DownOutlined } from '@ant-design/icons';
 import { dashArr } from '../helper';
 import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
+import IconDraw from './icon';
+import { AlertResult } from '#/utils/contacts';
 const { Option } = Select;
 const { TextArea } = Input;
 interface IFoldPanelData {
+  noWrap: boolean;
   span?: number;
   title?: string;
   type?: string;
@@ -22,12 +25,27 @@ interface IFoldPanel {
   updateValue: Function;
   initData: object;
 }
+
 export default function FoldPanel(props: IFoldPanel) {
   const [open, setOpen] = useState(true);
   const [pen, setPen] = useState({});
+
   useEffect(() => {
     setPen(props.initData);
   }, [props.initData]);
+  const onClickIcon = async () => {
+    const str = String(new Date());
+    const res = await IconDraw.show({}, str);
+    if (res?.index === AlertResult.SUCCESS) {
+      const obj = {
+        iconFamily: res.data.iconFamily,
+        icon: String.fromCharCode(+res.data.unicode),
+        iconClass: res.data.class,
+      };
+      props.updateValue(obj);
+      setPen({ ...pen, ...obj });
+    }
+  };
   return (
     <div className={styles.foldPanel}>
       <div className={styles.foldPanel_header}>
@@ -44,9 +62,19 @@ export default function FoldPanel(props: IFoldPanel) {
         {props.data.map((item, index) => {
           // @ts-ignore
           const curData = pen[item.id];
+
           return (
-            <Col key={index} span={item.span} className={styles.foldPanel_item}>
+            <Col
+              key={index}
+              span={item.span}
+              className={`${styles.foldPanel_item} ${item.noWrap ? styles.foldPanel_noWrap : ''}`}
+            >
               <div className={styles.foldPanel_item_title}>{item.title}</div>
+              {item.type === 'iconFont' ? (
+                <div className={styles.iconFont} onClick={() => onClickIcon()}>
+                  {pen?.iconClass ? <i className={pen?.iconClass} /> : <div>选择</div>}
+                </div>
+              ) : null}
               {item.type === 'input' ? (
                 <Input
                   value={curData}
