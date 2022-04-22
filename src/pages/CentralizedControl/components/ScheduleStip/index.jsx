@@ -6,7 +6,7 @@ import styles from './index.less';
  * @param {string} size 尺寸 large为大尺寸 small为小尺寸
  */
 
-export default function ScheduleStip({ val, size }) {
+export default function ScheduleStip({ val, color = '', size }) {
   const SCHEDULE_ENUM = {
     LARGE: 'large',
     SMALL: 'small',
@@ -25,7 +25,11 @@ export default function ScheduleStip({ val, size }) {
     let _arr = new Array(10).fill();
     _arr = _arr.map((bal, index) => {
       return (
-        <div className={index + 1 <= val ? styles.greenBack : styles.greenBorder} key={index} />
+        <div
+          className={index + 1 <= val ? styles.greenBack : styles.greenBorder}
+          style={{ background: color || '' }}
+          key={index}
+        />
       );
     });
     return _arr;

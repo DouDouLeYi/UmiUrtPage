@@ -9,6 +9,7 @@ import {
   MARKER_LABEL_ICON,
   SecondPagesCodeStyleModal,
   DEPT_CODE_ENUM,
+  REVEAL_DATA,
 } from '@/pages/CentralizedControl/helper';
 import ToolTipHoc from '@/components/TooltipHoc';
 import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
@@ -23,6 +24,14 @@ const MyIcon = createFromIconfontCN({
     FJ_P: {
       divisor: 'FJ_P',
       coverDivisor: 'FJ_rated_P',
+    },
+    Ia: {
+      divisor: 'Ia',
+      coverDivisor: 'EDDL',
+    },
+    UC: {
+      divisor: 'UC',
+      coverDivisor: 'EDDY',
     },
   };
 
@@ -164,11 +173,22 @@ class ModSingel extends Component {
           </div>
         ) : null;
         break;
+      case 'status':
+        return (
+          <div
+            className={styles.listCenter_slide_status}
+            style={{ background: `${REVEAL_DATA[val?.status]?.tColor || ''}40` }}
+          >
+            {isEmpty(val?.statusDesc || '')}
+            {obj?.unitName ? <span>{obj?.unitName}</span> : null}
+          </div>
+        );
+        break;
       default:
         return (
           <div className={styles.listCenter_slide_name}>
             {isEmpty(val[obj?.label] || '')}
-            <span>{obj?.unitName || ''}</span>
+            {obj?.unitName ? <span>{obj?.unitName}</span> : null}
           </div>
         );
     }

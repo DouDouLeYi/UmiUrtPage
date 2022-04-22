@@ -46,7 +46,7 @@ async function resolveDrop(
     return Message.warning('只能存在一个切换选择器');
   }
 
-  if (attributeList.length > 0 && !history?.location?.query?.isAddFolder) {
+  if (attributeList.length > 0 && !history?.location?.query?.folderType) {
     const res = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
@@ -153,8 +153,7 @@ async function resolveCutomDrop(
   const canvas = getCanvas();
   const deepPens: AssemblyItemProps[] = deepClone(item.pens);
   const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
-    if (cur?.cType === 'tianrun')
-      return [...pre, { ...cur.data, type: 'input', features: { pid: cur.id } }];
+    if (cur?.cType === 'tianrun') return [...pre, { ...cur.data, type: 'input', pid: cur.id }];
     return pre;
   }, []);
 
