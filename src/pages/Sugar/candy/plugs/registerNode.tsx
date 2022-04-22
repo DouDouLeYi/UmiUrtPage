@@ -1,7 +1,6 @@
 import { setElemPosition, deepClone } from '@topology/core';
 import ReactDOM from 'react-dom';
 import React from 'react';
-import { config } from '@/layouts/SugarLayout';
 
 export const reactNodesData = {};
 
@@ -12,11 +11,12 @@ const registerNode = (Comp) => (pen) => {
     pen.onResize = resize;
     pen.onRotate = move;
     pen.onValue = value;
+    pen.onChangeId = changeId;
   }
   const path = new Path2D();
+  const worldRect = pen.calculative.worldRect;
   const penId = getPenId(pen);
   if (!reactNodesData[penId] || !reactNodesData[penId].div) {
-    const worldRect = pen.calculative.worldRect;
     // 1. 创建父容器
     const div = document.createElement('div');
     div.style.position = 'absolute';
@@ -37,7 +37,11 @@ const registerNode = (Comp) => (pen) => {
     pen.calculative.canvas.externalElements &&
       pen.calculative.canvas.externalElements.appendChild(div);
     setElemPosition(pen, div);
-    path.rect(worldRect.x, worldRect.y, worldRect.width, worldRect.height);
+  }
+  path.rect(worldRect.x, worldRect.y, worldRect.width, worldRect.height);
+
+  if (pen.calculative.dirty && reactNodesData[penId]) {
+    setElemPosition(pen, reactNodesData[penId].div);
   }
   return path;
 };
@@ -45,8 +49,7 @@ const registerNode = (Comp) => (pen) => {
 export default registerNode;
 
 function getPenId(pen) {
-  if (config.context === 'preview') return pen.id;
-  return pen.id.includes('-moving') ? pen.id : `${pen.id}-moving`;
+  return pen.id;
 }
 
 function destory(pen) {
@@ -55,7 +58,7 @@ function destory(pen) {
   reactNodesData[penId] = undefined;
 }
 function move(pen) {
-  const penId = pen.id;
+  const penId = getPenId(pen);
   if (!reactNodesData[penId]) {
     return;
   }
@@ -83,4 +86,12 @@ function value(pen) {
     />,
     reactNodesData[penId]?.div,
   );
+}
+function changeId(pen: Pen, oldId: string, newId: string) {
+  if (!reactNodesData[oldId]) {
+    return;
+  }
+  reactNodesData[oldId].div.id = newId;
+  reactNodesData[newId] = reactNodesData[oldId];
+  delete reactNodesData[oldId];
 }
