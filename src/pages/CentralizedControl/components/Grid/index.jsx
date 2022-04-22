@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect } from 'react';
 import styles from './index.less';
-import { Grid } from 'react-virtualized';
+import { MultiGrid } from 'react-virtualized';
+import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 import { useSetState, useSize } from 'ahooks';
 import {
   DEPT_CODE_ENUM,
@@ -152,7 +153,7 @@ const ToolTipCom = (props = {}) => {
         style={{
           background:
             selectAsset && selectAsset === assetInfo?.assetNum
-              ? REVEAL_DATA[assetInfo?.status]?.tColor || '#ffffff20'
+              ? `${REVEAL_DATA[assetInfo?.status]?.tColor}40` || '#ffffff40'
               : '',
         }}
       >
@@ -204,7 +205,7 @@ const RenderSlide = (props = {}) => {
         paddingLeft: !columnIndex ? '10px' : 0,
       }}
     >
-      {!columnIndex ? (
+      {!columnIndex && rowIndex ? (
         <span
           className={styles.first_c}
           style={{
@@ -222,6 +223,7 @@ const RenderSlide = (props = {}) => {
         <ToolTipCom {...props} />
       ) : (
         <span
+          className={styles.first_parent}
           style={{
             opacity: textOpacity,
           }}
@@ -262,7 +264,14 @@ const GridCom = (props = {}) => {
     const parentAsset = Object.keys(dataObj?.childObj || {})[rowIndex],
       childList = Object.keys(dataObj?.childObj[parentAsset] || {}),
       childAsset = columnIndex ? childList[columnIndex - 1] : parentAsset;
-    const assetInfo = state.assetObj[childAsset] || {};
+    const assetInfo =
+      parentAsset === 'column'
+        ? {
+            ...(dataObj?.childObj[parentAsset][columnIndex] || {}),
+            assetName: dataObj?.childObj[parentAsset][columnIndex]?.title || '',
+            windModel: dataObj?.childObj[parentAsset][columnIndex]?.title || '',
+          }
+        : state.assetObj[childAsset] || {};
 
     return (
       <RenderSlide
@@ -278,44 +287,54 @@ const GridCom = (props = {}) => {
 
   return (
     <div className={styles.grid}>
-      <div className={styles.grid_header}>
-        {dataObj?.column?.map((t) => {
-          return (
-            <div
-              className={styles.grid_header_slide}
-              key={t?.dataIndex}
-              style={{
-                width: `${
-                  t?.dataIndex === 'title'
-                    ? size?.width * 0.16
-                    : dataObj?.indexNum > 14
-                    ? (size?.width * 0.84) / 14
-                    : (size?.width * 0.84) / (dataObj?.indexNum || 0)
-                }px`,
-              }}
-            >
-              {t?.title || ''}
-            </div>
-          );
-        })}
-      </div>
+      {/*<div className={styles.grid_header}>*/}
+      {/*  {dataObj?.column?.map((t) => {*/}
+      {/*    return (*/}
+      {/*      <div*/}
+      {/*        className={styles.grid_header_slide}*/}
+      {/*        key={t?.dataIndex}*/}
+      {/*        style={{*/}
+      {/*          width: `${*/}
+      {/*            t?.dataIndex === 'title'*/}
+      {/*              ? size?.width * 0.16*/}
+      {/*              : dataObj?.indexNum > 14*/}
+      {/*              ? (size?.width * 0.84) / 14*/}
+      {/*              : (size?.width * 0.84) / (dataObj?.indexNum || 0)*/}
+      {/*          }px`,*/}
+      {/*        }}*/}
+      {/*      >*/}
+      {/*        {t?.title || ''}*/}
+      {/*      </div>*/}
+      {/*    );*/}
+      {/*  })}*/}
+      {/*</div>*/}
       <div className={styles.grid_body} ref={boxRef}>
-        <Grid
-          ref={GridRef}
-          cellRenderer={cellRenderer}
-          columnCount={dataObj?.indexNum || 0}
-          columnWidth={(obj) =>
-            !obj?.index
-              ? size?.width * 0.16
-              : dataObj?.indexNum > 14
-              ? (size?.width * 0.84) / 14
-              : (size?.width * 0.84) / (dataObj?.indexNum || 0)
-          }
-          height={32 * Object.keys(dataObj?.childObj || {})?.length || 0}
-          width={size?.width || 0}
-          rowCount={Object.keys(dataObj?.childObj || {})?.length || 0}
-          rowHeight={32}
-        />
+        <AutoSizer disableHeight>
+          {({ width }) => (
+            <MultiGrid
+              ref={GridRef}
+              cellRenderer={cellRenderer}
+              columnCount={dataObj?.indexNum || 0}
+              columnWidth={(obj) =>
+                !obj?.index
+                  ? size?.width * 0.16
+                  : dataObj?.indexNum > 14
+                  ? (size?.width * 0.84) / 14
+                  : (size?.width * 0.84) / (dataObj?.indexNum || 0)
+              }
+              enableFixedColumnScroll
+              enableFixedRowScroll
+              hideTopRightGridScrollbar
+              hideBottomLeftGridScrollbar
+              height={200}
+              width={width || 0}
+              rowCount={Object.keys(dataObj?.childObj || {})?.length || 0}
+              rowHeight={32}
+              fixedColumnCount={1}
+              fixedRowCount={1}
+            />
+          )}
+        </AutoSizer>
       </div>
     </div>
   );

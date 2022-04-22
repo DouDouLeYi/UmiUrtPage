@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './style.less';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
@@ -17,22 +17,23 @@ import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
 
 const Side = () => {
   const contextValue = React.useContext(ThemeContext);
+  const ComRef = useRef();
+  let projectList = [];
+  Object.values(contextValue?.selectDeptObj || {})?.forEach((s) => {
+    if (!projectList?.includes(s?.projectType)) {
+      projectList.push(s?.projectType || '');
+    }
+  });
   const [state, setState] = useSetState({
     activeDeptType: contextValue?.menuCode || '',
-    activeProject:
-      Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
-        ? { name: '风电', key: 'fd' }
-        : {},
+    activeProject: projectList?.length > 1 ? { name: '风电', key: 'fd' } : {},
     sideCodeModalData: { ...sideCodeModal },
     amapZoom: 0,
     initZoom: 0,
   });
 
   const getDeptMqttDataSide = () => {
-    let _activeProject =
-        Object.keys(currency?.statusObj?.all || {})?.length > 1 && currency?.statusObj?.all?.G0001
-          ? { name: '风电', key: 'fd' }
-          : {},
+    let _activeProject = projectList?.length > 1 ? { name: '风电', key: 'fd' } : {},
       _activeDeptType = currency?.activeAsset?.assetNum
         ? DEPT_CODE_ENUM.asset
         : contextValue?.menuCode || '';
@@ -108,6 +109,7 @@ const Side = () => {
     setState({
       activeProject: obj,
     });
+    ComRef?.current?.setProjectEcharts && ComRef?.current?.setProjectEcharts(obj);
   };
 
   const overViewChange = (obj = {}) => {
@@ -140,7 +142,7 @@ const Side = () => {
       <div className={styles.container_slide_header}>
         <div className={styles.csh_left}>
           <span>{slide?.title || ''}</span>
-          {slide?.key === 'glqx' && Object.keys(state.activeProject)?.length ? (
+          {slide?.key === 'glqx' && projectList?.length > 1 ? (
             <ProjectType projectChange={projectChange} activeProject={state.activeProject} />
           ) : null}
           {slide?.isAmap &&
@@ -168,6 +170,7 @@ const Side = () => {
             <Com
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
+              ref={ComRef}
             />
           ) : null}
         </div>

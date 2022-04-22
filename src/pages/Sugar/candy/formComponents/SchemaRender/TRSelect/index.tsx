@@ -4,7 +4,6 @@ import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
 import { getSelectOptionsApi } from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
-import TRLabel from '../TRLabel';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { valueType } from 'antd/lib/statistic/utils';
