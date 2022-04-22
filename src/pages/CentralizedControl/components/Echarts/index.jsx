@@ -79,13 +79,15 @@ class Echarts extends React.Component {
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     };
   }
-  shouldComponentUpdate(nextProps, nextState) {
+  async shouldComponentUpdate(nextProps, nextState) {
     if (JSON.stringify(nextProps.selectDeptObj) !== JSON.stringify(nextState.selectDeptObj)) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
       nextState.errorMessage = '';
       nextState.activeTabs = {};
-      this.getLoadCures();
+      await this.getLoadCures();
+      await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+      this.monitorMqttChange();
     }
     return true;
   }
@@ -220,10 +222,8 @@ class Echarts extends React.Component {
       selectDeptObj = {},
       activeTabs = {},
       activeAsset = {},
-      activeEchartsNum,
       activeProject = {},
     } = this.state;
-    const { menuCode = '' } = this.props || {};
     const deptList = Object.values(selectDeptObj || {});
     let _loadCureTabs = { ...(loadCureTabs || {}) },
       _loadCureData = { ...(loadCureData || {}) },
@@ -444,13 +444,8 @@ class Echarts extends React.Component {
   };
 
   echartsChange = (slide = {}) => {
-    const { selectDeptObj = {}, menuCode = '' } = this.props || {};
-    const {
-      activeProject = {},
-      activeTabs = {},
-      activeEchartsNum = '',
-      activeAsset = {},
-    } = this.state;
+    const { selectDeptObj = {} } = this.props || {};
+    const { activeProject = {}, activeTabs = {}, activeAsset = {} } = this.state;
     const deptList = Object.values(selectDeptObj || {});
     let _activeTabs = { ...activeTabs },
       deptN = activeAsset?.assetNum
@@ -555,7 +550,6 @@ class Echarts extends React.Component {
       activeProject = {},
       countProgress = 0,
       projectEcharts = {},
-      activeEchartsNum = '',
       errorMessage = '',
       activeAsset = {},
     } = this.state;

@@ -151,6 +151,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         await this.getAlertList();
         dList?.length <= 1 && (await this.setDeptInfo(obj));
         await this.initData();
+        await this.monitorMqttChange();
       },
     );
   };

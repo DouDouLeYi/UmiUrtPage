@@ -62,11 +62,13 @@ class List extends React.Component {
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
 
-  shouldComponentUpdate(nextProps, nextState) {
+  async shouldComponentUpdate(nextProps, nextState) {
     if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
-      this.getDeptMqttData();
+      await this.getDeptMqttData();
+      await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+      this.monitorMqttChange();
     }
     return true;
   }
