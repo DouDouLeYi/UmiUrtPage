@@ -257,7 +257,7 @@ export const renderFormItemOptions: renderFormItemOptionsType[] = [
     name: 'fontStyle',
     option: [
       {
-        value: 'font-style',
+        value: 'normal',
         label: '正常',
       },
       {

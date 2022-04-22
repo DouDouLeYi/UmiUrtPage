@@ -2,7 +2,14 @@
   font-size: 14px;
   .btn {
     width: 100%;
+    margin-bottom: 10px;
     text-align: center;
+  }
+  .header {
+    width: 100%;
+    .words {
+      font-weight: 600;
+    }
   }
   :global {
     .ant-form-item-label > label {
@@ -25,6 +32,44 @@
       vertical-align: top;
       list-style: none;
       font-feature-settings: 'tnum', 'tnum';
+    }
+    .ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header {
+      padding: 0;
+    }
+    .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+      position: relative;
+      color: rgba(0, 0, 0, 0.85);
+      line-height: 1.5715;
+      cursor: pointer;
+      transition: all 0.3s, visibility 0s;
+    }
+    .ant-collapse-content > .ant-collapse-content-box {
+      padding: 0;
+    }
+    .ant-collapse-icon-position-right
+      > .ant-collapse-item
+      > .ant-collapse-header
+      .ant-collapse-arrow {
+      right: 3px;
+      left: auto;
+    }
+    .ant-collapse > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow {
+      position: absolute;
+      top: -5.9995px;
+      display: inline-block;
+      padding-right: 0;
+      padding-bottom: 0;
+      padding-left: 0;
+      color: inherit;
+      font-size: 12px;
+      font-style: normal;
+      line-height: 0;
+      text-align: center;
+      text-transform: none;
+      //vertical-align: -0.125em;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
   }
 }

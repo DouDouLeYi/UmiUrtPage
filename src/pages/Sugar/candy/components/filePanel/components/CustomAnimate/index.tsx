@@ -1,33 +1,83 @@
 import React, { useState, useImperativeHandle } from 'react';
-import { InputNumber, Input, Switch, Form, Select, Button, Collapse } from 'antd';
+import {
+  InputNumber,
+  Input,
+  Switch,
+  Form,
+  Select,
+  Button,
+  Collapse,
+  Divider,
+  Row,
+  Col,
+  Popconfirm,
+} from 'antd';
+import { DeleteTwoTone } from '@ant-design/icons';
 import Colorpicker from '../colorpicker';
 import { dashArr } from '../../helper';
 import { renderFormItemOptions } from './helper';
 import type { renderFormItemOptionsType } from './helper';
 import styles from './index.less';
-import Item from 'antd/lib/list/Item';
+import _ from 'lodash';
+
 const { Option } = Select;
 const { TextArea } = Input;
 const { Panel } = Collapse;
-
+interface animateFramesDataType {
+  formName: string;
+  data: Object;
+}
 const CustomAnimate = (props, ref: any) => {
-  const [form] = Form.useForm();
   const [gradientType, setGradientType] = useState<any>(0);
   const [strokeLineType, setStrokeLineType] = useState<any>(0);
-
+  const [animateFramesData, setAnimateFramesData] = useState<animateFramesDataType[]>([]);
   useImperativeHandle(
     ref,
     () => ({
-      getFormValues: () => form.getFieldsValue(),
+      getFormValues: () => animateFramesData,
     }),
     [],
   );
+  // {
+  //   const frames: any[] = [];
+  //   animateFramesData.forEach((item) => {
+  //     frames.push(item.data);
+  //   });
+  //   return frames;
+  // }
+  const addOneFrame = () => {
+    const newFrame = {
+      formName: `frame${animateFramesData.length + 1}`,
+      data: {},
+    };
+    setAnimateFramesData(_.cloneDeep([...animateFramesData, newFrame]));
+  };
+  const deleteOneFrame = (name: string) => {
+    const newAnimateFramesData = animateFramesData.filter((item) => item.formName !== name);
+    setAnimateFramesData(_.cloneDeep(newAnimateFramesData));
+  };
   const selectOnchange = (e: any, name: string) => {
     if (name === 'bkType') {
       setGradientType(e);
-    } else if (Item.name === 'strokeType') {
+    } else if (name === 'strokeType') {
       setStrokeLineType(e);
     }
+  };
+  const onTotalFromChange = (name: string, { changedFields, forms }) => {
+    const _animateFramesData = animateFramesData.map((item) => {
+      if (item.formName === name) {
+        const formData = forms[name].getFieldsValue();
+        const _values = {};
+        for (const key in formData) {
+          if (formData[key] !== undefined) {
+            _values[key] = formData[key];
+          }
+        }
+        item.data = { ..._values };
+      }
+      return item;
+    });
+    setAnimateFramesData(_.cloneDeep(_animateFramesData));
   };
   const renderItem = (arr: renderFormItemOptionsType[]) => {
     return arr.map((item) => {
@@ -139,24 +189,54 @@ const CustomAnimate = (props, ref: any) => {
       return null;
     });
   };
-
   return (
     <div className={styles.formContainer}>
       <div className={styles.btn}>
-        <Button>新增动画帧</Button>
+        <Button type="primary" style={{ width: '100%' }} onClick={addOneFrame}>
+          新增动画帧
+        </Button>
       </div>
-
-      <Form
-        form={form}
-        name={'frame1'}
-        labelCol={{ span: 10 }}
-        wrapperCol={{ span: 14 }}
-        labelAlign="left"
-        layout="horizontal"
-        colon={false}
-      >
-        {renderItem(renderFormItemOptions)}
-      </Form>
+      <Form.Provider onFormChange={onTotalFromChange}>
+        <Collapse ghost expandIconPosition="right">
+          {animateFramesData.map((item, index) => {
+            return (
+              <Panel
+                key={item.formName}
+                header={
+                  <Row className={styles.header}>
+                    <Col className={styles.words} span={20}>
+                      动画帧{index + 1}/{animateFramesData.length}
+                    </Col>
+                    <Col span={4}>
+                      <Popconfirm
+                        placement="top"
+                        title={'确定要删除吗？'}
+                        onConfirm={() => deleteOneFrame(item.formName)}
+                        okText="是"
+                        cancelText="否"
+                      >
+                        <DeleteTwoTone twoToneColor="#ee3f4d" />
+                      </Popconfirm>
+                    </Col>
+                  </Row>
+                }
+              >
+                <Form
+                  name={item.formName}
+                  labelCol={{ span: 10 }}
+                  wrapperCol={{ span: 14 }}
+                  labelAlign="left"
+                  layout="horizontal"
+                  colon={false}
+                >
+                  {renderItem(renderFormItemOptions)}
+                </Form>
+                {/* <Divider style={{ marginTop: '8px' }} /> */}
+              </Panel>
+            );
+          })}
+        </Collapse>
+      </Form.Provider>
     </div>
   );
 };

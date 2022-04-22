@@ -82,7 +82,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
     if (activePen.name !== 'line') {
       let frames: any[] = [];
       if (currentSelect.value === 'custom') {
-        frames = [{ ...customAnimateFrames }];
+        frames = customAnimateFrames;
       } else {
         frames = currentSelect.animate ?? [];
       }
@@ -131,7 +131,6 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
       }
     }
     props.config.getTopology()?.startAnimate(activePen.id);
-    console.log('kkzk', props.config.getTopology());
   };
   const animateLineChange = (value: number) => {
     const values = form.getFieldsValue();
@@ -166,13 +165,9 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const drawerClose = () => {
     setCustomAnimateVisible(false);
     const values = customAnimateFormRef.current?.getFormValues();
-    const _values = {};
-    for (const key in values) {
-      if (values[key] !== undefined) {
-        _values[key] = values[key];
-      }
-    }
-    setCustomAnimateFrames({ ..._values });
+    console.log('values', values);
+
+    setCustomAnimateFrames(values);
   };
   const renderLineOrOtherAnimate = () => {
     if (activePen.name === 'line') {
