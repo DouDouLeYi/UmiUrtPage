@@ -521,13 +521,23 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'select',
           label: '设备编号',
           id: 'deviceId',
           otherAttribute: {
-            rules: [{ required: true, message: '请输入设备编号' }],
+            rules: [{ required: true, message: '设备编号必须' }],
+            size: 'small',
+            options: [
+              {
+                label: '测试',
+                value: 'test',
+              },
+              {
+                label: 'cshiw2',
+                value: 'cshiw2',
+              },
+            ],
           },
-          defaultValue: true,
         },
         {
           type: 'input',
@@ -536,7 +546,6 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
-          defaultValue: true,
         },
       ],
     },
