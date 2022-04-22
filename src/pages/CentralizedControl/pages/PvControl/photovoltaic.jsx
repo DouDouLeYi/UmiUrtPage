@@ -104,6 +104,7 @@ class Photovoltaic extends React.Component {
     const { activeParts = {}, currentPage = 1, isChoice } = this.state;
     if (!isChoice || obj?.assetType === activeParts?.code) return;
     this.props.setChoice && this.props.setChoice(false);
+    currency.setActiveAsset();
     this.setState({
       contentLoading: true,
       isChoice: false,
@@ -148,6 +149,7 @@ class Photovoltaic extends React.Component {
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
     if (obj[statusObj?.status]) delete obj[statusObj?.status];
     else obj[statusObj?.status] = statusObj?.status || '';
+    currency.setActiveAsset();
     this.setState({
       contentLoading: true,
       isChoice: false,
