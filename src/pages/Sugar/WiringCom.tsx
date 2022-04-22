@@ -17,9 +17,7 @@ import type { Timeout } from 'ahooks/es/useRequest/src/types';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const size = useSize(previewRef);
-  let timer: null | Timeout = null;
+  const timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [force, setForce] = useState(0);
@@ -51,20 +49,6 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     renderIcon(data.data);
   };
 
-  // 页面发生改变
-  useEffect(() => {
-    if (!size) return;
-    timer = setTimeout(() => {
-      config?.topology?.fitView(true, 8);
-      config?.topology?.centerView();
-    }, 200);
-    return () => {
-      if (timer) {
-        clearTimeout(timer);
-      }
-    };
-  }, [size]);
-
   useMemo(() => {
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
@@ -86,7 +70,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   }, []);
 
   return (
-    <div style={{ width: '100%', height: '100%' }} ref={previewRef}>
+    <div style={{ width: '100%', height: '100%' }}>
       <Container
         config={config}
         context={PAGE_TYPE.PREVIEW}

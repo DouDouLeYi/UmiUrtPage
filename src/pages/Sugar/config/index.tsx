@@ -51,6 +51,7 @@ export class UserConfig {
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
+  public currentScale: number = 1;
   public pensData: CacheProps = {}; //分图的数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
@@ -146,6 +147,7 @@ export class UserConfig {
     this.cache = {};
     this.globalData = {};
     this.partitionData = {};
+    this.currentScale = 1;
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
@@ -190,6 +192,7 @@ export class UserConfig {
         await OpenModal.show(data, key);
         break;
       case 'scale':
+        this.currentScale = data;
         clearTimeout(this.scaleTimer);
         this.scaleTimer = setTimeout(() => {
           if (this.scaleTimer) {
@@ -279,8 +282,10 @@ export class UserConfig {
     }
     this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
     this.pensData = deepClone(data);
+    this.currentScale = obj?.scale ?? 1;
     this.globalData = deepClone(obj.globalData ?? {});
     this.partitionData = deepClone(obj.partitionData ?? {});
+    this.topology?.scale(this.currentScale);
     this.onPenTopologyData();
   }
 
@@ -298,7 +303,6 @@ export class UserConfig {
         );
       });
       this.onPenTopologyData(id);
-      this.rightForceUpdate();
       this.onHeaderForceUpdate();
     }
   }
@@ -371,6 +375,7 @@ export class UserConfig {
         // @ts-ignore
         pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
       });
+      this?.topology?.centerView();
       this.rightForceUpdate();
     } catch (e) {}
   }
@@ -383,10 +388,12 @@ export class UserConfig {
     Object.keys(obj).forEach((ckey) => {
       obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
     });
+
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),
       topologyData: obj,
+      scale: this.currentScale,
       globalData: deepClone(this.globalData),
       partitionData: deepClone(this.partitionData),
     });

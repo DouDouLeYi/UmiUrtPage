@@ -10,6 +10,7 @@ import { containerDragResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import styles from './index.less';
 import RightClickFloat from './windowFloat/RightClickFloat';
 import type { PAGE_TYPE } from '@/pages/Sugar/helper';
+import { useSize } from 'ahooks';
 
 interface ContainerProps {
   context: PAGE_TYPE;
@@ -20,6 +21,7 @@ interface ContainerProps {
 function Container(props: PropsWithChildren<ContainerProps>) {
   const { editContainerStyle, previewContainerStyle, config } = props;
   const cRef = useRef<HTMLDivElement>(null);
+  const size = useSize(cRef);
   useEffect(() => {
     if (cRef.current) {
       config.onInitTopology(cRef.current as HTMLElement);
@@ -30,6 +32,14 @@ function Container(props: PropsWithChildren<ContainerProps>) {
       config.onDestroyTopology();
     };
   }, []);
+
+  // 页面发生改变
+  useEffect(() => {
+    if (props.context === 'edit') return;
+    if (!size) return;
+    config?.topology?.fitView(true, 8);
+    config?.topology?.centerView();
+  }, [size]);
   return (
     <React.Fragment>
       <div
