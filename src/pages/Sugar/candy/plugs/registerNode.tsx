@@ -1,8 +1,14 @@
 import { setElemPosition, deepClone } from '@topology/core';
 import ReactDOM from 'react-dom';
 import React from 'react';
+import {config} from "@/layouts/SugarLayout";
 
-export const reactNodesData = {};
+export let reactNodesData = {};
+
+
+export const clearNodes = () =>{
+  reactNodesData = {};
+}
 
 const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {
@@ -25,15 +31,14 @@ const registerNode = (Comp) => (pen) => {
     div.style.top = '-9999px';
     div.style.width = worldRect.width + 'px';
     div.style.height = worldRect.height + 'px';
-
+    div.id = pen.id;
+    document.body.appendChild(div);
     reactNodesData[penId] = {
       div: div,
       component: Comp,
       tempData: pen?.data,
     };
     ReactDOM.render(<Comp {...pen?.data} style={{ height: `${100}%`, width: `${100}%` }} />, div);
-    document.body.appendChild(div);
-
     pen.calculative.canvas.externalElements &&
       pen.calculative.canvas.externalElements.appendChild(div);
     setElemPosition(pen, div);
@@ -87,7 +92,7 @@ function value(pen) {
     reactNodesData[penId]?.div,
   );
 }
-function changeId(pen: Pen, oldId: string, newId: string) {
+function changeId(pen, oldId, newId) {
   if (!reactNodesData[oldId]) {
     return;
   }

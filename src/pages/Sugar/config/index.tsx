@@ -12,7 +12,7 @@ import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 import { EMIT_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import _ from 'lodash';
-import registerNode from '../candy/plugs/registerNode';
+import registerNode,{clearNodes} from '../candy/plugs/registerNode';
 
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 import SingleItem from '../candy/registerComp/SingleItem';
@@ -131,6 +131,7 @@ export class UserConfig {
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
+    clearNodes();
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
         this.onCustomizeHandler(EMIT_TYPE[key], data);
