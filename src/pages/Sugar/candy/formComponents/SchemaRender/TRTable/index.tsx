@@ -184,7 +184,7 @@ const TRTable = (props: PropsType) => {
                 }}
               />
               {!hideAction && !isView && (
-                <section style={{ marginTop: 24 }}>
+                <section className={styles.footerwrap}>
                   <Select
                     value={count}
                     style={{ width: '60px' }}
