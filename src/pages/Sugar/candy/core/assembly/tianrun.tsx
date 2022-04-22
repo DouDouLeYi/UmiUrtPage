@@ -10,7 +10,6 @@ export default [
       cType: 'main-select',
       id: 'main-select',
       lineWidth: 0,
-      locked: 1,
       text: '',
       rect: {
         width: 128,
