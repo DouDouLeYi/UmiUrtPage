@@ -6,6 +6,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import Message from '#/components/Message/index.jsx';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
+import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
 interface IPress {
   onPress: Function;
@@ -13,7 +14,7 @@ interface IPress {
 interface IProps {
   title?: string;
   name: string;
-  isAddFolder?: boolean;
+  folderType?: FOLDER_TYPE;
 }
 
 function NewFolder(props: IProps & IPress) {
@@ -24,17 +25,20 @@ function NewFolder(props: IProps & IPress) {
   }, []);
   const handleOk = async () => {
     const values = await form.validateFields();
-    if (props.isAddFolder) {
-      const res = await addFolder(values.name);
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        setVisible(false);
+    switch (props.folderType) {
+      case FOLDER_TYPE.ADD_FOLDER:
+        const res = await addFolder(values.name);
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          setVisible(false);
+          props.onPress({ index: 1, ...values });
+        } else {
+          Message.error(res?.message || '新建失败');
+        }
+        break;
+      default:
         props.onPress({ index: 1, ...values });
-      } else {
-        Message.error(res?.message || '新建失败');
-      }
-    } else {
-      props.onPress({ index: 1, ...values });
-      setVisible(false);
+        setVisible(false);
+        break;
     }
   };
   const handleCancel = () => {

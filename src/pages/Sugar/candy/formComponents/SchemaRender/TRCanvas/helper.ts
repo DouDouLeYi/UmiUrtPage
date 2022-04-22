@@ -71,7 +71,6 @@ export class UserConfig {
     this.topology?.centerView();
     this.topology?.render(Infinity);
   }
-
   // 居中
   onCenterView() {
     this.topology?.centerView();

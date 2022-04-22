@@ -1,6 +1,6 @@
 import request from '#/utils/request';
 import { s8 } from '@topology/core';
-
+import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 /**
  * 点位信息列表
  * @param params
@@ -1832,43 +1832,44 @@ export async function getCutom() {
  * @returns
  */
 export async function setCutom(params) {
-  if (!params.folder)
-    return {
-      statusCode: '1001',
-      message: '请选择需要添加的文件夹',
-    };
   // 新增组件
   const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  if (!params.id) {
-    folderList.forEach((v) => {
-      if (v.folder === params.folder) {
-        v.list.push({
-          id: s8(),
-          pens: params.pens,
-          name: params.coutomName,
-        });
+  switch (params.folderType) {
+    case FOLDER_TYPE.ADD_CUSTOM:
+      if (!params.folder) {
+        return {
+          statusCode: '1001',
+          message: '请选择需要添加的文件夹',
+        };
       }
-    });
-    sessionStorage.setItem('folder', JSON.stringify(folderList));
-    return {
-      statusCode: '1000',
-    };
-  } else {
-    // 修改组件
-    folderList.forEach((v) => {
-      if (v.folder === params.folder) {
-        v.list.forEach((item) => {
-          if (item.id === params.id) {
-            item.pens = params.pens;
-            item.name = params.coutomName;
-          }
-        });
-      }
-    });
-    sessionStorage.setItem('folder', JSON.stringify(folderList));
-    return {
-      statusCode: '1000',
-    };
+      folderList.forEach((v) => {
+        if (v.folder === params.folder) {
+          v.list.push({
+            id: s8(),
+            pens: params.pens,
+            name: params.coutomName,
+          });
+        }
+      });
+      sessionStorage.setItem('folder', JSON.stringify(folderList));
+      return {
+        statusCode: '1000',
+      };
+    case FOLDER_TYPE.EDIT_CUSTOM:
+      folderList.forEach((v) => {
+        if (v.folder === params.folder) {
+          v.list.forEach((item) => {
+            if (item.id === params.id) {
+              item.pens = params.pens;
+              item.name = params.coutomName;
+            }
+          });
+        }
+      });
+      sessionStorage.setItem('folder', JSON.stringify(folderList));
+      return {
+        statusCode: '1000',
+      };
   }
 }
 
