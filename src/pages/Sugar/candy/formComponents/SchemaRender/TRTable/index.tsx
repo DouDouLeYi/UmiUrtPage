@@ -160,19 +160,14 @@ const TRTable = (props: PropsType) => {
                       </td>
                     );
                   },
-                  Row: (record: {
-                    trProps: JSX.IntrinsicAttributes &
-                      React.ClassAttributes<HTMLTableRowElement> &
-                      React.HTMLAttributes<HTMLTableRowElement>;
-                  }) => {
-                    // console.log(record);
+                  Row: ({ rowIndex, trProps }) => {
                     return (
                       <tr
-                        {...record.trProps}
+                        {...trProps}
                         onMouseMove={() => {
                           emitter.emit(
                             'TRCanvas_highlight',
-                            record,
+                            form.getFieldValue(props.id)?.[rowIndex],
                             props?.otherAttribute?.emitId || '',
                           );
                         }}

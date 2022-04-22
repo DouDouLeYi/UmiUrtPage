@@ -22,14 +22,13 @@ export default function TRCanvas(props: ITRCanvasProps) {
     emitter.addListener('TRCanvas_highlight', callback);
     return () => {
       emitter.removeListener('TRCanvas_highlight', callback);
-      config.onDestroyTopology();
     };
   }, []);
   const callback = (record: any, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
       const topology = config.getTopology();
-      props.pens.forEach((pen, index) => {
-        if (record.rowIndex === index) {
+      props.pens.forEach((pen) => {
+        if (record.pid === pen.id) {
           topology?.setValue({ id: pen.id, iconColor: '#ff0000', backupIconColor: pen.iconColor });
         } else {
           topology?.setValue({ id: pen.id, iconColor: '#808080' });

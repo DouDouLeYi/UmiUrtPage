@@ -24,6 +24,7 @@ import { config } from '@/layouts/SugarLayout';
 import type { Pen } from '@topology/core';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
+import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -87,7 +88,11 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
 
   const newFolder = async () => {
-    const res = await NewFolder.show({ title: '新建', name: 'name', isAddFolder: true });
+    const res = await NewFolder.show({
+      title: '新建',
+      name: 'name',
+      folderType: FOLDER_TYPE.ADD_FOLDER,
+    });
     if ((res as any).index === 1) feachFolder();
   };
 
@@ -166,7 +171,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           pathname: history.location.pathname,
           query: {
             folder: folder,
-            isAddFolder: '1',
+            folderType: FOLDER_TYPE.ADD_CUSTOM,
           },
         });
       }
@@ -175,7 +180,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         pathname: history.location.pathname,
         query: {
           folder: folder,
-          isAddFolder: '1',
+          folderType: FOLDER_TYPE.ADD_CUSTOM,
         },
       });
     }
@@ -227,6 +232,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           folder: folder,
           id,
           cutomName,
+          folderType: FOLDER_TYPE.EDIT_CUSTOM,
         },
       });
     } else {

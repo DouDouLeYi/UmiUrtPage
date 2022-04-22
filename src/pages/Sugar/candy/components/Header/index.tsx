@@ -13,7 +13,7 @@ import {
 } from '@ant-design/icons';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
-import { PAGE_TYPE } from '@/pages/Sugar/helper';
+import { PAGE_TYPE, FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { showLineStyle, addOrUpdateDrawInfo, setCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
@@ -21,7 +21,7 @@ import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
 import { deepClone } from '@topology/core';
-import _, { divide } from 'lodash';
+import _ from 'lodash';
 import NewFolder from '../newFolder';
 import classnames from 'classnames';
 
