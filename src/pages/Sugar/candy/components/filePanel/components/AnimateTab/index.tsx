@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Col,
   Row,
@@ -20,6 +20,7 @@ import { selectData, lineAnimateTypeSelectData } from './helper';
 import type { TrPen, selectAnimateType } from './helper';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from './index.less';
+import { forIn } from 'lodash';
 
 const { Option } = Select;
 
@@ -28,6 +29,9 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const [currentSelect, setCurrentSelect] = useState<selectAnimateType>(selectData[0]);
   const [lineSelect, setLineSelect] = useState<number>(0);
   const [customAnimateVisible, setCustomAnimateVisible] = useState(false);
+  const [customAnimateFrames, setCustomAnimateFrames] = useState<any>({});
+  const customAnimateFormRef = useRef<HTMLDivElement>();
+
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   useEffect(() => {
     const preValue = JSON.parse(sessionStorage.getItem('animateValue') ?? '{}');
@@ -76,9 +80,15 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const playAnimate = () => {
     const values = form.getFieldsValue();
     if (activePen.name !== 'line') {
+      let frames: any[] = [];
+      if (currentSelect.value === 'custom') {
+        frames = [{ ...customAnimateFrames }];
+      } else {
+        frames = currentSelect.animate ?? [];
+      }
       props.config.getTopology()?.setValue({
         id: activePen.id,
-        frames: currentSelect.animate ?? [],
+        frames: frames,
         animateCyle: Number(values.cycleTimes),
         nextAnimate: values.next,
         autoPlay: values.autoPlay ?? true,
@@ -121,6 +131,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
       }
     }
     props.config.getTopology()?.startAnimate(activePen.id);
+    console.log('kkzk', props.config.getTopology());
   };
   const animateLineChange = (value: number) => {
     const values = form.getFieldsValue();
@@ -150,6 +161,18 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   };
   const stopAnimate = () => {
     props.config.getTopology()?.stopAnimate(activePen.id);
+  };
+
+  const drawerClose = () => {
+    setCustomAnimateVisible(false);
+    const values = customAnimateFormRef.current?.getFormValues();
+    const _values = {};
+    for (const key in values) {
+      if (values[key] !== undefined) {
+        _values[key] = values[key];
+      }
+    }
+    setCustomAnimateFrames({ ..._values });
   };
   const renderLineOrOtherAnimate = () => {
     if (activePen.name === 'line') {
@@ -247,9 +270,9 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
                 zIndex={2}
                 bodyStyle={{ padding: '10px' }}
                 visible={customAnimateVisible}
-                onClose={() => setCustomAnimateVisible(false)}
+                onClose={drawerClose}
               >
-                <CustomAnimate />
+                <CustomAnimate ref={customAnimateFormRef} />
               </Drawer>
             </>
           )}

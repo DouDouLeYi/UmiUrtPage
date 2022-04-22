@@ -1,14 +1,13 @@
 import { setElemPosition, deepClone } from '@topology/core';
 import ReactDOM from 'react-dom';
 import React from 'react';
-import {config} from "@/layouts/SugarLayout";
+import { config } from '@/layouts/SugarLayout';
 
 export let reactNodesData = {};
 
-
-export const clearNodes = () =>{
+export const clearNodes = () => {
   reactNodesData = {};
-}
+};
 
 const registerNode = (Comp) => (pen) => {
   if (!pen.onDestroy) {

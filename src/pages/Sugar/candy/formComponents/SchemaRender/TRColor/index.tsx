@@ -5,7 +5,6 @@ import { SketchPicker } from 'react-color';
 import styles from './index.less';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
-import TRLabel from '../TRLabel';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
 interface IColorProps extends Iprops {
   onChange?: Function;
@@ -21,7 +20,7 @@ export function ColorComp(props: IColorProps) {
 
   const isView = formContext === 'preview';
 
-  const handleChange = (color) => {
+  const handleChange = (color: { hex: React.SetStateAction<string> }) => {
     onChange?.(color.hex);
   };
 
@@ -40,7 +39,7 @@ export function ColorComp(props: IColorProps) {
     </section>
   );
 
-  const _handleVisibleChange = (flag) => {
+  const _handleVisibleChange = (flag: boolean | ((prevState: boolean) => boolean)) => {
     setVisible(flag);
   };
 

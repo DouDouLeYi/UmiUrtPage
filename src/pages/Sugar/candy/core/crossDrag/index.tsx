@@ -226,7 +226,7 @@ async function resolveCutomDrop(
     const pen = deepClone(v);
     pen.data = {
       ...pen.data,
-      ...(res as any).data.TRCanvasId.find((v: { pid: any }) => v.pid === pen.pid),
+      ...(res as any).data.TRCanvasId.find((v: { pid: any }) => v.pid === pen.id),
     };
     return pen;
   });

@@ -53,6 +53,7 @@ export default function Header(props: IHeaderProps) {
   const [lock, setLock] = useState(false);
   const [drawingLine, setDrawingLine] = useState('');
   const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
+  const [isHasPen, setIsHasPen] = useState<boolean>(false);
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
@@ -66,6 +67,7 @@ export default function Header(props: IHeaderProps) {
         setLock(true);
       }
     }
+    topology?.on('hasPens', hasPens);
   }, [config.topology]);
   useEffect(() => {
     window.addEventListener('keyup', onKeyUpHandle);
@@ -73,6 +75,7 @@ export default function Header(props: IHeaderProps) {
       const topology = getCanvas();
       topology?.off('scaleFn', scaleChange);
       window.removeEventListener('keyup', onKeyUpHandle);
+      topology?.off('hasPens', hasPens);
     };
   }, []);
   useMemo(() => {
@@ -104,6 +107,10 @@ export default function Header(props: IHeaderProps) {
     } else {
       tMessage.error(res.message || '请求失败');
     }
+  };
+  const hasPens = () => {
+    const topology = getCanvas();
+    setIsHasPen(topology?.hasView() || false);
   };
   const fileMenu = (
     <div className={styles.fileMenu}>
@@ -266,7 +273,10 @@ export default function Header(props: IHeaderProps) {
         <div className={styles.header_left}>
           <a
             style={{ color: '#000000' }}
-            className={classnames(styles.header_left_text, styles.header_left_active)}
+            className={classnames(
+              styles.header_left_text,
+              isHasPen ? styles.header_left_active : '',
+            )}
             onClick={handleSave}
           >
             保存

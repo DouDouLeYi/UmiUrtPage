@@ -160,30 +160,21 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const createComponents = async (folder: string) => {
     if (config?.topology?.store.data.pens.length) {
       const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
-      for (const item of config.topology?.store?.data?.pens || []) {
-        item.locked = 0;
-        config.topology?.delete(config.topology?.store?.data?.pens || [], true);
-      }
-      config.topology?.clear();
-      config.topology?.render(Infinity);
-      if ((obj as any).index === 1) {
-        history.push({
-          pathname: history.location.pathname,
-          query: {
-            folder: folder,
-            folderType: FOLDER_TYPE.ADD_CUSTOM,
-          },
-        });
-      }
-    } else {
-      history.push({
-        pathname: history.location.pathname,
-        query: {
-          folder: folder,
-          folderType: FOLDER_TYPE.ADD_CUSTOM,
-        },
-      });
+      if ((obj as any).index === 0) return;
     }
+    for (const item of config.topology?.store?.data?.pens || []) {
+      item.locked = 0;
+      config.topology?.delete(config.topology?.store?.data?.pens || [], true);
+    }
+    config.topology?.clear();
+    config.topology?.render(Infinity);
+    history.push({
+      pathname: history.location.pathname,
+      query: {
+        folder: folder,
+        folderType: FOLDER_TYPE.ADD_CUSTOM,
+      },
+    });
   };
   // 删除文件夹
   const deleteFolder = async (folder: string) => {
@@ -211,13 +202,17 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     }
   };
   // 修改组件
-  const modifyComponents = (
+  const modifyComponents = async (
     pens: Pen[],
     folder: string,
     id: string,
     cutomName: string,
     key: 'view' | 'modify',
   ) => {
+    if (config?.topology?.store.data.pens.length) {
+      const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
+      if ((obj as any).index === 0) return;
+    }
     for (const item of config.topology?.store?.data?.pens || []) {
       item.locked = 0;
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
