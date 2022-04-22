@@ -10,6 +10,7 @@ export const clearNodes = () => {
 };
 
 const registerNode = (Comp) => (pen) => {
+  if (pen.id.includes('-moving')) return;
   if (!pen.onDestroy) {
     pen.onDestroy = destory;
     pen.onMove = move;
