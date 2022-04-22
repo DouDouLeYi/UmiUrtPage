@@ -84,6 +84,7 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
+  public addTimer: any = null;
   setContext(c: ContextProps) {
     this.context = c;
   }
@@ -191,12 +192,14 @@ export class UserConfig {
         }, 300);
         break;
       case 'add':
+        this.onHasPens();
         break;
       case 'contextmenu':
         this.bounding = data;
         this.onContextmenu();
         break;
       case 'click':
+        this.onHasPens();
         this.onClick();
         break;
       case 'translate':
@@ -208,6 +211,7 @@ export class UserConfig {
         this.rightForceUpdate();
         break;
       case 'delete':
+        this.onHasPens();
         let array = data
           .filter((n) => (n.locked ?? 0) !== 0)
           .map((m) => {
@@ -222,6 +226,15 @@ export class UserConfig {
       default:
         break;
     }
+  };
+  onHasPens = () => {
+    clearTimeout(this.addTimer);
+    this.addTimer = setTimeout(() => {
+      if (this.addTimer) {
+        this.topology?.emit('hasPens', 1);
+      }
+      this.addTimer = null;
+    }, 300);
   };
   updateCache(obj: any = {}) {
     this.cache = { ...this.cache, ...obj };
