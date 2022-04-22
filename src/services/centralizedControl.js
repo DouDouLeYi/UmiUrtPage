@@ -66,7 +66,7 @@ export async function listLoadCures(params) {
 
 // 通用接口
 export async function listBusinessValues(params) {
-  return request('/common-monitor/common/listCommonBussinessDatas', {
+  return request('/common-monitor/common/listCommonBusinessDatas', {
     method: 'POST',
     data: params,
   });
