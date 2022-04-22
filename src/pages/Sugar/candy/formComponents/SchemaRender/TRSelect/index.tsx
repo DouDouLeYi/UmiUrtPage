@@ -42,6 +42,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     label = '',
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
+  const isView = props.formContext === 'preview';
   useEffect(() => {
     getSelectData();
   }, []);
@@ -63,9 +64,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       setSelectData([]);
     }
   };
-  if (props.formContext === 'preview') {
-    return <TRLabel {...props} />;
-  }
 
   const _handleChange = (value: valueType) => {
     onChange?.(value);
@@ -78,6 +76,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       onChange={_handleChange}
       size={size}
       placeholder={placeholder || `请选择${label}`}
+      disabled={isView}
     >
       {selectData.map((item) => (
         <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
@@ -89,7 +88,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
 };
 
 // form 表单包裹组件
-export const TRSelect = (props: Iprops) => {
+const TRSelect = (props: Iprops) => {
   return (
     <BaseComponent {...props}>
       <SelectComp {...props} />

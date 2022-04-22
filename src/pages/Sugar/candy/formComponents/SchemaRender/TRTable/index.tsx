@@ -9,9 +9,9 @@ import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormLis
 import { s8 } from '@topology/core';
 import _ from 'lodash';
 import styles from './index.less';
-import TRColor from '../TRColor';
 import emitter from '#/utils/events.js';
 import { SelectComp as TRSelect } from '../TRSelect';
+import { ColorComp as TRColor } from '../TRColor';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示

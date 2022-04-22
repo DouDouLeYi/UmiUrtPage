@@ -10,7 +10,6 @@ import {
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
-import { Color } from './SchemaRender/TRColor';
 
 export const Assembly_FILIATION = {
   input: TRInput,
@@ -21,8 +20,7 @@ export const Assembly_FILIATION = {
   trstep: TRStep,
   trtable: TRTable,
   trCanvas: TRCanvas,
-  trcolor: TRColor, // 纯组件，在外包裹FormItem
-  color: Color, // Form表单包裹
+  trcolor: TRColor,
   // 自定义组件
 };
 

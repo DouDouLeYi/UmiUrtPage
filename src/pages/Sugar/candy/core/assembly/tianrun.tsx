@@ -486,7 +486,7 @@ export default [
         {
           label: '背景颜色',
           id: 'backgroundColor',
-          type: 'color',
+          type: 'trcolor',
           placeholder: '请输入背景颜色',
           key: 'backgroundColor',
           otherAttribute: {

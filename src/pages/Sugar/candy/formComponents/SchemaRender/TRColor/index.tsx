@@ -14,15 +14,12 @@ interface IColorProps extends Iprops {
   placeholder?: string;
 }
 
-export default function TRColor(props: IColorProps) {
+export function ColorComp(props: IColorProps) {
   const { value, onChange, formContext, size, placeholder } = props;
 
   const [visible, setVisible] = useState(false);
 
-  // 查看模式下，颜色不可编辑
-  if (formContext === 'preview') {
-    return <TRLabel {...{ ...props, label: '' }} />;
-  }
+  const isView = formContext === 'preview';
 
   const handleChange = (color) => {
     onChange?.(color.hex);
@@ -55,12 +52,14 @@ export default function TRColor(props: IColorProps) {
         value={value}
         onChange={(e) => handleChange({ hex: e.target.value })}
         placeholder={placeholder}
+        disabled={isView}
         suffix={
           <Dropdown
             trigger={['click']}
             overlay={overlay}
             visible={visible}
             onVisibleChange={_handleVisibleChange}
+            disabled={isView}
           >
             <Button style={{ background: value, width: '30px', height: '22px' }} size={size}>
               {' '}
@@ -73,10 +72,12 @@ export default function TRColor(props: IColorProps) {
 }
 
 // form 表单包裹组件
-export const Color = (props: Iprops) => {
+const TRColor = (props: Iprops) => {
   return (
     <BaseComponent {...props}>
-      <TRColor {...props} />
+      <ColorComp {...props} />
     </BaseComponent>
   );
 };
+
+export default TRColor;

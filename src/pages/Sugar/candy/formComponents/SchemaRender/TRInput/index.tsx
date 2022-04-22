@@ -1,17 +1,14 @@
 import * as React from 'react';
 import { Input } from 'antd';
-import TRLabel from '../TRLabel';
 import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 
 const TRInput = (props: Iprops) => {
-  if (props.formContext === 'preview') {
-    return <TRLabel {...props} />;
-  }
+  const isView = props.formContext === 'preview';
   const { otherAttribute = {}, label } = props;
   return (
     <BaseComponent {...props}>
-      <Input placeholder={`请输入${label}`} {...otherAttribute} />
+      <Input placeholder={`请输入${label}`} disabled={isView} {...otherAttribute} />
     </BaseComponent>
   );
 };
