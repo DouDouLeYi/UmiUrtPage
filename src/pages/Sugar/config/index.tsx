@@ -48,6 +48,7 @@ interface PartitionItemProps {
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public isImport: boolean = false;
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
@@ -111,8 +112,11 @@ export class UserConfig {
       );
       if (this.context === 'edit') {
         this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
-        this.topology.beforeRemovePens = async (pens) => {
-          const cIds: string[] = pens.map((n) => n.id);
+        this.topology.beforeRemovePens = async (pens: Pen[]) => {
+          if (this.isImport) {
+            return true;
+          }
+          const cIds: string[] = pens.map((n) => n?.id ?? '');
           let res = { index: 1 };
           if (cIds.includes('main-select')) {
             res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
@@ -144,11 +148,7 @@ export class UserConfig {
     if (this.context === 'edit') {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
-    this.cache = {};
-    this.globalData = {};
-    this.partitionData = {};
-    this.currentScale = 1;
-    this.translate = { x: 0, y: 0 };
+    this.onClearTopology();
     this.topology = null;
     this.current = null;
     clearNodes();
@@ -157,6 +157,14 @@ export class UserConfig {
         this.onCustomizeHandler(EMIT_TYPE[key], data);
       });
     });
+  }
+  onClearTopology() {
+    this.translate = { x: 0, y: 0 };
+    this.cache = {};
+    this.globalData = {};
+    this.partitionData = {};
+    this.currentScale = 1;
+    this.isImport = false;
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -274,18 +282,20 @@ export class UserConfig {
    * @param obj 数据对象
    */
   onInitTopologyData(obj: any = {}) {
+    console.log(obj)
     let data: { [key: string]: [] } = {};
     if (obj.topologyData) {
       data = obj.topologyData;
     } else if (obj.pens) {
       data.main = obj.pens;
     }
-    this.topologyData = deepClone(_.omit(obj, ['topologyData', 'pens']));
+    this.topologyData = deepClone(
+      _.omit({ ...obj, locked: this.context === 'edit' ? 0 : 1 }, ['topologyData', 'pens']),
+    );
     this.pensData = deepClone(data);
     this.currentScale = obj?.scale ?? 1;
     this.globalData = deepClone(obj.globalData ?? {});
     this.partitionData = deepClone(obj.partitionData ?? {});
-    this.topology?.scale(this.currentScale);
     this.onPenTopologyData();
   }
 

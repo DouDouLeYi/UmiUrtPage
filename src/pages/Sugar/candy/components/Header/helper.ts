@@ -56,10 +56,16 @@ export function operation(name: string, otherPrams?: any) {
           const reader = new FileReader();
           reader.addEventListener('loadend', function () {
             try {
+              config.isImport = true;
               config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
-              const res = JSON.parse(reader.result as string);
               canvasTopology?.clear();
-              config.onInitTopologyData(res);
+              canvasTopology?.translate(0, 0);
+              config.onClearTopology();
+              const res = JSON.parse(reader.result as string);
+              setTimeout(() => {
+                config.onInitTopologyData(res);
+                config.isImport = false;
+              }, 300);
             } catch {
               message.error('json解析格式有误');
             }
@@ -69,9 +75,15 @@ export function operation(name: string, otherPrams?: any) {
       }
       break;
     case operationType.addFile:
-      canvasTopology?.clear();
+      config.isImport = true;
       config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
+      canvasTopology?.clear();
+      canvasTopology?.translate(0, 0);
+      config.onClearTopology();
       config.rightForceUpdate();
+      setTimeout(() => {
+        config.isImport = false;
+      }, 300);
       break;
     case operationType.magnifier:
       if (otherPrams) {

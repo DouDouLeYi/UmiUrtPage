@@ -36,10 +36,10 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   useEffect(() => {
     if (props.context === 'edit') return;
     if (!size) return;
-    setTimeout(()=>{
+    setTimeout(() => {
       config?.topology?.fitView(true, 8);
       config?.topology?.centerView();
-    },300)
+    }, 300);
   }, [size]);
   return (
     <React.Fragment>
