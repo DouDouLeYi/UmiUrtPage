@@ -32,13 +32,14 @@ function Container(props: PropsWithChildren<ContainerProps>) {
       config.onDestroyTopology();
     };
   }, []);
-
   // 页面发生改变
   useEffect(() => {
     if (props.context === 'edit') return;
     if (!size) return;
-    config?.topology?.fitView(true, 8);
-    config?.topology?.centerView();
+    setTimeout(()=>{
+      config?.topology?.fitView(true, 8);
+      config?.topology?.centerView();
+    },300)
   }, [size]);
   return (
     <React.Fragment>
