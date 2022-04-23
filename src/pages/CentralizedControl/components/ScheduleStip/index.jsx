@@ -27,7 +27,7 @@ export default function ScheduleStip({ val, color = '', size }) {
       return (
         <div
           className={index + 1 <= val ? styles.greenBack : styles.greenBorder}
-          style={{ background: color || '' }}
+          style={{ background: index + 1 <= val ? color : '#dcfcea' }}
           key={index}
         />
       );

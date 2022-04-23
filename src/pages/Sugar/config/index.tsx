@@ -282,7 +282,7 @@ export class UserConfig {
    * @param obj 数据对象
    */
   onInitTopologyData(obj: any = {}) {
-    console.log(obj)
+    console.log(obj);
     let data: { [key: string]: [] } = {};
     if (obj.topologyData) {
       data = obj.topologyData;
