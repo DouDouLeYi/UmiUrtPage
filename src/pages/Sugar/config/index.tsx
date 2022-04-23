@@ -49,6 +49,12 @@ export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
   public isImport: boolean = false;
+  public mainReact: { width: number; height: number; x: number; y: number } = {
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  };
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
@@ -282,7 +288,7 @@ export class UserConfig {
    * @param obj 数据对象
    */
   onInitTopologyData(obj: any = {}) {
-    console.log(obj)
+    console.log(obj);
     let data: { [key: string]: [] } = {};
     if (obj.topologyData) {
       data = obj.topologyData;
@@ -306,12 +312,17 @@ export class UserConfig {
   onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
-      this.pensData[this.currentId] = deepClone(topologyData.pens);
+      this.pensData[this.currentId] = deepClone(topologyData.pens.filter((n) => n.id !== 'teabag'));
       Object.keys(this.pensData).forEach((ckey) => {
         this.pensData[ckey] = deepClone(
           this.pensData[ckey].filter((n) => !(n?.data?.isOverall ?? false)),
         );
       });
+      if (this.currentId === 'main') {
+        // @ts-ignore
+        const { width, height, x, y } = this.topology?.getRect();
+        this.mainReact = { width, height, x, y };
+      }
       this.onPenTopologyData(id);
       this.onHeaderForceUpdate();
     }
@@ -372,6 +383,18 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
+  onAddTempPen() {
+    return {
+      name: 'rectangle',
+      id: 'teabag',
+      visible: false,
+      background: '#f97',
+      x: this.mainReact.x,
+      y: this.mainReact.y,
+      width: this.mainReact.width,
+      height: this.mainReact.height,
+    };
+  }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     try {
@@ -379,6 +402,10 @@ export class UserConfig {
         this.partitionData[id]?.formType === 'main-select'
           ? this.onInitGlobalData(this.pensData)
           : [];
+      if (this.currentId !== 'main') {
+        // @ts-ignore
+        array.push(this.onAddTempPen());
+      }
       // @ts-ignore
       this.topology?.open({
         ...this.topologyData,
@@ -393,7 +420,7 @@ export class UserConfig {
     let obj = { ...this.pensData };
     const topologyData = this.topology?.data() || {};
     // @ts-ignore
-    obj[this.currentId] = deepClone(topologyData?.pens || []);
+    obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
     Object.keys(obj).forEach((ckey) => {
       obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
