@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect } from 'react';
+import React, { forwardRef, useEffect, useRef } from 'react';
 import styles from './index.less';
 import { useSetState } from 'ahooks';
 import EventFlow from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow';
@@ -60,6 +60,7 @@ let eventProps = {
   ],
 };
 const SideCzgzCom = (props) => {
+  const EventFlowRef = useRef();
   const [state, setState] = useSetState({
     activeEventType: EVENT_TYPE_ENUM[0]?.code,
     dataObj: {},
@@ -200,11 +201,15 @@ const SideCzgzCom = (props) => {
     );
   };
 
+  useEffect(() => {
+    EventFlowRef?.current?.setParts && EventFlowRef?.current?.setParts(props?.activeParts || {});
+  }, [props?.activeParts?.partCode]);
+
   if (
     props?.apiParams?.modularCode !== 'CommonJobTracking' &&
     state.eventProps?.eventSelectData?.assetNum
   )
-    return <EventFlow {...state.eventProps} {...props} />;
+    return <EventFlow ref={EventFlowRef} {...state.eventProps} {...props} />;
   return (
     <div className={styles.container}>
       <div className={styles.container_header}>

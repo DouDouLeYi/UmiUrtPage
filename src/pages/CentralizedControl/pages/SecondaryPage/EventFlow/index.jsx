@@ -276,6 +276,17 @@ export default class EventFlow extends React.Component {
     );
   };
 
+  setParts = (obj = {}) => {
+    this.setState(
+      {
+        activeParts: obj,
+      },
+      () => {
+        this.getFetchConsData();
+      },
+    );
+  };
+
   /**
    * 请求异常列表数据
    * @param {boolean} isMore 继续请求数据 or 重新请求数据
@@ -286,8 +297,25 @@ export default class EventFlow extends React.Component {
 
   getFetchConsData = async (isMore = false, current = 1, size = SIZE) => {
     const { apiParams = {}, dicUrl = '', id = 0, displaySelectList = [] } = this.props;
-    let { eventSelectData } = this.state;
+    let { eventSelectData, activeParts = {}, headerDataObj = {} } = this.state,
+      _headerDataObj = { ...(headerDataObj || {}) };
     this.isReceiveMQTT = true;
+    this.setState({
+      isUnit: !!activeParts?.partCode,
+    });
+    if (activeParts?.partCode) {
+      Object.keys(_headerDataObj || {})?.forEach((h) => {
+        _headerDataObj[h] = 0;
+      });
+      this._selectRef?.current?.upDateList && this._selectRef?.current?.upDateList(_headerDataObj);
+      this.setState({
+        consObj: {},
+        eventListObj: new window.Map(),
+        eventRenderObj: {},
+        current: 1,
+      });
+      return;
+    }
     if (!isMore) {
       this.setState({
         consObj: {},
