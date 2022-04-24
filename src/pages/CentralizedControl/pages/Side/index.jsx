@@ -187,6 +187,7 @@ const Side = () => {
         closeIcon: ImageRes.close,
         type: '',
         selectDeptObj: contextValue?.selectDeptObj || {},
+        menuCode: contextValue?.menuCode || '',
       },
       TiaoShi,
     );

@@ -1,13 +1,26 @@
 .tiaoshi {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   width: 100%;
   height: 100%;
-  overflow: hidden auto;
-  background: #fa752b;
-  > div {
-    width: 33%;
-    font-size: 14px;
-    cursor: pointer;
+  overflow: hidden;
+  &_list {
+    display: flex;
+    flex-wrap: wrap;
+    width: 74%;
+    overflow: hidden auto;
+    background: #000;
+    > div {
+      width: 50%;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .activeSlide {
+      background: #fa752b;
+    }
+  }
+  &_form {
+    width: 25%;
+    overflow: hidden auto;
   }
 }
