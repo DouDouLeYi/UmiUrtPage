@@ -18,6 +18,7 @@ interface TRSelectType extends Iprops {
   onChange?: Function;
   size?: SizeType;
   placeholder?: string;
+  optionsProps?: propsType;
 }
 interface optionsType {
   value: string;
@@ -27,11 +28,17 @@ interface responseType {
   dicUrl: string;
   dicMethod: 'POST' | 'GET';
   otherParams: Object;
+  disKey?: Record<string, any>;
+}
+
+interface propsType {
+  label: string;
+  value: string;
 }
 export const SelectComp: React.FC<TRSelectType> = (props) => {
   const {
     options = [],
-    response = { dicUrl: '', dicMethod: 'GET', otherParams: {} },
+    response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {} },
     optionsField = { cValue: 'value', cLabel: 'label' },
     otherAttribute = {},
     value,
@@ -39,6 +46,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     size,
     placeholder,
     label = '',
+    optionsProps,
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
   const isView = props.formContext === 'preview';
@@ -52,12 +60,17 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       setSelectData(options);
     }
   };
+
   const onFetchStation = async () => {
     const res = await getSelectOptionsApi(response.dicUrl, response.dicMethod, {
       ...response.otherParams,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setSelectData(res?.list);
+      setSelectData(
+        response?.disKey?.fn
+          ? response.disKey.fn(res?.[response?.disKey?.key] || res?.list)
+          : res?.[response?.disKey?.key] || res?.list,
+      );
     } else {
       Message.error(res?.message ?? '系统异常');
       setSelectData([]);
@@ -78,8 +91,11 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       disabled={isView}
     >
       {selectData.map((item) => (
-        <Option value={item[optionsField.cValue]} key={item[optionsField.cValue]}>
-          {item[optionsField.cLabel]}
+        <Option
+          value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+          key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+        >
+          {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
         </Option>
       ))}
     </Select>

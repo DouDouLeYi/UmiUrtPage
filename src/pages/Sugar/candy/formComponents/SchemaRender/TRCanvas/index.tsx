@@ -78,7 +78,7 @@ export default function TRCanvas(props: ITRCanvasProps) {
         style={{ width: `100%`, height: 'calc(100% - 45px)' }}
       />
       <div className={styles.actionBar}>
-        <ArrowsAltOutlined style={{ cursor: 'pointer' }} />
+        <ArrowsAltOutlined style={{ cursor: 'pointer' }} onClick={() => {}} />
         <MinusOutlined
           style={{ cursor: 'pointer' }}
           onClick={() => {
