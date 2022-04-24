@@ -1,6 +1,20 @@
 import request from '#/utils/request';
 import { HttpCode } from '#/utils/contacts';
 
+// TODO 调试
+export async function tiaoShiList(params) {
+  return request('/common-monitor/webBusinessConfig/list', {
+    method: 'POST',
+    data: params,
+  });
+}
+export async function tiaoShiEdit(params) {
+  return request('/common-monitor/webBusinessConfig/edit', {
+    method: 'POST',
+    data: params,
+  });
+}
+
 // 头部告警
 export async function getDeptHeaderAlertData(params) {
   return request('/common-monitor/common/alert/listAlerts', {

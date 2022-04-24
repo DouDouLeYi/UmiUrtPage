@@ -15,7 +15,15 @@ export default function ToolTipHoc(WarpComComponent, styles) {
       a: 1,
     });
     const contextValue = React.useContext(ThemeContext);
-    const { val = {}, width, height, singelShow, isShowFloat = true, color = '#323539' } = props;
+    const {
+      val = {},
+      width,
+      height,
+      singelShow,
+      isShowFloat = true,
+      color = '#323539',
+      popupContainer,
+    } = props;
     const wrapRef = useRef();
     //浮窗渲染
     const titleRender = () => {
@@ -47,7 +55,9 @@ export default function ToolTipHoc(WarpComComponent, styles) {
             title={titleRender()} //浮窗展示内容 未选中状态不允许展示弹窗
             color={color} //背景色
             overlayClassName={style.overtooltip} //类名显示
-            getPopupContainer={(triggerNode) => triggerNode.parentNode} //是浮窗显示于父节点
+            getPopupContainer={(triggerNode) =>
+              popupContainer ? popupContainer : triggerNode.parentNode
+            } //是浮窗显示于父节点
             destroyTooltipOnHide={true} //关闭销毁元素
           >
             {warpRender()}

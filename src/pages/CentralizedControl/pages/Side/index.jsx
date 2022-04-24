@@ -14,6 +14,7 @@ import { ImageRes } from '@/assets/img/control';
 import ProjectType from '@/pages/CentralizedControl/components/ProjectTypeCom';
 import { useSetState } from 'ahooks';
 import SideCzxx from '@/pages/CentralizedControl/pages/Side/SideCzxx';
+import TiaoShi from './tiaoshi'; // TODO
 
 const Side = () => {
   const contextValue = React.useContext(ThemeContext);
@@ -178,8 +179,23 @@ const Side = () => {
     );
   };
 
+  // TODO
+  const tiaoshi = () => {
+    hocModal.show(
+      {
+        title: '调试',
+        closeIcon: ImageRes.close,
+        type: '',
+        selectDeptObj: contextValue?.selectDeptObj || {},
+      },
+      TiaoShi,
+    );
+  };
+
   return (
     <div className={styles.container}>
+      {/* TODO*/}
+      <div onClick={() => tiaoshi()}>调试</div>
       {Object.keys(state.sideCodeModalData[state.activeDeptType] || {})?.map((m) =>
         renderSideCom(m),
       )}

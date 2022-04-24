@@ -51,7 +51,7 @@ export const getOptions = function (obj = {}) {
     seriesData.push({
       ...seriesOpt,
       name: val?.name || '',
-      data: Object.values(val?.listObj)?.map((bal) => {
+      data: Object.values(val?.listObj || {})?.map((bal) => {
         let nameStr = isTRDate(Number(bal.title))
           ? moment(Number(bal.title)).format(TIME_FORMAT)
           : bal.title;
@@ -165,7 +165,7 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
     seriesData.push({
       ...seriesOpt,
       name: val?.name || '',
-      data: Object.values(val?.listObj)?.map((bal) => {
+      data: Object.values(val?.listObj || {})?.map((bal) => {
         let nameStr = isTRDate(Number(bal.title))
           ? moment(Number(bal.title)).format(TIME_FORMAT)
           : bal.title;

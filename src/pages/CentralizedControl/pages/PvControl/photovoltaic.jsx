@@ -14,6 +14,7 @@ import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
 import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
+import { OnHistory } from '#/utils/interactive';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -88,9 +89,11 @@ class Photovoltaic extends React.Component {
     return deptObj;
   };
 
-  photovoltaicGetData = () => {
+  photovoltaicGetData = async () => {
+    let deptObj = await this.setDeptObj();
     this.setState({
       assetObj: currency?.assetObj || {},
+      deptObj,
     });
   };
 
@@ -235,6 +238,19 @@ class Photovoltaic extends React.Component {
     });
   };
 
+  deptChange = (obj = {}) => {
+    const { deptNum = '', projectType = '' } = obj;
+    if (!deptNum) return;
+    const { selectDeptObj = {} } = this.props,
+      qn = selectDeptObj[deptNum]?.deptId || 0;
+
+    OnHistory({
+      path: projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
+      params: { qid: projectType === '光伏' ? qn : deptNum || '', qn },
+      openType: 1,
+    });
+  };
+
   // 设备状态
   renderStatus = () => {
     const { pagesType = '' } = this.props;
@@ -354,6 +370,7 @@ class Photovoltaic extends React.Component {
                           handelTab={this.handleTab.bind(this)}
                           isShowFloat={true}
                           singelShow={selectAsset}
+                          popupContainer={document.getElementById('photovoltaicList')}
                         />
                       </Fragment>
                     );
@@ -365,7 +382,8 @@ class Photovoltaic extends React.Component {
       });
     } else {
       return deptInfo?.children?.map((c) => {
-        const itemData = assetObj[c] || {};
+        const itemData = assetObj[c];
+        if (!itemData) return;
         return (
           <Fragment key={c}>
             <ModSingel
@@ -376,6 +394,7 @@ class Photovoltaic extends React.Component {
               handelTab={this.handleTab.bind(this)}
               isShowFloat={true}
               singelShow={selectAsset}
+              popupContainer={document.getElementById('photovoltaicList')}
             />
           </Fragment>
         );
@@ -389,7 +408,9 @@ class Photovoltaic extends React.Component {
     return (
       <div className={styles.pds_header}>
         <div className={styles.pds_header_title}>
-          <div className={styles.phd_name}>{deptInfo?.deptName || ''}</div>
+          <div className={styles.phd_name} onClick={this.deptChange.bind(this, deptInfo)}>
+            {deptInfo?.deptName || ''}
+          </div>
           <span onClick={this.showFun.bind(this, deptInfo)}>
             <img
               className={styles.chn_img}
@@ -423,7 +444,7 @@ class Photovoltaic extends React.Component {
       deptInfo = deptObj[Object.keys(deptObj)[index]] || {},
       selectDeptLeng = Object.values(deptObj || {});
 
-    if (deptInfo?.children?.length || Object.keys(deptInfo?.childObj)?.length)
+    if (deptInfo?.children?.length || Object.keys(deptInfo?.childObj || {})?.length)
       return (
         <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
           {({ measure, registerChild }) => (

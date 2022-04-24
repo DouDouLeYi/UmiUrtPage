@@ -172,6 +172,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     assetObj: currency?.assetObj || {},
     deptObj: currency?.deptObj[deptN] || {},
     eventStatus: {},
+    activeEventObj: {},
   });
 
   useImperativeHandle(ref, () => {
@@ -228,6 +229,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     setState({
       activeStatus: obj?.status === state.activeStatus?.status ? {} : obj,
       assetObj: { ...(currency?.assetObj || {}) },
+      activeEventObj: {},
     });
   };
 
@@ -275,6 +277,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     setState({
       assetObj,
       activeStatus: {},
+      activeEventObj: obj?.key === state.activeEventObj?.key ? {} : { ...obj },
     });
   };
 
@@ -389,7 +392,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
 
   //矩阵列表渲染
   const renderTangler = (s) => {
-    const { assetObj = {}, activeStatus = {} } = state;
+    const { assetObj = {}, activeStatus = {}, activeEventObj = {} } = state;
     const { height, width } = itemSize(s);
     const assetList = Object.values(assetObj || {})?.filter((a) => a?.thirdClass === 'G0001');
     if (!assetList?.length)
@@ -398,7 +401,11 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       );
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
       return assetList?.map((itemData) => {
-        if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
+        if (
+          (activeStatus?.status && itemData?.status !== activeStatus?.status) ||
+          (activeEventObj?.key && !itemData?.eventObj[activeEventObj?.key]?.length)
+        )
+          return;
         return (
           <Fragment key={itemData?.assetNum}>
             <ModSingel
