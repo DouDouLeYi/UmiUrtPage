@@ -1,7 +1,6 @@
 import React from 'react';
 import styles from './index.less';
-import voice_icon from '@/assets/voice.png';
-import voice_icon_mute from '@/assets/voice_mute.png';
+import { sugarIcfont, SugarIcfont_hardPlaten } from './helper';
 
 const StyleObj = {
   backgroundColor: {
@@ -41,14 +40,13 @@ const SingleItem = (props) => {
     >
       <span
         style={{
-          marginRight: '10px',
+          marginRight: '22px',
         }}
       >
         {!leftText && (
-          <img
-            style={{ cursor: 'pointer' }}
-            className={style.img}
-            src={status === '1' ? voice_icon_mute : voice_icon}
+          <i
+            style={{ cursor: 'pointer', fontSize: '30px', display: 'block' }}
+            className={sugarIcfont[status]}
           />
         )}
         {leftText}

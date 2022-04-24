@@ -1,3 +1,4 @@
+import hardPlatenConf from './CompSettingConf/hardPaten';
 export default [
   {
     name: '分图选择框',
@@ -547,6 +548,16 @@ export default [
           id: 'tagName',
         },
       ],
+    },
+  },
+  {
+    name: '硬压板',
+    icon: 'sugar-a-Group16631',
+    type: 'react',
+    iconFamily: 'sugar',
+    data: {
+      isCompFromConf: true,
+      conf: hardPlatenConf,
     },
   },
 ];
