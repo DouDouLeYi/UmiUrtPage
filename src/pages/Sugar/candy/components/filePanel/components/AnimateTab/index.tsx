@@ -20,7 +20,6 @@ import { selectData, lineAnimateTypeSelectData } from './helper';
 import type { TrPen, selectAnimateType } from './helper';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from './index.less';
-import { forIn } from 'lodash';
 
 const { Option } = Select;
 

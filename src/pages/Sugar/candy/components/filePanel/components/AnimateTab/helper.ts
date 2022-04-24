@@ -96,7 +96,7 @@ export const selectData: selectAnimateType[] = [
   { value: 'warning', label: '警告', animate: warning },
   { value: 'error', label: '错误', animate: error },
   { value: 'parade', label: '炫耀', time: 300, animate: parade },
-  { value: 'custom', label: '自定义', time: 1100 },
+  // { value: 'custom', label: '自定义', time: 1100 },
 ];
 export const lineAnimateTypeSelectData = [
   { value: 0, label: '水流' },
