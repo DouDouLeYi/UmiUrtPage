@@ -1,12 +1,59 @@
 import { toolsHelper } from './helper';
 import TianRunList from './tianrun';
-import { history } from 'umi';
 
-const SysAssems = [
+const SysAssems = (state: any) => [
   {
     name: '天润电气组件',
     expand: true,
-    list: [],
+    list: toolsHelper.name.map((n: string, i: number) => {
+      return {
+        name: n,
+        icon: toolsHelper.iconName[i],
+        type: 'tianrun',
+        data: {
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: n,
+          icon: toolsHelper.iconUni[i],
+          iconFamily: 'iconfont',
+          iconColor: '#808080',
+          strokeStyle: '#fff',
+          staticParams: {
+            cType: 'tianrun',
+          },
+          initialValue: {
+            typeName: toolsHelper.iconName[i],
+            _typename: n,
+          },
+          attributeList: state
+            ? cTianrun(state)
+            : [
+                {
+                  type: 'input',
+                  label: '设备编号',
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入设备编号' }],
+                  },
+                  id: 'deviceId',
+                  defaultValue: true,
+                },
+                {
+                  type: 'input',
+                  label: '点位名称',
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入点位名称' }],
+                  },
+                  id: 'tagName',
+                  defaultValue: true,
+                },
+              ],
+        },
+      };
+      // @ts-ignore
+      // item.list.push(__obj__);
+    }),
   },
   {
     name: '常用组件',
@@ -903,9 +950,7 @@ const SysAssems = [
   // },
 ];
 
-const state: any = history.location.state;
-console.log(state);
-function cTianrun() {
+function cTianrun(state) {
   return [
     {
       type: 'select',
@@ -959,59 +1004,59 @@ function cTianrun() {
   ];
 }
 
-let __obj__ = {};
-SysAssems.map((item) => {
-  if (item.name === '天润电气组件') {
-    toolsHelper.name.map((n: string, i: number) => {
-      __obj__ = {
-        name: n,
-        icon: toolsHelper.iconName[i],
-        type: 'tianrun',
-        data: {
-          rect: {
-            width: 50,
-            height: 50,
-          },
-          name: n,
-          icon: toolsHelper.iconUni[i],
-          iconFamily: 'iconfont',
-          iconColor: '#808080',
-          strokeStyle: '#fff',
-          staticParams: {
-            cType: 'tianrun',
-          },
-          initialValue: {
-            typeName: toolsHelper.iconName[i],
-            _typename: n,
-          },
-          attributeList: state
-            ? cTianrun()
-            : [
-                {
-                  type: 'input',
-                  label: '设备编号',
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入设备编号' }],
-                  },
-                  id: 'deviceId',
-                  defaultValue: true,
-                },
-                {
-                  type: 'input',
-                  label: '点位名称',
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入点位名称' }],
-                  },
-                  id: 'tagName',
-                  defaultValue: true,
-                },
-              ],
-        },
-      };
-      // @ts-ignore
-      item.list.push(__obj__);
-    });
-  }
-});
+// let __obj__ = {};
+// SysAssems.map((item) => {
+//   if (item.name === '天润电气组件') {
+//     toolsHelper.name.map((n: string, i: number) => {
+//       __obj__ = {
+//         name: n,
+//         icon: toolsHelper.iconName[i],
+//         type: 'tianrun',
+//         data: {
+//           rect: {
+//             width: 50,
+//             height: 50,
+//           },
+//           name: n,
+//           icon: toolsHelper.iconUni[i],
+//           iconFamily: 'iconfont',
+//           iconColor: '#808080',
+//           strokeStyle: '#fff',
+//           staticParams: {
+//             cType: 'tianrun',
+//           },
+//           initialValue: {
+//             typeName: toolsHelper.iconName[i],
+//             _typename: n,
+//           },
+//           attributeList: state
+//             ? cTianrun()
+//             : [
+//                 {
+//                   type: 'input',
+//                   label: '设备编号',
+//                   otherAttribute: {
+//                     rules: [{ required: true, message: '请输入设备编号' }],
+//                   },
+//                   id: 'deviceId',
+//                   defaultValue: true,
+//                 },
+//                 {
+//                   type: 'input',
+//                   label: '点位名称',
+//                   otherAttribute: {
+//                     rules: [{ required: true, message: '请输入点位名称' }],
+//                   },
+//                   id: 'tagName',
+//                   defaultValue: true,
+//                 },
+//               ],
+//         },
+//       };
+//       // @ts-ignore
+//       item.list.push(__obj__);
+//     });
+//   }
+// });
 
 export default SysAssems;

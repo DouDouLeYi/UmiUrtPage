@@ -94,6 +94,7 @@ export class UserConfig {
   public onClick = () => {};
   public scaleTimer: any = null;
   public addTimer: any = null;
+  // public tianrunObj: any = {};
   setContext(c: ContextProps) {
     this.context = c;
   }
