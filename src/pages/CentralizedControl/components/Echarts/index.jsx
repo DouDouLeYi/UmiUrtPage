@@ -97,6 +97,7 @@ class Echarts extends React.Component {
     this.setState(
       {
         activeProject: { ...obj },
+        activeEchartsNum: obj?.key || '',
       },
       () => {
         this.initEcharts();
@@ -128,8 +129,12 @@ class Echarts extends React.Component {
         res?.dataList?.forEach((l) => {
           const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
             l?.deptData || {};
-          loadCureTabs[projectTypeCodeModal[projectType]] = {};
-          loadCureData[projectTypeCodeModal[projectType]] = {};
+          loadCureTabs[projectTypeCodeModal[projectType]] = {
+            ...(loadCureTabs[projectTypeCodeModal[projectType]] || {}),
+          };
+          loadCureData[projectTypeCodeModal[projectType]] = {
+            ...(loadCureData[projectTypeCodeModal[projectType]] || {}),
+          };
           let nodeObj = {},
             dataObj = {};
           nowNodeList?.forEach((n) => {
@@ -303,7 +308,8 @@ class Echarts extends React.Component {
       Object.keys(_loadCureData || {})?.forEach((l) => {
         stateLoadCureData[l] = {};
         Object.keys(_loadCureData[l])?.forEach((ls) => {
-          if (!activeTabs[ls]) stateLoadCureData[l][ls] = { ...(_loadCureData[l][ls] || {}) };
+          if (!activeTabs[ls?.curveStyle?.color])
+            stateLoadCureData[l][ls] = { ...(_loadCureData[l][ls] || {}) };
         });
       });
 
@@ -378,8 +384,12 @@ class Echarts extends React.Component {
       res?.dataList?.forEach((l) => {
         const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
           l?.deptData || {};
-        loadCureTabs[projectTypeCodeModal[projectType]] = {};
-        loadCureData[projectTypeCodeModal[projectType]] = {};
+        loadCureTabs[projectTypeCodeModal[projectType]] = {
+          ...(loadCureTabs[projectTypeCodeModal[projectType]] || {}),
+        };
+        loadCureData[projectTypeCodeModal[projectType]] = {
+          ...(loadCureData[projectTypeCodeModal[projectType]] || {}),
+        };
         let nodeObj = {},
           dataObj = {};
         nowNodeList?.forEach((n) => {
@@ -442,7 +452,7 @@ class Echarts extends React.Component {
 
   echartsChange = (slide = {}) => {
     const { selectDeptObj = {} } = this.props || {};
-    const { activeProject = {}, activeTabs = {}, activeAsset = {} } = this.state;
+    const { activeProject = {}, activeTabs = {}, activeAsset = {}, loadCureData = {} } = this.state;
     const deptList = Object.values(selectDeptObj || {});
     let _activeTabs = { ...activeTabs },
       deptN = activeAsset?.assetNum
@@ -450,17 +460,23 @@ class Echarts extends React.Component {
         : deptList?.length === 1
         ? deptList[0]?.deptNum
         : activeProject?.key || 'fd',
-      loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
+      _loadCureData = JSON.parse(JSON.stringify(this.loadCureData));
 
-    if (_activeTabs[slide?.label]) {
-      delete _activeTabs[slide?.label];
-      loadCureData[deptN][slide?.label] = this.state.loadCureData[deptN][slide?.label];
+    if (_activeTabs[slide?.curveStyle?.color]) {
+      delete _activeTabs[slide?.curveStyle?.color];
+      Object.keys(loadCureData[deptN] || {})?.forEach((d) => {
+        if (loadCureData[deptN][d]?.curveStyle?.color === slide?.curveStyle?.color)
+          _loadCureData[deptN][d] = loadCureData[deptN][d];
+      });
     } else {
-      _activeTabs[slide?.label] = { ...slide };
-      delete loadCureData[deptN][slide?.label];
+      _activeTabs[slide?.curveStyle?.color] = { ...slide };
+      Object.keys(_loadCureData[deptN] || {})?.forEach((d) => {
+        if (_loadCureData[deptN][d]?.curveStyle?.color === slide?.curveStyle?.color)
+          delete _loadCureData[deptN][d];
+      });
     }
-    this.loadCureData = loadCureData;
-    this.setOption(loadCureData[deptN] || {});
+    this.loadCureData = _loadCureData;
+    this.setOption(_loadCureData[deptN] || {});
     this.setState({
       activeTabs: _activeTabs,
     });
@@ -549,6 +565,7 @@ class Echarts extends React.Component {
       projectEcharts = {},
       errorMessage = '',
       activeAsset = {},
+      activeEchartsNum = '',
     } = this.state;
     const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
       deptList = Object.values(selectDeptObj || {}),
@@ -560,7 +577,7 @@ class Echarts extends React.Component {
         ? activeAsset?.assetNum
         : deptList?.length === 1
         ? deptList[0]?.deptNum
-        : activeProject?.key || 'fd',
+        : activeEchartsNum || 'fd',
       renderProjectEcharts =
         Object.values(projectEcharts)?.length === 1
           ? Object.values(projectEcharts)[0]
@@ -591,7 +608,7 @@ class Echarts extends React.Component {
             return (
               <div
                 className={`${styles.container_tabs_slide} ${
-                  activeTabs[l?.label] ? styles.container_tabs_activeSlide : ''
+                  activeTabs[l?.curveStyle?.color] ? styles.container_tabs_activeSlide : ''
                 }`}
                 key={l?.label}
                 onClick={() => this.echartsChange(l)}

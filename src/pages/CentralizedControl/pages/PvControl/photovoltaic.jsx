@@ -22,7 +22,7 @@ const cache = new VCellMeasurerCache({
 });
 
 class Photovoltaic extends React.Component {
-  size = 10;
+  size = 3;
   photovoltaicListRef = React.createRef();
   constructor(props) {
     super(props);
@@ -51,6 +51,7 @@ class Photovoltaic extends React.Component {
   }
 
   async componentDidMount() {
+    cache.clearAll();
     emitter.on('onDeptDatas', this._photovoltaicGetData);
     window.addEventListener('resize', this._onResize, false);
     await this.onInit();
@@ -63,6 +64,7 @@ class Photovoltaic extends React.Component {
 
   onResize = () => {
     const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
+    cache.clearAll();
     this.setState({
       size: { width: clientWidth, height: clientHeight },
     });
@@ -104,13 +106,14 @@ class Photovoltaic extends React.Component {
   // 选择设备类型
   choiceParts = async (obj = {}) => {
     const { menuCode = '', selectDeptObj = {} } = this.props;
-    const { activeParts = {}, currentPage = 1, isChoice } = this.state;
+    const { activeParts = {}, isChoice } = this.state;
     if (!isChoice || obj?.assetType === activeParts?.code) return;
     this.props.setChoice && this.props.setChoice(false);
     currency.setActiveAsset();
     this.setState({
       contentLoading: true,
       isChoice: false,
+      currentPage: 1,
       activeParts: { code: obj?.assetType || '', statusObj: {} },
     });
     if (obj?.assetType === 'E02L1') {
@@ -120,7 +123,7 @@ class Photovoltaic extends React.Component {
         thirdClass: obj?.assetType || '',
         menuCode,
         size: this.size,
-        currentPage,
+        currentPage: 1,
       });
     } else {
       await currency?.getDeptList({
@@ -128,7 +131,7 @@ class Photovoltaic extends React.Component {
         thirdClassList: [obj?.assetType],
         menuCode,
         size: this.size,
-        currentPage,
+        currentPage: 1,
         modularCode: 'assetMatrix',
       });
     }
@@ -145,7 +148,7 @@ class Photovoltaic extends React.Component {
   // 选择设备状态
   statusChoice = async (partsObj = {}, statusObj = {}) => {
     const { menuCode = '', selectDeptObj = {} } = this.props;
-    const { activeParts = {}, currentPage = 1, isChoice } = this.state;
+    const { activeParts = {}, isChoice } = this.state;
     if (!isChoice) return;
     this.props.setChoice && this.props.setChoice(false);
     const obj =
@@ -156,6 +159,7 @@ class Photovoltaic extends React.Component {
     this.setState({
       contentLoading: true,
       isChoice: false,
+      currentPage: 1,
       activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
     });
     if (partsObj?.assetType === 'E02L1') {
@@ -165,7 +169,7 @@ class Photovoltaic extends React.Component {
         thirdClass: partsObj?.assetType || '',
         menuCode,
         size: this.size,
-        currentPage,
+        currentPage: 1,
       });
     } else {
       await currency?.getDeptList({
@@ -174,7 +178,7 @@ class Photovoltaic extends React.Component {
         thirdClassList: [partsObj?.assetType],
         menuCode,
         size: this.size,
-        currentPage,
+        currentPage: 1,
         modularCode: 'assetMatrix',
       });
     }
@@ -210,32 +214,39 @@ class Photovoltaic extends React.Component {
 
   isRowLoaded = ({ index }) => {
     const { deptObj = {} } = this.state;
-    // console.log(index, 1)
     return !!Object.keys(deptObj || {})[index];
   };
   loadMoreRows = () => {
-    // TODO
-    // console.log(startIndex, stopIndex, 2)
-    // 加载更多数据
-    return new Promise(async (resolve) => {
-      // let res = await axios.get('houses', {
-      //   params: {
-      //     ...this.state.conditions,
-      //     cityId: this.state.city.value,
-      //     start: startIndex,
-      //     end: stopIndex
-      //   }
-      // })
-      resolve();
-      // this.setState({
-      //   total: res.body.count,
-      //   // 获取到新的数据后进行累加操作
-      //   listData: [...this.state.listData, ...res.body.list]
-      // }, () => {
-      //   // 此次加载数据已经完成
-      //   resolve()
-      // })
+    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    const { activeParts = {}, currentPage = 1 } = this.state;
+    let pageSize = currentPage + 1;
+
+    this.setState({
+      currentPage: pageSize,
     });
+    // 加载更多数据
+    if (activeParts?.code === 'E02L1') {
+      currency.getDeptZuChuanData({
+        deptNums: Object.keys(selectDeptObj),
+        thirdClass: activeParts?.code || '',
+        states: [...Object.values(activeParts?.statusObj || {})],
+        menuCode,
+        size: this.size,
+        currentPage: pageSize,
+        merge: true,
+      });
+    } else {
+      currency?.getDeptList({
+        deptNumList: Object.keys(selectDeptObj),
+        stateList: [...Object.values(activeParts?.statusObj || {})],
+        thirdClassList: [activeParts?.code],
+        menuCode,
+        size: this.size,
+        currentPage: pageSize,
+        modularCode: 'assetMatrix',
+        merge: true,
+      });
+    }
   };
 
   deptChange = (obj = {}) => {
@@ -459,6 +470,7 @@ class Photovoltaic extends React.Component {
                       dataObj={deptInfo}
                       selectAsset={selectAsset}
                       handleClick={this.handleTab.bind(this)}
+                      showKey={'DC'}
                     />
                   ) : (
                     this.renderMatrix(deptInfo)
@@ -481,11 +493,12 @@ class Photovoltaic extends React.Component {
         <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
       );
 
+    // console.log(deptObj)
     return (
       <InfiniteLoader
         isRowLoaded={this.isRowLoaded.bind(this)}
         loadMoreRows={this.loadMoreRows.bind(this)}
-        rowCount={Object.keys(selectDeptObj)?.length}
+        rowCount={Object.keys(selectDeptObj || {})?.length}
       >
         {({ onRowsRendered, registerChild }) => (
           <AutoSizer>
@@ -501,11 +514,6 @@ class Photovoltaic extends React.Component {
                 deferredMeasurementCache={cache}
                 rowCount={Object.keys(deptObj || {})?.length}
                 rowRenderer={this.renderDept.bind(this)}
-                onScroll={() => {
-                  // if (obj?.scrollHeight < obj?.clientHeight) return;
-                  // scrollObj = { ...(obj || {}) };
-                  // scrollChange();
-                }}
               />
             )}
           </AutoSizer>

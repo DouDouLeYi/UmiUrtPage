@@ -37,17 +37,20 @@ class Currency {
     });
   };
   getDeptZuChuanData = async (params = {}) => {
-    this.spinLoading = true;
-    this.deptObj = {};
-    this.assetObj = {};
-    this.activeAsset = null;
-    this.eventObj = {};
-    this.controlBoothData = []; // 控制台数据
-    this.controlBoothObj = {}; // 控制台数据
-    this.activeControlInfo = {}; // 选中的控制台数据
-    this.defaultActiveControlInfo = {};
-    this.errorMessage = '';
-    let res = await getPVString(params);
+    const { merge, ...rest } = params;
+    if (!merge) {
+      this.spinLoading = true;
+      this.deptObj = {};
+      this.assetObj = {};
+      this.activeAsset = null;
+      this.eventObj = {};
+      this.controlBoothData = []; // 控制台数据
+      this.controlBoothObj = {}; // 控制台数据
+      this.activeControlInfo = {}; // 选中的控制台数据
+      this.defaultActiveControlInfo = {};
+      this.errorMessage = '';
+    }
+    let res = await getPVString({ ...rest });
 
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
@@ -102,19 +105,22 @@ class Currency {
       { label: 'FJ_power_day', name: '日发电量', unitName: '万kWh', divisor: 10000 },
     ],
   ) => {
-    this.jiDianXianLu = keyList;
-    this.spinLoading = true;
-    this.deptObj = {};
-    this.assetObj = {};
-    this.activeAsset = null;
-    this.eventObj = {};
-    if (!isMqtt) {
-      this.controlBoothObj = {}; // 控制台数据
-      this.activeControlInfo = {}; // 选中的控制台数据
-      this.defaultActiveControlInfo = {};
+    const { merge = false, ...rest } = params;
+    if (!merge) {
+      this.jiDianXianLu = keyList;
+      this.spinLoading = true;
+      this.deptObj = {};
+      this.assetObj = {};
+      this.activeAsset = null;
+      this.eventObj = {};
+      if (!isMqtt) {
+        this.controlBoothObj = {}; // 控制台数据
+        this.activeControlInfo = {}; // 选中的控制台数据
+        this.defaultActiveControlInfo = {};
+      }
+      this.errorMessage = '';
     }
-    this.errorMessage = '';
-    let res = await getMatrixData(params);
+    let res = await getMatrixData({ ...rest });
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
         const { deptDataList = [], deptTotalValue = [], ...rest } = d;

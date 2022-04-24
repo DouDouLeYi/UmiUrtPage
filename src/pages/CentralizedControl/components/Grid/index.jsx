@@ -28,7 +28,7 @@ const ToolTipCom = (props = {}) => {
   let clickBool = false,
     clickTime = null;
   const contextValue = React.useContext(ThemeContext);
-  const { assetInfo = {}, selectAsset = '' } = props;
+  const { assetInfo = {}, selectAsset = '', showKey = '' } = props;
 
   const handleDoubleTab = () => {
     hocModal.show(
@@ -157,7 +157,7 @@ const ToolTipCom = (props = {}) => {
               : '',
         }}
       >
-        {assetInfo?.windModel || '--'}
+        {assetInfo[showKey] || '--'}
       </span>
     );
   };
@@ -211,7 +211,7 @@ const RenderSlide = (props = {}) => {
           />
         </span>
       ) : null}
-      {columnIndex ? (
+      {columnIndex && rowIndex ? (
         <ToolTipCom {...props} />
       ) : (
         <span
@@ -254,7 +254,7 @@ const GridCom = (props = {}) => {
   const cellRenderer = (obj = {}) => {
     const { columnIndex, key, rowIndex } = obj;
     const parentAsset = Object.keys(dataObj?.childObj || {})[rowIndex],
-      childList = Object.keys(dataObj?.childObj[parentAsset] || {}),
+      childList = Object.keys((dataObj?.childObj && dataObj?.childObj[parentAsset]) || {}),
       childAsset = columnIndex ? childList[columnIndex - 1] : parentAsset;
     const assetInfo =
       parentAsset === 'column'
@@ -272,27 +272,6 @@ const GridCom = (props = {}) => {
 
   return (
     <div className={styles.grid}>
-      {/*<div className={styles.grid_header}>*/}
-      {/*  {dataObj?.column?.map((t) => {*/}
-      {/*    return (*/}
-      {/*      <div*/}
-      {/*        className={styles.grid_header_slide}*/}
-      {/*        key={t?.dataIndex}*/}
-      {/*        style={{*/}
-      {/*          width: `${*/}
-      {/*            t?.dataIndex === 'title'*/}
-      {/*              ? size?.width * 0.16*/}
-      {/*              : dataObj?.indexNum > 14*/}
-      {/*              ? (size?.width * 0.84) / 14*/}
-      {/*              : (size?.width * 0.84) / (dataObj?.indexNum || 0)*/}
-      {/*          }px`,*/}
-      {/*        }}*/}
-      {/*      >*/}
-      {/*        {t?.title || ''}*/}
-      {/*      </div>*/}
-      {/*    );*/}
-      {/*  })}*/}
-      {/*</div>*/}
       <div className={styles.grid_body} ref={boxRef}>
         <AutoSizer disableHeight>
           {({ width }) => (

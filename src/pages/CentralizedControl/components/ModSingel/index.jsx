@@ -190,7 +190,7 @@ class ModSingel extends Component {
       default:
         return (
           <div className={styles.listCenter_slide_name}>
-            {isEmpty(val[obj?.label] || '')}
+            {obj?.label ? isEmpty(val[obj?.label] || '') : ''}
             {obj?.unitName ? <span>{obj?.unitName}</span> : null}
           </div>
         );
