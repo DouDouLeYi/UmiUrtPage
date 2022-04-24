@@ -252,30 +252,28 @@ class Echarts extends React.Component {
       });
       if (this.loadCureTabsMqtt) return;
       this.loadCureTabsMqtt = true;
-
       if (!Object.keys(this.loadCureTabs)?.length) return;
+
       this.loadCureTabsTimer = setTimeout(() => {
         Object.keys(this.loadCureTabs || {})?.forEach((l) => {
           const tabsSlide = this.loadCureTabs[l] || {},
             deptSlide = selectDeptObj[l] || {};
           Object.keys(tabsSlide)?.forEach((t) => {
-            if (!_loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t]) return;
-            if (selectDeptObj[l]) {
-              _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value -=
-                _loadCureTabs[l][t].value;
-              _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value +=
-                tabsSlide[t]?.value;
-            }
             _loadCureTabs[l][t].value = tabsSlide[t]?.value;
+            if (!_loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t]) return;
+            _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value -=
+              _loadCureTabs[l][t].value;
+            _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value +=
+              tabsSlide[t]?.value;
           });
         });
-        clearTimeout(this.loadCureTabsTimer);
-        this.loadCureTabsTimer = null;
-        this.loadCureTabs = {};
-        this.loadCureTabsMqtt = false;
         this.setState({
           loadCureTabs: _loadCureTabs,
         });
+        this.loadCureTabsMqtt = false;
+        this.loadCureTabs = {};
+        clearTimeout(this.loadCureTabsTimer);
+        this.loadCureTabsTimer = null;
       }, 500);
     } else if (topic === 'loadCurve') {
       res?.forEach((r) => {
