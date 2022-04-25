@@ -66,11 +66,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       ...response.otherParams,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setSelectData(
-        response?.disKey?.fn
-          ? response.disKey.fn(res?.[response?.disKey?.key] || res?.list)
-          : res?.[response?.disKey?.key] || res?.list,
-      );
+      setSelectData(res?.[response?.disKey?.key] || res?.list);
     } else {
       Message.error(res?.message ?? '系统异常');
       setSelectData([]);
@@ -80,7 +76,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
   const _handleChange = (value: valueType) => {
     onChange?.(value);
   };
-
   return (
     <Select
       {..._.omit(otherAttribute, ['rules'])}
@@ -89,15 +84,21 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       size={size}
       placeholder={placeholder || `请选择${label}`}
       disabled={isView}
+      filterOption={(input, option) => {
+        return (option?.label as string).toLowerCase().indexOf(input.toLowerCase()) >= 0;
+      }}
     >
-      {selectData.map((item) => (
-        <Option
-          value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-          key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-        >
-          {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
-        </Option>
-      ))}
+      {selectData.map((item) => {
+        return (
+          <Option
+            value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+            key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+            label={optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+          >
+            {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+          </Option>
+        );
+      })}
     </Select>
   );
 };

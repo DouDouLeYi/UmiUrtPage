@@ -1,6 +1,7 @@
 import request from '#/utils/request';
 import { s8 } from '@topology/core';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import { HttpCode } from '#/utils/contacts';
 /**
  * 点位信息列表
  * @param params
@@ -6247,10 +6248,20 @@ export async function addOrUpdateDrawInfo(params) {
  * @returns {Promise<void>}
  */
 
-export async function getDeviceInfoByStationDeptNums(params) {
-  return request('/ledger/asset/getDeviceInfoByStationDeptNums', {
-    method: 'POST',
-    data: params,
+export async function getDeviceInfoByStationDeptNums(data) {
+  return new Promise(async (resolve) => {
+    setTimeout(async () => {
+      const res = await request('/ledger/asset/getDeviceInfoByStationDeptNums', {
+        method: 'POST',
+        data,
+      });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        res.data = Object.values(res.data).reduce((acc, cur) => {
+          return acc.concat(cur);
+        }, []);
+      }
+      resolve(res);
+    }, 5000);
   });
 }
 

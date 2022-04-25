@@ -63,7 +63,6 @@ async function resolveDrop(
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
-
   if (attributeList.length > 0 && !history?.location?.query?.folderType) {
     const res = await modalRender.show({
       column: attributeList,

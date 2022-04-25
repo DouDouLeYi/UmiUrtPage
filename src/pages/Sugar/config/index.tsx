@@ -14,10 +14,11 @@ import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
 import registerNode, { clearNodes } from '../candy/plugs/registerNode';
-
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 import SingleItem from '../candy/registerComp/SingleItem';
 import ReturnButton from '../candy/registerComp/ReturnButton';
+import { getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts';
 
 // 设置部分
 export interface InitConfig {
@@ -94,7 +95,13 @@ export class UserConfig {
   public onClick = () => {};
   public scaleTimer: any = null;
   public addTimer: any = null;
-  // public tianrunObj: any = {};
+  public tianrunObj: any = {
+    deptList: [], // 部门列表
+    state: {},
+  };
+  setTianrunObj(obj: any = {}) {
+    this.tianrunObj = { ...this.tianrunObj, ...obj };
+  }
   setContext(c: ContextProps) {
     this.context = c;
   }

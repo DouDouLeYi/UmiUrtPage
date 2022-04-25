@@ -25,6 +25,7 @@ import type { Pen } from '@topology/core';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import { getDeviceInfoByStationDeptNums, listTagType } from '@/services/sugar.js';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -40,7 +41,7 @@ interface ILeftConfigPorops {
 }
 
 function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
-  const [assetList, setAssetList] = useState<any>([...SysAssembly(props.state)]);
+  const [assetList, setAssetList] = useState<any>([...SysAssembly]);
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
@@ -52,7 +53,12 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   });
 
   const onFetchConfig = async () => {
-    const array = assetList.map((n: { name: string }) => {
+    let options = {
+      deviceList: [], // 设备信息
+      listTag: [], // 点位列表
+    };
+    if (props?.state?.deptNum) options = await onFetchList();
+    const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {
           ...n,
@@ -67,9 +73,57 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           list: iconfontConfig(iconConfig.dianwang),
         };
       }
+      if (n.name === '天润电气组件' && props?.state?.deptNum) {
+        n.list.forEach((v) => {
+          v.data.attributeList = [
+            {
+              type: 'select',
+              label: '设备编号',
+              id: 'deviceId',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入设备编号' }],
+                showSearch: true,
+              },
+              defaultValue: true,
+              optionsProps: {
+                label: 'assetname',
+                value: 'assetnum',
+              },
+              options: options.deviceList,
+            },
+            {
+              type: 'select',
+              label: '点位名称',
+              id: 'tagName',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入点位名称' }],
+                showSearch: true,
+              },
+              defaultValue: true,
+              options: options.listTag,
+              optionsProps: {
+                label: 'tagDesc',
+                value: 'tag',
+              },
+            },
+          ];
+        });
+        return n;
+      }
       return n;
     });
     setAssetList(array);
+  };
+  const onFetchList = async () => {
+    let deviceList = [], // 设备信息
+      listTag = []; // 点位列表
+    const [res, res1] = await Promise.all([
+      getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || null] }),
+      listTagType(),
+    ]);
+    if (res?.statusCode === HttpCode.SUCCESS) deviceList = res.data;
+    if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
+    return { deviceList, listTag };
   };
   React.useEffect(() => {
     onFetchConfig();
