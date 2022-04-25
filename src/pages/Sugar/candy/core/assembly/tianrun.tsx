@@ -1,3 +1,4 @@
+import { s8 } from '@topology/core';
 import hardPlatenConf from './CompSettingConf/hardPaten';
 export default [
   {
@@ -303,19 +304,351 @@ export default [
       batchaddPens: true,
       data: {},
       initialValue: {
-        stepId: [
-          {
-            backgroundColor: 'red',
-          },
-        ],
+        stepId: [{}],
         colNum: 2,
-        colSpacing: 18,
-        rowSpacing: 18,
-        height: 50,
-        width: 200,
+        colSpacing: 31,
+        rowSpacing: 23,
+        height: 29,
+        width: 179,
         bcKey: 'status',
         justifyContent: 'center',
         isBorder: true,
+        hasIcon: true,
+      },
+      staticParams: {
+        modalWidth: '50%',
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '一行几列',
+          id: 'colNum',
+          otherAttribute: {
+            rules: [{ required: true, message: '一行几列必须' }],
+          },
+        },
+        {
+          type: 'br',
+          id: s8(),
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'br',
+          id: s8(),
+        },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        /* {
+          type: 'input',
+          label: '背景取值key',
+          id: 'bcKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '背景取值key必须' }],
+          },
+        }, */
+        {
+          type: 'table',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          columns: [
+            {
+              name: '文本',
+              code: 'rightText',
+              width: 100,
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
+            },
+            {
+              name: '状态值',
+              code: 'status',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '状态值必须' }],
+              },
+            },
+            /*  {
+              name: '背景颜色',
+              code: 'backgroundColor',
+              type: 'trcolor',
+              otherAttribute: {
+                size: 'small',
+                rules: [{ required: true, message: '背景颜色必须' }],
+              },
+            }, */
+            {
+              name: '设备编号',
+              code: 'deviceId',
+              type: 'trselect',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+                size: 'small',
+                options: [
+                  {
+                    label: '测试',
+                    value: 'test',
+                  },
+                  {
+                    label: 'cshiw2',
+                    value: 'cshiw2',
+                  },
+                ],
+              },
+            },
+            {
+              name: '点位名称',
+              code: 'tagName',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
+            },
+          ],
+        },
+      ],
+      preAttributeList: [
+        {
+          label: '文本',
+          id: 'rightText',
+          type: 'input',
+          key: 'rightText',
+          placeholder: '请输入文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '文本必须' }],
+          },
+        },
+        {
+          label: '状态值',
+          id: 'status',
+          type: 'input',
+          placeholder: '请输入状态',
+          key: 'status',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态值必须' }],
+          },
+        },
+        /* {
+          label: '背景颜色',
+          id: 'backgroundColor',
+          type: 'trcolor',
+          placeholder: '请输入背景颜色',
+          key: 'backgroundColor',
+          otherAttribute: {
+            rules: [{ required: true, message: '背景颜色必须' }],
+          },
+        }, */
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'br',
+          id: s8(),
+        },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '设备编号',
+          id: 'deviceId',
+          otherAttribute: {
+            rules: [{ required: true, message: '设备编号必须' }],
+            size: 'small',
+            options: [
+              {
+                label: '测试',
+                value: 'test',
+              },
+              {
+                label: 'cshiw2',
+                value: 'cshiw2',
+              },
+            ],
+          },
+        },
+        {
+          type: 'input',
+          label: '点位名称',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入点位名称' }],
+          },
+          id: 'tagName',
+        },
+      ],
+    },
+  },
+  {
+    name: '硬压板',
+    icon: 'sugar-a-Group16631',
+    type: 'react',
+    iconFamily: 'sugar',
+    // data: {
+    //   isCompFromConf: true,
+    //   conf: hardPlatenConf,
+    // },
+    data: {
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 50,
+      },
+      name: 'singleitem',
+      cname: '列表列',
+      batchaddPens: true,
+      data: {},
+      initialValue: {
+        stepId: [
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+          {
+            rightText: '装置检修',
+            status: '3',
+          },
+        ],
+        colNum: 2,
+        colSpacing: 31,
+        rowSpacing: 23,
+        height: 29,
+        width: 179,
+        bcKey: 'status',
+        justifyContent: 'center',
+        isBorder: true,
+        headerTitle: '硬压板',
+        hasIcon: true,
       },
       staticParams: {
         modalWidth: '50%',
@@ -371,6 +704,7 @@ export default [
           id: 'justifyContent',
           otherAttribute: {
             rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
           },
           options: [
             {
@@ -390,6 +724,16 @@ export default [
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            disabled: true,
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
           },
         },
         /* {
@@ -401,9 +745,17 @@ export default [
           },
         }, */
         {
+          type: 'input',
+          label: '标题',
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
           type: 'table',
           id: 'stepId',
-          label: 'table数据:',
+          label: '配置项数据:',
           span: 24,
           columns: [
             {
@@ -423,13 +775,325 @@ export default [
                 rules: [{ required: true, message: '状态值必须' }],
               },
             },
-            {
+            /* {
               name: '背景颜色',
               code: 'backgroundColor',
               type: 'trcolor',
               otherAttribute: {
                 size: 'small',
                 rules: [{ required: true, message: '背景颜色必须' }],
+              },
+            }, */
+            {
+              name: '设备编号',
+              code: 'deviceId',
+              type: 'trselect',
+              otherAttribute: {
+                rules: [{ required: true, message: '设备编号必须' }],
+                size: 'small',
+                options: [
+                  {
+                    label: '测试',
+                    value: 'test',
+                  },
+                  {
+                    label: 'cshiw2',
+                    value: 'cshiw2',
+                  },
+                ],
+              },
+            },
+            {
+              name: '点位名称',
+              code: 'tagName',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '点位名称必须' }],
+              },
+            },
+          ],
+        },
+      ],
+      preAttributeList: [
+        {
+          label: '文本',
+          id: 'rightText',
+          type: 'input',
+          key: 'rightText',
+          placeholder: '请输入文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '文本必须' }],
+          },
+        },
+        {
+          label: '状态值',
+          id: 'status',
+          type: 'input',
+          placeholder: '请输入状态',
+          key: 'status',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态值必须' }],
+          },
+        },
+        /* {
+          label: '背景颜色',
+          id: 'backgroundColor',
+          type: 'trcolor',
+          placeholder: '请输入背景颜色',
+          key: 'backgroundColor',
+          otherAttribute: {
+            rules: [{ required: true, message: '背景颜色必须' }],
+          },
+        }, */
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'br',
+          id: s8(),
+        },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '设备编号',
+          id: 'deviceId',
+          otherAttribute: {
+            rules: [{ required: true, message: '设备编号必须' }],
+            size: 'small',
+            options: [
+              {
+                label: '测试',
+                value: 'test',
+              },
+              {
+                label: 'cshiw2',
+                value: 'cshiw2',
+              },
+            ],
+          },
+        },
+        {
+          type: 'input',
+          label: '点位名称',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入点位名称' }],
+          },
+          id: 'tagName',
+        },
+      ],
+    },
+  },
+  {
+    name: '软压板',
+    icon: 'sugar-a-Group1662-1',
+    type: 'react',
+    iconFamily: 'sugar',
+    data: {
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 50,
+      },
+      name: 'singleitem',
+      cname: '列表列',
+      batchaddPens: true,
+      data: {},
+      initialValue: {
+        stepId: [
+          {
+            rightText: '装置检修',
+            status: '1',
+          },
+          {
+            rightText: '装置检修',
+            status: '2',
+          },
+          {
+            rightText: '装置检修',
+            status: '1',
+          },
+          {
+            rightText: '装置检修',
+            status: '2',
+          },
+          {
+            rightText: '装置检修',
+            status: '1',
+          },
+          {
+            rightText: '装置检修',
+            status: '2',
+          },
+          {
+            rightText: '装置检修',
+            status: '1',
+          },
+          {
+            rightText: '装置检修',
+            status: '2',
+          },
+        ],
+        colNum: 2,
+        colSpacing: 31,
+        rowSpacing: 23,
+        height: 29,
+        width: 179,
+        bcKey: 'status',
+        justifyContent: 'center',
+        isBorder: true,
+        headerTitle: '软压板',
+        hasIcon: true,
+      },
+      staticParams: {
+        modalWidth: '50%',
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '一行几列',
+          id: 'colNum',
+          otherAttribute: {
+            rules: [{ required: true, message: '一行几列必须' }],
+          },
+        },
+        {
+          type: 'br',
+          id: 'xx',
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'switch',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            disabled: true,
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '标题',
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'table',
+          id: 'stepId',
+          label: '配置项数据:',
+          span: 24,
+          columns: [
+            {
+              name: '文本',
+              code: 'rightText',
+              width: 100,
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
+            },
+            {
+              name: '状态值',
+              code: 'status',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '状态值必须' }],
               },
             },
             {
@@ -484,16 +1148,6 @@ export default [
           },
         },
         {
-          label: '背景颜色',
-          id: 'backgroundColor',
-          type: 'trcolor',
-          placeholder: '请输入背景颜色',
-          key: 'backgroundColor',
-          otherAttribute: {
-            rules: [{ required: true, message: '背景颜色必须' }],
-          },
-        },
-        {
           type: 'select',
           label: '内容对齐方式',
           id: 'justifyContent',
@@ -512,9 +1166,22 @@ export default [
           ],
         },
         {
+          type: 'br',
+          id: s8(),
+        },
+        {
           type: 'switch',
           label: '是否存在边框',
           id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在图标',
+          id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
@@ -548,16 +1215,6 @@ export default [
           id: 'tagName',
         },
       ],
-    },
-  },
-  {
-    name: '硬压板',
-    icon: 'sugar-a-Group16631',
-    type: 'react',
-    iconFamily: 'sugar',
-    data: {
-      isCompFromConf: true,
-      conf: hardPlatenConf,
     },
   },
 ];

@@ -5,7 +5,6 @@ import styles from './index.less';
 import { getIcon } from '@/services/sugar';
 import { AlertResult } from '#/utils/contacts';
 
-interface IIconCompClassProps {}
 interface IIconComp {
   onPress: Function;
 }
@@ -50,7 +49,7 @@ function IconComp(props: IIconComp) {
 }
 
 class IconCompClass {
-  show = (params: IIconCompClassProps, key: string) => {
+  show = (params: any, key: string) => {
     return new Promise((resolve) => {
       if (!key) {
         return;

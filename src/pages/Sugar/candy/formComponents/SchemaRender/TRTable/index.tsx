@@ -185,18 +185,27 @@ const TRTable = (props: PropsType) => {
               />
               {!hideAction && !isView && (
                 <section className={styles.footerwrap}>
-                  <Select
-                    value={count}
-                    style={{ width: '60px' }}
-                    onChange={(value) => setCount(value)}
-                    size="small"
-                  >
-                    {_getOptions()}
-                  </Select>
-                  <span className={styles.addButton} onClick={addItem}>
-                    <PlusCircleOutlined className={styles.addIcon} />
-                    继续添加
-                  </span>
+                  <div className={styles.footerwrap_left}>
+                    <Select
+                      value={count}
+                      style={{ width: '60px' }}
+                      onChange={(value) => setCount(value)}
+                      size="small"
+                    >
+                      {_getOptions()}
+                    </Select>
+                    <span className={styles.addButton} onClick={addItem}>
+                      <PlusCircleOutlined className={styles.addIcon} />
+                      继续添加
+                    </span>
+                  </div>
+                  <div>
+                    总共
+                    <strong style={{ color: 'red' }}>
+                      {form.getFieldValue(props.id)?.length || 0}
+                    </strong>
+                    条
+                  </div>
                 </section>
               )}
             </section>

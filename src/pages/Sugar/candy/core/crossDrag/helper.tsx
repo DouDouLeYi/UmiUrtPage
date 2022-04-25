@@ -1,5 +1,20 @@
 import _ from 'lodash';
 
+const titleConf = {
+  text: '',
+  rect: {
+    width: 160,
+    height: 30,
+  },
+  name: 'text',
+  width: 176,
+  height: 33,
+  data: {},
+  lineWidth: 1,
+  fontSize: '20',
+  textAlign: 'left',
+  textColor: '#ffffff',
+};
 /**
  *
  * @param values form表单数据
@@ -29,13 +44,17 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
     // X = x + 宽* 1 + 列间距* 1
     const X = x + colNum * (values.width + values.colSpacing || 0);
     el.forEach((s, rowNum) => {
-      const Y = y + rowNum * (values.height + values.rowSpacing);
+      let Y: number = y + rowNum * (values.height + values.rowSpacing || 0);
+      if (values?.headerTitle) {
+        Y = y + rowNum * (values.height + values.rowSpacing) + 50;
+      }
       finalList.push({
         data: {
           ...s,
           justifyContent: values.justifyContent,
           isBorder: values.isBorder,
           isBorderBottom: values.isBorderBottom,
+          hasIcon: values?.hasIcon,
         },
         name: 'singleitem',
         id: s.pointId,
@@ -50,5 +69,8 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
       });
     });
   });
-  return finalList;
+  if (values?.headerTitle) {
+    return [{ ...titleConf, x, y, text: values?.headerTitle }, ...finalList];
+  }
+  return [...finalList];
 };
