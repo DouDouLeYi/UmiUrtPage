@@ -123,7 +123,7 @@ class CenterMonitor extends TRTabsBaseComponent {
                 onClick={this.childAssetChange.bind(this, slide)}
               >
                 {slide?.listInfo?.map((l) => {
-                  if (l?.label === 'statusDesc')
+                  if (l?.label === 'status')
                     return (
                       <div
                         className={styles.cbl_slide_status}
@@ -144,7 +144,10 @@ class CenterMonitor extends TRTabsBaseComponent {
                     );
                   return (
                     <div key={l?.label} className={styles.cbl_slide_text}>
-                      {slide[l?.label] || l}
+                      <div className={styles.cst_name}>
+                        {l?.name || ''}({l?.unitName || ''})
+                      </div>
+                      <div className={styles.cst_val}>{slide[l?.label] || '- -'}</div>
                     </div>
                   );
                 })}
