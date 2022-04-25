@@ -38,4 +38,6 @@ export interface Iprops extends formpRrops {
   formContext: 'edit' | 'preview';
   form: FormInstance;
   otherAttribute?: OtherAttribute;
+  span?: number;
+  type?: string;
 }

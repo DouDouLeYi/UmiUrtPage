@@ -8,7 +8,7 @@ import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
-import { Tabs, Collapse, Tooltip, Popconfirm } from 'antd';
+import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
 import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig, iconConfig } from '@/services/sugar.js';
@@ -43,6 +43,7 @@ interface ILeftConfigPorops {
 function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const [assetList, setAssetList] = useState<any>([...SysAssembly]);
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
+  const [loading, setLoading] = useState<boolean>(false);
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
@@ -57,7 +58,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       deviceList: [], // 设备信息
       listTag: [], // 点位列表
     };
-    if (props?.state?.deptNum) options = await onFetchList();
+    if (props?.state?.deptNum) options = await onFetchOptions();
     const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {
@@ -114,13 +115,15 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     });
     setAssetList(array);
   };
-  const onFetchList = async () => {
+  const onFetchOptions = async () => {
     let deviceList = [], // 设备信息
       listTag = []; // 点位列表
+    setLoading(true);
     const [res, res1] = await Promise.all([
       getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || null] }),
       listTagType(),
     ]);
+    setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) deviceList = res.data;
     if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
     return { deviceList, listTag };
@@ -154,7 +157,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     return (
       <div className={'folder_tabpan_header'}>
         <div>
-          <i className={`schemaform iconfont icon-wenjianjia`} title={'修改组件'} />
+          <i className={`schemaform iconfont icon-wenjianjia`} title={'修改组件'} />{' '}
           <Tooltip title={folder}>
             <span
               style={{
@@ -292,45 +295,51 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   return (
     <Tabs defaultActiveKey="1" className={styles.baseTabs} onChange={changeTabs}>
       <TabPane tab="系统组件" key="1">
-        <div className={styles.ly_left_render}>
-          {assetList.map((m) => {
-            const isExpand = expandObj[m.name] ?? false;
-            return (
-              <div className={styles.ly_left_render_group} key={m.name}>
-                <div
-                  className={styles.ly_left_render_group_header}
-                  onClick={() => {
-                    onExpandClick(m.name, isExpand);
-                  }}
-                >
-                  <i className="iconfont icon-cube" />
-                  <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
-                  <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
+        <Spin spinning={loading}>
+          <div className={styles.ly_left_render}>
+            {assetList.map((m) => {
+              const isExpand = expandObj[m.name] ?? false;
+              return (
+                <div className={styles.ly_left_render_group} key={m.name}>
+                  <div
+                    className={styles.ly_left_render_group_header}
+                    onClick={() => {
+                      onExpandClick(m.name, isExpand);
+                    }}
+                  >
+                    <i className="iconfont icon-cube" />
+                    <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
+                    <i
+                      className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`}
+                    />
+                  </div>
+                  <div className={styles.ly_left_render_group_list}>
+                    {true === isExpand
+                      ? m?.list.map((n: AssemblyItemProps) => {
+                          return (
+                            <div
+                              key={n.icon}
+                              // @ts-ignore
+                              {...dragEventResolve(n)}
+                              className={styles.ly_left_render_group_list_item}
+                            >
+                              <i
+                                className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${
+                                  n.icon
+                                }`}
+                                title={n.name}
+                              />
+                            </div>
+                          );
+                        })
+                      : null}
+                  </div>
                 </div>
-                <div className={styles.ly_left_render_group_list}>
-                  {true === isExpand
-                    ? m?.list.map((n: AssemblyItemProps) => {
-                        return (
-                          <div
-                            key={n.icon}
-                            // @ts-ignore
-                            {...dragEventResolve(n)}
-                            className={styles.ly_left_render_group_list_item}
-                          >
-                            <i
-                              className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
-                              title={n.name}
-                            />
-                          </div>
-                        );
-                      })
-                    : null}
-                </div>
-              </div>
-            );
-          })}
-          <div style={{ height: '60px' }} />
-        </div>
+              );
+            })}
+            <div style={{ height: '60px' }} />
+          </div>
+        </Spin>
       </TabPane>
       <TabPane tab="我的组件" key="2">
         <div className={styles.cutom_tabPane}>

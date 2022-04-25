@@ -1,10 +1,19 @@
 import { Fragment, useEffect, useState, useRef } from 'react';
-import { ArrowsAltOutlined, MinusOutlined, PlusOutlined, DownOutlined } from '#/utils/antdIcons.js';
+import {
+  ArrowsAltOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  DownOutlined,
+  ShrinkOutlined,
+} from '#/utils/antdIcons.js';
 import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { Menu, Dropdown } from 'antd';
 import { UserConfig, highlightPen } from './helper';
 import type { Options, Pen } from '@topology/core';
+import BaseComponent from '../BaseComponent';
+import type { Iprops } from '../../helper';
+import { useDebounceFn } from 'ahooks';
 
 const config = new UserConfig();
 
@@ -15,8 +24,18 @@ interface ITRCanvasProps {
   canvasOptions: Options;
 }
 
-export default function TRCanvas(props: ITRCanvasProps) {
+export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   const [scaleNum, setScaleNum] = useState(1);
+  const [visibility, setVisibility] = useState(false);
+  const [pageProps, setPageProps] = useState<Iprops & ITRCanvasProps>(props);
+  const [spanProps] = useState<number>(props?.span || 24);
+  const { run } = useDebounceFn(
+    () => {
+      // config.onCenterView();
+      config?.topology?.resize();
+    },
+    { wait: 500 },
+  );
   useEffect(() => {
     emitter.addListener('TRCanvas_highlight', callback);
     return () => {
@@ -70,32 +89,44 @@ export default function TRCanvas(props: ITRCanvasProps) {
     };
   }, []);
   return (
-    <div className={styles.container}>
-      <div
-        ref={cRef}
-        id="canvasContainer"
-        className={styles.canvasContainer}
-        style={{ width: `100%`, height: 'calc(100% - 45px)' }}
-      />
-      <div className={styles.actionBar}>
-        <ArrowsAltOutlined style={{ cursor: 'pointer' }} onClick={() => {}} />
-        <MinusOutlined
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            config.onReduce();
-          }}
+    <BaseComponent {...pageProps}>
+      <div className={styles.container}>
+        <div
+          ref={cRef}
+          id="canvasContainer"
+          className={styles.canvasContainer}
+          style={{ width: `100%`, height: 'calc(100% - 45px)' }}
         />
-        <PlusOutlined
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            config.onPlus();
-          }}
-        />
-        <span>{(scaleNum * 100).toFixed()}%</span>
-        <Dropdown overlay={menu}>
-          <DownOutlined style={{ cursor: 'pointer' }} />
-        </Dropdown>
+        <div className={styles.actionBar}>
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              emitter.emit('globalHide', visibility, props?.otherAttribute?.emitId || '');
+              setVisibility(!visibility);
+              setPageProps({ ...props, span: visibility ? spanProps : 24 });
+              run();
+            }}
+          >
+            {visibility ? <ArrowsAltOutlined /> : <ShrinkOutlined />}
+          </div>
+          <MinusOutlined
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              config.onReduce();
+            }}
+          />
+          <PlusOutlined
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              config.onPlus();
+            }}
+          />
+          <span style={{ width: '35px' }}>{(scaleNum * 100).toFixed()}%</span>
+          <Dropdown overlay={menu}>
+            <DownOutlined style={{ cursor: 'pointer' }} />
+          </Dropdown>
+        </div>
       </div>
-    </div>
+    </BaseComponent>
   );
 }

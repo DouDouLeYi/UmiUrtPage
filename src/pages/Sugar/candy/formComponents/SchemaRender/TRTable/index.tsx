@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
@@ -12,12 +12,14 @@ import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { SelectComp as TRSelect } from '../TRSelect';
 import { ColorComp as TRColor } from '../TRColor';
+import BaseComponent from '../BaseComponent';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
 }
 interface PropsType extends Iprops {
+  rowKey: string;
   otherData: Record<string, any>;
   otherTableAttribute: ITRTableProps;
   onChangeOtherData: (param: Record<string, any>) => void;
@@ -33,7 +35,22 @@ const TRTable = (props: PropsType) => {
   const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
   const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
+  const [visibility, setVisibility] = useState(true);
+  const [pageProps, setPageProps] = useState<PropsType>(props);
+  const [spanProps] = useState<number>(props?.span || 24);
   const isView = formContext === 'preview';
+  React.useEffect(() => {
+    emitter.addListener('globalHide', callback);
+    return () => {
+      emitter.removeListener('globalHide', callback);
+    };
+  }, []);
+  const callback = (flag: boolean, emitId: string) => {
+    if (props?.otherAttribute?.emitId === emitId) {
+      setPageProps({ ...props, span: flag ? spanProps : 0 });
+      setVisibility(flag);
+    }
+  };
   const _renderComp = (column: RecordType['column']) => {
     const { type, otherAttribute = {}, name = '' } = column;
     switch (type) {
@@ -121,98 +138,94 @@ const TRTable = (props: PropsType) => {
     return optionList;
   }
   return (
-    <React.Fragment>
-      <p
-        style={{
-          color: '#888e95',
-          fontSize: '12px',
-        }}
-      >
-        {label}
-      </p>
-      <Form.List name={props.id}>
-        {(fields: FormListFieldData[], opts: FormListOperation) => {
-          let columns: any[] = props.columns ?? [];
-          if (props.formContext === 'edit' && columns.length > 0) {
-            if (!hideOperationCol) {
-              columns = [
-                ...columns,
-                { lock: true, width: 40, code: 'operationDel', align: 'center' },
-              ];
-            }
-          }
-          return (
-            <section>
-              <AntdBaseTable
-                className={styles.table_list}
-                columns={columns}
-                dataSource={fields ?? []}
-                defaultColumnWidth={200}
-                pagination={false}
-                useVirtual={true}
-                style={{ height: 200, overflow: 'auto' }}
-                components={{
-                  Cell: (record: PropsWithChildren<RecordType>) => {
-                    return (
-                      <td {...(record?.tdProps || {})}>
-                        {' '}
-                        {onRenderComponent(record, fields, opts)}
-                      </td>
-                    );
-                  },
-                  Row: ({ rowIndex, trProps }) => {
-                    return (
-                      <tr
-                        {...trProps}
-                        onMouseMove={() => {
-                          emitter.emit(
-                            'TRCanvas_highlight',
-                            form.getFieldValue(props.id)?.[rowIndex],
-                            props?.otherAttribute?.emitId || '',
-                          );
-                        }}
-                        onMouseLeave={() => {
-                          emitter.emit(
-                            'TRCanvas_highlight',
-                            -1,
-                            props?.otherAttribute?.emitId || '',
-                          );
-                        }}
-                      />
-                    );
-                  },
-                }}
-              />
-              {!hideAction && !isView && (
-                <section className={styles.footerwrap}>
-                  <div className={styles.footerwrap_left}>
-                    <Select
-                      value={count}
-                      style={{ width: '60px' }}
-                      onChange={(value) => setCount(value)}
-                      size="small"
-                    >
-                      {_getOptions()}
-                    </Select>
-                    <span className={styles.addButton} onClick={addItem}>
-                      <PlusCircleOutlined className={styles.addIcon} />
-                      继续添加
-                    </span>
-                  </div>
-                  <div>
-                    总共
-                    <strong style={{ color: 'red' }}>
-                      {form.getFieldValue(props.id)?.length || 0}
-                    </strong>
-                    条
-                  </div>
+    <>
+      {visibility ? (
+        <BaseComponent {...pageProps}>
+          <Form.List name={props.id}>
+            {(fields: FormListFieldData[], opts: FormListOperation) => {
+              let columns: any[] = props.columns ?? [];
+              if (props.formContext === 'edit' && columns.length > 0) {
+                if (!hideOperationCol) {
+                  columns = [
+                    ...columns,
+                    { lock: true, width: 40, code: 'operationDel', align: 'center' },
+                  ];
+                }
+              }
+              return (
+                <section>
+                  <AntdBaseTable
+                    className={styles.table_list}
+                    columns={columns}
+                    dataSource={fields ?? []}
+                    defaultColumnWidth={200}
+                    pagination={false}
+                    useVirtual={true}
+                    style={{ height: 200, overflow: 'auto' }}
+                    components={{
+                      Cell: (record: PropsWithChildren<RecordType>) => {
+                        return (
+                          <td {...(record?.tdProps || {})}>
+                            {' '}
+                            {onRenderComponent(record, fields, opts)}
+                          </td>
+                        );
+                      },
+                      Row: ({ rowIndex, trProps }) => {
+                        return (
+                          <tr
+                            {...trProps}
+                            onMouseMove={() => {
+                              emitter.emit(
+                                'TRCanvas_highlight',
+                                form.getFieldValue(props.id)?.[rowIndex],
+                                props?.otherAttribute?.emitId || '',
+                              );
+                            }}
+                            onMouseLeave={() => {
+                              emitter.emit(
+                                'TRCanvas_highlight',
+                                -1,
+                                props?.otherAttribute?.emitId || '',
+                              );
+                            }}
+                          />
+                        );
+                      },
+                    }}
+                  />
+                  {!hideAction && !isView && (
+                    <section className={styles.footerwrap}>
+                      <div className={styles.footerwrap_left}>
+                        <Select
+                          value={count}
+                          style={{ width: '60px' }}
+                          onChange={(value) => setCount(value)}
+                          size="small"
+                        >
+                          {_getOptions()}
+                        </Select>
+                        <span className={styles.addButton} onClick={addItem}>
+                          <PlusCircleOutlined className={styles.addIcon} />
+                          继续添加
+                        </span>
+                      </div>
+                      <div>
+                        总共
+                        <strong style={{ color: 'red' }}>
+                          {form.getFieldValue(props.id)?.length || 0}
+                        </strong>
+                        条
+                      </div>
+                    </section>
+                  )}
                 </section>
-              )}
-            </section>
-          );
-        }}
-      </Form.List>
-    </React.Fragment>
+              );
+            }}
+          </Form.List>
+        </BaseComponent>
+      ) : null}
+    </>
   );
 };
 

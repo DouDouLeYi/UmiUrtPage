@@ -25,11 +25,11 @@ interface CrossDragProps {
 
 async function resolveDrop(
   item: AssemblyItemProps,
-  e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
   y: number,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  dbclick: boolean = false,
+  _dbclick: boolean = false,
 ) {
   const canvas = getCanvas();
   // @ts-ignore
@@ -175,7 +175,7 @@ async function resolveCutomDrop(
   }, []);
 
   const emitId = s8();
-  const a = {
+  const customObj = {
     column: [
       {
         type: 'trCanvas',
@@ -183,27 +183,21 @@ async function resolveCutomDrop(
         label: 'IOT相关:',
         span: 8,
         pens: deepPens,
-        canvasOptions: {
-          activeColor: '#808080',
-          background: '#ffffff',
-          color: '#808080',
-          hoverColor: '#808080',
-          textColor: '#808080',
-          locked: 1,
-        },
+        canvasOptions: {},
         otherAttribute: {
           emitId: emitId,
         },
       },
       {
         type: 'table',
-        id: 'TRCanvasId',
+        id: 'canvasTable',
         label: 'IOT相关:',
         span: 16,
         operation: 'partition',
         hideAction: true,
         otherAttribute: {
           emitId: emitId,
+          globalHide: true,
         },
         otherTableAttribute: {
           hideOperationCol: true,
@@ -230,20 +224,20 @@ async function resolveCutomDrop(
       },
     ],
     initialValue: {
-      TRCanvasId: initialValue,
+      canvasTable: initialValue,
     },
     staticParams: {
       modalWidth: '800px',
     },
   };
 
-  const res = await modalRender.show(a);
-  if ((res as any).index === 0) return;
+  const res: any = await modalRender.show(customObj);
+  if (res.index === 0 && res.data.canvasTable) return;
   const trPen = deepPens.map((v) => {
     const pen = deepClone(v);
     pen.data = {
       ...pen.data,
-      ...(res as any).data.TRCanvasId.find((v: { pid: any }) => v.pid === pen.id),
+      ...res.data.canvasTable.find((v: { pid: any }) => v.pid === pen.id),
     };
     return pen;
   });

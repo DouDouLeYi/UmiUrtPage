@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Col, Form, Row } from 'antd';
 import styles from './index.less';
 import { Assembly_FILIATION } from './helper';
+import emitter from '#/utils/events.js';
 
 export type FormContextProps = 'edit' | 'preview';
 
@@ -87,22 +88,7 @@ const FormComponents = React.forwardRef(
         <Form name={'base'} form={form} layout={'vertical'}>
           <Row>
             {props.column.map((n) => {
-              return (
-                <Col
-                  key={n.id}
-                  className={styles.form_cell}
-                  span={
-                    n.span
-                      ? n.span
-                      : props.formContext === 'preview' || ['table'].includes(n.type)
-                      ? 24
-                      : 12
-                  }
-                  style={{ paddingRight: '10px', paddingLeft: '10px' }}
-                >
-                  {_onRenderSchema(n)}
-                </Col>
-              );
+              return _onRenderSchema(n);
             })}
           </Row>
         </Form>

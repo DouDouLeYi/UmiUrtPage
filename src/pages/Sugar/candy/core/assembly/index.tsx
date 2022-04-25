@@ -1,6 +1,7 @@
 export { default as SysAssembly } from './sysAssembly';
 
 export interface AssemblyItemDataProps {
+  conf: any[];
   name: string;
   rect: { height: number; width: number };
   text: string;

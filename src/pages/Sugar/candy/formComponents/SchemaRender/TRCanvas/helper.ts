@@ -78,12 +78,12 @@ export class UserConfig {
   // 缩小
   onReduce() {
     const scale = this.topology?.store.data.scale ?? 1;
-    this.topology?.scale(scale - 0.2);
+    this.topology?.scale(scale - 0.1);
   }
   // 放大
   onPlus() {
     const scale = this.topology?.store.data.scale ?? 1;
-    this.topology?.scale(scale + 0.2);
+    this.topology?.scale(scale + 0.1);
   }
 }
 
