@@ -55,10 +55,10 @@ class CenterMonitor extends TRTabsBaseComponent {
   childAssetChange = (obj = {}) => {
     const { breadcrumb = {}, activeChildAsset = {}, showAsset = {} } = this.state;
     let _breadcrumb = { ...breadcrumb },
-      isZc = obj?.assetType !== 'E02L1',
+      isZc = obj?.thirdclass !== 'E02L1',
       isExist = obj?.assetNum === activeChildAsset?.assetNum;
-    if (isExist) delete _breadcrumb[obj?.assetType];
-    else _breadcrumb[obj?.assetType] = obj?.assetName || '';
+    if (isExist) delete _breadcrumb[obj?.thirdclass];
+    else _breadcrumb[obj?.thirdclass] = obj?.assetName || '';
     this.setState(
       {
         activeChildAsset: isExist ? {} : { ...obj },
@@ -172,8 +172,10 @@ class CenterMonitor extends TRTabsBaseComponent {
   };
 
   render() {
-    const { showAsset = {} } = this.state,
-      isZc = showAsset?.assetNum && showAsset?.thirdClass !== 'E02L1';
+    const { showAsset = {}, assetChildObj = {} } = this.state,
+      isZc =
+        (showAsset?.assetNum && showAsset?.thirdClass !== 'E02L1') ||
+        Object.keys(assetChildObj)?.length;
     return (
       <div className={`${styles.centerContainer} ${isZc ? styles.centerContainernoPad : ''}`}>
         {showAsset?.assetNum ? (
