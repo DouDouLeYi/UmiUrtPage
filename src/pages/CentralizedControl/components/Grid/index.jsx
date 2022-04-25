@@ -153,7 +153,7 @@ const ToolTipCom = (props = {}) => {
         style={{
           background:
             selectAsset && selectAsset === assetInfo?.assetNum
-              ? `${REVEAL_DATA[assetInfo?.status]?.tColor}40` || '#ffffff40'
+              ? `${REVEAL_DATA[assetInfo?.status]?.color}40` || '#ffffff40'
               : '',
         }}
       >
@@ -201,7 +201,7 @@ const RenderSlide = (props = {}) => {
         <span
           className={styles.first_c}
           style={{
-            background: `${REVEAL_DATA[assetInfo?.status]?.tColor || '#ffffff'}50`,
+            background: `${REVEAL_DATA[assetInfo?.status]?.color || '#ffffff'}30`,
             opacity: textOpacity,
           }}
         >

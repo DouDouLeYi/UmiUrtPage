@@ -70,10 +70,10 @@ class Photovoltaic extends React.Component {
     });
   };
 
-  setDeptObj = () => {
+  setDeptObj = (bool = false) => {
     const { selectDeptObj = {} } = this.props;
     let _deptObj = {},
-      deptObj = this.state?.deptObj || {},
+      deptObj = bool ? {} : this.state?.deptObj || {},
       selectDeptKeys = Object.keys(selectDeptObj || {});
     if (this.isAll) {
       selectDeptKeys?.forEach((d) => {
@@ -141,7 +141,7 @@ class Photovoltaic extends React.Component {
       });
     }
     this.handleTab();
-    let deptObj = await this.setDeptObj();
+    let deptObj = await this.setDeptObj(true);
     this.setState({
       contentLoading: false,
       isChoice: true,

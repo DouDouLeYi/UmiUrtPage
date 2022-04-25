@@ -118,7 +118,7 @@ class CenterMonitor extends TRTabsBaseComponent {
                     : ''
                 }`}
                 style={{
-                  borderColor: REVEAL_DATA[slide?.status]?.tColor,
+                  borderColor: REVEAL_DATA[slide?.status]?.color,
                 }}
                 onClick={this.childAssetChange.bind(this, slide)}
               >
@@ -129,8 +129,8 @@ class CenterMonitor extends TRTabsBaseComponent {
                         className={styles.cbl_slide_status}
                         key={l?.label}
                         style={{
-                          background: `${REVEAL_DATA[slide?.status]?.tColor}40`,
-                          color: REVEAL_DATA[slide?.status]?.tColor,
+                          background: `${REVEAL_DATA[slide?.status]?.color}40`,
+                          color: REVEAL_DATA[slide?.status]?.color,
                         }}
                       >
                         {slide?.statusDesc || ''}

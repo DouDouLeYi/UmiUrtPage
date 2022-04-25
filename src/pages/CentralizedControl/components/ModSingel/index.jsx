@@ -178,8 +178,8 @@ class ModSingel extends Component {
           <div
             className={styles.listCenter_slide_status}
             style={{
-              background: `${REVEAL_DATA[val?.status]?.tColor || ''}40`,
-              color: `${REVEAL_DATA[val?.status]?.tColor || ''}`,
+              background: `${REVEAL_DATA[val?.status]?.color || ''}40`,
+              color: `${REVEAL_DATA[val?.status]?.color || ''}`,
             }}
           >
             {isEmpty(val?.statusDesc || '')}

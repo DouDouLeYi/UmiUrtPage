@@ -149,7 +149,7 @@ class Echarts extends React.Component {
                   ].value += Number(tl?.value || 0);
                 } else {
                   loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[tl?.title] = {
-                    ...n,
+                    ...tl,
                   };
                 }
               });
