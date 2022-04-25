@@ -70,6 +70,12 @@ class Photovoltaic extends React.Component {
     });
   };
 
+  subscribeReconnectFun = () => {
+    this.setState({
+      currentPage: 1,
+    });
+  };
+
   setDeptObj = (bool = false) => {
     const { selectDeptObj = {} } = this.props;
     let _deptObj = {},
@@ -115,12 +121,17 @@ class Photovoltaic extends React.Component {
     if (!isChoice || obj?.assetType === activeParts?.code) return;
     this.props.setChoice && this.props.setChoice(false);
     currency.setActiveAsset();
-    this.setState({
-      contentLoading: true,
-      isChoice: false,
-      currentPage: 1,
-      activeParts: { code: obj?.assetType || '', statusObj: {} },
-    });
+    this.setState(
+      {
+        contentLoading: true,
+        isChoice: false,
+        currentPage: 1,
+        activeParts: { code: obj?.assetType || '', statusObj: {} },
+      },
+      () => {
+        this.props.setPartsAndStatus && this.props.setPartsAndStatus(this.state.activeParts);
+      },
+    );
     if (obj?.assetType === 'E02L1') {
       await currency.getDeptZuChuanData({
         states: [],
@@ -161,12 +172,17 @@ class Photovoltaic extends React.Component {
     if (obj[statusObj?.status]) delete obj[statusObj?.status];
     else obj[statusObj?.status] = statusObj?.status || '';
     currency.setActiveAsset();
-    this.setState({
-      contentLoading: true,
-      isChoice: false,
-      currentPage: 1,
-      activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
-    });
+    this.setState(
+      {
+        contentLoading: true,
+        isChoice: false,
+        currentPage: 1,
+        activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
+      },
+      () => {
+        this.props.setPartsAndStatus && this.props.setPartsAndStatus(this.state.activeParts);
+      },
+    );
     if (partsObj?.assetType === 'E02L1') {
       await currency.getDeptZuChuanData({
         states: Object.keys(obj || {}),
