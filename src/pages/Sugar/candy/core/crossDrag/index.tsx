@@ -32,24 +32,6 @@ async function resolveDrop(
   dbclick: boolean = false,
 ) {
   const canvas = getCanvas();
-  // @ts-ignore
-  if (item?.data?.isCompFromConf) {
-    const minX = Math.min(...item?.data?.conf.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-    const minY = Math.min(...item?.data?.conf.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-    const xOffset = minX - x; // 计算组件X轴偏移量
-    const yOffset = minY - y; // 计算组件Y轴偏移量
-    const newPen = item?.data?.conf.map((o) => {
-      delete o.id;
-      return {
-        ...o,
-        x: Math.max(o.x - xOffset),
-        y: Math.max(o.y - yOffset),
-      };
-    });
-
-    canvas?.addPens(deepClone(newPen));
-    return;
-  }
   const { width = 100, height = 100 } = item.data.rect;
   // attributeList 组件配置列表项
   // initialValue  默认数据值

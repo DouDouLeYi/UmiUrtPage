@@ -3,11 +3,11 @@ import _ from 'lodash';
 const titleConf = {
   text: '',
   rect: {
-    width: 160,
+    width: 220,
     height: 30,
   },
   name: 'text',
-  width: 176,
+  width: 220,
   height: 33,
   data: {},
   lineWidth: 1,
