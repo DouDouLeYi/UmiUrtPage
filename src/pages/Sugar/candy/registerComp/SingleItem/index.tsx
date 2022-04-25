@@ -65,7 +65,7 @@ const SingleItem = (props: Iprops) => {
     >
       <div
         style={{
-          marginRight: '22px',
+          marginRight: hasIcon ? '22px' : '0',
         }}
       >
         {hasIcon && (
@@ -80,7 +80,9 @@ const SingleItem = (props: Iprops) => {
         )}
         {leftText}
       </div>
-      <div className={styles.righttext}>{rightText || ''}</div>
+      <div className={hasIcon ? styles.righttext_hasicon : styles.righttext_noicon}>
+        {rightText || ''}
+      </div>
     </div>
   );
 };
