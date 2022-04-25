@@ -36,19 +36,21 @@ class Currency {
       if (dataList?.length) this.setZuChuanData(dataList, obj[assetNum]);
     });
   };
-  getDeptZuChuanData = async (params = {}) => {
+  getDeptZuChuanData = async (params = {}, isMqtt = false) => {
     const { merge, ...rest } = params;
     if (!merge) {
       this.spinLoading = true;
       this.deptObj = {};
       this.assetObj = {};
-      this.activeAsset = null;
       this.eventObj = {};
-      this.controlBoothData = []; // 控制台数据
+      this.defaultActiveControlInfo = {};
+      this.errorMessage = '';
       this.controlBoothObj = {}; // 控制台数据
       this.activeControlInfo = {}; // 选中的控制台数据
       this.defaultActiveControlInfo = {};
-      this.errorMessage = '';
+      if (!isMqtt) {
+        this.activeAsset = null;
+      }
     }
     let res = await getPVString({ ...rest });
 
@@ -111,12 +113,12 @@ class Currency {
       this.spinLoading = true;
       this.deptObj = {};
       this.assetObj = {};
-      this.activeAsset = null;
       this.eventObj = {};
+      this.controlBoothObj = {}; // 控制台数据
+      this.activeControlInfo = {}; // 选中的控制台数据
+      this.defaultActiveControlInfo = {};
       if (!isMqtt) {
-        this.controlBoothObj = {}; // 控制台数据
-        this.activeControlInfo = {}; // 选中的控制台数据
-        this.defaultActiveControlInfo = {};
+        this.activeAsset = null;
       }
       this.errorMessage = '';
     }

@@ -88,6 +88,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
         });
       }
       this.initData(true);
+      this.childComRef?.current?.subscribeReconnectFun &&
+        this.childComRef?.current?.subscribeReconnectFun();
     });
   }
 
@@ -210,9 +212,15 @@ class CentralizedControl extends TCentralizedControlBasePage {
     });
   };
 
+  setPartsAndStatus = (obj = {}) => {
+    this.setState({
+      activeParts: obj,
+    });
+  };
+
   initData = async (bool = false) => {
     const { menuCode = '' } = this.props;
-    const { selectDeptObj = {} } = this.state;
+    const { selectDeptObj = {}, activeParts = {} } = this.state;
     let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
       ? 'all'
       : Object.keys(selectDeptObj)[0] || '';
@@ -222,19 +230,36 @@ class CentralizedControl extends TCentralizedControlBasePage {
       deptNums: Object.keys(selectDeptObj),
       menuCode,
     });
-    deptRes = await currency?.getDeptList(
-      {
-        deptNumList: Object.keys(selectDeptObj || {}),
-        thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
-          Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]?.assetType,
-        ]),
-        menuCode,
-        size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
-        currentPage: 1,
-        modularCode: 'assetMatrix',
-      },
-      bool,
-    );
+    if (activeParts?.code === 'E02L1') {
+      await currency.getDeptZuChuanData(
+        {
+          deptNums: Object.keys(selectDeptObj || {}),
+          thirdClass: activeParts?.code || '',
+          states: [...Object.keys(activeParts?.statusObj || {})],
+          menuCode,
+          size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
+          currentPage: 1,
+        },
+        bool,
+      );
+    } else {
+      deptRes = await currency?.getDeptList(
+        {
+          deptNumList: Object.keys(selectDeptObj || {}),
+          thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
+            activeParts?.code
+              ? activeParts?.code
+              : Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]
+                  ?.assetType,
+          ]),
+          menuCode,
+          size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
+          currentPage: 1,
+          modularCode: 'assetMatrix',
+        },
+        bool,
+      );
+    }
     if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
@@ -353,6 +378,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
                   {...this.state}
                   ref={this.childComRef}
                   setChoice={this.setOptionChoice.bind(this)}
+                  setPartsAndStatus={this.setPartsAndStatus.bind(this)}
                 />
               </div>
             )}
