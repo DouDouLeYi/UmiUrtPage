@@ -40,7 +40,7 @@ class Photovoltaic extends React.Component {
       partsData,
       currentPage: 1,
       assetObj: currency?.assetObj || {},
-      deptObj,
+      deptObj: { ...deptObj },
       size: {},
       contentLoading: false,
       selectAsset: '',
@@ -72,23 +72,28 @@ class Photovoltaic extends React.Component {
 
   setDeptObj = () => {
     const { selectDeptObj = {} } = this.props;
-    let deptObj = {},
+    let _deptObj = {},
+      deptObj = this.state?.deptObj || {},
       selectDeptKeys = Object.keys(selectDeptObj || {});
     if (this.isAll) {
       selectDeptKeys?.forEach((d) => {
         if (currency?.deptObj[d])
-          deptObj[d] = {
+          _deptObj[d] = {
             ...(currency?.deptObj[d] || {}),
+            isOpen: deptObj[d] ? deptObj[d]?.isOpen : currency?.deptObj[d]?.isOpen,
             projectType: selectDeptObj[d]?.projectType || '',
           };
       });
     } else if (currency?.deptObj[selectDeptKeys[0]]) {
-      deptObj[selectDeptKeys[0]] = {
+      _deptObj[selectDeptKeys[0]] = {
         ...(currency?.deptObj[selectDeptKeys[0]] || {}),
+        isOpen: deptObj[selectDeptKeys[0]]
+          ? deptObj[selectDeptKeys[0]]?.isOpen
+          : currency?.deptObj[selectDeptKeys[0]]?.isOpen,
         projectType: selectDeptObj[d]?.projectType || '',
       };
     }
-    return deptObj;
+    return _deptObj;
   };
 
   photovoltaicGetData = async () => {
@@ -493,7 +498,6 @@ class Photovoltaic extends React.Component {
         <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
       );
 
-    // console.log(deptObj)
     return (
       <InfiniteLoader
         isRowLoaded={this.isRowLoaded.bind(this)}

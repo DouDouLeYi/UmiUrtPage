@@ -15,37 +15,38 @@ const formatVal = 'YYYY/MM/DD HH:mm:ss',
 
 export const getOptions = function (obj = {}) {
   const seriesOpt = {
-    lineStyle: {
-      width: 1,
-    },
-    symbolSize: 2,
-    itemStyle: {
-      emphasis: {
-        // 鼠标经过时：
-        padding: 1,
-        borderWidth: 2.5,
+      lineStyle: {
+        width: 1,
       },
+      symbolSize: 2,
+      itemStyle: {
+        emphasis: {
+          // 鼠标经过时：
+          padding: 1,
+          borderWidth: 2.5,
+        },
+      },
+      smooth: true,
+      type: 'line',
+      showSymbol: false,
     },
-    smooth: true,
-    type: 'line',
-    showSymbol: false,
-  };
+    splitLine = {
+      lineStyle: {
+        // 使用深浅的间隔色
+        color: ['#3B414D'],
+      },
+    };
 
   let yAxis = {},
     seriesData = [],
     isD = Object.keys(obj)?.length;
 
-  if (!isD) yAxis = { 1: { type: 'value' } };
+  if (isD < 2) yAxis = { 1: { type: 'value', splitLine }, 2: { type: 'value', splitLine } };
   Object.values(obj)?.forEach((val) => {
-    if (!yAxis[val?.label]) {
+    if (isD >= 2 && !yAxis[val?.label]) {
       yAxis[val?.label] = {
         type: 'value',
-        splitLine: {
-          lineStyle: {
-            // 使用深浅的间隔色
-            color: ['#3B414D'],
-          },
-        },
+        splitLine,
       };
     }
     seriesData.push({
