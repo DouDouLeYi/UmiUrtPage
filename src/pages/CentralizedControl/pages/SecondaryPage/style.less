@@ -271,7 +271,7 @@
     &_left {
       display: flex;
       flex-direction: column;
-      width: 30%;
+      width: 50%;
       height: 100%;
       padding-top: 20px;
       overflow: hidden;
@@ -289,9 +289,9 @@
         align-content: space-between;
         box-sizing: border-box;
         width: 31%;
-        height: 100px;
+        height: 80px;
         margin: 0 3% 14px 0;
-        padding: 3%;
+        padding: 2%;
         border: solid 1px;
         border-radius: 5px;
         cursor: pointer;
@@ -324,6 +324,21 @@
           font-size: 10px;
           border-radius: 3px;
           zoom: 0.8;
+        }
+        &_text {
+          display: flex;
+          flex-direction: column;
+          &:nth-child(even) {
+            align-items: flex-end;
+          }
+          .cst_name {
+            color: #ced0d3;
+            font-size: 12px;
+            zoom: 0.9;
+          }
+          .cst_val {
+            font-size: 14px;
+          }
         }
       }
       .cbl_opcslide {

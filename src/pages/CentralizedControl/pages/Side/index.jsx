@@ -110,7 +110,7 @@ const Side = () => {
     setState({
       activeProject: obj,
     });
-    ComRef?.current?.setProjectEcharts && ComRef?.current?.setProjectEcharts(obj);
+    ComRef?.current?.projectChange && ComRef?.current?.projectChange(obj);
   };
 
   const overViewChange = (obj = {}) => {

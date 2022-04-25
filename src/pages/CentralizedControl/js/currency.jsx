@@ -124,6 +124,8 @@ class Currency {
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
         const { deptDataList = [], deptTotalValue = [], ...rest } = d;
+        if (!deptDataList?.length) return;
+
         let obj = [],
           line = { ...(this.deptObj[d?.deptNum]?.line || {}) },
           deptTotalObj = {};

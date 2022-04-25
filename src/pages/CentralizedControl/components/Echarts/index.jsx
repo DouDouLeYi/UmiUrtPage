@@ -92,19 +92,6 @@ class Echarts extends React.Component {
     return true;
   }
 
-  setProjectEcharts = (obj = {}) => {
-    if (obj?.key === this.state.activeProject?.key) return;
-    this.setState(
-      {
-        activeProject: { ...obj },
-        activeEchartsNum: obj?.key || '',
-      },
-      () => {
-        this.initEcharts();
-      },
-    );
-  };
-
   async componentDidMount() {
     window.addEventListener('resize', this.onResizeChange, false);
     if (!this.props.data) {
