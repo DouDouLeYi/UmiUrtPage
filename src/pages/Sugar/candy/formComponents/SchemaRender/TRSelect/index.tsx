@@ -10,6 +10,7 @@ import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 const { Option } = Select;
 import { config } from '@/layouts/SugarLayout';
+import styles from '../../index.less';
 
 interface TRSelectType extends Iprops {
   options?: optionsType[];
@@ -88,29 +89,31 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     onChange?.(value);
   };
   return (
-    <Select
-      {..._.omit(otherAttribute, ['rules'])}
-      value={value}
-      onChange={_handleChange}
-      size={size}
-      placeholder={placeholder || `请选择${label}`}
-      disabled={isView}
-      filterOption={(input, option) => {
-        return (option?.label as string).toLowerCase().indexOf(input.toLowerCase()) >= 0;
-      }}
-    >
-      {selectData.map((item) => {
-        return (
-          <Option
-            value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-            key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-            label={optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
-          >
-            {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
-          </Option>
-        );
-      })}
-    </Select>
+    <div className={isView ? styles.dis_select : null}>
+      <Select
+        {..._.omit(otherAttribute, ['rules'])}
+        value={value}
+        onChange={_handleChange}
+        size={size}
+        placeholder={placeholder || `请选择${label}`}
+        disabled={isView}
+        filterOption={(input, option) => {
+          return (option?.label as string).toLowerCase().indexOf(input.toLowerCase()) >= 0;
+        }}
+      >
+        {selectData.map((item) => {
+          return (
+            <Option
+              value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+              key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
+              label={optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+            >
+              {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+            </Option>
+          );
+        })}
+      </Select>
+    </div>
   );
 };
 

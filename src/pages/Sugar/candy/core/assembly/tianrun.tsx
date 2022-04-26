@@ -1232,10 +1232,6 @@ export default [
           },
         },
         {
-          type: 'br',
-          id: 'xx',
-        },
-        {
           type: 'input',
           label: '列间距',
           id: 'colSpacing',
@@ -1376,11 +1372,11 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -1402,25 +1398,19 @@ export default [
           ],
         },
         {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
