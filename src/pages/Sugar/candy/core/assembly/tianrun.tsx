@@ -897,7 +897,7 @@ export default [
     },
   },
   {
-    name: '软压板',
+    name: '软压板(红)',
     icon: 'icon-fuwuqi',
     type: 'react',
     iconFamily: 'schemaform',
@@ -1210,6 +1210,7 @@ export default [
     type: 'react',
     iconFamily: 'schemaform',
     data: {
+      span: 6,
       disableInput: true,
       disableAnchor: true,
       lineWidth: 0,
@@ -1339,38 +1340,36 @@ export default [
           ],
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-            disabled: true,
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
           type: 'input',
           label: '标题',
+          span: 8,
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {

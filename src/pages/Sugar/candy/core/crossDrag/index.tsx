@@ -41,9 +41,10 @@ async function resolveDrop(
   // attributeList 组件配置列表项
   // initialValue  默认数据值
   // staticParams 静态数据项 组件类型等固定判断属性
-  const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
+  // @ts-ignore
+  const { id = '', attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
   let obj = {};
-  const cItem = config.globalData[item.data.id];
+  const cItem = config.globalData[id];
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
@@ -53,6 +54,7 @@ async function resolveDrop(
       column: attributeList,
       initialValue: initialValue,
       staticParams: staticParams,
+      span,
     });
     if (res?.index === 0) {
       return;
