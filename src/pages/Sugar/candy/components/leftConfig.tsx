@@ -103,6 +103,20 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         });
         return n;
       }
+      if (n.name === '常用组件' && props?.state?.deptNum) {
+        n.list.forEach((v) => {
+          v?.data?.attributeList?.forEach((att) => {
+            if (att?.type === 'table') {
+              att?.columns?.forEach((t) => {
+                if (t?.isDraw) {
+                  t.type = 'select';
+                }
+              });
+            }
+          });
+        });
+        return n;
+      }
       return n;
     });
     setAssetList(array);
@@ -118,7 +132,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) deviceList = res.data;
     if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
-    config.setTianrunObj({ deviceId: deviceList, tagName: listTag });
+    config.setTianrunObj({ deviceId: deviceList, tagName: listTag, isDraw: true });
   };
   React.useEffect(() => {
     onFetchConfig();

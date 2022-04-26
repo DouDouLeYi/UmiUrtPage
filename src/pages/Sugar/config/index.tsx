@@ -14,7 +14,13 @@ import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
 import registerNode, { clearNodes } from '../candy/plugs/registerNode';
-import { AntdSelect, DeviceCommunistatus, ReturnButton, SingleItem } from '../candy/registerComp';
+import {
+  AntdSelect,
+  DeviceCommunistatus,
+  ReturnButton,
+  SingleItem,
+  ControlHandle,
+} from '../candy/registerComp';
 // 设置部分
 export interface InitConfig {
   leftRenderList: [];
@@ -93,6 +99,7 @@ export class UserConfig {
   public tianrunObj: any = {
     deviceId: [], // 设备信息
     tagName: [], // 点位列表
+    isDraw: false, // 是否绘制
   };
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };
@@ -188,6 +195,7 @@ export class UserConfig {
       returnButton: registerNode(ReturnButton),
       singleitem: registerNode(SingleItem),
       deviceStatus: registerNode(DeviceCommunistatus),
+      controlHandle: registerNode(ControlHandle),
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
