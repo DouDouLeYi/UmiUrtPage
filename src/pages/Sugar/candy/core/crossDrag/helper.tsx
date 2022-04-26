@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import type { AssemblyItemDataProps } from '../assembly';
 
 const titleConf = {
   text: '',
@@ -23,7 +24,7 @@ const titleConf = {
  * @param pdata
  * @returns
  */
-export const calculatePoint = (values, x: number, y: number, pdata: object) => {
+export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItemDataProps) => {
   // 分组
   const groupList = _.chunk(values?.stepId, values?.colNum || 1);
   const colList: any = [];
@@ -55,6 +56,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: object) => {
           isBorder: values.isBorder,
           isBorderBottom: values.isBorderBottom,
           hasIcon: values?.hasIcon,
+          handelType: pdata?.handelType,
         },
         name: 'singleitem',
         id: s.pointId,

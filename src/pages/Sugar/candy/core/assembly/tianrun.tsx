@@ -402,14 +402,6 @@ export default [
             rules: [{ required: true, message: '字段必须' }],
           },
         },
-        /* {
-          type: 'input',
-          label: '背景取值key',
-          id: 'bcKey',
-          otherAttribute: {
-            rules: [{ required: true, message: '背景取值key必须' }],
-          },
-        }, */
         {
           type: 'table',
           id: 'stepId',
@@ -433,19 +425,10 @@ export default [
                 rules: [{ required: true, message: '状态值必须' }],
               },
             },
-            /*  {
-              name: '背景颜色',
-              code: 'backgroundColor',
-              type: 'trcolor',
-              otherAttribute: {
-                size: 'small',
-                rules: [{ required: true, message: '背景颜色必须' }],
-              },
-            }, */
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'trselect',
+              type: 'select',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
@@ -493,16 +476,6 @@ export default [
             rules: [{ required: true, message: '状态值必须' }],
           },
         },
-        /* {
-          label: '背景颜色',
-          id: 'backgroundColor',
-          type: 'trcolor',
-          placeholder: '请输入背景颜色',
-          key: 'backgroundColor',
-          otherAttribute: {
-            rules: [{ required: true, message: '背景颜色必须' }],
-          },
-        }, */
         {
           type: 'select',
           label: '内容对齐方式',
@@ -591,47 +564,43 @@ export default [
       cname: '列表列',
       batchaddPens: true,
       data: {},
+      handelType: {
+        0: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
+        1: { icon: 'sugar sugar-a-Group16621', fontSize: '30px' },
+        2: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
+        3: { icon: 'sugar sugar-a-Group1662', fontSize: '30px' },
+      },
       initialValue: {
         stepId: [
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
           {
             rightText: '装置检修',
-            status: '3',
           },
         ],
         colNum: 2,
@@ -644,6 +613,7 @@ export default [
         isBorder: true,
         headerTitle: '硬压板',
         hasIcon: true,
+        statusKey: 'status',
       },
       staticParams: {
         modalWidth: '50%',
@@ -731,20 +701,20 @@ export default [
             rules: [{ required: true, message: '字段必须' }],
           },
         },
-        /* {
-          type: 'input',
-          label: '背景取值key',
-          id: 'bcKey',
-          otherAttribute: {
-            rules: [{ required: true, message: '背景取值key必须' }],
-          },
-        }, */
         {
           type: 'input',
           label: '标题',
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态key必须' }],
           },
         },
         {
@@ -763,26 +733,9 @@ export default [
               },
             },
             {
-              name: '状态值',
-              code: 'status',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '状态值必须' }],
-              },
-            },
-            /* {
-              name: '背景颜色',
-              code: 'backgroundColor',
-              type: 'trcolor',
-              otherAttribute: {
-                size: 'small',
-                rules: [{ required: true, message: '背景颜色必须' }],
-              },
-            }, */
-            {
               name: '设备编号',
               code: 'deviceId',
-              type: 'trselect',
+              type: 'select',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
@@ -821,25 +774,13 @@ export default [
           },
         },
         {
-          label: '状态值',
-          id: 'status',
           type: 'input',
-          placeholder: '请输入状态',
-          key: 'status',
+          label: '状态key',
+          id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '状态值必须' }],
+            rules: [{ required: true, message: '状态key必须' }],
           },
         },
-        /* {
-          label: '背景颜色',
-          id: 'backgroundColor',
-          type: 'trcolor',
-          placeholder: '请输入背景颜色',
-          key: 'backgroundColor',
-          otherAttribute: {
-            rules: [{ required: true, message: '背景颜色必须' }],
-          },
-        }, */
         {
           type: 'select',
           label: '内容对齐方式',
@@ -932,35 +873,27 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
-            status: '1',
           },
           {
             rightText: '装置检修',
-            status: '2',
           },
           {
             rightText: '装置检修',
-            status: '1',
           },
           {
             rightText: '装置检修',
-            status: '2',
           },
           {
             rightText: '装置检修',
-            status: '1',
           },
           {
             rightText: '装置检修',
-            status: '2',
           },
           {
             rightText: '装置检修',
-            status: '1',
           },
           {
             rightText: '装置检修',
-            status: '2',
           },
         ],
         colNum: 2,
@@ -973,9 +906,17 @@ export default [
         isBorder: true,
         headerTitle: '软压板',
         hasIcon: true,
+        statusKey: 'status',
       },
       staticParams: {
         modalWidth: '50%',
+      },
+      handelType: {
+        0: {
+          icon: 'sugar sugar-a-Group16622',
+          fontSize: '16px',
+        },
+        1: { icon: 'sugar sugar-a-Group1662-1', fontSize: '12px' },
       },
       attributeList: [
         {
@@ -1069,6 +1010,14 @@ export default [
           },
         },
         {
+          type: 'input',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态key必须' }],
+          },
+        },
+        {
           type: 'table',
           id: 'stepId',
           label: '配置项数据:',
@@ -1084,17 +1033,9 @@ export default [
               },
             },
             {
-              name: '状态值',
-              code: 'status',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '状态值必须' }],
-              },
-            },
-            {
               name: '设备编号',
               code: 'deviceId',
-              type: 'trselect',
+              type: 'select',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
@@ -1133,13 +1074,11 @@ export default [
           },
         },
         {
-          label: '状态值',
-          id: 'status',
           type: 'input',
-          placeholder: '请输入状态',
-          key: 'status',
+          label: '状态key',
+          id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '状态值必须' }],
+            rules: [{ required: true, message: '状态key必须' }],
           },
         },
         {
@@ -1230,47 +1169,41 @@ export default [
       cname: '列表列',
       batchaddPens: true,
       data: {},
+      handelType: {
+        0: '#222629',
+        1: '#FD4F43',
+      },
       initialValue: {
         stepId: [
           {
             rightText: '事故总信号',
-            status: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            status: '2',
           },
           {
             rightText: '事故总信号',
-            status: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            status: '2',
           },
           {
             rightText: '事故总信号',
-            status: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            status: '2',
           },
           {
             rightText: '事故总信号',
-            status: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            status: '2',
           },
           {
             rightText: '事故总信号',
-            status: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            status: '2',
           },
         ],
         colNum: 2,
@@ -1283,6 +1216,7 @@ export default [
         isBorder: true,
         headerTitle: '35kv润风一线事故总',
         hasIcon: false,
+        statusKey: 'status',
       },
       staticParams: {
         modalWidth: '50%',
@@ -1379,6 +1313,14 @@ export default [
           },
         },
         {
+          type: 'input',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态key必须' }],
+          },
+        },
+        {
           type: 'table',
           id: 'stepId',
           label: '配置项数据:',
@@ -1394,17 +1336,9 @@ export default [
               },
             },
             {
-              name: '状态值',
-              code: 'status',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '状态值必须' }],
-              },
-            },
-            {
               name: '设备编号',
               code: 'deviceId',
-              type: 'trselect',
+              type: 'select',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
@@ -1443,13 +1377,11 @@ export default [
           },
         },
         {
-          label: '状态值',
-          id: 'status',
           type: 'input',
-          placeholder: '请输入状态',
-          key: 'status',
+          label: '状态key',
+          id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '状态值必须' }],
+            rules: [{ required: true, message: '状态key必须' }],
           },
         },
         {

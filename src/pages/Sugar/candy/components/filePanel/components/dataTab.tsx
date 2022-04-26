@@ -56,7 +56,9 @@ export default function (props: PropsWithChildren<PanelProps>) {
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
       // @ts-ignore
-      props.config.getTopology()?.setValue({ id: activePen.id, data: res.data });
+      props.config
+        .getTopology()
+        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...res.data } });
       props.config.onForceUpdate();
     }
   };

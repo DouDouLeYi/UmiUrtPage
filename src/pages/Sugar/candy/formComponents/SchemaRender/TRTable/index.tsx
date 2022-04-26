@@ -54,10 +54,10 @@ const TRTable = (props: PropsType) => {
   const _renderComp = (column: RecordType['column']) => {
     const { type, otherAttribute = {}, name = '' } = column;
     switch (type) {
-      case 'trcolor':
+      case 'color':
         // @ts-ignore
         return <TRColor size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
-      case 'trselect':
+      case 'select':
         // @ts-ignore
         return <TRSelect size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       default:

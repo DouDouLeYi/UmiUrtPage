@@ -12,6 +12,7 @@ export interface AssemblyItemDataProps {
   staticParams?: object;
   initialValue?: object;
   batchaddPens?: boolean;
+  handelType?: object;
 }
 
 export interface AssemblyItemProps {

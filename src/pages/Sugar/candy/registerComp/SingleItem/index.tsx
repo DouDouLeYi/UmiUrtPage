@@ -1,16 +1,5 @@
 import React from 'react';
 import styles from './index.less';
-import { sugarIcfont } from './helper';
-
-const StyleObj = {
-  backgroundColor: {
-    conf: {
-      1: 'red',
-      2: 'green',
-    },
-    attr: 'status',
-  },
-};
 
 interface Iprops {
   hasIcon?: boolean; // 是否存在图标
@@ -21,6 +10,8 @@ interface Iprops {
   style: object; // 样式
   isBorderBottom?: boolean; // 是否有底部边框
   isBorder: boolean; // 是否有边框
+  handelType: object; // 状态配置
+  statusKey: string; // 状态key
 }
 
 const SingleItem = (props: Iprops) => {
@@ -28,22 +19,19 @@ const SingleItem = (props: Iprops) => {
     propsStyle,
     leftText,
     status,
+    statusKey = 'status',
     style,
     rightText,
     isBorderBottom,
     isBorder,
     hasIcon,
+    handelType = {},
   } = props;
 
   const obj: any = {};
 
   if (!hasIcon) {
-    Object.keys(StyleObj).forEach((s) => {
-      const attr = StyleObj[s]?.attr;
-      if (props[attr]) {
-        obj[s] = StyleObj[s].conf[props[attr]];
-      }
-    });
+    obj.backgroundColor = handelType?.[props[statusKey]];
   }
 
   if (isBorderBottom) {
@@ -72,10 +60,10 @@ const SingleItem = (props: Iprops) => {
           <i
             style={{
               cursor: 'pointer',
-              fontSize: sugarIcfont?.[status]?.fontSize,
+              fontSize: handelType?.[props[statusKey]]?.fontSize,
               display: 'block',
             }}
-            className={sugarIcfont?.[status]?.icon}
+            className={handelType?.[props[statusKey]]?.icon}
           />
         )}
         {leftText}
