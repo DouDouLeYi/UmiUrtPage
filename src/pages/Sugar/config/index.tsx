@@ -17,8 +17,6 @@ import registerNode, { clearNodes } from '../candy/plugs/registerNode';
 import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
 import SingleItem from '../candy/registerComp/SingleItem';
 import ReturnButton from '../candy/registerComp/ReturnButton';
-import { getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
-import { HttpCode } from '#/utils/contacts';
 
 // 设置部分
 export interface InitConfig {
@@ -96,11 +94,12 @@ export class UserConfig {
   public scaleTimer: any = null;
   public addTimer: any = null;
   public tianrunObj: any = {
-    deptList: [], // 部门列表
-    state: {},
+    deviceList: [], // 设备信息
+    listTag: [], // 点位列表
+    columnsType: 'input',
   };
   setTianrunObj(obj: any = {}) {
-    this.tianrunObj = { ...this.tianrunObj, ...obj };
+    this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };
   }
   setContext(c: ContextProps) {
     this.context = c;
@@ -179,6 +178,7 @@ export class UserConfig {
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;
+    this.tianrunObj = {};
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());

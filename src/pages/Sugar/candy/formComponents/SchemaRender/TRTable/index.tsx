@@ -25,7 +25,14 @@ interface PropsType extends Iprops {
   onChangeOtherData: (param: Record<string, any>) => void;
 }
 interface RecordType {
-  column: { type: string; code: string; otherAttribute: object; name: string };
+  column: {
+    type: string;
+    code: string;
+    otherAttribute: object;
+    name: string;
+    optionsProps: object;
+    options: any[];
+  };
   rowIndex: number;
   tdProps?: object;
 }
@@ -57,7 +64,7 @@ const TRTable = (props: PropsType) => {
       case 'trcolor':
         // @ts-ignore
         return <TRColor size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
-      case 'trselect':
+      case 'select':
         // @ts-ignore
         return <TRSelect size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
       default:

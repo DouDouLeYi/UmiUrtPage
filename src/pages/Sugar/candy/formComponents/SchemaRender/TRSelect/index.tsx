@@ -19,6 +19,7 @@ interface TRSelectType extends Iprops {
   size?: SizeType;
   placeholder?: string;
   optionsProps?: propsType;
+  id: string;
 }
 interface optionsType {
   value: string;
