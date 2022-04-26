@@ -47,9 +47,31 @@ import HLX_ERROR from '@/assets/img/crystalBall/HLX/HL_ERROR.svg';
 import HLX_PLAN from '@/assets/img/crystalBall/HLX/HL_PLAN.svg';
 import HLX_WAIT from '@/assets/img/crystalBall/HLX/HL_WAIT.svg';
 import HLX_BREAK from '@/assets/img/crystalBall/HLX/HL_BREAK.svg';
-
-const VOLTAGE_COLOR = ['188,215,236', '135,170,208', '112,153,197', '95,128,183', '35,83,152'];
-const ELECTRICITY_COLOR = ['152,219,108', '109,179,63', '78,154,118', '0,132,88', '0,113,61'];
+//
+const VOLTAGE_COLOR = [
+  '234,247,255',
+  '194,227,252',
+  '188,215,236',
+  '135,170,208',
+  '112,153,197',
+  '95,128,183',
+  '35,83,152',
+  '11,73,162',
+  '2,60,143',
+  '0,48,118',
+];
+const ELECTRICITY_COLOR = [
+  '221,255,194',
+  '211,246,184',
+  '183,229,148',
+  '109,179,63',
+  '78,154,118',
+  '0,132,88',
+  '0,113,61',
+  '0,98,53',
+  '0,91,50',
+  '0,68,37',
+];
 
 const NAMEARR = ['设备名称', '设备编号', '有功功率', '电流', '电压'];
 const SORTARR = ['升序', '降序'];
@@ -154,9 +176,9 @@ const HL_msg = [
   { type: 'installTime', name: '安装日期' },
 ];
 
-const ELECTRICITY_NUM = [5, 10, 15, 20, ''];
+const ELECTRICITY_NUM = [2, 4, 6, 8, 10, 12, 14, 16, 18, ''];
 
-const VOLTAGE_NUM = [200, 400, 600, 800, ''];
+const VOLTAGE_NUM = [100, 200, 300, 400, 500, 600, 700, 800, 900, ''];
 const WEATHER_msg = [
   { type: 'sunshineDuration', name: '日照时长' },
   { type: 'weather', name: '天气' },
