@@ -163,7 +163,7 @@ async function resolveCutomDrop(
         type: 'trCanvas',
         id: 'trCanvas',
         label: 'IOT相关:',
-        span: 8,
+        span: 24,
         pens: deepPens,
         canvasOptions: {},
         otherAttribute: {
