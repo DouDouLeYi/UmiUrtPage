@@ -58,6 +58,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
           isBorderBottom: values.isBorderBottom,
           hasIcon: values?.hasIcon,
           handelType: pdata?.handelType,
+          statusKey: values?.statusKey,
         },
         name: 'singleitem',
         id: s.pointId,

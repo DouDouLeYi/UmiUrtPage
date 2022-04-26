@@ -1,4 +1,6 @@
 import { s8 } from '@topology/core';
+import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
+import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 
 export default [
   {
@@ -589,6 +591,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     data: {
+      span: 6,
       disableInput: true,
       disableAnchor: true,
       lineWidth: 0,
@@ -720,22 +723,23 @@ export default [
           ],
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
-            disabled: true,
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
@@ -747,11 +751,12 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
             rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -819,11 +824,12 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
             rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -849,21 +855,23 @@ export default [
           id: s8(),
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
@@ -902,6 +910,7 @@ export default [
     type: 'react',
     iconFamily: 'schemaform',
     data: {
+      span: 6,
       disableInput: true,
       disableAnchor: true,
       lineWidth: 0,
@@ -1028,22 +1037,23 @@ export default [
           ],
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
-            disabled: true,
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
@@ -1055,11 +1065,12 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
             rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -1127,11 +1138,12 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
             rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -1157,21 +1169,23 @@ export default [
           id: s8(),
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
@@ -1438,11 +1452,12 @@ export default [
           },
         },
         {
-          type: 'input',
+          type: 'label',
           label: '状态key',
           id: 'statusKey',
           otherAttribute: {
             rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
           },
         },
         {
@@ -1468,21 +1483,23 @@ export default [
           id: s8(),
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
-          type: 'switch',
+          type: 'label',
           label: '是否存在图标',
           id: 'hasIcon',
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
           },
         },
         {
@@ -1556,6 +1573,87 @@ export default [
           placeholder: '请输入标题',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+      ],
+    },
+  },
+  {
+    name: '控住把手',
+    icon: 'icon-shebeiguanli',
+    type: 'react',
+    iconFamily: 'schemaform',
+    data: {
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 142,
+      },
+      name: 'controlHandle',
+      cname: '控住把手',
+      data: {},
+      initialValue: {
+        handelType: {
+          0: {
+            text: '控制把手(就地)',
+            img: ControlHandle_local,
+          },
+          1: {
+            text: '控制把手(远方)',
+            img: ControlHandle_remote,
+          },
+          null: {
+            text: '控制把手(就地)',
+            img: ControlHandle_local,
+          },
+        },
+        statusKey: 'status',
+      },
+      attributeList: [
+        {
+          type: 'select',
+          label: '设备编号',
+          id: 'deviceId',
+          otherAttribute: {
+            rules: [{ required: true, message: '设备编号必须' }],
+            size: 'small',
+            options: [
+              {
+                label: '测试',
+                value: 'test',
+              },
+              {
+                label: 'cshiw2',
+                value: 'cshiw2',
+              },
+            ],
+          },
+        },
+        {
+          type: 'input',
+          label: '点位名称',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入点位名称' }],
+          },
+          id: 'tagName',
+        },
+        {
+          type: 'label',
+          label: '状态key',
+          id: 'handelType',
+          otherAttribute: {
+            hidden: true,
+          },
+        },
+        {
+          type: 'label',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            hidden: true,
           },
         },
       ],
