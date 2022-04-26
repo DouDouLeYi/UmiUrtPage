@@ -14,10 +14,7 @@ import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
 import registerNode, { clearNodes } from '../candy/plugs/registerNode';
-import AntdSelect from '@/pages/Sugar/candy/registerComp/AntdSelect';
-import SingleItem from '../candy/registerComp/SingleItem';
-import ReturnButton from '../candy/registerComp/ReturnButton';
-
+import { AntdSelect, DeviceCommunistatus, ReturnButton, SingleItem } from '../candy/registerComp';
 // 设置部分
 export interface InitConfig {
   leftRenderList: [];
@@ -190,6 +187,7 @@ export class UserConfig {
       antdSelect: registerNode(AntdSelect),
       returnButton: registerNode(ReturnButton),
       singleitem: registerNode(SingleItem),
+      deviceStatus: registerNode(DeviceCommunistatus),
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {

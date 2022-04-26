@@ -22,7 +22,7 @@ export default [
         name: 'draw',
         path: '/powerDistributionConfig',
         title: '变配电配置',
-        component: '@/pages/TransformerDistribution/index',
+        component: '@/pages/Sugar/candy/registerComp/DeviceCommunistatus/index.tsx',
       },
       {
         name: 'draw',
@@ -76,8 +76,16 @@ export default [
         component: '@/pages/EnergyRemoteControl/index',
         title: '储能远程控制',
       }, // 储能远程控制
-      { path: "/photovoltaic/StationMonitor", component: "@/pages/CentralizedControl/index",title:'风电场站集控' }, // 风电场站集控
-      { path: "/photovoltaic/CenterMonitor", component: "@/pages/CentralizedControl/index",title:'集中监控' }, // 集中监控
+      {
+        path: '/photovoltaic/StationMonitor',
+        component: '@/pages/CentralizedControl/index',
+        title: '风电场站集控',
+      }, // 风电场站集控
+      {
+        path: '/photovoltaic/CenterMonitor',
+        component: '@/pages/CentralizedControl/index',
+        title: '集中监控',
+      }, // 集中监控
       { path: '/404', component: './404' },
     ],
   },

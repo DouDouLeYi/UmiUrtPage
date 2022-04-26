@@ -1454,4 +1454,50 @@ export default [
       ],
     },
   },
+  {
+    name: '设备状态',
+    icon: 'icon-shebeiguanli',
+    type: 'react',
+    iconFamily: 'schemaform',
+    data: {
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 50,
+      },
+      name: 'deviceStatus',
+      cname: '设备状态',
+      batchaddPens: true,
+      data: {},
+      initialValue: {
+        headerTitle: '装置通讯状态',
+        colSpacing: 180,
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '标题',
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+      ],
+      preAttributeList: [
+        {
+          label: '标题',
+          id: 'headerTitle',
+          type: 'input',
+          key: 'headerTitle',
+          placeholder: '请输入标题',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+      ],
+    },
+  },
 ];
