@@ -40,16 +40,15 @@ class Currency {
     const { merge, ...rest } = params;
     if (!merge) {
       this.spinLoading = true;
-      this.deptObj = {};
-      this.assetObj = {};
-      this.eventObj = {};
-      this.defaultActiveControlInfo = {};
       this.errorMessage = '';
-      this.controlBoothObj = {}; // 控制台数据
-      this.activeControlInfo = {}; // 选中的控制台数据
-      this.defaultActiveControlInfo = {};
       if (!isMqtt) {
         this.activeAsset = null;
+        this.deptObj = {};
+        this.assetObj = {};
+        this.eventObj = {};
+        this.controlBoothObj = {}; // 控制台数据
+        this.activeControlInfo = {}; // 选中的控制台数据
+        this.defaultActiveControlInfo = {};
       }
     }
     let res = await getPVString({ ...rest });
@@ -111,14 +110,14 @@ class Currency {
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
-      this.deptObj = {};
-      this.assetObj = {};
-      this.eventObj = {};
-      this.controlBoothObj = {}; // 控制台数据
-      this.activeControlInfo = {}; // 选中的控制台数据
-      this.defaultActiveControlInfo = {};
       if (!isMqtt) {
         this.activeAsset = null;
+        this.deptObj = {};
+        this.assetObj = {};
+        this.eventObj = {};
+        this.controlBoothObj = {}; // 控制台数据
+        this.activeControlInfo = {}; // 选中的控制台数据
+        this.defaultActiveControlInfo = {};
       }
       this.errorMessage = '';
     }

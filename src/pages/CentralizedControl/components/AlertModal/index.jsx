@@ -127,14 +127,17 @@ export default class AlertModal extends Component {
     const { activeAlertInfo = {} } = this.state;
     const params = {
       menuCode,
-      deptNumList: [...Object.keys(selectDeptObj || {})],
       currentPage: 1,
       size: 1,
-      alertTypeList: [],
-      beginTime: null,
-      confirmed: '',
-      endTime: null,
-      thirdClass: '',
+      deptNumList:
+        activeAlertInfo?.dept?.label === 'whole'
+          ? Object.keys(selectDeptObj || {})
+          : [activeAlertInfo?.dept?.label || ''],
+      beginTime: activeAlertInfo?.time?.beginTime || null,
+      endTime: activeAlertInfo?.time?.endTime || null,
+      alertTypeList: activeAlertInfo?.alertType !== 'whole' ? [activeAlertInfo?.alertType] : [],
+      confirmed: activeAlertInfo?.success?.code || '',
+      thirdClass: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
     let res = await getAlertType(params);
     if (res?.statusCode === HttpCode.SUCCESS && res?.dataList?.length) {
@@ -264,8 +267,8 @@ export default class AlertModal extends Component {
     let res = await getAlertEdit(params);
 
     if (res?.statusCode === HttpCode.SUCCESS) {
+      await this.getAlertType();
       await this.setConfirmedFun({ key: 'confirmed', type });
-      await this.getAlertList();
     } else {
       message.error(res?.message || '请求接口失败');
     }
@@ -333,7 +336,7 @@ export default class AlertModal extends Component {
             listLoading: true,
           },
           () => {
-            this.getAlertList();
+            this.getAlertType();
           },
         );
         break;
