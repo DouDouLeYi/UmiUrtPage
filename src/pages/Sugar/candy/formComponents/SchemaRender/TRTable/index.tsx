@@ -25,7 +25,14 @@ interface PropsType extends Iprops {
   onChangeOtherData: (param: Record<string, any>) => void;
 }
 interface RecordType {
-  column: { type: string; code: string; otherAttribute: object; name: string };
+  column: {
+    type: string;
+    code: string;
+    otherAttribute: object;
+    name: string;
+    optionsProps: object;
+    options: any[];
+  };
   rowIndex: number;
   tdProps?: object;
 }

@@ -9,9 +9,21 @@ import { HttpCode } from '#/utils/contacts';
  */
 
 export async function listTagType(params) {
-  return request('/common-monitor/tagType/listTagType', {
-    method: 'POST',
-    params,
+  return new Promise(async (resolve) => {
+    const res = await request('/common-monitor/tagType/listTagType', {
+      method: 'POST',
+      params,
+    });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res.data = res.data.map((v) => {
+        return {
+          ...v,
+          label: v.tagDesc,
+          value: v.tag,
+        };
+      });
+    }
+    resolve(res);
   });
 }
 const dianwangIcon = [
@@ -6250,18 +6262,24 @@ export async function addOrUpdateDrawInfo(params) {
 
 export async function getDeviceInfoByStationDeptNums(data) {
   return new Promise(async (resolve) => {
-    setTimeout(async () => {
-      const res = await request('/ledger/asset/getDeviceInfoByStationDeptNums', {
-        method: 'POST',
-        data,
-      });
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        res.data = Object.values(res.data).reduce((acc, cur) => {
-          return acc.concat(cur);
-        }, []);
-      }
-      resolve(res);
-    }, 5000);
+    const res = await request('/ledger/asset/getDeviceInfoByStationDeptNums', {
+      method: 'POST',
+      data,
+    });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res.data = Object.values(res.data).reduce((acc, cur) => {
+        return acc.concat(
+          ...cur.map((v) => {
+            return {
+              ...v,
+              label: v.assetname,
+              value: v.assetnum,
+            };
+          }),
+        );
+      }, []);
+    }
+    resolve(res);
   });
 }
 

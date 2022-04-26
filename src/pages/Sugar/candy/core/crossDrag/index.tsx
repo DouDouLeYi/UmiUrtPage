@@ -185,24 +185,57 @@ async function resolveCutomDrop(
           hideOperationCol: true,
           hideAction: true,
         },
-        columns: [
-          {
-            name: '设备编号',
-            code: 'deviceId',
-            type: 'input',
-            otherAttribute: {
-              rules: [{ required: true, message: '请输入设备编号' }],
-            },
-          },
-          {
-            name: '点位名称',
-            code: 'tagName',
-            type: 'input',
-            otherAttribute: {
-              rules: [{ required: true, message: '请输入点位名称' }],
-            },
-          },
-        ],
+        columns:
+          config.tianrunObj.columnsType === 'input'
+            ? [
+                {
+                  name: '设备编号',
+                  code: 'deviceId',
+                  type: 'input',
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入设备编号' }],
+                  },
+                },
+                {
+                  name: '点位名称',
+                  code: 'tagName',
+                  type: 'input',
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入点位名称' }],
+                  },
+                },
+              ]
+            : [
+                {
+                  type: 'select',
+                  label: '设备编号',
+                  id: 'deviceId',
+                  name: '设备编号',
+                  code: 'deviceId',
+                  defaultValue: true,
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入设备编号' }],
+                    showSearch: true,
+                    options: config.tianrunObj.deviceList || [],
+                  },
+
+                  options: config.tianrunObj.deviceList || [],
+                },
+                {
+                  type: 'select',
+                  label: '点位名称',
+                  id: 'tagName',
+                  name: '点位名称',
+                  code: 'tagName',
+                  defaultValue: true,
+                  otherAttribute: {
+                    rules: [{ required: true, message: '请输入点位名称' }],
+                    showSearch: true,
+                    options: config.tianrunObj.listTag || [],
+                  },
+                  options: config.tianrunObj.listTag || [],
+                },
+              ],
       },
     ],
     initialValue: {
@@ -215,12 +248,14 @@ async function resolveCutomDrop(
 
   const res: any = await modalRender.show(customObj);
   if (res.index === 0 && res.data.canvasTable) return;
+
   const trPen = deepPens.map((v) => {
     const pen = deepClone(v);
     pen.data = {
       ...pen.data,
       ...res.data.canvasTable.find((v: { pid: any }) => v.pid === pen.id),
     };
+    pen.attributeList = customObj.column.find((v) => v.id === 'canvasTable')?.columns || [];
     return pen;
   });
 
@@ -244,6 +279,5 @@ async function resolveCutomDrop(
       y: Math.max(o.y - yOffset),
     };
   });
-
   canvas?.addPens(deepClone(newPen));
 }
