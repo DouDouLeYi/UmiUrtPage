@@ -93,6 +93,7 @@ export class UserConfig {
   public tianrunObj: any = {
     deviceId: [], // 设备信息
     tagName: [], // 点位列表
+    isDraw: false, // 是否绘制
   };
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };

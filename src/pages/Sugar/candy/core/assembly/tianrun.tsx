@@ -1,4 +1,5 @@
 import { s8 } from '@topology/core';
+
 export default [
   {
     name: '分图选择框',
@@ -199,17 +200,35 @@ export default [
             {
               name: '设备编号',
               code: 'deviceId',
+              isDraw: true,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
               },
             },
             {
               name: '点位名称',
               code: 'tagName',
               type: 'input',
+              isDraw: true,
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
               },
             },
           ],
@@ -267,10 +286,15 @@ export default [
           type: 'input',
           label: '设备编号',
           id: 'deviceId',
+          isDraw: true,
           otherAttribute: {
             rules: [{ required: true, message: '请输入设备编号' }],
           },
           defaultValue: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'deviceId',
+          },
         },
         {
           type: 'input',
@@ -279,7 +303,12 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
+          isDraw: true,
           defaultValue: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'tagName',
+          },
         },
       ],
     },
@@ -428,28 +457,36 @@ export default [
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'select',
+              isDraw: true,
+              type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                options: [
-                  {
-                    label: '测试',
-                    value: 'test',
-                  },
-                  {
-                    label: 'cshiw2',
-                    value: 'cshiw2',
-                  },
-                ],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
               },
             },
             {
               name: '点位名称',
               code: 'tagName',
+              isDraw: true,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
               },
             },
           ],
@@ -517,22 +554,17 @@ export default [
           },
         },
         {
-          type: 'select',
+          type: 'input',
           label: '设备编号',
           id: 'deviceId',
+          isDraw: true,
           otherAttribute: {
             rules: [{ required: true, message: '设备编号必须' }],
             size: 'small',
-            options: [
-              {
-                label: '测试',
-                value: 'test',
-              },
-              {
-                label: 'cshiw2',
-                value: 'cshiw2',
-              },
-            ],
+          },
+          response: {
+            getGlobal: true,
+            dicUrl: 'deviceId',
           },
         },
         {
@@ -542,6 +574,11 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
+          isDraw: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'tagName',
+          },
         },
       ],
     },
@@ -735,28 +772,36 @@ export default [
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'select',
+              isDraw: true,
+              type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                options: [
-                  {
-                    label: '测试',
-                    value: 'test',
-                  },
-                  {
-                    label: 'cshiw2',
-                    value: 'cshiw2',
-                  },
-                ],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
               },
             },
             {
               name: '点位名称',
               code: 'tagName',
+              isDraw: true,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
               },
             },
           ],
@@ -822,22 +867,17 @@ export default [
           },
         },
         {
-          type: 'select',
+          type: 'input',
           label: '设备编号',
           id: 'deviceId',
+          isDraw: true,
           otherAttribute: {
             rules: [{ required: true, message: '设备编号必须' }],
             size: 'small',
-            options: [
-              {
-                label: '测试',
-                value: 'test',
-              },
-              {
-                label: 'cshiw2',
-                value: 'cshiw2',
-              },
-            ],
+          },
+          response: {
+            getGlobal: true,
+            dicUrl: 'deviceId',
           },
         },
         {
@@ -847,6 +887,11 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
+          isDraw: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'tagName',
+          },
         },
       ],
     },
@@ -1035,28 +1080,36 @@ export default [
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'select',
+              isDraw: true,
+              type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                options: [
-                  {
-                    label: '测试',
-                    value: 'test',
-                  },
-                  {
-                    label: 'cshiw2',
-                    value: 'cshiw2',
-                  },
-                ],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
               },
             },
             {
               name: '点位名称',
               code: 'tagName',
+              isDraw: true,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
               },
             },
           ],
@@ -1122,22 +1175,17 @@ export default [
           },
         },
         {
-          type: 'select',
+          type: 'input',
           label: '设备编号',
           id: 'deviceId',
+          isDraw: true,
           otherAttribute: {
             rules: [{ required: true, message: '设备编号必须' }],
             size: 'small',
-            options: [
-              {
-                label: '测试',
-                value: 'test',
-              },
-              {
-                label: 'cshiw2',
-                value: 'cshiw2',
-              },
-            ],
+          },
+          response: {
+            getGlobal: true,
+            dicUrl: 'deviceId',
           },
         },
         {
@@ -1147,6 +1195,11 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
+          isDraw: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'tagName',
+          },
         },
       ],
     },
@@ -1325,6 +1378,7 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
+
           columns: [
             {
               name: '文本',
@@ -1338,28 +1392,36 @@ export default [
             {
               name: '设备编号',
               code: 'deviceId',
-              type: 'select',
+              isDraw: true,
+              type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                options: [
-                  {
-                    label: '测试',
-                    value: 'test',
-                  },
-                  {
-                    label: 'cshiw2',
-                    value: 'cshiw2',
-                  },
-                ],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
               },
             },
             {
               name: '点位名称',
               code: 'tagName',
+              isDraw: true,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
               },
             },
           ],
@@ -1425,22 +1487,17 @@ export default [
           },
         },
         {
-          type: 'select',
+          type: 'input',
           label: '设备编号',
           id: 'deviceId',
+          isDraw: true,
           otherAttribute: {
             rules: [{ required: true, message: '设备编号必须' }],
             size: 'small',
-            options: [
-              {
-                label: '测试',
-                value: 'test',
-              },
-              {
-                label: 'cshiw2',
-                value: 'cshiw2',
-              },
-            ],
+          },
+          response: {
+            getGlobal: true,
+            dicUrl: 'deviceId',
           },
         },
         {
@@ -1450,6 +1507,11 @@ export default [
             rules: [{ required: true, message: '请输入点位名称' }],
           },
           id: 'tagName',
+          isDraw: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'tagName',
+          },
         },
       ],
     },
