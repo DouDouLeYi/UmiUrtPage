@@ -383,7 +383,9 @@ class List extends React.Component {
       <div
         className={`${styles.list} ${!showData?.length ? styles.centerList : ''} ${
           showData?.length === 0 ? styles.list_empty : ''
-        }`}
+        }
+        ${apiParams?.modularCode === 'DeptMessage' ? styles.spaceBetList : ''}
+        `}
       >
         {apiParams?.modularCode === 'assetRealTimeData' ? (
           <div className={styles[styleName]} style={{ flexDirection: flex }}>

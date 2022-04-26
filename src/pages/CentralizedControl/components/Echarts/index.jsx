@@ -295,7 +295,7 @@ class Echarts extends React.Component {
       Object.keys(_loadCureData || {})?.forEach((l) => {
         stateLoadCureData[l] = {};
         Object.keys(_loadCureData[l])?.forEach((ls) => {
-          if (!activeTabs[ls?.curveStyle?.color])
+          if (!activeTabs[_loadCureData[l]?.curveStyle?.color])
             stateLoadCureData[l][ls] = { ...(_loadCureData[l][ls] || {}) };
         });
       });
@@ -334,7 +334,7 @@ class Echarts extends React.Component {
 
   initEcharts = () => {
     const { selectDeptObj = {} } = this.props || {};
-    const { loadCureData = {}, activeProject = {}, activeAsset = {} } = this.state;
+    const { loadCureData = {}, activeProject = {}, activeAsset = {}, activeTabs = {} } = this.state;
     if (this.myChart) {
       this.myChart?.dispose();
     }
@@ -346,7 +346,18 @@ class Echarts extends React.Component {
         : deptList?.length === 1
         ? deptList[0]?.deptNum
         : activeProject?.key || 'fd';
-      this.setOption(loadCureData[deptN] || {});
+
+      let stateLoadCureData = {};
+      Object.keys(loadCureData || {})?.forEach((l) => {
+        stateLoadCureData[l] = {};
+        Object.keys(loadCureData[l])?.forEach((ls) => {
+          if (!activeTabs[loadCureData[l][ls]?.curveStyle?.color])
+            stateLoadCureData[l][ls] = { ...(loadCureData[l][ls] || {}) };
+        });
+      });
+
+      this.loadCureData = stateLoadCureData;
+      this.setOption(stateLoadCureData[deptN] || {});
     }
   };
 
