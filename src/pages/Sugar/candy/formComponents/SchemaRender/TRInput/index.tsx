@@ -11,7 +11,7 @@ const TRInput = (props: Iprops) => {
   const { otherAttribute = {}, label } = props;
   return (
     <BaseComponent {...props}>
-      <Input placeholder={`请输入${label}`} {...otherAttribute} />
+      <Input size={'small'} placeholder={`请输入${label}`} {...otherAttribute} />
     </BaseComponent>
   );
 };

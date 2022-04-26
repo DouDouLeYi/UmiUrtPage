@@ -47,7 +47,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     otherAttribute = {},
     value,
     onChange,
-    size,
     placeholder,
     label = '',
     optionsProps,
@@ -94,7 +93,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         {..._.omit(otherAttribute, ['rules'])}
         value={value}
         onChange={_handleChange}
-        size={size}
+        size={'small'}
         placeholder={placeholder || `请选择${label}`}
         disabled={isView}
         filterOption={(input, option) => {

@@ -10,7 +10,7 @@ const TRSwitch = (props: Iprops) => {
   }
   return (
     <BaseComponent {...props}>
-      <Switch />
+      <Switch size={'small'} />
     </BaseComponent>
   );
 };
