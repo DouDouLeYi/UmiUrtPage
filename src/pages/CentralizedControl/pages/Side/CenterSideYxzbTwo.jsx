@@ -11,6 +11,7 @@ import Tendency from '@/pages/PhotovoltaicPV/components/SidebarSecondLevel/Opera
 import { OnHistory } from '#/utils/interactive';
 import { ImageRes } from '@/assets/img/control/index';
 import { HttpCode } from '#/utils/contacts';
+import { projectTypeCodeModal } from './helper';
 import { CODE_ENUM } from '@/pages/PhotovoltaicPV/components/SidebarSecondLevel/OperatingIndexTwo/helper';
 import { isEmptyString } from '@/pages/Centralized/helper';
 import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
@@ -152,7 +153,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     state.activeProjectType = text;
     state.activeList = [].concat(
       [],
-      text ? deptList?.filter((_d) => _d?.projectType === state.activeProjectType) : deptList,
+      text ? deptList?.filter((_d) => projectTypeCodeModal[_d?.projectType] === text) : deptList,
     );
   };
 
@@ -189,7 +190,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
   const rowRenderer = ({ index, key, parent, style }) => {
     const deptSlide = state.activeList[index] || {},
       deptData = mapObj.get(deptSlide?.deptNum) || {},
-      dataList = deptData?.dataList || [];
+      dataList = deptData?.data || [];
     return (
       <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
         {({ measure, registerChild }) => (
@@ -202,9 +203,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
             } ${state.activeProjectType !== 'gf' ? styles.ul_flexwrap : ''}`}
             onClick={() => goPhotovoltaic(state.activeList[index])}
           >
-            <li>
-              <font>{deptSlide?.deptName || ''}</font>
-            </li>
+            <li>{deptSlide?.deptName || ''}</li>
             {dataList.map((item, i) => {
               if (item.code === CODE_ENUM.PRLOADCURELIST) {
                 return state.activeProjectType === 'gf' ? (
@@ -219,7 +218,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
                       {!isNaN(isEmptyString(item))
                         ? (isEmptyString(item) * 1).toFixed(2)
                         : isEmptyString(item)}
-                      {item.unit}
+                      {item?.unitName || ''}
                     </span>
                   </li>
                 ) : null;
@@ -229,7 +228,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
                     {!isNaN(isEmptyString(item))
                       ? (isEmptyString(item) * 1).toFixed(2)
                       : isEmptyString(item)}
-                    {item.unit}
+                    {item?.unitName || ''}
                   </li>
                 );
               }

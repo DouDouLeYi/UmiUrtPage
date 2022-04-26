@@ -6,6 +6,12 @@ import SideSssj from './SideSssj'; //实时数据
 import SideGzgz from './SideGzgz'; //工作跟踪
 import SideZcxx from './SideZcxx'; //资产信息
 
+export const projectTypeCodeModal = {
+  风电: 'fd',
+  光伏: 'gf',
+  储能: 'cn',
+};
+
 // 枚举
 export const SIDE_CODE_ENUM = {
   ENUM_SIDE_YXZB: 'yxzb', // 运行指标
