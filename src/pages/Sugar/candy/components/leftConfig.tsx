@@ -54,11 +54,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   });
 
   const onFetchConfig = async () => {
-    let options = {
-      deviceList: [], // 设备信息
-      listTag: [], // 点位列表
-    };
-    if (props?.state?.deptNum) options = await onFetchOptions();
+    if (props?.state?.deptNum) await onFetchOptions();
     const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {
@@ -85,8 +81,10 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                 rules: [{ required: true, message: '请输入设备编号' }],
                 showSearch: true,
               },
-              defaultValue: true,
-              options: options.deviceList,
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
+              },
             },
             {
               type: 'select',
@@ -96,8 +94,10 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                 rules: [{ required: true, message: '请输入点位名称' }],
                 showSearch: true,
               },
-              defaultValue: true,
-              options: options.listTag,
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
+              },
             },
           ];
         });
@@ -118,8 +118,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) deviceList = res.data;
     if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
-    config.setTianrunObj({ deviceList, listTag, columnsType: 'selsct' });
-    return { deviceList, listTag, columnsType: 'select' };
+    config.setTianrunObj({ deviceId: deviceList, tagName: listTag });
   };
   React.useEffect(() => {
     onFetchConfig();

@@ -216,10 +216,15 @@ async function resolveCutomDrop(
                   otherAttribute: {
                     rules: [{ required: true, message: '请输入设备编号' }],
                     showSearch: true,
-                    options: config.tianrunObj.deviceList || [],
+                    response: {
+                      getGlobal: true,
+                      dicUrl: 'deviceId',
+                    },
                   },
-
-                  options: config.tianrunObj.deviceList || [],
+                  response: {
+                    getGlobal: true,
+                    dicUrl: 'deviceId',
+                  },
                 },
                 {
                   type: 'select',
@@ -231,9 +236,15 @@ async function resolveCutomDrop(
                   otherAttribute: {
                     rules: [{ required: true, message: '请输入点位名称' }],
                     showSearch: true,
-                    options: config.tianrunObj.listTag || [],
+                    response: {
+                      getGlobal: true,
+                      dicUrl: 'tagName',
+                    },
                   },
-                  options: config.tianrunObj.listTag || [],
+                  response: {
+                    getGlobal: true,
+                    dicUrl: 'tagName',
+                  },
                 },
               ],
       },
@@ -248,7 +259,6 @@ async function resolveCutomDrop(
 
   const res: any = await modalRender.show(customObj);
   if (res.index === 0 && res.data.canvasTable) return;
-
   const trPen = deepPens.map((v) => {
     const pen = deepClone(v);
     pen.data = {

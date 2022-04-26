@@ -94,9 +94,8 @@ export class UserConfig {
   public scaleTimer: any = null;
   public addTimer: any = null;
   public tianrunObj: any = {
-    deviceList: [], // 设备信息
-    listTag: [], // 点位列表
-    columnsType: 'input',
+    deviceId: [], // 设备信息
+    tagName: [], // 点位列表
   };
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };

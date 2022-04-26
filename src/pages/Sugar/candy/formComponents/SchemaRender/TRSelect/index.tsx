@@ -9,6 +9,7 @@ import { HttpCode } from '#/utils/contacts';
 import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 const { Option } = Select;
+import { config } from '@/layouts/SugarLayout';
 
 interface TRSelectType extends Iprops {
   options?: optionsType[];
@@ -30,6 +31,7 @@ interface responseType {
   dicMethod: 'POST' | 'GET';
   otherParams: Object;
   disKey?: Record<string, any>;
+  getGlobal: boolean;
 }
 
 interface propsType {
@@ -39,7 +41,7 @@ interface propsType {
 export const SelectComp: React.FC<TRSelectType> = (props) => {
   const {
     options = [],
-    response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {} },
+    response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {}, getGlobal: false },
     optionsField = { cValue: 'value', cLabel: 'label' },
     otherAttribute = {},
     value,
@@ -55,11 +57,19 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     getSelectData();
   }, []);
   const getSelectData = () => {
-    if (response?.dicUrl?.length > 0) {
-      onFetchStation();
+    if (response.getGlobal) {
+      getGlobalData();
     } else {
-      setSelectData(options);
+      if (response?.dicUrl?.length > 0) {
+        onFetchStation();
+      } else {
+        setSelectData(options);
+      }
     }
+  };
+
+  const getGlobalData = () => {
+    setSelectData(config.tianrunObj[response.dicUrl] || []);
   };
 
   const onFetchStation = async () => {
