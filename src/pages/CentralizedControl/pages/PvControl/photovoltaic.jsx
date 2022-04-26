@@ -24,6 +24,7 @@ const cache = new VCellMeasurerCache({
 class Photovoltaic extends React.Component {
   size = 3;
   photovoltaicListRef = React.createRef();
+  resizeTime = null;
   constructor(props) {
     super(props);
     const { menuCode = '', selectDeptObj = {} } = this.props;
@@ -58,16 +59,21 @@ class Photovoltaic extends React.Component {
   }
 
   componentWillUnmount() {
+    clearTimeout(this.resizeTime);
     window.removeEventListener('resize', this._onResize, false);
     emitter.off('onDeptDatas', this._photovoltaicGetData);
   }
 
   onResize = () => {
-    const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
-    cache.clearAll();
-    this.setState({
-      size: { width: clientWidth, height: clientHeight },
-    });
+    this.resizeTime = setTimeout(() => {
+      const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
+      this.setState({
+        size: { width: clientWidth, height: clientHeight },
+      });
+      cache.clearAll();
+      clearTimeout(this.resizeTime);
+      this.resizeTime = null;
+    }, 500);
   };
 
   subscribeReconnectFun = () => {

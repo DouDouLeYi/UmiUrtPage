@@ -58,6 +58,11 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     });
 
     if (response?.statusCode === HttpCode.SUCCESS) {
+      if (!response.dataList?.length) {
+        state.errorMsg = '暂无数据';
+        state.loading = false;
+        return;
+      }
       const { countUnits } = state;
       let _prSum = 0;
       _.forEach(response.dataList, ({ deptNum = '', data = ([] = []), projectType = '' }) => {
@@ -86,7 +91,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
 
       // 循环所有场站，求时间总和
       state.prTendencyTotal = _.reduce(
-        response.dataList,
+        response.dataList || [],
         (arr, { data = [] }, index) => {
           if (index) {
             _.forEach(data, () => {
@@ -161,7 +166,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     state.projectList = _projectList;
     await request();
     activeProjectTypeFun(props?.activeProjectType?.key);
-    // monitorMqtt();
+    monitorMqtt();
     window.addEventListener('resize', _onResize, false);
     return () => {
       window.removeEventListener('resize', _onResize, false);
