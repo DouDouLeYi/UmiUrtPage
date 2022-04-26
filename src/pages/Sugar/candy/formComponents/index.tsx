@@ -17,6 +17,7 @@ export interface FormComponentsProps {
   formContext: FormContextProps;
   formData: object;
   staticParams: object;
+  span?: number;
   column: any[];
 }
 /**
@@ -71,6 +72,7 @@ const FormComponents = React.forwardRef(
       if (ItemComponent) {
         return (
           <ItemComponent
+            span={props.span}
             {...n}
             formContext={props.formContext}
             {...props.staticParams}

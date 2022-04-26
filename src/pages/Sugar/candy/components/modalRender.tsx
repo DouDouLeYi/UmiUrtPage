@@ -10,6 +10,7 @@ const { NODE_ENV } = process.env;
 
 interface ModalRenderProps {
   column: any[];
+  span?: number;
   initialValue: object;
   staticParams: Record<string, any>;
   onPress?: (params: any) => void;
@@ -59,6 +60,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
         <FormComponents
           ref={formRef}
           column={props.column}
+          span={props.span}
           formData={props.initialValue}
           staticParams={props.staticParams}
           formContext={'edit'}
