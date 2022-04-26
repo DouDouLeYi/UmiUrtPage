@@ -13,6 +13,7 @@ export interface AssemblyItemDataProps {
   initialValue?: object;
   batchaddPens?: boolean;
   handelType?: object;
+  filterAttrIdList?: string[];
 }
 
 export interface AssemblyItemProps {

@@ -1,6 +1,35 @@
 import _ from 'lodash';
-import { tableColumn } from '../../registerComp/GroupTable/helper';
 import type { AssemblyItemDataProps } from '../assembly';
+
+const commonAttr = [
+  {
+    type: 'input',
+    label: '设备编号',
+    id: 'deviceId',
+    isDraw: true,
+    otherAttribute: {
+      rules: [{ required: true, message: '设备编号必须' }],
+      size: 'small',
+    },
+    response: {
+      getGlobal: true,
+      dicUrl: 'deviceId',
+    },
+  },
+  {
+    type: 'input',
+    label: '点位名称',
+    otherAttribute: {
+      rules: [{ required: true, message: '请输入点位名称' }],
+    },
+    id: 'tagName',
+    isDraw: true,
+    response: {
+      getGlobal: true,
+      dicUrl: 'tagName',
+    },
+  },
+];
 
 const titleConf = {
   text: '',
@@ -26,6 +55,11 @@ const titleConf = {
  * @returns
  */
 export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItemDataProps) => {
+  let attributeList: object[] = [];
+  if (pdata?.filterAttrIdList?.length) {
+    const objAttr = _.omit(_.keyBy(pdata.attributeList, 'id'), pdata?.filterAttrIdList);
+    attributeList = Object.keys(objAttr).map((item) => objAttr[item]);
+  }
   // 分组
   const groupList = _.chunk(values?.stepId, values?.colNum || 1);
   const colList: any = [];
@@ -69,7 +103,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
         disableAnchor: true,
         disableInput: true,
         lineWidth: 0,
-        attributeList: pdata?.preAttributeList,
+        attributeList: [...attributeList, ...pdata?.preAttributeList, ...commonAttr],
       });
     });
   });

@@ -31,7 +31,7 @@ const SingleItem = (props: Iprops) => {
   const obj: any = {};
 
   if (!hasIcon) {
-    obj.backgroundColor = handelType?.[props[statusKey]];
+    obj.backgroundColor = handelType?.[props[statusKey] || 'null'];
   }
 
   if (isBorderBottom) {
@@ -60,10 +60,10 @@ const SingleItem = (props: Iprops) => {
           <i
             style={{
               cursor: 'pointer',
-              fontSize: handelType?.[props[statusKey]]?.fontSize,
+              fontSize: handelType?.[props[statusKey] || 'null']?.fontSize,
               display: 'block',
             }}
-            className={handelType?.[props[statusKey]]?.icon}
+            className={handelType?.[props[statusKey] || 'null']?.icon}
           />
         )}
         {leftText}

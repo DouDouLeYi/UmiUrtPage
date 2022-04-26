@@ -609,36 +609,10 @@ export default [
         1: { icon: 'sugar sugar-a-Group16621', fontSize: '30px' },
         2: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
         3: { icon: 'sugar sugar-a-Group1662', fontSize: '30px' },
+        null: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
       },
       initialValue: {
         stepId: [
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
           {
             rightText: '装置检修',
           },
@@ -658,6 +632,15 @@ export default [
       staticParams: {
         modalWidth: '50%',
       },
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'colSpacing',
+        'rowSpacing',
+        'height',
+        'width',
+      ],
       attributeList: [
         {
           type: 'input',
@@ -823,84 +806,6 @@ export default [
             rules: [{ required: true, message: '文本必须' }],
           },
         },
-        {
-          type: 'label',
-          label: '状态key',
-          id: 'statusKey',
-          otherAttribute: {
-            rules: [{ required: true, message: '状态key必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'label',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'input',
-          label: '设备编号',
-          id: 'deviceId',
-          isDraw: true,
-          otherAttribute: {
-            rules: [{ required: true, message: '设备编号必须' }],
-            size: 'small',
-          },
-          response: {
-            getGlobal: true,
-            dicUrl: 'deviceId',
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-          isDraw: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'tagName',
-          },
-        },
       ],
     },
   },
@@ -928,27 +833,6 @@ export default [
           {
             rightText: '装置检修',
           },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
-          {
-            rightText: '装置检修',
-          },
         ],
         colNum: 2,
         colSpacing: 31,
@@ -971,6 +855,10 @@ export default [
           fontSize: '16px',
         },
         1: { icon: 'sugar sugar-a-Group1662-1', fontSize: '12px' },
+        null: {
+          icon: 'sugar sugar-a-Group16622',
+          fontSize: '16px',
+        },
       },
       attributeList: [
         {
@@ -1240,33 +1128,10 @@ export default [
       handelType: {
         0: '#222629',
         1: '#FD4F43',
+        null: '#222629',
       },
       initialValue: {
         stepId: [
-          {
-            rightText: '事故总信号',
-          },
-          {
-            rightText: '低压侧零序过流II段动作',
-          },
-          {
-            rightText: '事故总信号',
-          },
-          {
-            rightText: '低压侧零序过流II段动作',
-          },
-          {
-            rightText: '事故总信号',
-          },
-          {
-            rightText: '低压侧零序过流II段动作',
-          },
-          {
-            rightText: '事故总信号',
-          },
-          {
-            rightText: '低压侧零序过流II段动作',
-          },
           {
             rightText: '事故总信号',
           },
