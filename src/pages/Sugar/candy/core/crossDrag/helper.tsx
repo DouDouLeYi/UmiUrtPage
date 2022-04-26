@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { tableColumn } from '../../registerComp/GroupTable/helper';
 import type { AssemblyItemDataProps } from '../assembly';
 
 const titleConf = {
@@ -75,4 +76,36 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
     return [{ ...titleConf, x, y, text: values?.headerTitle }, ...finalList];
   }
   return [...finalList];
+};
+
+export const _getDeviceStatusPenlist = (
+  values,
+  x: number,
+  y: number,
+  pdata: AssemblyItemDataProps,
+) => {
+  const headerTitle = {
+    ...titleConf,
+    rect: {
+      width: 120,
+      height: 30,
+    },
+    name: 'text',
+    width: 120,
+    height: 16,
+  };
+  return [
+    { ...headerTitle, x, y, text: values?.headerTitle },
+    {
+      data: {},
+      name: 'deviceStatus',
+      width: 82,
+      height: 21,
+      x: x + 180 + 120,
+      y: y,
+      disableAnchor: true,
+      disableInput: true,
+      lineWidth: 0,
+    },
+  ];
 };

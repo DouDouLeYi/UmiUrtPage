@@ -6,13 +6,13 @@
 
 import type { DragEvent } from 'react';
 import type React from 'react';
-import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import type { AssemblyItemDataProps, AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/layouts/SugarLayout';
-import { calculatePoint } from './helper';
+import { calculatePoint, _getDeviceStatusPenlist } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 
@@ -21,6 +21,11 @@ interface CrossDragProps {
   id: string;
   name: string;
   pens: AssemblyItemProps[];
+}
+
+interface ImodalData {
+  index: 0 | 1; // modal状态返回标识
+  data: object; // modal状态返回数据
 }
 
 async function resolveDrop(
@@ -38,30 +43,23 @@ async function resolveDrop(
   // staticParams 静态数据项 组件类型等固定判断属性
   const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
   let obj = {};
-  // 特殊处理判断
-  // @ts-ignore
-
   const cItem = config.globalData[item.data.id];
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
   if (attributeList.length > 0 && !history?.location?.query?.folderType) {
-    const res = await modalRender.show({
+    // @ts-ignore
+    const res: ImodalData = await modalRender.show({
       column: attributeList,
       initialValue: initialValue,
       staticParams: staticParams,
     });
-    // @ts-ignore
     if (res?.index === 0) {
       return;
     }
     if (item?.data?.batchaddPens) {
-      let penList = [];
-      if (['singleitem', 'listitem'].includes(item?.data?.name)) {
-        // @ts-ignore
-        penList = calculatePoint(res?.data, x, y, item?.data);
-      }
-      canvas?.addPens(penList);
+      const penList = _getPensAfterDrag(res?.data, x, y, item?.data);
+      penList.length && canvas?.addPens(penList);
       return;
     }
     // @ts-ignore
@@ -281,3 +279,26 @@ async function resolveCutomDrop(
   });
   canvas?.addPens(deepClone(newPen));
 }
+
+/**
+ * @param res modal弹窗数据
+ * @param x 组件X轴偏移量
+ * @param y 组件Y轴偏移量
+ * @description drag后处理
+ * @returns pens []
+ */
+const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItemDataProps) => {
+  let penList: object[] = [];
+  const { name } = data;
+  switch (name) {
+    case 'singleitem':
+    case 'listitem':
+      penList = calculatePoint(res, x, y, data);
+      break;
+    case 'deviceStatus':
+      penList = _getDeviceStatusPenlist(res, x, y, data);
+    default:
+      break;
+  }
+  return penList;
+};
