@@ -63,10 +63,10 @@ const TRTable = (props: PropsType) => {
     switch (type) {
       case 'color':
         // @ts-ignore
-        return <TRColor size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
+        return <TRColor size="small" placeholder={`请选择${name}`} {...column} />;
       case 'select':
         // @ts-ignore
-        return <TRSelect size="small" placeholder={`请选择${name}`} {...otherAttribute} />;
+        return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
     }

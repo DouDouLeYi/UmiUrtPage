@@ -105,10 +105,7 @@ export const commonAttr = [
     otherAttribute: {
       rules: [{ required: true, message: '请选择设备编号' }],
       size: 'small',
-      response: {
-        getGlobal: true,
-        dicUrl: 'deviceId',
-      },
+      showSearch: true,
     },
     response: {
       getGlobal: true,
@@ -120,10 +117,7 @@ export const commonAttr = [
     label: '点位名称',
     otherAttribute: {
       rules: [{ required: true, message: '请选择点位名称' }],
-      esponse: {
-        getGlobal: true,
-        dicUrl: 'tagName',
-      },
+      showSearch: true,
     },
     id: 'tagName',
     isDraw: true,

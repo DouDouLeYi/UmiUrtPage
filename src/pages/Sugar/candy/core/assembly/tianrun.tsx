@@ -221,10 +221,7 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -238,10 +235,7 @@ export default [
               isDraw: true,
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -262,7 +256,6 @@ export default [
             rules: [{ required: true, message: '左侧文本必须' }],
           },
         },
-        ...commonAttr,
       ],
     },
   },
@@ -446,10 +439,7 @@ export default [
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -463,10 +453,7 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -670,10 +657,7 @@ export default [
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -687,10 +671,7 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -888,10 +869,7 @@ export default [
               otherAttribute: {
                 rules: [{ required: true, message: '设备编号必须' }],
                 size: 'small',
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
@@ -905,10 +883,7 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '点位名称必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
+                showSearch: true,
               },
               response: {
                 getGlobal: true,
