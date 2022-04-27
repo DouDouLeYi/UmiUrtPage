@@ -9,7 +9,13 @@ const BaseComponent = (props: Iprops) => {
     <Col
       key={id}
       className={styles.form_cell}
-      span={formContext === 'preview' || ['table'].includes(type) ? 24 : span ?? 12}
+      span={
+        otherAttribute.reviseSpan
+          ? span ?? 24
+          : formContext === 'preview' || ['table'].includes(type)
+          ? 24
+          : span ?? 12
+      }
       style={{ paddingRight: '10px', paddingLeft: '10px' }}
     >
       {['table'].includes(type) ? (

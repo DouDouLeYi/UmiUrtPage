@@ -5,6 +5,7 @@ import { Modal } from 'antd';
 import styles from './index.less';
 import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
+import emitter from '#/utils/events.js';
 
 const { NODE_ENV } = process.env;
 
@@ -16,13 +17,25 @@ interface ModalRenderProps {
   onPress?: (params: any) => void;
   modalWidth?: number | string;
 }
-
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
   const [visible, setVisible] = useState(false);
+  const [okButtonProps, setOkButtonProps] = useState({});
+  // const [cancelButtonProps, setCancelButtonProps] = useState({});
   useEffect(() => {
     setVisible(true);
   }, []);
+  useEffect(() => {
+    emitter.addListener('setOkButtonProps', hanldeOkButtonProps);
+    return () => {
+      emitter.removeListener('setOkButtonProps', hanldeOkButtonProps);
+    };
+  }, []);
+  const hanldeOkButtonProps = (obj: React.SetStateAction<{}>, emitId: any) => {
+    if (props?.staticParams?.emitId === emitId) {
+      setOkButtonProps({ ...okButtonProps, ...obj });
+    }
+  };
   const onCancel = async () => {
     const res =
       NODE_ENV === 'development'
@@ -55,6 +68,8 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       okText="确定"
       cancelText="取消"
       destroyOnClose={true}
+      okButtonProps={okButtonProps}
+      // cancelButtonProps={cancelButtonProps}
     >
       <div className={styles.container_render}>
         <FormComponents

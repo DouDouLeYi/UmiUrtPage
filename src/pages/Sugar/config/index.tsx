@@ -405,6 +405,8 @@ export class UserConfig {
       width: this.mainReact.width,
       height: this.mainReact.height,
       locked: 10,
+      lineDash: [5, 5],
+      color: '#f8e71c',
     };
   }
   onPenTopologyData(id: string = 'main') {
