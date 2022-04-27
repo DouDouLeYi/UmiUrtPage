@@ -31,6 +31,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
     const objAttr = _.omit(_.keyBy(pdata.attributeList, 'id'), pdata?.filterAttrIdList);
     attributeList = Object.keys(objAttr).map((item) => objAttr[item]);
   }
+  const tableAttr = pdata.attributeList?.filter((item) => item.type === 'table')[0]?.columns ?? [];
   // 分组
   const groupList = _.chunk(values?.stepId, values?.colNum || 1);
   const colList: any = [];
@@ -74,7 +75,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
         disableAnchor: true,
         disableInput: true,
         lineWidth: 0,
-        attributeList: [...attributeList, ...pdata?.preAttributeList, ...commonAttr],
+        attributeList: [...attributeList, ...tableAttr],
       });
     });
   });

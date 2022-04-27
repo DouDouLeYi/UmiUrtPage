@@ -179,6 +179,7 @@ export default [
         {
           type: 'input',
           label: '标题',
+          span: 12,
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
@@ -209,52 +210,15 @@ export default [
             {
               name: '左侧文本',
               code: 'leftText',
+              label: '右侧文本',
+              id: 'leftText',
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '左侧文本必须' }],
               },
             },
-            {
-              name: '设备编号',
-              code: 'deviceId',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '设备编号必须' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              name: '点位名称',
-              code: 'tagName',
-              type: 'input',
-              isDraw: true,
-              otherAttribute: {
-                rules: [{ required: true, message: '点位名称必须' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
+            ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '左侧文本',
-          id: 'leftText',
-          type: 'input',
-          key: 'leftText',
-          placeholder: '请输入左侧文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '左侧文本必须' }],
-          },
         },
       ],
     },
@@ -402,6 +366,7 @@ export default [
         {
           type: 'input',
           label: '标题',
+          span: 12,
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
@@ -425,54 +390,16 @@ export default [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
-            {
-              name: '设备编号',
-              code: 'deviceId',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '设备编号必须' }],
-                size: 'small',
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              name: '点位名称',
-              code: 'tagName',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '点位名称必须' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
+            ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
@@ -620,6 +547,7 @@ export default [
         {
           type: 'input',
           label: '标题',
+          span: 12,
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
@@ -643,54 +571,16 @@ export default [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
-            {
-              name: '设备编号',
-              code: 'deviceId',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '设备编号必须' }],
-                size: 'small',
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              name: '点位名称',
-              code: 'tagName',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '点位名称必须' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
+            ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
@@ -831,7 +721,7 @@ export default [
         {
           type: 'input',
           label: '标题',
-          span: 8,
+          span: 12,
           id: 'headerTitle',
           otherAttribute: {
             rules: [{ required: true, message: '标题必须' }],
@@ -850,59 +740,20 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
-
           columns: [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
-            {
-              name: '设备编号',
-              code: 'deviceId',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '设备编号必须' }],
-                size: 'small',
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              name: '点位名称',
-              code: 'tagName',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '点位名称必须' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
+            ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
