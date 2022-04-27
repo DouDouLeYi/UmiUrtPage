@@ -19,20 +19,17 @@ export default [
     title: '一次接线图',
     routes: [
       {
-        name: 'draw',
         path: '/powerDistributionConfig',
         title: '变配电配置',
         component: '@/pages/TransformerDistribution/index',
 
       },
       {
-        name: 'draw',
-        path: '/powerDistributionConfigDraw',
+        path: '/powerDistributionConfig/draw',
         title: '画图',
         component: '@/pages/Sugar/index',
       },
       {
-        name: 'draw',
         path: '/powerDistributionConfig/preview',
         component: '@/pages/Sugar/preview',
       },

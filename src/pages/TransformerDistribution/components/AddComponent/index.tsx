@@ -29,7 +29,7 @@ const AddComponent = ({ onPress, action, details }) => {
     try {
       setVisible(false);
       onPress({ index: 0 });
-      history.push(`/powerDistributionConfigDraw`, {
+      history.push(`/powerDistributionConfig/draw`, {
         deptNum: values.deptNum,
         description: values.description,
         isLoading: action === 'edit',
