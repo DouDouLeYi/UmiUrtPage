@@ -95,15 +95,19 @@ export const toolsHelper: toolsHelperProps = {
 
 /**
  * @description: 公用配置
+ * tabel 中 name & code  单独表单中 label & value
+ * src/pages/Sugar/candy/components/leftConfig.tsx:有特殊处理
  */
 export const commonAttr = [
   {
-    type: 'input',
+    name: '设备编号',
     label: '设备编号',
+    code: 'deviceId',
     id: 'deviceId',
     isDraw: true,
+    type: 'input',
     otherAttribute: {
-      rules: [{ required: true, message: '请选择设备编号' }],
+      rules: [{ required: true, message: '设备编号必须' }],
       size: 'small',
       showSearch: true,
     },
@@ -113,14 +117,16 @@ export const commonAttr = [
     },
   },
   {
-    type: 'input',
+    name: '点位名称',
     label: '点位名称',
-    otherAttribute: {
-      rules: [{ required: true, message: '请选择点位名称' }],
-      showSearch: true,
-    },
+    code: 'tagName',
     id: 'tagName',
     isDraw: true,
+    type: 'input',
+    otherAttribute: {
+      rules: [{ required: true, message: '点位名称必须' }],
+      showSearch: true,
+    },
     response: {
       getGlobal: true,
       dicUrl: 'tagName',

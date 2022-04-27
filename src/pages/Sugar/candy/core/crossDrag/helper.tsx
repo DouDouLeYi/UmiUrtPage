@@ -74,7 +74,7 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
         disableAnchor: true,
         disableInput: true,
         lineWidth: 0,
-        attributeList: [...attributeList, ...pdata?.preAttributeList, ...commonAttr],
+        attributeList: [...attributeList, ...pdata?.preAttributeList],
       });
     });
   });
