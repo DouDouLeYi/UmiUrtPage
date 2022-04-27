@@ -94,8 +94,6 @@ async function resolveDrop(
   if (trPen.data.isOverall === true) {
     config.onCreatGlobalItem(trPen);
   }
-  console.log(trPen);
-
   canvas?.addPen(trPen);
 }
 
