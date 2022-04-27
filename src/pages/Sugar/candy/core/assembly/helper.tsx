@@ -92,3 +92,44 @@ export const toolsHelper: toolsHelperProps = {
   ],
   type: ['images', 'byq'],
 };
+
+/**
+ * @description: 公用配置
+ */
+export const commonAttr = [
+  {
+    type: 'select',
+    label: '设备编号',
+    id: 'deviceId',
+    isDraw: true,
+    otherAttribute: {
+      rules: [{ required: true, message: '请选择设备编号' }],
+      size: 'small',
+      response: {
+        getGlobal: true,
+        dicUrl: 'deviceId',
+      },
+    },
+    response: {
+      getGlobal: true,
+      dicUrl: 'deviceId',
+    },
+  },
+  {
+    type: 'select',
+    label: '点位名称',
+    otherAttribute: {
+      rules: [{ required: true, message: '请选择点位名称' }],
+      esponse: {
+        getGlobal: true,
+        dicUrl: 'tagName',
+      },
+    },
+    id: 'tagName',
+    isDraw: true,
+    response: {
+      getGlobal: true,
+      dicUrl: 'tagName',
+    },
+  },
+];

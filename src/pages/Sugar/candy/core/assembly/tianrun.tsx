@@ -1,6 +1,9 @@
 import { s8 } from '@topology/core';
 import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
+import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
+import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
+import { commonAttr } from './helper';
 
 export default [
   {
@@ -316,276 +319,6 @@ export default [
     },
   },
   {
-    name: '列表列',
-    icon: 'icon-col',
-    type: 'react',
-    iconFamily: 'schemaform',
-    data: {
-      disableInput: true,
-      disableAnchor: true,
-      lineWidth: 0,
-      text: '',
-      rect: {
-        width: 200,
-        height: 50,
-      },
-      name: 'singleitem',
-      cname: '列表列',
-      batchaddPens: true,
-      data: {},
-      initialValue: {
-        stepId: [{}],
-        colNum: 2,
-        colSpacing: 31,
-        rowSpacing: 23,
-        height: 29,
-        width: 179,
-        bcKey: 'status',
-        justifyContent: 'center',
-        isBorder: true,
-        hasIcon: true,
-      },
-      staticParams: {
-        modalWidth: '50%',
-      },
-      attributeList: [
-        {
-          type: 'input',
-          label: '一行几列',
-          id: 'colNum',
-          otherAttribute: {
-            rules: [{ required: true, message: '一行几列必须' }],
-          },
-        },
-        {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'input',
-          label: '列间距',
-          id: 'colSpacing',
-          otherAttribute: {
-            rules: [{ required: true, message: '列间距必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '行间距',
-          id: 'rowSpacing',
-          otherAttribute: {
-            rules: [{ required: true, message: '行间距必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '长',
-          id: 'width',
-          otherAttribute: {
-            rules: [{ required: true, message: '长必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '宽',
-          id: 'height',
-          otherAttribute: {
-            rules: [{ required: true, message: '宽必须' }],
-          },
-        },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'switch',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
-          type: 'switch',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
-          type: 'table',
-          id: 'stepId',
-          label: 'table数据:',
-          span: 24,
-          columns: [
-            {
-              name: '文本',
-              code: 'rightText',
-              width: 100,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '文本必须' }],
-              },
-            },
-            {
-              name: '状态值',
-              code: 'status',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '状态值必须' }],
-              },
-            },
-            {
-              name: '设备编号',
-              code: 'deviceId',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '设备编号必须' }],
-                size: 'small',
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              name: '点位名称',
-              code: 'tagName',
-              isDraw: true,
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '点位名称必须' }],
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
-          ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
-        },
-        {
-          label: '状态值',
-          id: 'status',
-          type: 'input',
-          placeholder: '请输入状态',
-          key: 'status',
-          otherAttribute: {
-            rules: [{ required: true, message: '状态值必须' }],
-          },
-        },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'switch',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
-          type: 'switch',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '设备编号',
-          id: 'deviceId',
-          isDraw: true,
-          otherAttribute: {
-            rules: [{ required: true, message: '设备编号必须' }],
-            size: 'small',
-          },
-          response: {
-            getGlobal: true,
-            dicUrl: 'deviceId',
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-          isDraw: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'tagName',
-          },
-        },
-      ],
-    },
-  },
-  {
     name: '硬压板',
     icon: 'sugar-a-Group16631',
     type: 'react',
@@ -846,6 +579,15 @@ export default [
         hasIcon: true,
         statusKey: 'status',
       },
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'colSpacing',
+        'rowSpacing',
+        'height',
+        'width',
+      ],
       staticParams: {
         modalWidth: '50%',
       },
@@ -868,10 +610,6 @@ export default [
           otherAttribute: {
             rules: [{ required: true, message: '一行几列必须' }],
           },
-        },
-        {
-          type: 'br',
-          id: 'xx',
         },
         {
           type: 'input',
@@ -1025,84 +763,6 @@ export default [
             rules: [{ required: true, message: '文本必须' }],
           },
         },
-        {
-          type: 'label',
-          label: '状态key',
-          id: 'statusKey',
-          otherAttribute: {
-            rules: [{ required: true, message: '状态key必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'br',
-          id: s8(),
-        },
-        {
-          type: 'label',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
-          },
-        },
-        {
-          type: 'input',
-          label: '设备编号',
-          id: 'deviceId',
-          isDraw: true,
-          otherAttribute: {
-            rules: [{ required: true, message: '设备编号必须' }],
-            size: 'small',
-          },
-          response: {
-            getGlobal: true,
-            dicUrl: 'deviceId',
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-          isDraw: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'tagName',
-          },
-        },
       ],
     },
   },
@@ -1130,6 +790,15 @@ export default [
         1: '#FD4F43',
         null: '#222629',
       },
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'colSpacing',
+        'rowSpacing',
+        'height',
+        'width',
+      ],
       initialValue: {
         stepId: [
           {
@@ -1312,75 +981,6 @@ export default [
             rules: [{ required: true, message: '文本必须' }],
           },
         },
-        {
-          type: 'label',
-          label: '状态key',
-          id: 'statusKey',
-          otherAttribute: {
-            hidden: true,
-          },
-        },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'label',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            hidden: true,
-          },
-        },
-        {
-          type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            hidden: true,
-          },
-        },
-        {
-          type: 'input',
-          label: '设备编号',
-          id: 'deviceId',
-          isDraw: true,
-          otherAttribute: {
-            rules: [{ required: true, message: '设备编号必须' }],
-            size: 'small',
-          },
-          response: {
-            getGlobal: true,
-            dicUrl: 'deviceId',
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-          isDraw: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'tagName',
-          },
-        },
       ],
     },
   },
@@ -1395,38 +995,30 @@ export default [
       lineWidth: 0,
       text: '',
       rect: {
-        width: 200,
-        height: 50,
+        width: 30,
+        height: 21,
       },
       name: 'deviceStatus',
       cname: '设备状态',
-      batchaddPens: true,
       data: {},
+      handelType: {
+        0: DeviceStatus_Green,
+        1: DeviceStatus_Red,
+        null: DeviceStatus_Green,
+      },
       initialValue: {
-        headerTitle: '装置通讯状态',
-        colSpacing: 180,
+        statusKey: 'status',
       },
       attributeList: [
         {
-          type: 'input',
-          label: '标题',
-          id: 'headerTitle',
+          type: 'label',
+          label: '状态key',
+          id: 'statusKey',
           otherAttribute: {
-            rules: [{ required: true, message: '标题必须' }],
+            hidden: true,
           },
         },
-      ],
-      preAttributeList: [
-        {
-          label: '标题',
-          id: 'headerTitle',
-          type: 'input',
-          key: 'headerTitle',
-          placeholder: '请输入标题',
-          otherAttribute: {
-            rules: [{ required: true, message: '标题必须' }],
-          },
-        },
+        ...commonAttr,
       ],
     },
   },
@@ -1447,59 +1039,25 @@ export default [
       name: 'controlHandle',
       cname: '控住把手',
       data: {},
-      initialValue: {
-        handelType: {
-          0: {
-            text: '控制把手(就地)',
-            img: ControlHandle_local,
-          },
-          1: {
-            text: '控制把手(远方)',
-            img: ControlHandle_remote,
-          },
-          null: {
-            text: '控制把手(就地)',
-            img: ControlHandle_local,
-          },
+      handelType: {
+        0: {
+          text: '控制把手(就地)',
+          img: ControlHandle_local,
         },
+        1: {
+          text: '控制把手(远方)',
+          img: ControlHandle_remote,
+        },
+        null: {
+          text: '控制把手(就地)',
+          img: ControlHandle_local,
+        },
+      },
+      initialValue: {
         statusKey: 'status',
       },
       attributeList: [
-        {
-          type: 'select',
-          label: '设备编号',
-          id: 'deviceId',
-          otherAttribute: {
-            rules: [{ required: true, message: '设备编号必须' }],
-            size: 'small',
-            options: [
-              {
-                label: '测试',
-                value: 'test',
-              },
-              {
-                label: 'cshiw2',
-                value: 'cshiw2',
-              },
-            ],
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-        },
-        {
-          type: 'label',
-          label: '状态key',
-          id: 'handelType',
-          otherAttribute: {
-            hidden: true,
-          },
-        },
+        ...commonAttr,
         {
           type: 'label',
           label: '状态key',

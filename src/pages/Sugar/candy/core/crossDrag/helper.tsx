@@ -1,35 +1,6 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
-
-const commonAttr = [
-  {
-    type: 'input',
-    label: '设备编号',
-    id: 'deviceId',
-    isDraw: true,
-    otherAttribute: {
-      rules: [{ required: true, message: '设备编号必须' }],
-      size: 'small',
-    },
-    response: {
-      getGlobal: true,
-      dicUrl: 'deviceId',
-    },
-  },
-  {
-    type: 'input',
-    label: '点位名称',
-    otherAttribute: {
-      rules: [{ required: true, message: '请输入点位名称' }],
-    },
-    id: 'tagName',
-    isDraw: true,
-    response: {
-      getGlobal: true,
-      dicUrl: 'tagName',
-    },
-  },
-];
+import { commonAttr } from '../assembly/helper';
 
 const titleConf = {
   text: '',

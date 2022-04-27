@@ -14,6 +14,7 @@ export interface AssemblyItemDataProps {
   batchaddPens?: boolean;
   handelType?: object;
   filterAttrIdList?: string[];
+  span?: number;
 }
 
 export interface AssemblyItemProps {

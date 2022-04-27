@@ -15,6 +15,7 @@ import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, _getDeviceStatusPenlist } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
+import { MockData } from './mock';
 
 let currentDrag: AssemblyItemProps | null = null;
 interface CrossDragProps {
@@ -41,8 +42,16 @@ async function resolveDrop(
   // attributeList 组件配置列表项
   // initialValue  默认数据值
   // staticParams 静态数据项 组件类型等固定判断属性
+  // handelType 组件状态配置
   // @ts-ignore
-  const { id = '', attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
+  const {
+    id = '',
+    attributeList = [],
+    initialValue = {},
+    staticParams = {},
+    span,
+    handelType,
+  } = item?.data;
   let obj = {};
   const cItem = config.globalData[id];
   if (cItem) {
@@ -60,12 +69,15 @@ async function resolveDrop(
       return;
     }
     if (item?.data?.batchaddPens) {
-      const penList = _getPensAfterDrag(res?.data, x, y, item?.data);
+      const penList = _getPensAfterDrag(MockData[item.name], x, y, item?.data);
       penList.length && canvas?.addPens(penList);
       return;
     }
     // @ts-ignore
     obj = { ...(res?.data || {}) };
+    if (handelType) {
+      Object.assign(obj, { handelType });
+    }
   }
   const trPen = deepClone({
     ..._.omit(item.data),
