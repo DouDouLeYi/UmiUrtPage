@@ -98,7 +98,7 @@ export const highlightPen = (pen: Pen | undefined) => {
       width: tw,
       height: th,
     },
-    id: '12833f3a',
+    id: 'trCanvasId',
     color: '#ff0000',
     background: '#fb00003b',
     lineDash: [5, 5],
@@ -115,32 +115,6 @@ export const highlightPen = (pen: Pen | undefined) => {
     lineWidth: 1,
     fontSize: 12,
     lineHeight: 1.5,
-    anchors: [
-      {
-        id: '0',
-        penId: '12833f3a',
-        x: 0.5,
-        y: 0,
-      },
-      {
-        id: '1',
-        penId: '12833f3a',
-        x: 1,
-        y: 0.5,
-      },
-      {
-        id: '2',
-        penId: '12833f3a',
-        x: 0.5,
-        y: 1,
-      },
-      {
-        id: '3',
-        penId: '12833f3a',
-        x: 0,
-        y: 0.5,
-      },
-    ],
     rotate: 0,
   };
 };

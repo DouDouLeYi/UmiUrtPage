@@ -181,7 +181,6 @@ export class UserConfig {
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;
-    this.tianrunObj = {};
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -301,7 +300,6 @@ export class UserConfig {
    * @param obj 数据对象
    */
   onInitTopologyData(obj: any = {}) {
-    console.log(obj);
     let data: { [key: string]: [] } = {};
     if (obj.topologyData) {
       data = obj.topologyData;
@@ -400,8 +398,8 @@ export class UserConfig {
     return {
       name: 'rectangle',
       id: 'teabag',
-      visible: false,
-      background: '#f97',
+      visible: true,
+      background: 'transparent',
       x: this.mainReact.x,
       y: this.mainReact.y,
       width: this.mainReact.width,
