@@ -234,7 +234,7 @@ export default [
     },
   },
   {
-    name: '硬压板',
+    name: '硬压板(红)',
     icon: 'sugar-a-Group16631',
     type: 'react',
     iconFamily: 'sugar',
@@ -255,8 +255,6 @@ export default [
       handelType: {
         0: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
         1: { icon: 'sugar sugar-a-Group16621', fontSize: '30px' },
-        2: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
-        3: { icon: 'sugar sugar-a-Group1662', fontSize: '30px' },
         null: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
       },
       initialValue: {
@@ -425,10 +423,199 @@ export default [
     },
   },
   {
-    name: '软压板(红)',
-    icon: 'icon-fuwuqi',
+    name: '硬压板(绿)',
+    icon: 'sugar-a-Group1663',
     type: 'react',
-    iconFamily: 'schemaform',
+    iconFamily: 'sugar',
+    data: {
+      span: 6,
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 50,
+      },
+      name: 'singleitem',
+      cname: '列表列',
+      batchaddPens: true,
+      data: {},
+      handelType: {
+        0: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
+        1: { icon: 'sugar sugar-a-Group1662', fontSize: '30px' },
+        null: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
+      },
+      initialValue: {
+        stepId: [
+          {
+            rightText: '装置检修',
+          },
+        ],
+        colNum: 2,
+        colSpacing: 31,
+        rowSpacing: 23,
+        height: 29,
+        width: 179,
+        bcKey: 'status',
+        justifyContent: 'center',
+        isBorder: true,
+        headerTitle: '硬压板',
+        hasIcon: true,
+        statusKey: 'status',
+      },
+      staticParams: {
+        modalWidth: '50%',
+      },
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'colSpacing',
+        'rowSpacing',
+        'height',
+        'width',
+      ],
+      attributeList: [
+        {
+          type: 'input',
+          label: '一行几列',
+          id: 'colNum',
+          otherAttribute: {
+            rules: [{ required: true, message: '一行几列必须' }],
+          },
+        },
+        {
+          type: 'br',
+          id: 'xx',
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
+          },
+          options: [
+            {
+              label: '居中对齐',
+              value: 'center',
+            },
+            {
+              label: '两边对齐',
+              value: 'space-between',
+            },
+          ],
+        },
+        {
+          type: 'label',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'label',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'input',
+          label: '标题',
+          span: 12,
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'label',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'table',
+          id: 'stepId',
+          label: '配置项数据:',
+          span: 24,
+          columns: [
+            {
+              name: '文本',
+              code: 'rightText',
+              width: 100,
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
+            },
+            ...commonAttr,
+          ],
+        },
+      ],
+      preAttributeList: [
+        {
+          label: '文本',
+          id: 'rightText',
+          type: 'input',
+          key: 'rightText',
+          placeholder: '请输入文本',
+          otherAttribute: {
+            rules: [{ required: true, message: '文本必须' }],
+          },
+        },
+      ],
+    },
+  },
+  {
+    name: '软压板',
+    icon: 'sugar-pingguiyaban',
+    type: 'react',
+    iconFamily: 'sugar',
     data: {
       span: 6,
       disableInput: true,
@@ -616,10 +803,10 @@ export default [
     },
   },
   {
-    name: '设备信号',
-    icon: 'icon-shebeiguanli',
+    name: '光字牌',
+    icon: 'sugar-a-18guangzipai',
     type: 'react',
-    iconFamily: 'schemaform',
+    iconFamily: 'sugar',
     data: {
       span: 6,
       disableInput: true,
@@ -801,9 +988,9 @@ export default [
   },
   {
     name: '设备状态',
-    icon: 'icon-shebeiguanli',
+    icon: 'sugar-wangkou',
     type: 'react',
-    iconFamily: 'schemaform',
+    iconFamily: 'sugar',
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -839,9 +1026,9 @@ export default [
   },
   {
     name: '控住把手',
-    icon: 'icon-shebeiguanli',
+    icon: 'sugar-i_yuanfangyaokong',
     type: 'react',
-    iconFamily: 'schemaform',
+    iconFamily: 'sugar',
     data: {
       disableInput: true,
       disableAnchor: true,

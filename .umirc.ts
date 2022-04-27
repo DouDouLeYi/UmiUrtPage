@@ -90,7 +90,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/font_3353895_05jwo9sel9fc.css',
+      href: 'https://at.alicdn.com/t/font_3353895_dbvgnkns4k7.css',
     },
   ],
   runtimePublicPath: true,
