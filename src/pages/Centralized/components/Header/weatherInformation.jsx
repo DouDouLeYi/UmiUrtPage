@@ -47,7 +47,7 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
         <div className={styles.weather_wrap}>
           <img src={weatherIcon[`Icon${weatherData.cond_code}`]} />
           <p>{weatherData.cond_txt}</p>
-          <span>{weatherData.tmp}°C</span>
+          <span style={{ marginLeft: '6px' }}>{weatherData.tmp}°C</span>
           {/* <img src={ImageRes.more_right} /> */}
         </div>
       ) : null}

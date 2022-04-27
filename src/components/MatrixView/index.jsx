@@ -247,6 +247,18 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             },
           );
           _.map(_deptSlide?.stateData || [], (_s) => {
+            if (_partsSlide.status[_s?.status] === undefined) {
+              console.log(_partsSlide, _s, partData);
+              _partsSlide.status[_s?.status] = { count: 0, status: _s?.status };
+            }
+            if (
+              partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] === undefined
+            ) {
+              partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] = {
+                count: 0,
+                status: _s?.status,
+              };
+            }
             _partsSlide.status[_s?.status].count += _s?.count || 0;
             partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status].count =
               _s?.count || 0;
