@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import type { FloatMenuProps } from './helper';
 import { FLOAT_ENUM, FLOAT_CANVAS, FLOAT_ONE, FLOAT_OR, FLOAT_ID_ENUM } from './helper';
 import type { PanelProps } from '../../filePanel';
@@ -10,10 +10,18 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
   const [bounds, setBounds] = useState<any>({});
   const [float, setFloat] = useState([]);
+  const [isTranslateY, setIsTranslateY] = useState('');
+  const infoRef = useRef<HTMLDivElement>(null);
 
   useMemo(() => {
     props.config.onContextmenu = () => {
-      const { config = { bounding: {} } } = props;
+      const { config = { bounding: {}, e: {} } } = props;
+      const clientHeight = infoRef?.current?.clientHeight || 396;
+      if (config.bounding.e.y + clientHeight > config.bounding.bounding.height) {
+        setIsTranslateY(`translateY(${-clientHeight}px)`);
+      } else {
+        setIsTranslateY('translateY(0)');
+      }
       let floatArr: any = [...FLOAT_ENUM];
       const topology: any = props?.config?.topology;
       const activeArr = topology?.store?.active || [];
@@ -166,7 +174,15 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   return isShow ? (
     <div className={styles.float}>
       <div className={styles.float_mask} onClick={() => setShow(false)} />
-      <div className={styles.float_info} style={{ top: bounds?.y || 0, left: bounds?.x || 0 }}>
+      <div
+        ref={infoRef}
+        className={styles.float_info}
+        style={{
+          top: bounds?.y || 0,
+          left: bounds?.x || 0,
+          transform: `${isTranslateY}`,
+        }}
+      >
         {float.map((f: FloatMenuProps, i) => {
           switch (f?.type) {
             case 'line':

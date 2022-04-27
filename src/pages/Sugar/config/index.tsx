@@ -404,6 +404,7 @@ export class UserConfig {
       y: this.mainReact.y,
       width: this.mainReact.width,
       height: this.mainReact.height,
+      locked: 10,
     };
   }
   onPenTopologyData(id: string = 'main') {
