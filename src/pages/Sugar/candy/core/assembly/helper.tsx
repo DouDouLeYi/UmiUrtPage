@@ -98,7 +98,7 @@ export const toolsHelper: toolsHelperProps = {
  */
 export const commonAttr = [
   {
-    type: 'select',
+    type: 'input',
     label: '设备编号',
     id: 'deviceId',
     isDraw: true,
@@ -113,7 +113,7 @@ export const commonAttr = [
     },
   },
   {
-    type: 'select',
+    type: 'input',
     label: '点位名称',
     otherAttribute: {
       rules: [{ required: true, message: '请选择点位名称' }],
