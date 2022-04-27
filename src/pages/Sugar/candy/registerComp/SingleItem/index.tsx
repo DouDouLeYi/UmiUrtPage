@@ -68,9 +68,17 @@ const SingleItem = (props: Iprops) => {
         )}
         {leftText}
       </div>
-      <div className={hasIcon ? styles.righttext_hasicon : styles.righttext_noicon}>
-        {rightText || ''}
-      </div>
+      {isBorder && (
+        <div className={hasIcon ? styles.righttext_hasicon : styles.righttext_noicon}>
+          {rightText || ''}
+        </div>
+      )}
+      {isBorderBottom && (
+        <div>
+          {props[props[statusKey]] || '-'}
+          <span>A</span>
+        </div>
+      )}
     </div>
   );
 };

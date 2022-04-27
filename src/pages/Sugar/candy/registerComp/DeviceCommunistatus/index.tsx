@@ -7,6 +7,8 @@ import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
 interface IAppProps {
   style: object; // 固定样式
   title: string; // 标题
+  handelType: object; // 状态配置
+  statusKey: string; // 状态key
 }
 
 const imageStyle = {
@@ -15,7 +17,7 @@ const imageStyle = {
 };
 
 const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
-  const { style, title } = props;
+  const { style, handelType, statusKey = 'status' } = props;
   return (
     <div
       className={styles.contentwrap}
@@ -23,13 +25,7 @@ const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
         ...style,
       }}
     >
-      <Image
-        {...imageStyle}
-        src={DeviceStatus_Green}
-        preview={false}
-        style={{ marginRight: '21px' }}
-      />
-      <Image {...imageStyle} src={DeviceStatus_Red} preview={false} />
+      <Image {...imageStyle} src={handelType[props[statusKey] || 'null']} preview={false} />
     </div>
   );
 };
