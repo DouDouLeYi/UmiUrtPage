@@ -107,6 +107,7 @@ export default [
     type: 'listItem',
     iconFamily: 'schemaform',
     data: {
+      span: 6,
       disableInput: true,
       disableAnchor: true,
       lineWidth: 0,
@@ -118,12 +119,16 @@ export default [
       name: 'listitem',
       cname: '列表组',
       batchaddPens: true,
+      filterAttrIdList: ['stepId', 'headerTitle', 'colNum', 'rowSpacing', 'height', 'width'],
       initialValue: {
+        stepId: [{}],
         rowSpacing: 0,
         height: 50,
         width: 200,
         justifyContent: 'space-between',
         isBorderBottom: true,
+        statusKey: 'status',
+        headerTitle: '测量数据(CT变比：600/1)',
       },
       staticParams: {
         modalWidth: '50%',
@@ -172,12 +177,27 @@ export default [
           },
         },
         {
-          type: 'switch',
+          type: 'input',
+          label: '标题',
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'label',
           label: '是否存在下边框',
           id: 'isBorderBottom',
           otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'label',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            hidden: true,
           },
         },
         {
@@ -192,14 +212,6 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '左侧文本必须' }],
-              },
-            },
-            {
-              name: '右侧文本',
-              code: 'rightText',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '右侧文本必须' }],
               },
             },
             {
@@ -241,33 +253,6 @@ export default [
       ],
       preAttributeList: [
         {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-          },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
-        },
-        {
-          type: 'switch',
-          label: '是否存在下边框',
-          id: 'isBorderBottom',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
           label: '左侧文本',
           id: 'leftText',
           type: 'input',
@@ -277,44 +262,7 @@ export default [
             rules: [{ required: true, message: '左侧文本必须' }],
           },
         },
-        {
-          label: '右侧文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入右侧文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '右侧文本必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '设备编号',
-          id: 'deviceId',
-          isDraw: true,
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入设备编号' }],
-          },
-          defaultValue: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'deviceId',
-          },
-        },
-        {
-          type: 'input',
-          label: '点位名称',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入点位名称' }],
-          },
-          id: 'tagName',
-          isDraw: true,
-          defaultValue: true,
-          response: {
-            getGlobal: true,
-            dicUrl: 'tagName',
-          },
-        },
+        ...commonAttr,
       ],
     },
   },
