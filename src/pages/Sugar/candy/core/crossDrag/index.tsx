@@ -174,7 +174,7 @@ async function resolveCutomDrop(
         type: 'trCanvas',
         id: 'trCanvas',
         label: 'IOT相关:',
-        span: 24,
+        span: 8,
         pens: deepPens,
         canvasOptions: {},
         otherAttribute: {
@@ -191,6 +191,7 @@ async function resolveCutomDrop(
         otherAttribute: {
           emitId: emitId,
           globalHide: true,
+          reviseSpan: true, // 特殊处理
         },
         otherTableAttribute: {
           hideOperationCol: true,
@@ -265,6 +266,7 @@ async function resolveCutomDrop(
     },
     staticParams: {
       modalWidth: '800px',
+      emitId: emitId,
     },
   };
 

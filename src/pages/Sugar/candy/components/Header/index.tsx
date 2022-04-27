@@ -328,7 +328,7 @@ export default function Header(props: IHeaderProps) {
             钢笔
           </div>
         ) : null}
-        {pageState === PAGE_TYPE.EDIT ? (
+        {pageState === PAGE_TYPE.EDIT && props?.state ? (
           <div className={styles.header_right_preview} onClick={handleCB}>
             返回
           </div>

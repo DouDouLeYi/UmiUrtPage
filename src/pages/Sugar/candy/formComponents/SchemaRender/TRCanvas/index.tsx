@@ -31,8 +31,8 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   const [spanProps] = useState<number>(props?.span || 24);
   const { run } = useDebounceFn(
     () => {
-      // config.onCenterView();
       config?.topology?.resize();
+      config.onCenterView();
     },
     { wait: 500 },
   );
@@ -102,6 +102,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
             style={{ cursor: 'pointer' }}
             onClick={() => {
               emitter.emit('globalHide', visibility, props?.otherAttribute?.emitId || '');
+              emitter.emit(
+                'setOkButtonProps',
+                visibility ? { disabled: false } : { disabled: true },
+                props?.otherAttribute?.emitId || '',
+              );
               setVisibility(!visibility);
               setPageProps({ ...props, span: visibility ? spanProps : 24 });
               run();

@@ -210,6 +210,8 @@ export default [
             {
               name: '左侧文本',
               code: 'leftText',
+              label: '右侧文本',
+              id: 'leftText',
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '左侧文本必须' }],
@@ -217,18 +219,6 @@ export default [
             },
             ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '左侧文本',
-          id: 'leftText',
-          type: 'input',
-          key: 'leftText',
-          placeholder: '请输入左侧文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '左侧文本必须' }],
-          },
         },
       ],
     },
@@ -398,6 +388,8 @@ export default [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
@@ -406,18 +398,6 @@ export default [
             },
             ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
@@ -778,6 +758,8 @@ export default [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
@@ -786,18 +768,6 @@ export default [
             },
             ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
@@ -957,11 +927,12 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
-
           columns: [
             {
               name: '文本',
               code: 'rightText',
+              label: '文本',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
@@ -970,18 +941,6 @@ export default [
             },
             ...commonAttr,
           ],
-        },
-      ],
-      preAttributeList: [
-        {
-          label: '文本',
-          id: 'rightText',
-          type: 'input',
-          key: 'rightText',
-          placeholder: '请输入文本',
-          otherAttribute: {
-            rules: [{ required: true, message: '文本必须' }],
-          },
         },
       ],
     },
