@@ -566,7 +566,9 @@ export default [
           columns: [
             {
               name: '文本',
+              label: '文本',
               code: 'rightText',
+              id: 'rightText',
               width: 100,
               type: 'input',
               otherAttribute: {
