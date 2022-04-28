@@ -78,7 +78,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/font_2411184_enqyi98j2zv.css',
+      href: 'https://at.alicdn.com/t/font_2411184_56bpypyzojy.css',
     },
     {
       rel: 'stylesheet',

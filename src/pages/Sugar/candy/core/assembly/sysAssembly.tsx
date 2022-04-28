@@ -41,7 +41,7 @@ const SysAssems = [
       },
       {
         name: 'image',
-        icon: 'icon-image',
+        icon: 'icon-image-preview',
         iconFamily: 'schemaform',
         data: {
           text: '',
