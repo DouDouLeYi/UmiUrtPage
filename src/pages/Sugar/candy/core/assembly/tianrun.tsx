@@ -197,6 +197,9 @@ export default [
           id: 'stepId',
           label: 'table数据:',
           span: 24,
+          otherTableAttribute: {
+            copyProperties: ['leftText', 'deviceId', 'tagName'],
+          },
           columns: [
             {
               name: '左侧文本',
@@ -365,6 +368,9 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
+          otherTableAttribute: {
+            copyProperties: ['rightText', 'deviceId', 'tagName'],
+          },
           columns: [
             {
               name: '文本',
@@ -534,6 +540,9 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
+          otherTableAttribute: {
+            copyProperties: ['rightText', 'deviceId', 'tagName'],
+          },
           columns: [
             {
               name: '文本',
@@ -717,6 +726,9 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
+          otherTableAttribute: {
+            copyProperties: ['rightText', 'deviceId', 'tagName'],
+          },
           columns: [
             {
               name: '文本',
@@ -880,6 +892,9 @@ export default [
           id: 'stepId',
           label: '配置项数据:',
           span: 24,
+          otherTableAttribute: {
+            copyProperties: ['rightText', 'deviceId', 'tagName'],
+          },
           columns: [
             {
               name: '文本',
