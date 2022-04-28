@@ -280,10 +280,6 @@ export default [
           },
         },
         {
-          type: 'br',
-          id: 'xx',
-        },
-        {
           type: 'input',
           label: '列间距',
           id: 'colSpacing',
@@ -450,10 +446,6 @@ export default [
           otherAttribute: {
             rules: [{ required: true, message: '一行几列必须' }],
           },
-        },
-        {
-          type: 'br',
-          id: 'xx',
         },
         {
           type: 'input',
