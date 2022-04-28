@@ -416,6 +416,7 @@ class Echarts extends React.Component {
               } else {
                 loadCureData[projectTypeCodeModal[projectType]][n?.label].listObj[tl?.title] = {
                   ...tl,
+                  value: Number(tl?.value || 0),
                 };
               }
             });

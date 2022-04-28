@@ -102,7 +102,9 @@ const Side = () => {
         activeAsset: currency?.activeAsset || {},
         activeProjectType: { ...(state.activeProject || {}) },
       },
-      SecondPagesCodeStyleModal[contextValue.menuCode]?.Com || null,
+      currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
+        ? SecondPagesCodeStyleModal?.StationMonitor?.Com
+        : SecondPagesCodeStyleModal[contextValue.menuCode]?.Com || null,
     );
   };
 

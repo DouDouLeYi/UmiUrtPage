@@ -59,7 +59,7 @@ class List extends React.Component {
         : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
     };
-    this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
+    // this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
 
   async shouldComponentUpdate(nextProps, nextState) {
@@ -74,7 +74,7 @@ class List extends React.Component {
   }
 
   async componentDidMount() {
-    emitter.on('onDeptDatas', this._getListMqttDataSide);
+    // emitter.on('onDeptDatas', this._getListMqttDataSide);
     if (!this.props?.responseData) {
       await this.getDeptMqttData();
     }
@@ -119,7 +119,7 @@ class List extends React.Component {
   componentWillUnmount() {
     mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
     clearMqtt({ list: this.MQTTList, prefix: this.prefix });
-    emitter.off('onDeptDatas', this._getListMqttDataSide);
+    // emitter.off('onDeptDatas', this._getListMqttDataSide);
   }
 
   monitorMqttChange = () => {
@@ -204,21 +204,21 @@ class List extends React.Component {
     }, 500);
   };
 
-  getListMqttDataSide = () => {
-    let obj = this.props?.activeAsset?.assetNum
-      ? this.props?.activeAsset
-      : currency?.activeAsset || {};
-    if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
-    this.setState(
-      {
-        activeAsset: obj,
-        spinLoading: true,
-      },
-      () => {
-        this.getDeptMqttData();
-      },
-    );
-  };
+  // getListMqttDataSide = () => {
+  //   let obj = this.props?.activeAsset?.assetNum
+  //     ? this.props?.activeAsset
+  //     : currency?.activeAsset || {};
+  //   if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
+  //   this.setState(
+  //     {
+  //       activeAsset: obj,
+  //       spinLoading: true,
+  //     },
+  //     () => {
+  //       this.getDeptMqttData();
+  //     },
+  //   );
+  // };
 
   getDeptMqttData = () => {
     let deptNumList = [];

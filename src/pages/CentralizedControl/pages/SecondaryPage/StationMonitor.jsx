@@ -19,12 +19,9 @@ class StationMonitor extends TRTabsBaseComponent {
 
   init = async () => {
     const { activeAsset } = this.props;
-    const assetNum = activeAsset?.assetNum || '',
-      thirdClass = activeAsset?.thirdClass || '';
+    const assetNum = activeAsset?.assetNum || '';
     if (!assetNum) return;
-    let res = await (thirdClass === DEPT_CODE_ENUM.G0001
-      ? getFanImgAndAssetPart(assetNum)
-      : getFanImgAndAssetPart(assetNum));
+    let res = await getFanImgAndAssetPart(assetNum);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.setState({
         spinLoading: false,

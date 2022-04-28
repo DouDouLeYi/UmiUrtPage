@@ -7,8 +7,12 @@ import { HttpCode } from '#/utils/contacts';
 import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
 import { REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import { clearMqtt, clientMqtt } from '@/pages/helper';
+import { mqttCentre } from '#/utils/mqttCentre';
 
 class CenterMonitor extends TRTabsBaseComponent {
+  MQTTList = [];
+  prefix = '';
   constructor(props) {
     super(props);
     this.state.spinLoading = true;
@@ -19,9 +23,70 @@ class CenterMonitor extends TRTabsBaseComponent {
     this.state.activeChildAsset = {};
   }
 
-  componentDidMount() {
-    this.onInit();
+  async componentDidMount() {
+    await this.onInit();
+    this.monitorMqttChange();
+    mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      const { showAsset = {}, activeChildAsset = {} } = this.state;
+      const params = {
+        assetNum: activeChildAsset?.assetNum || showAsset?.assetNum || '',
+        menuCode: this.props?.menuCode || '',
+        thirdClass: activeChildAsset?.thridClass || showAsset?.thirdClass || '',
+        deptNum: activeChildAsset?.deptNum || showAsset?.deptNum || '',
+      };
+      let res = await getPVDeviceList(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        let obj = {};
+        res?.dataList?.forEach((p) => {
+          p?.data?.forEach((d) => {
+            obj[d?.deviceData?.assetNum] = { ...d, ...(d?.deviceData || {}) };
+          });
+        });
+        this.setState({
+          assetChildObj: obj,
+          assetChildList: Object.values(obj || {}),
+        });
+      }
+    });
   }
+
+  componentWillUnmount() {
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+  }
+
+  monitorMqttChange = () => {
+    const { menuCode = '' } = this.props;
+    const { showAsset = {} } = this.state;
+    this.MQTTList.push({
+      key: `matrixTwoPageChildAsset${showAsset?.deptNum || ''}`,
+      side: 'web',
+      value: '/#',
+      mqttType: 'common',
+      menuCode,
+      deptNum: showAsset?.deptNum || '',
+    });
+
+    clientMqtt({
+      list: this.MQTTList,
+      callBack: this.clientMessage.bind(this),
+      prefix: this.prefix,
+    });
+  };
+
+  clientMessage = (res, key, topic = '') => {
+    const { assetChildObj = {} } = this.state;
+    let _assetChildObj = { ...assetChildObj };
+    switch (topic) {
+      case 'assetMessage': // 告警信息
+        res?.forEach((r) => {
+          if (_assetChildObj[r?.assetNum]) _assetChildObj[r?.assetNum][r?.label] = r?.value || '0';
+        });
+        break;
+    }
+    this.setState({
+      assetChildObj: _assetChildObj,
+    });
+  };
 
   onInit = async () => {
     const { showAsset = {}, activeChildAsset = {} } = this.state;
@@ -69,7 +134,7 @@ class CenterMonitor extends TRTabsBaseComponent {
         if (isZc) {
           this.onInit();
         }
-        this.comRef?.current?.getDeptMqttData &&
+        this.comRef?.current?.setActiveAsset &&
           this.comRef?.current?.setActiveAsset(isExist ? showAsset : obj);
       },
     );
