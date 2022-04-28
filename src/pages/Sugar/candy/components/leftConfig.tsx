@@ -105,8 +105,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         return n;
       }
       if (n.name === '常用组件' && props?.state?.deptNum) {
-        const deepList = _.cloneDeep([...(n.list || [])]);
-        deepList.forEach((v) => {
+        n.list.forEach((v) => {
           v?.data?.attributeList?.forEach((att) => {
             if (att?.type === 'table') {
               att?.columns?.forEach((t) => {
