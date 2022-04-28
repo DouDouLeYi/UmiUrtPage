@@ -471,7 +471,7 @@ export default class CrystalBall extends controlMainBasePage {
     }
     let _DETAIL = <Empty />;
     _DETAIL = DIFFNODE.map((item) => {
-      if (item.name == nodeType) {
+      if (item.name == nodeType || item.name == nodeDetailData?.smaClass) {
         let Detail = item.component;
         return (
           <Detail

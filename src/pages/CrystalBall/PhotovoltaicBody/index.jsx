@@ -358,26 +358,11 @@ class PhotovoltaicBody extends React.Component {
                 case 0:
                   // eslint-disable-next-line no-case-declarations
                   let electricCurrent = CrystalBallData[i].electricCurrent;
-
-                  switch (true) {
-                    case electricCurrent <= ELECTRICITY_NUM[0]:
-                      node.fillColor = ELECTRICITY_COLOR[0];
-                      break;
-                    case ELECTRICITY_NUM[0] < electricCurrent &&
-                      electricCurrent <= ELECTRICITY_NUM[1]:
-                      node.fillColor = ELECTRICITY_COLOR[1];
-                      break;
-                    case ELECTRICITY_NUM[1] < electricCurrent &&
-                      electricCurrent <= ELECTRICITY_NUM[2]:
-                      node.fillColor = ELECTRICITY_COLOR[2];
-                      break;
-                    case ELECTRICITY_NUM[2] < electricCurrent &&
-                      electricCurrent <= ELECTRICITY_NUM[3]:
-                      node.fillColor = ELECTRICITY_COLOR[3];
-                      break;
-                    case electricCurrent > ELECTRICITY_NUM[3]:
-                      node.fillColor = ELECTRICITY_COLOR[4];
-                      break;
+                  if (electricCurrent > ELECTRICITY_NUM[ELECTRICITY_NUM.length - 2]) {
+                    node.fillColor = ELECTRICITY_COLOR[ELECTRICITY_COLOR.length - 1];
+                  } else {
+                    node.fillColor =
+                      ELECTRICITY_COLOR[Math.floor(electricCurrent / 2)] ?? ELECTRICITY_COLOR[0];
                   }
                   break;
                 case 1:
