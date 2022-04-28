@@ -12,6 +12,7 @@ interface Iprops {
   isBorder: boolean; // 是否有边框
   handelType: object; // 状态配置
   statusKey: string; // 状态key
+  justifyContent?: string; // 对齐方式
 }
 
 const SingleItem = (props: Iprops) => {
@@ -26,6 +27,7 @@ const SingleItem = (props: Iprops) => {
     isBorder,
     hasIcon,
     handelType = {},
+    justifyContent,
   } = props;
 
   const obj: any = {};
@@ -53,7 +55,7 @@ const SingleItem = (props: Iprops) => {
     >
       <div
         style={{
-          marginRight: hasIcon ? '22px' : '0',
+          margin: hasIcon ? (justifyContent === 'start' ? '0px 30px' : '0px 22px 0px 0px') : '0',
         }}
       >
         {hasIcon && (

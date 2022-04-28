@@ -133,3 +133,21 @@ export const commonAttr = [
     },
   },
 ];
+
+/**
+ * 对齐方式list
+ */
+export const justifyContentOptions = [
+  {
+    label: '左对齐',
+    value: 'start',
+  },
+  {
+    label: '居中对齐',
+    value: 'center',
+  },
+  {
+    label: '两边对齐',
+    value: 'space-between',
+  },
+];

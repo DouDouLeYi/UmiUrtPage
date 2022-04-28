@@ -3,7 +3,7 @@ import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
-import { commonAttr } from './helper';
+import { commonAttr, justifyContentOptions } from './helper';
 
 export default [
   {
@@ -149,16 +149,7 @@ export default [
           otherAttribute: {
             rules: [{ required: true, message: '内容对齐方式必须' }],
           },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
+          options: justifyContentOptions,
         },
         {
           type: 'input',
@@ -258,8 +249,7 @@ export default [
         rowSpacing: 23,
         height: 29,
         width: 179,
-        bcKey: 'status',
-        justifyContent: 'center',
+        justifyContent: 'start',
         isBorder: true,
         headerTitle: '硬压板',
         hasIcon: true,
@@ -330,16 +320,7 @@ export default [
             rules: [{ required: true, message: '内容对齐方式必须' }],
             disabled: true,
           },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
+          options: justifyContentOptions,
         },
         {
           type: 'label',
@@ -437,8 +418,7 @@ export default [
         rowSpacing: 23,
         height: 29,
         width: 179,
-        bcKey: 'status',
-        justifyContent: 'center',
+        justifyContent: 'start',
         isBorder: true,
         headerTitle: '硬压板',
         hasIcon: true,
@@ -509,16 +489,7 @@ export default [
             rules: [{ required: true, message: '内容对齐方式必须' }],
             disabled: true,
           },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
+          options: justifyContentOptions,
         },
         {
           type: 'label',
@@ -623,8 +594,7 @@ export default [
         rowSpacing: 23,
         height: 29,
         width: 179,
-        bcKey: 'status',
-        justifyContent: 'center',
+        justifyContent: 'start',
         isBorder: true,
         headerTitle: '软压板',
         hasIcon: true,
@@ -702,16 +672,7 @@ export default [
             rules: [{ required: true, message: '内容对齐方式必须' }],
             disabled: true,
           },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
+          options: justifyContentOptions,
         },
         {
           type: 'label',
@@ -821,7 +782,6 @@ export default [
         rowSpacing: 18,
         height: 29,
         width: 199,
-        bcKey: 'status',
         justifyContent: 'center',
         isBorder: true,
         headerTitle: '35kv润风一线事故总',
@@ -880,16 +840,7 @@ export default [
             rules: [{ required: true, message: '内容对齐方式必须' }],
             disabled: true,
           },
-          options: [
-            {
-              label: '居中对齐',
-              value: 'center',
-            },
-            {
-              label: '两边对齐',
-              value: 'space-between',
-            },
-          ],
+          options: justifyContentOptions,
         },
         {
           type: 'label',
