@@ -17,6 +17,7 @@ import BaseComponent from '../BaseComponent';
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
+  copyProperties: string[]; //复制的属性
 }
 interface PropsType extends Iprops {
   rowKey: string;
@@ -40,7 +41,8 @@ interface RecordType {
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
   const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
-  const { hideAction = false, hideOperationCol = false } = otherTableAttribute || {};
+  const { hideAction = false, hideOperationCol = false, copyProperties = [] } =
+    otherTableAttribute || {};
   const [count, setCount] = useState(1);
   const [visibility, setVisibility] = useState(true);
   const [pageProps, setPageProps] = useState<PropsType>(props);
@@ -127,7 +129,13 @@ const TRTable = (props: PropsType) => {
         return { value: s8() };
       });
     } else {
-      newItem = _.fill(Array(count), {});
+      const fillItem: object = {};
+      if (copyProperties?.length && arr.length) {
+        _(copyProperties).forEach(function (value) {
+          fillItem[value] = arr[0][value];
+        });
+      }
+      newItem = _.fill(Array(count), fillItem);
     }
     const resultData = [...arr, ...newItem];
     form.setFieldsValue({ [props.id]: resultData });
