@@ -158,6 +158,7 @@ class Photovoltaic extends React.Component {
       });
     }
     this.handleTab();
+    cache.clearAll();
     let deptObj = await this.setDeptObj(true);
     this.setState({
       contentLoading: false,
@@ -209,6 +210,7 @@ class Photovoltaic extends React.Component {
         modularCode: 'assetMatrix',
       });
     }
+    cache.clearAll();
     this.handleTab();
     this.setState({
       isChoice: true,
@@ -274,6 +276,7 @@ class Photovoltaic extends React.Component {
         merge: true,
       });
     }
+    cache.clearAll();
   };
 
   deptChange = (obj = {}) => {
@@ -455,7 +458,7 @@ class Photovoltaic extends React.Component {
               src={deptInfo?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
             />
             {deptInfo?.isOpen ? '收起' : '展开'} (
-            {deptInfo?.children?.length || Object.keys(deptInfo?.childObj || {})?.length || 0})
+            {deptInfo?.children?.length || deptInfo?.column?.length || 0})
           </span>
           {deptTotalList?.length ? (
             <div className={styles.pht_total}>

@@ -126,7 +126,7 @@ class List extends React.Component {
     const { selectDeptObj = {}, apiParams = {}, menuCode = '' } = this.props;
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
-        key: `${apiParams?.modularCode || ''}List`,
+        key: `${apiParams?.modularCode || ''}List${s}`,
         side: 'web',
         value: '/#',
         mqttType: 'common',

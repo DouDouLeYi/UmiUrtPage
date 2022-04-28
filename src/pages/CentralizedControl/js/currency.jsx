@@ -26,14 +26,17 @@ class Currency {
     this.jiDianXianLu = [];
   }
 
-  setZuChuanData = (list = [], obj) => {
+  setZuChuanData = (list = [], obj, children = []) => {
     list?.forEach((d) => {
       const { dataList = [], deviceData = {}, ...rest } = d;
       const assetNum = d?.assetNum || deviceData?.assetNum;
       if (assetNum) this.assetObj[assetNum] = { ...rest, ...(deviceData || {}) };
       if (dataList?.length) obj[assetNum] = {};
       else obj[assetNum] = assetNum;
-      if (dataList?.length) this.setZuChuanData(dataList, obj[assetNum]);
+      if (deviceData?.thirdClass === 'E02L1') {
+        children.push(deviceData?.assetNum || '');
+      }
+      if (dataList?.length) this.setZuChuanData(dataList, obj[assetNum], children);
     });
   };
   getDeptZuChuanData = async (params = {}, isMqtt = false) => {
@@ -56,6 +59,7 @@ class Currency {
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
         let deptTotalObj = {},
+          children = [],
           column = [
             {
               dataIndex: 'title',
@@ -76,11 +80,13 @@ class Currency {
         this.deptObj[d?.deptNum] = {
           ...rest,
           childObj: { column: column },
+          children,
           isOpen: true,
           deptTotalObj,
           column,
         };
-        if (dataList?.length) this.setZuChuanData(dataList, this.deptObj[d?.deptNum]?.childObj);
+        if (dataList?.length)
+          this.setZuChuanData(dataList, this.deptObj[d?.deptNum]?.childObj, children);
       });
     } else {
       this.errorMessage = '请求数据失败';

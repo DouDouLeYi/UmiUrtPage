@@ -109,7 +109,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     const { menuCode = '' } = this.props;
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
-        key: 'Message',
+        key: `Message${s}`,
         side: 'web',
         value: '/#',
         mqttType: 'common',
