@@ -131,8 +131,9 @@ const TRTable = (props: PropsType) => {
     } else {
       const fillItem: object = {};
       if (copyProperties?.length && arr.length) {
+        const lastEle: object = _.last(arr) || {};
         _(copyProperties).forEach(function (value) {
-          fillItem[value] = arr[0][value];
+          fillItem[value] = lastEle?.[value];
         });
       }
       newItem = _.fill(Array(count), fillItem);
