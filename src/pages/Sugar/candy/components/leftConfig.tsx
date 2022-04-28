@@ -26,6 +26,7 @@ import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { getDeviceInfoByStationDeptNums, listTagType } from '@/services/sugar.js';
+import _ from 'lodash';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -41,7 +42,7 @@ interface ILeftConfigPorops {
 }
 
 function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
-  const [assetList, setAssetList] = useState<any>([...SysAssembly]);
+  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const [loading, setLoading] = useState<boolean>(false);
   const onExpandClick = (name: string, isOpen: boolean) => {
@@ -104,7 +105,8 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         return n;
       }
       if (n.name === '常用组件' && props?.state?.deptNum) {
-        n.list.forEach((v) => {
+        const deepList = _.cloneDeep([...(n.list || [])]);
+        deepList.forEach((v) => {
           v?.data?.attributeList?.forEach((att) => {
             if (att?.type === 'table') {
               att?.columns?.forEach((t) => {
@@ -162,25 +164,23 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const onHeader = (folder: string) => {
     return (
       <div className={'folder_tabpan_header'}>
-        <div>
-          <i className={`schemaform iconfont icon-wenjianjia`} title={'修改组件'} />{' '}
+        <div
+          style={{
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          <i className={`schemaform icon-wenjianjia`} title={'修改组件'} />{' '}
           <Tooltip title={folder}>
-            <span
-              style={{
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {folder}
-            </span>
+            <span>{folder}</span>
           </Tooltip>
         </div>
         {!props.state ? (
           <div className={'folder_tabpan_header_icons'}>
             <Tooltip title="创建组件">
               <i
-                className={`schemaform iconfont icon-xinjianmulu`}
+                className={`schemaform icon-xinjianmulu`}
                 style={{
                   paddingLeft: '5px',
                   fontSize: '13px',
@@ -280,8 +280,10 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     }
     config.topology?.clear();
-    config.topology?.addPens(pens);
-    config.topology?.render(Infinity);
+    setTimeout(() => {
+      config.topology?.addPens(pens);
+      config.topology?.render(Infinity);
+    }, 100);
     if (key === 'modify') {
       history.push({
         pathname: history.location.pathname,

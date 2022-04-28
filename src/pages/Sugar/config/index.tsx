@@ -167,6 +167,7 @@ export class UserConfig {
     this.onClearTopology();
     this.topology = null;
     this.current = null;
+    this.tianrunObj = {};
     clearNodes();
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {

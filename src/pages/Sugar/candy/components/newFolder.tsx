@@ -17,6 +17,13 @@ interface IProps {
   folderType?: FOLDER_TYPE;
 }
 
+enum FOLDER_TRANSLATE {
+  addFolder = '新建',
+  editFolder = '修改',
+  addCutom = '新建',
+  editCustom = '修改',
+}
+
 function NewFolder(props: IProps & IPress) {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
@@ -52,7 +59,9 @@ function NewFolder(props: IProps & IPress) {
         <div className="title_node_icon">
           <FileAddOutlined />
         </div>
-        <span className="title_node_text">{props.title || '新建'}</span>
+        <span className="title_node_text">
+          {FOLDER_TRANSLATE[props?.folderType || ''] || '新建'}
+        </span>
       </div>
     );
   };

@@ -1,11 +1,12 @@
 import type { PropsWithChildren } from 'react';
 import React, { useState, useEffect, useRef } from 'react';
 import TRNotification from '#/utils/notification';
-import { Modal } from 'antd';
+import { Modal, ConfigProvider } from 'antd';
 import styles from './index.less';
 import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import emitter from '#/utils/events.js';
+import zhCN from 'antd/es/locale/zh_CN';
 
 const { NODE_ENV } = process.env;
 
@@ -72,14 +73,16 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       // cancelButtonProps={cancelButtonProps}
     >
       <div className={styles.container_render}>
-        <FormComponents
-          ref={formRef}
-          column={props.column}
-          span={props.span}
-          formData={props.initialValue}
-          staticParams={props.staticParams}
-          formContext={'edit'}
-        />
+        <ConfigProvider locale={zhCN}>
+          <FormComponents
+            ref={formRef}
+            column={props.column}
+            span={props.span}
+            formData={props.initialValue}
+            staticParams={props.staticParams}
+            formContext={'edit'}
+          />
+        </ConfigProvider>
       </div>
     </Modal>
   );

@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useMemo, useState, useRef } from 'react';
-import { Container, LeftConfig, RightConfig } from '@/pages/Sugar/candy';
+import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
+import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import Header from './candy/components/Header';
@@ -8,6 +8,7 @@ import { previewData, savePreviewData, PAGE_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
+const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 
 interface RefObject<T> {
   readonly current: T | null;
@@ -66,6 +67,7 @@ export default function IndexPage(props: IPageProps) {
   const hanldeFolder = () => {
     LeftConfigRef?.current?.feachFolder();
   };
+
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>
@@ -82,7 +84,9 @@ export default function IndexPage(props: IPageProps) {
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
-          <LeftConfig ref={LeftConfigRef} state={props.history.location.state} />
+          <Suspense fallback={null}>
+            <LeftConfig ref={LeftConfigRef} state={props.history.location.state} />
+          </Suspense>
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}

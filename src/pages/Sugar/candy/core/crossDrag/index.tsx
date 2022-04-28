@@ -197,68 +197,59 @@ async function resolveCutomDrop(
           hideOperationCol: true,
           hideAction: true,
         },
-        columns:
-          config.tianrunObj.columnsType === 'input'
-            ? [
-                {
-                  name: '设备编号',
-                  code: 'deviceId',
-                  type: 'input',
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入设备编号' }],
-                  },
+        columns: config.tianrunObj.isDraw
+          ? [
+              {
+                type: 'select',
+                label: '设备编号',
+                id: 'deviceId',
+                name: '设备编号',
+                code: 'deviceId',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备编号' }],
+                  showSearch: true,
                 },
-                {
-                  name: '点位名称',
-                  code: 'tagName',
-                  type: 'input',
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入点位名称' }],
-                  },
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
                 },
-              ]
-            : [
-                {
-                  type: 'select',
-                  label: '设备编号',
-                  id: 'deviceId',
-                  name: '设备编号',
-                  code: 'deviceId',
-                  defaultValue: true,
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入设备编号' }],
-                    showSearch: true,
-                    response: {
-                      getGlobal: true,
-                      dicUrl: 'deviceId',
-                    },
-                  },
-                  response: {
-                    getGlobal: true,
-                    dicUrl: 'deviceId',
-                  },
+              },
+              {
+                type: 'select',
+                label: '点位名称',
+                id: 'tagName',
+                name: '点位名称',
+                code: 'tagName',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入点位名称' }],
+                  showSearch: true,
                 },
-                {
-                  type: 'select',
-                  label: '点位名称',
-                  id: 'tagName',
-                  name: '点位名称',
-                  code: 'tagName',
-                  defaultValue: true,
-                  otherAttribute: {
-                    rules: [{ required: true, message: '请输入点位名称' }],
-                    showSearch: true,
-                    response: {
-                      getGlobal: true,
-                      dicUrl: 'tagName',
-                    },
-                  },
-                  response: {
-                    getGlobal: true,
-                    dicUrl: 'tagName',
-                  },
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
                 },
-              ],
+              },
+            ]
+          : [
+              {
+                name: '设备编号',
+                code: 'deviceId',
+                type: 'input',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备编号' }],
+                },
+              },
+              {
+                name: '点位名称',
+                code: 'tagName',
+                type: 'input',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入点位名称' }],
+                },
+              },
+            ],
       },
     ],
     initialValue: {
