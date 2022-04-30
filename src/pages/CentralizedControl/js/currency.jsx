@@ -404,7 +404,10 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       res?.forEach((n) => {
         const { assetNum = '', deptNum = '', label = '', value = '' } = n;
         if (assetNum && this.assetObj[assetNum]) {
-          if (this.jiDianXianLu?.filter((j) => j?.label === label)?.length) {
+          if (
+            this.assetObj[assetNum]?.jiDianXianLu &&
+            this.jiDianXianLu?.filter((j) => j?.label === label)?.length
+          ) {
             this.deptObj[this.assetObj[assetNum]?.deptNum].line[
               this.assetObj[assetNum]?.jiDianXianLu
             ].theSum[label].sum -= this.assetObj[assetNum][label];
