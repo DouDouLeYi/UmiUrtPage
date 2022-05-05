@@ -33,7 +33,7 @@ export default function (canvas, data, type) {
                   def.iconColor = iconColor;
                 }
               } else {
-                def.text = def.text.split('：')[0] + `:${item.value || 0}`;
+                def.text = def.text.split('：')[0] + `：${item.value || 0}`;
               }
             }
           });
