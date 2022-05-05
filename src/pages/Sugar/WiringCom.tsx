@@ -14,6 +14,7 @@ import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import { useSize } from 'ahooks';
 import wiringMqttCall from '@/pages/Sugar/wiringMqttCall';
 import type { Timeout } from 'ahooks/es/useRequest/src/types';
+import emitter from '#/utils/events.js';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
@@ -68,7 +69,17 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
       });
     }
   }, []);
-
+  useEffect(() => {
+    emitter.addListener('onChangeMnue', _onHandleResize);
+    return () => {
+      emitter.removeListener('onChangeMnue', _onHandleResize);
+    };
+  }, []);
+  const _onHandleResize = () => {
+    setTimeout(() => {
+      config?.topology?.resize();
+    }, 500);
+  };
   return (
     <div style={{ width: '100%', height: '100%' }}>
       <Container

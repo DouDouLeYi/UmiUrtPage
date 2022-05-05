@@ -395,7 +395,7 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
-  onAddTempPen() {
+  onAddTempPen(context = 'edit') {
     return {
       name: 'rectangle',
       id: 'teabag',
@@ -407,7 +407,7 @@ export class UserConfig {
       height: this.mainReact.height,
       locked: 10,
       lineDash: [5, 5],
-      color: '#f8e71c',
+      color: context === 'edit' ? '#f8e71c' : 'transparent',
     };
   }
   onPenTopologyData(id: string = 'main') {
@@ -417,9 +417,9 @@ export class UserConfig {
         this.partitionData[id]?.formType === 'main-select'
           ? this.onInitGlobalData(this.pensData)
           : [];
-      if (this.currentId !== 'main' && this.context === 'edit') {
+      if (this.currentId !== 'main') {
         // @ts-ignore
-        array.push(this.onAddTempPen());
+        array.push(this.onAddTempPen(this.context));
       }
       // @ts-ignore
       this.topology?.open({
@@ -429,6 +429,7 @@ export class UserConfig {
       });
       this?.topology?.fitView(true, 8);
       this.rightForceUpdate();
+      console.log(this.topology);
     } catch (e) {}
   }
   onCacheData() {
