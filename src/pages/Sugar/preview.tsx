@@ -7,8 +7,7 @@ import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
-import { useSize } from 'ahooks';
-import type { Timeout } from 'ahooks/es/useRequest/src/types';
+import { useSize, useThrottleFn } from 'ahooks';
 import { Spin } from 'antd';
 
 export default function PreviewPage(props: IPageProps) {
@@ -16,7 +15,6 @@ export default function PreviewPage(props: IPageProps) {
   const config = useContext(ConfigContext);
   const size = useSize(config.current);
   const [first, setFirst] = useState(false);
-  let timer: null | Timeout = null;
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, setForce] = useState(0);
@@ -35,21 +33,20 @@ export default function PreviewPage(props: IPageProps) {
         locked: 1,
       });
     }
-    return () => {
-      if (timer) {
-        clearTimeout(timer);
-      }
-    };
   }, []);
+  const { run } = useThrottleFn(
+    () => {
+      config?.topology?.fitView(true, 8);
+    },
+    { wait: 300, leading: false },
+  );
   useEffect(() => {
     if (!size) return;
     if (!first) {
       setFirst(true);
       return;
     }
-    timer = setTimeout(() => {
-      config?.topology?.centerView();
-    }, 200);
+    run();
   }, [size]);
   const changePageState = () => {
     if ((props as any)?.history?.location?.state?.action !== 'edit') {

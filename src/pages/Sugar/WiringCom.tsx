@@ -38,7 +38,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   // 创建canvas
   const createCanvas = (data: any = {}) => {
-    let obj = { locked: 2 };
+    let obj = { locked: 1 };
     config?.topology?.setOptions({
       disableScale: true, //	禁止画布缩放
       disableTranslate: true, //
