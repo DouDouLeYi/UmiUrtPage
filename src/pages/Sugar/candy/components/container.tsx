@@ -37,7 +37,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
     if (props.context === 'edit') return;
     if (!size) return;
     setTimeout(() => {
-      config?.topology?.fitView(true, 8);
+      // config?.topology?.fitView(true, 8);
       config?.topology?.centerView();
     }, 300);
   }, [size]);
