@@ -17,11 +17,13 @@ interface ModalRenderProps {
   staticParams: Record<string, any>;
   onPress?: (params: any) => void;
   modalWidth?: number | string;
+  otherParams?: object;
 }
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
   const [visible, setVisible] = useState(false);
   const [okButtonProps, setOkButtonProps] = useState({});
+  const { title } = props?.otherParams || {};
   // const [cancelButtonProps, setCancelButtonProps] = useState({});
   useEffect(() => {
     setVisible(true);
@@ -58,7 +60,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
 
   return (
     <Modal
-      title={'属性配置'}
+      title={(title && `属性配置：${title}`) || '属性配置'}
       className={styles.tr_modal}
       width={props?.staticParams?.modalWidth || 600}
       centered={true}

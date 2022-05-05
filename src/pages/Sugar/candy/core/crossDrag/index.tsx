@@ -63,6 +63,9 @@ async function resolveDrop(
       initialValue: initialValue,
       staticParams: staticParams,
       span,
+      otherParams: {
+        title: item?.name,
+      },
     });
     if (res?.index === 0) {
       return;
@@ -173,7 +176,7 @@ async function resolveCutomDrop(
       {
         type: 'trCanvas',
         id: 'trCanvas',
-        label: 'IOT相关:',
+        label: 'IOT相关',
         span: 8,
         pens: deepPens,
         canvasOptions: {},
@@ -184,7 +187,7 @@ async function resolveCutomDrop(
       {
         type: 'table',
         id: 'canvasTable',
-        label: 'IOT相关:',
+        label: 'IOT相关',
         span: 16,
         operation: 'partition',
         hideAction: true,
