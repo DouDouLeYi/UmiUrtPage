@@ -417,7 +417,7 @@ export class UserConfig {
         this.partitionData[id]?.formType === 'main-select'
           ? this.onInitGlobalData(this.pensData)
           : [];
-      if (this.currentId !== 'main' && this.context === 'edit') {
+      if (this.currentId !== 'main') {
         // @ts-ignore
         array.push(this.onAddTempPen());
       }
