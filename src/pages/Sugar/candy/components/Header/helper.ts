@@ -103,7 +103,7 @@ export function operation(name: string, otherPrams?: any) {
       canvasTopology?.centerView();
       break;
     case operationType.fitView:
-      canvasTopology?.fitView(true);
+      canvasTopology?.fitView(true, 8);
       break;
     case operationType.plus:
       canvasTopology?.scale(scale + 0.2);

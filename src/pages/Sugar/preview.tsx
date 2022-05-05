@@ -72,7 +72,7 @@ export default function PreviewPage(props: IPageProps) {
   }, []);
   const _onHandleResize = () => {
     setTimeout(() => {
-      config?.topology?.resize();
+      // config?.topology?.resize();
     }, 500);
   };
   const handleLoading = (flag: boolean = false) => {
@@ -81,21 +81,21 @@ export default function PreviewPage(props: IPageProps) {
   return (
     <Spin spinning={loading}>
       <div className={styles.previewContainer}>
-        <div className={styles.previewContainer_header}>
-          <Header
-            HeaderHeight={HeaderHeight}
+        <Header
+          HeaderHeight={HeaderHeight}
+          config={config}
+          changePageState={changePageState}
+          pageState={PAGE_TYPE.PREVIEW}
+          state={props.history.location.state}
+          handleLoading={handleLoading}
+        />
+        <div style={{ flex: 1 }}>
+          <Container
             config={config}
-            changePageState={changePageState}
-            pageState={PAGE_TYPE.PREVIEW}
-            state={props.history.location.state}
-            handleLoading={handleLoading}
+            context={PAGE_TYPE.PREVIEW}
+            previewContainerStyle={{ width: '100%', height: '100%' }}
           />
         </div>
-        <Container
-          config={config}
-          context={PAGE_TYPE.PREVIEW}
-          previewContainerStyle={{ width: '100%' }}
-        />
       </div>
     </Spin>
   );

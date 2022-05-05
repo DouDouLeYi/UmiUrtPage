@@ -427,7 +427,7 @@ export class UserConfig {
         // @ts-ignore
         pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
       });
-      this?.topology?.centerView();
+      this?.topology?.fitView(true, 8);
       this.rightForceUpdate();
     } catch (e) {}
   }
