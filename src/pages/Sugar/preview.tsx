@@ -7,14 +7,11 @@ import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
-import { useSize, useThrottleFn } from 'ahooks';
 import { Spin } from 'antd';
 
 export default function PreviewPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
-  const size = useSize(config.current);
-  const [first, setFirst] = useState(false);
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, setForce] = useState(0);
@@ -34,24 +31,7 @@ export default function PreviewPage(props: IPageProps) {
       });
     }
   }, []);
-  const { run } = useThrottleFn(
-    () => {
-      if (config.context === 'edit') {
-        config?.topology?.centerView();
-      } else {
-        config?.topology?.fitView(true, 8);
-      }
-    },
-    { wait: 300, leading: false },
-  );
-  useEffect(() => {
-    if (!size) return;
-    if (!first) {
-      setFirst(true);
-      return;
-    }
-    run();
-  }, [size]);
+
   const changePageState = () => {
     if ((props as any)?.history?.location?.state?.action !== 'edit') {
       props.history.goBack();
@@ -65,17 +45,10 @@ export default function PreviewPage(props: IPageProps) {
   // 禁用默认右键事件
   useEffect(() => {
     document.oncontextmenu = () => false;
-    emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
       document.oncontextmenu = () => true;
-      emitter.removeListener('onChangeMnue', _onHandleResize);
     };
   }, []);
-  const _onHandleResize = () => {
-    setTimeout(() => {
-      config?.topology?.resize();
-    }, 500);
-  };
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
