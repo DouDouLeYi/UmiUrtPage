@@ -10,12 +10,15 @@ export interface renderFormItemOptionsType {
   option?: { value: string | number; label: string }[];
   renderOtherItem?: Record<string, renderFormItemOptionsType[]>;
   rows?: number;
+  rules?: any[];
 }
 export const renderFormItemOptions: renderFormItemOptionsType[] = [
   {
     type: 'inputNumber',
     label: '时长（ms）',
     name: 'duration',
+    min: 0,
+    max: 1100,
     initialValue: 200,
   },
   {
@@ -40,6 +43,7 @@ export const renderFormItemOptions: renderFormItemOptionsType[] = [
     label: '圆角',
     name: 'borderRadius',
     placeholder: '<1比例',
+    min: 0,
     max: 1,
   },
   {

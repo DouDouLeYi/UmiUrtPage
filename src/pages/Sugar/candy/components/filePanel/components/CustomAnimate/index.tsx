@@ -34,17 +34,17 @@ const CustomAnimate = (props, ref: any) => {
   useImperativeHandle(
     ref,
     () => ({
-      getFormValues: () => animateFramesData,
+      getFormValues: () => {
+        const frames: any[] = [];
+        animateFramesData.forEach((item) => {
+          frames.push(item.data);
+        });
+        return frames;
+      },
     }),
-    [],
+    [animateFramesData],
   );
-  // {
-  //   const frames: any[] = [];
-  //   animateFramesData.forEach((item) => {
-  //     frames.push(item.data);
-  //   });
-  //   return frames;
-  // }
+
   const addOneFrame = () => {
     const newFrame = {
       formName: `frame${animateFramesData.length + 1}`,

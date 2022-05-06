@@ -29,7 +29,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const [lineSelect, setLineSelect] = useState<number>(0);
   const [customAnimateVisible, setCustomAnimateVisible] = useState(false);
   const [customAnimateFrames, setCustomAnimateFrames] = useState<any>({});
-  const customAnimateFormRef = useRef<HTMLDivElement>();
+  const customAnimateFormRef = useRef<any>();
 
   const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   useEffect(() => {
@@ -164,8 +164,6 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const drawerClose = () => {
     setCustomAnimateVisible(false);
     const values = customAnimateFormRef.current?.getFormValues();
-    console.log('values', values);
-
     setCustomAnimateFrames(values);
   };
   const renderLineOrOtherAnimate = () => {
