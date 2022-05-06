@@ -201,13 +201,26 @@ export class UserConfig {
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
+    if (this.context === 'edit') this?.topology?.fitView(true);
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         if (data?.pen?.id) {
+          if (this.context === 'edit') {
+            setTimeout(() => {
+              this.onChangeTopologyData(data?.pen?.id);
+            }, 800);
+            return;
+          }
           this.onChangeTopologyData(data?.pen?.id);
         }
         break;
       case EMIT_TYPE.CALL_BACK:
+        if (this.context === 'edit') {
+          setTimeout(() => {
+            this.onChangeTopologyData();
+          }, 800);
+          return;
+        }
         this.onChangeTopologyData();
         break;
       default:

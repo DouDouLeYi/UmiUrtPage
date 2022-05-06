@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { commonAttr } from '../assembly/helper';
+import { config } from '@/layouts/SugarLayout';
 
 const titleConf = {
   text: '',
@@ -50,11 +51,19 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
     // 列
     // 计算点位 X， Y
     // X = x + 宽* 1 + 列间距* 1
-    const X = x + colNum * (values.width + values.colSpacing || 0);
+    const X =
+      x +
+      colNum * (values.width * config.currentScale + values.colSpacing * config.currentScale || 0);
     el.forEach((s, rowNum) => {
-      let Y: number = y + rowNum * (values.height + values.rowSpacing || 0);
+      let Y: number =
+        y +
+        rowNum *
+          (values.height * config.currentScale + values.rowSpacing * config.currentScale || 0);
       if (values?.headerTitle) {
-        Y = y + rowNum * (values.height + values.rowSpacing) + 50;
+        Y =
+          y +
+          rowNum * (values.height * config.currentScale + values.rowSpacing * config.currentScale) +
+          50 * config.currentScale;
       }
       finalList.push({
         data: {
@@ -68,8 +77,8 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
         },
         name: 'singleitem',
         id: s.pointId,
-        width: values.width,
-        height: values.height,
+        width: values.width * config.currentScale,
+        height: values.height * config.currentScale,
         x: X,
         y: Y,
         disableAnchor: true,

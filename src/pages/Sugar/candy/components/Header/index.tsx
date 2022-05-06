@@ -296,7 +296,12 @@ export default function Header(props: IHeaderProps) {
               placeholder={'请选择分图'}
               value={config.currentId}
               onChange={(event: string) => {
-                config.onChangeTopologyData(event);
+                props?.handleLoading(true);
+                config?.getTopology()?.fitView(true);
+                setTimeout(() => {
+                  props?.handleLoading(false);
+                  config.onChangeTopologyData(event);
+                }, 1000);
               }}
               style={{ minWidth: '120px', marginLeft: '10px' }}
               size={'small'}

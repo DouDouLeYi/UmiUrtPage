@@ -281,19 +281,21 @@ async function resolveCutomDrop(
    */
   const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
   const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  // attributeList 组件配置列表项
-  // initialValue  默认数据值
-  // staticParams 静态数据项 组件类型等固定判断属性
-  // const { attributeList = [], initialValue = {}, staticParams = {} } = item?.data;
-
+  const maxX = Math.max(...deepPens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...deepPens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const cutomWidth = maxX - minX; // 计算组件宽度
+  const cutomHeight = maxY - minY; // 计算组件高度
   const xOffset = minX - x; // 计算组件X轴偏移量
   const yOffset = minY - y; // 计算组件Y轴偏移量
+
   const newPen = trPen.map((o) => {
     delete o.id;
     return {
       ...o,
-      x: Math.max(o.x - xOffset),
-      y: Math.max(o.y - yOffset),
+      width: o.width * config.currentScale,
+      height: o.height * config.currentScale,
+      x: (o.x - xOffset) * config.currentScale - (cutomWidth * config.currentScale) / 2,
+      y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
     };
   });
   canvas?.addPens(deepClone(newPen));

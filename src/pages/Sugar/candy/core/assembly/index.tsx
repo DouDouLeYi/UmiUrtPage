@@ -15,6 +15,7 @@ export interface AssemblyItemDataProps {
   handelType?: object;
   filterAttrIdList?: string[];
   span?: number;
+  id?: number | string;
 }
 
 export interface AssemblyItemProps {
@@ -28,6 +29,8 @@ export interface AssemblyItemProps {
   y: number;
   x: number;
   id?: number | string;
+  height: number;
+  width: number;
 }
 
 export interface AssemblyListProps {
