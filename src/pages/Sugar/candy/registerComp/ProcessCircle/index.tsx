@@ -105,11 +105,11 @@ const Circle: React.FunctionComponent<IProcessCircleProps> = (props) => {
 };
 
 export default function ProcessCircle(ctx: CanvasRenderingContext2D, pen: Pen) {
-  const { height = 132, width = 132, x, y, innerText } = pen;
+  const { height = 132, width = 132, x, y, innerText, iconColor } = pen;
   if (innerText) {
     /*填充百分比*/
     ctx.font = `${(1 / 3) * height}px Microsoft YaHei`;
-    ctx.fillStyle = '#333333';
+    ctx.fillStyle = iconColor;
     if (innerText === '0') {
       ctx.fillStyle = 'gray';
     }
@@ -136,7 +136,7 @@ export default function ProcessCircle(ctx: CanvasRenderingContext2D, pen: Pen) {
   circleObj.startAngle = -0.5 * Math.PI;
   /*结束的度数*/
   circleObj.endAngle = -(Math.PI * ((((Number(innerText) / 100) * 360) / 90) * 0.5 + 0.5));
-  circleObj.color = '#333333';
+  circleObj.color = iconColor;
   if (innerText === '0') {
     circleObj.endAngle = -2.5 * Math.PI;
     circleObj.color = 'gray';

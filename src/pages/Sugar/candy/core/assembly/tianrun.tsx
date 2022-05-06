@@ -999,6 +999,7 @@ export default [
       disableInput: true,
       lineWidth: 0,
       innerText: '75',
+      iconColor: '#808080',
       rect: {
         width: 34,
         height: 34,
