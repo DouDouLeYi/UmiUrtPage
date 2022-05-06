@@ -1004,6 +1004,7 @@ export default [
         height: 34,
       },
       name: 'processCircle',
+      attributeList: [...commonAttr],
     },
   },
 ];
