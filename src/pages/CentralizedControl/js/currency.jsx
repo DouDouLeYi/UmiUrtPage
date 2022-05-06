@@ -44,9 +44,9 @@ class Currency {
     if (!merge) {
       this.spinLoading = true;
       this.errorMessage = '';
+      this.deptObj = {};
       if (!isMqtt) {
         this.activeAsset = null;
-        this.deptObj = {};
         this.assetObj = {};
         this.eventObj = {};
         this.controlBoothObj = {}; // 控制台数据
@@ -116,9 +116,9 @@ class Currency {
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
+      this.deptObj = {};
       if (!isMqtt) {
         this.activeAsset = null;
-        this.deptObj = {};
         this.assetObj = {};
         this.eventObj = {};
         this.controlBoothObj = {}; // 控制台数据

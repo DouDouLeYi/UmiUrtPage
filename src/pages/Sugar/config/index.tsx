@@ -20,6 +20,7 @@ import {
   ReturnButton,
   SingleItem,
   ControlHandle,
+  ProcessCircle,
 } from '../candy/registerComp';
 // 设置部分
 export interface InitConfig {
@@ -192,6 +193,7 @@ export class UserConfig {
     this.topology?.register(sequencePens());
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
+    this.topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
     this.topology?.register({
       antdSelect: registerNode(AntdSelect),
       returnButton: registerNode(ReturnButton),
