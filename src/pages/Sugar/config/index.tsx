@@ -82,6 +82,8 @@ export class UserConfig {
   public previewCanvasOptions: Options = {
     color: '#808080',
     hoverColor: '#808080',
+    disableScale: true, //	禁止画布缩放
+    disableTranslate: true, //
     textColor: '#808080',
     activeColor: '#808080',
     background: '#222629',
@@ -427,12 +429,10 @@ export class UserConfig {
         // @ts-ignore
         pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
       });
+      this?.topology?.centerView();
       if (this.context === 'edit') {
-        this?.topology?.centerView();
-      } else {
-        this?.topology?.fitView(true, 8);
+        this.rightForceUpdate();
       }
-      this.rightForceUpdate();
     } catch (e) {}
   }
   onCacheData() {

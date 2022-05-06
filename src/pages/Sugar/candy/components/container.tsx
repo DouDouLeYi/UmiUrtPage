@@ -10,7 +10,8 @@ import { containerDragResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import styles from './index.less';
 import RightClickFloat from './windowFloat/RightClickFloat';
 import type { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { useSize } from 'ahooks';
+import { useSize, useThrottleFn } from 'ahooks';
+import emitter from '#/utils/events';
 
 interface ContainerProps {
   context: PAGE_TYPE;
@@ -28,17 +29,26 @@ function Container(props: PropsWithChildren<ContainerProps>) {
     } else {
       config.onDestroyTopology();
     }
+    emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
       config.onDestroyTopology();
+      emitter.removeListener('onChangeMnue', _onHandleResize);
     };
   }, []);
+  const { run } = useThrottleFn(
+    () => {
+      config?.topology?.centerView();
+    },
+    { wait: 300, leading: false },
+  );
+  const _onHandleResize = () => {
+    run();
+  };
   // 页面发生改变
   useEffect(() => {
     if (props.context === 'edit') return;
     if (!size) return;
-    setTimeout(() => {
-      config?.topology?.fitView(true, 8);
-    }, 300);
+    run();
   }, [size]);
   return (
     <React.Fragment>

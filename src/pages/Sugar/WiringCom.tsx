@@ -69,17 +69,6 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
       });
     }
   }, []);
-  useEffect(() => {
-    emitter.addListener('onChangeMnue', _onHandleResize);
-    return () => {
-      emitter.removeListener('onChangeMnue', _onHandleResize);
-    };
-  }, []);
-  const _onHandleResize = () => {
-    setTimeout(() => {
-      config?.topology?.resize();
-    }, 500);
-  };
   return (
     <div style={{ width: '100%', height: '100%' }}>
       <Container
