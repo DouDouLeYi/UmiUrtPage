@@ -135,7 +135,10 @@ export default class AlertModal extends Component {
           : [activeAlertInfo?.dept?.label || ''],
       beginTime: activeAlertInfo?.time?.beginTime || null,
       endTime: activeAlertInfo?.time?.endTime || null,
-      alertTypeList: activeAlertInfo?.alertType !== 'whole' ? [activeAlertInfo?.alertType] : [],
+      alertTypeList:
+        activeAlertInfo?.alertType && activeAlertInfo?.alertType !== 'whole'
+          ? [activeAlertInfo?.alertType]
+          : [],
       confirmed: activeAlertInfo?.success?.code || '',
       thirdClass: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
@@ -169,9 +172,9 @@ export default class AlertModal extends Component {
           spinLoading: false,
           alertType: obj,
           activeAlertInfo: {
-            ...activeAlertInfo,
             system: whole?.code || '',
             alertType: whole?.code || '',
+            ...activeAlertInfo,
           },
         },
         () => {
