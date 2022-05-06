@@ -44,8 +44,8 @@ class Currency {
     if (!merge) {
       this.spinLoading = true;
       this.errorMessage = '';
-      this.deptObj = {};
       if (!isMqtt) {
+        this.deptObj = {};
         this.activeAsset = null;
         this.assetObj = {};
         this.eventObj = {};
@@ -116,9 +116,9 @@ class Currency {
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
-      this.deptObj = {};
       if (!isMqtt) {
         this.activeAsset = null;
+        this.deptObj = {};
         this.assetObj = {};
         this.eventObj = {};
         this.controlBoothObj = {}; // 控制台数据
@@ -134,7 +134,7 @@ class Currency {
         if (!deptDataList?.length) return;
 
         let obj = [],
-          line = { ...(this.deptObj[d?.deptNum]?.line || {}) },
+          line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
           deptTotalObj = {};
         deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
         deptDataList?.forEach((s) => {
@@ -183,6 +183,7 @@ class Currency {
           // 算集电线路↓↓↓↓↓↓↓↓↓↓
           if (jiDianXianLu) {
             if (line[jiDianXianLu]) {
+              if (line[jiDianXianLu]?.children?.includes(assetNum)) return;
               line[jiDianXianLu]?.children?.push(assetNum);
               line[jiDianXianLu].theSum = theSum;
             } else {

@@ -4,7 +4,7 @@ const TIME_FORMAT = 'YYYY/MM/DD';
 
 export const CODE_ENUM = {
   ACCESS_CAPACITY: 'access_capacity', //接入容量
-  TOTAL_DAILY_POWER: 'total_daily_power', //日发电量
+  TOTAL_DAILY_POWER: 'Dept_power_day', //日发电量
   PRLOADCURELIST: 'prLoadCureList', //Pr值趋势
   PR: 'pr', //pr值
 };

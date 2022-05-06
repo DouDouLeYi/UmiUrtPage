@@ -23,7 +23,7 @@ export default function Tendency({ optionData }) {
     };
   }, []);
 
-  return <div className={styles.tendency_wrap} ref={tendencyRef} />;
+  return <div style={{ width: '80%', height: '50px' }} ref={tendencyRef} />;
 }
 
 Tendency.propTypes = {

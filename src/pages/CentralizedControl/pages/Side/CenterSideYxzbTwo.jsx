@@ -45,11 +45,34 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     prTendencyTotal: [],
     selectFlag: null,
     projectList: [],
-    activeProjectType: props?.activeProjectType?.key || '',
+    activeProjectType: props?.activeProjectType || '',
     activeList: [],
   });
 
   const [mapObj, setMapObj] = useState(new window.Map()); //以设备值code为key值，存储所有设备值总和
+
+  const setCountUnits = () => {
+    let countUnits = {};
+    let _prSum = 0;
+    _.forEach(state.dataList, ({ deptNum = '', data = ([] = []), projectType = '' }) => {
+      state.codeArr.push(deptNum);
+      if (state.activeProjectType?.name !== projectType) return;
+      _.forEach(data, (item) => {
+        const isPr = item?.code === CODE_ENUM.PR && item?.val;
+        if (countUnits[item.code]) {
+          countUnits[item.code] += Number(item.val);
+          isPr && _prSum++;
+        } else {
+          countUnits[item.code] = Number(item.val);
+          if (isPr) _prSum = 1;
+        }
+      });
+      state.countUnits = countUnits;
+      state.prTotal = _prSum;
+      mapObj.set(deptNum, { data, projectType, deptNum });
+      setMapObj(new window.Map([...mapObj]));
+    });
+  };
 
   const request = async () => {
     state.loading = true;
@@ -64,25 +87,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
         state.loading = false;
         return;
       }
-      const { countUnits } = state;
-      let _prSum = 0;
-      _.forEach(response.dataList, ({ deptNum = '', data = ([] = []), projectType = '' }) => {
-        state.codeArr.push(deptNum);
-        _.forEach(data, (item) => {
-          const isPr = item?.code === CODE_ENUM.PR && item?.val;
-          if (countUnits[item.code]) {
-            countUnits[item.code] += (item.val * 1).toFixed(2) * 1;
-            isPr && _prSum++;
-          } else {
-            countUnits[item.code] = (item.val * 1).toFixed(2) * 1;
-            if (isPr) _prSum = 1;
-          }
-        });
-        state.prTotal = _prSum;
-        mapObj.set(deptNum, { data, projectType, deptNum });
-      });
-
-      setMapObj(new window.Map([...mapObj]));
+      state.dataList = response?.dataList || [];
 
       //获取第一个场站的pr趋势的下标
       const _tendencyIndex = _.findIndex(
@@ -149,12 +154,15 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     cache.clearAll();
   };
 
-  const activeProjectTypeFun = (text = '') => {
-    state.activeProjectType = text;
+  const activeProjectTypeFun = (obj = {}) => {
+    state.activeProjectType = obj;
     state.activeList = [].concat(
       [],
-      text ? deptList?.filter((_d) => projectTypeCodeModal[_d?.projectType] === text) : deptList,
+      obj?.key
+        ? deptList?.filter((_d) => projectTypeCodeModal[_d?.projectType] === obj?.key)
+        : deptList,
     );
+    setCountUnits();
   };
 
   useEffect(async () => {
@@ -166,7 +174,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     });
     state.projectList = _projectList;
     await request();
-    activeProjectTypeFun(props?.activeProjectType?.key);
+    activeProjectTypeFun(props?.activeProjectType);
     monitorMqtt();
     window.addEventListener('resize', _onResize, false);
     return () => {
@@ -200,19 +208,19 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
             onLoad={measure}
             className={`${styles.ul_wrap} ${
               state.codeArr[index] === state.selectFlag ? styles.slectStyle : null
-            } ${state.activeProjectType !== 'gf' ? styles.ul_flexwrap : ''}`}
+            } ${state.activeProjectType?.key !== 'gf' ? styles.ul_flexwrap : ''}`}
             onClick={() => goPhotovoltaic(state.activeList[index])}
           >
             <li>{deptSlide?.deptName || ''}</li>
             {dataList.map((item, i) => {
               if (item.code === CODE_ENUM.PRLOADCURELIST) {
-                return state.activeProjectType === 'gf' ? (
+                return state.activeProjectType?.key === 'gf' ? (
                   <li key={i}>
                     <Tendency optionData={item.val?.length ? JSON.parse(item.val) : []} />
                   </li>
                 ) : null;
               } else if (item.code === CODE_ENUM.PR) {
-                return state.activeProjectType === 'gf' ? (
+                return state.activeProjectType?.key === 'gf' ? (
                   <li key={i}>
                     <span>
                       {!isNaN(isEmptyString(item))
@@ -257,14 +265,14 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
           {!deptInfo?.projectType && state.projectList?.length > 1 ? (
             <div className={styles.PowerCurve_chartBox_switch}>
               {[
-                { name: '风电', id: 'fd' },
-                { name: '光伏', id: 'gf' },
+                { name: '风电', key: 'fd' },
+                { name: '光伏', key: 'gf' },
               ].map((_v) => {
                 return (
                   <span
-                    key={_v?.id}
-                    className={state.activeProjectType === _v?.id ? styles.active_switch : ''}
-                    onClick={() => activeProjectTypeFun(_v?.id)}
+                    key={_v?.key}
+                    className={state.activeProjectType?.key === _v?.key ? styles.active_switch : ''}
+                    onClick={() => activeProjectTypeFun(_v)}
                   >
                     {_v?.name}
                   </span>
@@ -274,13 +282,13 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
           ) : null}
           <ul
             className={`${styles.operatingWrap_title} ${
-              state.activeProjectType !== 'gf' ? styles.operatingWrap_flextitle : ''
+              state.activeProjectType?.key !== 'gf' ? styles.operatingWrap_flextitle : ''
             }`}
           >
             <li>场站</li>
             <li>接入容量</li>
             <li>日发电量</li>
-            {state.activeProjectType === 'gf' ? (
+            {state.activeProjectType?.key === 'gf' ? (
               <>
                 <li>近30日Pr值趋势</li>
                 <li>实时Pr值</li>
@@ -289,13 +297,13 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
           </ul>
           <ul
             className={`${styles.operatingWrap_sum} ${
-              state.activeProjectType !== 'gf' ? styles.operatingWrap_flexsum : ''
+              state.activeProjectType?.key !== 'gf' ? styles.operatingWrap_flexsum : ''
             }`}
           >
             <li>合计</li>
             <li>{getValue(showValue(getUnits(CODE_ENUM.ACCESS_CAPACITY), 100))}MW</li>
             <li>{getValue(showValue(getUnits(CODE_ENUM.TOTAL_DAILY_POWER), 100))}kWh</li>
-            {state.activeProjectType === 'gf' ? (
+            {state.activeProjectType?.key === 'gf' ? (
               <>
                 <li>
                   <Tendency optionData={state.prTendencyTotal} />
