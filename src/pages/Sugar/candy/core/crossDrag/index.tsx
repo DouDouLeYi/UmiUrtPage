@@ -83,10 +83,10 @@ async function resolveDrop(
   }
   const trPen = deepClone({
     ..._.omit(item.data),
-    width,
-    height,
-    x: Math.max(0, x - width / 2),
-    y: Math.max(0, y - height / 2),
+    width: width * config.currentScale,
+    height: height * config.currentScale,
+    x: x - (width * config.currentScale) / 2,
+    y: y - (height * config.currentScale) / 2,
     ...(item.data?.staticParams ?? {}),
     data: {
       ...obj,
