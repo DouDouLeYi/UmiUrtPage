@@ -160,6 +160,9 @@ export class UserConfig {
       this.current = ref;
       this.onRegisterTopology();
       this.onForceUpdate();
+      setTimeout(() => {
+        this.topology?.resize();
+      });
     }
   }
   onDestroyTopology() {
@@ -203,7 +206,7 @@ export class UserConfig {
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
-    if (this.context === 'edit') this?.topology?.fitView(true);
+    if (this.context === 'edit') this?.topology?.fitView(false);
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         if (data?.pen?.id) {
@@ -448,6 +451,9 @@ export class UserConfig {
       if (this.context === 'edit') {
         this.rightForceUpdate();
       }
+      setTimeout(() => {
+        this?.topology?.resize();
+      });
     } catch (e) {}
   }
   onCacheData() {
