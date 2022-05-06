@@ -990,4 +990,20 @@ export default [
       ],
     },
   },
+  {
+    name: '环形进度条',
+    icon: 'icon-huanxingjindutiao',
+    type: 'canvas',
+    iconFamily: 'schemaform',
+    data: {
+      disableInput: true,
+      lineWidth: 0,
+      innerText: '75',
+      rect: {
+        width: 34,
+        height: 34,
+      },
+      name: 'processCircle',
+    },
+  },
 ];
