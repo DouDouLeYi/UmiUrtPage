@@ -36,7 +36,11 @@ export default function PreviewPage(props: IPageProps) {
   }, []);
   const { run } = useThrottleFn(
     () => {
-      config?.topology?.fitView(true, 8);
+      if (config.context === 'edit') {
+        config?.topology?.centerView();
+      } else {
+        config?.topology?.fitView(true, 8);
+      }
     },
     { wait: 300, leading: false },
   );
@@ -69,7 +73,7 @@ export default function PreviewPage(props: IPageProps) {
   }, []);
   const _onHandleResize = () => {
     setTimeout(() => {
-      // config?.topology?.resize();
+      config?.topology?.resize();
     }, 500);
   };
   const handleLoading = (flag: boolean = false) => {
