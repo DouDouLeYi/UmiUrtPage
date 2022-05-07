@@ -117,13 +117,15 @@ export default function Header(props: IHeaderProps) {
       <div className={styles.menuItem} onClick={() => operation(operationType.addFile)}>
         新增文件
       </div>
-      <Upload
-        onChange={(e) => operation(operationType.importFile, e)}
-        accept=".json,.svg,.zip"
-        showUploadList={false}
-      >
-        <div className={styles.menuItem}>导入文件</div>
-      </Upload>
+      <div className={styles.menuItem}>
+        <Upload
+          onChange={(e) => operation(operationType.importFile, e)}
+          accept=".json,.svg,.zip"
+          showUploadList={false}
+        >
+          <div>导入文件</div>
+        </Upload>
+      </div>
       <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
       <div className={styles.menuItem} onClick={() => operation(operationType.downLoadJSON)}>
         下载JSON文件

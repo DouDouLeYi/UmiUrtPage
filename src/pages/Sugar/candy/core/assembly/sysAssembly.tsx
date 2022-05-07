@@ -43,6 +43,7 @@ const SysAssems = [
         name: 'image',
         icon: 'icon-image-preview',
         iconFamily: 'schemaform',
+        isNotComponent: true,
         data: {
           text: '',
           rect: {
@@ -57,6 +58,7 @@ const SysAssems = [
       {
         name: '视频/网页',
         icon: 'icon-pc',
+        isNotComponent: true,
         data: {
           rect: {
             width: 700,

@@ -15,6 +15,7 @@ import { config } from '@/layouts/SugarLayout';
 import { calculatePoint, _getDeviceStatusPenlist } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
+import tMessage from '#/components/Message/index.jsx';
 
 let currentDrag: AssemblyItemProps | null = null;
 interface CrossDragProps {
@@ -142,6 +143,8 @@ export const containerDragResolve = () => {
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
       if (currentDrag) {
+        if (currentDrag?.isNotComponent ?? false)
+          return tMessage.error('改组件不能作为组合组件使用');
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
         if (deepClone(currentDrag)?.pens) {

@@ -11,6 +11,7 @@ export default [
     icon: 'icon-select',
     type: 'main-select',
     iconFamily: 'schemaform',
+    isNotComponent: true,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -76,6 +77,7 @@ export default [
     icon: 'icon-fanhui',
     type: 'returnBtn',
     iconFamily: 'schemaform',
+    isNotComponent: true,
     data: {
       disableInput: true,
       lineWidth: 0,
@@ -106,6 +108,7 @@ export default [
     icon: 'icon-list',
     type: 'listItem',
     iconFamily: 'schemaform',
+    isNotComponent: true,
     data: {
       span: 6,
       disableInput: true,
@@ -222,6 +225,7 @@ export default [
     icon: 'sugar-a-Group16631',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       span: 6,
       disableInput: true,
@@ -390,6 +394,7 @@ export default [
     icon: 'sugar-a-Group1663',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       span: 6,
       disableInput: true,
@@ -570,6 +575,7 @@ export default [
     icon: 'sugar-pingguiyaban',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       span: 6,
       disableInput: true,
@@ -744,6 +750,7 @@ export default [
     icon: 'sugar-a-18guangzipai',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       span: 6,
       disableInput: true,
@@ -910,6 +917,7 @@ export default [
     icon: 'sugar-wangkou',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -948,6 +956,7 @@ export default [
     icon: 'sugar-i_yuanfangyaokong',
     type: 'react',
     iconFamily: 'sugar',
+    isNotComponent: true,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -995,6 +1004,7 @@ export default [
     icon: 'icon-huanxingjindutiao',
     type: 'canvas',
     iconFamily: 'schemaform',
+    isNotComponent: true,
     data: {
       disableInput: true,
       lineWidth: 0,
@@ -1013,6 +1023,7 @@ export default [
     icon: 'icon-finish',
     type: 'icon',
     iconFamily: 'schemaform',
+    isNotComponent: true,
     data: {
       disableInput: true,
       lineWidth: 0,

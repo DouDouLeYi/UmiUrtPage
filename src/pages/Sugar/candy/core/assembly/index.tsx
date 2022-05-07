@@ -31,6 +31,7 @@ export interface AssemblyItemProps {
   id?: number | string;
   height: number;
   width: number;
+  isNotComponent?: boolean;
 }
 
 export interface AssemblyListProps {
