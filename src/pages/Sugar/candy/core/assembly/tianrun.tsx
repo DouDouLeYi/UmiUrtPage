@@ -1008,4 +1008,24 @@ export default [
       attributeList: [...commonAttr],
     },
   },
+  {
+    name: '环形进度条-finish',
+    icon: 'icon-finish',
+    type: 'icon',
+    iconFamily: 'schemaform',
+    data: {
+      disableInput: true,
+      lineWidth: 0,
+      innerText: '75',
+      iconColor: '#808080',
+      iconFamily: 'schemaform',
+      icon: String.fromCharCode(+`0xe601`),
+      rect: {
+        width: 34,
+        height: 34,
+      },
+      name: 'processfinish',
+      attributeList: [...commonAttr],
+    },
+  },
 ];
