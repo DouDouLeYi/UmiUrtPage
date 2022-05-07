@@ -6,6 +6,8 @@ import { dashArr } from '../helper';
 import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
 import IconDraw from './icon';
 import { AlertResult } from '#/utils/contacts';
+import { config } from '@/layouts/SugarLayout';
+
 const { Option } = Select;
 const { TextArea } = Input;
 interface IFoldPanelData {
@@ -28,14 +30,20 @@ interface IFoldPanel {
 
 export default function FoldPanel(props: IFoldPanel) {
   const [open, setOpen] = useState(true);
-  const [pen, setPen] = useState({});
+  const [pen, setPen] = useState<any>({});
 
   useEffect(() => {
-    setPen(props.initData);
+    const deepPen = { ...props.initData };
+    Object.keys(deepPen).forEach((key) => {
+      if (['width', 'height', 'x', 'y'].includes(key)) {
+        deepPen[key] = deepPen[key] / config.currentScale;
+      }
+    });
+    setPen(deepPen);
   }, [props.initData]);
   const onClickIcon = async () => {
     const str = String(new Date());
-    const res = await IconDraw.show({}, str);
+    const res: any = await IconDraw.show({}, str);
     if (res?.index === AlertResult.SUCCESS) {
       const obj = {
         iconFamily: res.data.iconFamily,
@@ -62,7 +70,6 @@ export default function FoldPanel(props: IFoldPanel) {
         {props.data.map((item, index) => {
           // @ts-ignore
           const curData = pen[item.id];
-
           return (
             <Col
               key={index}
@@ -97,17 +104,14 @@ export default function FoldPanel(props: IFoldPanel) {
                 <InputNumber
                   value={curData}
                   onChange={(e) => {
+                    const value = e;
                     setPen({
                       ...pen,
-                      [item.id]: e,
+                      [item.id]: value,
                     });
-                  }}
-                  onPressEnter={(e) => {
-                    // @ts-ignore
-                    props.updateValue({ [item.id]: e.target?.value || '' });
-                  }}
-                  onBlur={(e) => {
-                    props.updateValue({ [item.id]: e.target.value });
+                    props.updateValue({
+                      [item.id]: value * config.currentScale,
+                    });
                   }}
                 />
               ) : null}

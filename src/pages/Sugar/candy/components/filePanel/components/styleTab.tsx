@@ -259,9 +259,11 @@ const panel = [
 ];
 export default function StyleTab(props: PropsWithChildren<PanelProps>) {
   const [pen, setPen] = useState<Pen>({});
+
   useEffect(() => {
     setPen((props.config.getTopology()?.store.active || [])[0]);
   }, [props.config.getTopology()?.store.active || []]);
+
   const updateValue = (obj: Pen) => {
     if (pen.id) {
       props?.config?.updateValue(pen, obj);

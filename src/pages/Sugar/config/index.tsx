@@ -120,8 +120,13 @@ export class UserConfig {
     return this.topologyData;
   }
   updateValue(pen: Pen, obj: object) {
-    this.topology?.updateValue(pen, obj);
-    this.topology?.render(Infinity);
+    const deepPen = deepClone({ ...pen, ...obj });
+    Object.keys(deepPen).forEach((key) => {
+      if (['width', 'height', 'x', 'y'].includes(key)) {
+        deepPen[key] = deepPen[key] / this.currentScale;
+      }
+    });
+    this.topology?.setValue(deepPen);
   }
   onInitTopology(ref: HTMLElement) {
     if (!this.topology) {
