@@ -143,7 +143,7 @@ export const containerDragResolve = () => {
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
       if (currentDrag) {
-        if (currentDrag?.isNotComponent ?? false)
+        if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
           return tMessage.error('改组件不能作为组合组件使用');
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
