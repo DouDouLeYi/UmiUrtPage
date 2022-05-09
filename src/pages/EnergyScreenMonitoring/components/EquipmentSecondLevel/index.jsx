@@ -180,6 +180,7 @@ function EquipmentSecondLevel({
     select_all_in_one: '', //选中的一体机设备
     all_in_oneChildren: [], //一体机子设备集合
     upData: 0,
+    assetImgUrl: '',
   });
 
   const prefix = 'mainChilDequipment',
@@ -253,6 +254,7 @@ function EquipmentSecondLevel({
             state.codeArr.push(assetInfo.assetNum);
           });
         state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
+        state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
       }
     }
     getTabStyle();
@@ -582,7 +584,7 @@ function EquipmentSecondLevel({
         return (
           <Fragment>
             <div className={styles.equipment_photo}>
-              <img src={ImageRes.pcs} />
+              <img src={state.assetImgUrl} />
             </div>
             <div className={styles.leftList_wrap_botm}>
               {state.codeArr.map((item, index) => {
