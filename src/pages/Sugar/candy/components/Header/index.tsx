@@ -54,6 +54,7 @@ export default function Header(props: IHeaderProps) {
   const [drawingLine, setDrawingLine] = useState('');
   const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
   const [isHasPen, setIsHasPen] = useState<boolean>(false);
+  const [currentScale, setCurrentScale] = useState<number>(1);
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
@@ -117,15 +118,14 @@ export default function Header(props: IHeaderProps) {
       <div className={styles.menuItem} onClick={() => operation(operationType.addFile)}>
         新增文件
       </div>
-      <div className={styles.menuItem}>
-        <Upload
-          onChange={(e) => operation(operationType.importFile, e)}
-          accept=".json,.svg,.zip"
-          showUploadList={false}
-        >
-          <div>导入文件</div>
-        </Upload>
-      </div>
+      <Upload
+        onChange={(e) => operation(operationType.importFile, e)}
+        accept=".json,.svg,.zip"
+        showUploadList={false}
+        className={styles.menuUploadItem}
+      >
+        导入文件
+      </Upload>
       <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
       <div className={styles.menuItem} onClick={() => operation(operationType.downLoadJSON)}>
         下载JSON文件
@@ -299,7 +299,13 @@ export default function Header(props: IHeaderProps) {
               value={config.currentId}
               onChange={(event: string) => {
                 props?.handleLoading(true);
-                config?.getTopology()?.fitView(true);
+                if (config.currentId === 'main') {
+                  config?.getTopology()?.fitView(true, 8);
+                  setCurrentScale(config.currentScale);
+                } else {
+                  config?.getTopology()?.scale(currentScale);
+                  config?.getTopology()?.centerView();
+                }
                 setTimeout(() => {
                   props?.handleLoading(false);
                   config.onChangeTopologyData(event);

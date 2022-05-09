@@ -62,10 +62,12 @@ export function operation(name: string, otherPrams?: any) {
               canvasTopology?.translate(0, 0);
               config.onClearTopology();
               const res = JSON.parse(reader.result as string);
+              console.log(res);
               setTimeout(() => {
                 config.onInitTopologyData(res);
                 config.isImport = false;
-              }, 300);
+                config?.topology?.resize();
+              }, 800);
             } catch {
               message.error('json解析格式有误');
             }
