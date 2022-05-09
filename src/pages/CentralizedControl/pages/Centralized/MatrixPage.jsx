@@ -421,72 +421,74 @@ const MatrixPage = forwardRef((props = {}, ref) => {
         );
       });
     } else {
-      return Object.keys(state?.deptObj?.line || {}).map((d) => {
-        if (!d) return;
-        const lineSlide = state?.deptObj?.line[d];
-        let isChild = [];
-        lineSlide?.children?.forEach((c) => {
-          if (!activeStatus?.status || assetObj[c]?.status === activeStatus?.status) {
-            isChild.push(c);
-          }
-        });
+      return Object.keys(state?.deptObj?.line || {})
+        ?.sort()
+        ?.map((d) => {
+          if (!d) return;
+          const lineSlide = state?.deptObj?.line[d];
+          let isChild = [];
+          lineSlide?.children?.forEach((c) => {
+            if (!activeStatus?.status || assetObj[c]?.status === activeStatus?.status) {
+              isChild.push(c);
+            }
+          });
 
-        if (!lineSlide || !isChild?.length) return;
-        return (
-          <div className={styles.container_list_line} key={d}>
-            <div className={styles.cll_header}>
-              <span className={styles.cll_header_name}>
-                {lineSlide?.name || ''}
-                <span onClick={() => showFun(lineSlide)}>
-                  <img
-                    className={styles.chn_img}
-                    src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
-                  />
-                  {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+          if (!lineSlide || !isChild?.length) return;
+          return (
+            <div className={styles.container_list_line} key={d}>
+              <div className={styles.cll_header}>
+                <span className={styles.cll_header_name}>
+                  {lineSlide?.name || ''}
+                  <span onClick={() => showFun(lineSlide)}>
+                    <img
+                      className={styles.chn_img}
+                      src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+                    />
+                    {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+                  </span>
                 </span>
-              </span>
-              <div className={styles.cll_header_count}>
-                {Object?.keys(lineSlide?.theSum || {}).map((t) => {
-                  const sumSlide = lineSlide?.theSum[t] || {};
-                  return (
-                    <div key={t} className={styles.chc_slide}>
-                      {sumSlide?.name || t}:{' '}
-                      <span className={styles.chc_slide_num}>
-                        {sumSlide?.average
-                          ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
-                          : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
-                        {sumSlide?.unitName || ''}
-                      </span>
-                    </div>
-                  );
-                })}
+                <div className={styles.cll_header_count}>
+                  {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+                    const sumSlide = lineSlide?.theSum[t] || {};
+                    return (
+                      <div key={t} className={styles.chc_slide}>
+                        {sumSlide?.name || t}:{' '}
+                        <span className={styles.chc_slide_num}>
+                          {sumSlide?.average
+                            ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
+                            : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
+                          {sumSlide?.unitName || ''}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={styles.cll_list}>
+                {lineSlide?.isOpen
+                  ? lineSlide?.children?.map((val) => {
+                      const itemData = assetObj[val];
+                      if (!itemData) return;
+                      if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
+                      return (
+                        <Fragment key={val}>
+                          <ModSingel
+                            val={itemData}
+                            height={height}
+                            width={width}
+                            key={val}
+                            handelTab={handelTab}
+                            isShowFloat={true}
+                            singelShow={state.selectAsset}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  : null}
               </div>
             </div>
-            <div className={styles.cll_list}>
-              {lineSlide?.isOpen
-                ? lineSlide?.children?.map((val) => {
-                    const itemData = assetObj[val];
-                    if (!itemData) return;
-                    if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
-                    return (
-                      <Fragment key={val}>
-                        <ModSingel
-                          val={itemData}
-                          height={height}
-                          width={width}
-                          key={val}
-                          handelTab={handelTab}
-                          isShowFloat={true}
-                          singelShow={state.selectAsset}
-                        />
-                      </Fragment>
-                    );
-                  })
-                : null}
-            </div>
-          </div>
-        );
-      });
+          );
+        });
     }
   };
 

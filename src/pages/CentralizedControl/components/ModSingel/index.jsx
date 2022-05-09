@@ -10,6 +10,7 @@ import {
   SecondPagesCodeStyleModal,
   DEPT_CODE_ENUM,
   REVEAL_DATA,
+  MARKER_INFO_EVENT_LIST,
 } from '@/pages/CentralizedControl/helper';
 import ToolTipHoc from '@/components/TooltipHoc';
 import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
@@ -88,15 +89,15 @@ class ModSingel extends Component {
           <div className={styles.martTitle_realState}>{slide?.statusDesc || ''}</div>
         </div>
         <div className={styles.martAllEvent}>
-          {Object.keys(MARKER_LABEL_ICON).map((bal) => {
+          {Object.keys(MARKER_INFO_EVENT_LIST).map((bal) => {
             const eventCount = (slide?.eventObj[bal] && slide?.eventObj[bal]?.length) || 0;
             if (!eventCount) return;
             return (
               <Fragment key={bal}>
                 <div className={styles.martEvent}>
                   <div>
-                    <span style={{ background: MARKER_LABEL_ICON[bal]?.color }}>
-                      {MARKER_LABEL_ICON[bal]?.name || ''}
+                    <span style={{ background: MARKER_INFO_EVENT_LIST[bal]?.color }}>
+                      {MARKER_INFO_EVENT_LIST[bal]?.name || ''}
                     </span>
                     {eventCount}
                   </div>

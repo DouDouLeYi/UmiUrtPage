@@ -363,64 +363,66 @@ class Photovoltaic extends React.Component {
       { height, width } = itemSize({ ...size, oW: 210 });
     const selectDeptLeng = Object.values(deptObj || {});
     if (selectDeptLeng?.length === 1 && selectDeptLeng[0]?.projectType === '风电') {
-      return Object.keys(selectDeptLeng[0]?.line || {}).map((d) => {
-        const lineSlide = selectDeptLeng[0]?.line[d];
-        if (!lineSlide || !lineSlide?.children?.length) return;
-        return (
-          <div className={styles.matrix_line} key={d}>
-            <div className={styles.matrix_line_header}>
-              <span className={styles.mlh_name}>
-                {lineSlide?.name || ''}
-                <span onClick={this.showFun.bind(this, lineSlide)}>
-                  <img
-                    className={styles.chn_img}
-                    src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
-                  />
-                  {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+      return Object.keys(selectDeptLeng[0]?.line || {})
+        ?.sort()
+        ?.map((d) => {
+          const lineSlide = selectDeptLeng[0]?.line[d];
+          if (!lineSlide || !lineSlide?.children?.length) return;
+          return (
+            <div className={styles.matrix_line} key={d}>
+              <div className={styles.matrix_line_header}>
+                <span className={styles.mlh_name}>
+                  {lineSlide?.name || ''}
+                  <span onClick={this.showFun.bind(this, lineSlide)}>
+                    <img
+                      className={styles.chn_img}
+                      src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+                    />
+                    {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+                  </span>
                 </span>
-              </span>
-              <div className={styles.mlh_count}>
-                {Object?.keys(lineSlide?.theSum || {}).map((t) => {
-                  const sumSlide = lineSlide?.theSum[t] || {};
-                  return (
-                    <div key={t} className={styles.mlh_count_slide}>
-                      {sumSlide?.name || t}:{' '}
-                      <span className={styles.mcs_num}>
-                        {sumSlide?.average
-                          ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
-                          : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
-                        {sumSlide?.unitName || ''}
-                      </span>
-                    </div>
-                  );
-                })}
+                <div className={styles.mlh_count}>
+                  {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+                    const sumSlide = lineSlide?.theSum[t] || {};
+                    return (
+                      <div key={t} className={styles.mlh_count_slide}>
+                        {sumSlide?.name || t}:{' '}
+                        <span className={styles.mcs_num}>
+                          {sumSlide?.average
+                            ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
+                            : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
+                          {sumSlide?.unitName || ''}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={styles.matrix_line_list}>
+                {lineSlide?.isOpen
+                  ? lineSlide?.children?.map((val) => {
+                      const itemData = assetObj[val];
+                      if (!itemData) return;
+                      return (
+                        <Fragment key={val}>
+                          <ModSingel
+                            val={itemData}
+                            height={height}
+                            width={width}
+                            key={val}
+                            handelTab={this.handleTab.bind(this)}
+                            isShowFloat={true}
+                            singelShow={selectAsset}
+                            popupContainer={document.getElementById('photovoltaicList')}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  : null}
               </div>
             </div>
-            <div className={styles.matrix_line_list}>
-              {lineSlide?.isOpen
-                ? lineSlide?.children?.map((val) => {
-                    const itemData = assetObj[val];
-                    if (!itemData) return;
-                    return (
-                      <Fragment key={val}>
-                        <ModSingel
-                          val={itemData}
-                          height={height}
-                          width={width}
-                          key={val}
-                          handelTab={this.handleTab.bind(this)}
-                          isShowFloat={true}
-                          singelShow={selectAsset}
-                          popupContainer={document.getElementById('photovoltaicList')}
-                        />
-                      </Fragment>
-                    );
-                  })
-                : null}
-            </div>
-          </div>
-        );
-      });
+          );
+        });
     } else {
       return deptInfo?.children?.map((c) => {
         const itemData = assetObj[c];
