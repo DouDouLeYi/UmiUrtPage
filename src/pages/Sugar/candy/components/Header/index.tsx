@@ -300,7 +300,7 @@ export default function Header(props: IHeaderProps) {
               onChange={(event: string) => {
                 props?.handleLoading(true);
                 if (config.currentId === 'main') {
-                  config?.getTopology()?.fitView(true, 8);
+                  config?.getTopology()?.fitView(false);
                   setCurrentScale(config.currentScale);
                 } else {
                   config?.getTopology()?.scale(currentScale);

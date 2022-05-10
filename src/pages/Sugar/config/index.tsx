@@ -189,6 +189,7 @@ export class UserConfig {
   onClearTopology() {
     this.translate = { x: 0, y: 0 };
     this.cache = {};
+    this.bounding = {};
     this.globalData = {};
     this.partitionData = {};
     this.currentScale = 1;
@@ -310,7 +311,7 @@ export class UserConfig {
     }, 300);
   };
   updateCache(obj: any = {}) {
-    this.cache = { ...this.cache, ...obj };
+    this.cache = deepClone({ ...this.cache, ...obj });
   }
   onGetDataFormCache(keyVal: string = '') {
     return this.cache[keyVal];
@@ -456,9 +457,6 @@ export class UserConfig {
       if (this.context === 'edit') {
         this.rightForceUpdate();
       }
-      setTimeout(() => {
-        this?.topology?.resize();
-      });
     } catch (e) {}
   }
   onCacheData() {
