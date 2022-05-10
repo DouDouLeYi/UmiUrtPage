@@ -26,10 +26,10 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'deptName',
     title: '场站名称',
-    width: 15,
+    width: 11,
   },
   {
-    dataIndex: 'systemType',
+    dataIndex: 'thirdclass',
     title: '系统',
     width: 5,
     render: (text) => {
@@ -65,12 +65,12 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'assetName',
     title: '设备名称',
-    width: 10,
+    width: 13,
   },
   {
     dataIndex: 'createTime',
     title: '发生时间',
-    width: 14,
+    width: 12,
     render: (text) => {
       return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
     },
@@ -78,7 +78,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'description',
     title: '描述',
-    width: 18,
+    width: 23,
   },
   {
     dataIndex: 'personName',
@@ -88,7 +88,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'updateTime',
     title: '确认时间',
-    width: 14,
+    width: 12,
     render: (text) => {
       return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
     },
