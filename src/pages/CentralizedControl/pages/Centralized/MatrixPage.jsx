@@ -182,6 +182,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   const initEventCount = () => {
     let eventStatus = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
+      if (e?.thirdClass !== 'G0001') return;
       if (eventStatus[e?.workType]) {
         eventStatus[e?.workType].count += 1;
       } else {
