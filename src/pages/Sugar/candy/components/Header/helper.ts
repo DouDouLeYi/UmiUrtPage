@@ -62,7 +62,6 @@ export function operation(name: string, otherPrams?: any) {
               canvasTopology?.translate(0, 0);
               config.onClearTopology();
               const res = JSON.parse(reader.result as string);
-              console.log(res);
               setTimeout(() => {
                 config.onInitTopologyData(res);
                 config.isImport = false;

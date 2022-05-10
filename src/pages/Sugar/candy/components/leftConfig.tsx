@@ -73,34 +73,19 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       }
       if (n.name === '天润电气组件' && props?.state?.deptNum) {
         n.list.forEach((v) => {
-          v.data.attributeList = [
-            {
-              type: 'select',
-              label: '设备编号',
-              id: 'deviceId',
-              otherAttribute: {
-                rules: [{ required: true, message: '请输入设备编号' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-            },
-            {
-              type: 'select',
-              label: '点位名称',
-              id: 'tagName',
-              otherAttribute: {
-                rules: [{ required: true, message: '请输入点位名称' }],
-                showSearch: true,
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-            },
-          ];
+          v.data.attributeList = v.data.attributeList.map((n) => {
+            if (['deviceId', 'tagName'].includes(n.id)) {
+              return {
+                ...n,
+                type: 'select',
+                response: {
+                  getGlobal: true,
+                  dicUrl: n.id,
+                },
+              };
+            }
+            return n;
+          });
         });
         return n;
       }
