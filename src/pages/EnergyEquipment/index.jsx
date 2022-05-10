@@ -117,6 +117,14 @@ export default function EnergyEquipment(props) {
   }, 15000);
 
   useEffect(() => {
+    const mapRef = VisualMapRef.current?.getVisualMapRef();
+    if (mapRef) {
+      mapRef.subComponents = Object.values(state.subComponents) || [];
+      mapRef.setMarkersAttribute(state.subComponents.markersAttribute);
+    }
+  }, [state.subComponents]);
+
+  useEffect(() => {
     onInit();
     setFullscreen();
     FS_CHANGE.forEach((item) => {
