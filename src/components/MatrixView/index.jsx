@@ -172,6 +172,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             };
             if (
               Object.keys(ALL_ENUM)?.includes(_deptSlide?.code) &&
+              _sumObj[_deptSlide?.deptNum]?.treeData &&
               _sumObj[_deptSlide?.deptNum]?.treeData[assetSlide?.assetInfo?.jiDianXianLu] &&
               _sumObj[_deptSlide?.deptNum]?.treeData[assetSlide?.assetInfo?.jiDianXianLu][
                 ALL_ENUM[_deptSlide?.code]
