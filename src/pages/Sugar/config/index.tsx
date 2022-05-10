@@ -453,9 +453,12 @@ export class UserConfig {
         // @ts-ignore
         pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
       });
-      this?.topology?.centerView();
+
       if (this.context === 'edit') {
+        this?.topology?.centerView();
         this.rightForceUpdate();
+      } else {
+        this?.topology?.fitView(true);
       }
     } catch (e) {}
   }

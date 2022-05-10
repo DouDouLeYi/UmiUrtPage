@@ -37,7 +37,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   }, []);
   const { run } = useThrottleFn(
     () => {
-      config?.topology?.centerView();
+      config?.topology?.fitView(true);
     },
     { wait: 300, leading: false },
   );
