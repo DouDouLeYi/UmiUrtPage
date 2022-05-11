@@ -360,7 +360,7 @@ export class UserConfig {
           );
         });
       }
-      if (this.currentId === 'main') {
+      if (this.context === 'edit' && this.currentId === 'main') {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
@@ -462,6 +462,11 @@ export class UserConfig {
         this.rightForceUpdate();
       } else {
         this?.topology?.fitView(true);
+      }
+      if (this.context === 'preview' && this.mainReact.width === 0) {
+        // @ts-ignore
+        const { width, height, x, y } = this.topology?.getRect();
+        this.mainReact = { width, height, x, y };
       }
     } catch (e) {}
   }

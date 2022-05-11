@@ -55,7 +55,7 @@ export const columns = [
   },
   {
     title: '实际有功功率',
-    key: 'FJ_P',
+    key: 'P',
     unit: 'kW',
   },
   {

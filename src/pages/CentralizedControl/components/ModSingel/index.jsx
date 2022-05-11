@@ -22,8 +22,8 @@ const MyIcon = createFromIconfontCN({
     scriptUrl: iconUrl,
   }),
   calculationModal = {
-    FJ_P: {
-      divisor: 'FJ_P',
+    P: {
+      divisor: 'P',
       coverDivisor: 'FJ_rated_P',
     },
     Ia: {
@@ -247,10 +247,10 @@ class ModSingel extends Component {
             })}
           </div>
           {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN &&
-          val[calculationModal.FJ_P.coverDivisor] ? (
+          val[calculationModal.P.coverDivisor] ? (
             <ScheduleStip
               val={Math.ceil(
-                (val[calculationModal.FJ_P.divisor] / val[calculationModal.FJ_P.coverDivisor]) * 10,
+                (val[calculationModal.P.divisor] / val[calculationModal.P.coverDivisor]) * 10,
               )}
               size={'small'}
             />
