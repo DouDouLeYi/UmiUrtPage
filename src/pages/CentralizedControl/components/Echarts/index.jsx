@@ -228,7 +228,7 @@ class Echarts extends React.Component {
 
     if (topic === 'assetMessage') {
       res?.forEach((r) => {
-        if (!_loadCureTabs[r?.deptNum]) return;
+        if (!_loadCureTabs[r?.deptNum || r?.assetNum]) return;
         if (this.loadCureTabs[r?.deptNum || r?.assetNum]) {
           this.loadCureTabs[r?.deptNum || r?.assetNum][r?.label] = {
             label: r?.label || '',
