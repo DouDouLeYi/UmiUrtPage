@@ -3,7 +3,7 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { Topology, Options, Pen, deepClone, TopologyData } from '@topology/core';
+import { Topology, Options, Pen, deepClone, scaleRect } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
@@ -350,12 +350,16 @@ export class UserConfig {
   onChangeTopologyData(id: string = 'main') {
     const topologyData = this.topology?.data();
     if (topologyData) {
-      this.pensData[this.currentId] = deepClone(topologyData.pens.filter((n) => n.id !== 'teabag'));
-      Object.keys(this.pensData).forEach((ckey) => {
-        this.pensData[ckey] = deepClone(
-          this.pensData[ckey].filter((n) => !(n?.data?.isOverall ?? false)),
+      if (this.context === 'edit') {
+        this.pensData[this.currentId] = deepClone(
+          topologyData.pens.filter((n) => n.id !== 'teabag'),
         );
-      });
+        Object.keys(this.pensData).forEach((ckey) => {
+          this.pensData[ckey] = deepClone(
+            this.pensData[ckey].filter((n) => !(n?.data?.isOverall ?? false)),
+          );
+        });
+      }
       if (this.currentId === 'main') {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
@@ -449,11 +453,10 @@ export class UserConfig {
       }
       // @ts-ignore
       this.topology?.open({
-        ...this.topologyData,
+        ...deepClone(this.topologyData),
         // @ts-ignore
-        pens: _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id'),
+        pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
       });
-
       if (this.context === 'edit') {
         this?.topology?.centerView();
         this.rightForceUpdate();

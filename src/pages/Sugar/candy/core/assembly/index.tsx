@@ -19,6 +19,7 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  initialValue: any;
   cType?: string;
   iconFamily: string;
   pen: any;

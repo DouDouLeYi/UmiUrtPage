@@ -124,7 +124,11 @@ export default [
       batchaddPens: true,
       filterAttrIdList: ['stepId', 'headerTitle', 'colNum', 'rowSpacing', 'height', 'width'],
       initialValue: {
-        stepId: [{}],
+        stepId: [
+          {
+            defaultValue: '0',
+          },
+        ],
         rowSpacing: 0,
         height: 50,
         width: 200,
@@ -260,6 +264,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
+            defaultValue: '0',
           },
         ],
         colNum: 2,
@@ -440,6 +445,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
+            defaultValue: '0',
           },
         ],
         colNum: 2,
@@ -627,6 +633,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
+            defaultValue: '0',
           },
         ],
         colNum: 2,
@@ -827,9 +834,11 @@ export default [
         stepId: [
           {
             rightText: '事故总信号',
+            defaultValue: '0',
           },
           {
             rightText: '低压侧零序过流II段动作',
+            defaultValue: '0',
           },
         ],
         colNum: 2,
@@ -992,6 +1001,7 @@ export default [
       },
       initialValue: {
         statusKey: 'status',
+        defaultValue: '0',
       },
       attributeList: [
         {
@@ -1051,6 +1061,7 @@ export default [
       },
       initialValue: {
         statusKey: 'status',
+        defaultValue: '0',
       },
       attributeList: [
         ...commonAttr,
@@ -1092,6 +1103,9 @@ export default [
         height: 34,
       },
       name: 'processCircle',
+      initialValue: {
+        defaultValue: '0',
+      },
       attributeList: [
         ...commonAttr,
         {
@@ -1126,6 +1140,9 @@ export default [
         height: 34,
       },
       name: 'processfinish',
+      initialValue: {
+        defaultValue: '0',
+      },
       attributeList: [
         ...commonAttr,
         {

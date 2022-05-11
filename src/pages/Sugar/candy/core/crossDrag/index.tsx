@@ -169,7 +169,8 @@ async function resolveCutomDrop(
   const canvas = getCanvas();
   const deepPens: AssemblyItemProps[] = deepClone(item.pens);
   const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
-    if (cur?.cType === 'tianrun') return [...pre, { ...cur.data, type: 'input', pid: cur.id }];
+    if (cur?.cType === 'tianrun')
+      return [...pre, { ...cur.initialValue, ...cur.data, type: 'input', pid: cur.id }];
     return pre;
   }, []);
 
