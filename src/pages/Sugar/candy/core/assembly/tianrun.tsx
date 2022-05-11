@@ -214,6 +214,17 @@ export default [
                 rules: [{ required: true, message: '左侧文本必须' }],
               },
             },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
             ...commonAttr,
           ],
         },
@@ -383,6 +394,17 @@ export default [
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
             ...commonAttr,
           ],
         },
@@ -551,6 +573,17 @@ export default [
               otherAttribute: {
                 rules: [{ required: true, message: '文本必须' }],
               },
+            },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
             },
             ...commonAttr,
           ],
@@ -739,6 +772,17 @@ export default [
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
             ...commonAttr,
           ],
         },
@@ -906,6 +950,17 @@ export default [
                 rules: [{ required: true, message: '文本必须' }],
               },
             },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
             ...commonAttr,
           ],
         },
@@ -948,6 +1003,17 @@ export default [
           },
         },
         ...commonAttr,
+        {
+          name: '默认值',
+          code: 'defaultValue',
+          type: 'input',
+          label: '默认值',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入默认值' }],
+          },
+          id: 'defaultValue',
+          defaultValue: true,
+        },
       ],
     },
   },
@@ -989,6 +1055,17 @@ export default [
       attributeList: [
         ...commonAttr,
         {
+          name: '默认值',
+          code: 'defaultValue',
+          type: 'input',
+          label: '默认值',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入默认值' }],
+          },
+          id: 'defaultValue',
+          defaultValue: true,
+        },
+        {
           type: 'label',
           label: '状态key',
           id: 'statusKey',
@@ -1015,7 +1092,20 @@ export default [
         height: 34,
       },
       name: 'processCircle',
-      attributeList: [...commonAttr],
+      attributeList: [
+        ...commonAttr,
+        {
+          name: '默认值',
+          code: 'defaultValue',
+          type: 'input',
+          label: '默认值',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入默认值' }],
+          },
+          id: 'defaultValue',
+          defaultValue: true,
+        },
+      ],
     },
   },
   {
@@ -1036,7 +1126,20 @@ export default [
         height: 34,
       },
       name: 'processfinish',
-      attributeList: [...commonAttr],
+      attributeList: [
+        ...commonAttr,
+        {
+          name: '默认值',
+          code: 'defaultValue',
+          type: 'input',
+          label: '默认值',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入默认值' }],
+          },
+          id: 'defaultValue',
+          defaultValue: true,
+        },
+      ],
     },
   },
 ];

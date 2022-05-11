@@ -400,7 +400,9 @@ class List extends React.Component {
             })}
           </div>
         ) : null}
-        {menuCode === 'CenterMonitor' && apiParams?.modularCode === 'operationIndex' ? (
+        {menuCode === 'CenterMonitor' &&
+        apiParams?.modularCode === 'operationIndex' &&
+        Object.keys(selectDeptObj || {})?.length > 1 ? (
           <div className={styles[styleName]} style={{ flexDirection: flex }}>
             {this.renderSlide({
               display: 1,

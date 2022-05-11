@@ -237,6 +237,17 @@ async function resolveCutomDrop(
                   dicUrl: 'tagName',
                 },
               },
+              {
+                name: '默认值',
+                code: 'defaultValue',
+                type: 'input',
+                label: '默认值',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入默认值' }],
+                },
+                id: 'defaultValue',
+                defaultValue: true,
+              },
             ]
           : [
               {
@@ -254,6 +265,17 @@ async function resolveCutomDrop(
                 otherAttribute: {
                   rules: [{ required: true, message: '请输入点位名称' }],
                 },
+              },
+              {
+                name: '默认值',
+                code: 'defaultValue',
+                type: 'input',
+                label: '默认值',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入默认值' }],
+                },
+                id: 'defaultValue',
+                defaultValue: true,
               },
             ],
       },

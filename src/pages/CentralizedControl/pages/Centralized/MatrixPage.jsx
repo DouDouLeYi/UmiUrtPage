@@ -173,6 +173,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     deptObj: currency?.deptObj[deptN] || {},
     eventStatus: {},
     activeEventObj: {},
+    isShowAnimate: true,
   });
 
   useImperativeHandle(ref, () => {
@@ -182,6 +183,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   const initEventCount = () => {
     let eventStatus = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
+      if (e?.thirdClass !== 'G0001') return;
       if (eventStatus[e?.workType]) {
         eventStatus[e?.workType].count += 1;
       } else {
@@ -192,6 +194,11 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       eventStatus,
     });
   };
+
+  useEffect(() => {
+    if (size?.width)
+      onSetAnimate({ activeStatus: state.activeStatus, activeEventObj: state.activeEventObj });
+  }, [size]);
 
   const matrixSetData = () => {
     initEventCount();
@@ -278,6 +285,28 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       assetObj,
       activeStatus: {},
       activeEventObj: obj?.key === state.activeEventObj?.key ? {} : { ...obj },
+    });
+  };
+
+  const onSetAnimate = (obj) => {
+    const { height, width } = itemSize(size);
+    let wNum = Math.floor(size.width / width),
+      hNum = Math.floor((size.height - 44) / height) + 1;
+    let num = wNum * hNum,
+      activeLeng = 0;
+    if (obj?.activeStatus?.status) {
+      activeLeng = Object.values(state?.assetObj || {})?.filter(
+        (a) => a?.status === obj?.activeStatus?.status,
+      )?.length;
+    } else if (obj?.activeEventObj?.key) {
+      activeLeng = Object.values(state?.assetObj || {})?.filter(
+        (a) => a?.eventObj[obj?.activeEventObj?.key],
+      )?.length;
+    } else {
+      activeLeng = Object.values(state?.assetObj || {})?.length || 0;
+    }
+    setState({
+      isShowAnimate: activeLeng > num,
     });
   };
 
@@ -507,7 +536,8 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       <div className={styles.container_list} ref={boxRef}>
         {size?.height ? renderTangler(size) : null}
       </div>
-      {state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE ? (
+      {state.isShowAnimate &&
+      state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE ? (
         <AnimateC Com={renderAnimateCom} />
       ) : null}
     </div>
