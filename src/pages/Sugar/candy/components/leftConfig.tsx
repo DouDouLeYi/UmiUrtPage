@@ -78,10 +78,6 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
               return {
                 ...n,
                 type: 'select',
-                response: {
-                  getGlobal: true,
-                  dicUrl: n.id,
-                },
               };
             }
             return n;

@@ -928,6 +928,7 @@ SysAssems.map((item) => {
           initialValue: {
             typeName: toolsHelper.iconName[i],
             _typename: n,
+            defaultValue: '0',
           },
           attributeList: [
             {
@@ -939,6 +940,10 @@ SysAssems.map((item) => {
               },
               id: 'deviceId',
               defaultValue: true,
+              response: {
+                getGlobal: true,
+                dicUrl: 'deviceId',
+              },
             },
             {
               type: 'input',
@@ -949,6 +954,10 @@ SysAssems.map((item) => {
               },
               id: 'tagName',
               defaultValue: true,
+              response: {
+                getGlobal: true,
+                dicUrl: 'tagName',
+              },
             },
             {
               type: 'input',
