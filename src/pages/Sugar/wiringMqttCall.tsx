@@ -12,13 +12,20 @@ export default function (canvas, data, type) {
               if (def.name !== 'text') {
                 let typeName = def?.data?.typeName ? def?.data?.typeName : '',
                   iconColor = '';
-                if (def.icon && def?.data?.typeName) {
-                  switch (item?.value === def?.defaultValue) {
-                    case true:
+                if (def.icon && def?.data?.typeName && item.value) {
+                  let currentValue = String(Number(item.value));
+                  if (def?.data?.defaultValue) {
+                    currentValue = currentValue === def?.data?.defaultValue ? '1' : '0';
+                  }
+                  if (['True', 'False'].includes(item.value)) {
+                    currentValue = item.value === 'True' ? '1' : '0';
+                  }
+                  switch (currentValue) {
+                    case '1':
                       typeName = def?.data?.typeName.split('-')[0] + '-bihe';
                       iconColor = ICON_COLOR_ENUM.true;
                       break;
-                    case false:
+                    case '0':
                       typeName = def?.data?.typeName.split('-')[0] + '-duankai';
                       iconColor = ICON_COLOR_ENUM.false;
                       break;
@@ -27,6 +34,13 @@ export default function (canvas, data, type) {
                       iconColor = def?.iconColor || ICON_COLOR_ENUM?.null;
                       break;
                   }
+                  typeName = ICON_ENUM[typeName] ? typeName : def?.data?.typeName || '';
+                  def.icon = ICON_ENUM[typeName];
+                  def.data.typeName = typeName;
+                  def.iconColor = iconColor;
+                } else {
+                  typeName = def?.data?.typeName || '';
+                  iconColor = def?.iconColor || ICON_COLOR_ENUM?.null;
                   typeName = ICON_ENUM[typeName] ? typeName : def?.data?.typeName || '';
                   def.icon = ICON_ENUM[typeName];
                   def.data.typeName = typeName;
