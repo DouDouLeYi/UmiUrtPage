@@ -36,6 +36,8 @@ export async function getAlertExport(params) {
   return request('/common-monitor/common/alert/export', {
     method: 'POST',
     data: params,
+    responseType: 'blob',
+    getResponse: true,
   });
 }
 

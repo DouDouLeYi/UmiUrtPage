@@ -360,7 +360,9 @@ class List extends React.Component {
                 style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
               />
             ) : null}
-            {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
+            {slide?.label === DEPT_CODE_ENUM.status
+              ? slide?.realState || ''
+              : slide?.value?.toFixed(!slide?.fixed && 2) || '--'}
           </span>
         ) : null}
       </>
@@ -409,6 +411,7 @@ class List extends React.Component {
               name: '电厂个数',
               unitName: '个',
               value: deptList?.length || 0,
+              fixed: true,
             })}
           </div>
         ) : null}
