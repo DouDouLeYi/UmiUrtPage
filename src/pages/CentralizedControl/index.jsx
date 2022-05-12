@@ -275,6 +275,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       deptNumList: Object.keys(selectDeptObj || {}),
       currentPage: 1,
       size: 1000000,
+      confirmed: '0',
     };
     let res = await getDeptHeaderAlertData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
