@@ -327,6 +327,7 @@ export default class AlertModal extends Component {
           {
             listLoading: true,
             confirmedMask: true,
+            currentPage: 1,
           },
           () => {
             this.alertEdit(type);
