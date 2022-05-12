@@ -123,12 +123,14 @@ export class UserConfig {
   }
   updateValue(pen: Pen, obj: object) {
     const deepPen = deepClone({ ...pen, ...obj });
+    const rect = this.topology?.getPenRect(deepPen);
+    const coordinateObj = {}; // 关于坐标的对象
     Object.keys(deepPen).forEach((key) => {
       if (['width', 'height', 'x', 'y'].includes(key)) {
-        deepPen[key] = deepPen[key] / this.currentScale;
+        coordinateObj[key] = deepPen[key] / this.currentScale || 0;
       }
     });
-    this.topology?.setValue(deepPen);
+    this.topology?.setValue({ id: deepPen.id, ...coordinateObj, ...rect });
   }
   onInitTopology(ref: HTMLElement) {
     if (!this.topology) {
@@ -173,6 +175,7 @@ export class UserConfig {
     }
   }
   onDestroyTopology() {
+    this.topology?.clear();
     this.topology?.destroy();
     if (this.context === 'edit') {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
@@ -376,7 +379,9 @@ export class UserConfig {
     }
   }
 
-  onInitGlobalData(obj: CacheProps) {
+  onInitGlobalData(
+    obj: CacheProps | { [s: string]: readonly never[] } | ArrayLike<readonly never[]>,
+  ) {
     let array = _.flatten(Object.values(obj));
     array.forEach((n) => {
       if (n?.id && n?.data?.isOverall === true) {
@@ -397,7 +402,7 @@ export class UserConfig {
           .filter((n) => n.formType === 'main-select')
           .map((n) => n.id),
       );
-      (data?.data?.dataSource ?? []).forEach((m) => {
+      (data?.data?.dataSource ?? []).forEach((m: PartitionItemProps) => {
         this.partitionData[m.value] = {
           ...m,
           id: m.value,
@@ -489,7 +494,6 @@ export class UserConfig {
     Object.keys(obj).forEach((ckey) => {
       obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
     });
-
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),
