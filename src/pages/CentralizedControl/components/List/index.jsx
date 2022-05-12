@@ -182,8 +182,10 @@ class List extends React.Component {
           if (dataObj.all[ms]) {
             dataObj.all[ms].value -= Number(dataObj[m][ms]?.value || 0);
             dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
+            dataObj.all[ms].value = dataObj?.all[ms]?.value?.toFixed(2);
           }
-          if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
+          if (dataObj[m][ms])
+            dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0)?.toFixed(2);
 
           calculationModal?.forEach((c) => {
             if (c?.divisor === ms) {
@@ -360,9 +362,7 @@ class List extends React.Component {
                 style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
               />
             ) : null}
-            {slide?.label === DEPT_CODE_ENUM.status
-              ? slide?.realState || ''
-              : slide?.value?.toFixed(!slide?.fixed && 2) || '--'}
+            {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
           </span>
         ) : null}
       </>
@@ -411,7 +411,6 @@ class List extends React.Component {
               name: '电厂个数',
               unitName: '个',
               value: deptList?.length || 0,
-              fixed: true,
             })}
           </div>
         ) : null}
