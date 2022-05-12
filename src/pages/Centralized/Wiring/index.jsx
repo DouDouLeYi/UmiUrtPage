@@ -10,8 +10,8 @@ import { MQTT_TYPE_ENUM } from '../helper';
 import { MQTT_TIMERS } from '@/pages/Centralized/helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
-import NewWiringCom from '@/pages/Sugar/WiringCom';
-
+// import NewWiringCom from '@/pages/Sugar/WiringCom';
+import NewWiringCom from '@/components/Wiring';
 const MQTT_ENUM = {
   MQTT_ENUM_WIRING: 'wiringDiagram',
 };

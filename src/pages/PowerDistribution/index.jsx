@@ -7,8 +7,8 @@ import { Tooltip, Spin, Empty, Select } from 'antd';
 import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
-import NewWiringCom from '@/pages/Sugar/WiringCom';
-
+import WiringCom from '@/components/Wiring';
+// import NewWiringCom from '@/pages/Sugar/WiringCom';
 const { Option } = Select,
   MQTT_LIST = [{ key: '', value: '', side: '', mqttType: 'power' }],
   prefix = 'power';
@@ -113,7 +113,8 @@ class Tr_topology extends controlMainBasePage {
         data: response,
       });
       if (type) {
-        this.wiringRef?.current?.createCanvas(response);
+        this.wiringRef?.current?.updateCanvas(response);
+        // this.wiringRef?.current?.createCanvas(response);
       }
     } else {
       this.setState({
@@ -195,7 +196,8 @@ class Tr_topology extends controlMainBasePage {
           <Empty style={{ margin: 'auto' }} />
         ) : (
           <div className={styles.full}>
-            {data?.statusCode ? <NewWiringCom response={data} ref={this.wiringRef} /> : null}
+            {data?.statusCode ? <WiringCom response={data} ref={this.wiringRef} /> : null}
+            {/* {data?.statusCode ? <NewWiringCom response={data} ref={this.wiringRef} /> : null} */}
             <div className={styles.main_select}>
               {
                 <Select
