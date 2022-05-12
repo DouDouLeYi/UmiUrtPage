@@ -21,17 +21,17 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'id',
     title: '序号',
-    width: 5,
+    width: 4,
   },
   {
     dataIndex: 'deptName',
     title: '场站名称',
-    width: 11,
+    width: 10,
   },
   {
     dataIndex: 'thirdclass',
     title: '系统',
-    width: 5,
+    width: 4,
     render: (text) => {
       return <span>{typeObj?.systemType[text]?.name || ''}</span>;
     },
@@ -39,7 +39,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertClassify',
     title: '告警分类',
-    width: 5,
+    width: 4,
     render: (text) => {
       return <span>{text || ''}</span>;
     },
@@ -47,7 +47,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertType',
     title: '告警等级',
-    width: 5,
+    width: 4,
     render: (text) => {
       return (
         <span
@@ -65,12 +65,12 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'assetName',
     title: '设备名称',
-    width: 13,
+    width: 14.5,
   },
   {
     dataIndex: 'createTime',
     title: '发生时间',
-    width: 12,
+    width: 11,
     render: (text) => {
       return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
     },
@@ -78,7 +78,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'description',
     title: '描述',
-    width: 23,
+    width: 28.5,
   },
   {
     dataIndex: 'personName',
@@ -88,7 +88,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'updateTime',
     title: '确认时间',
-    width: 12,
+    width: 11,
     render: (text) => {
       return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
     },
