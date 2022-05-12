@@ -3,7 +3,7 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { Topology, Options, Pen, deepClone, scaleRect } from '@topology/core';
+import { Topology, Options, Pen, deepClone, scalePoint } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
@@ -61,7 +61,8 @@ export class UserConfig {
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
-  public currentScale: number = 1;
+  public currentScale: number = 0.8;
+  public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
@@ -71,6 +72,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
+    disableScale: true,
     rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
@@ -188,12 +190,17 @@ export class UserConfig {
   }
   onClearTopology() {
     this.translate = { x: 0, y: 0 };
+    this.mainReact = { x: 0, y: 0, width: 0, height: 0 };
+    this.pensData = {};
+    this.pens = [];
+    this.isFistFlag = true;
     this.cache = {};
     this.bounding = {};
     this.globalData = {};
     this.partitionData = {};
-    this.currentScale = 1;
+    this.currentScale = 0.8;
     this.isImport = false;
+    this.topologyData = {};
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -212,7 +219,6 @@ export class UserConfig {
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
-    if (this.context === 'edit') this?.topology?.fitView(false);
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         if (data?.pen?.id) {
@@ -453,7 +459,9 @@ export class UserConfig {
       }
       // @ts-ignore
       this.topology?.open({
-        ...deepClone(this.topologyData),
+        ...deepClone(
+          this.context === 'preview' || this.isFistFlag ? this.topologyData : this.topology?.data(),
+        ),
         // @ts-ignore
         pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
       });
@@ -461,12 +469,14 @@ export class UserConfig {
         this?.topology?.centerView();
         this.rightForceUpdate();
       } else {
-        this?.topology?.fitView(true);
+        this?.topology?.fitView(!this.isFistFlag, 10);
       }
+      this.isFistFlag = false;
       if (this.context === 'preview' && this.mainReact.width === 0) {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
+        this?.topology?.fitView(true, 10);
       }
     } catch (e) {}
   }

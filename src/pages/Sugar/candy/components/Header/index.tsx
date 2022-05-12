@@ -298,18 +298,8 @@ export default function Header(props: IHeaderProps) {
               placeholder={'请选择分图'}
               value={config.currentId}
               onChange={(event: string) => {
-                props?.handleLoading(true);
-                if (config.currentId === 'main') {
-                  config?.getTopology()?.fitView(false);
-                  setCurrentScale(config.currentScale);
-                } else {
-                  config?.getTopology()?.scale(currentScale);
-                  config?.getTopology()?.centerView();
-                }
-                setTimeout(() => {
-                  props?.handleLoading(false);
-                  config.onChangeTopologyData(event);
-                }, 1000);
+                config?.getTopology()?.centerView();
+                config.onChangeTopologyData(event);
               }}
               style={{ minWidth: '120px', marginLeft: '10px' }}
               size={'small'}
@@ -364,21 +354,21 @@ export default function Header(props: IHeaderProps) {
           <EnvironmentOutlined className={styles.header_right_icon_item} />
           {/*地图*/}
         </div>
-        <Popover content={viewContent}>
-          <div className={styles.header_right_viewdrowp}>
-            <div className={styles.header_right_viewdrowp_box}>
-              {(scaleNum * 100).toFixed()}%
-              <CaretDownOutlined style={{ fontSize: '10px' }} />
-            </div>
-            <div className={styles.header_right_viewdrowp_box}>视图</div>
-          </div>
-        </Popover>
-        <div
-          className={styles.header_right_preview}
-          onClick={() => operation(operationType.fitView)}
-        >
-          自适应
-        </div>
+        {/*<Popover content={viewContent}>*/}
+        {/*  <div className={styles.header_right_viewdrowp}>*/}
+        {/*    <div className={styles.header_right_viewdrowp_box}>*/}
+        {/*      {(scaleNum * 100).toFixed()}%*/}
+        {/*      <CaretDownOutlined style={{ fontSize: '10px' }} />*/}
+        {/*    </div>*/}
+        {/*    <div className={styles.header_right_viewdrowp_box}>视图</div>*/}
+        {/*  </div>*/}
+        {/*</Popover>*/}
+        {/*<div*/}
+        {/*  className={styles.header_right_preview}*/}
+        {/*  onClick={() => operation(operationType.fitView)}*/}
+        {/*>*/}
+        {/*  自适应*/}
+        {/*</div>*/}
         <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.center)}
