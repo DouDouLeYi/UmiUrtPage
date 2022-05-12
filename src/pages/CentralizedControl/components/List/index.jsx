@@ -184,8 +184,7 @@ class List extends React.Component {
             dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
             dataObj.all[ms].value = dataObj?.all[ms]?.value?.toFixed(2);
           }
-          if (dataObj[m][ms])
-            dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0)?.toFixed(2);
+          if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
 
           calculationModal?.forEach((c) => {
             if (c?.divisor === ms) {
