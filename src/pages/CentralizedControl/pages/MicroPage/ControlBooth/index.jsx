@@ -162,12 +162,17 @@ const ControlBooth = (props) => {
   const [state, setState] = useSetState({
     collapsed: false,
     controlBoothObj: { ...(currency?.controlBoothObj || {}) },
-    count: 0,
   });
 
   const getDeptDataControlBooth = () => {
+    let controlBoothObj = { ...(state?.controlBoothObj || {}) };
+    Object.keys(currency?.controlBoothObj || {})?.forEach((k) => {
+      const obj = currency?.controlBoothObj[k] || {};
+      controlBoothObj[k].count = obj?.count || 0;
+    });
+    if (JSON.stringify(controlBoothObj) === JSON.stringify(state?.controlBoothObj)) return;
     setState({
-      count: Math.random().toString(16).substr(2, 7),
+      controlBoothObj,
     });
   };
 
@@ -176,18 +181,6 @@ const ControlBooth = (props) => {
       controlBoothObj: { ...(currency?.controlBoothObj || {}) },
     });
   }, [props?.reset]);
-
-  // 使用effect监听是因为：在使用emitter的回调函数获取到的state是初始化的值，在emitter的回调函数里改变一个值，通过effect监听该值用来获取到最新的state
-  useEffect(() => {
-    let controlBoothObj = { ...(state?.controlBoothObj || {}) };
-    Object.keys(currency?.controlBoothObj || {})?.forEach((k) => {
-      const obj = currency?.controlBoothObj[k] || {};
-      controlBoothObj[k].count = obj?.count || 0;
-    });
-    setState({
-      controlBoothObj,
-    });
-  }, [state.count]);
 
   const reset = (flag) => {
     if (flag) {
@@ -287,7 +280,6 @@ const ControlBooth = (props) => {
       controlBoothObj,
     });
   };
-
   return (
     <div className={styles.container}>
       <QueueAnim duration={300} type="scale">
@@ -333,4 +325,7 @@ const ControlBooth = (props) => {
   );
 };
 
-export default ControlBooth;
+export default React.memo(ControlBooth, (prevProps, nextProps) => {
+  if (prevProps.reset === nextProps.reset) return true;
+  return false;
+});
