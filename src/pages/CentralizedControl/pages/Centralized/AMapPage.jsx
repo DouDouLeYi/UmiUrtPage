@@ -139,6 +139,10 @@ class AMapPage extends React.Component {
       this.VisualMapRef?.current?.upDataPolymerization(polymerization);
       this.eventObj = { ...(currency?.eventObj || {}) };
     }
+    if (activeControlList?.length !== this.activeControlList?.length) {
+      this.VisualMapRef?.current?.upDataPolymerization(polymerization);
+      this.activeControlList = [...(activeControlList || [])];
+    }
     this.VisualMapRef?.current?.upDataMarkers(markersAttribute);
     this.setState({
       subComponents: {

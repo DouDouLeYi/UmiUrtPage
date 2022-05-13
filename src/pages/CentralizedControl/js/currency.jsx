@@ -51,9 +51,6 @@ class Currency {
         this.activeAsset = null;
         this.assetObj = {};
         this.eventObj = {};
-        this.controlBoothObj = {}; // 控制台数据
-        this.activeControlInfo = {}; // 选中的控制台数据
-        this.defaultActiveControlInfo = {};
       }
     }
     let res = await getPVString({ ...rest });
@@ -124,9 +121,6 @@ class Currency {
         this.deptObj = {};
         this.assetObj = {};
         this.eventObj = {};
-        this.controlBoothObj = {}; // 控制台数据
-        this.activeControlInfo = {}; // 选中的控制台数据
-        this.defaultActiveControlInfo = {};
       }
       this.errorMessage = '';
     }
@@ -146,12 +140,24 @@ class Currency {
             deviceData || {};
           // 求所有事件↓↓↓↓↓↓↓↓↓↓
           let eventObj = {};
+          Object.values(this.controlBoothObj || {})?.forEach((con) => {
+            if (con?.groupCode === 'device' && s?.thirdClass === con?.label) {
+              this.controlBoothObj[con?.id].count += 1;
+            }
+          });
           eventInfo?.forEach((e) => {
-            if (this.controlBoothObj[e?.workType]) this.controlBoothObj[e?.workType].count += 1;
-            else this.controlBoothObj[e?.workType] = { count: 1 };
-            if (this.controlBoothObj[`${e?.thirdClass}${e?.workType}`])
-              this.controlBoothObj[`${e?.thirdClass}${e?.workType}`].count += 1;
-            else this.controlBoothObj[`${e?.thirdClass}${e?.workType}`] = { count: 1 };
+            Object.values(this.controlBoothObj || {})?.forEach((con) => {
+              if (
+                con?.groupCode === 'event' &&
+                `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
+                  `${e?.thirdClass}${e?.workType}`
+              ) {
+                this.controlBoothObj[con?.id].count += 1;
+                if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
+                  this.controlBoothObj.fault.count += 1;
+                }
+              }
+            });
 
             if (eventObj[e?.workType]) {
               eventObj[e?.workType].push(e?.id);
@@ -237,19 +243,6 @@ class Currency {
       deptMenuTreeBodyList = [],
     } = obj;
     let count = defaultValue || 0;
-    if (groupCode === 'device') {
-      count =
-        Object.values(this.assetObj || {})?.filter((v) => v?.thirdClass === label)?.length || count;
-    } else if (groupCode === 'event') {
-      count =
-        this.controlBoothObj[
-          `${label}${
-            this.controlBoothObj[parentId]?.parentId < 0
-              ? ''
-              : this.controlBoothObj[parentId]?.label || ''
-          }`
-        ]?.count || count;
-    }
     if (defaultClick) {
       this.setActiveControlInfo(
         {
@@ -276,9 +269,13 @@ class Currency {
     });
   };
   getDeptMenuTree = async (params = {}) => {
+    this.controlBoothObj = {}; // 控制台数据
+    this.defaultActiveControlInfo = {};
+    this.activeControlInfo = {}; // 选中的控制台数据
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
+      this.controlBoothObj.fault = { count: 0 };
       res?.dataList?.forEach((d) => {
         this.setEventTreeObj(d);
       });
