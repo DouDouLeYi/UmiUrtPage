@@ -72,7 +72,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    disableScale: true,
+    disableScale: true, //	禁止画布缩放
     rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
@@ -86,7 +86,7 @@ export class UserConfig {
     color: '#808080',
     hoverColor: '#808080',
     disableScale: true, //	禁止画布缩放
-    disableTranslate: true, //
+    disableTranslate: true, // 禁止画布移动
     textColor: '#808080',
     activeColor: '#808080',
     background: '#222629',
@@ -166,7 +166,9 @@ export class UserConfig {
           });
         });
       }
+      this.topology.scale(this.currentScale ?? 1);
       this.current = ref;
+      this.topologyData = deepClone({ ...this.topology.data() });
       this.onRegisterTopology();
       this.onForceUpdate();
       setTimeout(() => {
