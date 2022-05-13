@@ -182,7 +182,7 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
       left: '4%',
       right: '4%',
       top: '4%',
-      bottom: '20%',
+      bottom: '30%',
     },
     title: {
       text,

@@ -17,6 +17,7 @@ import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
 import hocModal from '@/components/ModalHoc';
 import { ImageRes } from '@/assets/img/control';
 import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
+import _ from 'lodash';
 
 const MyIcon = createFromIconfontCN({
     scriptUrl: iconUrl,
@@ -238,10 +239,16 @@ class ModSingel extends Component {
         ) : null}
         <div className={styles.content} style={{ fontSize: `${Math.ceil(width / 11)}px` }}>
           <div className={styles.listCenter}>
-            {val?.listInfo?.map((l) => {
+            {_.chunk(val?.listInfo || [], 2)?.map((l, i) => {
               return (
-                <div key={l?.label} className={styles.listCenter_slide}>
-                  {this.renderListCenterSlide(l, val)}
+                <div className={styles.listCenter_chunk} key={i}>
+                  {l?.map((v) => {
+                    return (
+                      <div key={v?.label} className={styles.listCenter_slide}>
+                        {this.renderListCenterSlide(v, val)}
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}

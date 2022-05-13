@@ -48,9 +48,17 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
             !deptIds?.includes(d?.deptId) && deptIds.push(d?.deptId || '');
           });
         }
-        const _deptList = deptList,
-          checkDept = isRadio ? [deptList[0]] : deptList;
-        let selectDeptObj = {};
+        const _deptList = deptList;
+        let selectDeptObj = {},
+          checkDept = [];
+
+        if (isRadio) {
+          let queryUNum = this.props.history?.location?.query?.qid || '';
+          const isDeptList = deptList?.filter((_d) => _d?.deptNum === queryUNum);
+          checkDept = isDeptList?.length ? [...isDeptList] : [deptList[0]];
+        } else {
+          checkDept = [...deptList];
+        }
 
         _.forEach(checkDept || [], (d) => {
           if (!selectDeptObj[d?.deptNum]) selectDeptObj[d?.deptNum] = { ...(d || {}) };

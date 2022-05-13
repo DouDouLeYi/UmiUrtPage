@@ -321,8 +321,10 @@ export default class AlertModal extends Component {
   };
 
   btnClick = async (type = '') => {
+    const { selectedRowKeys = {} } = this.state;
     switch (type) {
       case 'EDIT':
+        if (!Object.keys(selectedRowKeys)?.length) return;
         this.setState(
           {
             listLoading: true,
@@ -348,6 +350,7 @@ export default class AlertModal extends Component {
         await this.alertExport();
         break;
       case 'DEL':
+        if (!Object.keys(selectedRowKeys)?.length) return;
         this.setState(
           {
             listLoading: true,

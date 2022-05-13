@@ -457,7 +457,11 @@ const MatrixPage = forwardRef((props = {}, ref) => {
           const lineSlide = state?.deptObj?.line[d];
           let isChild = [];
           lineSlide?.children?.forEach((c) => {
-            if (!activeStatus?.status || assetObj[c]?.status === activeStatus?.status) {
+            if (
+              (!activeStatus?.status && !activeEventObj?.key) ||
+              assetObj[c]?.status === activeStatus?.status ||
+              assetObj[c]?.eventObj[activeEventObj?.key]?.length
+            ) {
               isChild.push(c);
             }
           });
@@ -498,7 +502,11 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                   ? lineSlide?.children?.map((val) => {
                       const itemData = assetObj[val];
                       if (!itemData) return;
-                      if (activeStatus?.status && itemData?.status !== activeStatus?.status) return;
+                      if (
+                        (activeStatus?.status && itemData?.status !== activeStatus?.status) ||
+                        (activeEventObj?.key && !itemData?.eventObj[activeEventObj?.key]?.length)
+                      )
+                        return;
                       return (
                         <Fragment key={val}>
                           <ModSingel

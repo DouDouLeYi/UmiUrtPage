@@ -49,7 +49,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   componentDidMount() {
     emitter.on('visualMapData', this._getMainVisualMapData);
-    currency.monitorMqtt();
     mqttCentre.connect();
     this._onInit(
       async () => {
