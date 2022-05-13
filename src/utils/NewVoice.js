@@ -22,7 +22,7 @@ class Voice {
     this.speed = 5;
     this.voice = 5;
     this.pitch = 5;
-    this.voiceName = 1;
+    this.voiceName = 0;
     this.aueType = 3;
     this.text = '';
     this.isMute = false;
@@ -89,12 +89,11 @@ class Voice {
 
   playSound() {
     // source is global so we can call .stop() later.
-    this.stopSound();
     this.source = this.audioContext.createBufferSource();
     this.source.buffer = this.audioBuffer;
     this.source.loop = false;
     this.source.connect(this.audioContext.destination);
-    this.source.start(0); // Play immediately.
+    this.source.start(); // Play immediately.
   }
 }
 
@@ -214,7 +213,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
       _that.audioBuffer = buffer;
-      _that.stopSound();
+      // _that.stopSound();
       _that.playSound();
     },
     function (e) {
