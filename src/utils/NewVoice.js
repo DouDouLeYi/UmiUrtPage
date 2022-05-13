@@ -167,15 +167,11 @@ Voice.prototype.loadBufferSound = function () {
   xhr.onload = function (e) {
     _that.audioPlay(e.target.response); // this.response is an ArrayBuffer.
   };
-  xhr.onerror = function () {
-    _that.resetAudio();
-  };
+  xhr.onerror = function () {};
   xhr.onloadstart = function (e) {
     _that.callBack && _that.callBack(_that.speakSlide);
   };
-  xhr.onreadystatechange = function (e) {
-    console.log(e);
-  };
+  xhr.onreadystatechange = function (e) {};
   xhr.send(formData);
 };
 
