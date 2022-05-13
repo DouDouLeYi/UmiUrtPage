@@ -9,7 +9,7 @@ import {
 } from '@/pages/Centralized/AirForce/components/EventFlow/Record/helper';
 import Modal from '@/components/ModalHoc';
 import EventFlow from '@/pages/Centralized/AirForce/components/EventFlow';
-import { voice } from '@/utils/voice';
+import { voice } from '@/utils/NewVoice';
 
 import voice_icon from '@/assets/voice.png';
 import voice_icon_mute from '@/assets/voice_mute.png';
