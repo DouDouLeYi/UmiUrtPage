@@ -229,6 +229,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
       deptNums: Object.keys(selectDeptObj),
       menuCode,
     });
+    if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
+      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
+    }
     if (activeParts?.code === 'E02L1') {
       await currency.getDeptZuChuanData(
         {
@@ -258,9 +261,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
         },
         bool,
       );
-    }
-    if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
-      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
     await this.setOptionChoice(true);
     this.setState({

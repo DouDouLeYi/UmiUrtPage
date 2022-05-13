@@ -91,7 +91,7 @@ const ControlSlide = (props = {}) => {
         return (
           <div
             className={`${styles.ccs_slide} ${slide?.parentId === -1 ? styles.ccs_line : ''}`}
-            key={slide?.id}
+            key={d?.id}
           >
             <div
               className={`
@@ -271,7 +271,8 @@ const ControlBooth = (props) => {
       Object.values(controlBoothObj || {})?.forEach((c) => {
         if (deptMenuTreeBodyList?.length && c?.parentId === obj?.id) {
           // 点击的有子集的时候，恢复子集的默认值
-          controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
+          if (obj?.defaultClick) controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
+          else controlBoothObj[c?.id].defaultClick = false;
           currency.setActiveControlInfo({ key: c?.id }, true);
         } else if (
           !deptMenuTreeBodyList?.length &&

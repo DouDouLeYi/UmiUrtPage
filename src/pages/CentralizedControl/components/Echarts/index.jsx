@@ -272,6 +272,7 @@ class Echarts extends React.Component {
         const deptSlide = selectDeptObj[r?.deptNum] || {};
         if (Object.keys(deptSlide)?.length) {
           if (
+            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label] &&
             _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[r?.title]
           ) {
             _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
