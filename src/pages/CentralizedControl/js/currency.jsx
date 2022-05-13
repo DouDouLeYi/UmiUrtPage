@@ -11,6 +11,7 @@ import message from '#/components/Message';
 class Currency {
   constructor() {
     this.spinLoading = true;
+    this.mqttConect = false;
     this.times = null;
     this.errorMessage = '';
     this.isMQTT = false;
@@ -43,6 +44,7 @@ class Currency {
     const { merge, ...rest } = params;
     if (!merge) {
       this.spinLoading = true;
+      this.mqttConect = true;
       this.errorMessage = '';
       if (!isMqtt) {
         this.deptObj = {};
@@ -116,6 +118,7 @@ class Currency {
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
+      this.mqttConect = true;
       if (!isMqtt) {
         this.activeAsset = null;
         this.deptObj = {};
@@ -355,7 +358,7 @@ Currency.prototype.upData = function () {
 };
 
 Currency.prototype.monitorMqtt = function (res = [], topic) {
-  if (this.spinLoading) return;
+  if (!this.mqttConect) return;
   // 更新数据
   switch (topic) {
     case 'alertMessage': // 事件信息
@@ -366,20 +369,20 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
           Object.values(this.controlBoothObj)?.forEach((c) => {
             if (workType === 'limitRun' && c?.label === workType) {
               if (this.eventObj[id] && isEliminateStatus) {
-                c.count -= 1;
+                this.controlBoothObj[c?.id].count -= 1;
                 delete this.eventObj[id];
               } else if (!this.eventObj[id] && !isEliminateStatus) {
-                c.count += 1;
+                this.controlBoothObj[c?.id].count += 1;
                 this.eventObj[id] = { ...n };
               }
             }
             if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
               if (this.eventObj[id] && isEliminateStatus) {
-                c.count -= 1;
+                this.controlBoothObj[c?.id].count -= 1;
                 this.controlBoothObj[c?.parentId].count -= 1;
                 delete this.eventObj[id];
               } else if (!this.eventObj[id] && !isEliminateStatus) {
-                c.count += 1;
+                this.controlBoothObj[c?.id].count += 1;
                 this.controlBoothObj[c?.parentId].count += 1;
                 this.eventObj[id] = { ...n };
               }
@@ -450,6 +453,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
 
 Currency.prototype.destroy = function () {
   this.spinLoading = true;
+  this.mqttConect = false;
   this.errorMessage = '';
   this.deptObj = {}; // 场集合
   this.assetObj = {}; // 设备集合
