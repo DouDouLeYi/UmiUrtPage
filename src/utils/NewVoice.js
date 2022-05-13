@@ -1,6 +1,17 @@
-import { transWorker } from './transde.worker';
-import _ from 'lodash';
+const ERR_CODE = {
+  500: '不支持输入',
+  501: '输入参数不正确',
+  502: 'token验证失败',
+  503: '合成后端错误',
+  13: 'Open api qps request limit reached" QPS超限',
+  16: 'Open api characters limit reached" 字数超限,检查对应接口额度,区分普通发音人和精品发音人',
+};
 
+const TOKEN_CHECK = {
+  CLIENT_ID: '2ek0HoTMvSdv6dHwP48GgnD6', // 必须参数，应用的 API Key；
+  CLIENT_SECRET: 'yjo4nGOwA7UP7CFmGNhky55idYGx2P9D', // 必须参数，应用的 Secret Key;
+  GRANT_TYPE: 'client_credentials', // 必须参数，固定为“client_credentials”
+};
 class Voice {
   constructor() {
     this.speakList = new window.Map();
@@ -208,6 +219,13 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     },
     function (e) {
       console.log('Error decoding file', e);
+      const enc = new TextDecoder('utf-8');
+      const uint8_msg = new Uint8Array(arrayBuffer);
+      const errJson = enc.decode(uint8_msg);
+      console.log(ERR_CODE?.[errJson?.err_no]);
+      if (errJson?.err_no === '502') {
+        // token验证失败 TOKEN_CHECK
+      }
     },
   );
 };
