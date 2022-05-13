@@ -89,11 +89,11 @@ class Voice {
 
   playSound() {
     // source is global so we can call .stop() later.
-    this.stop();
+    this.stopSound();
     source = this.audioContext.createBufferSource();
     source.buffer = this.audioBuffer;
     source.loop = false;
-    source.connect(his.audioContext.destination);
+    source.connect(this.audioContext.destination);
     source.start(0); // Play immediately.
   }
 }
