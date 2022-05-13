@@ -10,7 +10,7 @@ import SidebarSecondLevel from '../components/SidebarSecondLevel';
 import EquipmentSecondLevel from '../components/EquipmentSecondLevel';
 import SlideInModal from '@/pages/Centralized/components/SlideIn';
 import AlertFloat from '@/pages/EnergyScreenMonitoring/components/AlertFloat';
-import { voice } from '@/utils/voice';
+import { voice } from '@/utils/NewVoice';
 import { isArray, omit, map } from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
