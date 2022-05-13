@@ -184,7 +184,7 @@ Voice.prototype.bufferToBase64 = function (buffer) {
   const bytes = new Uint8Array(buffer);
   const len = buffer.byteLength;
   let binary = '';
-  for (const i = 0; i < len; i++) {
+  for (let i = 0; i < len; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
   return window.btoa(binary);
@@ -194,7 +194,7 @@ Voice.prototype.base64ToBuffer = function (basecode) {
   const binary = window.atob(basecode);
   const buffer = new ArrayBuffer(binary.length);
   let bytes = new Uint8Array(buffer);
-  for (const i = 0; i < buffer.byteLength; i++) {
+  for (let i = 0; i < buffer.byteLength; i++) {
     bytes[i] = binary.charCodeAt(i) & 0xff;
   }
   return buffer;
