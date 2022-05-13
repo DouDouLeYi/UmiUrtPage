@@ -162,12 +162,12 @@ const ControlBooth = (props) => {
   const [state, setState] = useSetState({
     collapsed: false,
     controlBoothObj: { ...(currency?.controlBoothObj || {}) },
-    count: 1,
+    count: 0,
   });
 
   const getDeptDataControlBooth = () => {
     setState({
-      count: state.count + 1,
+      count: Math.random().toString(16).substr(2, 7),
     });
   };
 
