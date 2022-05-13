@@ -206,8 +206,8 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     // 静音
     return;
   }
-  const base64String = bufferToBase64(arrayBuffer);
-  const audioFromString = base64ToBuffer(base64String);
+  const base64String = this.bufferToBase64(arrayBuffer);
+  const audioFromString = this.base64ToBuffer(base64String);
   const _that = this;
   this.audioContext.decodeAudioData(
     audioFromString,
