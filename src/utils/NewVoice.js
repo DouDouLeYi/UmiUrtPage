@@ -108,6 +108,7 @@ Voice.getInstance = (function () {
 // 准备
 Voice.prototype.ready = function (_slide = {}) {
   this.speakSlide = _slide;
+  this.audioBuffer = null;
   this.setParams({
     text: _slide?.text || '',
   });
@@ -116,14 +117,14 @@ Voice.prototype.ready = function (_slide = {}) {
 
 // 开始
 Voice.prototype.start = function () {
-    if (!this.audioContext) {
-      this.audioInit();
-    }
-    if (!this.audioContext) {
-      // alert('该浏览器不支持webAudioApi相关接口')
-      return;
-    }
-    this.loadBufferSound();
+  if (!this.audioContext) {
+    this.audioInit();
+  }
+  if (!this.audioContext) {
+    // alert('该浏览器不支持webAudioApi相关接口')
+    return;
+  }
+  this.loadBufferSound();
 };
 
 // 音频播放结束
