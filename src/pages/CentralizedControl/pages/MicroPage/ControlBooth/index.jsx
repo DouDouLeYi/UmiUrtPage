@@ -327,6 +327,5 @@ const ControlBooth = (props) => {
 };
 
 export default React.memo(ControlBooth, (prevProps, nextProps) => {
-  if (prevProps.reset === nextProps.reset) return true;
-  return false;
+  return _.isEqual(nextProps.reset, prevProps.reset);
 });

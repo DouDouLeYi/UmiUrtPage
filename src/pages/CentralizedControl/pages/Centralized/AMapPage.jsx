@@ -274,29 +274,11 @@ class AMapPage extends React.Component {
             rotateEnable: false,
           }}
         />
-        <div className={styles.container_status}>
-          {Object.keys(statusObj)?.map((s) => {
-            const slide = statusObj[s] || {};
-            return (
-              <div
-                className={`
-                ${styles.container_status_slide}
-                ${!slide?.count ? styles.container_status_noslide : ''}
-                ${slide?.status === activeStatus?.status ? styles.container_status_activeslide : ''}
-              `}
-                key={s}
-                onClick={this.statusChange.bind(this, slide)}
-              >
-                <span
-                  className={styles.css_status}
-                  style={{ background: REVEAL_DATA[slide?.status]?.color || '#ffffff' }}
-                />
-                <span>{slide?.description || ''}</span>
-                <span className={styles.css_num}>{slide?.count || 0}</span>
-              </div>
-            );
-          })}
-        </div>
+        <StatusPanel
+          statusObj={statusObj}
+          statusChange={this.statusChange.bind(this)}
+          activeStatus={activeStatus}
+        />
       </div>
     ) : (
       <Empty icon={ImageRes.work_empty} description="暂无数据" />
@@ -305,3 +287,38 @@ class AMapPage extends React.Component {
 }
 
 export default AMapPage;
+
+const StatusPanel = React.memo(
+  ({ statusObj, activeStatus, statusChange }) => {
+    return (
+      <div className={styles.container_status}>
+        {Object.keys(statusObj)?.map((s) => {
+          const slide = statusObj[s] || {};
+          return (
+            <div
+              className={`
+                ${styles.container_status_slide}
+                ${!slide?.count ? styles.container_status_noslide : ''}
+                ${slide?.status === activeStatus?.status ? styles.container_status_activeslide : ''}
+              `}
+              key={s}
+              onClick={() => {
+                statusChange(slide);
+              }}
+            >
+              <span
+                className={styles.css_status}
+                style={{ background: REVEAL_DATA[slide?.status]?.color || '#ffffff' }}
+              />
+              <span>{slide?.description || ''}</span>
+              <span className={styles.css_num}>{slide?.count || 0}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  },
+  (prevProps, nextProps) => {
+    return _.isEqual(nextProps.statusObj, prevProps.statusObj);
+  },
+);
