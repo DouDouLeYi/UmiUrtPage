@@ -37,7 +37,11 @@ const Side = () => {
       _activeDeptType = currency?.activeAsset?.assetNum
         ? DEPT_CODE_ENUM.asset
         : contextValue?.menuCode || '';
-
+    if (
+      _.isEqual(state.activeDeptType, _activeDeptType) &&
+      _.isEqual(state.activeProject, _activeProject)
+    )
+      return;
     setState({
       activeDeptType: _activeDeptType,
       activeProject: _activeProject,
@@ -77,7 +81,7 @@ const Side = () => {
       emitter.off('visualMapData', getSideVisualMapData);
       emitter.off('onDeptDatas', getDeptMqttDataSide);
     };
-  }, []);
+  }, [state.activeDeptType, state.activeProject]);
 
   const headerClick = (slide = {}) => {
     let obj = {};
