@@ -79,6 +79,7 @@ class Voice {
 
   // 播放语音
   add(list = []) {
+    console.log('数据', list);
     if (list && list?.length === 0) return;
     this.ready({ ...list[0] }); // {text: '', id: ''}
   }
@@ -160,7 +161,7 @@ Voice.prototype.loadBufferSound = function () {
   const _that = this;
   xhr.open('POST', 'https://tsn.baidu.com/text2audio', true);
   xhr.responseType = 'arraybuffer';
-  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  // xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
   xhr.onload = function (e) {
     _that.audioPlay(e.target.response); // this.response is an ArrayBuffer.
   };
@@ -223,6 +224,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
 };
 
 Voice.prototype.onChangeMute = function () {
+  console.log('change mute');
   this.isMute = !this.isMute;
 };
 
