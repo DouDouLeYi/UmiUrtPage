@@ -49,7 +49,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   componentDidMount() {
     emitter.on('visualMapData', this._getMainVisualMapData);
-    mqttCentre.connect();
+    mqttCentre.connect(undefined, undefined, undefined, {
+      clean: true,
+    });
     this._onInit(
       async () => {
         await this.getAlertList();
