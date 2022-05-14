@@ -79,7 +79,7 @@ class Voice {
 
   // 播放语音
   add(list = []) {
-    if (!list?.length) return;
+    if (list && list?.length === 0) return;
     this.ready({ ...list[0] }); // {text: '', id: ''}
   }
 
@@ -116,9 +116,6 @@ Voice.prototype.ready = function (_slide = {}) {
 
 // 开始
 Voice.prototype.start = function () {
-  if (this.audioBuffer) {
-    this.audioPlay(this.audioBuffer);
-  } else {
     if (!this.audioContext) {
       this.audioInit();
     }
@@ -127,7 +124,6 @@ Voice.prototype.start = function () {
       return;
     }
     this.loadBufferSound();
-  }
 };
 
 // 音频播放结束
@@ -209,7 +205,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
       _that.audioBuffer = buffer;
-      // _that.stopSound();
+      _that.stopSound();
       _that.playSound();
     },
     function (e) {
