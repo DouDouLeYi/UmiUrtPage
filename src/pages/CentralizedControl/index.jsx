@@ -28,6 +28,7 @@ import emitter from '#/utils/events';
 import SlideInModal from '@/pages/CentralizedControl/components/SlideIn';
 import ChartControl from '@/pages/CentralizedControl/components/ChartControl';
 import FaultModal from '@/pages/CentralizedControl/components/FaultModal';
+const { CLIENT_ENV } = process.env;
 
 class CentralizedControl extends TCentralizedControlBasePage {
   childComRef = React.createRef();
@@ -49,9 +50,14 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   componentDidMount() {
     emitter.on('visualMapData', this._getMainVisualMapData);
-    mqttCentre.connect(undefined, undefined, undefined, {
-      clean: true,
-    });
+    mqttCentre.connect(
+      undefined,
+      undefined,
+      CLIENT_ENV === 'release' ? 'wss://aout.gw-greenenergy.com:8083' : undefined,
+      {
+        clean: true,
+      },
+    );
     this._onInit(
       async () => {
         await this.getAlertList();
