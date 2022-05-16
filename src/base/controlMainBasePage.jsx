@@ -1,10 +1,13 @@
 import React from 'react';
+import styles from '#/base/index.less';
 import emitter from '#/utils/events';
 import renovate from '#/utils/renovate';
 import TMainBasePage from '#/base/TMainBasePage.jsx';
+import { Spin } from 'antd';
+import { isDark } from '#/utils/utils';
 import { HttpCode } from '#/utils/contacts';
 import { powersDataType } from '#/utils/userHelper';
-import { queryDataPower } from '@/services/user';
+import { queryDataPower, queryDeptDataPower } from '@/services/user';
 import { onCheckFeed } from '#/utils/interactive';
 
 export default class ControlMainBasePage extends TMainBasePage {
@@ -48,7 +51,7 @@ export default class ControlMainBasePage extends TMainBasePage {
       let tDept = powerObj.dept ? powerObj.dept.manageList || [] : [];
       if (tDept.length > 0) {
         const item = tDept[0];
-        obj.selectDeptList = [item.deptNum, ''];
+        obj.selectDeptList = [item.deptNum];
         obj.selectDeptId = item.deptId;
       }
       if (powerObj.region && powerObj.region.length > 0) {
@@ -65,6 +68,28 @@ export default class ControlMainBasePage extends TMainBasePage {
           stationList: powerObj.station,
           regionList: powerObj.region,
           ...obj,
+        },
+        () => {
+          onCheckFeed();
+          callBack && callBack();
+        },
+      );
+    } else {
+      this.setState({ spinLoding: false, errorMsg: (res && res.message) || '' });
+    }
+  }
+
+  async _onGetDeptStation(callBack, menuCode) {
+    this.setState({ spinLoding: true });
+    const mc = menuCode || this.props.menuCode;
+    let res = await queryDeptDataPower(mc);
+    this._isSpinLoading_ = false;
+    if (res && res.statusCode === HttpCode.SUCCESS) {
+      this.setState(
+        {
+          spinLoding: false,
+          errorMsg: '',
+          deptList: res?.commonDeptConfigBody || [],
         },
         () => {
           onCheckFeed();
@@ -95,6 +120,17 @@ export default class ControlMainBasePage extends TMainBasePage {
     this.setState({
       ...obj,
     });
+  }
+
+  renderLoading(border = true, dark = false) {
+    return (
+      <div
+        className={`${isDark() || dark ? styles.darkbasebox : styles.basebox}`}
+        style={{ borderTopWidth: `${border ? 1 : 0}px` }}
+      >
+        <Spin className={styles.spin} />
+      </div>
+    );
   }
 
   render() {

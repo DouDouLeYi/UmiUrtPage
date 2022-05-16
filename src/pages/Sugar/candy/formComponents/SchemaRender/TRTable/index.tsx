@@ -1,0 +1,248 @@
+import type { PropsWithChildren } from 'react';
+import React, { useState, useEffect } from 'react';
+// @ts-ignore
+import { AntdBaseTable } from '@/base/TBaseTable.tsx';
+import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
+import type { Iprops } from '../../helper';
+import { Form, Input, Select } from 'antd';
+import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
+import { s8 } from '@topology/core';
+import _ from 'lodash';
+import styles from './index.less';
+import emitter from '#/utils/events.js';
+import { SelectComp as TRSelect } from '../TRSelect';
+import { ColorComp as TRColor } from '../TRColor';
+import BaseComponent from '../BaseComponent';
+
+interface ITRTableProps {
+  hideAction?: boolean; //是否隐藏操作，默认显示
+  hideOperationCol?: boolean; //是否隐藏操作，默认显示
+  copyProperties: string[]; //复制的属性
+}
+interface PropsType extends Iprops {
+  rowKey: string;
+  otherData: Record<string, any>;
+  otherTableAttribute: ITRTableProps;
+  onChangeOtherData: (param: Record<string, any>) => void;
+}
+interface RecordType {
+  column: {
+    type: string;
+    code: string;
+    otherAttribute: object;
+    name: string;
+    optionsProps: object;
+    options: any[];
+  };
+  rowIndex: number;
+  tdProps?: object;
+}
+
+const { Option } = Select;
+const TRTable = (props: PropsType) => {
+  const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
+  const { hideAction = false, hideOperationCol = false, copyProperties = [] } =
+    otherTableAttribute || {};
+  const [count, setCount] = useState(1);
+  const [visibility, setVisibility] = useState(true);
+  const [pageProps, setPageProps] = useState<PropsType>(props);
+  const [spanProps] = useState<number>(props?.span || 24);
+  const isView = formContext === 'preview';
+  React.useEffect(() => {
+    emitter.addListener('globalHide', callback);
+    return () => {
+      emitter.removeListener('globalHide', callback);
+    };
+  }, []);
+  const callback = (flag: boolean, emitId: string) => {
+    if (props?.otherAttribute?.emitId === emitId) {
+      setPageProps({ ...props, span: flag ? spanProps : 0 });
+      setVisibility(flag);
+    }
+  };
+  const _renderComp = (column: RecordType['column']) => {
+    const { type, otherAttribute = {}, name = '' } = column;
+    switch (type) {
+      case 'color':
+        // @ts-ignore
+        return <TRColor size="small" placeholder={`请选择${name}`} {...column} />;
+      case 'select':
+        // @ts-ignore
+        return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
+      default:
+        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
+    }
+  };
+  const onRenderComponent = (
+    record: RecordType,
+    allData: FormListFieldData[],
+    opts: FormListOperation,
+  ) => {
+    const { column, rowIndex = 0 } = record;
+    let isFistItem = false;
+    const field = allData[rowIndex];
+    if (operation === 'partition') {
+      if (rowIndex === 0 && (form?.getFieldValue('isOverall') ?? false) === true) {
+        isFistItem = true;
+      }
+    }
+    if (column.code === 'operationDel') {
+      if (isFistItem) return null;
+      return (
+        <MinusCircleOutlined
+          className={styles.deleteBtn}
+          onClick={() => {
+            const other = props.otherData ?? {};
+            other.removeIds = [
+              ...(other.removeIds ?? []),
+              form.getFieldValue([props.id, rowIndex, props?.rowKey ?? 'value']),
+            ];
+            props.onChangeOtherData({ [props.id]: other });
+            opts.remove(rowIndex);
+          }}
+        />
+      );
+    }
+    if (!isFistItem && column.type && !isView) {
+      return (
+        <div className={styles.table_input}>
+          <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
+            {_renderComp(column)}
+          </Form.Item>
+        </div>
+      );
+    }
+    return (
+      <Form.Item shouldUpdate>
+        {({ getFieldValue }) => {
+          return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
+        }}
+      </Form.Item>
+    );
+  };
+
+  const addItem = () => {
+    const arr = form?.getFieldsValue()[props.id] || [];
+    let newItem: object[] = [];
+    if (operation === 'partition') {
+      newItem = _.map(Array(count), () => {
+        return { value: s8() };
+      });
+    } else {
+      const fillItem: object = {};
+      if (copyProperties?.length && arr.length) {
+        const lastEle: object = _.last(arr) || {};
+        _(copyProperties).forEach(function (value) {
+          fillItem[value] = lastEle?.[value];
+        });
+      }
+      newItem = _.fill(Array(count), fillItem);
+    }
+    const resultData = [...arr, ...newItem];
+    form.setFieldsValue({ [props.id]: resultData });
+  };
+
+  function _getOptions() {
+    const optionList: React.ReactNode[] = [];
+    for (let index = 0; index < 10; index++) {
+      optionList.push(
+        <Option value={Number(index + 1)} key={Number(index + 1)}>
+          {Number(index + 1)}
+        </Option>,
+      );
+    }
+    return optionList;
+  }
+  return (
+    <>
+      {visibility ? (
+        <BaseComponent {...pageProps}>
+          <Form.List name={props.id}>
+            {(fields: FormListFieldData[], opts: FormListOperation) => {
+              let columns: any[] = props.columns ?? [];
+              if (props.formContext === 'edit' && columns.length > 0) {
+                if (!hideOperationCol) {
+                  columns = [
+                    ...columns,
+                    { lock: true, width: 40, code: 'operationDel', align: 'center' },
+                  ];
+                }
+              }
+              return (
+                <section>
+                  <AntdBaseTable
+                    className={styles.table_list}
+                    columns={columns}
+                    dataSource={fields ?? []}
+                    defaultColumnWidth={200}
+                    pagination={false}
+                    useVirtual={true}
+                    style={{ height: 200, overflow: 'auto' }}
+                    components={{
+                      Cell: (record: PropsWithChildren<RecordType>) => {
+                        return (
+                          <td {...(record?.tdProps || {})}>
+                            {' '}
+                            {onRenderComponent(record, fields, opts)}
+                          </td>
+                        );
+                      },
+                      Row: ({ rowIndex, trProps }) => {
+                        return (
+                          <tr
+                            {...trProps}
+                            onMouseMove={() => {
+                              emitter.emit(
+                                'TRCanvas_highlight',
+                                form.getFieldValue(props.id)?.[rowIndex],
+                                props?.otherAttribute?.emitId || '',
+                              );
+                            }}
+                            onMouseLeave={() => {
+                              emitter.emit(
+                                'TRCanvas_highlight',
+                                -1,
+                                props?.otherAttribute?.emitId || '',
+                              );
+                            }}
+                          />
+                        );
+                      },
+                    }}
+                  />
+                  {!hideAction && !isView && (
+                    <section className={styles.footerwrap}>
+                      <div className={styles.footerwrap_left}>
+                        <Select
+                          value={count}
+                          style={{ width: '60px' }}
+                          onChange={(value) => setCount(value)}
+                          size="small"
+                        >
+                          {_getOptions()}
+                        </Select>
+                        <span className={styles.addButton} onClick={addItem}>
+                          <PlusCircleOutlined className={styles.addIcon} />
+                          继续添加
+                        </span>
+                      </div>
+                      <div>
+                        总共
+                        <strong style={{ color: 'red' }}>
+                          {form.getFieldValue(props.id)?.length || 0}
+                        </strong>
+                        条
+                      </div>
+                    </section>
+                  )}
+                </section>
+              );
+            }}
+          </Form.List>
+        </BaseComponent>
+      ) : null}
+    </>
+  );
+};
+
+export default TRTable;

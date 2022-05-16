@@ -31,6 +31,20 @@ export const clientMqtt = (obj = {}) => {
       case 'energy':
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
         break;
+      case 'common':
+        console.log(t);
+        if (_.isArray(t.value)) {
+          topic = t.value.map((n) => {
+            return `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.deptNum ? '/' : ''}${
+              t?.deptNum || ''
+            }${n || ''}`;
+          });
+        } else {
+          topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.deptNum ? '/' : ''}${
+            t?.deptNum || ''
+          }${t?.value || ''}`;
+        }
+        break;
       default:
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
           deptNum || ''

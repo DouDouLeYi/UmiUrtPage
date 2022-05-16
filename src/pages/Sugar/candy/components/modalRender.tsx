@@ -1,0 +1,125 @@
+import type { PropsWithChildren } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import TRNotification from '#/utils/notification';
+import { Modal, ConfigProvider } from 'antd';
+import styles from './index.less';
+import alert from '#/components/Alert';
+import FormComponents from '@/pages/Sugar/candy/formComponents';
+import emitter from '#/utils/events.js';
+import zhCN from 'antd/es/locale/zh_CN';
+
+const { NODE_ENV } = process.env;
+
+interface ModalRenderProps {
+  column: any[];
+  span?: number;
+  initialValue: object;
+  staticParams: Record<string, any>;
+  onPress?: (params: any) => void;
+  modalWidth?: number | string;
+  otherParams?: object;
+}
+function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
+  const formRef = useRef();
+  const [visible, setVisible] = useState(false);
+  const [okButtonProps, setOkButtonProps] = useState({});
+  const { title } = props?.otherParams || {};
+  // const [cancelButtonProps, setCancelButtonProps] = useState({});
+  useEffect(() => {
+    setVisible(true);
+  }, []);
+  useEffect(() => {
+    emitter.addListener('setOkButtonProps', hanldeOkButtonProps);
+    return () => {
+      emitter.removeListener('setOkButtonProps', hanldeOkButtonProps);
+    };
+  }, []);
+  const hanldeOkButtonProps = (obj: React.SetStateAction<{}>, emitId: any) => {
+    if (props?.staticParams?.emitId === emitId) {
+      setOkButtonProps({ ...okButtonProps, ...obj });
+    }
+  };
+  const onCancel = async () => {
+    const res =
+      NODE_ENV === 'development'
+        ? { index: 1 }
+        : await alert.show('当前工作将不被保存，继续执行此操作？');
+    if (res?.index === 1) {
+      setVisible(false);
+      props.onPress && props.onPress({ index: 0 });
+    }
+  };
+  const onOk = async () => {
+    // @ts-ignore
+    const { validate, getFormData, getOtherFormData } = formRef.current;
+    const res = await validate();
+    if (res.errorFields) return;
+    setVisible(false);
+    props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+  };
+
+  return (
+    <Modal
+      title={(title && `属性配置：${title}`) || '属性配置'}
+      className={styles.tr_modal}
+      width={props?.staticParams?.modalWidth || 600}
+      centered={true}
+      maskClosable={false}
+      visible={visible}
+      onCancel={onCancel}
+      onOk={onOk}
+      okText="确定"
+      cancelText="取消"
+      destroyOnClose={true}
+      okButtonProps={okButtonProps}
+      // cancelButtonProps={cancelButtonProps}
+    >
+      <div className={styles.container_render}>
+        <ConfigProvider locale={zhCN}>
+          <FormComponents
+            ref={formRef}
+            column={props.column}
+            span={props.span}
+            formData={props.initialValue}
+            staticParams={props.staticParams}
+            formContext={'edit'}
+          />
+        </ConfigProvider>
+      </div>
+    </Modal>
+  );
+}
+
+class ModalRenderClass {
+  __key__ = '';
+  show = (params: ModalRenderProps) => {
+    if (this.__key__ !== '') {
+      return;
+    }
+    this.__key__ = String(Date.now());
+    return new Promise((resolve) => {
+      TRNotification.add({
+        key: this.__key__,
+        content: (
+          <ModalRender
+            {...params}
+            onPress={(data: object) => {
+              resolve(data);
+              this.__key__ = '';
+            }}
+          />
+        ),
+        dismiss: this.dismiss,
+        duration: null,
+      });
+    });
+  };
+
+  dismiss = () => {
+    TRNotification.remove(this.__key__);
+    this.__key__ = '';
+  };
+}
+
+const modalRender = new ModalRenderClass();
+export default modalRender;

@@ -1,0 +1,573 @@
+import React, { Fragment } from 'react';
+import styles from './style.less';
+import { currency } from '@/pages/CentralizedControl/js/currency';
+import _ from 'lodash';
+import emitter from '#/utils/events';
+import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
+import { itemSize, selectDeptMenuCodeModal, REVEAL_DATA } from '@/pages/CentralizedControl/helper';
+import { ImageRes } from '@/assets/img/control';
+import Empty from '#/components/Empty';
+import GridCom from '@/pages/CentralizedControl/components/Grid';
+import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
+import { InfiniteLoader, AutoSizer } from 'react-virtualized';
+import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
+import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
+import VList from 'react-virtualized/dist/commonjs/List';
+import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
+import { OnHistory } from '#/utils/interactive';
+
+const cache = new VCellMeasurerCache({
+  defaultHeight: 50,
+  fixedWidth: true,
+});
+
+class Photovoltaic extends React.Component {
+  size = 3;
+  photovoltaicListRef = React.createRef();
+  resizeTime = null;
+  constructor(props) {
+    super(props);
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    this.isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
+    const partsData =
+      Object.values(
+        this.isAll
+          ? currency.statusObj?.all || {}
+          : currency.statusObj[Object.keys(selectDeptObj)[0] || ''] || {},
+      )?.sort((a, b) => a?.sort - b?.sort) || [];
+    let deptObj = this.setDeptObj();
+    this.state = {
+      activeParts: { code: partsData[0]?.assetType || '', statusObj: {} },
+      partsData,
+      currentPage: 1,
+      assetObj: currency?.assetObj || {},
+      deptObj: { ...deptObj },
+      size: {},
+      contentLoading: false,
+      selectAsset: '',
+      isChoice: props?.isChoice,
+    };
+    this._photovoltaicGetData = this.photovoltaicGetData.bind(this);
+    this._onResize = this.onResize.bind(this);
+  }
+
+  async componentDidMount() {
+    cache.clearAll();
+    emitter.on('onDeptDatas', this._photovoltaicGetData);
+    window.addEventListener('resize', this._onResize, false);
+    await this.onInit();
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.resizeTime);
+    window.removeEventListener('resize', this._onResize, false);
+    emitter.off('onDeptDatas', this._photovoltaicGetData);
+  }
+
+  onResize = () => {
+    this.resizeTime = setTimeout(() => {
+      const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
+      this.setState({
+        size: { width: clientWidth, height: clientHeight },
+      });
+      cache.clearAll();
+      clearTimeout(this.resizeTime);
+      this.resizeTime = null;
+    }, 500);
+  };
+
+  subscribeReconnectFun = () => {
+    this.setState({
+      currentPage: 1,
+    });
+  };
+
+  setDeptObj = (bool = false) => {
+    const { selectDeptObj = {} } = this.props;
+    let _deptObj = {},
+      deptObj = bool ? {} : this.state?.deptObj || {},
+      selectDeptKeys = Object.keys(selectDeptObj || {});
+    if (this.isAll) {
+      selectDeptKeys?.forEach((d) => {
+        if (currency?.deptObj[d])
+          _deptObj[d] = {
+            ...(currency?.deptObj[d] || {}),
+            isOpen: deptObj[d] ? deptObj[d]?.isOpen : currency?.deptObj[d]?.isOpen,
+            projectType: selectDeptObj[d]?.projectType || '',
+          };
+      });
+    } else if (currency?.deptObj[selectDeptKeys[0]]) {
+      _deptObj[selectDeptKeys[0]] = {
+        ...(currency?.deptObj[selectDeptKeys[0]] || {}),
+        isOpen: deptObj[selectDeptKeys[0]]
+          ? deptObj[selectDeptKeys[0]]?.isOpen
+          : currency?.deptObj[selectDeptKeys[0]]?.isOpen,
+        projectType: selectDeptObj[d]?.projectType || '',
+      };
+    }
+    return _deptObj;
+  };
+
+  photovoltaicGetData = async () => {
+    let deptObj = await this.setDeptObj();
+    this.setState({
+      assetObj: currency?.assetObj || {},
+      deptObj,
+    });
+  };
+
+  onInit = () => {
+    this.onResize();
+  };
+
+  // 选择设备类型
+  choiceParts = async (obj = {}) => {
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { activeParts = {}, isChoice } = this.state;
+    if (!isChoice || obj?.assetType === activeParts?.code) return;
+    this.props.setChoice && this.props.setChoice(false);
+    currency.setActiveAsset();
+    this.setState(
+      {
+        contentLoading: true,
+        isChoice: false,
+        currentPage: 1,
+        activeParts: { code: obj?.assetType || '', statusObj: {} },
+      },
+      () => {
+        this.props.setPartsAndStatus && this.props.setPartsAndStatus(this.state.activeParts);
+      },
+    );
+    if (obj?.assetType === 'E02L1') {
+      await currency.getDeptZuChuanData({
+        states: [],
+        deptNums: Object.keys(selectDeptObj),
+        thirdClass: obj?.assetType || '',
+        menuCode,
+        size: this.size,
+        currentPage: 1,
+      });
+    } else {
+      await currency?.getDeptList({
+        deptNumList: Object.keys(selectDeptObj),
+        thirdClassList: [obj?.assetType],
+        menuCode,
+        size: this.size,
+        currentPage: 1,
+        modularCode: 'assetMatrix',
+      });
+    }
+    this.handleTab();
+    cache.clearAll();
+    let deptObj = await this.setDeptObj(true);
+    this.setState({
+      contentLoading: false,
+      isChoice: true,
+      deptObj,
+    });
+    this.props.setChoice && this.props.setChoice(true);
+  };
+
+  // 选择设备状态
+  statusChoice = async (partsObj = {}, statusObj = {}) => {
+    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { activeParts = {}, isChoice } = this.state;
+    if (!isChoice) return;
+    this.props.setChoice && this.props.setChoice(false);
+    const obj =
+      partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
+    if (obj[statusObj?.status]) delete obj[statusObj?.status];
+    else obj[statusObj?.status] = statusObj?.status || '';
+    currency.setActiveAsset();
+    this.setState(
+      {
+        contentLoading: true,
+        isChoice: false,
+        currentPage: 1,
+        activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
+      },
+      () => {
+        this.props.setPartsAndStatus && this.props.setPartsAndStatus(this.state.activeParts);
+      },
+    );
+    if (partsObj?.assetType === 'E02L1') {
+      await currency.getDeptZuChuanData({
+        states: Object.keys(obj || {}),
+        deptNums: Object.keys(selectDeptObj),
+        thirdClass: partsObj?.assetType || '',
+        menuCode,
+        size: this.size,
+        currentPage: 1,
+      });
+    } else {
+      await currency?.getDeptList({
+        stateList: [...Object.keys(obj || {})],
+        deptNumList: Object.keys(selectDeptObj),
+        thirdClassList: [partsObj?.assetType],
+        menuCode,
+        size: this.size,
+        currentPage: 1,
+        modularCode: 'assetMatrix',
+      });
+    }
+    cache.clearAll();
+    this.handleTab();
+    this.setState({
+      isChoice: true,
+      contentLoading: false,
+    });
+    this.props.setChoice && this.props.setChoice(true);
+  };
+
+  // 设备选择
+  handleTab = (obj = {}) => {
+    this.setState({
+      selectAsset: currency?.activeAsset?.assetNum === obj?.assetNum ? '' : obj?.assetNum,
+    });
+    currency.setActiveAsset(obj);
+  };
+
+  // 展开收起
+  showFun = (obj = {}) => {
+    const deptObj = { ...this.state.deptObj };
+    if (!obj?.deptNum) {
+      deptObj[Object.keys(deptObj)[0]].line[obj?.key].isOpen = !deptObj[Object.keys(deptObj)[0]]
+        ?.line[obj?.key]?.isOpen;
+    } else {
+      deptObj[obj?.deptNum].isOpen = !deptObj[obj?.deptNum].isOpen;
+    }
+    this.setState({
+      deptObj,
+    });
+  };
+
+  isRowLoaded = ({ index }) => {
+    const { deptObj = {} } = this.state;
+    return !!Object.keys(deptObj || {})[index];
+  };
+  loadMoreRows = () => {
+    const { selectDeptObj = {}, menuCode = '' } = this.props;
+    const { activeParts = {}, currentPage = 1 } = this.state;
+    let pageSize = currentPage + 1;
+
+    this.setState({
+      currentPage: pageSize,
+    });
+    // 加载更多数据
+    if (activeParts?.code === 'E02L1') {
+      currency.getDeptZuChuanData({
+        deptNums: Object.keys(selectDeptObj),
+        thirdClass: activeParts?.code || '',
+        states: [...Object.values(activeParts?.statusObj || {})],
+        menuCode,
+        size: this.size,
+        currentPage: pageSize,
+        merge: true,
+      });
+    } else {
+      currency?.getDeptList({
+        deptNumList: Object.keys(selectDeptObj),
+        stateList: [...Object.values(activeParts?.statusObj || {})],
+        thirdClassList: [activeParts?.code],
+        menuCode,
+        size: this.size,
+        currentPage: pageSize,
+        modularCode: 'assetMatrix',
+        merge: true,
+      });
+    }
+    cache.clearAll();
+  };
+
+  deptChange = (obj = {}) => {
+    const { deptNum = '', projectType = '' } = obj;
+    if (!deptNum) return;
+    const { selectDeptObj = {} } = this.props,
+      qn = selectDeptObj[deptNum]?.deptId || 0;
+
+    OnHistory({
+      path: projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/StationMonitor',
+      params: { qid: projectType === '光伏' ? qn : deptNum || '', qn },
+      openType: 1,
+    });
+  };
+
+  // 设备状态
+  renderStatus = () => {
+    const { pagesType = '' } = this.props;
+    const { activeParts = {}, partsData = [], isChoice } = this.state;
+    return (
+      <div
+        className={`${styles.photovoltaic_status} ${
+          pagesType === 'energyScreen' ? styles.photovoltaic_status_linebox : ''
+        }`}
+      >
+        {_.map(partsData || [], (d) => {
+          return (
+            <div className={styles.photovoltaic_status_slide} key={d?.assetType}>
+              <div className={styles.pss_parts}>
+                <div
+                  className={`
+                  ${styles.pss_parts_name}
+                  ${activeParts?.code === d?.assetType ? styles.pss_parts_nameActived : ''}
+                  ${!isChoice ? styles.pss_parts_noActived : ''}
+                `}
+                  onClick={this.choiceParts.bind(this, d)}
+                >
+                  {d?.assetTypeDesc || ''}
+                </div>
+                <div className={styles.pss_parts_num}>({d?.count || 0})</div>
+              </div>
+              <div className={styles.pss_status}>
+                {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], (s) => {
+                  const slide = d?.statusObj[s],
+                    _enums = REVEAL_DATA[slide?.status];
+                  return (
+                    <div
+                      className={`
+                      ${styles.pss_status_slide}
+                      ${!isChoice ? styles.pss_status_noActived : ''}
+                    `}
+                      key={s}
+                      style={{
+                        background:
+                          activeParts?.code === d?.assetType && activeParts?.statusObj[s]
+                            ? `${_enums?.color}50` || ''
+                            : '',
+                      }}
+                      onClick={this.statusChoice.bind(this, d, slide)}
+                    >
+                      <i
+                        className={styles.pss_circular}
+                        style={{
+                          background: _enums?.color || '',
+                        }}
+                      />
+                      <span>
+                        {slide?.description || ''} {slide?.count}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  // 矩阵
+  renderMatrix = (deptInfo = {}) => {
+    const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state,
+      { height, width } = itemSize({ ...size, oW: 210 });
+    const selectDeptLeng = Object.values(deptObj || {});
+    if (selectDeptLeng?.length === 1 && selectDeptLeng[0]?.projectType === '风电') {
+      return Object.keys(selectDeptLeng[0]?.line || {})
+        ?.sort()
+        ?.map((d) => {
+          const lineSlide = selectDeptLeng[0]?.line[d];
+          if (!lineSlide || !lineSlide?.children?.length) return;
+          return (
+            <div className={styles.matrix_line} key={d}>
+              <div className={styles.matrix_line_header}>
+                <span className={styles.mlh_name}>
+                  {lineSlide?.name || ''}
+                  <span onClick={this.showFun.bind(this, lineSlide)}>
+                    <img
+                      className={styles.chn_img}
+                      src={lineSlide?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+                    />
+                    {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
+                  </span>
+                </span>
+                <div className={styles.mlh_count}>
+                  {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+                    const sumSlide = lineSlide?.theSum[t] || {};
+                    return (
+                      <div key={t} className={styles.mlh_count_slide}>
+                        {sumSlide?.name || t}:{' '}
+                        <span className={styles.mcs_num}>
+                          {sumSlide?.average
+                            ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
+                            : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
+                          {sumSlide?.unitName || ''}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={styles.matrix_line_list}>
+                {lineSlide?.isOpen
+                  ? lineSlide?.children?.map((val) => {
+                      const itemData = assetObj[val];
+                      if (!itemData) return;
+                      return (
+                        <Fragment key={val}>
+                          <ModSingel
+                            val={itemData}
+                            height={height}
+                            width={width}
+                            key={val}
+                            handelTab={this.handleTab.bind(this)}
+                            isShowFloat={true}
+                            singelShow={selectAsset}
+                            popupContainer={document.getElementById('photovoltaicList')}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  : null}
+              </div>
+            </div>
+          );
+        });
+    } else {
+      return deptInfo?.children?.map((c) => {
+        const itemData = assetObj[c];
+        if (!itemData) return;
+        return (
+          <Fragment key={c}>
+            <ModSingel
+              val={itemData}
+              height={height}
+              width={width}
+              key={c}
+              handelTab={this.handleTab.bind(this)}
+              isShowFloat={true}
+              singelShow={selectAsset}
+              popupContainer={document.getElementById('photovoltaicList')}
+            />
+          </Fragment>
+        );
+      });
+    }
+  };
+
+  // 场头标题
+  renderDeptHeader = (deptInfo = {}) => {
+    const deptTotalList = Object.values(deptInfo?.deptTotalObj || {});
+    return (
+      <div className={styles.pds_header}>
+        <div className={styles.pds_header_title}>
+          <div className={styles.phd_name} onClick={this.deptChange.bind(this, deptInfo)}>
+            {deptInfo?.deptName || ''}
+          </div>
+          <span onClick={this.showFun.bind(this, deptInfo)}>
+            <img
+              className={styles.chn_img}
+              src={deptInfo?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
+            />
+            {deptInfo?.isOpen ? '收起' : '展开'} (
+            {deptInfo?.children?.length || deptInfo?.column?.length || 0})
+          </span>
+          {deptTotalList?.length ? (
+            <div className={styles.pht_total}>
+              {deptTotalList?.map((dt) => {
+                return (
+                  <div className={styles.pht_total_slide} key={dt?.label}>
+                    {dt?.name || ''}：<span className={styles.pts_count}>{dt?.val || '--'}</span>
+                    <span>{dt?.unitName || ''}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+        <WeatherInformation stationInf={{ deptNum: deptInfo?.deptNum || '' }} />
+      </div>
+    );
+  };
+
+  // 场
+  renderDept = (obj = {}) => {
+    const { index, key, parent, style } = obj,
+      { deptObj = {}, activeParts = {}, selectAsset = '' } = this.state,
+      deptInfo = deptObj[Object.keys(deptObj)[index]] || {},
+      selectDeptLeng = Object.values(deptObj || {});
+
+    if (deptInfo?.children?.length || Object.keys(deptInfo?.childObj || {})?.length)
+      return (
+        <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
+          {({ measure, registerChild }) => (
+            <div ref={registerChild} style={style} onLoad={measure}>
+              {selectDeptLeng?.length <= 1 && Object.keys(selectDeptLeng[0]?.line || {})?.length
+                ? null
+                : this.renderDeptHeader(deptInfo)}
+              <div className={styles.pds_list}>
+                {deptInfo?.isOpen ? (
+                  activeParts?.code === 'E02L1' ? (
+                    <GridCom
+                      dataObj={deptInfo}
+                      selectAsset={selectAsset}
+                      handleClick={this.handleTab.bind(this)}
+                      showKey={'DC'}
+                    />
+                  ) : (
+                    this.renderMatrix(deptInfo)
+                  )
+                ) : null}
+              </div>
+            </div>
+          )}
+        </VCellMeasurer>
+      );
+  };
+
+  // 虚拟列表
+  renderVList = () => {
+    const { assetObj = {}, size = {}, contentLoading, deptObj = {} } = this.state;
+    const { selectDeptObj = {} } = this.props;
+    if (contentLoading) return <SpinLoading />;
+    if (!Object.keys(assetObj || {})?.length || !Object.keys(deptObj || {})?.length)
+      return (
+        <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
+      );
+
+    return (
+      <InfiniteLoader
+        isRowLoaded={this.isRowLoaded.bind(this)}
+        loadMoreRows={this.loadMoreRows.bind(this)}
+        rowCount={Object.keys(selectDeptObj || {})?.length}
+      >
+        {({ onRowsRendered, registerChild }) => (
+          <AutoSizer>
+            {({ width, height }) => (
+              <VList
+                onRowsRendered={onRowsRendered}
+                ref={registerChild}
+                overscanRowCount={3}
+                className={styles.BodyGrid}
+                height={height || size?.height || 0}
+                width={width || size?.width || 0}
+                rowHeight={cache.rowHeight}
+                deferredMeasurementCache={cache}
+                rowCount={Object.keys(deptObj || {})?.length}
+                rowRenderer={this.renderDept.bind(this)}
+              />
+            )}
+          </AutoSizer>
+        )}
+      </InfiniteLoader>
+    );
+  };
+
+  render() {
+    const { size = {} } = this.state;
+    return (
+      <div className={styles.photovoltaic}>
+        {this.renderStatus()}
+        <div
+          ref={this.photovoltaicListRef}
+          className={styles.photovoltaic_list}
+          id={'photovoltaicList'}
+        >
+          {size?.width ? this.renderVList() : null}
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Photovoltaic;

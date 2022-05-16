@@ -1,0 +1,351 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 16:08:40
+ * @FilePath /Users/yangli/topology-react/src/sugar/core/crossDrag/index.tsx
+ */
+
+import type { DragEvent } from 'react';
+import type React from 'react';
+import type { AssemblyItemDataProps, AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
+import _ from 'lodash';
+import { deepClone, s8 } from '@topology/core';
+import modalRender from '@/pages/Sugar/candy/components/modalRender';
+import { config } from '@/layouts/SugarLayout';
+import { calculatePoint, _getDeviceStatusPenlist } from './helper';
+import Message from '#/components/Message';
+import { history } from 'umi';
+import tMessage from '#/components/Message/index.jsx';
+
+let currentDrag: AssemblyItemProps | null = null;
+interface CrossDragProps {
+  id: string;
+  name: string;
+  pens: AssemblyItemProps[];
+}
+
+interface ImodalData {
+  index: 0 | 1; // modal状态返回标识
+  data: object; // modal状态返回数据
+}
+
+async function resolveDrop(
+  item: AssemblyItemProps,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dbclick: boolean = false,
+) {
+  const canvas = getCanvas();
+  const { width = 100, height = 100 } = item.data.rect;
+  // attributeList 组件配置列表项
+  // initialValue  默认数据值
+  // staticParams 静态数据项 组件类型等固定判断属性
+  // handelType 组件状态配置
+  // @ts-ignore
+  const {
+    id = '',
+    attributeList = [],
+    initialValue = {},
+    staticParams = {},
+    span,
+    handelType,
+  } = item?.data;
+  let obj = {};
+  const cItem = config.globalData[id];
+  if (cItem) {
+    return Message.warning('只能存在一个切换选择器');
+  }
+  if (attributeList.length > 0 && !history?.location?.query?.folderType) {
+    // @ts-ignore
+    const res: ImodalData = await modalRender.show({
+      column: attributeList,
+      initialValue: initialValue,
+      staticParams: staticParams,
+      span,
+      otherParams: {
+        title: item?.name,
+      },
+    });
+    if (res?.index === 0) {
+      return;
+    }
+    if (item?.data?.batchaddPens) {
+      const penList = _getPensAfterDrag(res?.data, x, y, item?.data);
+      penList.length && canvas?.addPens(penList);
+      return;
+    }
+    // @ts-ignore
+    obj = { ...(res?.data || {}) };
+    if (handelType) {
+      Object.assign(obj, { handelType });
+    }
+  }
+  const trPen = deepClone({
+    ..._.omit(item.data),
+    width: width * config.currentScale,
+    height: height * config.currentScale,
+    x: x - (width * config.currentScale) / 2,
+    y: y - (height * config.currentScale) / 2,
+    ...(item.data?.staticParams ?? {}),
+    data: {
+      ...obj,
+    },
+  });
+
+  // 特殊处理
+  if (trPen.data.isOverall === true) {
+    config.onCreatGlobalItem(trPen);
+  }
+  canvas?.addPen(trPen);
+}
+
+export const dragEventResolve = function (item: AssemblyItemProps) {
+  const sugar = document.getElementById('sugarContainer');
+  return {
+    draggable: true,
+    onDragStart: () => {
+      currentDrag = item;
+      if (sugar) {
+        sugar.setAttribute('data-mark', 'move');
+      }
+    },
+    onDragOver: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+    },
+    onDrop: () => {},
+    onDragEnd: () => {
+      if (sugar) {
+        sugar.setAttribute('data-mark', 'noMove');
+      }
+    },
+    onDoubleClick: (e: React.MouseEvent) => {
+      const container = getContainer();
+      resolveDrop(
+        deepClone(item),
+        e,
+        // @ts-ignore
+        (container?.offsetWidth || 0) / 2 || 0,
+        // @ts-ignore
+        (container?.offsetHeight || 0) / 2 || 0,
+        true,
+      );
+    },
+  };
+};
+
+export const containerDragResolve = () => {
+  return {
+    onDragStart: () => {},
+    onDragOver: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+    },
+    onDrop: (e: DragEvent<HTMLDivElement>) => {
+      if (currentDrag) {
+        if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
+          return tMessage.error('改组件不能作为组合组件使用');
+        const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
+        const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
+        if (deepClone(currentDrag)?.pens) {
+          resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        } else {
+          resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        }
+      }
+      currentDrag = null;
+    },
+    onDragEnd: () => {},
+  };
+};
+
+async function resolveCutomDrop(
+  item: CrossDragProps,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  _dbclick: boolean = false,
+) {
+  const canvas = getCanvas();
+  const deepPens: AssemblyItemProps[] = deepClone(item.pens);
+  const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
+    if (cur?.cType === 'tianrun')
+      return [...pre, { ...cur.initialValue, ...cur.data, type: 'input', pid: cur.id }];
+    return pre;
+  }, []);
+
+  const emitId = s8();
+  const customObj = {
+    column: [
+      {
+        type: 'trCanvas',
+        id: 'trCanvas',
+        label: 'IOT相关',
+        span: 8,
+        pens: deepPens,
+        canvasOptions: {},
+        otherAttribute: {
+          emitId: emitId,
+        },
+      },
+      {
+        type: 'table',
+        id: 'canvasTable',
+        label: 'IOT相关',
+        span: 16,
+        operation: 'partition',
+        hideAction: true,
+        otherAttribute: {
+          emitId: emitId,
+          globalHide: true,
+          reviseSpan: true, // 特殊处理
+        },
+        otherTableAttribute: {
+          hideOperationCol: true,
+          hideAction: true,
+        },
+        columns: config.tianrunObj.isDraw
+          ? [
+              {
+                type: 'select',
+                label: '设备编号',
+                id: 'deviceId',
+                name: '设备编号',
+                code: 'deviceId',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备编号' }],
+                  showSearch: true,
+                },
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'deviceId',
+                },
+              },
+              {
+                type: 'select',
+                label: '点位名称',
+                id: 'tagName',
+                name: '点位名称',
+                code: 'tagName',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入点位名称' }],
+                  showSearch: true,
+                },
+                response: {
+                  getGlobal: true,
+                  dicUrl: 'tagName',
+                },
+              },
+              {
+                name: '默认值',
+                code: 'defaultValue',
+                type: 'input',
+                label: '默认值',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入默认值' }],
+                },
+                id: 'defaultValue',
+                defaultValue: true,
+              },
+            ]
+          : [
+              {
+                name: '设备编号',
+                code: 'deviceId',
+                type: 'input',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备编号' }],
+                },
+              },
+              {
+                name: '点位名称',
+                code: 'tagName',
+                type: 'input',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入点位名称' }],
+                },
+              },
+              {
+                name: '默认值',
+                code: 'defaultValue',
+                type: 'input',
+                label: '默认值',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入默认值' }],
+                },
+                id: 'defaultValue',
+                defaultValue: true,
+              },
+            ],
+      },
+    ],
+    initialValue: {
+      canvasTable: initialValue,
+    },
+    staticParams: {
+      modalWidth: '800px',
+      emitId: emitId,
+    },
+  };
+
+  const res: any = await modalRender.show(customObj);
+  if (res.index === 0 && res.data.canvasTable) return;
+  const trPen = deepPens.map((v) => {
+    const pen = deepClone(v);
+    pen.data = {
+      ...pen.data,
+      ...res.data.canvasTable.find((v: { pid: any }) => v.pid === pen.id),
+    };
+    pen.attributeList = customObj.column.find((v) => v.id === 'canvasTable')?.columns || [];
+    return pen;
+  });
+
+  /**
+   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+   */
+  const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...deepPens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...deepPens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const cutomWidth = maxX - minX; // 计算组件宽度
+  const cutomHeight = maxY - minY; // 计算组件高度
+  const xOffset = minX - x; // 计算组件X轴偏移量
+  const yOffset = minY - y; // 计算组件Y轴偏移量
+
+  const newPen = trPen.map((o) => {
+    delete o.id;
+    return {
+      ...o,
+      width: o.width * config.currentScale,
+      height: o.height * config.currentScale,
+      x: (o.x - xOffset) * config.currentScale - (cutomWidth * config.currentScale) / 2,
+      y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
+    };
+  });
+  canvas?.addPens(deepClone(newPen));
+}
+
+/**
+ * @param res modal弹窗数据
+ * @param x 组件X轴偏移量
+ * @param y 组件Y轴偏移量
+ * @description drag后处理
+ * @returns pens []
+ */
+const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItemDataProps) => {
+  let penList: object[] = [];
+  const { name } = data;
+  switch (name) {
+    case 'singleitem':
+    case 'listitem':
+      penList = calculatePoint(res, x, y, data);
+      break;
+    case 'deviceStatus':
+      penList = _getDeviceStatusPenlist(res, x, y, data);
+    default:
+      break;
+  }
+  return penList;
+};

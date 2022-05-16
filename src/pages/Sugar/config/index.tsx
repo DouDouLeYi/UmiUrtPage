@@ -1,0 +1,510 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 15:34:17
+ * @FilePath /Users/yangli/topology-react/src/config/index.tsx
+ */
+import { Topology, Options, Pen, deepClone, scalePoint } from '@topology/core';
+import { EventType, Handler } from 'mitt';
+import { flowPens } from '@topology/flow-diagram';
+import { activityDiagram } from '@topology/activity-diagram';
+import { classPens } from '@topology/class-diagram';
+import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
+import { EMIT_TYPE } from '@/pages/Sugar/helper';
+import OpenModal from '../candy/components/openModal';
+import tAlert from '#/components/Alert';
+import _ from 'lodash';
+import registerNode, { clearNodes } from '../candy/plugs/registerNode';
+import {
+  AntdSelect,
+  DeviceCommunistatus,
+  ReturnButton,
+  SingleItem,
+  ControlHandle,
+  ProcessCircle,
+} from '../candy/registerComp';
+// 设置部分
+export interface InitConfig {
+  leftRenderList: [];
+}
+
+type ContextProps = 'edit' | 'preview';
+
+interface TrPen extends Pen {
+  data?: { [key: string]: any };
+}
+
+interface CacheProps {
+  [key: string]: TrPen[];
+}
+
+interface PartitionItemProps {
+  id: string;
+  label: string;
+  value: string;
+  formType: string;
+}
+
+/**
+ * @export  用户配置项
+ * @class UserConfig
+ */
+export class UserConfig {
+  public topology: Topology | null = null;
+  public context: ContextProps = 'edit';
+  public isImport: boolean = false;
+  public mainReact: { width: number; height: number; x: number; y: number } = {
+    width: 0,
+    height: 0,
+    x: 0,
+    y: 0,
+  };
+  public current: HTMLElement | null = null;
+  public translate: { x: number; y: number } = { x: 0, y: 0 };
+  public topologyData: object = {};
+  public currentScale: number = 0.8;
+  public isFistFlag: boolean = true;
+  public pensData: CacheProps = {}; //分图的数据
+  public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
+  public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
+  public currentId: string = 'main';
+  public canvasOptions: Options = {
+    color: '#808080',
+    hoverColor: '#e3e3e3',
+    textColor: '#e3e3e3',
+    activeColor: '#e3e3e3',
+    disableScale: true, //	禁止画布缩放
+    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
+    rule: true,
+    background: '#222629',
+    ruleColor: '#fff',
+    drawingLineName: 'line',
+    autoAnchor: true,
+    fromArrow: '',
+    toArrow: 'triangleSolid',
+  };
+  public previewCanvasOptions: Options = {
+    color: '#808080',
+    hoverColor: '#808080',
+    disableScale: true, //	禁止画布缩放
+    disableTranslate: true, // 禁止画布移动
+    textColor: '#808080',
+    activeColor: '#808080',
+    background: '#222629',
+  };
+  public pens: Pen[] = [];
+  public cache: any = {};
+  public bounding: any = {};
+  public rightForceUpdate = () => {};
+  public onForceUpdate = () => {};
+  public onHeaderForceUpdate = () => {};
+  public onContextmenu = () => {};
+  public onClick = () => {};
+  public scaleTimer: any = null;
+  public addTimer: any = null;
+  public tianrunObj: any = {
+    deviceId: [], // 设备信息
+    tagName: [], // 点位列表
+    isDraw: false, // 是否绘制
+  };
+  setTianrunObj(obj: any = {}) {
+    this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };
+  }
+  setContext(c: ContextProps) {
+    this.context = c;
+  }
+  getTopology() {
+    return this.topology;
+  }
+  getContainer() {
+    return this.current;
+  }
+  getTopologyData() {
+    return this.topologyData;
+  }
+  updateValue(pen: Pen, obj: object) {
+    const deepPen = deepClone({ ...pen, ...obj });
+    const rect = this.topology?.getPenRect(deepPen);
+    const coordinateObj = {}; // 关于坐标的对象
+    Object.keys(deepPen).forEach((key) => {
+      if (['width', 'height', 'x', 'y'].includes(key)) {
+        coordinateObj[key] = deepPen[key] / this.currentScale || 0;
+      }
+    });
+    this.topology?.setValue({ id: deepPen.id, ...coordinateObj, ...rect });
+  }
+  onInitTopology(ref: HTMLElement) {
+    if (!this.topology) {
+      this.topology = new Topology(
+        ref,
+        this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
+      );
+      if (this.context === 'edit') {
+        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
+        this.topology.beforeRemovePens = async (pens: Pen[]) => {
+          if (this.isImport) {
+            return true;
+          }
+          const cIds: string[] = pens.map((n) => n?.id ?? '');
+          let res = { index: 1 };
+          if (cIds.includes('main-select')) {
+            res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
+          }
+          if (res.index === 1) {
+            let p: string[] = Object.keys(this.pensData);
+            let to = _.union([...p, ...cIds]);
+            if (to.length !== p.length + cIds.length) {
+              res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
+            }
+          }
+          if (res.index === 0) return false;
+          return true;
+        };
+      } else {
+        Object.keys(EMIT_TYPE).forEach((key) => {
+          this.topology?.on(EMIT_TYPE[key], (data) => {
+            this.onCustomizeHandler(EMIT_TYPE[key], data);
+          });
+        });
+      }
+      this.topology.scale(this.currentScale ?? 1);
+      this.current = ref;
+      this.topologyData = deepClone({ ...this.topology.data() });
+      this.onRegisterTopology();
+      this.onForceUpdate();
+      setTimeout(() => {
+        this.topology?.resize();
+      });
+    }
+  }
+  onDestroyTopology() {
+    this.topology?.clear();
+    this.topology?.destroy();
+    if (this.context === 'edit') {
+      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
+    }
+    this.onClearTopology();
+    this.topology = null;
+    this.current = null;
+    this.tianrunObj = {};
+    clearNodes();
+    Object.keys(EMIT_TYPE).forEach((key) => {
+      this.topology?.off(EMIT_TYPE[key], (data) => {
+        this.onCustomizeHandler(EMIT_TYPE[key], data);
+      });
+    });
+  }
+  onClearTopology() {
+    this.translate = { x: 0, y: 0 };
+    this.mainReact = { x: 0, y: 0, width: 0, height: 0 };
+    this.pensData = {};
+    this.pens = [];
+    this.isFistFlag = true;
+    this.cache = {};
+    this.bounding = {};
+    this.globalData = {};
+    this.partitionData = {};
+    this.currentScale = 0.8;
+    this.isImport = false;
+    this.topologyData = {};
+  }
+  onRegisterTopology = () => {
+    this.topology?.register(flowPens());
+    this.topology?.register(activityDiagram());
+    this.topology?.register(classPens());
+    this.topology?.register(sequencePens());
+    this.topology?.registerCanvasDraw(sequencePensbyCtx());
+    // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
+    this.topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
+    this.topology?.register({
+      antdSelect: registerNode(AntdSelect),
+      returnButton: registerNode(ReturnButton),
+      singleitem: registerNode(SingleItem),
+      deviceStatus: registerNode(DeviceCommunistatus),
+      controlHandle: registerNode(ControlHandle),
+    });
+  };
+  onCustomizeHandler = async (event: string, data: any) => {
+    switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        if (data?.pen?.id) {
+          if (this.context === 'edit') {
+            setTimeout(() => {
+              this.onChangeTopologyData(data?.pen?.id);
+            }, 800);
+            return;
+          }
+          this.onChangeTopologyData(data?.pen?.id);
+        }
+        break;
+      case EMIT_TYPE.CALL_BACK:
+        if (this.context === 'edit') {
+          setTimeout(() => {
+            this.onChangeTopologyData();
+          }, 800);
+          return;
+        }
+        this.onChangeTopologyData();
+        break;
+      default:
+        break;
+    }
+  };
+  onHandlerTopology = async (event: EventType, data: any) => {
+    switch (event) {
+      case EMIT_TYPE.OPEN_MODAL:
+        let key = new Date().getTime() + '';
+        await OpenModal.show(data, key);
+        break;
+      case 'scale':
+        this.currentScale = data;
+        clearTimeout(this.scaleTimer);
+        this.scaleTimer = setTimeout(() => {
+          if (this.scaleTimer) {
+            this.topology?.emit('scaleFn', { a: 1 });
+          }
+          this.scaleTimer = null;
+        }, 300);
+        break;
+      case 'active':
+        setTimeout(() => {
+          this.rightForceUpdate();
+        }, 300);
+        break;
+      case 'inactive':
+        this.bounding = {};
+        setTimeout(() => {
+          this.rightForceUpdate();
+        }, 300);
+        break;
+      case 'add':
+        this.onHasPens();
+        break;
+      case 'contextmenu':
+        this.bounding = data;
+        this.onContextmenu();
+        break;
+      case 'click':
+        this.onHasPens();
+        this.onClick();
+        break;
+      case 'translate':
+        this.translate = data;
+        break;
+      case 'translatePens':
+      case 'resizePens':
+      case 'rotatePens':
+        this.rightForceUpdate();
+        break;
+      case 'delete':
+        this.onHasPens();
+        let array = data
+          .filter((n) => (n.locked ?? 0) !== 0)
+          .map((m) => {
+            return { ...m, locked: 0 };
+          });
+        const dIds = data.map((m) => m.id);
+        this.partitionData = _.omit(this.partitionData, dIds);
+        this.onDeleteGlobalItem(data.map((m) => m.id));
+        this.pensData = _.omit(this.pensData, dIds);
+        this.topology?.delete(array, true);
+        break;
+      default:
+        break;
+    }
+  };
+  onHasPens = () => {
+    clearTimeout(this.addTimer);
+    this.addTimer = setTimeout(() => {
+      if (this.addTimer) {
+        this.topology?.emit('hasPens', 1);
+      }
+      this.addTimer = null;
+    }, 300);
+  };
+  updateCache(obj: any = {}) {
+    this.cache = deepClone({ ...this.cache, ...obj });
+  }
+  onGetDataFormCache(keyVal: string = '') {
+    return this.cache[keyVal];
+  }
+  setOptions(obj: any = {}) {
+    this.topology?.setOptions(obj);
+    this.topology?.resize();
+    this.rightForceUpdate();
+  }
+
+  /**
+   * 初始化数据
+   * @param obj 数据对象
+   */
+  onInitTopologyData(obj: any = {}) {
+    let data: { [key: string]: [] } = {};
+    if (obj.topologyData) {
+      data = obj.topologyData;
+    } else if (obj.pens) {
+      data.main = obj.pens;
+    }
+    this.topologyData = deepClone(
+      _.omit({ ...obj, locked: this.context === 'edit' ? 0 : 1 }, ['topologyData', 'pens']),
+    );
+    this.pensData = deepClone(data);
+    this.currentScale = obj?.scale ?? 1;
+    this.globalData = deepClone(obj.globalData ?? {});
+    this.partitionData = deepClone(obj.partitionData ?? {});
+    this.onPenTopologyData();
+  }
+
+  /**
+   * 根据分图id 切换分图数据
+   * @param id 组件的唯一表示 id
+   */
+  onChangeTopologyData(id: string = 'main') {
+    const topologyData = this.topology?.data();
+    if (topologyData) {
+      if (this.context === 'edit') {
+        this.pensData[this.currentId] = deepClone(
+          topologyData.pens.filter((n) => n.id !== 'teabag'),
+        );
+        Object.keys(this.pensData).forEach((ckey) => {
+          this.pensData[ckey] = deepClone(
+            this.pensData[ckey].filter((n) => !(n?.data?.isOverall ?? false)),
+          );
+        });
+      }
+      if (this.context === 'edit' && this.currentId === 'main') {
+        // @ts-ignore
+        const { width, height, x, y } = this.topology?.getRect();
+        this.mainReact = { width, height, x, y };
+      }
+      this.onPenTopologyData(id);
+      this.onHeaderForceUpdate();
+    }
+  }
+
+  onInitGlobalData(
+    obj: CacheProps | { [s: string]: readonly never[] } | ArrayLike<readonly never[]>,
+  ) {
+    let array = _.flatten(Object.values(obj));
+    array.forEach((n) => {
+      if (n?.id && n?.data?.isOverall === true) {
+        this.globalData[n?.id] = deepClone(n);
+      }
+    });
+    return Object.values(this.globalData);
+  }
+  onCreatPartition(item: PartitionItemProps) {
+    this.partitionData[item.id] = deepClone(item);
+  }
+  onCreatGlobalItem(data: { [key: string]: any }) {
+    if (data?.id === 'main-select') {
+      //特殊处理切换框
+      this.partitionData = _.omit(
+        this.partitionData,
+        Object.values(this.partitionData)
+          .filter((n) => n.formType === 'main-select')
+          .map((n) => n.id),
+      );
+      (data?.data?.dataSource ?? []).forEach((m: PartitionItemProps) => {
+        this.partitionData[m.value] = {
+          ...m,
+          id: m.value,
+          formType: 'main-select',
+        };
+      });
+      this.pensData = _.omit(this.pensData, data?.other?.dataSource?.removeIds ?? []);
+    }
+    // @ts-ignore
+    this.globalData[data?.id] = data;
+    if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
+      this.onPenTopologyData();
+    }
+    this.onHeaderForceUpdate();
+  }
+  onDeleteGlobalItem(ids: string[] = []) {
+    if (ids.includes('main-select')) {
+      //特殊处理切换框
+      const pIds = Object.values(this.partitionData)
+        .filter((n) => n.formType === 'main-select')
+        .map((n) => n.id);
+      this.partitionData = _.omit(this.partitionData, pIds);
+      this.pensData = _.omit(
+        this.pensData,
+        pIds.filter((k) => k !== 'main'),
+      );
+      if (this.currentId !== 'main' && this.pensData[this.currentId] === undefined) {
+        this.onPenTopologyData();
+      }
+    }
+    this.globalData = deepClone(_.omit(this.globalData, ids));
+    this.onHeaderForceUpdate();
+  }
+  onAddTempPen(context = 'edit') {
+    return {
+      name: 'rectangle',
+      id: 'teabag',
+      visible: true,
+      background: 'transparent',
+      x: this.mainReact.x,
+      y: this.mainReact.y,
+      width: this.mainReact.width,
+      height: this.mainReact.height,
+      locked: 10,
+      lineDash: [5, 5],
+      color: context === 'edit' ? '#f8e71c' : 'transparent',
+    };
+  }
+  onPenTopologyData(id: string = 'main') {
+    this.currentId = id;
+    try {
+      let array =
+        this.partitionData[id]?.formType === 'main-select'
+          ? this.onInitGlobalData(this.pensData)
+          : [];
+      if (this.currentId !== 'main') {
+        // @ts-ignore
+        array.push(this.onAddTempPen(this.context));
+      }
+      // @ts-ignore
+      this.topology?.open({
+        ...deepClone(
+          this.context === 'preview' || this.isFistFlag ? this.topologyData : this.topology?.data(),
+        ),
+        // @ts-ignore
+        pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
+      });
+      if (this.context === 'edit') {
+        this?.topology?.centerView();
+        this.rightForceUpdate();
+      } else {
+        this?.topology?.fitView(!this.isFistFlag, 10);
+      }
+      this.isFistFlag = false;
+      if (this.context === 'preview' && this.mainReact.width === 0) {
+        // @ts-ignore
+        const { width, height, x, y } = this.topology?.getRect();
+        this.mainReact = { width, height, x, y };
+        this?.topology?.fitView(true, 10);
+      }
+    } catch (e) {}
+  }
+  onCacheData() {
+    let obj = { ...this.pensData };
+    const topologyData = this.topology?.data() || {};
+    // @ts-ignore
+    obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
+    this.onInitGlobalData(obj);
+    Object.keys(obj).forEach((ckey) => {
+      obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
+    });
+    // @ts-ignore
+    return deepClone({
+      ..._.omit(topologyData, ['pens']),
+      topologyData: obj,
+      scale: this.currentScale,
+      globalData: deepClone(this.globalData),
+      partitionData: deepClone(this.partitionData),
+    });
+  }
+}
+
+export default UserConfig;

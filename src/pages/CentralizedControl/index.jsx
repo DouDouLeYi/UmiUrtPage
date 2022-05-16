@@ -1,0 +1,437 @@
+import React from 'react';
+import styles from './index.less';
+import _ from 'lodash';
+import moment from 'moment';
+import message from '#/components/Message';
+import Side from './pages/Side';
+import Marquee from '@/pages/CentralizedControl/components/Marquee';
+import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
+import AlertModal from '@/pages/CentralizedControl/components/AlertModal';
+import TCentralizedControlBasePage from '@/base/TCentralizedControlBasePage';
+import { connect } from 'dva';
+import { Spin } from 'antd';
+import { voice } from '@/utils/voice';
+import { HttpCode } from '#/utils/contacts';
+import { mqttCentre } from '#/utils/mqttCentre';
+import { currency } from '@/pages/CentralizedControl/js/currency';
+import { getDeptHeaderAlertData } from '@/services/centralizedControl';
+import {
+  ALERT_SHOW_ENUM,
+  pageViewCodeModal,
+  modalInfo,
+  ThemeContext,
+  DEPT_CODE_ENUM,
+  selectDeptMenuCodeModal,
+} from './helper';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
+import emitter from '#/utils/events';
+import SlideInModal from '@/pages/CentralizedControl/components/SlideIn';
+import ChartControl from '@/pages/CentralizedControl/components/ChartControl';
+import FaultModal from '@/pages/CentralizedControl/components/FaultModal';
+const { CLIENT_ENV } = process.env;
+
+class CentralizedControl extends TCentralizedControlBasePage {
+  childComRef = React.createRef();
+  chartRef = React.createRef();
+  marqueeRef = React.createRef();
+  MQTTList = [];
+  prefix = 'main';
+  constructor(props) {
+    super(props);
+    this.state.alertObj = {};
+    this.state.alertLoading = {};
+    this.state.comLoading = true;
+    this.state.isShowChart = true;
+    this.state.amapBounds = [];
+    this.state.voiceArr = [];
+    this.state.faultObj = {};
+    this._getMainVisualMapData = this.getMainVisualMapData.bind(this);
+  }
+
+  componentDidMount() {
+    emitter.on('visualMapData', this._getMainVisualMapData);
+    mqttCentre.connect(
+      undefined,
+      undefined,
+      CLIENT_ENV === 'release' ? 'wss://aout.gw-greenenergy.com:8083' : undefined,
+      {
+        clean: true,
+      },
+    );
+    this._onInit(
+      async () => {
+        await this.getAlertList();
+        await this.initData();
+        this.monitorMqttChange();
+      },
+      {
+        optionPageInfo: {
+          deptName: '光伏',
+          deptNum: '01003080',
+          deptViewType: 'photovoltaic',
+          id: 1,
+        },
+      },
+    );
+    mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      const { selectDeptObj } = this.state;
+      let params = {
+        deptNumList: Object.keys(selectDeptObj || {}),
+        currentPage: 1,
+        size: 1000000,
+      };
+      let res = await getDeptHeaderAlertData(params);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        let alertObj = {},
+          alertDeptObj = {};
+        _.forEach(res?.alertInfoBodyList || {}, (s) => {
+          alertObj[s?.id] = { ...(s || {}) };
+          if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
+          else alertDeptObj[s?.deptNum] = [s?.id];
+        });
+        this.setState({
+          alertDeptObj,
+          alertObj,
+        });
+      }
+      this.initData(true);
+      this.childComRef?.current?.subscribeReconnectFun &&
+        this.childComRef?.current?.subscribeReconnectFun();
+    });
+  }
+
+  componentWillUnmount() {
+    mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+    currency.destroy();
+    voice.destory();
+    SlideInModal.dismiss(true);
+    emitter.on('visualMapData', this._getMainVisualMapData);
+    mqttCentre.end();
+  }
+
+  monitorMqttChange = () => {
+    clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+    const { selectDeptObj = {} } = this.state;
+    const { menuCode = '' } = this.props;
+    Object.keys(selectDeptObj || {})?.forEach((s) => {
+      this.MQTTList.push({
+        key: `Message${s}`,
+        side: 'web',
+        value: '/#',
+        mqttType: 'common',
+        menuCode,
+        deptNum: s,
+      });
+    });
+
+    clientMqtt({
+      list: this.MQTTList,
+      callBack: this.clientMessage.bind(this),
+      prefix: this.prefix,
+    });
+  };
+
+  clientMessage = (res, key, topic = '') => {
+    const { faultObj = {} } = this.state;
+    let obj = { ...faultObj };
+    switch (topic) {
+      case 'alertMessage': // 告警信息
+        currency.monitorMqtt(res, topic);
+        let voiceArr = [];
+        res?.forEach((n) => {
+          if (!n?.popup || n?.workType === 'limitRun') return;
+          obj[n.id] = { ...n };
+          voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '' });
+        });
+        this.setState(
+          {
+            faultObj: obj,
+          },
+          () => {
+            if (String(this.props.userMobile) !== '13269424998') {
+              // 故障弹框
+              voice.setCallBack(this.voiceCallBack);
+              voice.add(voiceArr, { faultData: Object.values(obj).reverse() });
+            }
+          },
+        );
+        this.marqueeRef?.current?.mqttMessage(res);
+        break;
+      case 'assetMessage': // 设备
+        currency.monitorMqtt(res, topic);
+        break;
+      case 'statusCount': // 状态
+        currency.monitorMqtt(res, topic);
+        break;
+      default:
+        currency.monitorMqtt(res, topic);
+        break;
+    }
+  };
+
+  voiceStr = (n) => {
+    const isNot = n.eliminateStatus === DEPT_CODE_ENUM.notEliminated;
+    return `${moment(isNot ? n?.createTime || '' : n?.updateTime || '').format(
+      'YYYY-MM-DD HH:mm:ss',
+    )} ${n?.assetName || ''}：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
+  };
+
+  voiceCallBack = async (cur = {}) => {
+    let { voiceArr = [], faultObj = {} } = this.state;
+    if (cur?.id && faultObj[cur.id] && voiceArr.indexOf(cur.id) === -1) {
+      voiceArr.push(cur.id);
+    }
+    this.setState({
+      voiceArr,
+    });
+
+    let faultData = voiceArr.map((n) => {
+      return faultObj[n];
+    });
+
+    await SlideInModal.show(
+      {
+        deptNum: cur.deptNum,
+        changeFaultModal: this.changeFaultModal,
+        data: faultData.reverse(),
+        positionType: ['bottom', 'bottom'],
+        duration: 1000,
+      },
+      FaultModal,
+    );
+  };
+
+  changeFaultModal = () => {
+    SlideInModal.dismiss();
+    let { faultObj = {}, voiceArr = [] } = this.state;
+    Object.keys(faultObj).forEach((id) => {
+      if (voiceArr.indexOf(id)) {
+        delete faultObj[id];
+      }
+    });
+    this.setState({ faultObj, voiceArr: [] });
+  };
+
+  getMainVisualMapData = (obj = {}) => {
+    this.setState({
+      amapBounds: obj?.bounds?.path || [],
+    });
+  };
+
+  setPartsAndStatus = (obj = {}) => {
+    this.setState({
+      activeParts: obj,
+    });
+  };
+
+  initData = async (bool = false) => {
+    const { menuCode = '' } = this.props;
+    const { selectDeptObj = {}, activeParts = {} } = this.state;
+    let deptN = selectDeptMenuCodeModal.checkbox?.includes(menuCode)
+      ? 'all'
+      : Object.keys(selectDeptObj)[0] || '';
+    let deptRes = {},
+      statusRes = {};
+    statusRes = await currency?.getDeviceStatus({
+      deptNums: Object.keys(selectDeptObj),
+      menuCode,
+    });
+    if (menuCode === DEPT_CODE_ENUM.StationMonitor) {
+      await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
+    }
+    if (activeParts?.code === 'E02L1') {
+      await currency.getDeptZuChuanData(
+        {
+          deptNums: Object.keys(selectDeptObj || {}),
+          thirdClass: activeParts?.code || '',
+          states: [...Object.keys(activeParts?.statusObj || {})],
+          menuCode,
+          size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
+          currentPage: 1,
+        },
+        bool,
+      );
+    } else {
+      deptRes = await currency?.getDeptList(
+        {
+          deptNumList: Object.keys(selectDeptObj || {}),
+          thirdClassList: [].concat(menuCode === DEPT_CODE_ENUM.StationMonitor ? ['SYZ01'] : [], [
+            activeParts?.code
+              ? activeParts?.code
+              : Object.values(statusRes[deptN] || {})?.sort((a, b) => a?.sort - b?.sort)[0]
+                  ?.assetType,
+          ]),
+          menuCode,
+          size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
+          currentPage: 1,
+          modularCode: 'assetMatrix',
+        },
+        bool,
+      );
+    }
+    await this.setOptionChoice(true);
+    this.setState({
+      ...deptRes,
+    });
+  };
+
+  getAlertList = async () => {
+    const { selectDeptObj } = this.state;
+    let params = {
+      deptNumList: Object.keys(selectDeptObj || {}),
+      currentPage: 1,
+      size: 1000000,
+      confirmed: '0',
+    };
+    let res = await getDeptHeaderAlertData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      let alertObj = {},
+        alertDeptObj = {};
+      _.forEach(res?.alertInfoBodyList || {}, (s) => {
+        alertObj[s?.id] = { ...(s || {}) };
+        if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
+        else alertDeptObj[s?.deptNum] = [s?.id];
+      });
+      this.setState({
+        alertDeptObj,
+        alertObj,
+        alertLoading: false,
+      });
+    } else {
+      const text = res?.message || '请求数据失败';
+      message.warning(text);
+      this.setState({
+        alertLoading: false,
+      });
+    }
+  };
+
+  reset = async () => {
+    await currency.setState({
+      activeControlInfo: { ...(currency?.defaultActiveControlInfo || {}) },
+      activeAsset: null,
+    });
+    (await this.childComRef?.current?.reset) && this.childComRef?.current?.reset();
+  };
+
+  onMouseChange = (type = '') => {
+    const { menuCode = '' } = this.props;
+    const { optionPageInfo = {} } = this.state;
+    if (
+      menuCode === DEPT_CODE_ENUM.StationMonitor &&
+      optionPageInfo?.deptViewType === DEPT_CODE_ENUM.DeptFanView
+    ) {
+      this.setState({
+        isShowChart: type === 'enter' ? true : false,
+      });
+    }
+  };
+
+  renderHeader = () => {
+    const { alertLoading, alertObj = {} } = this.state;
+    return (
+      <div className={styles.centralizedControl_left_header}>
+        {this.renderContent()}
+        {!alertLoading ? (
+          <Marquee
+            modalInfo={modalInfo}
+            modal={AlertModal}
+            dataEnum={ALERT_SHOW_ENUM}
+            ref={this.marqueeRef}
+            alertObj={alertObj}
+          />
+        ) : (
+          <div className={styles.alertSpin}>
+            <Spin />
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  renderSon = () => {
+    const { menuCode = '' } = this.props;
+    const { optionPageInfo = {}, comLoading, isShowChart } = this.state;
+    const deptViewType = optionPageInfo?.deptViewType || '',
+      isShowEnter =
+        menuCode === DEPT_CODE_ENUM.StationMonitor && deptViewType === DEPT_CODE_ENUM.DeptFanView
+          ? isShowChart
+          : true,
+      ComPage =
+        pageViewCodeModal[menuCode][deptViewType] || pageViewCodeModal.StationMonitor.DeptView;
+    return (
+      <>
+        <div className={styles.centralizedControl_left}>
+          {this.renderHeader()}
+          <div className={styles.centralizedControl_left_container}>
+            {comLoading ? (
+              <SpinLoading />
+            ) : (
+              <div
+                className={styles.clc_content}
+                onMouseEnter={this.onMouseChange.bind(this, 'enter')}
+                onMouseLeave={this.onMouseChange.bind(this, 'leave')}
+              >
+                {this.childComRef?.current && isShowEnter ? (
+                  <ChartControl
+                    pageOperate={deptViewType}
+                    reset={this.reset.bind(this)}
+                    ref={this.chartRef}
+                    chart={this.childComRef}
+                  />
+                ) : null}
+                <ComPage
+                  {...this.props}
+                  {...this.state}
+                  ref={this.childComRef}
+                  setChoice={this.setOptionChoice.bind(this)}
+                  setPartsAndStatus={this.setPartsAndStatus.bind(this)}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+        <div className={styles.centralizedControl_side}>
+          <Side {...this.props} {...this.state} />
+        </div>
+      </>
+    );
+  };
+
+  render() {
+    const {
+      spinLoading,
+      amapBounds = [],
+      deptList = [],
+      deptSelectType = '',
+      optionPageInfo = {},
+      selectDeptObj = {},
+    } = this.state;
+    const { buttonPermissions = [], menuCode = '' } = this.props;
+    if (spinLoading) {
+      return this._onLoadingRender(false, true);
+    }
+    let contextProps = {
+      amapBounds,
+      deptList,
+      deptSelectType,
+      optionPageInfo,
+      selectDeptObj,
+      menuCode,
+      buttonPermissions,
+    };
+    return (
+      <div className={styles.centralizedControl} id="centralizedControl">
+        <ThemeContext.Provider value={{ ...contextProps }}>
+          {this.renderSon()}
+        </ThemeContext.Provider>
+      </div>
+    );
+  }
+}
+
+export default connect(({ global }) => ({
+  menuCode: global?.configure?.menuCode || '',
+  buttonPermissions: global?.configure?.buttonPermissions || [],
+}))(CentralizedControl);

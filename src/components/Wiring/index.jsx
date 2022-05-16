@@ -1,12 +1,12 @@
 import React from 'react';
-import { Topology } from '@topology/core';
+import { Topology } from './node_modules/@topology/core';
 // 图形库
-import { registerNode } from '@topology/core/src/middles';
-import { myShape } from 'node_tianrun/shape';
-import { myAnchors } from 'node_tianrun/anchors';
-import { myIconRect } from 'node_tianrun/iconRect';
-import { myTextRect } from 'node_tianrun/textRect';
-import { register as registerFlow } from '@topology/flow-diagram';
+import { registerNode } from './node_modules/@topology/core/src/middles';
+import { myShape } from './node_modules/node_tianrun/shape';
+import { myAnchors } from './node_modules/node_tianrun/anchors';
+import { myIconRect } from './node_modules/node_tianrun/iconRect';
+import { myTextRect } from './node_modules/node_tianrun/textRect';
+import { register as registerFlow } from './node_modules/@topology/flow-diagram';
 import {
   activityFinal,
   activityFinalIconRect,
@@ -23,10 +23,10 @@ import {
   swimlaneV,
   swimlaneVIconRect,
   swimlaneVTextRect,
-} from '@topology/activity-diagram';
-import { register as registerClass } from '@topology/class-diagram';
-import { register as registerSequence } from '@topology/sequence-diagram';
-import { register as registerChart } from '@topology/chart-diagram';
+} from './node_modules/@topology/activity-diagram';
+import { register as registerClass } from './node_modules/@topology/class-diagram';
+import { register as registerSequence } from './node_modules/@topology/sequence-diagram';
+import { register as registerChart } from './node_modules/@topology/chart-diagram';
 
 import styles from './index.less';
 import controlMainBasePage from '@/base/controlMainBasePage';
@@ -47,6 +47,7 @@ export default class WiringCom extends controlMainBasePage {
   }
 
   onInit = async () => {
+    console.log(this.props);
     await this.canvasRegister();
     await this.initTopology({ ...(this.props.response || {}) });
     if (this.canvasRef) {
@@ -156,7 +157,8 @@ export default class WiringCom extends controlMainBasePage {
       // // 锁定画布 禁止修改
       json.locked = 2;
       // 第一次根据数据渲染
-      this.canvas.open(json);
+      this.canvas.open({ ...json });
+      // this.canvas.open({ ...json, pens: json?.topologyData?.main || [] });
       // 修改背景颜色
       this.canvas.data.bkColor = '#222629';
       // 居中

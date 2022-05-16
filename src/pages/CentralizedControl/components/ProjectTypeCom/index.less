@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  align-items: center;
+  &_slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 24px;
+    color: #898989;
+    font-size: 12px;
+    border: 1px solid hsla(0, 0%, 46.7%, 0.4);
+    cursor: pointer;
+    &:first-child {
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+    }
+    &:last-child {
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+    }
+  }
+  &_activeSlide {
+    color: #fff;
+    background: #18a0fb;
+    border-color: #18a0fb;
+  }
+}

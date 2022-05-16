@@ -1,0 +1,153 @@
+interface toolsHelperProps {
+  name: string[];
+  iconName: string[];
+  iconUni: string[];
+  type: string[];
+}
+
+export const toolsHelper: toolsHelperProps = {
+  name: [
+    '电压互感器',
+    '保险开关',
+    '接地开关-断开',
+    '接地开关-闭合',
+    '刀闸-断开',
+    '刀闸-闭合',
+    '手车式断路器-断开',
+    '手车式断路器-闭合',
+    '固定式断路器-断开',
+    '固定式断路器-闭合',
+    '避雷器',
+    '变压器',
+    '放电间隔',
+    '隔离手车-开位',
+    '隔离手车-合位',
+    '电容器',
+    '电抗器',
+    '接地变',
+    '电压互感器',
+    'SVG',
+    '避雷器2',
+    '告警',
+    '主变1',
+    '主变2',
+    '有载调压变压器上',
+    '有载调压变压器下',
+  ],
+  iconName: [
+    'icondianyahuganqi',
+    'iconbaoxiankaiguan',
+    'iconjiedikaiguan-duankai',
+    'iconjiedikaiguan-bihe',
+    'icondaozha-duankai',
+    'icondaozha-bihe',
+    'iconshoucheshiduanluqi-duankai',
+    'iconshoucheshiduanluqi-bihe',
+    'icongudingshiduanluqi-duankai',
+    'icongudingshiduanluqi-bihe',
+    'iconbileiqi',
+    'iconbianyaqi',
+    'iconfangdianjiange',
+    'icongelishouche-kaiwei',
+    'icongelishouche-hewei',
+    'icondianrongqi',
+    'icondiankangqi',
+    'iconjiedibian',
+    'icondianyahuganqi2',
+    'iconSVG',
+    'iconbileiqi2',
+    'icongaojing',
+    'iconzhubian1',
+    'iconzhubian2',
+    'iconyouzaitiaoyabianyaqishang',
+    'iconyouzaitiaoyabianyaqixia',
+  ],
+  iconUni: [
+    '\ue801',
+    '\ue815',
+    '\ue808',
+    '\ue809',
+    '\ue810',
+    '\ue811',
+    '\ue806',
+    '\ue807',
+    '\ue804',
+    '\ue805',
+    '\ue802',
+    '\ue803',
+    '\ue816',
+    '\ue817',
+    '\ue818',
+    '\ue819',
+    '\ue820',
+    '\ue821',
+    '\ue822',
+    '\ue823',
+    '\ue824',
+    '\ue825',
+    '\ue826',
+    '\ue827',
+    '\ue640',
+    '\ue641',
+  ],
+  type: ['images', 'byq'],
+};
+
+/**
+ * @description: 公用配置
+ * tabel 中 name & code  单独表单中 label & value
+ * src/pages/Sugar/candy/components/leftConfig.tsx:有特殊处理
+ */
+export const commonAttr = [
+  {
+    name: '设备编号',
+    label: '设备编号',
+    code: 'deviceId',
+    id: 'deviceId',
+    isDraw: true,
+    type: 'input',
+    otherAttribute: {
+      rules: [{ required: true, message: '设备编号必须' }],
+      size: 'small',
+      showSearch: true,
+    },
+    response: {
+      getGlobal: true,
+      dicUrl: 'deviceId',
+    },
+  },
+  {
+    name: '点位名称',
+    label: '点位名称',
+    code: 'tagName',
+    id: 'tagName',
+    isDraw: true,
+    type: 'input',
+    otherAttribute: {
+      rules: [{ required: true, message: '点位名称必须' }],
+      showSearch: true,
+    },
+    response: {
+      getGlobal: true,
+      dicUrl: 'tagName',
+    },
+  },
+];
+
+/**
+ * 对齐方式list
+ */
+export const justifyContentOptions = [
+  {
+    label: '左对齐',
+    value: 'start',
+  },
+  {
+    label: '居中对齐',
+    value: 'center',
+  },
+  {
+    label: '两边对齐',
+    value: 'space-between',
+  },
+];

@@ -1,19 +1,18 @@
 import { defineConfig } from 'umi';
 const packageName = require('./package.json').name;
-import routes from "./config/routes";
-import proxy from "./config/proxy";
-import {webpackPlugin} from "./config/webpackPlugin";
+import routes from './config/routes';
+import proxy from './config/proxy';
+import { webpackPlugin } from './config/webpackPlugin';
 
 const { NODE_ENV, TERMINAL_ENV, CLIENT_ENV } = process.env;
 
-const IS_PRODUCTION =  NODE_ENV === 'production';
+const IS_PRODUCTION = NODE_ENV === 'production';
 
 export default defineConfig({
   qiankun: {
-    slave: {
-    },
+    slave: {},
   },
-  antd:{},
+  antd: {},
   dva: {
     hmr: true,
   },
@@ -23,28 +22,78 @@ export default defineConfig({
     antd: true,
     baseNavigator: true,
   },
-  define:{
-    TERMINAL_ENV:TERMINAL_ENV||"SUB",
-    CLIENT_ENV:CLIENT_ENV,
-    "process.env.CLIENT_ENV": CLIENT_ENV
+  define: {
+    TERMINAL_ENV: TERMINAL_ENV || 'SUB',
+    CLIENT_ENV: CLIENT_ENV,
+    'process.env.CLIENT_ENV': CLIENT_ENV,
   },
   alias: {
-    "#": '/src/tool',
+    '#': '/src/tool',
   },
   ignoreMomentLocale: true,
-  mountElementId:`${packageName}`,
+  mountElementId: `${packageName}`,
   routes,
   proxy,
-  base:`/saas/child/${packageName}`,
-  hash:true,
+  base: `/saas/child/${packageName}`,
+  hash: true,
   publicPath: `/saas/child/${packageName}/`, //这里打包地址都要基于主应用的中注册的entry值
   fastRefresh: {},
-  inlineLimit:3000,
-  webpack5:{},
+  inlineLimit: 3000,
+  webpack5: {},
   dynamicImport: {
     loading: '@/components/PageLoading/index',
   },
-  runtimePublicPath:true,
+  links: [
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/iconfont.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/libs/iconfont.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://static.gw-greenenergy.com/typeface/style/topology/iconfont.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_2030495_lggkobhgfy.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_3325292_srmofsbvibm.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_2411184_13sr5lixwqg.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_3325152_03o15e5z3pn8.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_3353895_dbvgnkns4k7.css',
+    },
+  ],
+  runtimePublicPath: true,
   // chunks:['vendors', 'umi',],
   esbuild: {},
   outputPath: `/${packageName}`,

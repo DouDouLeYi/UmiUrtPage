@@ -1,0 +1,479 @@
+import {
+  getMatrixData,
+  getDeviceStatusInfo,
+  getDeptMenuTreeData,
+  getPVString,
+} from '@/services/centralizedControl';
+import { HttpCode } from '#/utils/contacts';
+import emitter from '#/utils/events';
+import message from '#/components/Message';
+
+class Currency {
+  constructor() {
+    this.spinLoading = true;
+    this.mqttConect = false;
+    this.times = null;
+    this.errorMessage = '';
+    this.isMQTT = false;
+    this.deptObj = {}; // 场集合
+    this.assetObj = {}; // 设备集合
+    this.eventObj = {}; // 事件集合
+    this.statusObj = { all: {} }; // 设备状态集合
+    this.controlBoothData = []; // 控制台数据
+    this.controlBoothObj = {}; // 控制台数据
+    this.activeAsset = null; // 选中的设备
+    this.activeControlInfo = {}; // 选中的控制台数据
+    this.defaultActiveControlInfo = {};
+    this.jiDianXianLu = [];
+  }
+
+  setZuChuanData = (list = [], obj, children = []) => {
+    list?.forEach((d) => {
+      const { dataList = [], deviceData = {}, ...rest } = d;
+      const assetNum = d?.assetNum || deviceData?.assetNum;
+      if (assetNum) this.assetObj[assetNum] = { ...rest, ...(deviceData || {}) };
+      if (dataList?.length) obj[assetNum] = {};
+      else obj[assetNum] = assetNum;
+      if (deviceData?.thirdClass === 'E02L1') {
+        children.push(deviceData?.assetNum || '');
+      }
+      if (dataList?.length) this.setZuChuanData(dataList, obj[assetNum], children);
+    });
+  };
+  getDeptZuChuanData = async (params = {}, isMqtt = false) => {
+    const { merge, ...rest } = params;
+    if (!merge) {
+      this.spinLoading = true;
+      this.mqttConect = true;
+      this.errorMessage = '';
+      if (!isMqtt) {
+        this.deptObj = {};
+        this.activeAsset = null;
+        this.assetObj = {};
+        this.eventObj = {};
+      }
+    }
+    let res = await getPVString({ ...rest });
+
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res?.dataList?.forEach((d) => {
+        let deptTotalObj = {},
+          children = [],
+          column = [
+            {
+              dataIndex: 'title',
+              title: '父级设备名称',
+              fixed: 'left',
+              width: 3,
+            },
+          ];
+        d?.deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
+        for (let i = 1; i <= d?.indexNum; i++) {
+          column.push({
+            dataIndex: i,
+            title: `组串${i}`,
+            width: 1,
+          });
+        }
+        const { dataList = [], ...rest } = d;
+        this.deptObj[d?.deptNum] = {
+          ...rest,
+          childObj: { column: column },
+          children,
+          isOpen: true,
+          deptTotalObj,
+          column,
+        };
+        if (dataList?.length)
+          this.setZuChuanData(dataList, this.deptObj[d?.deptNum]?.childObj, children);
+      });
+    } else {
+      this.errorMessage = '请求数据失败';
+    }
+    this.spinLoading = false;
+    this.upData();
+    return { comLoading: this.spinLoading };
+  };
+
+  /**
+   * 获取场列表
+   * @param params 接口入参
+   * @param keyList 集电线路总值计算需要的code
+   * @returns {Promise<{comLoading: boolean}>}
+   */
+  getDeptList = async (
+    params = {},
+    isMqtt = false,
+    keyList = [
+      { label: 'FJ_rated_P', name: '容量', unitName: 'MW', divisor: 1000 },
+      { label: 'FJ_wind_speed', name: '平均风速', unitName: 'm/s', average: true },
+      { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000 },
+      { label: 'FJ_power_day', name: '日发电量', unitName: '万kWh', divisor: 10000 },
+    ],
+  ) => {
+    const { merge = false, ...rest } = params;
+    if (!merge) {
+      this.jiDianXianLu = keyList;
+      this.spinLoading = true;
+      this.mqttConect = true;
+      if (!isMqtt) {
+        this.activeAsset = null;
+        this.deptObj = {};
+        this.assetObj = {};
+        this.eventObj = {};
+      }
+      this.errorMessage = '';
+    }
+    let res = await getMatrixData({ ...rest });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res?.dataList?.forEach((d) => {
+        const { deptDataList = [], deptTotalValue = [], ...rest } = d;
+        if (!deptDataList?.length) return;
+
+        let obj = [],
+          line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
+          deptTotalObj = {};
+        deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
+        deptDataList?.forEach((s) => {
+          const { deviceData = {}, ...assetRest } = s;
+          const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
+            deviceData || {};
+          // 求所有事件↓↓↓↓↓↓↓↓↓↓
+          let eventObj = {};
+          Object.values(this.controlBoothObj || {})?.forEach((con) => {
+            if (con?.groupCode === 'device' && s?.thirdClass === con?.label) {
+              this.controlBoothObj[con?.id].count += 1;
+            }
+          });
+          eventInfo?.forEach((e) => {
+            Object.values(this.controlBoothObj || {})?.forEach((con) => {
+              if (
+                con?.groupCode === 'event' &&
+                `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
+                  `${e?.thirdClass}${e?.workType}`
+              ) {
+                this.controlBoothObj[con?.id].count += 1;
+                if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
+                  this.controlBoothObj.fault.count += 1;
+                }
+              }
+            });
+
+            if (eventObj[e?.workType]) {
+              eventObj[e?.workType].push(e?.id);
+            } else {
+              eventObj[e?.workType] = [e?.id];
+            }
+            this.eventObj[e?.id] = { ...e };
+          });
+          // 求所有事件↑↑↑↑↑↑↑↑↑↑
+          if (assetNum)
+            this.assetObj[assetNum] = {
+              ...assetRest,
+              ...(deviceData || {}),
+              eventObj,
+              isShow: true,
+              isActive: 1,
+              deptName: d?.deptName || '',
+              deptNum: d?.deptNum || '',
+            }; // isActive: 0 未选中    1 正常    2 选中
+          if (!obj?.includes(assetNum)) obj.push(assetNum || '');
+          // 计算总值↓↓↓↓↓↓↓↓↓↓
+          let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
+          keyList?.forEach((k) => {
+            if (theSum[k?.label]) theSum[k?.label].sum += Number(deviceData[k?.label] || 0);
+            else
+              theSum[k?.label] = {
+                sum: Number(deviceData[k?.label] || 0),
+                ...k,
+              };
+          });
+          // 计算总值↑↑↑↑↑↑↑↑↑↑
+          // 算集电线路↓↓↓↓↓↓↓↓↓↓
+          if (jiDianXianLu) {
+            if (line[jiDianXianLu]) {
+              if (line[jiDianXianLu]?.children?.includes(assetNum)) return;
+              line[jiDianXianLu]?.children?.push(assetNum);
+              line[jiDianXianLu].theSum = theSum;
+            } else {
+              line[jiDianXianLu] = {
+                name: jiDianXianLuDesc || '',
+                theSum,
+                isOpen: true,
+                key: jiDianXianLu,
+                children: [assetNum],
+              };
+            }
+          }
+          // 算集电线路↑↑↑↑↑↑↑↑↑↑
+        });
+        // 算场↓↓↓↓↓↓↓↓↓↓
+        if (this.deptObj[d?.deptNum]) {
+          this.deptObj[d?.deptNum].children = [...obj];
+          this.deptObj[d?.deptNum].line = { ...line };
+        } else {
+          this.deptObj[d?.deptNum] = {
+            ...rest,
+            deptTotalObj,
+            children: [...obj],
+            isOpen: true,
+            line,
+          };
+        }
+        // 算场↑↑↑↑↑↑↑↑↑↑
+      });
+    } else {
+      this.errorMessage = '请求数据失败';
+    }
+    this.spinLoading = false;
+    this.upData();
+    return { comLoading: this.spinLoading };
+  };
+
+  setEventTreeObj = (obj = {}) => {
+    const {
+      defaultValue,
+      label = '',
+      groupCode = '',
+      defaultClick,
+      unitName = '',
+      id,
+      leftIcon = '',
+      parentId,
+      deptMenuTreeBodyList = [],
+    } = obj;
+    let count = defaultValue || 0;
+    if (defaultClick) {
+      this.setActiveControlInfo(
+        {
+          key: id || '',
+          value: label || '',
+          unitName,
+          parentId,
+          leftIcon,
+          defaultValue,
+          deptMenuTreeBodyList,
+          groupCode,
+        },
+        false,
+        true,
+      );
+    }
+
+    this.controlBoothObj[obj?.id] = {
+      ...obj,
+      count: Number(count),
+    };
+    obj?.deptMenuTreeBodyList?.forEach((d) => {
+      this.setEventTreeObj(d);
+    });
+  };
+  getDeptMenuTree = async (params = {}) => {
+    this.controlBoothObj = {}; // 控制台数据
+    this.defaultActiveControlInfo = {};
+    this.activeControlInfo = {}; // 选中的控制台数据
+    let res = await getDeptMenuTreeData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      this.controlBoothData = res?.dataList || [];
+      this.controlBoothObj.fault = { count: 0 };
+      res?.dataList?.forEach((d) => {
+        this.setEventTreeObj(d);
+      });
+    } else {
+      message.error(res?.message || '请求控制台数据失败');
+    }
+  };
+
+  /**
+   * 获取设备状态
+   * @param params
+   * @returns {Promise<void>}
+   */
+  getDeviceStatus = async (params = {}) => {
+    this.statusObj = { all: {} }; // 设备状态集合
+    let res = await getDeviceStatusInfo(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res?.dataList?.forEach((d) => {
+        this.statusObj[d?.deptNum] = {};
+        d?.deptData?.forEach((s) => {
+          let statusObj = {},
+            count = 0;
+          s?.stateData?.forEach((t) => {
+            statusObj[t?.status] = { ...t };
+            count += t?.count || 0;
+          });
+          this.statusObj[d?.deptNum][s?.assetType] = { ...s, statusObj, count };
+          if (!this.statusObj.all[s?.assetType])
+            this.statusObj.all[s?.assetType] = { ...s, statusObj, count };
+          else {
+            s?.stateData?.forEach((t) => {
+              this.statusObj.all[s?.assetType].statusObj[t?.status].count += t?.count || 0;
+              this.statusObj.all[s?.assetType].count += t?.count || 0;
+            });
+          }
+        });
+      });
+    } else {
+      message.error(res?.message || '请求设备状态数据失败');
+    }
+    return this.statusObj;
+  };
+}
+
+// 设置选中的设备
+Currency.prototype.setActiveAsset = function (slide = {}) {
+  if (this.activeAsset?.assetNum === slide?.assetNum || !slide) this.activeAsset = null;
+  else this.activeAsset = { ...slide };
+  this.upData();
+};
+
+// 恢复设备状态
+Currency.prototype.initAsset = function () {
+  Object.keys(this.assetObj)?.forEach((a) => {
+    this.assetObj[a].isShow = true;
+    this.assetObj[a].isActive = 1;
+  });
+};
+
+// 设置控制台选中数据
+Currency.prototype.setActiveControlInfo = function (obj = {}, del = false, init = false) {
+  if (del) delete this.activeControlInfo[obj?.key];
+  else this.activeControlInfo[obj?.key] = obj;
+  if (init) this.defaultActiveControlInfo[obj?.key] = obj;
+};
+
+Currency.prototype.setState = function (obj = {}) {
+  Object.keys(obj || {})?.forEach((o) => {
+    this[o] = obj[o] || null;
+  });
+  this.upData();
+};
+
+// 通知更新数据
+Currency.prototype.upData = function () {
+  emitter.emit('onDeptDatas');
+};
+
+Currency.prototype.monitorMqtt = function (res = [], topic) {
+  if (!this.mqttConect) return;
+  // 更新数据
+  switch (topic) {
+    case 'alertMessage': // 事件信息
+      res?.forEach((n) => {
+        const { assetNum = '', id = '', workType = '', thirdClass = '', eliminateStatus = '' } = n;
+        const isEliminateStatus = eliminateStatus === 'eliminate';
+        if (assetNum && this.assetObj[assetNum]) {
+          Object.values(this.controlBoothObj)?.forEach((c) => {
+            if (workType === 'limitRun' && c?.label === workType) {
+              if (this.eventObj[id] && isEliminateStatus) {
+                this.controlBoothObj[c?.id].count -= 1;
+                delete this.eventObj[id];
+              } else if (!this.eventObj[id] && !isEliminateStatus) {
+                this.controlBoothObj[c?.id].count += 1;
+                this.eventObj[id] = { ...n };
+              }
+            }
+            if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
+              if (this.eventObj[id] && isEliminateStatus) {
+                this.controlBoothObj[c?.id].count -= 1;
+                this.controlBoothObj[c?.parentId].count -= 1;
+                delete this.eventObj[id];
+              } else if (!this.eventObj[id] && !isEliminateStatus) {
+                this.controlBoothObj[c?.id].count += 1;
+                this.controlBoothObj[c?.parentId].count += 1;
+                this.eventObj[id] = { ...n };
+              }
+            }
+          });
+
+          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && isEliminateStatus) {
+            this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
+              workType
+            ]?.filter((e) => e !== id);
+          } else if (
+            !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            !isEliminateStatus
+          ) {
+            this.assetObj[assetNum].eventObj[workType]
+              ? this.assetObj[assetNum].eventObj[workType].push(id)
+              : (this.assetObj[assetNum].eventObj[workType] = [id]);
+          }
+        }
+      });
+      break;
+    case 'assetMessage': // 其他状态信息
+      res?.forEach((n) => {
+        const { assetNum = '', deptNum = '', label = '', value = '' } = n;
+        if (assetNum && this.assetObj[assetNum]) {
+          if (
+            this.assetObj[assetNum]?.jiDianXianLu &&
+            this.jiDianXianLu?.filter((j) => j?.label === label)?.length
+          ) {
+            this.deptObj[this.assetObj[assetNum]?.deptNum].line[
+              this.assetObj[assetNum]?.jiDianXianLu
+            ].theSum[label].sum -= this.assetObj[assetNum][label];
+            this.deptObj[this.assetObj[assetNum]?.deptNum].line[
+              this.assetObj[assetNum]?.jiDianXianLu
+            ].theSum[label].sum += Number(value || 0);
+          }
+          this.assetObj[assetNum][label] = value || '';
+          if (label === 'status') this.assetObj[assetNum].statusDesc = n?.description || '';
+        } else if (deptNum && this.deptObj[deptNum]) {
+          if (!this.deptObj[deptNum].deptTotalObj[label]) return;
+          // 场站
+          this.deptObj[deptNum].deptTotalObj[label].val = value || '';
+        }
+      });
+      break;
+    case 'statusCount': // 状态
+      res?.forEach((n) => {
+        if (!this.statusObj[n?.deptNum]) return;
+        n?.dataList?.forEach((d) => {
+          if (!this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode]) return;
+          this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count -=
+            this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count || 0;
+          this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);
+          this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count = d?.count || 0;
+        });
+      });
+      break;
+  }
+  if (this.isMQTT) return;
+  this.isMQTT = true;
+  this.times = setTimeout(() => {
+    this.upData();
+    this.isMQTT = false;
+    clearTimeout(this.times);
+    this.times = null;
+  }, 500);
+};
+
+Currency.prototype.destroy = function () {
+  this.spinLoading = true;
+  this.mqttConect = false;
+  this.errorMessage = '';
+  this.deptObj = {}; // 场集合
+  this.assetObj = {}; // 设备集合
+  this.eventObj = {}; // 事件集合
+  this.statusObj = { all: {} }; // 设备状态集合
+  this.controlBoothData = []; // 控制台数据
+  this.controlBoothObj = {}; // 控制台数据
+  this.activeAsset = null; // 选中的设备
+  this.activeControlInfo = {};
+  this.defaultActiveControlInfo = {};
+  this.jiDianXianLu = [];
+  this.times = null;
+  this.isMQTT = false;
+
+  clearTimeout(this.times);
+};
+
+Currency.getInstance = (function () {
+  let instance;
+  return function () {
+    instance = instance ? instance : new Currency();
+    return instance;
+  };
+})();
+
+export const currency = Currency.getInstance();

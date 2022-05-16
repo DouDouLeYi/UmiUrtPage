@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
 import { Tooltip } from 'antd';
 import style from './index.less';
+import { useSetState } from 'ahooks';
+import { ThemeContext } from '@/pages/CentralizedControl/helper';
 
 /**
  *
@@ -9,7 +11,19 @@ import style from './index.less';
  */
 export default function ToolTipHoc(WarpComComponent, styles) {
   return function HOCComponent(props) {
-    const { val = {}, width, height, singelShow, isShowFloat = true, color = '#323539' } = props;
+    const [state, setState] = useSetState({
+      a: 1,
+    });
+    const contextValue = React.useContext(ThemeContext);
+    const {
+      val = {},
+      width,
+      height,
+      singelShow,
+      isShowFloat = true,
+      color = '#323539',
+      popupContainer,
+    } = props;
     const wrapRef = useRef();
     //浮窗渲染
     const titleRender = () => {
@@ -23,10 +37,16 @@ export default function ToolTipHoc(WarpComComponent, styles) {
     const warpRender = () => {
       return (
         <div className={styles.container} style={{ width: `${width}px`, height: `${height}px` }}>
-          <WarpComComponent {...props} ref={wrapRef} />
+          <WarpComComponent {...props} {...contextValue} ref={wrapRef} />
         </div>
       );
     };
+    React.useEffect(() => {
+      setState({
+        a: state.a++,
+      });
+    }, []);
+
     //矩阵块渲染
     const contentRender = () => {
       if (isShowFloat) {
@@ -36,7 +56,7 @@ export default function ToolTipHoc(WarpComComponent, styles) {
             color={color} //背景色
             overlayClassName={style.overtooltip} //类名显示
             getPopupContainer={(triggerNode) =>
-              document.getElementById('tooltip') ?? triggerNode.parentNode
+              popupContainer ? popupContainer : triggerNode.parentNode
             } //是浮窗显示于父节点
             destroyTooltipOnHide={true} //关闭销毁元素
           >
