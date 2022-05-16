@@ -100,6 +100,7 @@ class Voice {
 
   // 播放语音
   add(list = []) {
+    console.log('数据', list);
     if (!list?.length) return;
     if (!this.speakList.size) {
       this.ready({ ...list[0] });
@@ -219,6 +220,7 @@ Voice.prototype.connectWebSocket = function () {
 
 // websocket接收数据的处理
 Voice.prototype.result = function (resultData) {
+  console.log('接收到的数据', resultData);
   let jsonData = JSON.parse(resultData);
   // 合成失败
   if (jsonData.code !== 0) {
@@ -228,6 +230,7 @@ Voice.prototype.result = function (resultData) {
     return;
   }
   let res = transWorker.transToAudioData(jsonData.data.audio);
+  console.log('转换后的数据', res);
   this.audioData.push(...res);
 
   if (jsonData.code === 0 && jsonData.data.status === 2) {
