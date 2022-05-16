@@ -8,9 +8,9 @@ const ERR_CODE = {
 };
 
 const TOKEN_CHECK = {
-  CLIENT_ID: '2ek0HoTMvSdv6dHwP48GgnD6', // 必须参数，应用的 API Key；
-  CLIENT_SECRET: 'yjo4nGOwA7UP7CFmGNhky55idYGx2P9D', // 必须参数，应用的 Secret Key;
-  GRANT_TYPE: 'client_credentials', // 必须参数，固定为“client_credentials”
+  client_id: '2ek0HoTMvSdv6dHwP48GgnD6', // 必须参数，应用的 API Key；
+  client_secret: 'yjo4nGOwA7UP7CFmGNhky55idYGx2P9D', // 必须参数，应用的 Secret Key;
+  grant_type: 'client_credentials', // 必须参数，固定为“client_credentials”
 };
 class Voice {
   constructor() {
@@ -29,6 +29,8 @@ class Voice {
     this.speakSlide = {};
     this.callBack = null;
     this.source = null;
+    this.token = null;
+    this.count = 0;
   }
 
   // 修改录音听写状态
@@ -40,6 +42,9 @@ class Voice {
   destory() {
     this.resetAudio();
     this.clearCallBack();
+    this.speakList.clear();
+    this.count = 0;
+    this.token = null;
   }
 
   // 设置回调函数
@@ -80,8 +85,18 @@ class Voice {
   // 播放语音
   add(list = []) {
     console.log('数据', list);
+    if (this.count === 0) {
+      // token 获取
+      this.getToken();
+    }
     if (list && list?.length === 0) return;
-    this.ready({ ...list[0] }); // {text: '', id: ''}
+    if (!this.speakList.size) {
+      this.ready({ ...list[0] });
+    }
+    // 保存数据来源
+    _.map(list || [], (_t) => {
+      this.speakList.set(_t?.text, { ..._t });
+    });
   }
 
   stopSound() {
@@ -89,12 +104,27 @@ class Voice {
   }
 
   playSound() {
+    this.setStatus('play');
     // source is global so we can call .stop() later.
     this.source = this.audioContext.createBufferSource();
     this.source.buffer = this.audioBuffer;
     this.source.loop = false;
     this.source.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
+    this.source.onended = (event) => {
+      if (this.status === 'play') {
+        return;
+      }
+      this.setStatus('end');
+      // 语音播放结束
+      if (event.type === 'ended') {
+        this.speakList.delete(this.speakSlide?.text);
+        this.speakSlide = {};
+        if (this.speakList.size) {
+          this.ready([...this.speakList.values()][0]);
+        }
+      }
+    };
   }
 }
 
@@ -137,13 +167,35 @@ Voice.prototype.audioStop = function () {
   }
 };
 
+Voice.prototype.dealformData = function (params) {
+  let formData = new URLSearchParams();
+  Object.keys(params).forEach((key) => {
+    formData.append(key, params[key]);
+  });
+  return formData;
+};
+
+Voice.prototype.getToken = function () {
+  const xhr = new XMLHttpRequest();
+  const _that = this;
+  xhr.open('POST', 'https://openapi.baidu.com/oauth/2.0/token', true);
+  xhr.responseType = 'json';
+  xhr.onload = function (e) {
+    _that.token = e.target?.response && e.target.response?.access_token; // this.response is an ArrayBuffer.
+    _that.count++;
+  };
+  xhr.onerror = function () {};
+  xhr.onloadstart = function (e) {};
+  xhr.onreadystatechange = function (e) {};
+  xhr.send(_that.dealformData(TOKEN_CHECK));
+};
+
 // 请求参数构造
 Voice.prototype.loadBufferSound = function () {
-  const formData = new URLSearchParams();
   // https://ai.baidu.com/ai-doc/SPEECH/Qk38y8lrl#post%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89
   const params = {
     tex: encodeURI(this.text),
-    tok: '24.55c7742b32115dc6dbc029e830fcaac2.2592000.1654742192.282335-26194427', // TODO 校验时效性
+    tok: this.token || '24.e10dd438af6c73161148ec1ea92d7eba.2592000.1655267802.282335-26194427', // token
     cuid: '12345postman',
     ctp: '1', // 客户端类型选择，web端填写固定值1
     lan: 'zh', // 固定值zh。语言选择,目前只有中英文混合模式，填写固定值zh
@@ -154,9 +206,6 @@ Voice.prototype.loadBufferSound = function () {
     aue: this.aueType, // 3为mp3格式(默认)； 4为pcm-16k；5为pcm-8k；6为wav（内容同pcm-16k）
   };
 
-  Object.keys(params).forEach((key) => {
-    formData.append(key, params[key]);
-  });
   const xhr = new XMLHttpRequest();
   const _that = this;
   xhr.open('POST', 'https://tsn.baidu.com/text2audio', true);
@@ -170,7 +219,7 @@ Voice.prototype.loadBufferSound = function () {
     _that.callBack && _that.callBack(_that.speakSlide);
   };
   xhr.onreadystatechange = function (e) {};
-  xhr.send(formData);
+  xhr.send(_that.dealformData(params));
 };
 
 Voice.prototype.bufferToBase64 = function (buffer) {
@@ -197,6 +246,11 @@ Voice.prototype.base64ToBuffer = function (basecode) {
 Voice.prototype.audioPlay = function (arrayBuffer) {
   if (this.isMute) {
     // 静音
+    this.speakList.delete(this.speakSlide?.text);
+    this.speakSlide = {};
+    if (this.speakList.size) {
+      this.ready([...this.speakList.values()][0]);
+    }
     return;
   }
   const base64String = this.bufferToBase64(arrayBuffer);
@@ -207,7 +261,6 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
       _that.audioBuffer = buffer;
-      _that.stopSound();
       _that.playSound();
     },
     function (e) {
