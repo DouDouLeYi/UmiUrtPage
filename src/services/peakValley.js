@@ -42,6 +42,11 @@ export async function getTimeTableApi(params) {
       time_table: '场站一',
       choose_time: moment(),
     },
+    {
+      id: '2',
+      time_table: '场站二',
+      choose_time: moment(),
+    },
   ];
   return new Promise((resolve) => {
     setTimeout(() => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Select, Space, message, Spin } from 'antd';
+import { Button, Select, Space, message, Spin, Divider } from 'antd';
 // @ts-ignore
 import { getStationList, getTimeTableApi } from '@/services/peakValley';
 import TableList from './components/TableList';
@@ -84,7 +84,8 @@ const PeakValley: React.FC = () => {
       <div className={styles.content}>
         <div className={styles.content_parmars}>参数设定</div>
         <div className={styles.timeTable}>
-          <TableList title="时区表" list={tableData} columns={columns} />
+          <TableList title="时区表" list={tableData} columns={columns} mode="view" />
+          <Divider type="vertical" style={{ margin: '0 20px', height: '100%' }} />
         </div>
       </div>
     );

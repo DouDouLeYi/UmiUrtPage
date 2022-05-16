@@ -7,8 +7,9 @@ import { PlusCircleOutlined, MinusCircleOutlined, LeftOutlined } from '#/utils/a
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import type { RecordType, tableType } from './helper';
 import styles from './index.less';
+import moment from 'moment';
 
-const TableList: React.FC<tableType> = ({ title, list, columns }) => {
+const TableList: React.FC<tableType> = ({ title, list, columns, mode = 'view' }) => {
   const [removeIds, setRemoveIds] = useState([]);
   const [dataList, setDataList] = useState(list);
   const [form] = Form.useForm();
@@ -62,7 +63,7 @@ const TableList: React.FC<tableType> = ({ title, list, columns }) => {
     const { column, rowIndex = 0 } = record;
     const field = allData[rowIndex];
     const rowData = dataList[rowIndex];
-    if (column.code === 'operationDel') {
+    if (column.code === 'operationDel' && mode === 'edit') {
       return (
         <MinusCircleOutlined
           className={styles.deleteBtn}
@@ -77,7 +78,7 @@ const TableList: React.FC<tableType> = ({ title, list, columns }) => {
         />
       );
     }
-    if (column.editing) {
+    if (column.editing && mode === 'edit') {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
@@ -85,6 +86,8 @@ const TableList: React.FC<tableType> = ({ title, list, columns }) => {
           </Form.Item>
         </div>
       );
+    } else if (column.type === 'date') {
+      return <div>{moment(rowData[column.code]).format('MM月DD日')}</div>;
     } else {
       return <div>{rowData[column.code]}</div>;
     }
@@ -115,10 +118,12 @@ const TableList: React.FC<tableType> = ({ title, list, columns }) => {
                       },
                     }}
                   />
-                  <div className={styles.add} onClick={addOne}>
-                    <PlusCircleOutlined />
-                    <div style={{ marginLeft: '10px' }}>新建</div>
-                  </div>
+                  {mode === 'edit' ? (
+                    <div className={styles.add} onClick={addOne}>
+                      <PlusCircleOutlined />
+                      <div style={{ marginLeft: '10px' }}>新建</div>
+                    </div>
+                  ) : null}
                 </React.Fragment>
               );
             }}

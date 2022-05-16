@@ -14,7 +14,7 @@ export interface RecordType {
 export interface tableType {
   title: string;
   list: any[];
-  // mode: 'view' | 'edit';
+  mode: 'view' | 'edit';
   columns: RecordType['column'][];
 }
 export const columns = [
