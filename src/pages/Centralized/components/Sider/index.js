@@ -7,7 +7,7 @@ import emitter from '#/utils/events';
 import SlideInModal from '@/pages/Centralized/components/SlideIn';
 import FaultModal from '@/pages/Centralized/components/FaultModal';
 import { connect } from 'dva';
-import { voice } from '@/utils/voice';
+import { voice } from '@/utils/NewVoice';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { statistical } from '@/utils/statistical';

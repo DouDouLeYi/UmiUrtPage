@@ -172,7 +172,7 @@ Voice.prototype.audioStop = function () {
     try {
       this.bufferSource.stop();
     } catch (e) {
-      // console.log(e)
+      //
     }
   }
 };
