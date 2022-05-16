@@ -450,7 +450,7 @@ export class UserConfig {
       height: this.mainReact.height,
       locked: 10,
       lineDash: [5, 5],
-      color: context === 'edit' ? '#f8e71c' : 'transparent',
+      color: context === 'edit' ? '#f8e71c' : 'transparent', //transparent
     };
   }
   onPenTopologyData(id: string = 'main') {
@@ -472,6 +472,15 @@ export class UserConfig {
         // @ts-ignore
         pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
       });
+      if (this.currentId === 'main' && this.mainReact.width === 0) {
+        const { width, height, x, y } = this.topology?.getRect() as {
+          width: 0;
+          height: 0;
+          x: 0;
+          y: 0;
+        };
+        this.mainReact = { width, height, x, y };
+      }
       if (this.context === 'edit') {
         this?.topology?.centerView();
         this.rightForceUpdate();
@@ -479,10 +488,8 @@ export class UserConfig {
         this?.topology?.fitView(!this.isFistFlag, 10);
       }
       this.isFistFlag = false;
-      if (this.context === 'preview' && this.mainReact.width === 0) {
+      if (this.context === 'preview') {
         // @ts-ignore
-        const { width, height, x, y } = this.topology?.getRect();
-        this.mainReact = { width, height, x, y };
         this?.topology?.fitView(true, 10);
       }
     } catch (e) {}
