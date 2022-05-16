@@ -10,8 +10,6 @@ interface IAppProps {
 
 const Handle: React.FunctionComponent<IAppProps> = (props) => {
   const { style, statusKey = 'status', handelType } = props;
-  console.log(handelType);
-
   return (
     <div className={styles.handlewrap} style={{ ...style }}>
       <Image

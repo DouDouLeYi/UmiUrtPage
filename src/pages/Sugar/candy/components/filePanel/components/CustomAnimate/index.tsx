@@ -101,9 +101,7 @@ const CustomAnimate = (props, ref: any) => {
             <Colorpicker
               color={item.initialColor || ''}
               inputWidth={'100%'}
-              onChange={(c: string) => {
-                console.log(c);
-              }}
+              onChange={(c: string) => {}}
             />
           </Form.Item>
         );

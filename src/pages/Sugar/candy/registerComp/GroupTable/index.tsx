@@ -11,13 +11,9 @@ interface GroupTableProps {
 
 const GroupTable = (props: GroupTableProps) => {
   const { showTableHeader } = props;
-  console.log(showTableHeader);
-
   const [dataSource, setDataSource] = useState<objDataType[]>([]);
 
   useEffect(() => {
-    console.log('执行');
-
     setDataSource(tempDataSource);
   }, [Math.random()]);
 

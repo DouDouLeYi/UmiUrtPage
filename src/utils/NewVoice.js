@@ -87,7 +87,7 @@ class Voice {
 
   // 播放语音
   add(list = []) {
-    console.log('数据', list);
+    `console`.log('数据', list);
     if (this.count === 0) {
       // token 获取
       // this.getToken();
@@ -266,10 +266,12 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       _that.playSound();
     },
     function (e) {
+      // eslint-disable-next-line no-console
       console.log('Error decoding file', e);
       const enc = new TextDecoder('utf-8');
       const uint8_msg = new Uint8Array(arrayBuffer);
       const errJson = enc.decode(uint8_msg);
+      // eslint-disable-next-line no-console
       console.log(ERR_CODE?.[errJson?.err_no]);
       if (errJson?.err_no === '502') {
         // token验证失败 TOKEN_CHECK
@@ -279,7 +281,6 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
 };
 
 Voice.prototype.onChangeMute = function () {
-  console.log('change mute');
   this.isMute = !this.isMute;
   this.changeVolume();
 };

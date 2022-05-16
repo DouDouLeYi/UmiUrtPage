@@ -206,7 +206,6 @@ Voice.prototype.connectWebSocket = function () {
       clearTimeout(this.playTimeout);
       this.setStatus('errorTTS');
       // alert('WebSocket报错，请f12查看详情');
-      console.error(`详情查看：${encodeURI(url.replace('wss:', 'https:'))}`);
     };
     ttsWS.onclose = () => {
       if (this.audioData?.length) {
@@ -223,7 +222,6 @@ Voice.prototype.result = function (resultData) {
   // 合成失败
   if (jsonData.code !== 0) {
     // alert(`合成失败: ${jsonData.code}:${jsonData.message}`);
-    console.error(`${jsonData.code}:${jsonData.message}`);
     this.resetAudio();
     return;
   }

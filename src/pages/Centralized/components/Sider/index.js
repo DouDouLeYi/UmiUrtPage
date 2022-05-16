@@ -611,7 +611,6 @@ class CebSider extends controlMainBasePage {
     }
     this._curruntAssetNum_ = fanId;
     this._temporaryDeviceData = {};
-    console.log(deviceKey);
     deviceKey.length !== 0 && this.getRealTime(fanId, e, updateObj);
   }
 

@@ -17,6 +17,7 @@ module.exports = {
     'no-return-assign': 'off',
     'no-underscore-dangle': 'off',
     "camelcase": 'off',
+    "no-console":"error",
     "max-classes-per-file": 'off',
     'no-use-before-define': 'off',
     'no-plusplus': 'off',

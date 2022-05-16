@@ -215,13 +215,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
             </Form.Item>
           )}
           <Form.Item label="动画颜色" name="animateColor">
-            <Colorpicker
-              color={'#ee3f4d'}
-              inputWidth={'100%'}
-              onChange={(c: string) => {
-                console.log(c);
-              }}
-            />
+            <Colorpicker color={'#ee3f4d'} inputWidth={'100%'} onChange={(c: string) => {}} />
           </Form.Item>
           <Form.Item label="动画速度" name="animateSpan">
             <Slider defaultValue={1} max={5} />
