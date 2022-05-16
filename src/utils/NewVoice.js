@@ -1,3 +1,5 @@
+import _ from 'lodash';
+
 const ERR_CODE = {
   500: '不支持输入',
   501: '输入参数不正确',
@@ -87,7 +89,7 @@ class Voice {
     console.log('数据', list);
     if (this.count === 0) {
       // token 获取
-      this.getToken();
+      // this.getToken();
     }
     if (list && list?.length === 0) return;
     if (!this.speakList.size) {
@@ -112,9 +114,6 @@ class Voice {
     this.source.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
     this.source.onended = (event) => {
-      if (this.status === 'play') {
-        return;
-      }
       this.setStatus('end');
       // 语音播放结束
       if (event.type === 'ended') {

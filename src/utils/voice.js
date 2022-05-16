@@ -100,7 +100,6 @@ class Voice {
 
   // 播放语音
   add(list = []) {
-    console.log('数据', list);
     if (!list?.length) return;
     if (!this.speakList.size) {
       this.ready({ ...list[0] });
