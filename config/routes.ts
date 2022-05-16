@@ -22,7 +22,6 @@ export default [
         path: '/powerDistributionConfig',
         title: '变配电配置',
         component: '@/pages/TransformerDistribution/index',
-
       },
       {
         path: '/powerDistributionConfig/draw',
@@ -84,6 +83,11 @@ export default [
         component: '@/pages/CentralizedControl/index',
         title: '集中监控',
       }, // 集中监控
+      {
+        path: '/EnergyStoragePeakValley',
+        component: '@/pages/PeakValley/index',
+        title: '尖峰平谷时段配置',
+      }, // 尖峰平谷时段配置
       { path: '/404', component: './404' },
     ],
   },
