@@ -87,7 +87,6 @@ class Voice {
 
   // 播放语音
   add(list = []) {
-    `console`.log('数据', list);
     if (this.count === 0) {
       // token 获取
       // this.getToken();
