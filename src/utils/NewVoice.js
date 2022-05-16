@@ -33,6 +33,7 @@ class Voice {
     this.source = null;
     this.token = null;
     this.count = 0;
+    this.gainNode = null;
   }
 
   // 修改录音听写状态
@@ -101,6 +102,14 @@ class Voice {
     });
   }
 
+  changeVolume() {
+    if (this.isMute) {
+      this.gainNode.gain.value = 0;
+    } else {
+      this.gainNode.gain.value = 1;
+    }
+  }
+
   stopSound() {
     this.audioStop();
   }
@@ -111,7 +120,10 @@ class Voice {
     this.source = this.audioContext.createBufferSource();
     this.source.buffer = this.audioBuffer;
     this.source.loop = false;
-    this.source.connect(this.audioContext.destination);
+    this.gainNode = this.audioContext.createGain(); //调节音量、
+    this.source.connect(this.gainNode);
+    this.changeVolume();
+    this.gainNode.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
     this.source.onended = (event) => {
       this.setStatus('end');
@@ -243,15 +255,6 @@ Voice.prototype.base64ToBuffer = function (basecode) {
 
 // 音频播放
 Voice.prototype.audioPlay = function (arrayBuffer) {
-  if (this.isMute) {
-    // 静音
-    this.speakList.delete(this.speakSlide?.text);
-    this.speakSlide = {};
-    if (this.speakList.size) {
-      this.ready([...this.speakList.values()][0]);
-    }
-    return;
-  }
   const base64String = this.bufferToBase64(arrayBuffer);
   const audioFromString = this.base64ToBuffer(base64String);
   const _that = this;
@@ -278,6 +281,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
 Voice.prototype.onChangeMute = function () {
   console.log('change mute');
   this.isMute = !this.isMute;
+  this.changeVolume();
 };
 
 export const voice = Voice.getInstance();
