@@ -147,15 +147,18 @@ class Currency {
           });
           eventInfo?.forEach((e) => {
             Object.values(this.controlBoothObj || {})?.forEach((con) => {
-              if (
-                con?.groupCode === 'event' &&
-                `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
+              if (con?.groupCode === 'event') {
+                if (
+                  `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
                   `${e?.thirdClass}${e?.workType}`
-              ) {
-                this.controlBoothObj[con?.id].count += 1;
-                this.controlBoothObj[con?.parentId].count += 1;
-                if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
-                  this.controlBoothObj.fault.count += 1;
+                ) {
+                  this.controlBoothObj[con?.id].count += 1;
+                  this.controlBoothObj[con?.parentId].count += 1;
+                  if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
+                    this.controlBoothObj.fault.count += 1;
+                  }
+                } else if (!con?.deptMenuTreeBodyList?.length && con?.label === e?.workType) {
+                  this.controlBoothObj[con?.id].count += 1;
                 }
               }
             });
