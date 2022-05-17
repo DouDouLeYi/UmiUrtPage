@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Select, Space, message, Spin, Divider } from 'antd';
+import SettingParmars from './components/SettingParmars';
+import InstructionsModal from './components/InstructionsModal';
+import type { stationListType } from './helper';
 // @ts-ignore
 import { getStationList, getTimeTableApi } from '@/services/peakValley';
-import TableList from './components/TableList';
-import { EmptyRender } from '#/base/TMainBasePage';
-import type { stationListType } from './helper';
-import { columns } from './components/TableList/helper';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import styles from './index.less';
@@ -16,7 +15,9 @@ const PeakValley: React.FC = () => {
   const [selectChilren, setSelectChlidren] = useState<stationListType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [staionLoading, setStaionLoading] = useState<boolean>(false);
-  const [tableData, setTableData] = useState<any[]>([]);
+  const [timeZoneList, setTimeZoneList] = useState<any[]>([]);
+  const [timeInterval, setTimeInterval] = useState<any[]>([]);
+
   const onFetchStation = async () => {
     setStaionLoading(true);
     const data = await getStationList();
@@ -41,9 +42,12 @@ const PeakValley: React.FC = () => {
     const res = await getTimeTableApi(parmars);
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setTableData(res.list);
+      setTimeZoneList(res.list);
+      setTimeInterval(res.timeTable);
     } else {
       message.error(res?.message || '请求失败');
+      setTimeZoneList([]);
+      setTimeInterval([]);
     }
   };
 
@@ -69,27 +73,7 @@ const PeakValley: React.FC = () => {
       width: 150,
     },
   ];
-  const renderContent = () => {
-    if (loading) {
-      return (
-        <div className={styles.loading}>
-          <Spin />
-        </div>
-      );
-    }
-    if ((tableData ?? []).length === 0) {
-      return <EmptyRender isBorder={false} isDack message={'暂无数据'} />;
-    }
-    return (
-      <div className={styles.content}>
-        <div className={styles.content_parmars}>参数设定</div>
-        <div className={styles.timeTable}>
-          <TableList title="时区表" list={tableData} columns={columns} mode="view" />
-          <Divider type="vertical" style={{ margin: '0 20px', height: '100%' }} />
-        </div>
-      </div>
-    );
-  };
+
   return (
     <div className={styles.container}>
       <div className={styles.title}>尖峰谷平时段配置</div>
@@ -119,10 +103,22 @@ const PeakValley: React.FC = () => {
         </Space>
         <Space>
           <Button style={{ color: '#18A0FB', border: '#18A0FB 1px solid' }}>操作记录</Button>
-          <Button type="primary">下发指令</Button>
+          <Button
+            type="primary"
+            onClick={() =>
+              InstructionsModal.show({ loading, timeZoneList, timeInterval, mode: 'edit' })
+            }
+          >
+            下发指令
+          </Button>
         </Space>
       </div>
-      {renderContent()}
+      <SettingParmars
+        loading={loading}
+        timeZoneList={timeZoneList}
+        timeInterval={timeInterval}
+        mode="view"
+      />
     </div>
   );
 };

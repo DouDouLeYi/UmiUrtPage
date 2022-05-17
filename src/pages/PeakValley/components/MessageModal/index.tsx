@@ -1,0 +1,91 @@
+import React, { useEffect, useState } from 'react';
+import { Modal, Space, Button } from 'antd';
+// @ts-ignore
+import TRNotification from '#/utils/notification';
+import { ExclamationCircleOutlined } from '#/utils/antdIcons';
+import styles from './index.less';
+interface messageModalProps {
+  onPress: () => void;
+  onOk: Function;
+  message: string;
+}
+const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) => {
+  const [visible, setVisible] = useState(false); // modal
+  useEffect(() => {
+    setVisible(true);
+  }, []);
+  const _onCancel = () => {
+    setVisible(false);
+    onPress();
+  };
+  const _onOk = () => {
+    onOk && onOk();
+    _onCancel();
+  };
+  return (
+    <Modal
+      visible={visible}
+      centered={true}
+      bodyStyle={{
+        backgroundColor: '#3A3A3A',
+        color: '#fff',
+        padding: '24px',
+        borderRadius: '6px',
+      }}
+      onCancel={_onCancel}
+      onOk={_onOk}
+      footer={false}
+      width={408}
+    >
+      <div className={styles.messageContainer}>
+        <div className={styles.message}>
+          <ExclamationCircleOutlined className={styles.icon} />
+          <div style={{ marginLeft: '20px', color: '#ffffff' }}>{message}</div>
+        </div>
+        <div className={styles.footer}>
+          <Space>
+            <Button onClick={_onCancel}>取消</Button>
+            <Button type="primary" onClick={_onOk}>
+              确认
+            </Button>
+          </Space>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+class Message {
+  __key__ = '';
+  show = (onOk: Function, message) => {
+    if (this.__key__ !== '') {
+      return;
+    }
+    this.__key__ = String(Date.now());
+    TRNotification.add({
+      key: this.__key__,
+      content: (
+        <MessageModal
+          onOk={onOk}
+          message={message}
+          onPress={() => {
+            TRNotification.remove(this.__key__);
+            this.__key__ = '';
+          }}
+        />
+      ),
+      duration: null,
+      dismiss: this.dismiss,
+    });
+  };
+  dismiss = (clear: boolean) => {
+    if (clear) {
+      TRNotification.clear();
+    } else {
+      TRNotification.remove(this.__key__);
+    }
+    this.__key__ = '';
+  };
+}
+const message = new Message();
+export default message;

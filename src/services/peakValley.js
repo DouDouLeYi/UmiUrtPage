@@ -31,7 +31,7 @@ export async function getStationList(params) {
         message: '请求正常',
         list: list,
       });
-    }, 1000);
+    }, 200);
   });
 }
 
@@ -39,13 +39,51 @@ export async function getTimeTableApi(params) {
   const list = [
     {
       id: '1',
-      time_table: '场站一',
+      time_table: '时段表1',
       choose_time: moment(),
     },
     {
       id: '2',
-      time_table: '场站二',
+      time_table: '时段表2',
       choose_time: moment(),
+    },
+  ];
+  const timeTable = [
+    {
+      id: '1',
+      name: '时段表1',
+      list: [
+        {
+          id: '1',
+          rate: '尖',
+          time: '',
+          electrovalence: 0.5,
+        },
+        {
+          id: '2',
+          rate: '峰',
+          time: '',
+          electrovalence: 0.6,
+        },
+      ],
+    },
+    {
+      id: '2',
+      name: '时段表2',
+      list: [
+        {
+          id: '3',
+          rate: '谷',
+          time: '',
+          electrovalence: 0.6,
+        },
+        {
+          id: '4',
+          rate: '平',
+          time: '',
+          electrovalence: 0.6,
+        },
+      ],
     },
   ];
   return new Promise((resolve) => {
@@ -54,7 +92,8 @@ export async function getTimeTableApi(params) {
         statusCode: HttpCode.SUCCESS,
         message: '请求正常',
         list: list,
+        timeTable: timeTable,
       });
-    }, 500);
+    }, 200);
   });
 }
