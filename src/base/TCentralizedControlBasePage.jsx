@@ -143,6 +143,9 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
 
   // 切换场站更新视图
   upDataPage = async (dList = []) => {
+    currency.setState({
+      activeControlInfo: {},
+    });
     let obj = {};
     dList.forEach((d) => {
       obj[d?.deptNum] = { ...d };

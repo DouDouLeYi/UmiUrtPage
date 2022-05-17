@@ -153,6 +153,7 @@ class Currency {
                   `${e?.thirdClass}${e?.workType}`
               ) {
                 this.controlBoothObj[con?.id].count += 1;
+                this.controlBoothObj[con?.parentId].count += 1;
                 if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
                   this.controlBoothObj.fault.count += 1;
                 }
@@ -244,6 +245,17 @@ class Currency {
     } = obj;
     let count = defaultValue || 0;
     if (defaultClick) {
+      const isDefaultClick = Object.values(this.activeControlInfo || {})?.filter(
+        (c) => !c?.leftIcon && !c?.deptMenuTreeBodyList?.length && c?.groupCode === 'device',
+      )[0];
+      if (
+        isDefaultClick &&
+        !obj?.leftIcon &&
+        !obj?.deptMenuTreeBodyList?.length &&
+        obj?.groupCode === 'device'
+      ) {
+        return;
+      }
       this.setActiveControlInfo(
         {
           key: id || '',
@@ -271,7 +283,7 @@ class Currency {
   getDeptMenuTree = async (params = {}) => {
     this.controlBoothObj = {}; // 控制台数据
     this.defaultActiveControlInfo = {};
-    this.activeControlInfo = {}; // 选中的控制台数据
+    // this.activeControlInfo = {}; // 选中的控制台数据
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
