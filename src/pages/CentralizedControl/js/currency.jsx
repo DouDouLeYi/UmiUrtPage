@@ -46,11 +46,11 @@ class Currency {
       this.spinLoading = true;
       this.mqttConect = true;
       this.errorMessage = '';
+      this.eventObj = {};
       if (!isMqtt) {
         this.deptObj = {};
         this.activeAsset = null;
         this.assetObj = {};
-        this.eventObj = {};
       }
     }
     let res = await getPVString({ ...rest });
@@ -116,11 +116,11 @@ class Currency {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
       this.mqttConect = true;
+      this.eventObj = {};
       if (!isMqtt) {
         this.activeAsset = null;
         this.deptObj = {};
         this.assetObj = {};
-        this.eventObj = {};
       }
       this.errorMessage = '';
     }

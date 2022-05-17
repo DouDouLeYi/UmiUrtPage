@@ -251,7 +251,8 @@ class Echarts extends React.Component {
           const tabsSlide = this.loadCureTabs[l] || {},
             deptSlide = selectDeptObj[l] || {};
           Object.keys(tabsSlide)?.forEach((t) => {
-            if (_loadCureTabs[l][t]) _loadCureTabs[l][t].value = tabsSlide[t]?.value;
+            if (_loadCureTabs[l] && _loadCureTabs[l][t])
+              _loadCureTabs[l][t].value = tabsSlide[t]?.value || 0;
             if (!_loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t]) return;
             _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value -=
               _loadCureTabs[l][t].value;
@@ -270,18 +271,20 @@ class Echarts extends React.Component {
     } else if (topic === 'loadCurve') {
       res?.forEach((r) => {
         const deptSlide = selectDeptObj[r?.deptNum] || {};
-        if (Object.keys(deptSlide)?.length) {
+        if (
+          Object.keys(deptSlide)?.length &&
+          _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label]
+        ) {
           if (
-            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label] &&
             _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[r?.title]
           ) {
             _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
               r?.title
             ].value += Number(r?.value || 0);
           } else {
-            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
-              r?.title
-            ] = { title: r?.title || '', value: Number(r?.value || 0) };
+            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj = {
+              [r?.title]: { title: r?.title || '', value: Number(r?.value || 0) },
+            };
           }
         }
         if (

@@ -165,7 +165,7 @@ const ControlBooth = (props) => {
   });
 
   const getDeptDataControlBooth = () => {
-    let controlBoothObj = { ...(state?.controlBoothObj || {}) };
+    let controlBoothObj = _.cloneDeep(state?.controlBoothObj);
     Object.keys(currency?.controlBoothObj || {})?.forEach((k) => {
       const obj = currency?.controlBoothObj[k] || {};
       controlBoothObj[k].count = obj?.count || 0;
