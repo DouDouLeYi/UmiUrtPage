@@ -4,6 +4,7 @@ import { Select, DatePicker, InputNumber, Input, Form, TimePicker, message } fro
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, MinusCircleOutlined } from '#/utils/antdIcons';
+import MessageModal from '../MessageModal';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import type { RecordType, tableType } from '../TableList/helper';
 import _ from 'lodash';
@@ -23,7 +24,6 @@ const EditTableList: React.FC<tableType> = ({
 }) => {
   const [removeIds, setRemoveIds] = useState([]);
   const [dataList, setDataList] = useState(list);
-  const [dateChange, setDateChange] = useState<string>('');
   const [form] = Form.useForm();
   useEffect(() => {
     const newList = getMomentObj(list);
@@ -86,20 +86,20 @@ const EditTableList: React.FC<tableType> = ({
     });
   };
   const dateOnchange = (date: Moment | null, dateString: string) => {
-    setDateChange(dateString);
-  };
-  const onOpenChange = (open) => {
-    if (open === false) {
-      const list = form.getFieldValue('list') ?? [];
-      list.length > 0 &&
-        list.forEach((item) => {
-          console.log(moment(item.peakValleyTime).format('MM月DD日'));
-          console.log(dateChange);
+    console.log(dateString);
 
-          if (moment(item.peakValleyTime).format('MM月DD日') === dateChange) {
-            message.error('时间已重复，请重新选择');
-          }
-        });
+    vilidateTime(dateString, 'MM月DD日');
+  };
+  const timeOnChange = (date: Moment | null, dateString: string) => {
+    vilidateTime(dateString, 'HH:mm');
+  };
+  const vilidateTime = (dateString: string, format: string) => {
+    const list = form.getFieldValue('list') ?? [];
+    for (let index = 0; index < list.length - 1; index++) {
+      const element = list[index];
+      if (moment(element.peakValleyTime || element.intervalTime).format(format) === dateString) {
+        MessageModal.show('时间已重复,请重新选择');
+      }
     }
   };
   const _renderComp = (column: RecordType['column']) => {
@@ -126,7 +126,6 @@ const EditTableList: React.FC<tableType> = ({
             size="small"
             placeholder={`请选择${name}`}
             onChange={dateOnchange}
-            onOpenChange={onOpenChange}
             format={'MM月DD日'}
             dropdownClassName={styles.date}
           />
@@ -134,7 +133,14 @@ const EditTableList: React.FC<tableType> = ({
       case 'time':
         //@ts-ignore
         // format={'HH:mm'}
-        return <TimePicker size="small" placeholder={`请选择${name}`} format={'HH:mm'} />;
+        return (
+          <TimePicker
+            size="small"
+            placeholder={`请选择${name}`}
+            format={'HH:mm'}
+            onChange={timeOnChange}
+          />
+        );
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
     }
