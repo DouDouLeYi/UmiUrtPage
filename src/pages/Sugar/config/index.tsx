@@ -58,9 +58,11 @@ export class UserConfig {
     x: 0,
     y: 0,
   };
-  public mainSelectReact: { offsetX: number; offsetY: number } = {
+  public mainSelectReact: { offsetX: number; offsetY: number; width: number; height: number } = {
     offsetX: 0,
     offsetY: 0,
+    width: 0,
+    height: 0,
   };
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
@@ -380,17 +382,26 @@ export class UserConfig {
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
         // @ts-ignore
-        const mainSelect: TrPen = this.topology?.findOne('main-select');
-        this.mainSelectReact = {
-          // @ts-ignore
-          offsetX: this.mainReact.x - mainSelect.x,
-          // @ts-ignore
-          offsetY: this.mainReact.y - mainSelect.y,
-        };
+        this.handleSelectReact();
+      }
+      if (!this.isFistFlag && this.currentId !== 'main') {
+        // this.handleSelectReact();
       }
       this.onPenTopologyData(id);
       this.onHeaderForceUpdate();
     }
+  }
+  handleSelectReact() {
+    // @ts-ignore
+    const mainSelect: TrPen = this.topology?.findOne('main-select');
+    this.mainSelectReact = {
+      // @ts-ignore
+      offsetX: this.mainReact.x - mainSelect?.x || 0,
+      // @ts-ignore
+      offsetY: this.mainReact.y - mainSelect?.y || 0,
+      width: mainSelect?.width || 0,
+      height: mainSelect?.height || 0,
+    };
   }
   onInitGlobalData(
     obj: CacheProps | { [s: string]: readonly never[] } | ArrayLike<readonly never[]>,
@@ -449,7 +460,7 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
-  onAddTempPen(context = 'edit', x = this.mainReact.x, y = this.mainReact.y) {
+  onAddTempPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
     return {
       name: 'rectangle',
       id: 'teabag',
@@ -504,20 +515,11 @@ export class UserConfig {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
-        // @ts-ignore
-        const mainSelect: TrPen = this.topology?.findOne('main-select');
-        this.mainSelectReact = {
-          // @ts-ignore
-          offsetX: this.mainReact.x - mainSelect.x,
-          // @ts-ignore
-          offsetY: this.mainReact.y - mainSelect.y,
-        };
+        this.handleSelectReact();
       }
       if (this.context === 'edit') {
         this?.topology?.centerView();
         this.rightForceUpdate();
-      } else {
-        this?.topology?.fitView(!this.isFistFlag, 10);
       }
       this.isFistFlag = false;
       this?.topology?.fitView(true, 10);
@@ -560,11 +562,13 @@ export class UserConfig {
     }
     return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
   }
-  handelSelect(pen, offsetX = this.mainReact.x, offsetY = this.mainReact.y) {
+  handelSelect(pen: TrPen, offsetX: number = this.mainReact.x, offsetY: number = this.mainReact.y) {
     return {
       ...pen,
       x: offsetX - this.mainSelectReact.offsetX,
       y: offsetY - this.mainSelectReact.offsetY,
+      width: this.mainSelectReact.width,
+      height: this.mainSelectReact.height,
     };
   }
 }
