@@ -1,9 +1,17 @@
 export interface settingParmarsProps {
-  timeInterval: any[];
   loading: boolean;
-  timeZoneList: any[];
+  allTimeListData: {
+    peakValleyTimeBodyList: peakValleyTimeBodyListType[];
+    intervalTimeBodyList: any[];
+  };
   mode: 'view' | 'edit';
   onCloseModel?: () => void;
+}
+export interface peakValleyTimeBodyListType {
+  id: number | string;
+  peakValleyTime: Date;
+  timeIntervalId: number | string;
+  timeIntervalName: string;
 }
 export const handelColumns = (options: { title: string; value: string }[]) => [
   {
@@ -15,7 +23,7 @@ export const handelColumns = (options: { title: string; value: string }[]) => [
   },
   {
     name: '时段表',
-    code: 'time_table',
+    code: 'timeIntervalName',
     align: 'center',
     width: 100,
     editing: true,
@@ -32,7 +40,7 @@ export const handelColumns = (options: { title: string; value: string }[]) => [
   },
   {
     name: '时间',
-    code: 'choose_time',
+    code: 'peakValleyTime',
     width: 100,
     align: 'center',
     editing: true,
@@ -59,7 +67,7 @@ export const timeIntervalColumns = [
   },
   {
     name: '费率',
-    code: 'rate',
+    code: 'rateName',
     align: 'center',
     width: 60,
     editing: true,
@@ -72,16 +80,16 @@ export const timeIntervalColumns = [
       ],
     },
     options: [
-      { title: '尖', value: '1' },
-      { title: '峰', value: '2' },
-      { title: '谷', value: '3' },
-      { title: '平', value: '4' },
+      { title: '尖', value: 'TIP' },
+      { title: '峰', value: 'PEAK' },
+      { title: '谷', value: 'FLAT' },
+      { title: '平', value: 'VALLY' },
     ],
     type: 'select',
   },
   {
     name: '时间',
-    code: 'choose_time',
+    code: 'intervalTime',
     width: 95,
     align: 'center',
     editing: true,
@@ -97,7 +105,7 @@ export const timeIntervalColumns = [
   },
   {
     name: '电价(元)',
-    code: 'electrovalence',
+    code: 'electricityPrice',
     width: 80,
     align: 'center',
     editing: true,
@@ -113,14 +121,3 @@ export const timeIntervalColumns = [
   },
   { lock: true, width: 30, code: 'operationDel', align: 'center' },
 ];
-
-export const getNextNumber = (arr: any[]) => {
-  const _number: any[] = [];
-  arr.forEach((item) => {
-    const _arr = item.name.split('');
-    const number = _arr.splice(-1);
-    _number.push(Number(number));
-  });
-  _number.sort((a, b) => a - b);
-  return _number.slice(-1)[0] + 1;
-};

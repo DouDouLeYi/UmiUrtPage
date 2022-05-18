@@ -53,9 +53,15 @@ export default [
         component: '@/pages/Centralized/index',
         title: '风电场站集控',
       }, // 风电场站集控
+      //
+      // {
+      //   path: '/photovoltaic/PvControl',
+      //   component: '@/pages/PhotovoltaicPV/index',
+      //   title: '光伏集控',
+      // }, // 光伏集控
       {
         path: '/photovoltaic/PvControl',
-        component: '@/pages/PhotovoltaicPV/index',
+        component: '@/pages/PeakValley/index',
         title: '光伏集控',
       }, // 光伏集控
       {
@@ -84,7 +90,7 @@ export default [
         title: '集中监控',
       }, // 集中监控
       {
-        path: '/EnergyStoragePeakValley',
+        path: '/PeakValley',
         component: '@/pages/PeakValley/index',
         title: '尖峰平谷时段配置',
       }, // 尖峰平谷时段配置

@@ -14,6 +14,10 @@ export interface RecordType {
 export interface tableType {
   title: string;
   list: any[];
-  mode: 'view' | 'edit';
+  rowKey: string;
   columns: RecordType['column'][];
+  setData: Function;
+  setValidate: Function;
+  isValidate?: boolean;
+  currentIntervalList?: any[];
 }

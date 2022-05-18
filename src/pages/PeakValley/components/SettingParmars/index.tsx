@@ -2,53 +2,106 @@ import React, { useState, useEffect } from 'react';
 import { Spin, Divider, ConfigProvider, Space, Button } from 'antd';
 import { EmptyRender } from '#/base/TMainBasePage';
 import TableList from '../TableList';
+import EditTableList from '../EditTableList';
 import MessageModal from '../MessageModal';
 import { MinusCircleFilled } from '@ant-design/icons';
 import { PlusOutlined } from '#/utils/antdIcons';
-import { timeIntervalColumns, handelColumns, getNextNumber } from './helper';
+import { timeIntervalColumns, handelColumns } from './helper';
 import type { settingParmarsProps } from './helper';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 
 const SettingParmars: React.FC<settingParmarsProps> = ({
-  timeInterval,
+  allTimeListData: { peakValleyTimeBodyList = [], intervalTimeBodyList = [] },
   loading,
-  timeZoneList,
   mode,
   onCloseModel,
 }) => {
-  const [currentIntervalList, setCurrentIntervalList] = useState(timeInterval ?? []);
+  const [currentIntervalList, setCurrentIntervalList] = useState(intervalTimeBodyList ?? []);
+  const [currentPeakValley, setcurrentPeakValley] = useState(() => {
+    if (mode === 'edit' && currentIntervalList) {
+      return [
+        {
+          id: 1,
+          time_table: '',
+          choose_time: '',
+        },
+      ];
+    } else {
+      return peakValleyTimeBodyList ?? [];
+    }
+  });
+  const [isValidate, setisValidate] = useState(false);
+  const [validateResult, setValidateResult] = useState<boolean[]>([]);
   useEffect(() => {
-    setCurrentIntervalList(timeInterval);
-  }, [timeInterval]);
+    if (mode === 'edit' && intervalTimeBodyList.length === 0) {
+      setCurrentIntervalList([
+        {
+          timeIntervalId: 1,
+          timeIntervalName: '时段表1',
+          intervalTimeChildBodyList: [
+            {
+              electricityPrice: '',
+              id: 1,
+              intervalTime: '',
+              rateName: '',
+            },
+          ],
+        },
+      ]);
+    } else {
+      setCurrentIntervalList(intervalTimeBodyList);
+    }
+  }, [intervalTimeBodyList]);
 
-  const canCelOk = () => {
+  const onCancel = () => {
     onCloseModel && onCloseModel();
   };
-  const onCancel = () => {
-    MessageModal.show(canCelOk, '当前信息将不被保存，是否继续？');
+
+  const sureSubmit = () => {
+    setisValidate(true);
+    setTimeout(() => {
+      if (validateResult.length === 0) {
+        MessageModal.show('必填项未填写，请填写');
+      } else {
+        const res = validateResult.filter((item) => item === false);
+        if (res.length > 0) {
+          MessageModal.show('必填项未填写，请填写');
+        }
+      }
+    }, 200);
   };
   const addOneOneInterval = () => {
-    const res = getNextNumber(currentIntervalList);
     setCurrentIntervalList([
       ...currentIntervalList,
       {
-        name: `时段表${res}`,
-        list: [],
+        timeIntervalId:
+          currentIntervalList.length > 0 ? currentIntervalList[length - 1].timeIntervalId : 1,
+        timeIntervalName: `时段表${
+          currentIntervalList.length > 0 ? currentIntervalList[length - 1].timeIntervalId : 1
+        }`,
+        intervalTimeChildBodyList: [
+          {
+            electricityPrice: '',
+            id: 1,
+            intervalTime: '',
+            rateName: '',
+          },
+        ],
       },
     ]);
   };
-  const delOneInterval = (name: string) => {
+  const delOneInterval = (timeIntervalId: string | number, name: string) => {
     const _ok = () => {
-      const _newData = currentIntervalList.filter((item) => item.name !== name);
+      const _newData = currentIntervalList.filter((item) => item.timeIntervalId !== timeIntervalId);
       setCurrentIntervalList(_newData);
     };
-    MessageModal.show(_ok, `当前${name}信息将被删除，是否继续？`);
+    MessageModal.show(`当前${name}信息将被删除，是否继续？`, _ok);
   };
   const getColumns = () => {
     const _newOptions = currentIntervalList.map((item) => ({
-      title: item.name as string,
-      value: item.id as string,
+      title: item.timeIntervalName as string,
+      value: item.timeIntervalId as string,
     }));
     return handelColumns(_newOptions);
   };
@@ -57,18 +110,36 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
       <>
         {currentIntervalList.length > 0 &&
           currentIntervalList.map((item) => (
-            <div key={item.name} className={styles.oneTable}>
+            <div key={item.timeIntervalId} className={styles.oneTable}>
               {mode === 'edit' ? (
-                <div className={styles.delIconBox} onClick={() => delOneInterval(item.name)}>
-                  <MinusCircleFilled className={styles.delIcon} />
-                </div>
-              ) : null}
-              <TableList
-                title={item.name}
-                list={item.list}
-                columns={timeIntervalColumns}
-                mode={mode}
-              />
+                <>
+                  <div
+                    className={styles.delIconBox}
+                    onClick={() => delOneInterval(item.timeIntervalId, item.timeIntervalName)}
+                  >
+                    <MinusCircleFilled className={styles.delIcon} />
+                  </div>
+                  <EditTableList
+                    rowKey={item.timeIntervalId}
+                    setData={setCurrentIntervalList}
+                    currentIntervalList={currentIntervalList}
+                    title={item.timeIntervalName}
+                    list={item.intervalTimeChildBodyList}
+                    isValidate={isValidate}
+                    setValidate={setValidateResult}
+                    //@ts-ignore
+                    columns={timeIntervalColumns}
+                  />
+                </>
+              ) : (
+                <TableList
+                  rowKey={item.timeIntervalId}
+                  title={item.timeIntervalName}
+                  list={item.intervalTimeChildBodyList}
+                  //@ts-ignore
+                  columns={timeIntervalColumns}
+                />
+              )}
             </div>
           ))}
         {mode === 'edit' ? (
@@ -89,14 +160,33 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
         </div>
       );
     }
-    if (timeZoneList.length === 0) {
+    if (peakValleyTimeBodyList.length === 0 && mode === 'view') {
       return <EmptyRender isBorder={false} isDack message={'暂无数据'} />;
     }
     return (
       <div className={styles.content}>
         <div className={styles.content_parmars}>参数设定</div>
         <div className={styles.timeTable}>
-          <TableList title="时区表" list={timeZoneList} columns={getColumns()} mode={mode} />
+          {mode === 'edit' ? (
+            <EditTableList
+              title="时区表"
+              rowKey="id"
+              setData={setcurrentPeakValley}
+              isValidate={isValidate}
+              list={currentPeakValley}
+              setValidate={setValidateResult}
+              //@ts-ignore
+              columns={getColumns()}
+            />
+          ) : (
+            <TableList
+              title="时区表"
+              list={peakValleyTimeBodyList}
+              //@ts-ignore
+              columns={getColumns()}
+              rowKey="id"
+            />
+          )}
           <Divider type="vertical" style={{ margin: '0 20px', height: '100%' }} />
           <div className={styles.timeInterval}>{rendertimeIntervalList()}</div>
         </div>
@@ -104,7 +194,9 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
           <div className={styles.footer}>
             <Space>
               <Button onClick={onCancel}>取消</Button>
-              <Button type="primary">确认下发</Button>
+              <Button type="primary" onClick={sureSubmit}>
+                确认下发
+              </Button>
             </Space>
           </div>
         ) : null}

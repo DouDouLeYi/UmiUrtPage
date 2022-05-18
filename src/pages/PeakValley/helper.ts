@@ -1,5 +1,9 @@
 export interface stationListType {
-  id: string;
-  value: string;
-  children: stationListType[];
+  deptNum: string;
+  deptName: string;
+  assetList: facilityType[];
+}
+export interface facilityType {
+  assetName: string;
+  assetNum: string;
 }

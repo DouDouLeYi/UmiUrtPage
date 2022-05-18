@@ -1,99 +1,32 @@
 import request from '#/utils/request';
+import { message } from 'antd';
 import moment from 'moment';
 import { HttpCode } from '#/utils/contacts';
 
 // TODO 调试
 export async function getStationList(params) {
-  const list = [
+  const { commonDeptConfigBody = [], statusCode } = await request(
+    `/power/dataPower/deptCommon/PeakValley`,
     {
-      id: '1',
-      value: '场站一',
-      children: [
-        {
-          id: '1',
-          value: '一号通讯柜',
-        },
-        {
-          id: '2',
-          value: '二号通讯柜',
-        },
-      ],
+      method: 'GET',
     },
-    { id: '2', value: '场站二' },
-    { id: '3', value: '场站三' },
-    { id: '4', value: '场站四' },
-    { id: '5', value: '场站五' },
-  ];
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        statusCode: HttpCode.SUCCESS,
-        message: '请求正常',
-        list: list,
-      });
-    }, 200);
+  );
+  const stationList = [];
+  if (statusCode === HttpCode.SUCCESS) {
+    commonDeptConfigBody.forEach((item) => {
+      stationList.push(item.deptNum && item.deptNum);
+    });
+  } else {
+    message.error('请求出错');
+  }
+  return request(`/energystorage/peakValleyTime/listDeptAndAssets`, {
+    method: 'POST',
+    data: { deptNumList: stationList },
   });
 }
 
 export async function getTimeTableApi(params) {
-  const list = [
-    {
-      id: '1',
-      time_table: '时段表1',
-      choose_time: moment(),
-    },
-    {
-      id: '2',
-      time_table: '时段表2',
-      choose_time: moment(),
-    },
-  ];
-  const timeTable = [
-    {
-      id: '1',
-      name: '时段表1',
-      list: [
-        {
-          id: '1',
-          rate: '尖',
-          time: '',
-          electrovalence: 0.5,
-        },
-        {
-          id: '2',
-          rate: '峰',
-          time: '',
-          electrovalence: 0.6,
-        },
-      ],
-    },
-    {
-      id: '2',
-      name: '时段表2',
-      list: [
-        {
-          id: '3',
-          rate: '谷',
-          time: '',
-          electrovalence: 0.6,
-        },
-        {
-          id: '4',
-          rate: '平',
-          time: '',
-          electrovalence: 0.6,
-        },
-      ],
-    },
-  ];
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        statusCode: HttpCode.SUCCESS,
-        message: '请求正常',
-        list: list,
-        timeTable: timeTable,
-      });
-    }, 200);
+  return request(`/energystorage/peakValleyTime/listAssetZoneTimes/${params}`, {
+    method: 'GET',
   });
 }

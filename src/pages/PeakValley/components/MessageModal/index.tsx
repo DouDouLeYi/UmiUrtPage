@@ -6,7 +6,7 @@ import { ExclamationCircleOutlined } from '#/utils/antdIcons';
 import styles from './index.less';
 interface messageModalProps {
   onPress: () => void;
-  onOk: Function;
+  onOk?: Function;
   message: string;
 }
 const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) => {
@@ -57,7 +57,7 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) =
 
 class Message {
   __key__ = '';
-  show = (onOk: Function, message) => {
+  show = (message, onOk?: Function) => {
     if (this.__key__ !== '') {
       return;
     }

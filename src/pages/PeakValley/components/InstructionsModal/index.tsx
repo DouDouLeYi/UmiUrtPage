@@ -25,7 +25,7 @@ const InstructionsModal: React.FC<InstructionsProps & settingParmarsProps> = ({
       setVisible(false);
       onPress();
     };
-    MessageModal.show(canCelOk, '当前信息将不被保存，是否继续？');
+    MessageModal.show('当前信息将不被保存，是否继续？', canCelOk);
   };
   return (
     <Modal
