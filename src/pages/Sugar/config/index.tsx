@@ -365,6 +365,7 @@ export class UserConfig {
    * @param id 组件的唯一表示 id
    */
   onChangeTopologyData(id: string = 'main') {
+    this.topology?.scale(1);
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -381,11 +382,22 @@ export class UserConfig {
         //@ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
-        // @ts-ignore
         this.handleSelectReact();
+        // @ts-ignore
       }
-      if (!this.isFistFlag && this.currentId !== 'main') {
-        // this.handleSelectReact();
+      if (!this.isFistFlag && this.currentId !== 'main' && this.context === 'edit') {
+        const mainSelect = this.topology?.findOne('main-select');
+        const teabagPen = this.topology?.findOne('teabag');
+        if (mainSelect && teabagPen) {
+          this.mainSelectReact = {
+            // @ts-ignore
+            offsetX: teabagPen.x - mainSelect.x,
+            // @ts-ignore
+            offsetY: teabagPen.y - mainSelect.y,
+            width: mainSelect?.width || 0,
+            height: mainSelect?.height || 0,
+          };
+        }
       }
       this.onPenTopologyData(id);
       this.onHeaderForceUpdate();

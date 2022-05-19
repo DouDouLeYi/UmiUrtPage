@@ -298,7 +298,6 @@ export default function Header(props: IHeaderProps) {
               placeholder={'请选择分图'}
               value={config.currentId}
               onChange={(event: string) => {
-                config.getTopology()?.scale(1);
                 config?.getTopology()?.centerView();
                 config.onChangeTopologyData(event);
               }}
