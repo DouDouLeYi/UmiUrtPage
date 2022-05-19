@@ -6,7 +6,7 @@ import EditTableList from '../EditTableList';
 import MessageModal from '../MessageModal';
 import { MinusCircleFilled } from '@ant-design/icons';
 import { PlusOutlined } from '#/utils/antdIcons';
-import { timeIntervalColumns, handelColumns, RATETYPE } from './helper';
+import { timeIntervalColumns, handelColumns, RATETYPE, getLastNumber } from './helper';
 import type { settingParmarsProps } from './helper';
 // @ts-ignore
 import { peakValleyTimeControlApi } from '@/services/peakValley';
@@ -23,6 +23,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   assetNum,
   setRefresh,
   onCloseModel,
+  canCelOk,
 }) => {
   const [currentIntervalList, setCurrentIntervalList] = useState(intervalTimeBodyList ?? []);
   const [currentPeakValley, setCurrentPeakValley] = useState(() => {
@@ -58,7 +59,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   }, [intervalTimeBodyList]);
 
   useEffect(() => {
-    setCurrentPeakValley(currentPeakValley);
+    setCurrentPeakValley(peakValleyTimeBodyList);
   }, [peakValleyTimeBodyList]);
   const onCancel = () => {
     onCloseModel && onCloseModel();
@@ -73,13 +74,20 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
       console.log('时区表', newCurrentPeakValley);
       console.log('时刻表', newcurrentIntervalList);
       const hasassociation = _.unionBy(newCurrentPeakValley.map((item) => item.timeIntervalName)); //关联的时刻表
-      const association = _.unionBy(newcurrentIntervalList.map((item) => item.timeIntervalName)); //时刻表
-      if (association.length > hasassociation.length) {
-        MessageModal.show(`时区表没有和时区表关联，无法完成配置下发`);
+      const association = newcurrentIntervalList.map((item) => item.timeIntervalName); //时刻表
+      hasassociation.forEach((ass) => {
+        association.forEach((n, i) => {
+          if (n === ass) {
+            association.splice(i, 1);
+          }
+        });
+      });
+      if (association.length > 0) {
+        MessageModal.show(`${association.join(',')}没有和时区表关联，无法完成配置下发`);
       }
       const paramList = newCurrentPeakValley.map((item) => {
         const interval = newcurrentIntervalList.filter(
-          (interval) => interval.timeIntervalId === item.timeIntervalName,
+          (interval) => interval.timeIntervalName === item.timeIntervalName,
         )[0];
 
         const newinterval = interval.intervalTimeChildBodyList.map((m) => {
@@ -106,21 +114,23 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
         assetNum: assetNum && assetNum,
         paramList,
       };
-      peakValleyTimeControlApi(postData).then((res) => {
-        if (res.statusCode === HttpCode.SUCCESS) {
-          message.success('下发成功！');
-          onCancel();
-          setRefresh && setRefresh({});
-        } else {
-          message.error(res.message || '下发失败！');
-        }
-      });
-    });
-
-    // const res = await peakValleyTimeControlApi();
+      const featnApi = () => {
+        peakValleyTimeControlApi(postData).then((res) => {
+          if (res.statusCode === HttpCode.SUCCESS) {
+            message.success('下发成功！');
+            canCelOk && canCelOk();
+            setRefresh && setRefresh({});
+          } else {
+            message.error(res.message || '下发失败！');
+          }
+        });
+      };
+      MessageModal.show('是否确认下发？', featnApi);
+    }, 100);
   };
+
   const addOneOneInterval = () => {
-    const newId = currentIntervalList[currentIntervalList.length - 1].timeIntervalId + 1;
+    const newId = getLastNumber(currentIntervalList);
     setCurrentIntervalList([
       ...currentIntervalList,
       {
@@ -147,7 +157,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   const getColumns = () => {
     const _newOptions = currentIntervalList.map((item) => ({
       title: item.timeIntervalName as string,
-      value: item.timeIntervalId as string,
+      value: item.timeIntervalName as string,
     }));
     return handelColumns(_newOptions);
   };
@@ -171,6 +181,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                     title={item.timeIntervalName}
                     list={item.intervalTimeChildBodyList}
                     isValidate={isValidate}
+                    setData={setCurrentIntervalList}
                     dataRef={currentIntervalListRef}
                     //@ts-ignore
                     columns={timeIntervalColumns}
@@ -219,6 +230,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
               isValidate={isValidate}
               setIsValidate={setIsValidate}
               list={currentPeakValley}
+              setData={setCurrentPeakValley}
               dataRef={currentPeakValleyRef}
               //@ts-ignore
               columns={getColumns()}

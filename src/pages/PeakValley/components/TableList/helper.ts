@@ -16,8 +16,8 @@ export interface tableType {
   list: any[];
   rowKey: string;
   columns: RecordType['column'][];
-  setValidateResult: Function;
   isValidate: number;
   dataRef: any;
+  setData: Function;
   currentIntervalList?: any[];
 }

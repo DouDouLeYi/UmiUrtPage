@@ -17,8 +17,8 @@ const EditTableList: React.FC<tableType> = ({
   columns,
   rowKey,
   isValidate = 0,
-  setValidateResult,
   dataRef,
+  setData,
   currentIntervalList = [],
 }) => {
   const [removeIds, setRemoveIds] = useState([]);
@@ -39,6 +39,7 @@ const EditTableList: React.FC<tableType> = ({
       if (res.list) {
         if (title === '时区表') {
           dataRef.current = res.list;
+          setData(res.list);
         } else {
           const newList =
             currentIntervalList.length > 0 &&
@@ -48,6 +49,7 @@ const EditTableList: React.FC<tableType> = ({
               }
               return item;
             });
+          setData(_.cloneDeep(newList));
           dataRef.current = _.cloneDeep(newList);
         }
       }
@@ -112,7 +114,7 @@ const EditTableList: React.FC<tableType> = ({
   };
 
   const _renderComp = (column: RecordType['column']) => {
-    const { type, otherAttribute = {}, name = '', options } = column;
+    const { type, otherAttribute = {}, options } = column;
     switch (type) {
       case 'select':
         return (

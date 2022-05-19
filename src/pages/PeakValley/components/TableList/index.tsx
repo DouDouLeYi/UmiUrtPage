@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import type { RecordType, tableType } from './helper';
@@ -6,13 +6,9 @@ import styles from './index.less';
 import moment from 'moment';
 
 const TableList: React.FC<tableType> = ({ title, list, columns, rowKey }) => {
-  const [dataList, setDataList] = useState(list);
-  useEffect(() => {
-    setDataList(list);
-  }, [list]);
   const renderViewTableTd = (record: RecordType) => {
     const { column, rowIndex = 0 } = record;
-    const rowData = dataList[rowIndex];
+    const rowData = list[rowIndex];
     if (column.type === 'date') {
       return <div>{moment(rowData[column.code]).format('MM月DD日')}</div>;
     } else if (column.type === 'time') {

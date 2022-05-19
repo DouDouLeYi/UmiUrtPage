@@ -133,7 +133,7 @@ const PeakValley: React.FC = () => {
           {/* <Button style={{ color: '#18A0FB', border: '#18A0FB 1px solid' }}>操作记录</Button> */}
           <Button
             type="primary"
-            disabled={selectChilren.length > 0 ? false : true}
+            disabled={loading ? true : false}
             onClick={() =>
               InstructionsModal.show({
                 loading,

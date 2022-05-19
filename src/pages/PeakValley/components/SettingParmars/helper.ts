@@ -8,6 +8,7 @@ export interface settingParmarsProps {
   assetNum?: string;
   setRefresh?: Function;
   onCloseModel?: () => void;
+  canCelOk?: () => void;
 }
 export interface peakValleyTimeBodyListType {
   id: number | string;
@@ -124,3 +125,8 @@ export const timeIntervalColumns = [
   },
   { lock: true, width: 30, code: 'operationDel', align: 'center' },
 ];
+
+export const getLastNumber = (arr) => {
+  const newarr = arr[arr.length - 1].timeIntervalName.split('');
+  return Number(newarr[newarr.length - 1]) + 1;
+};

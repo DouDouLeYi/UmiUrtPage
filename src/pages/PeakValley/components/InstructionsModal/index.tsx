@@ -21,11 +21,11 @@ const InstructionsModal: React.FC<InstructionsProps & settingParmarsProps> = ({
     setVisible(true);
   }, []);
   const _onCancel = () => {
-    const canCelOk = () => {
-      setVisible(false);
-      onPress();
-    };
     MessageModal.show('当前信息将不被保存，是否继续？', canCelOk);
+  };
+  const canCelOk = () => {
+    setVisible(false);
+    onPress();
   };
   return (
     <Modal
@@ -48,7 +48,7 @@ const InstructionsModal: React.FC<InstructionsProps & settingParmarsProps> = ({
             <CloseCircleOutlined className={styles.closeBtn} />
           </div>
         </div>
-        <SettingParmars {...otherProps} onCloseModel={_onCancel} />
+        <SettingParmars {...otherProps} onCloseModel={_onCancel} canCelOk={canCelOk} />
       </div>
     </Modal>
   );
