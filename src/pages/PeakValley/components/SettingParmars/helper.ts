@@ -5,6 +5,8 @@ export interface settingParmarsProps {
     intervalTimeBodyList: any[];
   };
   mode: 'view' | 'edit';
+  assetNum?: string;
+  setRefresh?: Function;
   onCloseModel?: () => void;
 }
 export interface peakValleyTimeBodyListType {
@@ -13,6 +15,12 @@ export interface peakValleyTimeBodyListType {
   timeIntervalId: number | string;
   timeIntervalName: string;
 }
+export const RATETYPE = [
+  { title: '尖', value: 'TIP' },
+  { title: '峰', value: 'PEAK' },
+  { title: '谷', value: 'FLAT' },
+  { title: '平', value: 'VALLY' },
+];
 export const handelColumns = (options: { title: string; value: string }[]) => [
   {
     name: '序号',
@@ -31,7 +39,6 @@ export const handelColumns = (options: { title: string; value: string }[]) => [
       rules: [
         {
           required: true,
-          message: `请选择时段表`,
         },
       ],
     },
@@ -48,7 +55,6 @@ export const handelColumns = (options: { title: string; value: string }[]) => [
       rules: [
         {
           required: true,
-          message: `请选择时间`,
         },
       ],
     },
@@ -69,35 +75,33 @@ export const timeIntervalColumns = [
     name: '费率',
     code: 'rateName',
     align: 'center',
-    width: 60,
+    width: 70,
     editing: true,
     otherAttribute: {
       rules: [
         {
           required: true,
-          message: `请选择费率`,
         },
       ],
     },
     options: [
-      { title: '尖', value: 'TIP' },
-      { title: '峰', value: 'PEAK' },
-      { title: '谷', value: 'FLAT' },
-      { title: '平', value: 'VALLY' },
+      { title: '尖', value: '尖' },
+      { title: '峰', value: '峰' },
+      { title: '谷', value: '谷' },
+      { title: '平', value: '平' },
     ],
     type: 'select',
   },
   {
     name: '时间',
     code: 'intervalTime',
-    width: 95,
+    width: 85,
     align: 'center',
     editing: true,
     otherAttribute: {
       rules: [
         {
           required: true,
-          message: `请选择时间`,
         },
       ],
     },
@@ -113,7 +117,6 @@ export const timeIntervalColumns = [
       rules: [
         {
           required: true,
-          message: `请输入电价`,
         },
       ],
     },

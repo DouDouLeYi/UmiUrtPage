@@ -30,3 +30,10 @@ export async function getTimeTableApi(params) {
     method: 'GET',
   });
 }
+//下发
+export async function peakValleyTimeControlApi(params) {
+  return request(`/energystorage/remoteControl/peakValleyTimeControl`, {
+    method: 'POST',
+    data: params,
+  });
+}

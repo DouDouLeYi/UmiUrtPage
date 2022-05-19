@@ -4,7 +4,6 @@ import { Select, DatePicker, InputNumber, Input, Form, TimePicker, message } fro
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, MinusCircleOutlined } from '#/utils/antdIcons';
-import MessageModal from '../MessageModal';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import type { RecordType, tableType } from '../TableList/helper';
 import _ from 'lodash';
@@ -17,9 +16,9 @@ const EditTableList: React.FC<tableType> = ({
   list,
   columns,
   rowKey,
-  setData,
-  isValidate = false,
-  setValidate,
+  isValidate = 0,
+  setValidateResult,
+  dataRef,
   currentIntervalList = [],
 }) => {
   const [removeIds, setRemoveIds] = useState([]);
@@ -30,23 +29,31 @@ const EditTableList: React.FC<tableType> = ({
     form.setFieldsValue({ list: newList });
     setDataList(list);
   }, [list]);
+
   useEffect(() => {
     validata();
   }, [isValidate]);
   const validata = async () => {
-    if (isValidate) {
-      try {
-        const res = await form.validateFields();
-        if (res.list) {
-          setValidate((validate) => [...validate, true]);
+    if (isValidate > 0) {
+      const res = await form.validateFields();
+      if (res.list) {
+        if (title === '时区表') {
+          dataRef.current = res.list;
         } else {
-          setValidate((validate) => [...validate, false]);
+          const newList =
+            currentIntervalList.length > 0 &&
+            currentIntervalList.map((item) => {
+              if (item.timeIntervalId === rowKey) {
+                item.intervalTimeChildBodyList = res.list;
+              }
+              return item;
+            });
+          dataRef.current = _.cloneDeep(newList);
         }
-      } catch (error) {
-        setValidate((validate) => [...validate, false]);
       }
     }
   };
+
   const getMomentObj = (list: any[]) => {
     return list.map((item) => {
       if (item.peakValleyTime) {
@@ -67,47 +74,49 @@ const EditTableList: React.FC<tableType> = ({
         id: `${(Number(list[list.length - 1]?.id) || 0) + 1}`,
       },
     ];
-    if (title === '时区表') {
-      setData(newList);
-    } else {
-      const data =
-        currentIntervalList.length > 0 &&
-        currentIntervalList.map((item) => {
-          if (item.timeIntervalId === rowKey) {
-            item.intervalTimeChildBodyList = newList;
-          }
-          return item;
-        });
-      setData(_.cloneDeep(data));
-    }
     setDataList(newList);
     form.setFieldsValue({
       list: newList,
     });
   };
-  const dateOnchange = (date: Moment | null, dateString: string) => {
-    console.log(dateString);
 
-    vilidateTime(dateString, 'MM月DD日');
-  };
-  const timeOnChange = (date: Moment | null, dateString: string) => {
-    vilidateTime(dateString, 'HH:mm');
-  };
-  const vilidateTime = (dateString: string, format: string) => {
+  const disabledDate = (current: Moment) => {
     const list = form.getFieldValue('list') ?? [];
-    for (let index = 0; index < list.length - 1; index++) {
-      const element = list[index];
-      if (moment(element.peakValleyTime || element.intervalTime).format(format) === dateString) {
-        MessageModal.show('时间已重复,请重新选择');
-      }
-    }
+    const newlist = list.filter(
+      (item) =>
+        item &&
+        item.peakValleyTime &&
+        current.format('MM月DD日') === item.peakValleyTime.format('MM月DD日'),
+    );
+    return newlist.length > 0 ? true : false;
   };
+
+  const disabledMinutes = (selectedHour: number) => {
+    const newlist: { hours: number; mm: number }[] = [];
+    list.forEach((item) => {
+      if (item.intervalTime && item.intervalTime !== '') {
+        const hoursAndmm = item.intervalTime.format('HH:mm').split(':');
+        newlist.push({
+          hours: Number(hoursAndmm[0]),
+          mm: Number(hoursAndmm[1]),
+        });
+      }
+    });
+    const disableMinuteslist: number[] = [];
+    newlist.forEach((item) => {
+      if (item.hours === selectedHour) {
+        disableMinuteslist.push(item.mm);
+      }
+    });
+    return disableMinuteslist;
+  };
+
   const _renderComp = (column: RecordType['column']) => {
     const { type, otherAttribute = {}, name = '', options } = column;
     switch (type) {
       case 'select':
         return (
-          <Select size="small" placeholder={`请选择${name}`}>
+          <Select size="small" placeholder={`请选择`}>
             {options &&
               options.map((n) => {
                 return (
@@ -119,30 +128,29 @@ const EditTableList: React.FC<tableType> = ({
           </Select>
         );
       case 'number':
-        return <InputNumber size="small" placeholder={`${name}`} min={0} precision={3} />;
+        return <InputNumber size="small" placeholder={`请输入`} min={0} precision={3} />;
       case 'date':
         return (
           <DatePicker
             size="small"
-            placeholder={`请选择${name}`}
-            onChange={dateOnchange}
+            placeholder={`请选择`}
+            disabledDate={disabledDate}
             format={'MM月DD日'}
             dropdownClassName={styles.date}
           />
         );
       case 'time':
         //@ts-ignore
-        // format={'HH:mm'}
         return (
           <TimePicker
             size="small"
-            placeholder={`请选择${name}`}
+            disabledMinutes={disabledMinutes}
+            placeholder={`请选择`}
             format={'HH:mm'}
-            onChange={timeOnChange}
           />
         );
       default:
-        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
+        return <Input size={'small'} placeholder={`请输入`} {...otherAttribute} />;
     }
   };
   const onRenderComponent = (
@@ -164,19 +172,6 @@ const EditTableList: React.FC<tableType> = ({
               setRemoveIds(rIds);
             }
             const _newDataList = dataList.filter((item, index) => index !== rowIndex);
-            if (title === '时区表') {
-              setData(_newDataList);
-            } else {
-              const data =
-                currentIntervalList.length > 0 &&
-                currentIntervalList.map((item) => {
-                  if (item.timeIntervalId === rowKey) {
-                    item.intervalTimeChildBodyList = _newDataList;
-                  }
-                  return item;
-                });
-              setData(_.cloneDeep(data));
-            }
             setDataList(_newDataList);
             opts.remove(rowIndex);
           }}
@@ -187,18 +182,6 @@ const EditTableList: React.FC<tableType> = ({
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column)}
-          </Form.Item>
-        </div>
-      );
-    } else if (column.editing && column.type === 'date') {
-      return (
-        <div className={styles.table_input}>
-          <Form.Item
-            name={[field.name, column.code]}
-            {...(column.otherAttribute || {})}
-            initialValue={moment('5月4日', 'MM月DD日')}
-          >
             {_renderComp(column)}
           </Form.Item>
         </div>

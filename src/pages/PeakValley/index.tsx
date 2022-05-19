@@ -17,6 +17,8 @@ const PeakValley: React.FC = () => {
   const [selectChilren, setSelectChlidren] = useState<facilityType[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [staionLoading, setStaionLoading] = useState<boolean>(false);
+  const [assetNum, setAssetNum] = useState<string>();
+  const [refresh, setRefresh] = useState<object>({});
   const [allTimeListData, setAllTimeListData] = useState<{
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
     intervalTimeBodyList: any[];
@@ -33,6 +35,7 @@ const PeakValley: React.FC = () => {
         const { assetList = [] } = dataList[0];
         setSelectChlidren(assetList);
         if (assetList.length > 0) {
+          setAssetNum(assetList[0].assetNum);
           getList(assetList[0].assetNum);
         }
       } else {
@@ -46,7 +49,7 @@ const PeakValley: React.FC = () => {
   };
   useEffect(() => {
     onFetchStation();
-  }, []);
+  }, [refresh]);
 
   const getList = async (parmars) => {
     const { data, message, statusCode } = await getTimeTableApi(parmars);
@@ -71,6 +74,7 @@ const PeakValley: React.FC = () => {
     setSelectChlidren(assetList);
   };
   const facilityChange = (val: string) => {
+    setAssetNum(val);
     setLoading(true);
     getList(val);
   };
@@ -130,7 +134,15 @@ const PeakValley: React.FC = () => {
           <Button
             type="primary"
             disabled={selectChilren.length > 0 ? false : true}
-            onClick={() => InstructionsModal.show({ loading, allTimeListData, mode: 'edit' })}
+            onClick={() =>
+              InstructionsModal.show({
+                loading,
+                allTimeListData,
+                mode: 'edit',
+                assetNum,
+                setRefresh,
+              })
+            }
           >
             下发指令
           </Button>

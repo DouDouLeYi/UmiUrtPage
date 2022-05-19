@@ -1,13 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Spin, Divider, ConfigProvider, Space, Button } from 'antd';
+import React, { useState, useEffect, useRef } from 'react';
+import { Spin, Divider, ConfigProvider, Space, Button, message } from 'antd';
 import { EmptyRender } from '#/base/TMainBasePage';
 import TableList from '../TableList';
 import EditTableList from '../EditTableList';
 import MessageModal from '../MessageModal';
 import { MinusCircleFilled } from '@ant-design/icons';
 import { PlusOutlined } from '#/utils/antdIcons';
-import { timeIntervalColumns, handelColumns } from './helper';
+import { timeIntervalColumns, handelColumns, RATETYPE } from './helper';
 import type { settingParmarsProps } from './helper';
+// @ts-ignore
+import { peakValleyTimeControlApi } from '@/services/peakValley';
+// @ts-ignore
+import { HttpCode } from '#/utils/contacts';
+import _ from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 
@@ -15,24 +20,25 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   allTimeListData: { peakValleyTimeBodyList = [], intervalTimeBodyList = [] },
   loading,
   mode,
+  assetNum,
+  setRefresh,
   onCloseModel,
 }) => {
   const [currentIntervalList, setCurrentIntervalList] = useState(intervalTimeBodyList ?? []);
-  const [currentPeakValley, setcurrentPeakValley] = useState(() => {
-    if (mode === 'edit' && currentIntervalList) {
+  const [currentPeakValley, setCurrentPeakValley] = useState(() => {
+    if (mode === 'edit' && peakValleyTimeBodyList.length === 0) {
       return [
         {
           id: 1,
-          time_table: '',
-          choose_time: '',
         },
       ];
     } else {
       return peakValleyTimeBodyList ?? [];
     }
   });
-  const [isValidate, setisValidate] = useState(false);
-  const [validateResult, setValidateResult] = useState<boolean[]>([]);
+  const [isValidate, setIsValidate] = useState<number>(0);
+  const currentPeakValleyRef = useRef([]);
+  const currentIntervalListRef = useRef([]);
   useEffect(() => {
     if (mode === 'edit' && intervalTimeBodyList.length === 0) {
       setCurrentIntervalList([
@@ -41,10 +47,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
           timeIntervalName: '时段表1',
           intervalTimeChildBodyList: [
             {
-              electricityPrice: '',
               id: 1,
-              intervalTime: '',
-              rateName: '',
             },
           ],
         },
@@ -54,32 +57,75 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     }
   }, [intervalTimeBodyList]);
 
+  useEffect(() => {
+    setCurrentPeakValley(currentPeakValley);
+  }, [peakValleyTimeBodyList]);
   const onCancel = () => {
     onCloseModel && onCloseModel();
   };
 
-  const sureSubmit = () => {
-    setisValidate(true);
+  const sureSubmit = async () => {
+    setIsValidate((n) => n + 1);
+
     setTimeout(() => {
-      if (validateResult.length === 0) {
-        MessageModal.show('必填项未填写，请填写');
-      } else {
-        const res = validateResult.filter((item) => item === false);
-        if (res.length > 0) {
-          MessageModal.show('必填项未填写，请填写');
-        }
+      const newCurrentPeakValley: any[] = currentPeakValleyRef.current;
+      const newcurrentIntervalList: any[] = currentIntervalListRef.current;
+      console.log('时区表', newCurrentPeakValley);
+      console.log('时刻表', newcurrentIntervalList);
+      const hasassociation = _.unionBy(newCurrentPeakValley.map((item) => item.timeIntervalName)); //关联的时刻表
+      const association = _.unionBy(newcurrentIntervalList.map((item) => item.timeIntervalName)); //时刻表
+      if (association.length > hasassociation.length) {
+        MessageModal.show(`时区表没有和时区表关联，无法完成配置下发`);
       }
-    }, 200);
+      const paramList = newCurrentPeakValley.map((item) => {
+        const interval = newcurrentIntervalList.filter(
+          (interval) => interval.timeIntervalId === item.timeIntervalName,
+        )[0];
+
+        const newinterval = interval.intervalTimeChildBodyList.map((m) => {
+          if (m.intervalTime) {
+            m.intervalTime = m.intervalTime.format('X');
+          }
+          if (m.rateName) {
+            RATETYPE.forEach((rate) => {
+              if (rate.title === m.rateName) {
+                m.rate = rate.value;
+              }
+            });
+          }
+          delete m.id;
+          return m;
+        });
+        return {
+          intervalTimeControlParamList: newinterval,
+          intervalName: interval.timeIntervalName,
+          peakValleyTime: item.peakValleyTime.format('X'),
+        };
+      });
+      const postData = {
+        assetNum: assetNum && assetNum,
+        paramList,
+      };
+      peakValleyTimeControlApi(postData).then((res) => {
+        if (res.statusCode === HttpCode.SUCCESS) {
+          message.success('下发成功！');
+          onCancel();
+          setRefresh && setRefresh({});
+        } else {
+          message.error(res.message || '下发失败！');
+        }
+      });
+    });
+
+    // const res = await peakValleyTimeControlApi();
   };
   const addOneOneInterval = () => {
+    const newId = currentIntervalList[currentIntervalList.length - 1].timeIntervalId + 1;
     setCurrentIntervalList([
       ...currentIntervalList,
       {
-        timeIntervalId:
-          currentIntervalList.length > 0 ? currentIntervalList[length - 1].timeIntervalId : 1,
-        timeIntervalName: `时段表${
-          currentIntervalList.length > 0 ? currentIntervalList[length - 1].timeIntervalId : 1
-        }`,
+        timeIntervalId: newId,
+        timeIntervalName: `时段表${newId}`,
         intervalTimeChildBodyList: [
           {
             electricityPrice: '',
@@ -121,12 +167,11 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                   </div>
                   <EditTableList
                     rowKey={item.timeIntervalId}
-                    setData={setCurrentIntervalList}
                     currentIntervalList={currentIntervalList}
                     title={item.timeIntervalName}
                     list={item.intervalTimeChildBodyList}
                     isValidate={isValidate}
-                    setValidate={setValidateResult}
+                    dataRef={currentIntervalListRef}
                     //@ts-ignore
                     columns={timeIntervalColumns}
                   />
@@ -171,10 +216,10 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
             <EditTableList
               title="时区表"
               rowKey="id"
-              setData={setcurrentPeakValley}
               isValidate={isValidate}
+              setIsValidate={setIsValidate}
               list={currentPeakValley}
-              setValidate={setValidateResult}
+              dataRef={currentPeakValleyRef}
               //@ts-ignore
               columns={getColumns()}
             />
