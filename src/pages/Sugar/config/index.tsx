@@ -58,10 +58,16 @@ export class UserConfig {
     x: 0,
     y: 0,
   };
+  public mainSelectReact: { offsetX: number; offsetY: number; width: number; height: number } = {
+    offsetX: 0,
+    offsetY: 0,
+    width: 0,
+    height: 0,
+  };
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
   public topologyData: object = {};
-  public currentScale: number = 0.8;
+  public currentScale: number = 1;
   public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
@@ -72,7 +78,7 @@ export class UserConfig {
     hoverColor: '#e3e3e3',
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
-    disableScale: true, //	禁止画布缩放
+    // disableScale: true, //	禁止画布缩放
     rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
     rule: true,
     background: '#222629',
@@ -359,6 +365,7 @@ export class UserConfig {
    * @param id 组件的唯一表示 id
    */
   onChangeTopologyData(id: string = 'main') {
+    this.topology?.scale(1);
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -372,15 +379,42 @@ export class UserConfig {
         });
       }
       if (this.context === 'edit' && this.currentId === 'main') {
-        // @ts-ignore
+        //@ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
+        this.handleSelectReact();
+        // @ts-ignore
+      }
+      if (!this.isFistFlag && this.currentId !== 'main' && this.context === 'edit') {
+        const mainSelect = this.topology?.findOne('main-select');
+        const teabagPen = this.topology?.findOne('teabag');
+        if (mainSelect && teabagPen) {
+          this.mainSelectReact = {
+            // @ts-ignore
+            offsetX: teabagPen.x - mainSelect.x,
+            // @ts-ignore
+            offsetY: teabagPen.y - mainSelect.y,
+            width: mainSelect?.width || 0,
+            height: mainSelect?.height || 0,
+          };
+        }
       }
       this.onPenTopologyData(id);
       this.onHeaderForceUpdate();
     }
   }
-
+  handleSelectReact() {
+    // @ts-ignore
+    const mainSelect: TrPen = this.topology?.findOne('main-select');
+    this.mainSelectReact = {
+      // @ts-ignore
+      offsetX: this.mainReact.x - mainSelect?.x || 0,
+      // @ts-ignore
+      offsetY: this.mainReact.y - mainSelect?.y || 0,
+      width: mainSelect?.width || 0,
+      height: mainSelect?.height || 0,
+    };
+  }
   onInitGlobalData(
     obj: CacheProps | { [s: string]: readonly never[] } | ArrayLike<readonly never[]>,
   ) {
@@ -438,53 +472,69 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
-  onAddTempPen(context = 'edit') {
+  onAddTempPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
     return {
       name: 'rectangle',
       id: 'teabag',
       visible: true,
       background: 'transparent',
-      x: this.mainReact.x,
-      y: this.mainReact.y,
+      x: x,
+      y: y,
       width: this.mainReact.width,
       height: this.mainReact.height,
       locked: 10,
       lineDash: [5, 5],
-      color: context === 'edit' ? '#f8e71c' : 'transparent',
+      color: context === 'edit' ? '#f8e71c' : 'transparent', //transparent
     };
   }
   onPenTopologyData(id: string = 'main') {
     this.currentId = id;
     try {
-      let array =
-        this.partitionData[id]?.formType === 'main-select'
+      const mainSelect =
+        (this.partitionData[id]?.formType === 'main-select'
           ? this.onInitGlobalData(this.pensData)
-          : [];
+          : [])?.[0] || {};
+      let array = [];
       if (this.currentId !== 'main') {
         // @ts-ignore
-        array.push(this.onAddTempPen(this.context));
-      }
-      // @ts-ignore
-      this.topology?.open({
-        ...deepClone(
-          this.context === 'preview' || this.isFistFlag ? this.topologyData : this.topology?.data(),
-        ),
-        // @ts-ignore
-        pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
-      });
-      if (this.context === 'edit') {
-        this?.topology?.centerView();
-        this.rightForceUpdate();
+        array.push(...this.onAddPen(this.pensData[id], mainSelect));
       } else {
-        this?.topology?.fitView(!this.isFistFlag, 10);
+        // @ts-ignore
+        this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
-      this.isFistFlag = false;
-      if (this.context === 'preview' && this.mainReact.width === 0) {
+      if (!this.pensData[id]) {
+        // @ts-ignore
+        this.topology?.open({
+          ...deepClone(
+            this.context === 'preview' || this.isFistFlag
+              ? this.topologyData
+              : this.topology?.data(),
+          ),
+          pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
+        });
+      } else {
+        // @ts-ignore
+        this.topology?.open({
+          ...deepClone(
+            this.context === 'preview' || this.isFistFlag
+              ? this.topologyData
+              : this.topology?.data(),
+          ),
+          pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
+        });
+      }
+      if (this.currentId === 'main' && this.mainReact.width === 0) {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
         this.mainReact = { width, height, x, y };
-        this?.topology?.fitView(true, 10);
+        this.handleSelectReact();
       }
+      if (this.context === 'edit') {
+        this?.topology?.centerView();
+        this.rightForceUpdate();
+      }
+      this.isFistFlag = false;
+      this?.topology?.fitView(true, 10);
     } catch (e) {}
   }
   onCacheData() {
@@ -504,6 +554,34 @@ export class UserConfig {
       globalData: deepClone(this.globalData),
       partitionData: deepClone(this.partitionData),
     });
+  }
+  onAddPen(pens: TrPen[], mainSelect: TrPen[]) {
+    const deepPens: TrPen[] = _.remove(
+      deepClone(pens),
+      (n) => n.id !== 'teabag' && n.id !== 'main-select',
+    );
+    if (!_.isEmpty(deepPens)) {
+      const minX = Math.min(...deepPens.map((n) => n.x || 0));
+      const minY = Math.min(...deepPens.map((n) => n.y || 0));
+      // @ts-ignore
+      const maxX = Math.max(...deepPens.map((n) => n.x || 0 + n?.width || 0));
+      // @ts-ignore
+      const maxY = Math.max(...deepPens.map((n) => n.y || 0 + n?.height || 0));
+      const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+      const x = center.x - this.mainReact.width / 2;
+      const y = center.y - this.mainReact.height / 2;
+      return [this.onAddTempPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
+    }
+    return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
+  }
+  handelSelect(pen: TrPen, offsetX: number = this.mainReact.x, offsetY: number = this.mainReact.y) {
+    return {
+      ...pen,
+      x: offsetX - this.mainSelectReact.offsetX,
+      y: offsetY - this.mainSelectReact.offsetY,
+      width: this.mainSelectReact.width,
+      height: this.mainSelectReact.height,
+    };
   }
 }
 

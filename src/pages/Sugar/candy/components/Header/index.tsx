@@ -20,7 +20,7 @@ import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
-import { deepClone } from '@topology/core';
+import { deepClone, scaleRect } from '@topology/core';
 import _ from 'lodash';
 import NewFolder from '../newFolder';
 import classnames from 'classnames';
@@ -354,21 +354,21 @@ export default function Header(props: IHeaderProps) {
           <EnvironmentOutlined className={styles.header_right_icon_item} />
           {/*地图*/}
         </div>
-        {/*<Popover content={viewContent}>*/}
-        {/*  <div className={styles.header_right_viewdrowp}>*/}
-        {/*    <div className={styles.header_right_viewdrowp_box}>*/}
-        {/*      {(scaleNum * 100).toFixed()}%*/}
-        {/*      <CaretDownOutlined style={{ fontSize: '10px' }} />*/}
-        {/*    </div>*/}
-        {/*    <div className={styles.header_right_viewdrowp_box}>视图</div>*/}
-        {/*  </div>*/}
-        {/*</Popover>*/}
-        {/*<div*/}
-        {/*  className={styles.header_right_preview}*/}
-        {/*  onClick={() => operation(operationType.fitView)}*/}
-        {/*>*/}
-        {/*  自适应*/}
-        {/*</div>*/}
+        <Popover content={viewContent}>
+          <div className={styles.header_right_viewdrowp}>
+            <div className={styles.header_right_viewdrowp_box}>
+              {(scaleNum * 100).toFixed()}%
+              <CaretDownOutlined style={{ fontSize: '10px' }} />
+            </div>
+            <div className={styles.header_right_viewdrowp_box}>视图</div>
+          </div>
+        </Popover>
+        <div
+          className={styles.header_right_preview}
+          onClick={() => operation(operationType.fitView)}
+        >
+          自适应
+        </div>
         <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.center)}
