@@ -58,12 +58,20 @@ class NBdetail extends Component {
       this.setState({
         sbloading: true,
       });
-      res = await getNBQWindowMessage(assetNum);
+      res = await getNBQWindowMessage({
+        assetNum,
+        menuCode: 'PVMonitor',
+        thirdClass: 'E02I1',
+      });
     } else {
       this.setState({
         zcloading: true,
       });
-      res = await getAssetsWindowMessage(assetNum);
+      res = await getAssetsWindowMessage({
+        modularCode: 'E02I1secondPageAssetMessage',
+        assetNumList: [assetNum],
+        menuCode: 'PVMonitor',
+      });
     }
     if (res && res.statusCode === HttpCode.SUCCESS) {
       const result = this._onHandleModelData(isMonitor, res);

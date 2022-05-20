@@ -115,9 +115,17 @@ export default class Message extends Component {
   _onShowAssetMessageModal = async (isMonitor) => {
     let res;
     if (isMonitor) {
-      res = await getNBQWindowMessage('4');
+      res = await getNBQWindowMessage({
+        assetNum: '4',
+        menuCode: 'PVMonitor',
+        thirdClass: 'E02I1',
+      });
     } else {
-      res = await getAssetsWindowMessage('4');
+      res = await getAssetsWindowMessage({
+        modularCode: 'E02I1secondPageAssetMessage',
+        assetNumList: ['4'],
+        menuCode: 'PVMonitor',
+      });
     }
     if (res && res.statusCode === HttpCode.SUCCESS) {
       const result = this._onHandleModelData(isMonitor, res);

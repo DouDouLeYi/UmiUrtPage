@@ -11,8 +11,8 @@ import {
   nodeDetail,
   getListByCode,
   getDeviceStatusCount,
+  getListLoadCurvesg,
 } from '@/services/crystalball';
-import { getStationSide } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { SELECTSHOW, BUTTON, _diffMenuHandler } from './helper';
@@ -84,7 +84,7 @@ export default class CrystalBall extends controlMainBasePage {
   }
   componentDidMount() {
     super.componentDidMount();
-    this._onGetStation(() => {
+    this._onGetDeptStation(() => {
       if (this.state.deptList.length > 0) {
         this.__onListenerMnue__();
         setTimeout(() => {
@@ -100,36 +100,27 @@ export default class CrystalBall extends controlMainBasePage {
                 : PhotovoltaicBody_out.clientWidth - 160;
           }
         }, 10);
-        let arr1 = [];
+        let arr1 = [...this.state.deptList];
         let _defaultMenu = '';
-        let queryUid = this.props.history?.location?.query?.qid || '';
-        const hrefDeptNum = this.props?.location?.query?.deptNum || '';
+        let hrefDeptNum = this.props.history?.location?.query?.qid || '';
 
-        _diffMenuHandler(this.state.deptList, arr1);
+        // _diffMenuHandler(this.state.deptList, arr1);
         if (arr1.length > 0) {
-          _defaultMenu = arr1[0].deptId;
+          _defaultMenu = arr1[0].deptNum;
         }
         let ifnum = arr1.some(function (item) {
-          if (item.deptId === 291) {
+          if (item.deptNum === '01003058') {
             return true;
           }
         });
-        if (
-          arr1.filter(
-            (n) =>
-              String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
-          ).length > 0
-        ) {
+        if (arr1.filter((n) => String(n.deptNum) === String(hrefDeptNum)).length > 0) {
           ifnum = false;
-          _defaultMenu = Number(queryUid);
-          if (hrefDeptNum?.length > 0) {
-            _defaultMenu = Number(hrefDeptNum);
-          }
+          _defaultMenu = Number(hrefDeptNum);
         }
         this.setState(
           {
             menulist: arr1,
-            menuDefault: ifnum ? 291 : _defaultMenu,
+            menuDefault: ifnum ? '01003058' : _defaultMenu,
             selectDept: this.state.deptList[0] || {},
           },
           async () => {
@@ -175,27 +166,10 @@ export default class CrystalBall extends controlMainBasePage {
 
   //  根据设备标识和场标号查询设备状态数量统计*
   async _getDeviceStatusCount(first, second) {
-    let { menuDefault, equipment } = this.state;
-    if (menuDefault) {
-      if (first || second) {
-        this.setState({
-          headNumLoad: true,
-        });
-      }
-
-      let response = await getDeviceStatusCount(menuDefault, equipment);
-      if (response && response.statusCode === HttpCode.SUCCESS) {
-        this.setState({
-          dataStatusCountBody: response,
-          headNumLoad: false,
-        });
-      } else {
-        message.error('请求数量失败');
-        this.setState({
-          headNumLoad: false,
-        });
-      }
-    }
+    // TODO 统计数量
+    this.setState({
+      dataStatusCountBody: response,
+    });
   }
 
   // 获取字典值列表通过主CODE
@@ -232,13 +206,19 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await allmessage(menuDefault);
-      let loadCureResponse = await getStationSide('pv-control', {
-        deptNums: [this.state.selectDept?.deptNum],
+      let loadCureResponse = await getListLoadCurvesg({
+        deptNumList: [this.state.selectDept?.deptNum],
+        modularCode: 'loadCurve',
+        menuCode: this.props.menuCode || '',
       });
 
       if (response && response.statusCode === HttpCode.SUCCESS) {
         this.setState({
-          messageData: { ...(response || {}), loadCure: loadCureResponse?.loadCure || [] },
+          messageData: {
+            ...(response || {}),
+            simpleWeatherBody: response?.data || {},
+            loadCure: loadCureResponse?.loadCure || [],
+          },
           asideLoading: false,
           ifmessage: true,
           nowTime: moment().format('LT'),
@@ -540,7 +520,7 @@ export default class CrystalBall extends controlMainBasePage {
   }
   // 菜单切换 重新请求数据
   _onCascaderChange(option) {
-    const selectDept = this.state.deptList?.filter((d) => d?.deptId === option)[0] || {};
+    const selectDept = this.state.deptList?.filter((d) => d?.deptNum === option)[0] || {};
     this.setState(
       {
         menuDefault: option,
@@ -559,7 +539,7 @@ export default class CrystalBall extends controlMainBasePage {
     if (menulist) {
       return menulist.map((item) => {
         return (
-          <Option value={item.deptId} key={item.deptId}>
+          <Option value={item.deptNum} key={item.deptNum}>
             {item.deptName}
           </Option>
         );
