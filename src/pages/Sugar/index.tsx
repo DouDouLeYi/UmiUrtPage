@@ -56,7 +56,7 @@ export default function IndexPage(props: IPageProps) {
   const changePageState = () => {
     config.onChangeTopologyData();
     savePreviewData(config.onCacheData());
-    props.history.push('/powerDistributionConfig/preview', {
+    props.history.push('/candy/preview', {
       ...props?.history?.location?.state,
       isLoading: false,
     });

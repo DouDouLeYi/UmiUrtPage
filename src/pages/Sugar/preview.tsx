@@ -36,7 +36,7 @@ export default function PreviewPage(props: IPageProps) {
     if ((props as any)?.history?.location?.state?.action !== 'edit') {
       props.history.goBack();
     } else {
-      props?.history.push(`/powerDistributionConfig/draw`, {
+      props?.history.push(`/candy/draw`, {
         ...props?.history?.location?.state,
         isLoading: false,
       });

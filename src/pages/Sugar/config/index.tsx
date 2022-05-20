@@ -179,7 +179,7 @@ export class UserConfig {
       this.onForceUpdate();
       setTimeout(() => {
         this.topology?.resize();
-      });
+      }, 300);
     }
   }
   onDestroyTopology() {

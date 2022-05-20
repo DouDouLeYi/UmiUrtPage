@@ -52,7 +52,7 @@ const TransformerDistribution = () => {
     deptNum?: string;
     id?: number;
   }) => {
-    history.push(`/powerDistributionConfig/preview`, {
+    history.push(`/candy/preview`, {
       deptNum,
       isLoading: true,
       id,

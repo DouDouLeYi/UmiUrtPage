@@ -53,7 +53,6 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       feachFolder,
     };
   });
-
   const onFetchConfig = async () => {
     if (props?.state?.deptNum) await onFetchOptions();
     const array = assetList.map((n: { name: string; list: any[] }) => {

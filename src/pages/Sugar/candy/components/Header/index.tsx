@@ -183,7 +183,7 @@ export default function Header(props: IHeaderProps) {
     const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
     if ((obj as any).index === 1) {
       operation(operationType.empty);
-      history.push('/powerDistributionConfig');
+      history.push('/candy');
     }
   };
 

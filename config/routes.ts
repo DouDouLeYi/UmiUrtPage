@@ -14,24 +14,34 @@ export default [
     ],
   },
   {
-    path: '/powerDistributionConfig',
+    path: '/candy',
     component: '../layouts/SugarLayout',
     title: '一次接线图',
     routes: [
       {
-        path: '/powerDistributionConfig',
+        path: '/candy',
         title: '变配电配置',
         component: '@/pages/TransformerDistribution/index',
 
       },
       {
-        path: '/powerDistributionConfig/draw',
+        path: '/candy/draw',
         title: '画图',
         component: '@/pages/Sugar/index',
       },
       {
-        path: '/powerDistributionConfig/preview',
+        path: '/candy/preview',
         component: '@/pages/Sugar/preview',
+      },
+      {
+        path: '/candy/primitives',
+        title: '封装图元',
+        component: '@/pages/Sugar/candyPackage',
+      },
+      {
+        path: '/candy/unit',
+        title: '封装单元',
+        component: '@/pages/Sugar/candyPackage',
       },
       { path: '/404', component: './404' },
     ],
