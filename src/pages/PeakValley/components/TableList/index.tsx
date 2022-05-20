@@ -13,6 +13,8 @@ const TableList: React.FC<tableType> = ({ title, list, columns, rowKey }) => {
       return <div>{moment(rowData[column.code]).format('MM月DD日')}</div>;
     } else if (column.type === 'time') {
       return <div>{moment(rowData[column.code]).format('HH:mm')}</div>;
+    } else if (column.code === 'id') {
+      return <div>{rowIndex + 1}</div>;
     } else {
       return <div>{rowData[column.code]}</div>;
     }

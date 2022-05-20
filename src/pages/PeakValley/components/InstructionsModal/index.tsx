@@ -21,7 +21,7 @@ const InstructionsModal: React.FC<InstructionsProps & settingParmarsProps> = ({
     setVisible(true);
   }, []);
   const _onCancel = () => {
-    MessageModal.show('当前信息将不被保存，是否继续？', canCelOk);
+    MessageModal.show('当前信息将不被保存，是否继续？', true, canCelOk);
   };
   const canCelOk = () => {
     setVisible(false);

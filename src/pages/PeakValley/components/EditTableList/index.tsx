@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Select, DatePicker, InputNumber, Input, Form, TimePicker, message } from 'antd';
+import MessageModal from '../MessageModal';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
@@ -33,26 +34,10 @@ const EditTableList: React.FC<tableType> = ({
   useEffect(() => {
     validata();
   }, [isValidate]);
-  const validata = async () => {
+
+  const validata = () => {
     if (isValidate > 0) {
-      const res = await form.validateFields();
-      if (res.list) {
-        if (title === '时区表') {
-          dataRef.current = res.list;
-          setData(res.list);
-        } else {
-          const newList =
-            currentIntervalList.length > 0 &&
-            currentIntervalList.map((item) => {
-              if (item.timeIntervalId === rowKey) {
-                item.intervalTimeChildBodyList = res.list;
-              }
-              return item;
-            });
-          setData(_.cloneDeep(newList));
-          dataRef.current = _.cloneDeep(newList);
-        }
-      }
+      form.submit();
     }
   };
 
@@ -70,6 +55,13 @@ const EditTableList: React.FC<tableType> = ({
 
   const addOne = () => {
     const list = form.getFieldValue('list') ?? [];
+    if (title === '时区表' && list.length === 4) {
+      MessageModal.show('时区表不能超过4条数据', false);
+      return;
+    } else if (title !== '时区表' && list.length === 14) {
+      MessageModal.show('时刻表不能超过14条数据', false);
+      return;
+    }
     const newList = [
       ...list,
       {
@@ -81,7 +73,25 @@ const EditTableList: React.FC<tableType> = ({
       list: newList,
     });
   };
+  const onFinish = (res) => {
+    console.log(res);
 
+    if (res.list) {
+      if (title === '时区表') {
+        dataRef.current = res.list;
+      } else {
+        const newList =
+          currentIntervalList.length > 0 &&
+          currentIntervalList.map((item) => {
+            if (item.timeIntervalId === rowKey) {
+              item.intervalTimeChildBodyList = res.list;
+            }
+            return item;
+          });
+        dataRef.current = _.cloneDeep(newList);
+      }
+    }
+  };
   const disabledDate = (current: Moment) => {
     const list = form.getFieldValue('list') ?? [];
     const newlist = list.filter(
@@ -179,6 +189,8 @@ const EditTableList: React.FC<tableType> = ({
           }}
         />
       );
+    } else if (column.code === 'id') {
+      return <div>{rowIndex + 1}</div>;
     }
     if (column.editing) {
       return (
@@ -188,15 +200,13 @@ const EditTableList: React.FC<tableType> = ({
           </Form.Item>
         </div>
       );
-    } else {
-      return <div>{rowData[column.code]}</div>;
     }
   };
   return (
     <div className={styles.tableListContainer}>
       <div className={styles.title}>{title}</div>
       <div className={styles.tableContainer}>
-        <Form form={form} component={false}>
+        <Form form={form} component={false} onFinish={onFinish}>
           <Form.List name={'list'}>
             {(fields: FormListFieldData[], opts: FormListOperation) => {
               return (

@@ -65,94 +65,127 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     onCloseModel && onCloseModel();
   };
 
-  const sureSubmit = async () => {
+  const sureSubmit = () => {
     setIsValidate((n) => n + 1);
 
     setTimeout(() => {
       const newCurrentPeakValley: any[] = currentPeakValleyRef.current;
       const newcurrentIntervalList: any[] = currentIntervalListRef.current;
+      const result: boolean[] = [];
       console.log('时区表', newCurrentPeakValley);
       console.log('时刻表', newcurrentIntervalList);
-      const hasassociation = _.unionBy(newCurrentPeakValley.map((item) => item.timeIntervalName)); //关联的时刻表
-      const association = newcurrentIntervalList.map((item) => item.timeIntervalName); //时刻表
-      hasassociation.forEach((ass) => {
-        association.forEach((n, i) => {
-          if (n === ass) {
-            association.splice(i, 1);
+      newCurrentPeakValley.forEach((item) => {
+        for (const key in item) {
+          if (item[key] === '' || item[key] === undefined) {
+            result.push(false);
+          }
+        }
+      });
+      newcurrentIntervalList.forEach((item) => {
+        item.intervalTimeChildBodyList.forEach((h) => {
+          for (const key in h) {
+            if (h[key] === '' || h[key] === undefined) {
+              result.push(false);
+            }
           }
         });
       });
-      if (association.length > 0) {
-        MessageModal.show(`${association.join(',')}没有和时区表关联，无法完成配置下发`);
-      }
-      const paramList = newCurrentPeakValley.map((item) => {
-        const interval = newcurrentIntervalList.filter(
-          (interval) => interval.timeIntervalName === item.timeIntervalName,
-        )[0];
+      if (result.length === 0) {
+        const hasassociation = _.unionBy(newCurrentPeakValley.map((item) => item.timeIntervalName)); //关联的时刻表
+        const association = newcurrentIntervalList.map((item) => item.timeIntervalName); //时刻表
+        hasassociation.forEach((ass) => {
+          association.forEach((n, i) => {
+            if (n === ass) {
+              association.splice(i, 1);
+            }
+          });
+        });
+        if (association.length > 0) {
+          MessageModal.show(`${association.join(',')}没有和时区表关联，无法完成配置下发`, false);
+        }
+        const paramList = newCurrentPeakValley.map((item) => {
+          const interval = newcurrentIntervalList.filter(
+            (interval) => interval.timeIntervalName === item.timeIntervalName,
+          )[0];
 
-        const newinterval = interval.intervalTimeChildBodyList.map((m) => {
-          if (m.intervalTime) {
-            m.intervalTime = m.intervalTime.format('X');
-          }
-          if (m.rateName) {
-            RATETYPE.forEach((rate) => {
-              if (rate.title === m.rateName) {
-                m.rate = rate.value;
-              }
-            });
-          }
-          delete m.id;
-          return m;
+          const newinterval = interval.intervalTimeChildBodyList.map((m) => {
+            if (m.intervalTime) {
+              m.intervalTime = m.intervalTime.format('X');
+            }
+            if (m.rateName) {
+              RATETYPE.forEach((rate) => {
+                if (rate.title === m.rateName) {
+                  m.rate = rate.value;
+                }
+              });
+            }
+            delete m.id;
+            return m;
+          });
+          return {
+            intervalTimeControlParamList: newinterval,
+            intervalName: interval.timeIntervalName,
+            peakValleyTime: item.peakValleyTime.format('X'),
+          };
         });
-        return {
-          intervalTimeControlParamList: newinterval,
-          intervalName: interval.timeIntervalName,
-          peakValleyTime: item.peakValleyTime.format('X'),
+        const postData = {
+          assetNum: assetNum && assetNum,
+          paramList,
         };
-      });
-      const postData = {
-        assetNum: assetNum && assetNum,
-        paramList,
-      };
-      const featnApi = () => {
-        peakValleyTimeControlApi(postData).then((res) => {
-          if (res.statusCode === HttpCode.SUCCESS) {
-            message.success('下发成功！');
-            canCelOk && canCelOk();
-            setRefresh && setRefresh({});
-          } else {
-            message.error(res.message || '下发失败！');
-          }
-        });
-      };
-      MessageModal.show('是否确认下发？', featnApi);
+        const featnApi = () => {
+          peakValleyTimeControlApi(postData).then((res) => {
+            if (res.statusCode === HttpCode.SUCCESS) {
+              message.success('下发成功！');
+              canCelOk && canCelOk();
+              setRefresh && setRefresh({});
+            } else {
+              message.error(res.message || '下发失败！');
+            }
+          });
+        };
+        MessageModal.show('是否确认下发？', true, featnApi);
+      }
     }, 100);
   };
 
   const addOneOneInterval = () => {
-    const newId = getLastNumber(currentIntervalList);
-    setCurrentIntervalList([
-      ...currentIntervalList,
-      {
-        timeIntervalId: newId,
-        timeIntervalName: `时段表${newId}`,
-        intervalTimeChildBodyList: [
-          {
-            electricityPrice: '',
-            id: 1,
-            intervalTime: '',
-            rateName: '',
-          },
-        ],
-      },
-    ]);
+    if (currentIntervalList.length > 0) {
+      const newId = getLastNumber(currentIntervalList);
+      setCurrentIntervalList([
+        ...currentIntervalList,
+        {
+          timeIntervalId: newId,
+          timeIntervalName: `时段表${newId}`,
+          intervalTimeChildBodyList: [
+            {
+              electricityPrice: '',
+              id: 1,
+              intervalTime: '',
+              rateName: '',
+            },
+          ],
+        },
+      ]);
+    } else {
+      setCurrentIntervalList([
+        {
+          timeIntervalId: 1,
+          timeIntervalName: `时段表1`,
+          intervalTimeChildBodyList: [
+            {
+              id: 1,
+            },
+          ],
+        },
+      ]);
+    }
   };
   const delOneInterval = (timeIntervalId: string | number, name: string) => {
     const _ok = () => {
       const _newData = currentIntervalList.filter((item) => item.timeIntervalId !== timeIntervalId);
       setCurrentIntervalList(_newData);
     };
-    MessageModal.show(`当前${name}信息将被删除，是否继续？`, _ok);
+    MessageModal.show(`当前${name}信息将被删除，是否继续？`, true, _ok);
   };
   const getColumns = () => {
     const _newOptions = currentIntervalList.map((item) => ({
@@ -164,6 +197,12 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   const rendertimeIntervalList = () => {
     return (
       <>
+        {/* <FormTableList
+          currentIntervalList={currentIntervalList}
+          title={'时刻表'}
+          //@ts-ignore
+          columns={timeIntervalColumns}
+        /> */}
         {currentIntervalList.length > 0 &&
           currentIntervalList.map((item) => (
             <div key={item.timeIntervalId} className={styles.oneTable}>
@@ -228,6 +267,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
               title="时区表"
               rowKey="id"
               isValidate={isValidate}
+              currentIntervalList={currentIntervalList}
               setIsValidate={setIsValidate}
               list={currentPeakValley}
               setData={setCurrentPeakValley}

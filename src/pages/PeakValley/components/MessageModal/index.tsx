@@ -8,8 +8,9 @@ interface messageModalProps {
   onPress: () => void;
   onOk?: Function;
   message: string;
+  isShow?: boolean;
 }
-const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) => {
+const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message, isShow = true }) => {
   const [visible, setVisible] = useState(false); // modal
   useEffect(() => {
     setVisible(true);
@@ -42,7 +43,7 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) =
           <ExclamationCircleOutlined className={styles.icon} />
           <div style={{ marginLeft: '20px', color: '#ffffff' }}>{message}</div>
         </div>
-        <div className={styles.footer}>
+        <div className={`${styles.footer} ${isShow ? null : styles.show}`}>
           <Space>
             <Button onClick={_onCancel}>取消</Button>
             <Button type="primary" onClick={_onOk}>
@@ -57,7 +58,7 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message }) =
 
 class Message {
   __key__ = '';
-  show = (message, onOk?: Function) => {
+  show = (message, isShow: boolean, onOk?: Function) => {
     if (this.__key__ !== '') {
       return;
     }
@@ -67,6 +68,7 @@ class Message {
       content: (
         <MessageModal
           onOk={onOk}
+          isShow={isShow}
           message={message}
           onPress={() => {
             TRNotification.remove(this.__key__);
