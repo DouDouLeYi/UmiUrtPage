@@ -5,6 +5,7 @@ import MessageModal from '../MessageModal';
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, MinusCircleOutlined } from '#/utils/antdIcons';
+
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import type { RecordType, tableType } from '../TableList/helper';
 import _ from 'lodash';
@@ -74,8 +75,6 @@ const EditTableList: React.FC<tableType> = ({
     });
   };
   const onFinish = (res) => {
-    console.log(res);
-
     if (res.list) {
       if (title === '时区表') {
         dataRef.current = res.list;

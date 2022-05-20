@@ -4,9 +4,9 @@ import { EmptyRender } from '#/base/TMainBasePage';
 import TableList from '../TableList';
 import EditTableList from '../EditTableList';
 import MessageModal from '../MessageModal';
-import { MinusCircleFilled } from '@ant-design/icons';
-import { PlusOutlined } from '#/utils/antdIcons';
-import { timeIntervalColumns, handelColumns, RATETYPE, getLastNumber } from './helper';
+import FormTableList from '../FormTableList';
+
+import { timeIntervalColumns, handelColumns, RATETYPE } from './helper';
 import type { settingParmarsProps } from './helper';
 // @ts-ignore
 import { peakValleyTimeControlApi } from '@/services/peakValley';
@@ -148,45 +148,6 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     }, 100);
   };
 
-  const addOneOneInterval = () => {
-    if (currentIntervalList.length > 0) {
-      const newId = getLastNumber(currentIntervalList);
-      setCurrentIntervalList([
-        ...currentIntervalList,
-        {
-          timeIntervalId: newId,
-          timeIntervalName: `时段表${newId}`,
-          intervalTimeChildBodyList: [
-            {
-              electricityPrice: '',
-              id: 1,
-              intervalTime: '',
-              rateName: '',
-            },
-          ],
-        },
-      ]);
-    } else {
-      setCurrentIntervalList([
-        {
-          timeIntervalId: 1,
-          timeIntervalName: `时段表1`,
-          intervalTimeChildBodyList: [
-            {
-              id: 1,
-            },
-          ],
-        },
-      ]);
-    }
-  };
-  const delOneInterval = (timeIntervalId: string | number, name: string) => {
-    const _ok = () => {
-      const _newData = currentIntervalList.filter((item) => item.timeIntervalId !== timeIntervalId);
-      setCurrentIntervalList(_newData);
-    };
-    MessageModal.show(`当前${name}信息将被删除，是否继续？`, true, _ok);
-  };
   const getColumns = () => {
     const _newOptions = currentIntervalList.map((item) => ({
       title: item.timeIntervalName as string,
@@ -195,57 +156,32 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     return handelColumns(_newOptions);
   };
   const rendertimeIntervalList = () => {
-    return (
-      <>
-        {/* <FormTableList
-          currentIntervalList={currentIntervalList}
-          title={'时刻表'}
-          //@ts-ignore
-          columns={timeIntervalColumns}
-        /> */}
-        {currentIntervalList.length > 0 &&
-          currentIntervalList.map((item) => (
-            <div key={item.timeIntervalId} className={styles.oneTable}>
-              {mode === 'edit' ? (
-                <>
-                  <div
-                    className={styles.delIconBox}
-                    onClick={() => delOneInterval(item.timeIntervalId, item.timeIntervalName)}
-                  >
-                    <MinusCircleFilled className={styles.delIcon} />
-                  </div>
-                  <EditTableList
-                    rowKey={item.timeIntervalId}
-                    currentIntervalList={currentIntervalList}
-                    title={item.timeIntervalName}
-                    list={item.intervalTimeChildBodyList}
-                    isValidate={isValidate}
-                    setData={setCurrentIntervalList}
-                    dataRef={currentIntervalListRef}
-                    //@ts-ignore
-                    columns={timeIntervalColumns}
-                  />
-                </>
-              ) : (
-                <TableList
-                  rowKey={item.timeIntervalId}
-                  title={item.timeIntervalName}
-                  list={item.intervalTimeChildBodyList}
-                  //@ts-ignore
-                  columns={timeIntervalColumns}
-                />
-              )}
-            </div>
-          ))}
-        {mode === 'edit' ? (
-          <div className={styles.addOneTime} onClick={addOneOneInterval}>
-            <div className={styles.addOnIcon}>
-              <PlusOutlined className={styles.plusIcon} />
-            </div>
+    if (mode === 'edit') {
+      return (
+        <>
+          <FormTableList
+            currentIntervalList={currentIntervalList}
+            //@ts-ignore
+            columns={timeIntervalColumns}
+          />
+        </>
+      );
+    } else {
+      return (
+        currentIntervalList.length > 0 &&
+        currentIntervalList.map((item) => (
+          <div key={item.timeIntervalId} className={styles.oneTable}>
+            <TableList
+              rowKey={item.timeIntervalId}
+              title={item.timeIntervalName}
+              list={item.intervalTimeChildBodyList}
+              //@ts-ignore
+              columns={timeIntervalColumns}
+            />
           </div>
-        ) : null}
-      </>
-    );
+        ))
+      );
+    }
   };
   const renderContent = () => {
     if (loading) {

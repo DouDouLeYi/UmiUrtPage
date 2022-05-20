@@ -123,7 +123,7 @@ export const timeIntervalColumns = [
     },
     type: 'number',
   },
-  { lock: true, width: 30, code: 'operationDel', align: 'center' },
+  { width: 30, code: 'operationDel', align: 'center' },
 ];
 
 export const getLastNumber = (arr) => {
