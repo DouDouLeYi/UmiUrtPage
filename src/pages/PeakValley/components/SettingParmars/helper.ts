@@ -1,3 +1,5 @@
+import type { RecordType } from '../TableList/helper';
+
 export interface settingParmarsProps {
   loading: boolean;
   allTimeListData: {
@@ -16,6 +18,7 @@ export interface peakValleyTimeBodyListType {
   timeIntervalId: number | string;
   timeIntervalName: string;
 }
+
 export const RATETYPE = [
   { title: '尖', value: 'TIP' },
   { title: '峰', value: 'PEAK' },
@@ -63,8 +66,8 @@ export const handelColumns = (options: { title: string; value: string }[]) => [
   },
   { width: 40, code: 'operationDel', align: 'center' },
 ];
-
-export const timeIntervalColumns = [
+//@ts-ignore
+export const timeIntervalColumns: RecordType['column'] = [
   {
     name: '序号',
     code: 'id',

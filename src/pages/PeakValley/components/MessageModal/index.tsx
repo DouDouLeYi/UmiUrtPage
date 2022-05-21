@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Space, Button } from 'antd';
+import { Modal, Space, Button, Form } from 'antd';
 // @ts-ignore
 import TRNotification from '#/utils/notification';
 import { ExclamationCircleOutlined } from '#/utils/antdIcons';
@@ -32,6 +32,10 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message, isS
         color: '#fff',
         padding: '24px',
         borderRadius: '6px',
+        minHeight: '120px',
+        fontSize: '14px',
+        display: 'flex',
+        alignItems: 'center',
       }}
       onCancel={_onCancel}
       onOk={_onOk}

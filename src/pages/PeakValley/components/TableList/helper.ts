@@ -2,8 +2,10 @@ export interface RecordType {
   column: {
     type?: string;
     code: string;
+    width?: string | number;
     otherAttribute?: object;
     name: string;
+    align: string;
     editing: boolean;
     optionsProps?: object;
     options?: any[];
@@ -16,9 +18,4 @@ export interface tableType {
   list: any[];
   rowKey: string;
   columns: RecordType['column'][];
-  isValidate: number;
-  dataRef?: any;
-  setData: Function;
-  setReslut: Function;
-  currentIntervalList?: any[];
 }

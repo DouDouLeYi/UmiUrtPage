@@ -1,31 +1,61 @@
 import React, { useEffect, useState } from 'react';
-import { Select, DatePicker, InputNumber, Input, Form, TimePicker, message } from 'antd';
+import {
+  Select,
+  DatePicker,
+  InputNumber,
+  Input,
+  Form,
+  TimePicker,
+  Divider,
+  Space,
+  Button,
+  message,
+} from 'antd';
 import { MinusCircleFilled } from '@ant-design/icons';
 import MessageModal from '../MessageModal';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, MinusCircleOutlined, PlusOutlined } from '#/utils/antdIcons';
+// @ts-ignore
+import { peakValleyTimeControlApi } from '@/services/peakValley';
+// @ts-ignore
+import { HttpCode } from '#/utils/contacts';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
+import { handelColumns, timeIntervalColumns, RATETYPE } from '../SettingParmars/helper';
 import type { RecordType } from '../TableList/helper';
 import _ from 'lodash';
 import styles from './index.less';
 import type { Moment } from 'moment';
 import moment from 'moment';
+
 interface tableType {
-  columns: RecordType['column'][];
-  currentIntervalList: any[];
+  editTotalList: Record<string, any[]>;
+  onCancel: () => void;
+  assetNum: string;
+  setRefresh?: Function;
+  canCelOk?: () => void;
 }
-const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] }) => {
+const FormTableList: React.FC<tableType> = ({
+  editTotalList = {},
+  onCancel,
+  assetNum,
+  canCelOk,
+  setRefresh,
+}) => {
+  const [currentTotalList, setCurrentTotalList] = useState<object>(editTotalList);
   const [form] = Form.useForm();
   useEffect(() => {
     const obj = {};
-    currentIntervalList.forEach((a, index) => {
-      const newlist = getMomentObj(a.intervalTimeChildBodyList);
-      obj[`list${index}`] = newlist;
-    });
+    for (const key in editTotalList) {
+      const newlist = getMomentObj(editTotalList[key]);
+      obj[key] = newlist;
+    }
     form.setFieldsValue(obj);
-  }, [currentIntervalList]);
+  });
+  useEffect(() => {
+    form.setFieldsValue(currentTotalList);
+  }, [currentTotalList]);
 
   const getMomentObj = (list: any[]) => {
     return list.map((item) => {
@@ -41,33 +71,164 @@ const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] 
   const addOne = (name: string) => {
     const allList = form.getFieldsValue();
     const list = form.getFieldValue(`${name}`) ?? [];
-    delete allList[name];
-    const newList = [
+    if (name === '时区表' && list.length === 4) {
+      MessageModal.show('时区表不能超过4条数据', false);
+      return;
+    } else if (name !== '时区表' && list.length === 14) {
+      MessageModal.show('时刻表不能超过14条数据', false);
+      return;
+    }
+    allList[name] = [
       ...list,
       {
         id: `${(Number(list[list.length - 1]?.id) || 0) + 1}`,
       },
     ];
-    form.setFieldsValue({ ...allList, [name]: newList });
+    setCurrentTotalList(_.cloneDeep(allList));
   };
   const delOneInterval = (name: string) => {
     const allList = form.getFieldsValue();
+    const peakList = allList['时区表'];
+    const newpeakList = peakList.map((item) => {
+      if (item.timeIntervalName === name) {
+        item.timeIntervalName = '';
+        return item;
+      }
+      return item;
+    });
+    allList['时区表'] = newpeakList;
     delete allList[name];
+    const newAllList = _.cloneDeep(allList);
     const _ok = () => {
-      form.setFieldsValue(allList);
+      setCurrentTotalList(newAllList);
     };
     MessageModal.show(`当前${name}信息将被删除，是否继续？`, true, _ok);
   };
   const addOneOneInterval = () => {
     const allList = form.getFieldsValue();
-    form.setFieldsValue({
+    const maxNumber: number[] = [];
+    Object.keys(allList).forEach((item) => {
+      if (item !== '时区表') {
+        const m = item.split('');
+        maxNumber.push(Number(m[m.length - 1]));
+      }
+    });
+    const res = maxNumber.sort();
+    const newData = _.cloneDeep({
       ...allList,
-      [`list${allList.length + 1}`]: {
-        id: `${(Number(allList[allList.length - 1]?.id) || 0) + 1}`,
-      },
+      [`时段表${(Number(res[res.length - 1]) || 0) + 1}`]: [
+        {
+          id: (Number(res[res.length - 1]) || 0) + 1,
+        },
+      ],
+    });
+    // form.setFieldsValue(newData);
+    setCurrentTotalList(newData);
+  };
+  const onSubmit = async () => {
+    try {
+      const res = await form.validateFields();
+      console.log(res);
+
+      if (res) {
+        const intervalTtitle = Object.keys(res).filter((item) => item !== '时区表');
+        const intervalList: any[] = res['时区表'] ?? [];
+        const peakValley = intervalList.map((m) => {
+          return m.timeIntervalName;
+        });
+        const noConnact = _.difference(intervalTtitle, peakValley) ?? [];
+        if (noConnact.length > 0) {
+          MessageModal.show(`${noConnact.join(',')}没有和时区表关联，无法完成配置下发`, false);
+        } else {
+          const paramList = intervalList.map((item) => {
+            const newres = res[item.timeIntervalName].map((m) => {
+              if (m.intervalTime) {
+                m.intervalTime = m.intervalTime.valueOf();
+              }
+              if (m.rateName) {
+                RATETYPE.forEach((rate) => {
+                  if (rate.title === m.rateName) {
+                    m.rate = rate.value;
+                  }
+                });
+              }
+              delete m.id;
+              return m;
+            });
+            return {
+              intervalTimeControlParamList: newres,
+              intervalName: item.timeIntervalName,
+              peakValleyTime: item.peakValleyTime.valueOf(),
+            };
+          });
+          const postData = {
+            assetNum: assetNum && assetNum,
+            paramList,
+          };
+          MessageModal.show('是否确认下发？', true, () => feachApi(postData));
+        }
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const feachApi = (postData) => {
+    peakValleyTimeControlApi(postData).then((res) => {
+      if (res.statusCode === HttpCode.SUCCESS) {
+        message.success('下发成功！');
+        canCelOk && canCelOk();
+        setRefresh && setRefresh({});
+      } else {
+        message.error(res.message || '下发失败！');
+      }
     });
   };
-  const _renderComp = (column: RecordType['column']) => {
+  //const date = value && value.valueOf();
+  const disabledDate = (current: Moment, name: string) => {
+    const list = form.getFieldValue(name) ?? [];
+    const newlist = list.filter(
+      (item) =>
+        item &&
+        item.peakValleyTime &&
+        current.format('MM月DD日') === item.peakValleyTime.format('MM月DD日'),
+    );
+    return newlist.length > 0 ? true : false;
+  };
+  const disabledMinutes = (selectedHour: number, name: string) => {
+    const newlist: { hours: number; mm: number }[] = [];
+    const list = form.getFieldValue(name) ?? [];
+    list.forEach((item) => {
+      if (item.intervalTime && item.intervalTime !== '') {
+        const hoursAndmm = item.intervalTime.format('HH:mm').split(':');
+        newlist.push({
+          hours: Number(hoursAndmm[0]),
+          mm: Number(hoursAndmm[1]),
+        });
+      }
+    });
+    const disableMinuteslist: number[] = [];
+    newlist.forEach((item) => {
+      if (item.hours === selectedHour) {
+        disableMinuteslist.push(item.mm);
+      }
+    });
+    return disableMinuteslist;
+  };
+  const getColumns = () => {
+    const allList = form.getFieldsValue();
+    const _newOptions: { title: string; value: string }[] = [];
+    Object.keys(allList).forEach((item) => {
+      if (item !== '时区表') {
+        _newOptions.push({
+          title: item as string,
+          value: item as string,
+        });
+      }
+    });
+    //@ts-ignore
+    return handelColumns(_newOptions);
+  };
+  const _renderComp = (column: RecordType['column'], name) => {
     const { type, otherAttribute = {}, options } = column;
     switch (type) {
       case 'select':
@@ -92,12 +253,20 @@ const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] 
             size="small"
             placeholder={`请选择`}
             format={'MM月DD日'}
+            disabledDate={(current: Moment) => disabledDate(current, name)}
             dropdownClassName={styles.date}
           />
         );
       case 'time':
         //@ts-ignore
-        return <TimePicker size="small" placeholder={`请选择`} format={'HH:mm'} />;
+        return (
+          <TimePicker
+            size="small"
+            placeholder={`请选择`}
+            format={'HH:mm'}
+            disabledMinutes={(selectedHour: number) => disabledMinutes(selectedHour, name)}
+          />
+        );
       default:
         return <Input size={'small'} placeholder={`请输入`} {...otherAttribute} />;
     }
@@ -106,6 +275,7 @@ const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] 
     record: RecordType,
     allData: FormListFieldData[],
     opts: FormListOperation,
+    name,
   ) => {
     const { column, rowIndex = 0 } = record;
     const field = allData[rowIndex];
@@ -114,11 +284,6 @@ const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] 
         <MinusCircleOutlined
           className={styles.deleteBtn}
           onClick={() => {
-            // if (form.getFieldValue(['list', rowIndex, 'id'])) {
-            //   const rIds = [...removeIds, form.getFieldValue(['list', rowIndex, 'id'])];
-            //   // @ts-ignore
-            //   setRemoveIds(rIds);
-            // }
             opts.remove(rowIndex);
           }}
         />
@@ -130,60 +295,94 @@ const FormTableList: React.FC<tableType> = ({ columns, currentIntervalList = [] 
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column)}
+            {_renderComp(column, name)}
           </Form.Item>
         </div>
       );
     }
   };
+  const renderEditTable = (item: string) => {
+    return (
+      <>
+        <div className={styles.title}>{item}</div>
+        <div className={styles.listContainer}>
+          <Form.List name={`${item}`}>
+            {(fields: FormListFieldData[], opts: FormListOperation) => {
+              return (
+                <React.Fragment>
+                  <AntdBaseTable
+                    columns={item === '时区表' ? getColumns() : timeIntervalColumns}
+                    className={`${styles.edit_table_list} dark`}
+                    dataSource={fields ?? []}
+                    pagination={false}
+                    useVirtual={true}
+                    style={{ overflow: 'auto' }}
+                    components={{
+                      Cell: (record: any) => {
+                        return (
+                          <td {...(record?.tdProps || {})}>
+                            {onRenderComponent(record, fields, opts, item)}
+                          </td>
+                        );
+                      },
+                    }}
+                  />
+                  <div className={styles.add} onClick={() => addOne(item)}>
+                    <PlusCircleOutlined />
+                    <div style={{ marginLeft: '10px' }}>新建</div>
+                  </div>
+                </React.Fragment>
+              );
+            }}
+          </Form.List>
+        </div>
+      </>
+    );
+  };
   return (
-    <div className={styles.tableContainer}>
+    <div className={styles.formListContainer}>
       <Form form={form} component={false}>
-        {currentIntervalList.map((item, index) => {
-          return (
-            <div className={styles.formList} key={item.timeIntervalId}>
-              <div className={styles.delIconBox} onClick={() => delOneInterval(`list${index}`)}>
-                <MinusCircleFilled className={styles.delIcon} />
-              </div>
-              <div className={styles.title}>{item.timeIntervalName}</div>
-              <div className={styles.listContainer}>
-                <Form.List name={`list${index}`}>
-                  {(fields: FormListFieldData[], opts: FormListOperation) => {
-                    return (
-                      <React.Fragment>
-                        <AntdBaseTable
-                          columns={columns}
-                          className={`${styles.edit_table_list} dark`}
-                          dataSource={fields ?? []}
-                          pagination={false}
-                          useVirtual={true}
-                          style={{ overflow: 'auto' }}
-                          components={{
-                            Cell: (record: any) => {
-                              return (
-                                <td {...(record?.tdProps || {})}>
-                                  {onRenderComponent(record, fields, opts)}
-                                </td>
-                              );
-                            },
-                          }}
-                        />
-                        <div className={styles.add} onClick={() => addOne(`list${index}`)}>
-                          <PlusCircleOutlined />
-                          <div style={{ marginLeft: '10px' }}>新建</div>
-                        </div>
-                      </React.Fragment>
-                    );
-                  }}
-                </Form.List>
+        <div className={styles.editTableContent}>
+          <>
+            <div
+              className={styles.formList}
+              key={Object.keys(currentTotalList).filter((item) => item === '时区表')[0]}
+            >
+              {renderEditTable(
+                Object.keys(currentTotalList).filter((item) => item === '时区表')[0],
+              )}
+            </div>
+            <Divider type="vertical" style={{ margin: '0 20px 0 5px', height: '100%' }} />
+          </>
+          <div className={styles.editIntervalList}>
+            {Object.keys(currentTotalList).map((item, index) => {
+              if (item !== '时区表') {
+                return (
+                  <div key={item}>
+                    <div className={styles.formList}>
+                      <div className={styles.delIconBox} onClick={() => delOneInterval(item)}>
+                        <MinusCircleFilled className={styles.delIcon} />
+                      </div>
+                      {renderEditTable(item)}
+                    </div>
+                  </div>
+                );
+              }
+            })}
+            <div className={styles.addOneTime} onClick={addOneOneInterval}>
+              <div className={styles.addOnIcon}>
+                <PlusOutlined className={styles.plusIcon} />
               </div>
             </div>
-          );
-        })}
-        <div className={styles.addOneTime} onClick={addOneOneInterval}>
-          <div className={styles.addOnIcon}>
-            <PlusOutlined className={styles.plusIcon} />
           </div>
+        </div>
+        <div className={styles.footer}>
+          <Space>
+            <Button onClick={onCancel}>取消</Button>
+            <Button type="primary" onClick={onSubmit}>
+              确认下发
+            </Button>
+          </Space>
         </div>
       </Form>
     </div>
