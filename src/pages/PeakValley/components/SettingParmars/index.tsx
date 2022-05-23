@@ -57,52 +57,51 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
         </div>
       );
     }
-    if (peakValleyTimeBodyList.length === 0 && mode === 'view') {
-      return (
-        <div className={styles.nodata}>
-          <Empty description={'暂无数据'} image={emptySvg} />
-        </div>
-      );
-    }
     return (
       <div className={styles.content}>
         <div className={styles.content_parmars}>参数设定</div>
-        <div className={styles.timeTable}>
-          {mode === 'edit' ? (
-            <FormTableList
-              editTotalList={editTotalList}
-              onCancel={onCancel}
-              assetNum={assetNum}
-              setRefresh={setRefresh}
-              canCelOk={canCelOk}
-            />
-          ) : (
-            <>
-              <TableList
-                title="时区表"
-                list={peakValleyTimeBodyList}
-                //@ts-ignore
-                columns={getColumns()}
-                rowKey="id"
+        {peakValleyTimeBodyList.length === 0 && mode === 'view' ? (
+          <div className={styles.nodata}>
+            <Empty description={'暂无数据'} image={emptySvg} />
+          </div>
+        ) : (
+          <div className={styles.timeTable}>
+            {mode === 'edit' ? (
+              <FormTableList
+                editTotalList={editTotalList}
+                onCancel={onCancel}
+                assetNum={assetNum}
+                setRefresh={setRefresh}
+                canCelOk={canCelOk}
               />
-              <Divider type="vertical" style={{ margin: '0 20px 0 5px', height: '100%' }} />
-              <div className={styles.timeintervalContanier}>
-                {intervalTimeBodyList.length > 0 &&
-                  intervalTimeBodyList.map((item) => (
-                    <div key={item.timeIntervalId}>
-                      <TableList
-                        rowKey={item.timeIntervalId}
-                        title={item.timeIntervalName}
-                        list={item.intervalTimeChildBodyList}
-                        //@ts-ignore
-                        columns={timeIntervalColumns}
-                      />
-                    </div>
-                  ))}
-              </div>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <TableList
+                  title="时区表"
+                  list={peakValleyTimeBodyList}
+                  //@ts-ignore
+                  columns={getColumns()}
+                  rowKey="id"
+                />
+                <Divider type="vertical" style={{ margin: '0 20px 0 5px', height: '100%' }} />
+                <div className={styles.timeintervalContanier}>
+                  {intervalTimeBodyList.length > 0 &&
+                    intervalTimeBodyList.map((item) => (
+                      <div key={item.timeIntervalId}>
+                        <TableList
+                          rowKey={item.timeIntervalId}
+                          title={item.timeIntervalName}
+                          list={item.intervalTimeChildBodyList}
+                          //@ts-ignore
+                          columns={timeIntervalColumns}
+                        />
+                      </div>
+                    ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
     );
   };

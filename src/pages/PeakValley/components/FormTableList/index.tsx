@@ -334,7 +334,7 @@ const FormTableList: React.FC<tableType> = ({
                   />
                   <div className={styles.add} onClick={() => addOne(item)}>
                     <PlusCircleOutlined />
-                    <div style={{ marginLeft: '10px' }}>新建</div>
+                    <div style={{ marginLeft: '10px', fontSize: '14px' }}>新建</div>
                   </div>
                 </React.Fragment>
               );
@@ -357,7 +357,14 @@ const FormTableList: React.FC<tableType> = ({
                 Object.keys(currentTotalList).filter((item) => item === '时区表')[0],
               )}
             </div>
-            <Divider type="vertical" style={{ margin: '0 20px 0 5px', height: '100%' }} />
+            <div
+              style={{
+                margin: '0 20px 0 5px',
+                height: '100%',
+                width: '1px',
+                backgroundColor: '#4F4F4F',
+              }}
+            />
           </>
           <div className={styles.editIntervalList}>
             {Object.keys(currentTotalList).map((item, index) => {
