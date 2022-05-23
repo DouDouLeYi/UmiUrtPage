@@ -57,7 +57,7 @@ async function resolveDrop(
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
-  if (attributeList.length > 0 && !history?.location?.query?.folderType) {
+  if (attributeList.length > 0) {
     // @ts-ignore
     const res: ImodalData = await modalRender.show({
       column: attributeList,
@@ -95,9 +95,11 @@ async function resolveDrop(
   });
 
   // 特殊处理
+  //@ts-ignore
   if (trPen.data.isOverall === true) {
     config.onCreatGlobalItem(trPen);
   }
+  //@ts-ignore
   canvas?.addPen(trPen);
 }
 
@@ -147,10 +149,17 @@ export const containerDragResolve = () => {
           return tMessage.error('改组件不能作为组合组件使用');
         const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
         const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
+        //@ts-ignore
         if (deepClone(currentDrag)?.pens) {
           resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
         } else {
-          resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          //@ts-ignore
+          if (history?.location?.query?.candyType && history?.location?.query?.folderType) {
+            if (config.getTopology()?.hasView()) return tMessage.error('图元只能存在一个视图');
+            resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          } else {
+            resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          }
         }
       }
       currentDrag = null;
@@ -160,13 +169,14 @@ export const containerDragResolve = () => {
 };
 
 async function resolveCutomDrop(
-  item: CrossDragProps,
+  item: AssemblyItemProps,
   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
   y: number,
   _dbclick: boolean = false,
 ) {
   const canvas = getCanvas();
+  //@ts-ignore
   const deepPens: AssemblyItemProps[] = deepClone(item.pens);
   const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
     if (cur?.cType === 'tianrun')
@@ -324,6 +334,7 @@ async function resolveCutomDrop(
       y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
     };
   });
+  //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
 

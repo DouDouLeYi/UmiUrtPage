@@ -22,8 +22,8 @@ export default function CandyPackage(props: IPageProps) {
   const LeftConfigRef = useRef<RefObject<() => void>>();
   config.setContext('edit');
   useEffect(() => {
-    const pathname = props.history.location.pathname.replaceAll('/candy/', '');
-    setCandyType(CANDY_TYPE[pathname]);
+    const pathname = props.history.location.pathname.replace('/candy/', '');
+    setCandyType(CANDY_TYPE[pathname.toUpperCase()]);
   }, []);
   useEffect(() => {
     if (previewData) {

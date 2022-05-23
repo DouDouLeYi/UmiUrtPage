@@ -84,6 +84,6 @@ export enum FOLDER_TYPE {
 
 // 封装图元、单元类别
 export enum CANDY_TYPE {
-  primitives = 'primitives',
-  unit = 'unit',
+  PRIMITIVES = 'PRIMITIVES',
+  UNIT = 'UNIT',
 }

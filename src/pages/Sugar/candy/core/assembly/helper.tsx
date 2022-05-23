@@ -151,3 +151,66 @@ export const justifyContentOptions = [
     value: 'space-between',
   },
 ];
+
+// 图元布局
+export const primitivesLayout = {
+  attributeList: [
+    {
+      id: 'deviceName',
+      type: 'input',
+      label: '设备名称',
+      otherAttribute: {
+        rules: [{ required: true, message: '请输入设备名称' }],
+      },
+      defaultValue: true,
+    },
+    {
+      id: 'isLedger',
+      type: 'switch',
+      label: '是否建立设备台账',
+      otherAttribute: {
+        valuePropName: 'checked',
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '位置编码',
+      otherAttribute: {
+        rules: [{ required: false, message: '请输入位置编码' }],
+      },
+      id: 'locationCode',
+      defaultValue: true,
+    },
+    {
+      type: 'treeSelect',
+      label: '设备分类',
+      otherAttribute: {
+        selectable: false,
+        rules: [{ required: false, message: '请选择设备分类' }],
+      },
+      id: 'equipmentClassification',
+      defaultValue: true,
+      options: [
+        {
+          title: 'Node1',
+          value: '0-0',
+          children: [
+            {
+              title: 'Child Node1',
+              value: '0-0-1',
+            },
+            {
+              title: 'Child Node2',
+              value: '0-0-2',
+            },
+          ],
+        },
+        {
+          title: 'Node2',
+          value: '0-1',
+        },
+      ],
+    },
+  ],
+};

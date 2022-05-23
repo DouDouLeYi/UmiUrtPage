@@ -1,0 +1,121 @@
+import React, { useState, useEffect } from 'react';
+import { TreeSelect } from 'antd';
+import Message from '#/components/Message';
+import type { Iprops } from '../../helper';
+import { getSelectOptionsApi } from '@/services/sugar';
+import BaseComponent from '../BaseComponent';
+import _ from 'lodash';
+import { HttpCode } from '#/utils/contacts';
+import type { valueType } from 'antd/lib/statistic/utils';
+import type { SizeType } from 'antd/lib/config-provider/SizeContext';
+import { config } from '@/layouts/SugarLayout';
+import styles from '../../index.less';
+
+interface TRTreeSelectType extends Iprops {
+  options?: optionsType[];
+  response?: responseType;
+  value?: any;
+  onChange?: Function;
+  size?: SizeType;
+  placeholder?: string;
+  id: string;
+  allowClear?: boolean;
+}
+interface optionsType {
+  value: string;
+  label: string;
+  selectable?: boolean;
+  children?: optionsType[];
+}
+interface responseType {
+  dicUrl: string;
+  dicMethod: 'POST' | 'GET';
+  otherParams: Object;
+  disKey?: Record<string, any>;
+  getGlobal: boolean;
+}
+export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
+  const {
+    options = [],
+    response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {}, getGlobal: false },
+    otherAttribute = {},
+    value,
+    onChange,
+    placeholder,
+    label = '',
+    allowClear,
+  } = props;
+  const [treeData, setTreeData] = useState<optionsType[]>([]);
+  const isView = props.formContext === 'preview';
+  useEffect(() => {
+    getSelectData();
+  }, []);
+  const getSelectData = () => {
+    if (response.getGlobal) {
+      getGlobalData();
+    } else {
+      if (response?.dicUrl?.length > 0) {
+        onFetchStation();
+      } else {
+        setTreeData(parseTreeJson(options));
+      }
+    }
+  };
+
+  const parseTreeJson = (treeNodes: optionsType[]) => {
+    return treeNodes.map((item) => {
+      if ((item?.children?.length as number) > 0)
+        (item.selectable = otherAttribute?.selectable ?? false),
+          (item.children = parseTreeJson(item?.children || []));
+      return item;
+    });
+  };
+
+  const getGlobalData = () => {
+    setTreeData(parseTreeJson(config.tianrunObj[response.dicUrl] || []));
+  };
+
+  const onFetchStation = async () => {
+    const res = await getSelectOptionsApi(response.dicUrl, response.dicMethod, {
+      ...response.otherParams,
+    });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setTreeData(parseTreeJson(res?.[response?.disKey?.key] || res?.list));
+    } else {
+      Message.error(res?.message ?? '系统异常');
+      setTreeData([]);
+    }
+  };
+
+  const _handleChange = (value: valueType) => {
+    onChange?.(value);
+  };
+
+  return (
+    <div className={isView ? styles.dis_select : null}>
+      <TreeSelect
+        {..._.omit(otherAttribute, ['rules', 'selectable'])}
+        size={'small'}
+        disabled={isView}
+        style={{ width: '100%' }}
+        value={value}
+        dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+        treeData={treeData}
+        placeholder={placeholder || `请选择${label}`}
+        treeDefaultExpandAll
+        onChange={_handleChange}
+        allowClear={allowClear ?? true}
+      />
+    </div>
+  );
+};
+
+// form 表单包裹组件
+const TRTreeSelect = (props: Iprops) => {
+  return (
+    <BaseComponent {...props}>
+      <TreeSelectComp {...props} />
+    </BaseComponent>
+  );
+};
+export default TRTreeSelect;

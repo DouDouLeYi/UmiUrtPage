@@ -7,6 +7,7 @@ import {
   TRStep,
   TRCanvas,
   TRColor,
+  TRTreeSelect,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -21,6 +22,7 @@ export const Assembly_FILIATION = {
   trtable: TRTable,
   trCanvas: TRCanvas,
   trcolor: TRColor,
+  treeSelect: TRTreeSelect,
   // 自定义组件
 };
 

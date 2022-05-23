@@ -6,3 +6,4 @@ export { default as TRSelect } from './TRSelect';
 export { default as TRStep } from './TRStep';
 export { default as TRColor } from './TRColor';
 export { default as TRCanvas } from './TRCanvas';
+export { default as TRTreeSelect } from './TRTreeSelect';

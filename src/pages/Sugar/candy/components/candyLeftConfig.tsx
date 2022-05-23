@@ -6,7 +6,7 @@
 import React, { useState, useImperativeHandle, forwardRef } from 'react';
 import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
-import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
+import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
 import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
@@ -28,6 +28,7 @@ import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { getDeviceInfoByStationDeptNums, listTagType } from '@/services/sugar.js';
 import _ from 'lodash';
 import type { CANDY_TYPE } from '@/pages/Sugar/helper';
+import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -37,7 +38,7 @@ interface ILeftConfigPorops {
 }
 
 function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
-  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
+  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy]));
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const [loading, setLoading] = useState<boolean>(false);
   const onExpandClick = (name: string, isOpen: boolean) => {
@@ -49,50 +50,31 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     };
   });
   const onFetchConfig = async () => {
-    // if (props?.state?.deptNum) await onFetchOptions();
     const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {
           ...n,
           iconFamily: iconConfig.dianqi.iconFamily,
-          list: iconfontConfig(iconConfig.dianqi),
+          list: iconfontConfig(iconConfig.dianqi).map((item: any) => {
+            return {
+              ...item,
+              data: { ...item.data, ...primitivesLayout },
+            };
+          }),
         };
       }
       if (n.name === '国家电网常用字母和字符') {
         return {
           ...n,
           iconFamily: iconConfig.dianwang.iconFamily,
-          list: iconfontConfig(iconConfig.dianwang),
+          list: iconfontConfig(iconConfig.dianwang).map((item: any) => {
+            return {
+              ...item,
+              data: { ...item.data, ...primitivesLayout },
+            };
+          }),
         };
       }
-      // if (n.name === '天润电气组件') {
-      //   n.list.forEach((v) => {
-      //     v.data.attributeList = v.data.attributeList.map((n) => {
-      //       if (['deviceId', 'tagName'].includes(n.id)) {
-      //         return {
-      //           ...n,
-      //           type: 'select',
-      //         };
-      //       }
-      //       return n;
-      //     });
-      //   });
-      //   return n;
-      // }
-      // if (n.name === '常用组件') {
-      //   n.list.forEach((v) => {
-      //     v?.data?.attributeList?.forEach((att) => {
-      //       if (att?.type === 'table') {
-      //         att?.columns?.forEach((t) => {
-      //           if (t?.isDraw) {
-      //             t.type = 'select';
-      //           }
-      //         });
-      //       }
-      //     });
-      //   });
-      //   return n;
-      // }
       return n;
     });
     setAssetList(array);
@@ -130,6 +112,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       title: '新建',
       name: 'name',
       folderType: FOLDER_TYPE.ADD_FOLDER,
+      candyType: props.candyType,
     });
     if ((res as any).index === 1) feachFolder();
   };
@@ -207,6 +190,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       query: {
         folder: folder,
         folderType: FOLDER_TYPE.ADD_CUSTOM,
+        candyType: props?.candyType || '',
       },
     });
   };

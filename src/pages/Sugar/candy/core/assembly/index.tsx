@@ -1,4 +1,5 @@
 export { default as SysAssembly } from './sysAssembly';
+export { default as Candy } from './candy';
 
 export interface AssemblyItemDataProps {
   conf: any[];
@@ -19,6 +20,26 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  attributeList: (
+    | {
+        name: string;
+        code: string;
+        type: string;
+        otherAttribute: { rules: { required: boolean; message: string }[] };
+        label?: undefined;
+        id?: undefined;
+        defaultValue?: undefined;
+      }
+    | {
+        name: string;
+        code: string;
+        type: string;
+        label: string;
+        otherAttribute: { rules: { required: boolean; message: string }[] };
+        id: string;
+        defaultValue: boolean;
+      }
+  )[];
   initialValue: any;
   cType?: string;
   iconFamily: string;

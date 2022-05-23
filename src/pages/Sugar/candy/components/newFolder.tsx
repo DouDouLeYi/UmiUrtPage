@@ -6,6 +6,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import Message from '#/components/Message/index.jsx';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
+import type { CANDY_TYPE } from '@/pages/Sugar/helper';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
 interface IPress {
@@ -15,6 +16,7 @@ interface IProps {
   title?: string;
   name: string;
   folderType?: FOLDER_TYPE;
+  candyType?: CANDY_TYPE;
 }
 
 enum FOLDER_TRANSLATE {
