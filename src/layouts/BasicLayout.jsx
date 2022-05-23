@@ -5,6 +5,7 @@ import { isTRSingle, isMain } from '#/utils/utils';
 import { getPersonInfoByToken, queryMenus } from '#/services/user';
 import PageLoading from '#/components/PageLoading';
 import { HttpCode } from '#/utils/contacts';
+import { voice } from '@/utils/NewVoice';
 import Empty from '#/components/Empty';
 
 const flatArr = function (arr) {

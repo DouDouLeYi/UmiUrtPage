@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { cacheRequest } from '#/utils/request';
 
 const ERR_CODE = {
   500: '不支持输入',
@@ -34,8 +35,21 @@ class Voice {
     this.token = null;
     this.count = 0;
     this.gainNode = null;
+    this.timer = null;
+    this.timingTask();
   }
-
+  timingTask() {
+    this.timer && clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      this.getVoiceToken();
+    }, 3600000);
+    this.getVoiceToken();
+  }
+  async getVoiceToken(isClear = false) {
+    let res = await cacheRequest('', { ttl: 86400000 }, { isForce: isClear });
+    if (res.statusCode === '1000') {
+    }
+  }
   // 修改录音听写状态
   setStatus(status) {
     this.status = status;
@@ -48,6 +62,7 @@ class Voice {
     this.speakList.clear();
     this.count = 0;
     this.token = null;
+    this.timer && clearInterval(this.timer);
   }
 
   // 设置回调函数
@@ -265,15 +280,13 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       _that.playSound();
     },
     function (e) {
-      // eslint-disable-next-line no-console
-      console.log('Error decoding file', e);
       const enc = new TextDecoder('utf-8');
       const uint8_msg = new Uint8Array(arrayBuffer);
       const errJson = enc.decode(uint8_msg);
       // eslint-disable-next-line no-console
-      console.log(ERR_CODE?.[errJson?.err_no]);
       if (errJson?.err_no === '502') {
         // token验证失败 TOKEN_CHECK
+        this.getVoiceToken(true);
       }
     },
   );
