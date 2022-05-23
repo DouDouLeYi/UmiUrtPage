@@ -72,10 +72,10 @@ const FormTableList: React.FC<tableType> = ({
     const allList = form.getFieldsValue();
     const list = form.getFieldValue(`${name}`) ?? [];
     if (name === '时区表' && list.length === 4) {
-      MessageModal.show('时区表不能超过4条数据', false);
+      message.warning('时区表不能超过4条数据');
       return;
     } else if (name !== '时区表' && list.length === 14) {
-      MessageModal.show('时刻表不能超过14条数据', false);
+      message.warning('时段表不能超过14条数据');
       return;
     }
     allList[name] = [
@@ -232,7 +232,12 @@ const FormTableList: React.FC<tableType> = ({
     switch (type) {
       case 'select':
         return (
-          <Select size="small" placeholder={`请选择`}>
+          <Select
+            size="small"
+            placeholder={`请选择`}
+            style={{ fontSize: '12px' }}
+            dropdownClassName={styles.select}
+          >
             {options &&
               options.map((n) => {
                 return (
@@ -252,6 +257,7 @@ const FormTableList: React.FC<tableType> = ({
             size="small"
             placeholder={`请选择`}
             format={'MM月DD日'}
+            showToday={false}
             disabledDate={(current: Moment) => disabledDate(current, name)}
             dropdownClassName={styles.date}
           />

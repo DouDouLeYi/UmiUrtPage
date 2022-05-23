@@ -85,6 +85,33 @@
     .ant-input-number {
       width: 90% !important;
     }
+    .ant-input-number-input {
+      font-size: 12px;
+    }
+    .ant-picker {
+      .ant-picker-input > input {
+        position: relative;
+        display: inline-block;
+        flex: auto;
+        width: 100%;
+        min-width: 0;
+        min-width: 1px;
+        height: auto;
+        padding: 4px 11px;
+        padding: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 12px;
+        line-height: 1.5715;
+        background: transparent;
+        background-color: transparent;
+        background-image: none;
+        border: 1px solid #434343;
+        border: 0;
+        border-radius: 2px;
+        transition: all 0.3s;
+        -webkit-box-flex: 1;
+      }
+    }
   }
 }
 
@@ -109,7 +136,6 @@
   cursor: pointer;
 }
 .edit_table_list {
-  min-height: fit-content;
   max-height: 100%;
   overflow-y: auto;
   background: #222528;
@@ -164,6 +190,40 @@
     }
     .ant-picker-header-super-next-btn {
       display: none !important;
+    }
+    .ant-picker-cell-disabled {
+      background-color: #1f1f1f !important;
+      pointer-events: none;
+      .ant-picker-cell-inner {
+        color: #686868 !important;
+        background-color: #303030 !important;
+      }
+    }
+    .ant-picker-cell-disabled::before {
+      background-color: #1f1f1f !important;
+    }
+  }
+}
+.select {
+  :global {
+    .ant-select-item {
+      text-align: center;
+    }
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: #fff !important;
+      background-color: #18a0fb !important;
+    }
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: #18a0fb !important;
+      .ant-select-item-option-active {
+        background: #18a0fb !important;
+        .ant-select-item-option-content {
+          color: white !important;
+        }
+      }
+    }
+    .ant-select-item-option-active {
+      background-color: #18a0fb;
     }
   }
 }
