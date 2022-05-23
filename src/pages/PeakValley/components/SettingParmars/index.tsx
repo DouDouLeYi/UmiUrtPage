@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Spin, ConfigProvider, Divider } from 'antd';
-import { EmptyRender } from '#/base/TMainBasePage';
+import { Spin, ConfigProvider, Divider, Empty } from 'antd';
 import TableList from '../TableList';
 import FormTableList from '../FormTableList';
 import { timeIntervalColumns, handelColumns } from './helper';
 import type { settingParmarsProps } from './helper';
 import _ from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
+import emptySvg from '@/assets/empty.svg';
 import styles from './index.less';
 
 const SettingParmars: React.FC<settingParmarsProps> = ({
@@ -19,19 +19,20 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   canCelOk,
 }) => {
   const [editTotalList] = useState(() => {
-    const obj = {
-      ['时区表']: peakValleyTimeBodyList ?? [
+    const obj = {};
+    if (peakValleyTimeBodyList.length === 0) {
+      obj['时区表'] = [
         {
           id: 1,
         },
-      ],
-    };
+      ];
+    }
     if (intervalTimeBodyList.length > 0) {
       intervalTimeBodyList.forEach((item) => {
         obj[item.timeIntervalName] = item.intervalTimeChildBodyList;
       });
     } else {
-      obj['时刻表1'] = [{ id: 1 }];
+      obj['时段表1'] = [{ id: 1 }];
     }
     return obj;
   });
@@ -55,7 +56,11 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
       );
     }
     if (peakValleyTimeBodyList.length === 0 && mode === 'view') {
-      return <EmptyRender isBorder={false} isDack message={'暂无数据'} />;
+      return (
+        <div className={styles.nodata}>
+          <Empty description={'暂无数据'} image={emptySvg} />
+        </div>
+      );
     }
     return (
       <div className={styles.content}>

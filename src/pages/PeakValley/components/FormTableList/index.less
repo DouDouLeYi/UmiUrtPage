@@ -43,29 +43,35 @@
     .editIntervalList {
       display: flex;
       flex: 1;
-      overflow-x: auto;
-    }
-    .addOneTime {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 150px;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px dashed rgba(187, 187, 187, 0.8);
-      border-radius: 5px;
-      box-shadow: 2px 0 16px rgba(0, 21, 41, 0.1);
-      .addOnIcon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 60px;
-        height: 60px;
-        border: 1px dashed #bbb;
-        border-radius: 50%;
-        .plusIcon {
-          color: white;
-          font-size: 30px;
+      width: 100%;
+      overflow: auto;
+      .addOneTime {
+        position: sticky;
+        width: 150px;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px dashed rgba(187, 187, 187, 0.8);
+        border-radius: 5px;
+        box-shadow: 2px 0 16px rgba(0, 21, 41, 0.1);
+        .addOnIconCotainer {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 150px;
+          height: 100%;
+          .addOnIcon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border: 1px dashed #bbb;
+            border-radius: 50%;
+            .plusIcon {
+              color: white;
+              font-size: 30px;
+            }
+          }
         }
       }
     }

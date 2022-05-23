@@ -91,7 +91,7 @@ const FormTableList: React.FC<tableType> = ({
     const peakList = allList['时区表'];
     const newpeakList = peakList.map((item) => {
       if (item.timeIntervalName === name) {
-        item.timeIntervalName = '';
+        delete item.timeIntervalName;
         return item;
       }
       return item;
@@ -109,11 +109,11 @@ const FormTableList: React.FC<tableType> = ({
     const maxNumber: number[] = [];
     Object.keys(allList).forEach((item) => {
       if (item !== '时区表') {
-        const m = item.split('');
+        const m = item.split('表');
         maxNumber.push(Number(m[m.length - 1]));
       }
     });
-    const res = maxNumber.sort();
+    const res = maxNumber.sort((a, b) => a - b);
     const newData = _.cloneDeep({
       ...allList,
       [`时段表${(Number(res[res.length - 1]) || 0) + 1}`]: [
@@ -122,7 +122,6 @@ const FormTableList: React.FC<tableType> = ({
         },
       ],
     });
-    // form.setFieldsValue(newData);
     setCurrentTotalList(newData);
   };
   const onSubmit = async () => {
@@ -370,16 +369,24 @@ const FormTableList: React.FC<tableType> = ({
               }
             })}
             <div className={styles.addOneTime} onClick={addOneOneInterval}>
-              <div className={styles.addOnIcon}>
-                <PlusOutlined className={styles.plusIcon} />
+              <div className={styles.addOnIconCotainer}>
+                <div className={styles.addOnIcon}>
+                  <PlusOutlined className={styles.plusIcon} />
+                </div>
               </div>
             </div>
           </div>
         </div>
         <div className={styles.footer}>
           <Space>
-            <Button onClick={onCancel}>取消</Button>
-            <Button type="primary" onClick={onSubmit}>
+            <Button onClick={onCancel} style={{ borderRadius: '5px' }}>
+              取消
+            </Button>
+            <Button
+              type="primary"
+              style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
+              onClick={onSubmit}
+            >
               确认下发
             </Button>
           </Space>
