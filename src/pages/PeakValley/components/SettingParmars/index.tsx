@@ -26,6 +26,8 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
           id: 1,
         },
       ];
+    } else {
+      obj['时区表'] = peakValleyTimeBodyList;
     }
     if (intervalTimeBodyList.length > 0) {
       intervalTimeBodyList.forEach((item) => {
