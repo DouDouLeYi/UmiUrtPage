@@ -50,6 +50,11 @@ export default [
         title: '光伏场站监控',
       }, // 光伏场站监控
       {
+        path: '/photovoltaic/PVMonitor',
+        component: '@/pages/CrystalBall/index',
+        title: '光伏场站监控',
+      }, // 光伏场站监控
+      {
         path: '/photovoltaic/Centralized',
         component: '@/pages/Centralized/index',
         title: '风电场站集控',
