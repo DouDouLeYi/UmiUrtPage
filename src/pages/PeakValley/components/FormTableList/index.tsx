@@ -143,7 +143,7 @@ const FormTableList: React.FC<tableType> = ({
           return m.timeIntervalName;
         });
         if (intervalList.length === 0) {
-          return message.warning(`请填写时区表！`);
+          return message.warning(`请填写时区表`);
         }
         const noConnact = _.difference(intervalTtitle, peakValley) ?? [];
         if (noConnact.length > 0) {
@@ -182,18 +182,18 @@ const FormTableList: React.FC<tableType> = ({
       setSubmitLoading(false);
     }
   };
-  const feachApi = (postData) => {
-    peakValleyTimeControlApi(postData).then((res) => {
-      if (res.statusCode === HttpCode.SUCCESS) {
-        message.success('下发成功！');
-        canCelOk && canCelOk();
-        setRefresh && setRefresh({});
-      } else {
-        message.error(res.message || '下发失败！');
-      }
-    });
+  const feachApi = async (postData) => {
+    setSubmitLoading(true);
+    const res = await peakValleyTimeControlApi(postData);
+    if (res.statusCode === HttpCode.SUCCESS) {
+      message.success('下发成功');
+      canCelOk && canCelOk();
+      setRefresh && setRefresh({});
+    } else {
+      message.error(res.message || '下发失败！');
+    }
+    setSubmitLoading(false);
   };
-  //const date = value && value.valueOf();
   const disabledDate = (current: Moment, name: string) => {
     const list = form.getFieldValue(name) ?? [];
     const newlist = list.filter(
@@ -409,6 +409,7 @@ const FormTableList: React.FC<tableType> = ({
             <Button
               type="primary"
               style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
+              loading={submitLoading}
               onClick={run}
             >
               确认下发

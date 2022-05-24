@@ -22,8 +22,8 @@ export interface peakValleyTimeBodyListType {
 export const RATETYPE = [
   { title: '尖', value: 'TIP' },
   { title: '峰', value: 'PEAK' },
-  { title: '谷', value: 'FLAT' },
-  { title: '平', value: 'VALLY' },
+  { title: '平', value: 'FLAT' },
+  { title: '谷', value: 'VALLY' },
 ];
 export const handelColumns = (options: { title: string; value: string }[]) => [
   {
@@ -91,8 +91,8 @@ export const timeIntervalColumns: RecordType['column'] = [
     options: [
       { title: '尖', value: '尖' },
       { title: '峰', value: '峰' },
-      { title: '谷', value: '谷' },
       { title: '平', value: '平' },
+      { title: '谷', value: '谷' },
     ],
     type: 'select',
   },
