@@ -66,15 +66,16 @@ const PeakValley: React.FC = () => {
       message.error(message || '请求失败');
     }
   };
-
   const stationChange = (val: string) => {
     setLoading(true);
-    const { assetList } = stationList.filter((item) => item.deptNum === val)[0];
+    const { assetList = [] } = stationList.filter((item) => item.deptNum === val)[0];
     if (assetList.length > 0) {
       setAssetNum(assetList[0].assetNum);
       getList(assetList[0].assetNum);
     } else {
+      setAssetNum('');
       setLoading(false);
+      setAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
     }
     setSelectChlidren(assetList);
   };
@@ -125,6 +126,7 @@ const PeakValley: React.FC = () => {
               defaultValue={item.defaultValue}
               onChange={item.onChange}
               style={{ width: '180px' }}
+              dropdownClassName={styles.select_container}
             >
               {item.list.map((e) => (
                 <Option value={e[item.value]} key={e[item.value]}>

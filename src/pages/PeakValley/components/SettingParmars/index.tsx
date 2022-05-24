@@ -41,7 +41,6 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
   const onCancel = () => {
     onCloseModel && onCloseModel();
   };
-
   const getColumns = () => {
     const _newOptions = intervalTimeBodyList.map((item) => ({
       title: item.timeIntervalName as string,
@@ -91,7 +90,9 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                     width: '1px',
                     backgroundColor: '#4F4F4F',
                   }}
-                />
+                >
+                  {null}
+                </div>
                 <div className={styles.timeintervalContanier}>
                   {intervalTimeBodyList.length > 0 &&
                     intervalTimeBodyList.map((item) => (

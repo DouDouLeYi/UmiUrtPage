@@ -16,4 +16,32 @@
     justify-content: space-between;
     margin: 20px 0;
   }
+  :global {
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+      border-radius: 5px !important;
+    }
+  }
+}
+.select_container {
+  :global {
+    .ant-select-item {
+      text-align: center;
+    }
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: #fff !important;
+      background-color: #18a0fb !important;
+    }
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: #18a0fb !important;
+      .ant-select-item-option-active {
+        background: #18a0fb !important;
+        .ant-select-item-option-content {
+          color: white !important;
+        }
+      }
+    }
+    .ant-select-item-option-active {
+      background-color: #18a0fb;
+    }
+  }
 }
