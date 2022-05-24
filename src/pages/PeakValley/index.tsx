@@ -23,7 +23,9 @@ const PeakValley: React.FC = () => {
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
     intervalTimeBodyList: any[];
   }>({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
-
+  useEffect(() => {
+    onFetchStation();
+  }, []);
   const onFetchStation = async () => {
     try {
       setStaionLoading(true);
@@ -49,8 +51,9 @@ const PeakValley: React.FC = () => {
       setLoading(false);
     }
   };
+
   useEffect(() => {
-    onFetchStation();
+    getList(assetNum);
   }, [refresh]);
 
   const getList = async (parmars) => {

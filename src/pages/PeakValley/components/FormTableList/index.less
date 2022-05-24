@@ -1,5 +1,6 @@
 @tableBorder: #626363;
-.formListContainer {
+@bgColor: #272829;
+.totalListContainer {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -38,7 +39,6 @@
       }
       .formList {
         display: flex;
-        flex: 1;
         flex-direction: column;
         box-sizing: border-box;
         width: 100%;
@@ -54,8 +54,9 @@
           font-size: 16px;
         }
         .listContainer {
-          flex: 1;
-          -webkit-box-flex: 1;
+          flex: 1 0 auto;
+          height: 0;
+          overflow-y: auto;
         }
       }
     }
@@ -101,6 +102,23 @@
         }
       }
     }
+  }
+  .editIntervalList::-webkit-scrollbar {
+    /* 滚动条整体样式 */
+    width: 6px; /* 高宽分别对应横竖滚动条的尺寸 */
+    height: 6px;
+  }
+  .editIntervalList::-webkit-scrollbar-thumb {
+    height: 46px;
+    background: #535353;
+
+    /* 滚动条里面小方块 */
+    border-radius: 5px;
+  }
+  .editIntervalList::-webkit-scrollbar-track {
+    padding-left: 10px !important;
+    background: @bgColor !important;
+    //border-radius: 10px;
   }
   .footer {
     margin-top: 20px;
@@ -192,8 +210,6 @@
   cursor: pointer;
 }
 .edit_table_list {
-  max-height: 100%;
-  overflow-y: auto;
   background: #222528;
   :global {
     .ant-form-item {
@@ -233,6 +249,17 @@
     .ant-form-item-explain,
     .ant-form-item-explain-error {
       display: none !important;
+    }
+    .art-empty-wrapper {
+      div:first-child {
+        height: 100px !important;
+      }
+      .ant-empty-img-default {
+        width: 100px !important;
+      }
+      .ant-empty-description {
+        margin-top: -10px;
+      }
     }
   }
 }

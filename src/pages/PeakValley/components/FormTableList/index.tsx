@@ -356,7 +356,7 @@ const FormTableList: React.FC<tableType> = ({
     );
   };
   return (
-    <div className={styles.formListContainer}>
+    <div className={styles.totalListContainer}>
       <Form form={form} component={false}>
         <div className={styles.editTableContent}>
           <div className={styles.formListContainer}>
