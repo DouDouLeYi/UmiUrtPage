@@ -99,7 +99,7 @@ export const timeIntervalColumns: RecordType['column'] = [
   {
     name: '时间',
     code: 'intervalTime',
-    width: 100,
+    width: 85,
     align: 'center',
     editing: true,
     otherAttribute: {
@@ -114,17 +114,18 @@ export const timeIntervalColumns: RecordType['column'] = [
   {
     name: '电价(元)',
     code: 'electricityPrice',
-    width: 60,
+    width: 75,
     align: 'center',
     editing: true,
     otherAttribute: {
       rules: [
         {
-          pattern: /^\d{1,9}(\.\d{1,3})?$/,
+          // pattern: /^\d{1,9}(\.\d{1,3})?$/,
           required: true,
         },
       ],
     },
+    type: 'number',
   },
   { width: 30, code: 'operationDel', align: 'center' },
 ];

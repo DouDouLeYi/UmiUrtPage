@@ -271,6 +271,10 @@ const FormTableList: React.FC<tableType> = ({
             dropdownClassName={styles.date}
           />
         );
+      case 'number':
+        return (
+          <InputNumber size="small" placeholder={'请输入'} min={0} max={1000000000} precision={3} />
+        );
       case 'time':
         //@ts-ignore
         return (
@@ -278,6 +282,7 @@ const FormTableList: React.FC<tableType> = ({
             size="small"
             placeholder={`请选择`}
             format={'HH:mm'}
+            showNow={false}
             disabledMinutes={(selectedHour: number) => disabledMinutes(selectedHour, name)}
           />
         );
@@ -293,7 +298,10 @@ const FormTableList: React.FC<tableType> = ({
   ) => {
     const { column, rowIndex = 0 } = record;
     const field = allData[rowIndex];
+    const list = form.getFieldValue(name) ?? [];
+
     if (column.code === 'operationDel') {
+      if (list.length === 1 && rowIndex === 0) return;
       return (
         <div className={styles.deleteBtnContainer}>
           <MinusCircleOutlined
