@@ -135,9 +135,7 @@ const FormTableList: React.FC<tableType> = ({
   );
   const onSubmit = async () => {
     try {
-      setSubmitLoading(true);
       const res = await form.validateFields();
-      setSubmitLoading(false);
       if (res) {
         const intervalTtitle = Object.keys(res).filter((item) => item !== '时区表');
         const intervalList: any[] = res['时区表'] ?? [];
@@ -385,13 +383,11 @@ const FormTableList: React.FC<tableType> = ({
             {Object.keys(currentTotalList).map((item, index) => {
               if (item !== '时区表') {
                 return (
-                  <div className={styles.formListContainer}>
+                  <div className={styles.formListContainer} key={item}>
                     <div className={styles.delIconBox} onClick={() => delOneInterval(item)}>
                       <div className={styles.delIcon} />
                     </div>
-                    <div className={styles.formList} key={item}>
-                      {renderEditTable(item)}
-                    </div>
+                    <div className={styles.formList}>{renderEditTable(item)}</div>
                   </div>
                 );
               }
@@ -413,7 +409,6 @@ const FormTableList: React.FC<tableType> = ({
             <Button
               type="primary"
               style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
-              loading={submitLoading}
               onClick={run}
             >
               确认下发
