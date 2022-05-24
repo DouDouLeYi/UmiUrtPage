@@ -220,7 +220,7 @@ Voice.prototype.loadBufferSound = function () {
   // https://ai.baidu.com/ai-doc/SPEECH/Qk38y8lrl#post%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89
   const params = {
     tex: encodeURI(this.text),
-    tok: this.token || '24.e10dd438af6c73161148ec1ea92d7eba.2592000.1655267802.282335-26194427', // token
+    tok: this.token || '24.4176015f08da6cdd8939dd3a7f0a8a1c.2592000.1655972494.282335-26304795', // token
     cuid: '12345postman',
     ctp: '1', // 客户端类型选择，web端填写固定值1
     lan: 'zh', // 固定值zh。语言选择,目前只有中英文混合模式，填写固定值zh
