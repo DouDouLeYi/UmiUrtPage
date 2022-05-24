@@ -37,6 +37,8 @@ const PeakValley: React.FC = () => {
         if (assetList.length > 0) {
           setAssetNum(assetList[0].assetNum);
           getList(assetList[0].assetNum);
+        } else {
+          setLoading(false);
         }
       } else {
         message.error(message || '请求失败');
@@ -69,7 +71,10 @@ const PeakValley: React.FC = () => {
     setLoading(true);
     const { assetList } = stationList.filter((item) => item.deptNum === val)[0];
     if (assetList.length > 0) {
+      setAssetNum(assetList[0].assetNum);
       getList(assetList[0].assetNum);
+    } else {
+      setLoading(false);
     }
     setSelectChlidren(assetList);
   };

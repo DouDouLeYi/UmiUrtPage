@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDebounceFn } from 'ahooks';
 import {
   Select,
   DatePicker,
@@ -6,7 +7,6 @@ import {
   Input,
   Form,
   TimePicker,
-  Divider,
   Space,
   Button,
   message,
@@ -44,6 +44,7 @@ const FormTableList: React.FC<tableType> = ({
   setRefresh,
 }) => {
   const [currentTotalList, setCurrentTotalList] = useState<object>(editTotalList);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [form] = Form.useForm();
   useEffect(() => {
     const obj = {};
@@ -124,20 +125,31 @@ const FormTableList: React.FC<tableType> = ({
     });
     setCurrentTotalList(newData);
   };
+  const { run } = useDebounceFn(
+    () => {
+      onSubmit();
+    },
+    {
+      wait: 500,
+    },
+  );
   const onSubmit = async () => {
     try {
+      setSubmitLoading(true);
       const res = await form.validateFields();
-      console.log(res);
-
+      setSubmitLoading(false);
       if (res) {
         const intervalTtitle = Object.keys(res).filter((item) => item !== '时区表');
         const intervalList: any[] = res['时区表'] ?? [];
         const peakValley = intervalList.map((m) => {
           return m.timeIntervalName;
         });
+        if (intervalList.length === 0) {
+          return message.warning(`请填写时区表！`);
+        }
         const noConnact = _.difference(intervalTtitle, peakValley) ?? [];
         if (noConnact.length > 0) {
-          MessageModal.show(`${noConnact.join(',')}没有和时区表关联，无法完成配置下发`, false);
+          message.warning(`${noConnact.join(',')}没有和时区表关联，无法完成配置下发`);
         } else {
           const paramList = intervalList.map((item) => {
             const newres = res[item.timeIntervalName].map((m) => {
@@ -169,6 +181,7 @@ const FormTableList: React.FC<tableType> = ({
       }
     } catch (error) {
       console.log(error);
+      setSubmitLoading(false);
     }
   };
   const feachApi = (postData) => {
@@ -248,8 +261,6 @@ const FormTableList: React.FC<tableType> = ({
               })}
           </Select>
         );
-      case 'number':
-        return <InputNumber size="small" placeholder={`请输入`} min={0} precision={3} />;
       case 'date':
         return (
           //@ts-ignore
@@ -286,12 +297,14 @@ const FormTableList: React.FC<tableType> = ({
     const field = allData[rowIndex];
     if (column.code === 'operationDel') {
       return (
-        <MinusCircleOutlined
-          className={styles.deleteBtn}
-          onClick={() => {
-            opts.remove(rowIndex);
-          }}
-        />
+        <div className={styles.deleteBtnContainer}>
+          <MinusCircleOutlined
+            className={styles.deleteBtn}
+            onClick={() => {
+              opts.remove(rowIndex);
+            }}
+          />
+        </div>
       );
     } else if (column.code === 'id') {
       return <div>{rowIndex + 1}</div>;
@@ -348,7 +361,7 @@ const FormTableList: React.FC<tableType> = ({
     <div className={styles.formListContainer}>
       <Form form={form} component={false}>
         <div className={styles.editTableContent}>
-          <>
+          <div className={styles.formListContainer}>
             <div
               className={styles.formList}
               key={Object.keys(currentTotalList).filter((item) => item === '时区表')[0]}
@@ -357,24 +370,26 @@ const FormTableList: React.FC<tableType> = ({
                 Object.keys(currentTotalList).filter((item) => item === '时区表')[0],
               )}
             </div>
+          </div>
+          <div className={styles.divder}>
             <div
               style={{
-                margin: '0 20px 0 5px',
                 height: '100%',
                 width: '1px',
                 backgroundColor: '#4F4F4F',
               }}
             />
-          </>
+          </div>
+
           <div className={styles.editIntervalList}>
             {Object.keys(currentTotalList).map((item, index) => {
               if (item !== '时区表') {
                 return (
-                  <div key={item}>
-                    <div className={styles.formList}>
-                      <div className={styles.delIconBox} onClick={() => delOneInterval(item)}>
-                        <MinusCircleFilled className={styles.delIcon} />
-                      </div>
+                  <div className={styles.formListContainer}>
+                    <div className={styles.delIconBox} onClick={() => delOneInterval(item)}>
+                      <div className={styles.delIcon} />
+                    </div>
+                    <div className={styles.formList} key={item}>
                       {renderEditTable(item)}
                     </div>
                   </div>
@@ -398,7 +413,8 @@ const FormTableList: React.FC<tableType> = ({
             <Button
               type="primary"
               style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
-              onClick={onSubmit}
+              loading={submitLoading}
+              onClick={run}
             >
               确认下发
             </Button>

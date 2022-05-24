@@ -54,7 +54,7 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message, isS
               onClick={_onOk}
               style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
             >
-              确认
+              确定
             </Button>
           </Space>
         </div>

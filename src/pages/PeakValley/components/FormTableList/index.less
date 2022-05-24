@@ -10,55 +10,77 @@
     flex: 1;
     flex-direction: row;
     width: 100%;
-    .formList {
+    .formListContainer {
       position: relative;
       display: flex;
-      flex-direction: column;
+      box-sizing: border-box;
       width: 344px;
       height: 100%;
       margin-right: 15px;
-      padding: 15px;
-      border: 1px solid #626363;
-      border-radius: 3px;
+      padding-top: 15px;
       .delIconBox {
         position: absolute;
-        top: -2px;
-        right: -4px;
+        top: 7px;
+        right: -7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background-color: #f21821;
+        border-radius: 50%;
         .delIcon {
-          color: #f21821;
-          font-size: 18px;
-          cursor: pointer;
+          width: 7.71px;
+          height: 1.71px;
+          background-color: #fff;
         }
       }
-      .title {
-        margin-bottom: 10px;
-        color: #fff;
-        font-weight: 500;
-        font-size: 16px;
-      }
-      .listContainer {
+      .formList {
+        display: flex;
         flex: 1;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        padding: 15px;
+        border: 1px solid #626363;
+        border-radius: 3px;
+        .title {
+          margin-bottom: 10px;
+          color: #fff;
+          font-weight: 500;
+          font-size: 16px;
+        }
+        .listContainer {
+          flex: 1;
+        }
       }
+    }
+    .divder {
+      height: 100%;
+      margin: 0 20px 0 5px;
+      padding-top: 15px;
     }
     .editIntervalList {
       display: flex;
       flex: 1;
       width: 100%;
-      overflow: auto;
+      overflow-x: auto;
       .addOneTime {
         position: sticky;
         width: 150px;
         height: 100%;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px dashed rgba(187, 187, 187, 0.8);
-        border-radius: 5px;
-        box-shadow: 2px 0 16px rgba(0, 21, 41, 0.1);
+        padding-top: 15px;
         .addOnIconCotainer {
           display: flex;
           align-items: center;
           justify-content: center;
           width: 150px;
           height: 100%;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px dashed rgba(187, 187, 187, 0.8);
+          border-radius: 5px;
+          box-shadow: 2px 0 16px rgba(0, 21, 41, 0.1);
           .addOnIcon {
             display: flex;
             align-items: center;
@@ -81,14 +103,12 @@
     text-align: center;
   }
   :global {
-    .ant-picker,
-    .ant-input-number {
-      width: 90% !important;
-    }
-    .ant-input-number-input {
+    .ant-input {
+      height: 22px !important;
       font-size: 12px;
     }
     .ant-picker {
+      width: 90% !important;
       height: 22px;
       .ant-picker-input > input {
         position: relative;
@@ -119,6 +139,10 @@
     .ant-select-selection-search {
       height: 22px !important;
     }
+    .ant-select-selection-item {
+      line-height: 20px !important;
+      text-align: left !important;
+    }
     .ant-select-selection-placeholder {
       margin-right: 5px;
       padding-right: 4px !important;
@@ -131,14 +155,23 @@
     .ant-picker-input > input {
       text-align: left !important;
     }
+    .ant-form-item-control-input-content {
+      height: 22px !important;
+    }
   }
 }
-
-.deleteBtn {
-  flex-shrink: 0;
-  color: #acb1c1;
-  font-size: 16px;
-  cursor: pointer;
+.deleteBtnContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  .deleteBtn {
+    flex-shrink: 0;
+    color: #acb1c1;
+    font-size: 16px;
+    cursor: pointer;
+  }
 }
 
 .add {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Spin, ConfigProvider, Divider, Empty } from 'antd';
+import { Spin, ConfigProvider, Empty } from 'antd';
 import TableList from '../TableList';
 import FormTableList from '../FormTableList';
 import { timeIntervalColumns, handelColumns } from './helper';
@@ -60,7 +60,8 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     return (
       <div className={styles.content}>
         <div className={styles.content_parmars}>参数设定</div>
-        {peakValleyTimeBodyList.length === 0 && mode === 'view' ? (
+        {(peakValleyTimeBodyList.length === 0 || intervalTimeBodyList.length === 0) &&
+        mode === 'view' ? (
           <div className={styles.nodata}>
             <Empty description={'暂无数据'} image={emptySvg} />
           </div>
@@ -83,7 +84,14 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                   columns={getColumns()}
                   rowKey="id"
                 />
-                <Divider type="vertical" style={{ margin: '0 20px 0 5px', height: '100%' }} />
+                <div
+                  style={{
+                    margin: '0 20px 0 5px',
+                    height: '100%',
+                    width: '1px',
+                    backgroundColor: '#4F4F4F',
+                  }}
+                />
                 <div className={styles.timeintervalContanier}>
                   {intervalTimeBodyList.length > 0 &&
                     intervalTimeBodyList.map((item) => (
