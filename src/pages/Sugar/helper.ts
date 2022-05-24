@@ -76,14 +76,18 @@ export const ICON_COLOR_ENUM = {
 };
 
 export enum FOLDER_TYPE {
-  ADD_FOLDER = 'addFolder',
-  EDIT_FOLDER = 'editFolder',
-  ADD_CUSTOM = 'addCutom',
-  EDIT_CUSTOM = 'editCustom',
+  ADD_FOLDER = 'ADD_FOLDER', // 添加文件夹
+  EDIT_FOLDER = 'EDIT_FOLDER', // 修改文件夹
+  ADD_CUSTOM = 'ADD_CUSTOM', // 添加组件
+  EDIT_CUSTOM = 'EDIT_CUSTOM', // 修改组件
 }
 
 // 封装图元、单元类别
 export enum CANDY_TYPE {
   PRIMITIVES = 'PRIMITIVES',
   UNIT = 'UNIT',
+}
+export enum CANDY_TYPE_NAME {
+  PRIMITIVES = '图元',
+  UNIT = '单元',
 }

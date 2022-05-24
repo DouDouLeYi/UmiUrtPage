@@ -12,10 +12,22 @@ import {
   CaretDownOutlined,
 } from '@ant-design/icons';
 import type { UserConfig } from '@/pages/Sugar/config';
-import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
+import {
+  arrowTypes,
+  lineNames,
+  LOCK_TYPE,
+  operation,
+  operationType,
+  dataURLtoFile,
+} from './helper';
 import type { CANDY_TYPE } from '@/pages/Sugar/helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo, setCutom } from '@/services/sugar.js';
+import {
+  showLineStyle,
+  addOrUpdateDrawInfo,
+  setCutom,
+  memberAddOrUpdate,
+} from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -175,6 +187,24 @@ export default function CandyHeader(props: IHeaderProps) {
       history.push('/candy');
     }
   };
+  function convertBase64UrlToBlob(base64) {
+    const urlData = base64.dataURL;
+    const type = base64.type;
+    let bytes = '';
+    if (urlData.split(',').length > 1) {
+      //是否带前缀
+      bytes = window.atob(urlData.split(',')[1]); // 去掉url的头，并转换为byte
+    } else {
+      bytes = window.atob(urlData);
+    }
+    // 处理异常,将ascii码小于0的转换为大于0
+    const ab = new ArrayBuffer(bytes.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < bytes.length; i++) {
+      ia[i] = bytes.charCodeAt(i);
+    }
+    return new Blob([ab], { type: type });
+  }
 
   // 保存
   const handleSave = async () => {
@@ -189,15 +219,22 @@ export default function CandyHeader(props: IHeaderProps) {
     if (_.isEmpty(pens)) return tMessage.error('接线图不能为空');
     const coutomRes: { index: number } | any = await NewFolder.show({
       ...folder,
-      name: 'cutomName',
+      name: 'memberName',
     });
     if (coutomRes?.index === 0) return;
-    const paramCutom = {
-      ...(folder || {}),
-      pens: newPens,
-      coutomName: coutomRes.cutomName,
-    };
-    const request = await setCutom(paramCutom);
+    const blob = props.config.topology?.toPng();
+    const file = dataURLtoFile(blob, `${coutomRes.memberName}.png`);
+    // 创建上传文件的FormData格式
+    const formData = new window.FormData();
+    formData.append('file', file);
+    //@ts-ignore
+    Object.keys(folder).forEach((key) => {
+      //@ts-ignore
+      formData.append(key, folder[key]);
+    });
+    formData.append('pens', JSON.stringify(newPens));
+    formData.append('memberName', coutomRes.memberName);
+    const request = await memberAddOrUpdate(formData);
     if (request?.statusCode === HttpCode.SUCCESS) {
       tMessage.success('保存成功');
       props?.hanldeFolder?.();

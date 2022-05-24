@@ -64,9 +64,10 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
 
   const parseTreeJson = (treeNodes: optionsType[]) => {
     return treeNodes.map((item) => {
-      if ((item?.children?.length as number) > 0)
-        (item.selectable = otherAttribute?.selectable ?? false),
-          (item.children = parseTreeJson(item?.children || []));
+      if ((item?.children?.length as number) > 0) {
+        item.selectable = otherAttribute?.selectable ?? false;
+        item.children = parseTreeJson(item?.children || []);
+      }
       return item;
     });
   };

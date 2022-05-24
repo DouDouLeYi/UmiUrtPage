@@ -6436,3 +6436,54 @@ export async function removeFolder(params) {
     };
   }
 }
+const localhostUrl = 'http://127.0.0.1:7001';
+/**
+ * 新增或修改文件夹
+ * @returns
+ */
+export async function addOrUpdate(params) {
+  return request(`${localhostUrl}/combination/addOrUpdate`, {
+    method: 'POST',
+    data: params,
+  });
+}
+/**
+ * 根据id删除文件夹
+ * @returns
+ */
+export async function delFolderByIds(params) {
+  return request(`${localhostUrl}/combination/delFolderByIds`, {
+    method: 'POST',
+    data: params,
+  });
+}
+/**
+ * 文件夹列表
+ * @returns
+ */
+export async function getFolderList(params) {
+  return request(`${localhostUrl}/combination/folderList`, {
+    method: 'POST',
+    data: params,
+  });
+}
+/**
+ * 组件提交
+ * @returns
+ */
+export async function memberAddOrUpdate(data) {
+  return request(`${localhostUrl}/combination/memberAddOrUpdate`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 根据id删除组件
+ * @returns
+ */
+export async function delMemberByIds(data) {
+  return request(`${localhostUrl}/combination/delMemberByIds`, {
+    method: 'POST',
+    data,
+  });
+}

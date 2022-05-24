@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
 import { Modal, Form, Input } from 'antd';
-import { addFolder } from '@/services/sugar.js';
+import { addOrUpdate } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import Message from '#/components/Message/index.jsx';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
@@ -9,7 +9,7 @@ import styles from './index.less';
 import type { CANDY_TYPE } from '@/pages/Sugar/helper';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
-interface IPress {
+interface IFolder {
   onPress: Function;
 }
 interface IProps {
@@ -20,13 +20,13 @@ interface IProps {
 }
 
 enum FOLDER_TRANSLATE {
-  addFolder = '新建',
-  editFolder = '修改',
-  addCutom = '新建',
-  editCustom = '修改',
+  ADD_FOLDER = '新建',
+  EDIT_FOLDER = '修改',
+  ADD_CUSTOM = '新建',
+  EDIT_CUSTOM = '修改',
 }
 
-function NewFolder(props: IProps & IPress) {
+function NewFolder(props: IProps & IFolder) {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -36,7 +36,7 @@ function NewFolder(props: IProps & IPress) {
     const values = await form.validateFields();
     switch (props.folderType) {
       case FOLDER_TYPE.ADD_FOLDER:
-        const res = await addFolder(values.name);
+        const res = await addOrUpdate({ folderName: values.name, folderType: props.candyType });
         if (res?.statusCode === HttpCode.SUCCESS) {
           setVisible(false);
           props.onPress({ index: 1, ...values });
@@ -89,8 +89,11 @@ function NewFolder(props: IProps & IPress) {
           [props?.name || 'name']: props[props?.name] === 'name' ? '' : props[props?.name] || '',
         }}
       >
-        <Form.Item name={props?.name || 'name'} rules={[{ required: true, message: '' }]}>
-          <Input />
+        <Form.Item
+          name={props?.name || 'name'}
+          rules={[{ required: true, message: '' }, { whitespace: true }]}
+        >
+          <Input maxLength={50} />
         </Form.Item>
       </Form>
     </Modal>

@@ -9,7 +9,13 @@ import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
-import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
+import {
+  delFolderByIds,
+  removeFolder,
+  removeCutom,
+  getFolderList,
+  delMemberByIds,
+} from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig, iconConfig } from '@/services/sugar.js';
 import NewFolder from './newFolder';
@@ -28,6 +34,7 @@ import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { getDeviceInfoByStationDeptNums, listTagType } from '@/services/sugar.js';
 import _ from 'lodash';
 import type { CANDY_TYPE } from '@/pages/Sugar/helper';
+import { CANDY_TYPE_NAME } from '@/pages/Sugar/helper';
 import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
 
 const { TabPane } = Tabs;
@@ -41,6 +48,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy]));
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const [loading, setLoading] = useState<boolean>(false);
+
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
@@ -98,9 +106,12 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const [folderList, setFolderList] = useState<any>([]);
   // 获取文件夹
   const feachFolder = async () => {
-    const res = await getFolder();
+    const res = await getFolderList({ folderType: props.candyType });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setFolderList(res.data || []);
+      setFolderList(res.dataList || []);
+    } else {
+      setFolderList([]);
+      Message.error(res?.message || '获取列表失败');
     }
   };
   const changeTabs = (key: string) => {
@@ -118,7 +129,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
 
   // 文件名
-  const onHeader = (folder: string) => {
+  const onHeader = (folder: { folderName?: any; id?: number }) => {
     return (
       <div className={'folder_tabpan_header'}>
         <div
@@ -129,8 +140,8 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
           }}
         >
           <i className={`schemaform icon-wenjianjia`} title={'修改组件'} />{' '}
-          <Tooltip title={folder}>
-            <span>{folder}</span>
+          <Tooltip title={folder.folderName}>
+            <span>{folder.folderName}</span>
           </Tooltip>
         </div>
         <div className={'folder_tabpan_header_icons'}>
@@ -174,7 +185,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
 
   // 创建组件
-  const createComponents = async (folder: string) => {
+  const createComponents = async (folder) => {
     if (config?.topology?.store.data.pens.length) {
       const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
       if ((obj as any).index === 0) return;
@@ -188,31 +199,31 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     history.push({
       pathname: history.location.pathname,
       query: {
-        folder: folder,
         folderType: FOLDER_TYPE.ADD_CUSTOM,
-        candyType: props?.candyType || '',
+        memberType: props?.candyType || '',
+        parentId: folder?.id || '',
       },
     });
   };
   // 删除文件夹
-  const deleteFolder = async (folder: string) => {
+  const deleteFolder = async (folder) => {
     const params = {
-      folder,
+      delIds: [folder.id],
     };
-    const res = await removeFolder(params);
+    const res = await delFolderByIds(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
+      Message.success(`删除成功`);
       feachFolder();
     } else {
       Message.error(res?.message || '删除失败');
     }
   };
   // 删除组合组件
-  const deleteCutom = async (folder: string, id: string) => {
+  const deleteCutom = async (folder) => {
     const params = {
-      folder,
-      id,
+      delIds: [folder.id],
     };
-    const res = await removeCutom(params);
+    const res = await delMemberByIds(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       feachFolder();
     } else {
@@ -304,7 +315,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
             <div style={{ height: '60px' }} />
           </div>
         </TabPane>
-        <TabPane tab="我的组件" key="2">
+        <TabPane tab={`我的${CANDY_TYPE_NAME[props?.candyType || '']}`} key="2">
           <div className={styles.cutom_tabPane}>
             <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
               <span>新建文件夹</span>
@@ -312,10 +323,10 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
             </div>
             {folderList.map((n) => {
               return (
-                <Collapse key={n.folder} ghost expandIconPosition="right">
-                  <Panel header={onHeader(n.folder)} key="1" className={styles.my_panel}>
+                <Collapse key={n.id} ghost expandIconPosition="right">
+                  <Panel header={onHeader(n)} key="1" className={styles.my_panel}>
                     <div className={styles.cutom_tabPane_group_list}>
-                      {n.list.map((m) => {
+                      {n?.list?.map((m) => {
                         return (
                           <div
                             key={m.id}
@@ -353,7 +364,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                                   placement="rightTop"
                                   title="确定删除吗？"
                                   onConfirm={() => {
-                                    deleteCutom(n.folder, m.id);
+                                    deleteCutom(m);
                                   }}
                                   onCancel={(e) => {
                                     (e as any).stopPropagation();
