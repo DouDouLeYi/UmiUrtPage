@@ -4,7 +4,7 @@ import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
 import Voltage_legend from '../components/Voltage_legend';
-import { getAssetBaseMessage } from '@/services/crystalball';
+import { getAssetsWindowMessage, getAssetWorkTracking } from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
 import { uploadBackgroudImage, saveBackgroudImage } from '@/services/crystalball';
 import {
@@ -809,14 +809,63 @@ class PhotovoltaicBody extends React.Component {
       this.props.nodeDetail({
         ifLoading: true,
       });
-      let response = await getAssetBaseMessage(CrystalBallData[i].assetNum);
+      let response = await getAssetsWindowMessage({
+        modularCode: 'assetRealTimeData',
+        assetNumList: [CrystalBallData[i].assetNum],
+        menuCode: 'PVMonitor',
+      });
+      let zcxxresponse = await getAssetsWindowMessage({
+        modularCode: 'AssetMessage',
+        assetNumList: [CrystalBallData[i].assetNum],
+        menuCode: 'PVMonitor',
+      });
+      let gjresponse = await getAssetWorkTracking({
+        modularCode: 'CommonJobTrackingTwo',
+        assetNum: CrystalBallData[i].assetNum,
+        current: 1,
+        size: 1,
+        assetType: 'E02I1',
+        eventState: 'notEliminated',
+        eventType: 'all',
+      });
+      let zcxxObj = {},
+        assetObj = {};
+      zcxxresponse?.dataList &&
+        zcxxresponse?.dataList[0]?.deptDataList?.forEach((d) => {
+          zcxxObj[d?.label] = d?.value || '';
+        });
+      response?.dataList &&
+        response?.dataList[0]?.deptDataList?.forEach((d) => {
+          assetObj[d?.label] = d?.value || '';
+        });
+      let dataObj = {
+        assetsBody: {
+          factory: zcxxObj?.manufacturer,
+          model: zcxxObj?.unittype,
+          ratedPower: zcxxObj?.FJ_rated_P,
+          installTime: zcxxObj?.azrq,
+        },
+        ...{
+          powerActive: assetObj?.P, // 有功功率
+          lightIntensity: assetObj?.gzqd, // 光照强度
+          dailyEnergy: assetObj?.Inv1_DailyEnergy, // 日发电量
+          Inv1_TotalEnergy: assetObj?.Inv1_TotalEnergy, // 累计发电量
+          electricCurrent: assetObj?.Ia, //电流
+          voltage: assetObj?.UC, // 电压
+          frequency: assetObj?.Inv1_f, // 频率
+          temperature: assetObj?.Temper, //温度
+        },
+        errorMessageBody: gjresponse?.data ? gjresponse?.data[0] : {},
+        pvAssetName: CrystalBallData[i].pvAssetName,
+      };
+
       if (response && response.statusCode === HttpCode.SUCCESS) {
         // 将选中的node的具体信息返回去
         this.props.nodeDetail({
           type: CrystalBallData[i].smaClass,
           state: CrystalBallData[i].status,
           assetNum: CrystalBallData[i].assetNum,
-          detailData: response,
+          detailData: dataObj,
           ifLoading: false,
           showBack: false,
           showNode: true,

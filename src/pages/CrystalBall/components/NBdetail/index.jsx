@@ -8,6 +8,7 @@ import { NB_data, NB_msg } from '../../helper.js';
 import Progress from '../Progress';
 import { LeftOutlined, RightOutlined } from '#/utils/antdIcons';
 import PropTypes from 'prop-types';
+import moment from 'moment';
 
 class NBdetail extends Component {
   constructor() {
@@ -60,6 +61,7 @@ class NBdetail extends Component {
       });
       res = await getNBQWindowMessage({
         assetNum,
+        deptNum: '1',
         menuCode: 'PVMonitor',
         thirdClass: 'E02I1',
       });
@@ -171,14 +173,16 @@ class NBdetail extends Component {
             <h2>告警信息</h2>
             <h3>{/* 查看历史信息 */}</h3>
           </div>
-          {nodeState == '1' ? (
+          {nodeState === 'fault' ? (
             <div className={styles.NBdetail_warn_body}>
               <div className={styles.Normal_content}>
                 <div className={styles.Normal_content_head}>
                   <h2>
                     {nodeDetailData
                       ? nodeDetailData.errorMessageBody
-                        ? nodeDetailData.errorMessageBody.messageTime
+                        ? moment(nodeDetailData.errorMessageBody.createTime || '').format(
+                            'YYYY-MM-DD HH:mm:ss',
+                          )
                         : '暂无信息'
                       : '暂无信息'}
                   </h2>
@@ -188,7 +192,7 @@ class NBdetail extends Component {
                   <div className={styles.Normal_content_body1}>
                     {nodeDetailData
                       ? nodeDetailData.errorMessageBody
-                        ? nodeDetailData.errorMessageBody.errorMessage
+                        ? nodeDetailData.errorMessageBody.description
                         : '暂无信息'
                       : '暂无信息'}
                   </div>

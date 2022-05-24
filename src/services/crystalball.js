@@ -18,11 +18,8 @@ export async function getAssetsWindowMessage(data) {
 
 /* 天气信息 */
 export async function getWeatherInfo(deptNum) {
-  return request(`/pvmonitoring/weather/info`, {
-    method: 'POST',
-    data: {
-      deptId: deptNum,
-    },
+  return request(`/pvmonitor/weather/detailsWeatherInfo/${deptNum}`, {
+    method: 'GET',
   });
 }
 /* 查询首页电场天气*/
@@ -38,13 +35,6 @@ export async function getListLoadCurvesg(formData) {
     data: formData,
   });
 }
-/* 查询单个设备基础信息*/
-export async function getAssetBaseMessage(data) {
-  return request(`/common-monitor/common/listCommonBusinessDatas`, {
-    method: 'POST',
-    data,
-  });
-}
 /* 查询单个设备告警信息*/
 export async function getAssetWorkTracking(data) {
   return request(`/common-monitor/common/jobTracking/getAssetWorkTracking`, {
@@ -54,7 +44,7 @@ export async function getAssetWorkTracking(data) {
 }
 /* 查询设备 */
 export async function nodeDetail(params) {
-  return request(`/pvmonitoring/pvData/getPositionAndstatus/${params}`, {
+  return request(`/pvmonitor/pvData/getPositionAndstatus/${params}`, {
     method: 'GET',
   });
 }

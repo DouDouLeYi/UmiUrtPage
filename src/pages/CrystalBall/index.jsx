@@ -12,6 +12,7 @@ import {
   getListByCode,
   getDeviceStatusCount,
   getListLoadCurvesg,
+  getAssetsWindowMessage,
 } from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
@@ -43,6 +44,7 @@ export default class CrystalBall extends controlMainBasePage {
       bgImgHeight: 0,
       bgImgStartX: 0,
       bgImgStartY: 0,
+      E02L1Count: 0,
       messageHeight: '',
       messageData: {},
       btnCol: 'all',
@@ -125,16 +127,16 @@ export default class CrystalBall extends controlMainBasePage {
           },
           async () => {
             await this._windowsResize();
-            await this._Message(true, false);
             await this._nodeDetail(true, false);
             await this._getDeviceStatusCount(true, false);
+            await this._Message(true, false);
             await this._getListByCode();
           },
         );
         this.interval = setInterval(async () => {
-          await this._Message();
           await this._nodeDetail();
           await this._getDeviceStatusCount();
+          await this._Message();
         }, 300000);
       }
     });
@@ -166,9 +168,26 @@ export default class CrystalBall extends controlMainBasePage {
 
   //  根据设备标识和场标号查询设备状态数量统计*
   async _getDeviceStatusCount(first, second) {
-    // TODO 统计数量
+    const { CrystalBallData, equipment, E02L1Count } = this.state;
+    let dataStatusCountBody = {},
+      ECount = E02L1Count;
+    if (equipment === 'all') {
+      CrystalBallData?.forEach((s) => {
+        if (s?.smaClass === 'E02L1' && !E02L1Count) ECount += 1;
+        if (dataStatusCountBody[s?.status]) dataStatusCountBody[s?.status] += 1;
+        else dataStatusCountBody[s?.status] = 1;
+      });
+    } else {
+      CrystalBallData?.forEach((s) => {
+        if (s?.smaClass === equipment) {
+          if (dataStatusCountBody[s?.status]) dataStatusCountBody[s?.status] += 1;
+          else dataStatusCountBody[s?.status] = 1;
+        }
+      });
+    }
     this.setState({
-      dataStatusCountBody: response,
+      dataStatusCountBody,
+      E02L1Count: ECount,
     });
   }
 
@@ -197,7 +216,7 @@ export default class CrystalBall extends controlMainBasePage {
 
   // 右侧列表信息
   async _Message(first, second) {
-    let { menuDefault } = this.state;
+    let { menuDefault, E02L1Count } = this.state;
     if (menuDefault) {
       if (first || second) {
         this.setState({
@@ -206,10 +225,19 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await allmessage(menuDefault);
+      let dlxxRes = await getAssetsWindowMessage({
+        modularCode: 'operationIndex',
+        deptNumList: [menuDefault],
+        menuCode: 'PVMonitor',
+      });
       let loadCureResponse = await getListLoadCurvesg({
         deptNumList: [this.state.selectDept?.deptNum],
         modularCode: 'loadCurve',
         menuCode: this.props.menuCode || '',
+      });
+      let dlxxDataObj = {};
+      dlxxRes?.dataList[0]?.deptDataList?.forEach((d) => {
+        dlxxDataObj[d?.label] = d;
       });
 
       if (response && response.statusCode === HttpCode.SUCCESS) {
@@ -217,7 +245,14 @@ export default class CrystalBall extends controlMainBasePage {
           messageData: {
             ...(response || {}),
             simpleWeatherBody: response?.data || {},
-            loadCure: loadCureResponse?.loadCure || [],
+            ...(dlxxDataObj || {}),
+            dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
+            radiation: dlxxDataObj?.WeatherPass10?.value, // 总辐射量
+            dataDeptBody: {
+              assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
+              pvNum: E02L1Count, // 组串数量
+            }, // 场站信息
+            loadCure: loadCureResponse?.dataList[0]?.deptData || null,
           },
           asideLoading: false,
           ifmessage: true,
@@ -227,8 +262,19 @@ export default class CrystalBall extends controlMainBasePage {
         message.error('请求数据失败');
         this.setState({
           asideLoading: false,
-          messageData: [],
-          ifmessage: false,
+          messageData: {
+            ...(response || {}),
+            simpleWeatherBody: response?.data || {},
+            ...(dlxxDataObj || {}),
+            dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
+            radiation: dlxxDataObj?.WeatherPass10?.value, // 总辐射量
+            dataDeptBody: {
+              assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
+              pvNum: E02L1Count, // 组串数量
+            }, // 场站信息
+            loadCure: loadCureResponse?.dataList[0]?.deptData || null,
+          },
+          ifmessage: true,
         });
       }
     }
@@ -246,13 +292,17 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await nodeDetail(menuDefault);
-      if (response && response.statusCode === HttpCode.SUCCESS && response.positionStatusBodyList) {
+      if (
+        response &&
+        response.statusCode === HttpCode.SUCCESS &&
+        response?.data.positionStatusBodyList
+      ) {
         let normalArr = [],
           errorArr = [],
           awaitArr = [],
           planArr = [],
           breakArr = [];
-        let CrystalBallData = response.positionStatusBodyList;
+        let CrystalBallData = response?.data?.positionStatusBodyList;
         if (CrystalBallData) {
           normalArr = CrystalBallData.filter((item) => {
             return item.status == '0';
@@ -272,17 +322,17 @@ export default class CrystalBall extends controlMainBasePage {
         }
         this.setState({
           CrystalBallData: CrystalBallData,
-          bgImgWidth: response?.pvImgInfo?.width,
-          bgImgHeight: response?.pvImgInfo?.height,
-          bgImgStartX: response?.pvImgInfo?.x,
-          bgImgStartY: response?.pvImgInfo?.y,
+          bgImgWidth: response?.data?.pvImgInfo?.width,
+          bgImgHeight: response?.data?.pvImgInfo?.height,
+          bgImgStartX: response?.data?.pvImgInfo?.x,
+          bgImgStartY: response?.data?.pvImgInfo?.y,
           ifNodeDetail: true,
           normalArr,
           errorArr,
           awaitArr,
           planArr,
           breakArr,
-          localtionImg: response?.pvImgInfo?.localtionImg,
+          localtionImg: response?.data?.pvImgInfo?.localtionImg,
           ifLoading: false,
         });
         this.refs.PhotovoltaicBody
@@ -293,7 +343,7 @@ export default class CrystalBall extends controlMainBasePage {
         this.setState({
           ifLoading: false,
           ifNodeDetail: false,
-          localtionImg: response?.pvImgInfo?.localtionImg || '',
+          localtionImg: response?.data?.pvImgInfo?.localtionImg || '',
         });
       }
     }
@@ -458,7 +508,7 @@ export default class CrystalBall extends controlMainBasePage {
     }
     let _DETAIL = <Empty />;
     _DETAIL = DIFFNODE.map((item) => {
-      if (item.name == nodeType || item.name == nodeDetailData?.smaClass) {
+      if (item.name == nodeType || item.name == nodeType) {
         let Detail = item.component;
         return (
           <Detail
@@ -528,9 +578,9 @@ export default class CrystalBall extends controlMainBasePage {
         selectDept,
       },
       async () => {
-        await this._Message(false, true);
         await this._nodeDetail(false, true);
         await this._getDeviceStatusCount();
+        await this._Message(false, true);
       },
     );
   }

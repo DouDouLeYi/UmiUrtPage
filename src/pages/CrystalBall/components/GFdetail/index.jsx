@@ -54,6 +54,7 @@ class GFdetail extends Component {
     if (isMonitor) {
       res = await getNBQWindowMessage({
         assetNum,
+        deptNum: '1',
         menuCode: 'PVMonitor',
         thirdClass: 'E02I1',
       });

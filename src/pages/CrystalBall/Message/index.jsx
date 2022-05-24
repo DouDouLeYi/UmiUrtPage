@@ -42,74 +42,74 @@ export default class Message extends Component {
         {
           img: 'windSpeed',
           title: '风速',
-          value: res.windSpeed || '-',
+          value: res?.data?.windSpeed || '-',
           unit: 'm/s',
         },
         {
           img: 'windDirection',
           title: '风向',
-          value: res.windDirection || '-',
+          value: res?.data?.windDirection || '-',
           unit: '°',
         },
         {
           img: 'temperature',
           title: '体感温度',
-          value: res.somatosensoryTemperature || '-',
+          value: res?.data?.somatosensoryTemperature || '-',
           unit: '℃',
         },
         {
           img: 'ultraviolet',
           title: '紫外线强度',
-          value: res.intensityOfUV || '-',
+          value: res?.data?.intensityOfUV || '-',
           unit: 'UV',
         },
         {
           img: 'visibility',
           title: '能见度',
-          value: res.visibility || '-',
+          value: res?.data?.visibility || '-',
           unit: 'km',
         },
         {
           img: 'pressure',
           title: '气压',
-          value: res.airPressure || '-',
+          value: res?.data?.airPressure || '-',
           unit: 'hPa',
         },
         {
           img: 'precipitation',
           title: '过去一小时降水量',
-          value: res.pastHourRainfall || '-',
+          value: res?.data?.pastHourRainfall || '-',
           unit: 'mm',
         },
         {
           img: 'cloud',
           title: '云量',
-          value: res.cloudiness || '-',
+          value: res?.data?.cloudiness || '-',
           unit: '',
         },
         {
           img: 'sunHeight',
           title: '太阳高角度',
-          value: res.solarElevationAngle || '-',
+          value: res?.data?.solarElevationAngle || '-',
           unit: '°',
         },
         {
           img: 'sunPosition',
           title: '太阳方位角',
-          value: res.solarAzimuthAngle || '-',
+          value: res?.data?.solarAzimuthAngle || '-',
           unit: '°',
         },
         {
           img: 'hourAngle',
           title: '时角',
-          value: res.timeAngle || '-',
+          value: res?.data?.timeAngle || '-',
           unit: '°',
         },
       ];
       this.setState({
         weatherLoading: false,
       });
-      meteorologicalModal.show(res, weatherData, nowTime);
+      meteorologicalModal.show(res?.data, weatherData, nowTime);
     }
   };
   _onShowAssetMessageModal = async (isMonitor) => {
@@ -117,6 +117,7 @@ export default class Message extends Component {
     if (isMonitor) {
       res = await getNBQWindowMessage({
         assetNum: '4',
+        deptNum: '1',
         menuCode: 'PVMonitor',
         thirdClass: 'E02I1',
       });
@@ -235,8 +236,8 @@ export default class Message extends Component {
                       <Progress
                         img={item.img}
                         nowdata={
-                          this.props.messageData.messageData[item.type]
-                            ? this.props.messageData.messageData[item.type]
+                          this.props.messageData.messageData[item.type]?.value
+                            ? this.props.messageData.messageData[item.type]?.value
                             : 0
                         }
                         type={item.type}
@@ -246,8 +247,8 @@ export default class Message extends Component {
                     )}
                   </div>
                   <p>
-                    {this.props.messageData.messageData[item.type]
-                      ? this.props.messageData.messageData[item.type]
+                    {this.props.messageData.messageData[item.type]?.value
+                      ? this.props.messageData.messageData[item.type]?.value
                       : '-'}
                   </p>
                 </div>
@@ -255,27 +256,29 @@ export default class Message extends Component {
             })}
           </div>
         </div>
-        <div className={styles.message_power}>
-          <h2>功率曲线</h2>
-          <div className={styles.message_power_title}>
-            {loadCure[0]?.nodeList?.map((n, i) => {
-              return (
-                <div key={i} className={styles.mpt_slide}>
-                  <div>
-                    {n?.name || ''}({n?.unit || ''})
+        {loadCure ? (
+          <div className={styles.message_power}>
+            <h2>功率曲线</h2>
+            <div className={styles.message_power_title}>
+              {loadCure?.nowNodeList?.map((n, i) => {
+                return (
+                  <div key={i} className={styles.mpt_slide}>
+                    <div>
+                      {n?.name || ''}({n?.unitName || ''})
+                    </div>
+                    <h2 style={{ color: n?.curveStyle?.color }}>
+                      {n?.value || 0.0}
+                      {/*n?.key === 'total_active_power' ? (n?.val*1000).toFixed(2) :*/}
+                    </h2>
                   </div>
-                  <h2 style={{ color: n?.color }}>
-                    {n?.val || 0.0}
-                    {/*n?.key === 'total_active_power' ? (n?.val*1000).toFixed(2) :*/}
-                  </h2>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+            <div className={styles.message_power_echarts}>
+              <Echarts_power data={{ loadCure }} />
+            </div>
           </div>
-          <div className={styles.message_power_echarts}>
-            <Echarts_power data={{ loadCure }} />
-          </div>
-        </div>
+        ) : null}
         <Spin spinning={weatherLoading}>
           <div className={styles.weather}>
             <div className={styles.weather_head}>

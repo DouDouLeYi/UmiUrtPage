@@ -90,7 +90,7 @@ import dianya1 from '@/assets/img/crystalBall/dianya1.png';
 import dianya2 from '@/assets/img/crystalBall/dianya2.png';
 
 const ALL_msg = [
-  { type: 'cumulativeEnergy', name: '累计发电量(kWh)' },
+  { type: 'Inv1_TotalEnergy', name: '累计发电量(kWh)' },
   {
     type: 'electricCurrent',
     name: '电流(A)',
@@ -130,7 +130,7 @@ const NB_data = [
   { type: 'powerActive', name: '有功功率(kW)' },
   { type: 'lightIntensity', name: '光照强度(W/m²)' },
   { type: 'dailyEnergy', name: '日发电(kWh)' },
-  { type: 'cumulativeEnergy', name: '累计发电量(kWh)' },
+  { type: 'Inv1_TotalEnergy', name: '累计发电量(kWh)' },
   {
     type: 'electricCurrent',
     name: '电流(A)',
@@ -194,11 +194,11 @@ const SELECTSHOW = {
 };
 
 const BUTTON = [
-  { name: 'normal', background: '#219653', text: '发电', apiname: 'runCount' },
-  { name: 'error', background: '#EB5757', text: '告警', apiname: 'badCount' },
-  { name: 'plan', background: '#F2994A', text: '计划停机', apiname: 'planShutdownCount' },
-  { name: 'await', background: '#A57CDB', text: '待机', apiname: 'standbyCount' },
-  { name: 'break', background: '#BDBDBD', text: '通讯中断', apiname: 'interruptCount' },
+  { name: 'normal', background: '#219653', text: '发电', apiname: 'run' },
+  { name: 'error', background: '#EB5757', text: '告警', apiname: 'fault' },
+  { name: 'plan', background: '#F2994A', text: '计划停机', apiname: 'shutDown' },
+  { name: 'await', background: '#A57CDB', text: '待机', apiname: 'standby' },
+  { name: 'break', background: '#BDBDBD', text: '通讯中断', apiname: 'comloss' },
 ];
 
 export const _diffMenuHandler = (val, tarr2) => {
