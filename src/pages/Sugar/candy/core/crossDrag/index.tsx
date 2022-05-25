@@ -16,13 +16,9 @@ import { calculatePoint, _getDeviceStatusPenlist } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
+import { MEMBER_TYPE } from '@/pages/Sugar/helper';
 
 let currentDrag: AssemblyItemProps | null = null;
-interface CrossDragProps {
-  id: string;
-  name: string;
-  pens: AssemblyItemProps[];
-}
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -144,20 +140,25 @@ export const containerDragResolve = () => {
       e.preventDefault();
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
+      const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
+      const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
       if (currentDrag) {
-        if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
-          return tMessage.error('改组件不能作为组合组件使用');
-        const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
-        const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
-        //@ts-ignore
-        if (deepClone(currentDrag)?.pens) {
-          resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        if ((currentDrag?.memberType as MEMBER_TYPE) in MEMBER_TYPE) {
+          resolveCandyDrop(JSON.parse(currentDrag?.pens) || [], e, offsetX, offsetY);
         } else {
+          if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
+            return tMessage.error('改组件不能作为组合组件使用');
           //@ts-ignore
-          if (history?.location?.query?.candyType && history?.location?.query?.folderType) {
-            if (config.getTopology()?.hasView()) return tMessage.error('图元只能存在一个视图');
-            resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          if (deepClone(currentDrag)?.pens) {
+            resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
           } else {
+            //@ts-ignore
+            if (
+              history?.location?.query?.memberType &&
+              history?.location?.query?.folderType &&
+              config.getTopology()?.hasView()
+            )
+              return tMessage.error('图元只能存在一个视图');
             resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
           }
         }
@@ -359,4 +360,42 @@ const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItem
       break;
   }
   return penList;
+};
+
+const resolveCandyDrop = (
+  pens: AssemblyItemProps[],
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dbclick: boolean = false,
+) => {
+  const canvas = getCanvas();
+  //@ts-ignore
+  const deepPens: AssemblyItemProps[] = deepClone(pens);
+
+  /**
+   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+   */
+  const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...deepPens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...deepPens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const cutomWidth = maxX - minX; // 计算组件宽度
+  const cutomHeight = maxY - minY; // 计算组件高度
+  const xOffset = minX - x; // 计算组件X轴偏移量
+  const yOffset = minY - y; // 计算组件Y轴偏移量
+
+  const newPen = deepPens.map((o) => {
+    delete o.id;
+    return {
+      ...o,
+      width: o.width * config.currentScale,
+      height: o.height * config.currentScale,
+      x: (o.x - xOffset) * config.currentScale - (cutomWidth * config.currentScale) / 2,
+      y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
+    };
+  });
+  //@ts-ignore
+  canvas?.addPens(deepClone(newPen));
 };

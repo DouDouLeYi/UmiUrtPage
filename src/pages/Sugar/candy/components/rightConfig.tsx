@@ -9,7 +9,9 @@ import type { PanelProps } from './filePanel';
 import FilePanel from './filePanel';
 import MultiPanel from '@/pages/Sugar/candy/components/filePanel/multiPanel';
 import PenPanel from '@/pages/Sugar/candy/components/filePanel/penPanel';
+import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab';
 import styles from './index.less';
+import { MEMBER_TYPE } from '@/pages/Sugar/helper';
 
 function RightConfig(props: PropsWithChildren<PanelProps>) {
   const { config } = props;
@@ -24,7 +26,13 @@ function RightConfig(props: PropsWithChildren<PanelProps>) {
     <div className={styles.ly_right_render}>
       {pens.length === 0 ? <FilePanel config={props.config} /> : null}
       {pens.length === 1 ? (
-        <PenPanel config={props.config} state={props.state} candyType={props.candyType} />
+        <>
+          {(props?.memberType as MEMBER_TYPE) in MEMBER_TYPE ? (
+            <DataTab {...props} state={props.state} />
+          ) : (
+            <PenPanel config={props.config} state={props.state} memberType={props.memberType} />
+          )}
+        </>
       ) : null}
       {pens.length > 1 ? <MultiPanel config={props.config} /> : null}
     </div>

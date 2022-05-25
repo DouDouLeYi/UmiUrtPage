@@ -66,9 +66,10 @@ export class UserConfig {
   };
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
-  public topologyData: object = {};
+  public topologyData: Record<string | number, any> = {};
   public currentScale: number = 1;
   public isFistFlag: boolean = true;
+  public topologyCandy: boolean = false; // 是否封装模式
   public pensData: CacheProps = {}; //分图的数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
@@ -138,8 +139,9 @@ export class UserConfig {
     });
     this.topology?.setValue({ id: deepPen.id, ...coordinateObj, ...rect });
   }
-  onInitTopology(ref: HTMLElement) {
+  onInitTopology(ref: HTMLElement, isCandy: boolean = false) {
     if (!this.topology) {
+      this.topologyCandy = isCandy;
       this.topology = new Topology(
         ref,
         this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
@@ -172,6 +174,7 @@ export class UserConfig {
           });
         });
       }
+      // if (this.topologyCandy) this.topology.lock(1);
       this.topology.scale(this.currentScale ?? 1);
       this.current = ref;
       this.topologyData = deepClone({ ...this.topology.data() });

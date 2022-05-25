@@ -8,6 +8,8 @@ import {
   TRCanvas,
   TRColor,
   TRTreeSelect,
+  TRRadio,
+  TRDivider,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -23,6 +25,8 @@ export const Assembly_FILIATION = {
   trCanvas: TRCanvas,
   trcolor: TRColor,
   treeSelect: TRTreeSelect,
+  radio: TRRadio,
+  divider: TRDivider,
   // 自定义组件
 };
 

@@ -18,6 +18,7 @@ interface ContainerProps {
   config: UserConfig;
   editContainerStyle?: CSSProperties;
   previewContainerStyle?: CSSProperties;
+  isCandy: boolean;
 }
 function Container(props: PropsWithChildren<ContainerProps>) {
   const { editContainerStyle, previewContainerStyle, config } = props;
@@ -25,7 +26,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   const size = useSize(cRef);
   useEffect(() => {
     if (cRef.current) {
-      config.onInitTopology(cRef.current as HTMLElement);
+      config.onInitTopology(cRef.current as HTMLElement, props.isCandy ?? false);
     } else {
       config.onDestroyTopology();
     }

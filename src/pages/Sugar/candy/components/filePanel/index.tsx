@@ -8,7 +8,7 @@ import { TypesettingList } from './helper';
 import ColorPicker from './components/colorpicker';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import { TabPan } from './penPanel';
-import type { CANDY_TYPE } from '@/pages/Sugar/helper';
+import type { MEMBER_TYPE } from '@/pages/Sugar/helper';
 
 export interface IState {
   deptNum?: string | undefined;
@@ -20,7 +20,7 @@ export interface IState {
 export interface PanelProps {
   config: UserConfig;
   state?: IState | null | undefined;
-  candyType?: CANDY_TYPE;
+  memberType?: MEMBER_TYPE;
 }
 
 const TAB_TYPE: Record<string, 'panel' | 'struct'> = {

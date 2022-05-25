@@ -4,11 +4,18 @@ import styles from './index.less';
 import { ConfigContext } from '@/layouts/SugarLayout';
 import CandyHeader from './candy/components/Header/candyHeader';
 import type { IPageProps } from './helper';
-import { previewData, savePreviewData, PAGE_TYPE, CANDY_TYPE } from './helper';
+import {
+  previewData,
+  savePreviewData,
+  PAGE_TYPE,
+  MEMBER_TYPE_FOR_MENUCODE,
+  MEMBER_TYPE,
+} from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
 const CandyLeftConfig = lazy(() => import('@/pages/Sugar/candy/components/candyLeftConfig'));
+import { getDvaApp } from 'umi';
 
 interface RefObject<T> {
   readonly current: T | null;
@@ -17,13 +24,15 @@ interface RefObject<T> {
 
 export default function CandyPackage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
-  const [candyType, setCandyType] = useState<CANDY_TYPE>();
+  const [memberType, setCandyType] = useState<MEMBER_TYPE>();
   const config = useContext(ConfigContext);
   const LeftConfigRef = useRef<RefObject<() => void>>();
   config.setContext('edit');
   useEffect(() => {
     const pathname = props.history.location.pathname.replace('/candy/', '');
-    setCandyType(CANDY_TYPE[pathname.toUpperCase()]);
+    setCandyType(MEMBER_TYPE[pathname.toUpperCase()]);
+    // const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode;
+    // setCandyType(MEMBER_TYPE_FOR_MENUCODE[menuCode]);
   }, []);
   useEffect(() => {
     if (previewData) {
@@ -77,22 +86,23 @@ export default function CandyPackage(props: IPageProps) {
           changePageState={changePageState}
           handleLoading={handleLoading}
           hanldeFolder={hanldeFolder}
-          candyType={candyType}
+          memberType={memberType}
         />
         <div
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <CandyLeftConfig ref={LeftConfigRef} candyType={candyType} />
+            <CandyLeftConfig ref={LeftConfigRef} memberType={memberType} />
           </Suspense>
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
             previewContainerStyle={{ width: '100%' }}
             editContainerStyle={{ width: `calc(100% - 500px)` }}
+            isCandy={true}
           />
-          <RightConfig config={config} candyType={candyType} />
+          <RightConfig config={config} memberType={memberType} />
         </div>
       </div>
     </Spin>

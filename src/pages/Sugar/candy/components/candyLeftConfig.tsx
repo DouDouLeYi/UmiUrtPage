@@ -3,19 +3,13 @@
  * @Date 2022-02-21 12:52:05
  * @FilePath /Users/yangli/topology-react/src/sugar/components/leftConfig.tsx
  */
-import React, { useState, useImperativeHandle, forwardRef } from 'react';
+import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import styles from './index.less';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
-import {
-  delFolderByIds,
-  removeFolder,
-  removeCutom,
-  getFolderList,
-  delMemberByIds,
-} from '@/services/sugar.js';
+import { delFolderByIds, getFolderList, delMemberByIds, memberList } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { iconfontConfig, iconConfig } from '@/services/sugar.js';
 import NewFolder from './newFolder';
@@ -27,27 +21,29 @@ import {
 } from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
 import { config } from '@/layouts/SugarLayout';
-import type { Pen } from '@topology/core';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
-import { getDeviceInfoByStationDeptNums, listTagType } from '@/services/sugar.js';
 import _ from 'lodash';
-import type { CANDY_TYPE } from '@/pages/Sugar/helper';
-import { CANDY_TYPE_NAME } from '@/pages/Sugar/helper';
+import { MEMBER_TYPE } from '@/pages/Sugar/helper';
 import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
+import { imageUrlPrefix } from '#/utils/utils';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
 interface ILeftConfigPorops {
-  candyType?: CANDY_TYPE;
+  memberType?: MEMBER_TYPE;
 }
 
 function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
-  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy]));
+  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy(props.memberType)]));
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const [loading, setLoading] = useState<boolean>(false);
+  const [primtiveList, setPrimtiveList] = useState<any>([]); // 图元列表
+  const [unitList, setUnitList] = useState<any>([]); // 单元列表
+  const [primtiveActiveKey, setPrimtiveActiveKey] = useState<any>([]);
+  const [unitActiveKey, setUnitActiveKey] = useState<any>([]);
 
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
@@ -100,22 +96,55 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   // if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
   // config.setTianrunObj({ deviceId: deviceList, tagName: listTag, isDraw: true });
   // };
-  React.useEffect(() => {
+  useEffect(() => {
     onFetchConfig();
+    feachFolder();
   }, []);
-  const [folderList, setFolderList] = useState<any>([]);
   // 获取文件夹
   const feachFolder = async () => {
-    const res = await getFolderList({ folderType: props.candyType });
+    switch (props.memberType) {
+      case MEMBER_TYPE.PRIMITIVES:
+        feachPrimtiveList();
+        break;
+      case MEMBER_TYPE.UNIT:
+        feachUnit();
+        break;
+      case undefined:
+        break;
+    }
+  };
+
+  const feachPrimtiveList = async () => {
+    setLoading(true);
+    const res = await getFolderList({ folderType: 'PRIMITIVES' });
+    setLoading(false);
+    setPrimtiveActiveKey([]);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setFolderList(res.dataList || []);
+      setPrimtiveList(res.dataList || []);
     } else {
-      setFolderList([]);
+      setPrimtiveList([]);
       Message.error(res?.message || '获取列表失败');
     }
   };
-  const changeTabs = (key: string) => {
-    if (key === '2') feachFolder();
+  const feachUnit = async () => {
+    setLoading(true);
+    const [res1, res2] = await Promise.all([
+      getFolderList({ folderType: 'PRIMITIVES' }),
+      getFolderList({ folderType: 'UNIT' }),
+    ]);
+    setLoading(false);
+    setPrimtiveActiveKey([]);
+    setUnitActiveKey([]);
+    if (res1?.statusCode === HttpCode.SUCCESS) {
+      setPrimtiveList(res1.dataList || []);
+    } else {
+      setPrimtiveList([]);
+    }
+    if (res2?.statusCode === HttpCode.SUCCESS) {
+      setUnitList(res2.dataList || []);
+    } else {
+      setUnitList([]);
+    }
   };
 
   const newFolder = async () => {
@@ -123,11 +152,28 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       title: '新建',
       name: 'name',
       folderType: FOLDER_TYPE.ADD_FOLDER,
-      candyType: props.candyType,
+      memberType: props.memberType,
     });
     if ((res as any).index === 1) feachFolder();
   };
-
+  const onHeaderPanel = (panel) => {
+    return (
+      <div className={'folder_tabpan_header'}>
+        <div
+          style={{
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          <i className={`schemaform icon-wenjianjia`} title={'修改组件'} />{' '}
+          <Tooltip title={panel.name}>
+            <span>{panel.name}</span>
+          </Tooltip>
+        </div>
+      </div>
+    );
+  };
   // 文件名
   const onHeader = (folder: { folderName?: any; id?: number }) => {
     return (
@@ -200,7 +246,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       pathname: history.location.pathname,
       query: {
         folderType: FOLDER_TYPE.ADD_CUSTOM,
-        memberType: props?.candyType || '',
+        memberType: props?.memberType || '',
         parentId: folder?.id || '',
       },
     });
@@ -232,10 +278,8 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
   // 修改组件
   const modifyComponents = async (
-    pens: Pen[],
-    folder: string,
-    id: string,
-    cutomName: string,
+    folder: { id: any },
+    member: { pens: string },
     key: 'view' | 'modify',
   ) => {
     if (config?.topology?.store.data.pens.length) {
@@ -248,17 +292,18 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     }
     config.topology?.clear();
     setTimeout(() => {
-      config.topology?.addPens(pens);
+      config.topology?.scale(1);
+      config.topology?.addPens(JSON.parse(member.pens));
+      // config.topology?.lock(1);
       config.topology?.render(Infinity);
     }, 100);
     if (key === 'modify') {
       history.push({
         pathname: history.location.pathname,
         query: {
-          folder: folder,
-          id,
-          cutomName,
           folderType: FOLDER_TYPE.EDIT_CUSTOM,
+          memberType: props?.memberType || '',
+          parentId: folder?.id || '',
         },
       });
     } else {
@@ -267,126 +312,327 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       });
     }
   };
+  // 切换面板的回调
+  const collapseUnitChange = async (folder, keys, memberType = 'PRIMITIVES') => {
+    setUnitActiveKey(keys);
+    if (!keys.includes(String(folder.id))) return;
+    const fold = unitList.find((item) => item.id === folder.id && !(item?.dataList?.length > 0));
+    if (fold) feachMemberList(memberType, fold);
+  };
+  const collapsePrimtiveChange = async (folder, keys, memberType = 'PRIMITIVES') => {
+    setPrimtiveActiveKey(keys);
+    if (!keys.includes(String(folder.id))) return;
+    const fold = primtiveList.find(
+      (item) => item.id === folder.id && !(item?.dataList?.length > 0),
+    );
+    if (fold) feachMemberList(memberType, fold);
+  };
+  const feachMemberList = async (memberType, fold) => {
+    setLoading(true);
+    const res = await memberList({ memberType, parentId: fold.id });
+    setLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      switch (memberType) {
+        case MEMBER_TYPE.PRIMITIVES:
+          const prList = primtiveList.map((item) => {
+            if (item.id === fold.id) {
+              item.dataList = res?.dataList || [];
+            }
+            return item;
+          });
+          setPrimtiveList(prList);
+          break;
+        case MEMBER_TYPE.UNIT:
+          const unList = unitList.map((item) => {
+            if (item.id === fold.id) {
+              item.dataList = res?.dataList || [];
+            }
+            return item;
+          });
+          setUnitList(unList);
+          break;
+        case undefined:
+          break;
+      }
+    }
+  };
   return (
     <Spin spinning={loading} wrapperClassName={styles.tabs_spin}>
-      <Tabs defaultActiveKey="1" className={styles.baseTabs} onChange={changeTabs}>
-        <TabPane tab="系统组件" key="1">
-          <div className={styles.ly_left_render}>
-            {assetList.map((m) => {
-              const isExpand = expandObj[m.name] ?? false;
-              return (
-                <div className={styles.ly_left_render_group} key={m.name}>
-                  <div
-                    className={styles.ly_left_render_group_header}
-                    onClick={() => {
-                      onExpandClick(m.name, isExpand);
-                    }}
-                  >
-                    <i className="iconfont icon-cube" />
-                    <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
-                    <i
-                      className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`}
-                    />
+      {props.memberType === 'PRIMITIVES' ? (
+        <Tabs defaultActiveKey="1" className={styles.baseTabs}>
+          <TabPane tab="系统组件" key="1">
+            <div className={styles.ly_left_render}>
+              {assetList.map((m) => {
+                const isExpand = expandObj[m.name] ?? false;
+                return (
+                  <div className={styles.ly_left_render_group} key={m.name}>
+                    <div
+                      className={styles.ly_left_render_group_header}
+                      onClick={() => {
+                        onExpandClick(m.name, isExpand);
+                      }}
+                    >
+                      <i className="iconfont icon-cube" />
+                      <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
+                      <i
+                        className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`}
+                      />
+                    </div>
+                    <div className={styles.ly_left_render_group_list}>
+                      {true === isExpand
+                        ? m?.list.map((n: AssemblyItemProps) => {
+                            return (
+                              <div
+                                key={n.icon}
+                                // @ts-ignore
+                                {...dragEventResolve(n)}
+                                className={styles.ly_left_render_group_list_item}
+                              >
+                                <i
+                                  className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${
+                                    n.icon
+                                  }`}
+                                  title={n.name}
+                                />
+                              </div>
+                            );
+                          })
+                        : null}
+                    </div>
                   </div>
-                  <div className={styles.ly_left_render_group_list}>
-                    {true === isExpand
-                      ? m?.list.map((n: AssemblyItemProps) => {
+                );
+              })}
+              <div style={{ height: '60px' }} />
+            </div>
+          </TabPane>
+          <TabPane tab={`我的图元`} key="2">
+            <div className={styles.cutom_tabPane}>
+              <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
+                <span>新建文件夹</span>
+                <PlusSquareOutlined />
+              </div>
+              {primtiveList.map((n) => {
+                return (
+                  <Collapse
+                    key={n.id}
+                    ghost
+                    expandIconPosition="right"
+                    onChange={(e) => collapsePrimtiveChange(n, e, 'PRIMITIVES')}
+                    activeKey={primtiveActiveKey}
+                  >
+                    <Panel header={onHeader(n)} key={n.id} className={styles.my_panel}>
+                      <div className={styles.cutom_tabPane_group_list}>
+                        {n?.dataList?.map((m) => {
                           return (
                             <div
-                              key={n.icon}
+                              key={`Panel-${m.id}`}
+                              className={styles.cutom_tabPane_group_list_item}
+                              {...dragEventResolve(m)}
+                            >
+                              <div className={styles.cutom_tabPane_group_list_item_container}>
+                                <img
+                                  className={styles.cutom_tabPane_group_list_item_container_img}
+                                  src={imageUrlPrefix(m.fileId)}
+                                />
+                              </div>
+                              <div className={styles.cutom_tabPane_group_list_item_icons}>
+                                <Tooltip title="查看组件">
+                                  <EyeOutlined
+                                    style={{ paddingLeft: '5px' }}
+                                    onClick={(e: { stopPropagation: () => void }) => {
+                                      modifyComponents(n, m, 'view');
+                                      e.stopPropagation();
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="修改组件">
+                                  <FormOutlined
+                                    style={{
+                                      paddingLeft: '5px',
+                                      color: '#b3b3b3',
+                                    }}
+                                    onClick={() => {
+                                      modifyComponents(n, m, 'modify');
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="删除组件">
+                                  <Popconfirm
+                                    placement="rightTop"
+                                    title="确定删除吗？"
+                                    onConfirm={() => {
+                                      deleteCutom(m);
+                                    }}
+                                    onCancel={(e) => {
+                                      (e as any).stopPropagation();
+                                    }}
+                                    okText="确定"
+                                    cancelText="取消"
+                                  >
+                                    <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                                  </Popconfirm>
+                                </Tooltip>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </Panel>
+                  </Collapse>
+                );
+              })}
+            </div>
+          </TabPane>
+        </Tabs>
+      ) : (
+        <Tabs defaultActiveKey="1" className={styles.baseTabs}>
+          <TabPane tab="我的图元" key="1">
+            <div className={styles.ly_left_render}>
+              {assetList.map((n) => {
+                return (
+                  <Collapse key={n.id} ghost expandIconPosition="right">
+                    <Panel header={onHeaderPanel(n)} key={n.id} className={styles.my_panel}>
+                      <div className={styles.cutom_tabPane_group_list}>
+                        {n?.list?.map((m) => {
+                          return (
+                            <div
+                              key={m.icon}
                               // @ts-ignore
-                              {...dragEventResolve(n)}
+                              {...dragEventResolve(m)}
                               className={styles.ly_left_render_group_list_item}
                             >
                               <i
-                                className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${
-                                  n.icon
+                                className={`${m.iconFamily ?? m.iconFamily ?? 'iconfont'} ${
+                                  m.icon
                                 }`}
-                                title={n.name}
+                                title={m.name}
                               />
                             </div>
                           );
-                        })
-                      : null}
-                  </div>
-                </div>
-              );
-            })}
-            <div style={{ height: '60px' }} />
-          </div>
-        </TabPane>
-        <TabPane tab={`我的${CANDY_TYPE_NAME[props?.candyType || '']}`} key="2">
-          <div className={styles.cutom_tabPane}>
-            <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
-              <span>新建文件夹</span>
-              <PlusSquareOutlined />
+                        })}
+                      </div>
+                    </Panel>
+                  </Collapse>
+                );
+              })}
+              {primtiveList.map((n) => {
+                return (
+                  <Collapse
+                    key={n.id}
+                    ghost
+                    expandIconPosition="right"
+                    onChange={(e) => collapsePrimtiveChange(n, e, 'PRIMITIVES')}
+                    activeKey={primtiveActiveKey}
+                  >
+                    <Panel header={onHeader(n)} key={n.id} className={styles.my_panel}>
+                      <div className={styles.cutom_tabPane_group_list}>
+                        {n?.dataList?.map((m) => {
+                          return (
+                            <div
+                              key={`Panel-${m.id}`}
+                              className={styles.cutom_tabPane_group_list_primtiveItem}
+                              {...dragEventResolve(m)}
+                            >
+                              <div
+                                className={styles.cutom_tabPane_group_list_primtiveItem_container}
+                              >
+                                <img
+                                  className={
+                                    styles.cutom_tabPane_group_list_primtiveItem_container_img
+                                  }
+                                  src={imageUrlPrefix(m.fileId)}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </Panel>
+                  </Collapse>
+                );
+              })}
             </div>
-            {folderList.map((n) => {
-              return (
-                <Collapse key={n.id} ghost expandIconPosition="right">
-                  <Panel header={onHeader(n)} key="1" className={styles.my_panel}>
-                    <div className={styles.cutom_tabPane_group_list}>
-                      {n?.list?.map((m) => {
-                        return (
-                          <div
-                            key={m.id}
-                            className={styles.cutom_tabPane_group_list_item}
-                            {...dragEventResolve(m)}
-                          >
-                            <div className={styles.cutom_tabPane_group_list_item_container}>
-                              <span className={styles.cutom_tabPane_group_list_item_container_img}>
-                                {m.name}
-                              </span>
-                            </div>
-                            <div className={styles.cutom_tabPane_group_list_item_icons}>
-                              <Tooltip title="查看组件">
-                                <EyeOutlined
-                                  style={{ paddingLeft: '5px' }}
-                                  onClick={(e: { stopPropagation: () => void }) => {
-                                    modifyComponents(m.pens, n.folder, m.id, m.name, 'view');
-                                    e.stopPropagation();
-                                  }}
+          </TabPane>
+          <TabPane tab={`我的单元`} key="2">
+            <div className={styles.cutom_tabPane}>
+              <div className={styles.cutom_tabPane_new_folder} onClick={newFolder}>
+                <span>新建文件夹</span>
+                <PlusSquareOutlined />
+              </div>
+              {unitList.map((n) => {
+                return (
+                  <Collapse
+                    key={n.id}
+                    ghost
+                    expandIconPosition="right"
+                    onChange={(e) => collapseUnitChange(n, e, 'UNIT')}
+                    activeKey={unitActiveKey}
+                  >
+                    <Panel header={onHeader(n)} key={n.id} className={styles.my_panel}>
+                      <div className={styles.cutom_tabPane_group_list}>
+                        {n?.dataList?.map((m) => {
+                          return (
+                            <div
+                              key={`Panel-${m.id}`}
+                              className={styles.cutom_tabPane_group_list_item}
+                              {...dragEventResolve(m)}
+                            >
+                              <div className={styles.cutom_tabPane_group_list_item_container}>
+                                <img
+                                  className={styles.cutom_tabPane_group_list_item_container_img}
+                                  src={imageUrlPrefix(m.fileId)}
                                 />
-                              </Tooltip>
-                              <Tooltip title="修改组件">
-                                <FormOutlined
-                                  style={{
-                                    paddingLeft: '5px',
-                                    color: '#b3b3b3',
-                                  }}
-                                  onClick={() => {
-                                    modifyComponents(m.pens, n.folder, m.id, m.name, 'modify');
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip title="删除组件">
-                                <Popconfirm
-                                  placement="rightTop"
-                                  title="确定删除吗？"
-                                  onConfirm={() => {
-                                    deleteCutom(m);
-                                  }}
-                                  onCancel={(e) => {
-                                    (e as any).stopPropagation();
-                                  }}
-                                  okText="确定"
-                                  cancelText="取消"
-                                >
-                                  <DeleteOutlined style={{ paddingLeft: '5px' }} />
-                                </Popconfirm>
-                              </Tooltip>
+                              </div>
+                              <div className={styles.cutom_tabPane_group_list_item_icons}>
+                                <Tooltip title="查看组件">
+                                  <EyeOutlined
+                                    style={{ paddingLeft: '5px' }}
+                                    onClick={(e: { stopPropagation: () => void }) => {
+                                      modifyComponents(n, m, 'view');
+                                      e.stopPropagation();
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="修改组件">
+                                  <FormOutlined
+                                    style={{
+                                      paddingLeft: '5px',
+                                      color: '#b3b3b3',
+                                    }}
+                                    onClick={() => {
+                                      modifyComponents(n, m, 'modify');
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="删除组件">
+                                  <Popconfirm
+                                    placement="rightTop"
+                                    title="确定删除吗？"
+                                    onConfirm={() => {
+                                      deleteCutom(m);
+                                    }}
+                                    onCancel={(e) => {
+                                      (e as any).stopPropagation();
+                                    }}
+                                    okText="确定"
+                                    cancelText="取消"
+                                  >
+                                    <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                                  </Popconfirm>
+                                </Tooltip>
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Panel>
-                </Collapse>
-              );
-            })}
-          </div>
-        </TabPane>
-      </Tabs>
+                          );
+                        })}
+                      </div>
+                    </Panel>
+                  </Collapse>
+                );
+              })}
+            </div>
+          </TabPane>
+        </Tabs>
+      )}
     </Spin>
   );
 }

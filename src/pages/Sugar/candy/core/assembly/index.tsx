@@ -1,5 +1,6 @@
 export { default as SysAssembly } from './sysAssembly';
 export { default as Candy } from './candy';
+import type { MEMBER_TYPE } from '@/pages/Sugar/helper';
 
 export interface AssemblyItemDataProps {
   conf: any[];
@@ -20,6 +21,8 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  pens: any;
+  memberType?: MEMBER_TYPE;
   attributeList: (
     | {
         name: string;

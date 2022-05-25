@@ -7,3 +7,5 @@ export { default as TRStep } from './TRStep';
 export { default as TRColor } from './TRColor';
 export { default as TRCanvas } from './TRCanvas';
 export { default as TRTreeSelect } from './TRTreeSelect';
+export { default as TRRadio } from './TRRadio';
+export { default as TRDivider } from './TRDivider';

@@ -83,11 +83,11 @@ export enum FOLDER_TYPE {
 }
 
 // 封装图元、单元类别
-export enum CANDY_TYPE {
+export enum MEMBER_TYPE {
   PRIMITIVES = 'PRIMITIVES',
   UNIT = 'UNIT',
 }
-export enum CANDY_TYPE_NAME {
-  PRIMITIVES = '图元',
-  UNIT = '单元',
+export enum MEMBER_TYPE_FOR_MENUCODE {
+  candyPrimitives = 'PRIMITIVES',
+  candyUnit = 'UNIT',
 }

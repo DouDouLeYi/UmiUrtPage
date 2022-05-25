@@ -139,6 +139,28 @@
     grid-row-gap: 10px;
     grid-column-gap: 10px;
     grid-template-columns: repeat(2, 1fr);
+    &_primtiveItem {
+      display: flex;
+      flex-direction: column;
+      height: 104px;
+      overflow: hidden;
+      border: 1px solid #b3b3b3;
+      &_container {
+        display: flex;
+        flex-grow: 1;
+        justify-content: center;
+        width: 100%;
+        padding: 5px;
+        &_img {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 92px;
+          height: 92px;
+          background-color: #efefef;
+        }
+      }
+    }
     &_item {
       display: flex;
       flex-direction: column;
@@ -150,17 +172,23 @@
           height: 25px;
           transition: all 0.3s;
         }
+        .cutom_tabPane_group_list_item_container_img {
+          height: 60px;
+          transition: all 0.3s;
+        }
       }
       &_container {
         display: flex;
         flex-grow: 1;
+        justify-content: center;
         width: 100%;
         padding: 5px;
         &_img {
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 100%;
+          width: 92px;
+          height: 92px;
           background-color: #efefef;
         }
       }

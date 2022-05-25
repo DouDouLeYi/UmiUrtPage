@@ -6442,7 +6442,7 @@ const localhostUrl = 'http://127.0.0.1:7001';
  * @returns
  */
 export async function addOrUpdate(params) {
-  return request(`${localhostUrl}/combination/addOrUpdate`, {
+  return request(`/combination/addOrUpdate`, {
     method: 'POST',
     data: params,
   });
@@ -6452,7 +6452,7 @@ export async function addOrUpdate(params) {
  * @returns
  */
 export async function delFolderByIds(params) {
-  return request(`${localhostUrl}/combination/delFolderByIds`, {
+  return request(`/combination/delFolderByIds`, {
     method: 'POST',
     data: params,
   });
@@ -6462,7 +6462,7 @@ export async function delFolderByIds(params) {
  * @returns
  */
 export async function getFolderList(params) {
-  return request(`${localhostUrl}/combination/folderList`, {
+  return request(`/combination/folderList`, {
     method: 'POST',
     data: params,
   });
@@ -6472,7 +6472,7 @@ export async function getFolderList(params) {
  * @returns
  */
 export async function memberAddOrUpdate(data) {
-  return request(`${localhostUrl}/combination/memberAddOrUpdate`, {
+  return request(`/combination/memberAddOrUpdate`, {
     method: 'POST',
     data,
   });
@@ -6482,7 +6482,17 @@ export async function memberAddOrUpdate(data) {
  * @returns
  */
 export async function delMemberByIds(data) {
-  return request(`${localhostUrl}/combination/delMemberByIds`, {
+  return request(`/combination/delMemberByIds`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 获取所有组件类型
+ * @returns
+ */
+export async function memberList(data) {
+  return request(`/combination/memberList`, {
     method: 'POST',
     data,
   });

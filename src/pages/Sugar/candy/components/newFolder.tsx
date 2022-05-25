@@ -6,7 +6,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import Message from '#/components/Message/index.jsx';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
-import type { CANDY_TYPE } from '@/pages/Sugar/helper';
+import type { MEMBER_TYPE } from '@/pages/Sugar/helper';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
 interface IFolder {
@@ -16,7 +16,7 @@ interface IProps {
   title?: string;
   name: string;
   folderType?: FOLDER_TYPE;
-  candyType?: CANDY_TYPE;
+  memberType?: MEMBER_TYPE;
 }
 
 enum FOLDER_TRANSLATE {
@@ -36,7 +36,7 @@ function NewFolder(props: IProps & IFolder) {
     const values = await form.validateFields();
     switch (props.folderType) {
       case FOLDER_TYPE.ADD_FOLDER:
-        const res = await addOrUpdate({ folderName: values.name, folderType: props.candyType });
+        const res = await addOrUpdate({ folderName: values.name, folderType: props.memberType });
         if (res?.statusCode === HttpCode.SUCCESS) {
           setVisible(false);
           props.onPress({ index: 1, ...values });
