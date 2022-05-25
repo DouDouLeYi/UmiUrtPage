@@ -247,6 +247,8 @@ const FormTableList: React.FC<tableType> = ({
             size="small"
             placeholder={`请选择`}
             style={{ fontSize: '12px' }}
+            showArrow={true}
+            suffixIcon={<i className={`${styles.select_icon}`} />}
             dropdownClassName={styles.select}
           >
             {options &&
@@ -278,6 +280,13 @@ const FormTableList: React.FC<tableType> = ({
             placeholder={'请输入'}
             min={0}
             precision={3}
+            //@ts-ignore
+            formatter={(value: number | string) => {
+              //指定输入框展示值的格式
+              const reg1 = `${value}`.replace(/^(\-)*(\d{9})\.(\d{3}).*$/, '$1$2.$3');
+              const reg = /^(\d{9})\.(\d{3}).*$/;
+              return reg1.replace(/\B(?=(\d{3})+(?!\d))/g, '').replace(reg, '$1.$2');
+            }}
             max={999999999.999}
           />
         );
@@ -387,7 +396,7 @@ const FormTableList: React.FC<tableType> = ({
             <div
               style={{
                 height: '100%',
-                width: '1px',
+                width: '0.05vw',
                 backgroundColor: '#4F4F4F',
               }}
             />

@@ -87,6 +87,13 @@ const PeakValley: React.FC = () => {
     setLoading(true);
     getList(val);
   };
+  const buttonDisabled = (): boolean | undefined => {
+    if (loading) return true;
+    if (selectChilren.length === 0) {
+      return true;
+    }
+    return false;
+  };
   const renderSelectData = [
     {
       id: 'station',
@@ -122,6 +129,8 @@ const PeakValley: React.FC = () => {
               disabled={item.disabled && item.disabled}
               loading={staionLoading}
               optionFilterProp="children"
+              showArrow={true}
+              suffixIcon={<i className={`${styles.select_icon}`} />}
               filterOption={(input, option) =>
                 //@ts-ignore
                 option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
@@ -144,16 +153,16 @@ const PeakValley: React.FC = () => {
           <Button
             type="primary"
             style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
-            disabled={loading ? true : false}
-            onClick={() =>
+            disabled={buttonDisabled()}
+            onClick={() => {
               InstructionsModal.show({
                 loading,
                 allTimeListData,
                 mode: 'edit',
                 assetNum,
                 setRefresh,
-              })
-            }
+              });
+            }}
           >
             下发指令
           </Button>

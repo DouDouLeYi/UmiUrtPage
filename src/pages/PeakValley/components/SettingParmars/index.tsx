@@ -83,17 +83,16 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                   columns={getColumns()}
                   rowKey="id"
                 />
-                {/* <div
+                <div
                   style={{
                     margin: '0 20px 0 5px',
                     height: '100%',
-                    width: '1px',
+                    width: '0.05vw',
                     backgroundColor: '#4F4F4F',
                   }}
                 >
                   {null}
-                </div> */}
-                <Divider style={{ margin: '0 20px 0 5px' }} type="vertical" />
+                </div>
                 <div className={styles.timeintervalContanier}>
                   {intervalTimeBodyList.length > 0 &&
                     intervalTimeBodyList.map((item) => (

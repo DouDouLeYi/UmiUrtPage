@@ -120,7 +120,7 @@ export const timeIntervalColumns: RecordType['column'] = [
     otherAttribute: {
       rules: [
         {
-          // pattern: /^\d{1,9}(\.\d{1,3})?$/,
+          pattern: /^\d{1,9}(\.\d{1,3})?$/,
           required: true,
         },
       ],
