@@ -89,7 +89,6 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                     height: '100%',
                     width: '1px',
                     borderRight: '1px solid #4F4F4F',
-                    // backgroundColor: '#4F4F4F',
                   }}
                 >
                   {null}

@@ -396,9 +396,8 @@ const FormTableList: React.FC<tableType> = ({
             <div
               style={{
                 height: '100%',
-                width: '1.5px',
+                width: '1px',
                 borderRight: '1px solid #4F4F4F',
-                // backgroundColor: '#4F4F4F',
               }}
             />
           </div>
