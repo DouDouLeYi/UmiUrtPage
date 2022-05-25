@@ -152,7 +152,16 @@ const PeakValley: React.FC = () => {
           {/* <Button style={{ color: '#18A0FB', border: '#18A0FB 1px solid' }}>操作记录</Button> */}
           <Button
             type="primary"
-            style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
+            style={
+              buttonDisabled()
+                ? {
+                    color: '#6C717A',
+                    border: '#6C717A 1px solid',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '5px',
+                  }
+                : { borderRadius: '5px', backgroundColor: '#18A0FB' }
+            }
             disabled={buttonDisabled()}
             onClick={() => {
               InstructionsModal.show({

@@ -278,16 +278,19 @@ const FormTableList: React.FC<tableType> = ({
           <InputNumber
             size="small"
             placeholder={'请输入'}
-            min={0}
-            precision={3}
-            //@ts-ignore
-            formatter={(value: number | string) => {
-              //指定输入框展示值的格式
-              const reg1 = `${value}`.replace(/^(\-)*(\d{9})\.(\d{3}).*$/, '$1$2.$3');
-              const reg = /^(\d{9})\.(\d{3}).*$/;
-              return reg1.replace(/\B(?=(\d{3})+(?!\d))/g, '').replace(reg, '$1.$2');
+            // min={0}
+            // precision={3}
+            parser={(value = '') => {
+              let result = value.toString();
+              result.replace(/[^\d^\.]+/g, '');
+              result = result.replace(/[\u4e00-\u9fa5]+/g, ''); //验证非汉字
+              result = result.replace(/[^\d.]/g, ''); //清除"数字"和"."以外的字符
+              result = result.replace(/^\./g, ''); //验证第一个字符是数字而不是
+              result = result.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.'); //只保留第一个小数点, 清除多余的
+              result = result.replace(/^(\-)*(\d+)\.(\d{3}).*$/, '$1$2.$3'); //只能输入6个小数
+              return result;
             }}
-            max={999999999.999}
+            // max={999999999.999}
           />
         );
       case 'time':

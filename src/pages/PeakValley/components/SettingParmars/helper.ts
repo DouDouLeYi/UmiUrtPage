@@ -79,7 +79,7 @@ export const timeIntervalColumns: RecordType['column'] = [
     name: '费率',
     code: 'rateName',
     align: 'center',
-    width: 75,
+    width: 70,
     editing: true,
     otherAttribute: {
       rules: [
@@ -99,7 +99,7 @@ export const timeIntervalColumns: RecordType['column'] = [
   {
     name: '时间',
     code: 'intervalTime',
-    width: 85,
+    width: 90,
     align: 'center',
     editing: true,
     otherAttribute: {
