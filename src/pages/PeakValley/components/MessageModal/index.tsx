@@ -48,7 +48,9 @@ const MessageModal: React.FC<messageModalProps> = ({ onPress, onOk, message, isS
         </div>
         <div className={`${styles.footer} ${isShow ? null : styles.show}`}>
           <Space>
-            <Button onClick={_onCancel}>取消</Button>
+            <Button onClick={_onCancel} style={{ borderRadius: '5px' }}>
+              取消
+            </Button>
             <Button
               type="primary"
               onClick={_onOk}
