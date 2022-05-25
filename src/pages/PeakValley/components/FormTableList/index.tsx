@@ -24,7 +24,7 @@ import { HttpCode } from '#/utils/contacts';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import { handelColumns, timeIntervalColumns, RATETYPE } from '../SettingParmars/helper';
 import type { RecordType } from '../TableList/helper';
-import _ from 'lodash';
+import _, { values } from 'lodash';
 import styles from './index.less';
 import type { Moment } from 'moment';
 import moment from 'moment';
@@ -273,7 +273,7 @@ const FormTableList: React.FC<tableType> = ({
         );
       case 'number':
         return (
-          <InputNumber size="small" placeholder={'请输入'} min={0} max={1000000000} precision={3} />
+          <InputNumber size="small" placeholder={'请输入'} min={0} precision={3} max={100000000} />
         );
       case 'time':
         //@ts-ignore

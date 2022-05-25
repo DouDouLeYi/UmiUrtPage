@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Spin, ConfigProvider, Empty } from 'antd';
+import { Spin, ConfigProvider, Empty, Divider } from 'antd';
 import TableList from '../TableList';
 import FormTableList from '../FormTableList';
 import { timeIntervalColumns, handelColumns } from './helper';
@@ -83,7 +83,7 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                   columns={getColumns()}
                   rowKey="id"
                 />
-                <div
+                {/* <div
                   style={{
                     margin: '0 20px 0 5px',
                     height: '100%',
@@ -92,7 +92,8 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
                   }}
                 >
                   {null}
-                </div>
+                </div> */}
+                <Divider style={{ margin: '0 20px 0 5px' }} type="vertical" />
                 <div className={styles.timeintervalContanier}>
                   {intervalTimeBodyList.length > 0 &&
                     intervalTimeBodyList.map((item) => (
