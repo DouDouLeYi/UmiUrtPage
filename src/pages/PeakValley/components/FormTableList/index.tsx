@@ -273,7 +273,13 @@ const FormTableList: React.FC<tableType> = ({
         );
       case 'number':
         return (
-          <InputNumber size="small" placeholder={'请输入'} min={0} precision={3} max={100000000} />
+          <InputNumber
+            size="small"
+            placeholder={'请输入'}
+            min={0}
+            precision={3}
+            max={999999999.999}
+          />
         );
       case 'time':
         //@ts-ignore
