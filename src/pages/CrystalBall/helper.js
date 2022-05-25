@@ -90,7 +90,7 @@ import dianya1 from '@/assets/img/crystalBall/dianya1.png';
 import dianya2 from '@/assets/img/crystalBall/dianya2.png';
 
 const ALL_msg = [
-  { type: 'Inv1_TotalEnergy', name: '累计发电量(kWh)' },
+  { type: 'Dept_TotalEnergy', name: '累计发电量(kWh)' },
   {
     type: 'electricCurrent',
     name: '电流(A)',

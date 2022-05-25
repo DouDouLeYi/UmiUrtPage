@@ -217,7 +217,7 @@ export default class Message extends Component {
             </div>
             <div className={styles.message_head2}>
               <div className={styles.message_head2_name}>
-                <div>日发电量(kWh)</div>
+                <div>日发电量(万kWh)</div>
                 <div>总辐射量(MJ/m²)</div>
               </div>
               <div className={styles.message_head2_num}>

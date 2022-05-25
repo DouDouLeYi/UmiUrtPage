@@ -305,19 +305,19 @@ export default class CrystalBall extends controlMainBasePage {
         let CrystalBallData = response?.data?.positionStatusBodyList;
         if (CrystalBallData) {
           normalArr = CrystalBallData.filter((item) => {
-            return item.status == '0';
+            return item.status === 'run';
           });
           errorArr = CrystalBallData.filter((item) => {
-            return item.status == '1';
+            return item.status === 'fault';
           });
           planArr = CrystalBallData.filter((item) => {
-            return item.status == '2';
+            return item.status === 'shutDown';
           });
           awaitArr = CrystalBallData.filter((item) => {
-            return item.status == '3';
+            return item.status === 'standby';
           });
           breakArr = CrystalBallData.filter((item) => {
-            return item.status == '4';
+            return item.status === 'comloss';
           });
         }
         this.setState({

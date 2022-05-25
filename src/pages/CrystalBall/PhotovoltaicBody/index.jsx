@@ -284,22 +284,22 @@ class PhotovoltaicBody extends React.Component {
             if (view) {
               node.fontColor = '33,150,83';
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   node.borderColor = '33,150,83';
                   break;
-                case 1:
+                case 'fault':
                   node.borderColor = '235,87,87';
                   node.fontColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.borderColor = '242,153,74';
                   node.fontColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.borderColor = '165,124,219';
                   node.fontColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.borderColor = '189,189,189';
                   node.fontColor = '189,189,189';
                   break;
@@ -317,23 +317,23 @@ class PhotovoltaicBody extends React.Component {
               node.fontColor = '95,128,183';
 
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   node.borderColor = '95,128,183';
                   break;
-                case 1:
+                case 'fault':
                   node.borderColor = '235,87,87';
                   node.fontColor = '235,87,87';
 
                   break;
-                case 2:
+                case 'shutDown':
                   node.borderColor = '242,153,74';
                   node.fontColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.borderColor = '165,124,219';
                   node.fontColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.borderColor = '189,189,189';
                   node.fontColor = '189,189,189';
                   break;
@@ -355,7 +355,7 @@ class PhotovoltaicBody extends React.Component {
             // node.borderColor = '0,0,0';
             if (view) {
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   // eslint-disable-next-line no-case-declarations
                   let electricCurrent = CrystalBallData[i].electricCurrent;
                   if (electricCurrent > ELECTRICITY_NUM[ELECTRICITY_NUM.length - 2]) {
@@ -365,16 +365,16 @@ class PhotovoltaicBody extends React.Component {
                       ELECTRICITY_COLOR[Math.floor(electricCurrent / 2)] ?? ELECTRICITY_COLOR[0];
                   }
                   break;
-                case 1:
+                case 'fault':
                   node.fillColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.fillColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.fillColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.fillColor = '189,189,189';
                   break;
                 default:
@@ -384,7 +384,7 @@ class PhotovoltaicBody extends React.Component {
               node.borderColor = '255,255,255';
             } else {
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   // eslint-disable-next-line no-case-declarations
                   let voltage = CrystalBallData[i].voltage;
                   if (voltage > VOLTAGE_NUM[VOLTAGE_NUM.length - 2]) {
@@ -393,16 +393,16 @@ class PhotovoltaicBody extends React.Component {
                     node.fillColor = VOLTAGE_COLOR[Math.floor(voltage / 2)] ?? VOLTAGE_COLOR[0];
                   }
                   break;
-                case 1:
+                case 'fault':
                   node.fillColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.fillColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.fillColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.fillColor = '189,189,189';
                   break;
                 default:
@@ -849,6 +849,7 @@ class PhotovoltaicBody extends React.Component {
           powerActive: assetObj?.P, // 有功功率
           lightIntensity: assetObj?.gzqd, // 光照强度
           dailyEnergy: assetObj?.Inv1_DailyEnergy, // 日发电量
+          Dept_TotalEnergy: assetObj?.Dept_TotalEnergy, // 累计发电量
           Inv1_TotalEnergy: assetObj?.Inv1_TotalEnergy, // 累计发电量
           electricCurrent: assetObj?.Ia, //电流
           voltage: assetObj?.UC, // 电压
