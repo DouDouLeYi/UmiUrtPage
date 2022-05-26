@@ -1,0 +1,350 @@
+@tableBorder: #626363;
+@bgColor: #272829;
+.totalListContainer {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  .editTableContent {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    width: 100%;
+    -webkit-box-flex: 1;
+    .formListContainer {
+      position: relative;
+      display: flex;
+      box-sizing: border-box;
+      width: 344px;
+      height: 100%;
+      margin-right: 15px;
+      padding-top: 15px;
+      .delIconBox {
+        position: absolute;
+        top: 7px;
+        right: -7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background-color: #f21821;
+        border-radius: 50%;
+        .delIcon {
+          width: 7.71px;
+          height: 1.71px;
+          background-color: #fff;
+        }
+      }
+      .formList {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 344px;
+        height: 100%;
+        padding: 15px;
+        border: 1px solid #626363;
+        border-radius: 5px;
+        -webkit-box-flex: 1;
+        .title {
+          margin-bottom: 10px;
+          color: #fff;
+          font-weight: 500;
+          font-size: 16px;
+        }
+        .listContainer {
+          flex: 1 0 auto;
+          height: 0;
+          overflow-y: auto;
+        }
+      }
+    }
+    .divder {
+      height: 100%;
+      margin: 0 20px 0 5px;
+      padding-top: 15px;
+    }
+    .editIntervalList {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-box-flex: 1;
+      .addOneTime {
+        position: sticky;
+        width: 150px;
+        height: 100%;
+        padding-top: 15px;
+        .addOnIconCotainer {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 150px;
+          height: 100%;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px dashed rgba(187, 187, 187, 0.8);
+          border-radius: 5px;
+          box-shadow: 2px 0 16px rgba(0, 21, 41, 0.1);
+          .addOnIcon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border: 1px dashed #bbb;
+            border-radius: 50%;
+            .plusIcon {
+              color: white;
+              font-size: 30px;
+            }
+          }
+        }
+      }
+    }
+    .select_icon {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      display: inline-block;
+      width: 8px;
+      height: 5px;
+      background: url('~@/assets/img/control/icon_solid_select.png') no-repeat;
+      background-size: 100% 100%;
+    }
+  }
+  .editIntervalList::-webkit-scrollbar {
+    /* 滚动条整体样式 */
+    width: 6px; /* 高宽分别对应横竖滚动条的尺寸 */
+    height: 6px;
+  }
+  .editIntervalList::-webkit-scrollbar-thumb {
+    height: 46px;
+    background: #494949;
+
+    /* 滚动条里面小方块 */
+    border-radius: 5px;
+  }
+  .editIntervalList::-webkit-scrollbar-track {
+    padding-left: 10px !important;
+    background: @bgColor !important;
+    //border-radius: 10px;
+  }
+  .footer {
+    margin-top: 20px;
+    text-align: center;
+  }
+  :global {
+    .ant-input {
+      height: 22px !important;
+      font-size: 12px !important;
+    }
+    .ant-input-number {
+      width: 100% !important;
+      height: 22px !important;
+      border-radius: 5px !important;
+    }
+    .ant-input-number-input-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      .ant-input-number-input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        font-size: 12px;
+      }
+    }
+    .ant-form-item .ant-input-number-handler-wrap {
+      display: none;
+    }
+    .ant-picker {
+      width: 90% !important;
+      height: 22px;
+      border-radius: 5px !important;
+      .ant-picker-input > input {
+        position: relative;
+        display: inline-block;
+        flex: auto;
+        width: 100%;
+        min-width: 0;
+        min-width: 1px;
+        height: auto;
+        padding: 4px 11px;
+        padding: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 12px;
+        line-height: 1.5715;
+        background: transparent;
+        background-color: transparent;
+        background-image: none;
+        border: 1px solid #434343;
+        border: 0;
+        border-radius: 2px;
+        transition: all 0.3s;
+        -webkit-box-flex: 1;
+      }
+    }
+    .ant-select-single.ant-select-sm:not(.ant-select-customize-input) .ant-select-selector {
+      height: 22px !important;
+      border-radius: 5px;
+    }
+    .ant-select-selection-search {
+      height: 22px !important;
+    }
+    .ant-select-selection-item {
+      line-height: 20px !important;
+      text-align: left !important;
+    }
+    .ant-select-selection-placeholder {
+      margin-right: 5px;
+      padding-right: 4px !important;
+      line-height: 19px !important;
+      text-align: left;
+    }
+    .ant-select-arrow {
+      right: 4px !important;
+    }
+    .ant-picker-input > input {
+      text-align: left !important;
+    }
+    .ant-form-item-control-input-content {
+      height: 22px !important;
+    }
+  }
+}
+.deleteBtnContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  .deleteBtn {
+    flex-shrink: 0;
+    color: #acb1c1;
+    font-size: 16px;
+    cursor: pointer;
+  }
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 34px;
+  color: #18a0fb;
+  font-size: 16px;
+  background: rgba(24, 160, 251, 0.1);
+  border: 1px solid @tableBorder;
+  border-radius: 0 0 6px 6px !important;
+  cursor: pointer;
+}
+.edit_table_list {
+  background: #222528;
+  :global {
+    .ant-form-item {
+      margin-top: 10px;
+      margin-bottom: 0 !important;
+    }
+    .art-table-cell {
+      padding: 0 5px;
+      border: none;
+    }
+    .art-table-cell,
+    .art-table-row,
+    .art-table {
+      background: #222528 !important;
+      th,
+      td {
+        border-top: 1px solid @tableBorder !important;
+      }
+      td:first-child,
+      th:first-child {
+        border-left: 1px solid @tableBorder !important;
+      }
+      td:last-child,
+      th:last-child {
+        border-right: 1px solid @tableBorder !important;
+      }
+      th:last-child {
+        border-radius: 0 6px 0 0 !important;
+      }
+    }
+    .art-table-header-row,
+    .art-table-header-cell {
+      padding: 5px;
+      background-color: #363739 !important;
+      border-bottom: 1px solid #434343;
+    }
+    .ant-form-item-explain,
+    .ant-form-item-explain-error {
+      display: none !important;
+    }
+    .art-empty-wrapper {
+      div:first-child {
+        height: 100px !important;
+      }
+      .ant-empty-img-default {
+        width: 100px !important;
+      }
+      .ant-empty-description {
+        margin-top: -10px;
+      }
+    }
+  }
+}
+.date {
+  :global {
+    .ant-picker-year-btn {
+      display: none !important;
+    }
+    .ant-picker-header-super-prev-btn {
+      display: none !important;
+    }
+    .ant-picker-header-super-next-btn {
+      display: none !important;
+    }
+    .ant-picker-cell-disabled {
+      background-color: #1f1f1f !important;
+      pointer-events: none;
+      .ant-picker-cell-inner {
+        background-color: #313131 !important;
+      }
+    }
+    .ant-picker-cell-selected {
+      .ant-picker-cell-inner {
+        color: #fff !important;
+        background: #177ddc !important;
+      }
+    }
+    .ant-picker-cell-disabled::before {
+      background-color: #1f1f1f !important;
+    }
+  }
+}
+.select {
+  :global {
+    .ant-select-item {
+      text-align: center;
+    }
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: #fff !important;
+      background-color: #18a0fb !important;
+    }
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: #18a0fb !important;
+      .ant-select-item-option-active {
+        background: #18a0fb !important;
+        .ant-select-item-option-content {
+          color: white !important;
+        }
+      }
+    }
+    .ant-select-item-option-active {
+      background-color: #18a0fb;
+    }
+  }
+}
