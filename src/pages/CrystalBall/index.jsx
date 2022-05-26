@@ -412,19 +412,19 @@ export default class CrystalBall extends controlMainBasePage {
       breakArr1 = [];
 
     normalArr1 = normalArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     errorArr1 = errorArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     awaitArr1 = awaitArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     planArr1 = planArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     breakArr1 = breakArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     if (!showNode) {
       if (this.refs.diffNode && this.refs.diffBtn) {

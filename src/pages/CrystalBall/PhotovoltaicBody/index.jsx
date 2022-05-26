@@ -236,31 +236,31 @@ class PhotovoltaicBody extends React.Component {
           }
           if (CrystalBallData[i].smaClass == 'E02I1' || CrystalBallData[i].smaClass == 'E02I2') {
             switch (CrystalBallData[i].status) {
-              case 1:
+              case 'fault':
                 node.setImage(NBQ_ERROR, true);
                 break;
-              case 2:
+              case 'shutDown':
                 node.setImage(NBQ_PLAN, true);
                 break;
-              case 3:
+              case 'standby':
                 node.setImage(NBQ_WAIT, true);
                 break;
-              case 4:
+              case 'comloss':
                 node.setImage(NBQ_BREAK, true);
                 break;
             }
           } else if (CrystalBallData[i].smaClass == 'E02J1') {
             switch (CrystalBallData[i].status) {
-              case 1:
+              case 'fault':
                 node.setImage(HLX_ERROR, true);
                 break;
-              case 2:
+              case 'shutDown':
                 node.setImage(HLX_PLAN, true);
                 break;
-              case 3:
+              case 'standby':
                 node.setImage(HLX_WAIT, true);
                 break;
-              case 4:
+              case 'comloss':
                 node.setImage(HLX_BREAK, true);
                 break;
             }

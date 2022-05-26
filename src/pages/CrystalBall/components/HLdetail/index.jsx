@@ -153,15 +153,15 @@ class NBdetail extends Component {
   _nodeState() {
     let { nodeState } = this.props.state;
     switch (nodeState) {
-      case 0:
+      case 'run':
         return <h3 style={{ background: '#219653' }}>发电</h3>;
-      case 1:
+      case 'fault':
         return <h3 style={{ background: '#EB5757' }}>告警</h3>;
-      case 2:
+      case 'shutDown':
         return <h3 style={{ background: '#F2994A' }}>计划停机</h3>;
-      case 3:
+      case 'standby':
         return <h3 style={{ background: '#A57CDB' }}>待机</h3>;
-      case 4:
+      case 'comloss':
         return <h3 style={{ background: '#BDBDBD' }}>通讯中断</h3>;
     }
   }
