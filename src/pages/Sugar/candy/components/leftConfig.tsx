@@ -20,7 +20,7 @@ import {
   EyeOutlined,
 } from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import type { Pen } from '@topology/core';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';

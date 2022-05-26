@@ -14,39 +14,6 @@ export default [
     ],
   },
   {
-    path: '/candy',
-    component: '../layouts/SugarLayout',
-    title: '一次接线图',
-    routes: [
-      {
-        path: '/candy',
-        title: '变配电配置',
-        component: '@/pages/TransformerDistribution/index',
-
-      },
-      {
-        path: '/candy/draw',
-        title: '画图',
-        component: '@/pages/Sugar/index',
-      },
-      {
-        path: '/candy/preview',
-        component: '@/pages/Sugar/preview',
-      },
-      {
-        path: '/candy/primitives',
-        title: '封装图元',
-        component: '@/pages/Sugar/candyPackage',
-      },
-      {
-        path: '/candy/unit',
-        title: '封装单元',
-        component: '@/pages/Sugar/candyPackage',
-      },
-      { path: '/404', component: './404' },
-    ],
-  },
-  {
     path: '/',
     component: '../layouts/BasicLayout',
     title: '业务页面',
@@ -94,6 +61,31 @@ export default [
         component: '@/pages/CentralizedControl/index',
         title: '集中监控',
       }, // 集中监控
+      {
+        path: '/candy',
+        title: '变配电配置',
+        component: '@/pages/TransformerDistribution/index',
+
+      },
+      {
+        path: '/candy/draw',
+        title: '画图',
+        component: '@/pages/Sugar/index',
+      },
+      {
+        path: '/candy/preview',
+        component: '@/pages/Sugar/preview',
+      },
+      {
+        path: '/candy/primitives',
+        title: '封装图元',
+        component: '@/pages/Sugar/candyPackage',
+      },
+      {
+        path: '/candy/unit',
+        title: '封装单元',
+        component: '@/pages/Sugar/candyPackage',
+      },
       { path: '/404', component: './404' },
     ],
   },

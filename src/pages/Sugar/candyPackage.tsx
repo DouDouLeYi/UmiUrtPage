@@ -1,54 +1,40 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import { ConfigContext } from '@/pages/Sugar/helper';
 import CandyHeader from './candy/components/Header/candyHeader';
 import type { IPageProps } from './helper';
-import {
-  previewData,
-  savePreviewData,
-  PAGE_TYPE,
-  MEMBER_TYPE_FOR_MENUCODE,
-  MEMBER_TYPE,
-} from './helper';
+import { PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
-import emitter from '#/utils/events.js';
 const CandyLeftConfig = lazy(() => import('@/pages/Sugar/candy/components/candyLeftConfig'));
 import { getDvaApp } from 'umi';
+import SugarHoc from '@/pages/Sugar/SugarHoc';
 
 interface RefObject<T> {
   readonly current: T | null;
   readonly feachFolder: () => void;
 }
 
-export default function CandyPackage(props: IPageProps) {
+function CandyPackage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
-  const [memberType, setCandyType] = useState<MEMBER_TYPE>();
+  const [operationType, setOperationType] = useState<OPERATION_TYPE>();
   const config = useContext(ConfigContext);
   const LeftConfigRef = useRef<RefObject<() => void>>();
   config.setContext('edit');
-  useEffect(() => {
-    const pathname = props.history.location.pathname.replace('/candy/', '');
-    setCandyType(MEMBER_TYPE[pathname.toUpperCase()]);
-    // const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode;
-    // setCandyType(MEMBER_TYPE_FOR_MENUCODE[menuCode]);
-  }, []);
-  useEffect(() => {
-    if (previewData) {
-      config.onInitTopologyData(previewData);
-      savePreviewData(undefined);
-    }
-  }, []);
   // 禁用默认右键事件
   useEffect(() => {
     document.oncontextmenu = () => false;
     window.addEventListener('beforeunload', _onBeforeunload);
-    emitter.addListener('onChangeMnue', _onHandleResize);
+    const MENU_OBJ = {
+      candyUnit: OPERATION_TYPE.UNIT,
+      candyPrimitives: OPERATION_TYPE.PRIMITIVES,
+    };
+    const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode;
+    setOperationType(MENU_OBJ[menuCode]);
     return () => {
       document.oncontextmenu = () => true;
       window.removeEventListener('beforeunload', _onBeforeunload);
-      emitter.removeListener('onChangeMnue', _onHandleResize);
     };
   }, []);
   const _onBeforeunload = (e) => {
@@ -56,26 +42,13 @@ export default function CandyPackage(props: IPageProps) {
     (e || window.event).returnValue = confirmationMessage;
     return confirmationMessage;
   };
-  const _onHandleResize = () => {
-    setTimeout(() => {
-      config?.topology?.resize();
-    }, 500);
-  };
-  const changePageState = () => {
-    config.onChangeTopologyData();
-    savePreviewData(config.onCacheData());
-    props.history.push('/candy/preview', {
-      ...props?.history?.location?.state,
-      isLoading: false,
-    });
-  };
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
   const hanldeFolder = () => {
     LeftConfigRef?.current?.feachFolder();
   };
-
+  if (!operationType) return null;
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>
@@ -83,28 +56,29 @@ export default function CandyPackage(props: IPageProps) {
           HeaderHeight={HeaderHeight}
           config={config}
           pageState={PAGE_TYPE.EDIT}
-          changePageState={changePageState}
           handleLoading={handleLoading}
           hanldeFolder={hanldeFolder}
-          memberType={memberType}
+          operationType={operationType}
         />
         <div
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <CandyLeftConfig ref={LeftConfigRef} memberType={memberType} />
+            <CandyLeftConfig ref={LeftConfigRef} operationType={operationType} />
           </Suspense>
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
             previewContainerStyle={{ width: '100%' }}
             editContainerStyle={{ width: `calc(100% - 500px)` }}
-            isCandy={true}
+            otherTopologyOpts={{ disableScale: true }}
+            operationType={operationType}
           />
-          <RightConfig config={config} memberType={memberType} />
+          <RightConfig config={config} operationType={operationType} />
         </div>
       </div>
     </Spin>
   );
 }
+export default SugarHoc(CandyPackage);

@@ -3,7 +3,7 @@ import styles from './index.less';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { operation, operationType, dataURLtoFile } from './helper';
-import type { MEMBER_TYPE } from '@/pages/Sugar/helper';
+import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import type { PAGE_TYPE } from '@/pages/Sugar/helper';
 import { memberAddOrUpdate } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
@@ -19,11 +19,10 @@ import classnames from 'classnames';
 interface IHeaderProps {
   HeaderHeight: string | number;
   config: UserConfig;
-  changePageState: Function;
   pageState?: PAGE_TYPE;
   handleLoading: Function;
   hanldeFolder?: Function;
-  memberType?: MEMBER_TYPE;
+  operationType?: OPERATION_TYPE;
 }
 
 export default function CandyHeader(props: IHeaderProps) {

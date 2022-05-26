@@ -1,10 +1,10 @@
-import { MEMBER_TYPE } from '@/pages/Sugar/helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { toolsHelper } from './helper';
 import { primitivesLayout } from './helper';
 
-const Candy = (memberType: MEMBER_TYPE | undefined) => {
-  switch (memberType) {
-    case MEMBER_TYPE.PRIMITIVES:
+const Candy = (operationType: OPERATION_TYPE | undefined) => {
+  switch (operationType) {
+    case OPERATION_TYPE.PRIMITIVES:
       return [
         {
           name: '天润电气组件',
@@ -640,7 +640,7 @@ const Candy = (memberType: MEMBER_TYPE | undefined) => {
           }),
         },
       ];
-    case MEMBER_TYPE.UNIT:
+    case OPERATION_TYPE.UNIT:
       return [
         {
           name: '常用组件',
@@ -754,6 +754,9 @@ const Candy = (memberType: MEMBER_TYPE | undefined) => {
       ];
     case undefined:
       return [];
+    case OPERATION_TYPE.DIAGRAM: {
+      throw new Error('Not implemented yet: OPERATION_TYPE.DIAGRAM case');
+    }
   }
 };
 

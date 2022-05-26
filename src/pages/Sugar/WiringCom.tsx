@@ -8,7 +8,7 @@ import React, {
   useImperativeHandle,
 } from 'react';
 import { Container } from './candy';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import { ConfigContext } from '@/pages/Sugar/helper';
 import type { IPageProps } from './helper';
 import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
 import { useSize } from 'ahooks';

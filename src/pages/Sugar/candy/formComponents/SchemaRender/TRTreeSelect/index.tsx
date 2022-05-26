@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
 
 interface TRTreeSelectType extends Iprops {

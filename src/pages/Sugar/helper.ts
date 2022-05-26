@@ -1,5 +1,8 @@
+import React from 'react';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import type { History } from 'history-with-query';
+import UserConfig from '@/pages/Sugar/config';
+
 export enum PAGE_TYPE {
   EDIT = 'edit',
   PREVIEW = 'preview',
@@ -83,11 +86,10 @@ export enum FOLDER_TYPE {
 }
 
 // 封装图元、单元类别
-export enum MEMBER_TYPE {
+export enum OPERATION_TYPE {
   PRIMITIVES = 'PRIMITIVES',
   UNIT = 'UNIT',
+  DIAGRAM = 'DIAGRAM',
 }
-export enum MEMBER_TYPE_FOR_MENUCODE {
-  candyPrimitives = 'PRIMITIVES',
-  candyUnit = 'UNIT',
-}
+export const config = new UserConfig();
+export const ConfigContext = React.createContext<UserConfig>(config);

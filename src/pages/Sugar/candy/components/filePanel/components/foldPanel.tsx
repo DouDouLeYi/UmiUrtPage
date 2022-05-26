@@ -6,7 +6,7 @@ import { dashArr } from '../helper';
 import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
 import IconDraw from './icon';
 import { AlertResult } from '#/utils/contacts';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 
 const { Option } = Select;
 const { TextArea } = Input;

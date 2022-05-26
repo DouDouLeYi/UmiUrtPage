@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import { ConfigContext } from '@/pages/Sugar/helper';
+import SugarHoc from './SugarHoc';
 import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE } from './helper';
@@ -15,7 +16,7 @@ interface RefObject<T> {
   readonly feachFolder: () => void;
 }
 
-export default function IndexPage(props: IPageProps) {
+function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   const LeftConfigRef = useRef<RefObject<() => void>>();
@@ -99,3 +100,4 @@ export default function IndexPage(props: IPageProps) {
     </Spin>
   );
 }
+export default SugarHoc(IndexPage);

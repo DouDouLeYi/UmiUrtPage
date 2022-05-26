@@ -6436,13 +6436,12 @@ export async function removeFolder(params) {
     };
   }
 }
-const localhostUrl = 'http://127.0.0.1:7001';
 /**
  * 新增或修改文件夹
  * @returns
  */
 export async function addOrUpdate(params) {
-  return request(`/combination/addOrUpdate`, {
+  return request(`/bff-eam/combination/addOrUpdate`, {
     method: 'POST',
     data: params,
   });
@@ -6452,7 +6451,7 @@ export async function addOrUpdate(params) {
  * @returns
  */
 export async function delFolderByIds(params) {
-  return request(`/combination/delFolderByIds`, {
+  return request(`/bff-eam/combination/delFolderByIds`, {
     method: 'POST',
     data: params,
   });
@@ -6462,7 +6461,7 @@ export async function delFolderByIds(params) {
  * @returns
  */
 export async function getFolderList(params) {
-  return request(`/combination/folderList`, {
+  return request(`/bff-eam/combination/folderList`, {
     method: 'POST',
     data: params,
   });
@@ -6472,7 +6471,7 @@ export async function getFolderList(params) {
  * @returns
  */
 export async function memberAddOrUpdate(data) {
-  return request(`/combination/memberAddOrUpdate`, {
+  return request(`/bff-eam/combination/memberAddOrUpdate`, {
     method: 'POST',
     data,
   });
@@ -6482,7 +6481,7 @@ export async function memberAddOrUpdate(data) {
  * @returns
  */
 export async function delMemberByIds(data) {
-  return request(`/combination/delMemberByIds`, {
+  return request(`/bff-eam/combination/delMemberByIds`, {
     method: 'POST',
     data,
   });
@@ -6492,7 +6491,7 @@ export async function delMemberByIds(data) {
  * @returns
  */
 export async function memberList(data) {
-  return request(`/combination/memberList`, {
+  return request(`/bff-eam/combination/memberList`, {
     method: 'POST',
     data,
   });

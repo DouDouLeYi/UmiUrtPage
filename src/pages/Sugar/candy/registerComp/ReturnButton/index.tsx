@@ -1,6 +1,6 @@
 import React from 'react';
 import { LeftOutlined } from '@ant-design/icons';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import styles from './index.less';
 
 interface returnButtonType {

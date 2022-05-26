@@ -20,12 +20,12 @@ import {
   EyeOutlined,
 } from '#/utils/antdIcons.js';
 import Message from '#/components/Message';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import { history } from 'umi';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import _ from 'lodash';
-import { MEMBER_TYPE } from '@/pages/Sugar/helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
 import { imageUrlPrefix } from '#/utils/utils';
 
@@ -33,14 +33,14 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
 interface ILeftConfigPorops {
-  memberType?: MEMBER_TYPE;
+  operationType?: OPERATION_TYPE;
 }
 
 function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
-  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy(props.memberType)]));
+  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...Candy(props.operationType)]));
   const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
   const [loading, setLoading] = useState<boolean>(false);
-  const [primtiveList, setPrimtiveList] = useState<any>([]); // 图元列表
+  const [primitiveList, setPrimitiveList] = useState<any>([]); // 图元列表
   const [unitList, setUnitList] = useState<any>([]); // 单元列表
   const [primtiveActiveKey, setPrimtiveActiveKey] = useState<any>([]);
   const [unitActiveKey, setUnitActiveKey] = useState<any>([]);
@@ -102,15 +102,18 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   }, []);
   // 获取文件夹
   const feachFolder = async () => {
-    switch (props.memberType) {
-      case MEMBER_TYPE.PRIMITIVES:
+    switch (props.operationType) {
+      case OPERATION_TYPE.PRIMITIVES:
         feachPrimtiveList();
         break;
-      case MEMBER_TYPE.UNIT:
+      case OPERATION_TYPE.UNIT:
         feachUnit();
         break;
       case undefined:
         break;
+      case OPERATION_TYPE.DIAGRAM: {
+        throw new Error('Not implemented yet: OPERATION_TYPE.DIAGRAM case');
+      }
     }
   };
 
@@ -120,9 +123,9 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     setLoading(false);
     setPrimtiveActiveKey([]);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setPrimtiveList(res.dataList || []);
+      setPrimitiveList(res.dataList || []);
     } else {
-      setPrimtiveList([]);
+      setPrimitiveList([]);
       Message.error(res?.message || '获取列表失败');
     }
   };
@@ -136,9 +139,9 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     setPrimtiveActiveKey([]);
     setUnitActiveKey([]);
     if (res1?.statusCode === HttpCode.SUCCESS) {
-      setPrimtiveList(res1.dataList || []);
+      setPrimitiveList(res1.dataList || []);
     } else {
-      setPrimtiveList([]);
+      setPrimitiveList([]);
     }
     if (res2?.statusCode === HttpCode.SUCCESS) {
       setUnitList(res2.dataList || []);
@@ -152,7 +155,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       title: '新建',
       name: 'name',
       folderType: FOLDER_TYPE.ADD_FOLDER,
-      memberType: props.memberType,
+      memberType: props.operationType,
     });
     if ((res as any).index === 1) feachFolder();
   };
@@ -246,7 +249,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       pathname: history.location.pathname,
       query: {
         folderType: FOLDER_TYPE.ADD_CUSTOM,
-        memberType: props?.memberType || '',
+        memberType: props?.operationType || '',
         parentId: folder?.id || '',
       },
     });
@@ -302,7 +305,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
         pathname: history.location.pathname,
         query: {
           folderType: FOLDER_TYPE.EDIT_CUSTOM,
-          memberType: props?.memberType || '',
+          memberType: props?.operationType || '',
           parentId: folder?.id || '',
         },
       });
@@ -322,7 +325,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   const collapsePrimtiveChange = async (folder, keys, memberType = 'PRIMITIVES') => {
     setPrimtiveActiveKey(keys);
     if (!keys.includes(String(folder.id))) return;
-    const fold = primtiveList.find(
+    const fold = primitiveList.find(
       (item) => item.id === folder.id && !(item?.dataList?.length > 0),
     );
     if (fold) feachMemberList(memberType, fold);
@@ -333,16 +336,16 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       switch (memberType) {
-        case MEMBER_TYPE.PRIMITIVES:
-          const prList = primtiveList.map((item) => {
+        case OPERATION_TYPE.PRIMITIVES:
+          const prList = primitiveList.map((item) => {
             if (item.id === fold.id) {
               item.dataList = res?.dataList || [];
             }
             return item;
           });
-          setPrimtiveList(prList);
+          setPrimitiveList(prList);
           break;
-        case MEMBER_TYPE.UNIT:
+        case OPERATION_TYPE.UNIT:
           const unList = unitList.map((item) => {
             if (item.id === fold.id) {
               item.dataList = res?.dataList || [];
@@ -358,7 +361,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   };
   return (
     <Spin spinning={loading} wrapperClassName={styles.tabs_spin}>
-      {props.memberType === 'PRIMITIVES' ? (
+      {props.operationType === 'PRIMITIVES' ? (
         <Tabs defaultActiveKey="1" className={styles.baseTabs}>
           <TabPane tab="系统组件" key="1">
             <div className={styles.ly_left_render}>
@@ -411,7 +414,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                 <span>新建文件夹</span>
                 <PlusSquareOutlined />
               </div>
-              {primtiveList.map((n) => {
+              {primitiveList.map((n) => {
                 return (
                   <Collapse
                     key={n.id}
@@ -515,7 +518,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
                   </Collapse>
                 );
               })}
-              {primtiveList.map((n) => {
+              {primitiveList.map((n) => {
                 return (
                   <Collapse
                     key={n.id}

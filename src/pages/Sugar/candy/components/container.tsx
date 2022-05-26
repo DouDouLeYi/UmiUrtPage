@@ -7,9 +7,10 @@ import type { PropsWithChildren, CSSProperties } from 'react';
 import React, { useEffect, useRef } from 'react';
 import type { UserConfig } from '../../config';
 import { containerDragResolve } from '@/pages/Sugar/candy/core/crossDrag';
+import type { Options } from '@topology/core';
 import styles from './index.less';
 import RightClickFloat from './windowFloat/RightClickFloat';
-import type { PAGE_TYPE } from '@/pages/Sugar/helper';
+import type { PAGE_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useSize, useThrottleFn } from 'ahooks';
 import emitter from '#/utils/events';
 
@@ -18,7 +19,8 @@ interface ContainerProps {
   config: UserConfig;
   editContainerStyle?: CSSProperties;
   previewContainerStyle?: CSSProperties;
-  isCandy: boolean;
+  otherTopologyOpts?: Options;
+  operationType?: OPERATION_TYPE;
 }
 function Container(props: PropsWithChildren<ContainerProps>) {
   const { editContainerStyle, previewContainerStyle, config } = props;
@@ -26,7 +28,11 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   const size = useSize(cRef);
   useEffect(() => {
     if (cRef.current) {
-      config.onInitTopology(cRef.current as HTMLElement, props.isCandy ?? false);
+      config.onInitTopology(
+        cRef.current as HTMLElement,
+        props.operationType,
+        props.otherTopologyOpts ?? {},
+      );
     } else {
       config.onDestroyTopology();
     }

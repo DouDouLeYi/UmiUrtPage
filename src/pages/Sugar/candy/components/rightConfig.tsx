@@ -11,7 +11,7 @@ import MultiPanel from '@/pages/Sugar/candy/components/filePanel/multiPanel';
 import PenPanel from '@/pages/Sugar/candy/components/filePanel/penPanel';
 import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab';
 import styles from './index.less';
-import { MEMBER_TYPE } from '@/pages/Sugar/helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 function RightConfig(props: PropsWithChildren<PanelProps>) {
   const { config } = props;
@@ -27,10 +27,14 @@ function RightConfig(props: PropsWithChildren<PanelProps>) {
       {pens.length === 0 ? <FilePanel config={props.config} /> : null}
       {pens.length === 1 ? (
         <>
-          {(props?.memberType as MEMBER_TYPE) in MEMBER_TYPE ? (
+          {(props?.operationType as OPERATION_TYPE) in OPERATION_TYPE ? (
             <DataTab {...props} state={props.state} />
           ) : (
-            <PenPanel config={props.config} state={props.state} memberType={props.memberType} />
+            <PenPanel
+              config={props.config}
+              state={props.state}
+              operationType={props.operationType}
+            />
           )}
         </>
       ) : null}

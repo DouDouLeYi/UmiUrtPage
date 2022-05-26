@@ -1,15 +1,16 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Container } from './candy';
 import styles from './index.less';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import { ConfigContext } from '@/pages/Sugar/helper';
 import emitter from '#/utils/events';
 import type { IPageProps } from './helper';
-import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
+import { previewData, PAGE_TYPE, savePreviewData } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
 import { Spin } from 'antd';
+import SugarHoc from './SugarHoc';
 
-export default function PreviewPage(props: IPageProps) {
+function PreviewPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   config.setContext('preview');
@@ -30,6 +31,9 @@ export default function PreviewPage(props: IPageProps) {
         locked: 1,
       });
     }
+    return () => {
+      savePreviewData(undefined);
+    };
   }, []);
 
   const changePageState = () => {
@@ -74,3 +78,5 @@ export default function PreviewPage(props: IPageProps) {
     </Spin>
   );
 }
+
+export default SugarHoc(PreviewPage);

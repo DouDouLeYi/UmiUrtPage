@@ -1,4 +1,4 @@
-// import { config } from '@/layouts/SugarLayout';
+// import { config } from '@/layouts/BasicLayout';
 // import type UserConfig from '@/pages/Sugar/config';
 
 /*

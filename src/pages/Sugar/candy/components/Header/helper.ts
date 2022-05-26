@@ -1,5 +1,5 @@
 import { downloadHandle, getCanvas } from '../../utils';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import { message } from 'antd';
 
 export const arrowTypes = [
