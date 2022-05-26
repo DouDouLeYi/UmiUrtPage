@@ -115,12 +115,34 @@ export default class Message extends Component {
   _onShowAssetMessageModal = async (isMonitor) => {
     let res;
     if (isMonitor) {
-      res = await getNBQWindowMessage({
+      let messageRes = await getNBQWindowMessage({
         assetNum: '4',
         deptNum: '1',
         menuCode: 'PVMonitor',
         thirdClass: 'E02I1',
       });
+      let assetRes = await getAssetsWindowMessage({
+        modularCode: 'secondPageAssetRealTimeData',
+        assetNumList: [assetNum],
+        menuCode: 'PVMonitor',
+      });
+
+      let assetObj = {},
+        messageObj = {};
+      messageRes?.dataList &&
+        messageRes?.dataList[0]?.data?.forEach((d) => {
+          messageObj[`${d?.deviceData?.assetName}电流`] = d?.deviceData?.DC;
+          messageObj[`${d?.deviceData?.assetName}电压`] = d?.deviceData?.DV;
+        });
+      assetRes?.dataList &&
+        assetRes?.dataList[0]?.deptDataList?.forEach((d) => {
+          if (d?.display) assetObj[d?.name] = d?.value;
+        });
+      res = {
+        zcMonitorMessage: messageObj,
+        assetMonitorMessage: assetObj,
+        statusCode: '1000',
+      };
     } else {
       res = await getAssetsWindowMessage({
         modularCode: 'E02I1secondPageAssetMessage',

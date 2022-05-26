@@ -52,12 +52,34 @@ class GFdetail extends Component {
     });
     let res;
     if (isMonitor) {
-      res = await getNBQWindowMessage({
+      let messageRes = await getNBQWindowMessage({
         assetNum,
         deptNum: '1',
         menuCode: 'PVMonitor',
         thirdClass: 'E02I1',
       });
+      let assetRes = await getAssetsWindowMessage({
+        modularCode: 'secondPageAssetRealTimeData',
+        assetNumList: [assetNum],
+        menuCode: 'PVMonitor',
+      });
+
+      let assetObj = {},
+        messageObj = {};
+      messageRes?.dataList &&
+        messageRes?.dataList[0]?.data?.forEach((d) => {
+          messageObj[`${d?.deviceData?.assetName}电流`] = d?.deviceData?.DC;
+          messageObj[`${d?.deviceData?.assetName}电压`] = d?.deviceData?.DV;
+        });
+      assetRes?.dataList &&
+        assetRes?.dataList[0]?.deptDataList?.forEach((d) => {
+          if (d?.display) assetObj[d?.name] = d?.value;
+        });
+      res = {
+        zcMonitorMessage: messageObj,
+        assetMonitorMessage: assetObj,
+        statusCode: '1000',
+      };
     } else {
       res = await getAssetsWindowMessage({
         modularCode: 'E02I1secondPageAssetMessage',
@@ -155,7 +177,7 @@ class GFdetail extends Component {
             <h2>告警信息</h2>
             <h3>{/* 查看历史信息 */}</h3>
           </div>
-          {nodeState == '1' ? (
+          {nodeState === 'fault' ? (
             <div className={styles.GFdetail_warn_body}>
               <div className={styles.Normal_content}>
                 <div className={styles.Normal_content_head}>
