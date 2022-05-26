@@ -240,15 +240,19 @@ class ScreenMonitoring extends controlMainBasePage {
           <div className={styles.remoteContainer_screen_btn}>
             <Button
               type="primary"
-              className={`${styles.rss_updata}`}
+              className={`${styles.rss_updata} ${
+                !contentSpinLoading || contentErrorMsg?.length ? styles.notBtn : ''
+              }`}
               onClick={() => this.updataData()}
-              disabled={contentSpinLoading || contentErrorMsg?.length}
+              disabled={!contentSpinLoading || contentErrorMsg?.length}
             >
               刷新
             </Button>
             <Button
               type="primary"
-              className={`${styles.rsb_button}`}
+              className={`${styles.rsb_button} ${
+                contentSpinLoading || contentErrorMsg?.length ? styles.notBtn : ''
+              }`}
               onClick={() => this.btnClick('success')}
               disabled={contentSpinLoading || contentErrorMsg?.length}
             >
