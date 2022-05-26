@@ -3,7 +3,7 @@ import { Button, Select, Space, message, Spin } from 'antd';
 import SettingParmars from './components/SettingParmars';
 import InstructionsModal from './components/InstructionsModal';
 // @ts-ignore
-import { CaretDownOutlined, LoadingOutlined } from '#/utils/antdIcons';
+import { CaretDownOutlined } from '#/utils/antdIcons';
 import type { stationListType, facilityType } from './helper';
 import type { peakValleyTimeBodyListType } from './components/SettingParmars/helper';
 // @ts-ignore
@@ -42,18 +42,15 @@ const PeakValley: React.FC = () => {
           setAssetNum(assetList[0].assetNum);
           getList(assetList[0].assetNum);
         } else {
-          console.log(1);
           setLoading(false);
         }
       } else {
         message.error(message || '请求失败');
-        console.log(2);
         setLoading(false);
       }
     } catch (error) {
       message.error('请求失败');
       setStaionLoading(false);
-      console.log(3);
       setLoading(false);
     }
   };
@@ -63,6 +60,7 @@ const PeakValley: React.FC = () => {
   }, [refresh]);
 
   const getList = async (parmars) => {
+    setLoading(true);
     const { data, message, statusCode } = await getTimeTableApi(parmars);
     if (statusCode === HttpCode.SUCCESS) {
       if (data) {
@@ -122,8 +120,19 @@ const PeakValley: React.FC = () => {
       width: 150,
     },
   ];
-  const loadingIcon = <LoadingOutlined style={{ fontSize: 14, color: '#626363' }} spin />;
-  return (
+  return staionLoading === true ? (
+    <div
+      style={{
+        width: '100%',
+        height: '100vh',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <Spin />
+    </div>
+  ) : (
     <div className={styles.container}>
       <div className={styles.title}>尖峰谷平时段配置</div>
       <div className={styles.header}>
@@ -135,13 +144,7 @@ const PeakValley: React.FC = () => {
               disabled={item.disabled && item.disabled}
               optionFilterProp="children"
               showArrow={true}
-              suffixIcon={
-                staionLoading === true ? (
-                  <Spin indicator={loadingIcon} />
-                ) : (
-                  <CaretDownOutlined style={{ pointerEvents: 'none', color: '#ffffff' }} />
-                )
-              }
+              suffixIcon={<CaretDownOutlined style={{ pointerEvents: 'none', color: '#ffffff' }} />}
               filterOption={(input, option) =>
                 //@ts-ignore
                 option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0

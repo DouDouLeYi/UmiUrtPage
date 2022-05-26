@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Spin, ConfigProvider, Empty, Divider } from 'antd';
+import { Spin, ConfigProvider, Empty } from 'antd';
 import TableList from '../TableList';
 import FormTableList from '../FormTableList';
 import { timeIntervalColumns, handelColumns } from './helper';
