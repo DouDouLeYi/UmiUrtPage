@@ -53,15 +53,9 @@ export default [
         component: '@/pages/Centralized/index',
         title: '风电场站集控',
       }, // 风电场站集控
-      //
-      // {
-      //   path: '/photovoltaic/PvControl',
-      //   component: '@/pages/PhotovoltaicPV/index',
-      //   title: '光伏集控',
-      // }, // 光伏集控
       {
         path: '/photovoltaic/PvControl',
-        component: '@/pages/PeakValley/index',
+        component: '@/pages/PhotovoltaicPV/index',
         title: '光伏集控',
       }, // 光伏集控
       {
