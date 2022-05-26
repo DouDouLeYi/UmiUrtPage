@@ -851,8 +851,8 @@ class PhotovoltaicBody extends React.Component {
           dailyEnergy: assetObj?.Inv1_DailyEnergy, // 日发电量
           Dept_TotalEnergy: assetObj?.Dept_TotalEnergy, // 累计发电量
           Inv1_TotalEnergy: assetObj?.Inv1_TotalEnergy, // 累计发电量
-          electricCurrent: assetObj?.Ia, //电流
-          voltage: assetObj?.UC, // 电压
+          electricCurrent: assetObj?.DC, //电流
+          voltage: assetObj?.DV, // 电压
           frequency: assetObj?.Inv1_f, // 频率
           temperature: assetObj?.Temper, //温度
         },

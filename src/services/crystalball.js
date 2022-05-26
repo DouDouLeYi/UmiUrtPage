@@ -1,4 +1,5 @@
 import request from '#/utils/request';
+import { HttpCode } from '#/utils/contacts';
 
 /* 查询逆变器监测数据弹窗 */
 export async function getNBQWindowMessage(data) {
@@ -8,12 +9,26 @@ export async function getNBQWindowMessage(data) {
   });
 }
 
+const ENUM_SMALL = {
+  电流: 'DC',
+  电压: 'DV',
+};
 /* 查询逆变器和组串资产信息弹窗 */
 export async function getAssetsWindowMessage(data) {
-  return request('/common-monitor/common/listCommonBusinessDatas', {
+  let res = await request('/common-monitor/common/listCommonBusinessDatas', {
     method: 'POST',
     data,
   });
+  if (res && res.statusCode === HttpCode.SUCCESS) {
+    res?.dataList?.forEach((d) => {
+      d?.deptDataList?.forEach((s) => {
+        if (ENUM_SMALL[s?.name]) s.label = ENUM_SMALL[s?.name];
+      });
+    });
+  }
+  return {
+    ...res,
+  };
 }
 
 /* 天气信息 */
