@@ -11,7 +11,6 @@ import {
   Button,
   message,
 } from 'antd';
-import { MinusCircleFilled } from '@ant-design/icons';
 import MessageModal from '../MessageModal';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Select, Space, message, Spin, Divider } from 'antd';
+import { Button, Select, Space, message, Spin } from 'antd';
 import SettingParmars from './components/SettingParmars';
 import InstructionsModal from './components/InstructionsModal';
+// @ts-ignore
+import { CaretDownOutlined, LoadingOutlined } from '#/utils/antdIcons';
 import type { stationListType, facilityType } from './helper';
 import type { peakValleyTimeBodyListType } from './components/SettingParmars/helper';
 // @ts-ignore
@@ -28,8 +30,8 @@ const PeakValley: React.FC = () => {
   }, []);
   const onFetchStation = async () => {
     try {
-      setStaionLoading(true);
       setLoading(true);
+      setStaionLoading(true);
       const { dataList = [], statusCode, message } = await getStationList();
       setStaionLoading(false);
       if (statusCode === HttpCode.SUCCESS) {
@@ -40,14 +42,18 @@ const PeakValley: React.FC = () => {
           setAssetNum(assetList[0].assetNum);
           getList(assetList[0].assetNum);
         } else {
+          console.log(1);
           setLoading(false);
         }
       } else {
         message.error(message || '请求失败');
+        console.log(2);
+        setLoading(false);
       }
     } catch (error) {
       message.error('请求失败');
       setStaionLoading(false);
+      console.log(3);
       setLoading(false);
     }
   };
@@ -58,15 +64,16 @@ const PeakValley: React.FC = () => {
 
   const getList = async (parmars) => {
     const { data, message, statusCode } = await getTimeTableApi(parmars);
-    setLoading(false);
     if (statusCode === HttpCode.SUCCESS) {
       if (data) {
         setAllTimeListData(data);
       } else {
         setAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
       }
+      setLoading(false);
     } else {
       message.error(message || '请求失败');
+      setLoading(false);
     }
   };
   const stationChange = (val: string) => {
@@ -84,7 +91,6 @@ const PeakValley: React.FC = () => {
   };
   const facilityChange = (val: string) => {
     setAssetNum(val);
-    setLoading(true);
     getList(val);
   };
   const buttonDisabled = (): boolean | undefined => {
@@ -116,7 +122,7 @@ const PeakValley: React.FC = () => {
       width: 150,
     },
   ];
-
+  const loadingIcon = <LoadingOutlined style={{ fontSize: 14, color: '#626363' }} spin />;
   return (
     <div className={styles.container}>
       <div className={styles.title}>尖峰谷平时段配置</div>
@@ -127,10 +133,15 @@ const PeakValley: React.FC = () => {
               key={item.defaultValue}
               showSearch
               disabled={item.disabled && item.disabled}
-              loading={staionLoading}
               optionFilterProp="children"
               showArrow={true}
-              suffixIcon={<i className={`${styles.select_icon}`} />}
+              suffixIcon={
+                staionLoading === true ? (
+                  <Spin indicator={loadingIcon} />
+                ) : (
+                  <CaretDownOutlined style={{ pointerEvents: 'none', color: '#ffffff' }} />
+                )
+              }
               filterOption={(input, option) =>
                 //@ts-ignore
                 option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0

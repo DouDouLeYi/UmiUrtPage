@@ -49,6 +49,8 @@ const SettingParmars: React.FC<settingParmarsProps> = ({
     return handelColumns(_newOptions);
   };
   const renderContent = () => {
+    console.log(loading);
+
     if (loading) {
       return (
         <div className={styles.loading}>
