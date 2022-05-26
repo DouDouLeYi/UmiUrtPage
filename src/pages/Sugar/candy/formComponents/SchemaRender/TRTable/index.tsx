@@ -12,7 +12,13 @@ import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { SelectComp as TRSelect } from '../TRSelect';
 import { ColorComp as TRColor } from '../TRColor';
+import { LabelComp as TRLabel } from '../TRLabel';
+import { ImgComp as TRImg } from '../TRImg';
+import { SwitchComp as TRSwitch } from '../TRSwitch';
+import TRButton from '../TRButton';
 import BaseComponent from '../BaseComponent';
+import { config } from '@/pages/Sugar/helper';
+import { deepClone } from '@topology/core';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
@@ -24,8 +30,10 @@ interface PropsType extends Iprops {
   otherData: Record<string, any>;
   otherTableAttribute: ITRTableProps;
   onChangeOtherData: (param: Record<string, any>) => void;
+  response: Record<string, any>;
 }
 interface RecordType {
+  row: any;
   column: {
     type: string;
     code: string;
@@ -40,14 +48,70 @@ interface RecordType {
 
 const { Option } = Select;
 const TRTable = (props: PropsType) => {
-  const { form, operation, label = '表格数据', otherTableAttribute, formContext } = props;
+  const {
+    form,
+    operation,
+    label = '表格数据',
+    otherTableAttribute,
+    formContext,
+    response = {
+      dicTopology: false,
+      dicMethod: 'GET',
+      otherParams: {},
+      disKey: {},
+      staticParams: {},
+    },
+  } = props;
   const { hideAction = false, hideOperationCol = false, copyProperties = [] } =
     otherTableAttribute || {};
   const [count, setCount] = useState(1);
   const [visibility, setVisibility] = useState(true);
   const [pageProps, setPageProps] = useState<PropsType>(props);
+  const [dataList, setDataList] = useState<any[]>([]);
   const [spanProps] = useState<number>(props?.span || 24);
+  const [tebleState, setTebleState] = useState({});
   const isView = formContext === 'preview';
+  useEffect(() => {
+    getSelectData();
+  }, []);
+  const getSelectData = () => {
+    if (response?.dicTopology) {
+      onGetPens();
+    }
+  };
+  const onGetPens = () => {
+    const pens = config.getTopology()?.data()?.pens || [];
+    const deepPens = deepClone(pens)?.filter((item) => item.name !== '文本框');
+    setDataList(deepPens);
+    switch (response.staticParams.handleFunction) {
+      case 'handleFunction':
+        handleFunction(deepPens || []);
+        break;
+    }
+  };
+
+  const handleFunction = (list) => {
+    const pensList = list.reduce((pre, pen) => {
+      pre.push({
+        // img: `${serverUrl}/annex/annex/downLoadFile/${acc.fileId}`,
+        locationCode: pen.data.locationCode,
+        isLedger: pen.data.isLedger,
+        deviceName: pen.data.deviceName,
+        equipmentClassification: pen.data.equipmentClassification,
+        active: '选中关联',
+      });
+      return pre;
+    }, []);
+    const obj = {
+      [props.id]: pensList,
+    };
+    setTebleState(obj);
+  };
+
+  useEffect(() => {
+    form.setFieldsValue(tebleState);
+  }, [tebleState]);
+
   React.useEffect(() => {
     emitter.addListener('globalHide', callback);
     return () => {
@@ -60,7 +124,7 @@ const TRTable = (props: PropsType) => {
       setVisibility(flag);
     }
   };
-  const _renderComp = (column: RecordType['column']) => {
+  const _renderComp = (column: RecordType['column'], key) => {
     const { type, otherAttribute = {}, name = '' } = column;
     switch (type) {
       case 'color':
@@ -69,6 +133,22 @@ const TRTable = (props: PropsType) => {
       case 'select':
         // @ts-ignore
         return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
+      case 'label':
+        // @ts-ignore
+        return <TRLabel size="small" {...column} />;
+      case 'img':
+        // @ts-ignore
+        return <TRImg size="small" {...column} />;
+      case 'switch':
+        // @ts-ignore
+        return <TRSwitch size="small" {...column} />;
+      case 'button':
+        const obj = Object.assign({}, column, {
+          penData: dataList[key],
+          emitId: props?.otherAttribute?.emitId || '',
+        });
+        // @ts-ignore
+        return <TRButton {...obj} />;
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
     }
@@ -107,7 +187,7 @@ const TRTable = (props: PropsType) => {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column)}
+            {_renderComp(column, record.row.key)}
           </Form.Item>
         </div>
       );
@@ -192,18 +272,29 @@ const TRTable = (props: PropsType) => {
                           <tr
                             {...trProps}
                             onMouseMove={() => {
-                              emitter.emit(
-                                'TRCanvas_highlight',
-                                form.getFieldValue(props.id)?.[rowIndex],
-                                props?.otherAttribute?.emitId || '',
-                              );
+                              if (props?.otherAttribute?.TRCanvas_highlight) {
+                                emitter.emit(
+                                  'TRCanvas_highlight',
+                                  form.getFieldValue(props.id)?.[rowIndex],
+                                  props?.otherAttribute?.emitId || '',
+                                );
+                              }
+                              if (props?.otherAttribute?.changePens) {
+                                emitter.emit(
+                                  'changePens',
+                                  dataList?.[rowIndex] || [],
+                                  props?.otherAttribute?.emitId || '',
+                                );
+                              }
                             }}
                             onMouseLeave={() => {
-                              emitter.emit(
-                                'TRCanvas_highlight',
-                                -1,
-                                props?.otherAttribute?.emitId || '',
-                              );
+                              if (props?.otherAttribute?.TRCanvas_highlight) {
+                                emitter.emit(
+                                  'TRCanvas_highlight',
+                                  -1,
+                                  props?.otherAttribute?.emitId || '',
+                                );
+                              }
                             }}
                           />
                         );

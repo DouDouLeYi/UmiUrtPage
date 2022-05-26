@@ -4,7 +4,7 @@
  * @FilePath /Users/yangli/topology-react/src/sugar/components/rightConfig.tsx
  */
 import type { PropsWithChildren } from 'react';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import type { PanelProps } from './filePanel';
 import FilePanel from './filePanel';
 import MultiPanel from '@/pages/Sugar/candy/components/filePanel/multiPanel';
@@ -26,17 +26,7 @@ function RightConfig(props: PropsWithChildren<PanelProps>) {
     <div className={styles.ly_right_render}>
       {pens.length === 0 ? <FilePanel config={props.config} /> : null}
       {pens.length === 1 ? (
-        <>
-          {(props?.operationType as OPERATION_TYPE) in OPERATION_TYPE ? (
-            <DataTab {...props} state={props.state} />
-          ) : (
-            <PenPanel
-              config={props.config}
-              state={props.state}
-              operationType={props.operationType}
-            />
-          )}
-        </>
+        <PenPanel config={props.config} state={props.state} operationType={props.operationType} />
       ) : null}
       {pens.length > 1 ? <MultiPanel config={props.config} /> : null}
     </div>

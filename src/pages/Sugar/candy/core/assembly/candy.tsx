@@ -1,7 +1,125 @@
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { toolsHelper } from './helper';
 import { primitivesLayout } from './helper';
-
+import { s8 } from '@topology/core';
+const emitId = s8();
+const customObj = {
+  column: [
+    {
+      type: 'trCanvas',
+      id: 'trCanvas',
+      label: 'IOT相关',
+      span: 6,
+      pens: [],
+      canvasOptions: {},
+      otherAttribute: {
+        emitId: emitId,
+      },
+    },
+    {
+      type: 'table',
+      id: 'canvasTable',
+      label: 'IOT相关',
+      span: 18,
+      operation: 'partition',
+      hideAction: true,
+      response: {
+        dicUrl: 'http://127.0.0.1:7001/combination/allMemberList',
+        dicMethod: 'POST',
+        dicTopology: true,
+        otherParams: {
+          memberType: 'PRIMITIVES',
+        },
+        staticParams: {
+          handleFunction: 'handleFunction',
+        },
+      },
+      otherAttribute: {
+        emitId: emitId,
+        globalHide: true,
+        reviseSpan: true, // 特殊处理
+        changePens: true, // 是否开启切换画笔
+      },
+      otherTableAttribute: {
+        hideOperationCol: true,
+        hideAction: true,
+      },
+      columns: [
+        // {
+        //   type: 'img',
+        //   label: '图标',
+        //   id: 'img',
+        //   name: '图标',
+        //   code: 'img',
+        //   defaultValue: true,
+        //   otherAttribute: {},
+        //   width: 70,
+        // },
+        {
+          type: 'label',
+          label: '位置编码',
+          id: 'locationCode',
+          name: '位置编码',
+          code: 'locationCode',
+          defaultValue: true,
+          otherAttribute: {},
+          width: 100,
+        },
+        {
+          type: 'label',
+          typeFake: 'switch',
+          formContext: 'preview',
+          label: '是否简历设备台账',
+          id: 'isLedger',
+          name: '是否简历设备台账',
+          code: 'isLedger',
+          defaultValue: true,
+          otherAttribute: {},
+          width: 100,
+        },
+        {
+          name: '设备名称',
+          code: 'deviceName',
+          type: 'label',
+          label: '设备名称',
+          otherAttribute: {},
+          id: 'deviceName',
+          width: 100,
+        },
+        {
+          name: '设备分类',
+          code: 'equipmentClassification',
+          type: 'label',
+          label: '设备分类',
+          otherAttribute: {},
+          id: 'equipmentClassification',
+          width: 100,
+        },
+        {
+          name: '操作',
+          code: 'active',
+          type: 'button',
+          label: '操作',
+          otherAttribute: {
+            callBackOk: true,
+          },
+          id: 'active',
+          defaultValue: true,
+          width: 100,
+        },
+      ],
+    },
+  ],
+  initialValue: {
+    canvasTable: [],
+  },
+  staticParams: {
+    modalWidth: '1000px',
+    emitId: emitId,
+    isFooter: false,
+    callBackOk: true,
+  },
+};
 const Candy = (operationType: OPERATION_TYPE | undefined) => {
   switch (operationType) {
     case OPERATION_TYPE.PRIMITIVES:
@@ -647,23 +765,7 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
           expand: true,
           list: [
             {
-              name: 'line',
-              icon: 'icon-line',
-              data: {
-                text: '',
-                anchors: [
-                  { x: 0, y: 0.5 },
-                  { x: 1, y: 0.5 },
-                ],
-                rect: {
-                  width: 200,
-                  height: 60,
-                },
-                name: 'line',
-              },
-            },
-            {
-              name: 'text',
+              name: '文本框',
               icon: 'icon-text',
               data: {
                 text: '天润',
@@ -681,9 +783,8 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                     id: 'device',
                     type: 'radio',
                     label: '',
-                    defaultValue: 1,
                     otherAttribute: {
-                      emitId: 999988888111,
+                      emitId: 'radioEmitid',
                     },
                     options: [
                       {
@@ -708,30 +809,30 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                     otherAttribute: {
                       rules: [{ required: true, message: '请输入设备名称' }, { whitespace: true }],
                       maxLength: 50,
-                      emitId: 999988888111,
-                      HiddenValue: 1,
+                      emitId: 'radioEmitid',
+                      hiddenValue: 2,
+                      hiddeName: 'device',
                     },
                     defaultValue: true,
                   },
                   {
-                    type: 'select',
+                    type: 'input',
                     label: '关联组件',
-                    id: 'deviceName',
+                    id: 'associatedComponents',
                     span: 12,
                     otherAttribute: {
-                      rules: [{ required: true, message: '请输入设备名称' }],
+                      rules: [{ required: true, message: '请选择关联组件' }],
                       size: 'small',
-                      showSearch: true,
-                      emitId: 999988888111,
-                      HiddenValue: 2,
+                      emitId: 'radioEmitid',
+                      hiddenValue: 1,
+                      readOnly: true,
+                      hiddeName: 'device',
                     },
-                    options: [],
+                    otherParams: {
+                      showModal: customObj,
+                    },
                     defaultValue: true,
                     name: '设备编号',
-                    // response: {
-                    //   getGlobal: true,
-                    //   dicUrl: 'deviceId',
-                    // },
                   },
                   {
                     type: 'input',
@@ -741,8 +842,9 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                     otherAttribute: {
                       rules: [{ required: true, message: '请输入显示属性' }, { whitespace: true }],
                       maxLength: 50,
-                      emitId: 999988888111,
-                      HiddenValue: 2,
+                      emitId: 'radioEmitid',
+                      hiddenValue: 1,
+                      hiddeName: 'device',
                     },
                     defaultValue: true,
                   },

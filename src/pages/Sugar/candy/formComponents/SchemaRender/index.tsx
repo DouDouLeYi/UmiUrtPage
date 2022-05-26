@@ -9,3 +9,5 @@ export { default as TRCanvas } from './TRCanvas';
 export { default as TRTreeSelect } from './TRTreeSelect';
 export { default as TRRadio } from './TRRadio';
 export { default as TRDivider } from './TRDivider';
+export { default as TRImg } from './TRImg';
+export { default as TRButton } from './TRButton';

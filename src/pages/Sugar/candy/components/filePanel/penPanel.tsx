@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, Fragment } from 'react';
 import styles from './index.less';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel/index';
 import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab';
@@ -7,6 +7,7 @@ import EventTab from '@/pages/Sugar/candy/components/filePanel/components/eventT
 import StyleTab from '@/pages/Sugar/candy/components/filePanel/components/styleTab';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/AnimateTab';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 const TAB_TYPE = {
   STYLE: 'style',
@@ -28,14 +29,20 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
     ];
   };
   return (
-    <div className={styles.container}>
-      <TabPan tabData={tabData()} active={active} setActive={setActive} />
-      {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
-      {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
-      {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
-      {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
-      {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
-    </div>
+    <Fragment>
+      {(props?.operationType as OPERATION_TYPE) in OPERATION_TYPE ? (
+        <DataTab {...props} state={props.state} />
+      ) : (
+        <div className={styles.container}>
+          <TabPan tabData={tabData()} active={active} setActive={setActive} />
+          {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
+          {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
+          {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
+          {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
+          {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
+        </div>
+      )}
+    </Fragment>
   );
 }
 

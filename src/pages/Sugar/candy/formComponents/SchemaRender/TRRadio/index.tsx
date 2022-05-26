@@ -45,8 +45,8 @@ export const RadioComp: React.FC<TRSelectType> = (props) => {
   useEffect(() => {
     getSelectData();
     setTimeout(() => {
-      emitter.emit('isHidden', props.defaultValue, props?.otherAttribute?.emitId);
-    }, 300);
+      emitter.emit('isHidden', props?.otherAttribute?.emitId);
+    });
   }, []);
 
   const getSelectData = () => {
@@ -70,8 +70,7 @@ export const RadioComp: React.FC<TRSelectType> = (props) => {
   };
 
   const _handleChange = (value: valueType) => {
-    if (props?.otherAttribute?.emitId)
-      emitter.emit('isHidden', value, props?.otherAttribute?.emitId);
+    if (props?.otherAttribute?.emitId) emitter.emit('isHidden', props?.otherAttribute?.emitId);
     onChange?.(value);
   };
   return (

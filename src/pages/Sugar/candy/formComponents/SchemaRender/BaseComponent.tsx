@@ -13,13 +13,14 @@ const BaseComponent = (props: Iprops) => {
       emitter.removeListener('isHidden', hiddenCallback);
     };
   }, []);
-  const hiddenCallback = (value: any, emitId: string) => {
-    if (props?.otherAttribute?.emitId === emitId && props.otherAttribute.HiddenValue) {
-      if (value !== props.otherAttribute.HiddenValue) return setIsHidden(true);
-      setIsHidden(false);
+  const hiddenCallback = (emitId: string) => {
+    if (props?.otherAttribute?.emitId === emitId && props.otherAttribute.hiddeName) {
+      const hiddeName = props.form.getFieldValue(props.otherAttribute.hiddeName);
+      setIsHidden(!!(hiddeName == props.otherAttribute.hiddenValue));
     }
   };
   if (otherAttribute?.hidden) return <Form.Item key={id} name={id} hidden noStyle />;
+  if (isHidden) return <Form.Item key={id} name={id} hidden noStyle />;
   return (
     <Col
       key={id}
@@ -34,7 +35,6 @@ const BaseComponent = (props: Iprops) => {
       style={{
         paddingRight: '10px',
         paddingLeft: '10px',
-        display: isHidden ? 'none' : 'block',
       }}
     >
       {['table'].includes(type) ? (
