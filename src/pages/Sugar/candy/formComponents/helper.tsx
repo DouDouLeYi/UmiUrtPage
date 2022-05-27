@@ -12,6 +12,7 @@ import {
   TRDivider,
   TRImg,
   TRButton,
+  TRText,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -31,6 +32,7 @@ export const Assembly_FILIATION = {
   divider: TRDivider,
   img: TRImg,
   button: TRButton,
+  text: TRText,
   // 自定义组件
 };
 
@@ -50,4 +52,6 @@ export interface Iprops extends formpRrops {
   otherAttribute?: OtherAttribute;
   span?: number;
   type?: string;
+  typeFake?: string;
+  value?: any;
 }

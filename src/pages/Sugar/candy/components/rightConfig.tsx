@@ -4,14 +4,12 @@
  * @FilePath /Users/yangli/topology-react/src/sugar/components/rightConfig.tsx
  */
 import type { PropsWithChildren } from 'react';
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { PanelProps } from './filePanel';
 import FilePanel from './filePanel';
 import MultiPanel from '@/pages/Sugar/candy/components/filePanel/multiPanel';
 import PenPanel from '@/pages/Sugar/candy/components/filePanel/penPanel';
-import DataTab from '@/pages/Sugar/candy/components/filePanel/components/dataTab';
 import styles from './index.less';
-import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 function RightConfig(props: PropsWithChildren<PanelProps>) {
   const { config } = props;

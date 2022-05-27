@@ -44,10 +44,11 @@ export const RadioComp: React.FC<TRSelectType> = (props) => {
   const [radioData, setRadioData] = useState<optionsType[]>([]);
   useEffect(() => {
     getSelectData();
-    setTimeout(() => {
-      emitter.emit('isHidden', props?.otherAttribute?.emitId);
-    });
   }, []);
+
+  useEffect(() => {
+    emitter.emit('isHidden', props?.otherAttribute?.emitId);
+  }, [props]);
 
   const getSelectData = () => {
     if (response?.dicUrl?.length > 0) {

@@ -24,7 +24,7 @@ const customObj = {
       operation: 'partition',
       hideAction: true,
       response: {
-        dicUrl: 'http://127.0.0.1:7001/combination/allMemberList',
+        dicUrl: '/bff-eam/combination/allMemberList',
         dicMethod: 'POST',
         dicTopology: true,
         otherParams: {
@@ -56,7 +56,7 @@ const customObj = {
         //   width: 70,
         // },
         {
-          type: 'label',
+          type: 'text',
           label: '位置编码',
           id: 'locationCode',
           name: '位置编码',
@@ -66,7 +66,7 @@ const customObj = {
           width: 100,
         },
         {
-          type: 'label',
+          type: 'text',
           typeFake: 'switch',
           formContext: 'preview',
           label: '是否简历设备台账',
@@ -80,7 +80,7 @@ const customObj = {
         {
           name: '设备名称',
           code: 'deviceName',
-          type: 'label',
+          type: 'text',
           label: '设备名称',
           otherAttribute: {},
           id: 'deviceName',
@@ -89,7 +89,7 @@ const customObj = {
         {
           name: '设备分类',
           code: 'equipmentClassification',
-          type: 'label',
+          type: 'text',
           label: '设备分类',
           otherAttribute: {},
           id: 'equipmentClassification',
@@ -773,7 +773,8 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                   width: 160,
                   height: 30,
                 },
-                name: '文本',
+                noPrimitives: true,
+                name: '文本框',
                 initialValue: {
                   device: 1,
                 },

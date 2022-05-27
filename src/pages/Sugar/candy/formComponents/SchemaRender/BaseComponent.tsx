@@ -3,14 +3,22 @@ import { Form, Col } from 'antd';
 import type { Iprops } from '../helper';
 import styles from '../index.less';
 import emitter from '#/utils/events.js';
+import _ from 'lodash';
 
 const BaseComponent = (props: Iprops) => {
   const [isHidden, setIsHidden] = useState<boolean>(false);
+  const [checkNick, setCheckNick] = useState<boolean>(false);
   const { label, id, otherAttribute = {}, span, type = '', formContext } = props;
   useEffect(() => {
+    setCheckNick(
+      _.cloneDeep(otherAttribute?.rules ?? []).find((n) => Object.keys(n).includes('required'))
+        ?.required ?? false,
+    );
     emitter.addListener('isHidden', hiddenCallback);
+    emitter.addListener('isRequired', linkageCallback);
     return () => {
       emitter.removeListener('isHidden', hiddenCallback);
+      emitter.removeListener('isRequired', linkageCallback);
     };
   }, []);
   const hiddenCallback = (emitId: string) => {
@@ -21,6 +29,11 @@ const BaseComponent = (props: Iprops) => {
   };
   if (otherAttribute?.hidden) return <Form.Item key={id} name={id} hidden noStyle />;
   if (isHidden) return <Form.Item key={id} name={id} hidden noStyle />;
+  const linkageCallback = (emitId, value) => {
+    if (otherAttribute?.emitId === emitId && otherAttribute?.linkageChecked) {
+      setCheckNick(value ?? false);
+    }
+  };
   return (
     <Col
       key={id}
@@ -40,7 +53,20 @@ const BaseComponent = (props: Iprops) => {
       {['table'].includes(type) ? (
         props?.children
       ) : (
-        <Form.Item label={label ? label + ' :' : ''} name={id} {...otherAttribute}>
+        <Form.Item
+          label={label ? label + ' :' : ''}
+          name={id}
+          {..._.omit(_.cloneDeep(otherAttribute), ['rules'])}
+          rules={_.map(_.cloneDeep(otherAttribute?.rules ?? []), (m) => {
+            if (Object.keys(m).includes('required')) {
+              return {
+                ...m,
+                required: checkNick,
+              };
+            }
+            return m;
+          })}
+        >
           {props?.children}
         </Form.Item>
       )}

@@ -11,7 +11,7 @@ import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
 import { delFolderByIds, getFolderList, delMemberByIds, memberList } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
-import { iconfontConfig, iconConfig } from '@/services/sugar.js';
+import { iconfontConfig, iconConfig, listCategories } from '@/services/sugar.js';
 import NewFolder from './newFolder';
 import {
   PlusSquareOutlined,
@@ -83,19 +83,6 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     });
     setAssetList(array);
   };
-  // const onFetchOptions = async () => {
-  // let deviceList = [], // 设备信息
-  // listTag = []; // 点位列表
-  // setLoading(true);
-  // const [res, res1] = await Promise.all([
-  // getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || null] }),
-  // listTagType(),
-  // ]);
-  // setLoading(false);
-  // if (res?.statusCode === HttpCode.SUCCESS) deviceList = res.data;
-  // if (res1?.statusCode === HttpCode.SUCCESS) listTag = res1.data;
-  // config.setTianrunObj({ deviceId: deviceList, tagName: listTag, isDraw: true });
-  // };
   useEffect(() => {
     onFetchConfig();
     feachFolder();
@@ -119,7 +106,10 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
 
   const feachPrimtiveList = async () => {
     setLoading(true);
-    const res = await getFolderList({ folderType: 'PRIMITIVES' });
+    const [res, res1] = await Promise.all([
+      getFolderList({ folderType: 'PRIMITIVES' }),
+      listCategories({ tableId: 18 }),
+    ]);
     setLoading(false);
     setPrimtiveActiveKey([]);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -128,12 +118,16 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       setPrimitiveList([]);
       Message.error(res?.message || '获取列表失败');
     }
+    if (res1?.statusCode === HttpCode.SUCCESS) {
+      config.setTianrunObj({ assetList: res1.treeList, isDraw: true });
+    }
   };
   const feachUnit = async () => {
     setLoading(true);
-    const [res1, res2] = await Promise.all([
+    const [res1, res2, res3] = await Promise.all([
       getFolderList({ folderType: 'PRIMITIVES' }),
       getFolderList({ folderType: 'UNIT' }),
+      listCategories({ tableId: 18 }),
     ]);
     setLoading(false);
     setPrimtiveActiveKey([]);
@@ -147,6 +141,9 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
       setUnitList(res2.dataList || []);
     } else {
       setUnitList([]);
+    }
+    if (res3?.statusCode === HttpCode.SUCCESS) {
+      config.setTianrunObj({ assetList: res3.treeList, isDraw: true });
     }
   };
 

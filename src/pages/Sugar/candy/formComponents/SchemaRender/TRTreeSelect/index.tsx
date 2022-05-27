@@ -10,6 +10,7 @@ import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
+import emitter from '#/utils/events.js';
 
 interface TRTreeSelectType extends Iprops {
   options?: optionsType[];
@@ -46,6 +47,7 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
     allowClear,
   } = props;
   const [treeData, setTreeData] = useState<optionsType[]>([]);
+  const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const isView = props.formContext === 'preview';
   useEffect(() => {
     getSelectData();
@@ -92,12 +94,28 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
     onChange?.(value);
   };
 
+  useEffect(() => {
+    emitter.addListener('linkage_checked', linkageCallback);
+    return () => {
+      emitter.removeListener('linkage_checked', linkageCallback);
+    };
+  }, []);
+
+  const linkageCallback = (emitId, value) => {
+    if (props?.otherAttribute?.emitId === emitId && props?.otherAttribute?.linkageChecked) {
+      setIsDisabled(value);
+      if (!value) {
+        props.form.resetFields([props.id]);
+      }
+    }
+  };
+
   return (
     <div className={isView ? styles.dis_select : null}>
       <TreeSelect
         {..._.omit(otherAttribute, ['rules', 'selectable'])}
         size={'small'}
-        disabled={isView}
+        disabled={isView ? isView : !isDisabled}
         style={{ width: '100%' }}
         value={value}
         dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}

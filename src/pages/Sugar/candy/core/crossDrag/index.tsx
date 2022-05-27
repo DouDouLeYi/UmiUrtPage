@@ -362,7 +362,7 @@ const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItem
   return penList;
 };
 
-const resolveCandyDrop = (
+const resolveCandyDrop = async (
   pens: AssemblyItemProps[],
   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
@@ -370,23 +370,46 @@ const resolveCandyDrop = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) => {
-  const canvas = getCanvas();
   //@ts-ignore
   const deepPens: AssemblyItemProps[] = deepClone(pens);
-
+  if (pens.length === 1) {
+    const pen = deepClone(pens[0]);
+    // @ts-ignore
+    const res: ImodalData = await modalRender.show({
+      column: pen.attributeList,
+      initialValue: { ...pen.initialValue, ...pen.data },
+      // @ts-ignore
+      staticParams: pen.staticParams,
+      // @ts-ignore
+      data: pen.data || {},
+    });
+    if (res?.index === 0) return;
+    const trPen = deepPens.map((v) => {
+      const pen = deepClone(v);
+      return {
+        ...pen,
+        data: res.data,
+      };
+    });
+    // @ts-ignore
+    movePen(trPen, x, y);
+  }
+};
+function movePen(pens: AssemblyItemProps[], x: number, y: number) {
+  const canvas = getCanvas();
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
-  const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-  const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  const maxX = Math.max(...deepPens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
-  const maxY = Math.max(...deepPens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const minX = Math.min(...pens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...pens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...pens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...pens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
   const cutomWidth = maxX - minX; // 计算组件宽度
   const cutomHeight = maxY - minY; // 计算组件高度
   const xOffset = minX - x; // 计算组件X轴偏移量
   const yOffset = minY - y; // 计算组件Y轴偏移量
 
-  const newPen = deepPens.map((o) => {
+  const newPen = pens.map((o) => {
     delete o.id;
     return {
       ...o,
@@ -398,4 +421,4 @@ const resolveCandyDrop = (
   });
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
-};
+}

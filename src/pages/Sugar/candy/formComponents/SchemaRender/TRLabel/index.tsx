@@ -3,7 +3,8 @@ import BaseComponent from '../BaseComponent';
 import styles from './index.less';
 import type { Iprops } from '../../helper';
 
-export const LabelComp = (props) => {
+// form 表单包裹组件
+const TRLabel = (props: Iprops) => {
   const { form, id = '' } = props;
   let valueStr = form?.getFieldValue(id) ?? '';
   if (props.formContext === 'preview') {
@@ -12,14 +13,9 @@ export const LabelComp = (props) => {
       valueStr = checkState ? '是' : '否';
     }
   }
-  return <div className={styles.text}>{valueStr ? valueStr : props.value ?? '-'}</div>;
-};
-
-// form 表单包裹组件
-const TRLabel = (props: Iprops) => {
   return (
     <BaseComponent {...props}>
-      <LabelComp {...props} />
+      <div className={styles.text}>{valueStr ? valueStr : props.value ?? '-'}</div>
     </BaseComponent>
   );
 };

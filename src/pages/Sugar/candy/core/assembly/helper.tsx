@@ -170,7 +170,9 @@ export const primitivesLayout = {
       type: 'switch',
       label: '是否建立设备台账',
       otherAttribute: {
+        linkageChecked: true,
         valuePropName: 'checked',
+        emitId: 'linkage_device_type',
       },
       defaultValue: true,
     },
@@ -178,7 +180,7 @@ export const primitivesLayout = {
       type: 'input',
       label: '位置编码',
       otherAttribute: {
-        rules: [{ required: false, message: '请输入位置编码' }, { whitespace: true }],
+        rules: [{ required: true, message: '请输入位置编码' }, { whitespace: true }],
         maxLength: 50,
       },
       id: 'locationCode',
@@ -190,29 +192,16 @@ export const primitivesLayout = {
       otherAttribute: {
         selectable: false,
         rules: [{ required: false, message: '请选择设备分类' }],
+        showSearch: true,
+        emitId: 'linkage_device_type',
+        linkageChecked: true,
       },
       id: 'equipmentClassification',
       defaultValue: true,
-      options: [
-        {
-          title: 'Node1',
-          value: '0-0',
-          children: [
-            {
-              title: 'Child Node1',
-              value: '0-0-1',
-            },
-            {
-              title: 'Child Node2',
-              value: '0-0-2',
-            },
-          ],
-        },
-        {
-          title: 'Node2',
-          value: '0-1',
-        },
-      ],
+      response: {
+        getGlobal: true,
+        dicUrl: 'assetList',
+      },
     },
   ],
 };

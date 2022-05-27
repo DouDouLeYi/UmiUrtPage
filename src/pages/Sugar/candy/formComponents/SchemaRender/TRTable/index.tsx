@@ -12,9 +12,9 @@ import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { SelectComp as TRSelect } from '../TRSelect';
 import { ColorComp as TRColor } from '../TRColor';
-import { LabelComp as TRLabel } from '../TRLabel';
+import TRText from '../TRText';
 import { ImgComp as TRImg } from '../TRImg';
-import { SwitchComp as TRSwitch } from '../TRSwitch';
+// import { SwitchComp as TRSwitch } from '../TRSwitch';
 import TRButton from '../TRButton';
 import BaseComponent from '../BaseComponent';
 import { config } from '@/pages/Sugar/helper';
@@ -81,7 +81,8 @@ const TRTable = (props: PropsType) => {
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
-    const deepPens = deepClone(pens)?.filter((item) => item.name !== '文本框');
+    //@ts-ignore
+    const deepPens = deepClone(pens)?.filter((item) => !item.noPrimitives);
     setDataList(deepPens);
     switch (response.staticParams.handleFunction) {
       case 'handleFunction':
@@ -133,15 +134,12 @@ const TRTable = (props: PropsType) => {
       case 'select':
         // @ts-ignore
         return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
-      case 'label':
+      case 'text':
         // @ts-ignore
-        return <TRLabel size="small" {...column} />;
+        return <TRText size="small" {...column} />;
       case 'img':
         // @ts-ignore
         return <TRImg size="small" {...column} />;
-      case 'switch':
-        // @ts-ignore
-        return <TRSwitch size="small" {...column} />;
       case 'button':
         const obj = Object.assign({}, column, {
           penData: dataList[key],
