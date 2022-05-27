@@ -7,20 +7,15 @@ import type { IPageProps } from './helper';
 import { PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
-const CandyLeftConfig = lazy(() => import('@/pages/Sugar/candy/components/candyLeftConfig'));
+const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 import { getDvaApp } from 'umi';
 import SugarHoc from '@/pages/Sugar/SugarHoc';
-
-interface RefObject<T> {
-  readonly current: T | null;
-  readonly feachFolder: () => void;
-}
 
 function CandyPackage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const [operationType, setOperationType] = useState<OPERATION_TYPE>();
   const config = useContext(ConfigContext);
-  const LeftConfigRef = useRef<RefObject<() => void>>();
+
   config.setContext('edit');
   // 禁用默认右键事件
   useEffect(() => {
@@ -45,9 +40,7 @@ function CandyPackage(props: IPageProps) {
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
-  const hanldeFolder = () => {
-    LeftConfigRef?.current?.feachFolder();
-  };
+  const hanldeFolder = () => {};
   if (!operationType) return null;
   return (
     <Spin spinning={loading}>
@@ -65,7 +58,7 @@ function CandyPackage(props: IPageProps) {
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <CandyLeftConfig ref={LeftConfigRef} operationType={operationType} />
+            <LeftConfig operationType={operationType} />
           </Suspense>
           <Container
             config={config}

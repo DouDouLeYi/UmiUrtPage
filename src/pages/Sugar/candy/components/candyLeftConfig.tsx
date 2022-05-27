@@ -1,7 +1,7 @@
 /*
  * @Author leecmm
  * @Date 2022-02-21 12:52:05
- * @FilePath /Users/yangli/topology-react/src/sugar/components/leftConfig.tsx
+ * @FilePath /Users/yangli/topology-react/src/sugar/components/index.tsx
  */
 import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
 import styles from './index.less';

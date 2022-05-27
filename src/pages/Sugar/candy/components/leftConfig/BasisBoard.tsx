@@ -1,0 +1,122 @@
+import type { PropsWithChildren } from 'react';
+import React, { useState } from 'react';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import _ from 'lodash';
+import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
+import { iconDianWang, iconfontConfig } from '@/services/sugar';
+import styles from '@/pages/Sugar/candy/components/index.less';
+import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
+import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
+import { useStaticState } from '#/utils/trHooks';
+
+export interface BasisBoardProps {
+  operationType: OPERATION_TYPE;
+}
+
+function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
+  const { operationType } = props;
+  const staticData = useStaticState({
+    filterList: {
+      [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwang', 'process'],
+      [OPERATION_TYPE.UNIT]: [],
+      [OPERATION_TYPE.DIAGRAM]: ['basis'],
+    },
+  });
+  const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
+  const [expandObj, setExpandObj] = useState<any>({ 天润电气组件: true, 常用组件: true });
+  React.useEffect(() => {
+    onFetchConfig();
+  }, []);
+  const onFetchConfig = async () => {
+    const iconConfig = await iconDianWang();
+    const fList = staticData.filterList[operationType] ?? [];
+    const array = assetList
+      .filter((m) => fList.includes(m.code))
+      .map((n: { name: string; code: string; list: any[] }) => {
+        if (iconConfig[n.code]) {
+          return {
+            ...n,
+            iconFamily: iconConfig[n.code].iconFamily,
+            list: iconfontConfig(iconConfig[n.code]).map((p) => {
+              if (operationType === OPERATION_TYPE.PRIMITIVES) {
+                return { ...p, data: { ...p.data, ...primitivesLayout } };
+              }
+              return p;
+            }),
+          };
+        }
+        if (operationType === OPERATION_TYPE.PRIMITIVES) {
+          return {
+            ...n,
+            list: n.list.map((p) => {
+              return { ...p, data: { ...p.data, ...primitivesLayout } };
+            }),
+          };
+        }
+        if ([OPERATION_TYPE.DIAGRAM].includes(operationType) && n.code === 'tianrun') {
+          n.list.forEach((v) => {
+            v.data.attributeList = v.data.attributeList.map((n) => {
+              if (['deviceId', 'tagName'].includes(n.id)) {
+                return {
+                  ...n,
+                  type: 'select',
+                };
+              }
+              return n;
+            });
+          });
+          return n;
+        }
+        return n;
+      });
+    setAssetList(array);
+  };
+  const onExpandClick = (name: string, isOpen: boolean) => {
+    setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
+  };
+
+  return (
+    <div className={styles.ly_left_render}>
+      {assetList.map((m) => {
+        const isExpand = expandObj[m.name] ?? false;
+        return (
+          <div className={styles.ly_left_render_group} key={m.name}>
+            <div
+              className={styles.ly_left_render_group_header}
+              onClick={() => {
+                onExpandClick(m.name, isExpand);
+              }}
+            >
+              <i className="iconfont icon-cube" />
+              <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
+              <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
+            </div>
+            <div className={styles.ly_left_render_group_list}>
+              {true === isExpand
+                ? m?.list.map((n: AssemblyItemProps) => {
+                    return (
+                      <div
+                        key={n.icon}
+                        // @ts-ignore
+                        {...dragEventResolve(n)}
+                        className={styles.ly_left_render_group_list_item}
+                      >
+                        <i
+                          className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
+                          title={n.name}
+                        />
+                      </div>
+                    );
+                  })
+                : null}
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ height: '60px' }} />
+    </div>
+  );
+}
+
+export default React.memo(BasisBoard);

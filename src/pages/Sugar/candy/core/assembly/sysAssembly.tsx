@@ -4,11 +4,13 @@ import TianRunList from './tianrun';
 const SysAssems = [
   {
     name: '天润电气组件',
+    code: 'tianrun',
     expand: true,
     list: [],
   },
   {
     name: '常用组件',
+    code: 'basis',
     expand: true,
     list: [
       {
@@ -78,14 +80,17 @@ const SysAssems = [
   },
   {
     name: '电气工程常用字母和字符',
+    code: 'dianqi',
     list: [],
   },
   {
     name: '国家电网常用字母和字符',
+    code: 'dianwang',
     list: [],
   },
   {
     name: '流程图',
+    code: 'process',
     expand: true,
     list: [
       {

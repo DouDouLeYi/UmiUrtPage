@@ -96,7 +96,7 @@ export const toolsHelper: toolsHelperProps = {
 /**
  * @description: 公用配置
  * tabel 中 name & code  单独表单中 label & value
- * src/pages/Sugar/candy/components/leftConfig.tsx:有特殊处理
+ * src/pages/Sugar/candy/components/index.tsx:有特殊处理
  */
 export const commonAttr = [
   {

@@ -1,0 +1,75 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 12:52:05
+ * @FilePath /Users/yangli/topology-react/src/sugar/components/index.tsx
+ */
+import React from 'react';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { useStaticState, useTRState } from '#/utils/trHooks';
+import styles from '@/pages/Sugar/candy/components/index.less';
+import { listCategories } from '@/services/sugar.js';
+import { Tabs } from 'antd';
+import BasisBoard from './BasisBoard';
+import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
+import { HttpCode } from '#/utils/contacts';
+import Message from '#/components/Message';
+
+interface ILeftConfigProps {
+  operationType: OPERATION_TYPE;
+}
+
+function Index(props: ILeftConfigProps) {
+  const { operationType } = props;
+  const staticData = useStaticState({
+    operationTabs: {
+      [OPERATION_TYPE.PRIMITIVES]: [
+        { code: 'basis', label: '系统组件' },
+        { code: 'primitives', label: '我的图元' },
+      ],
+      [OPERATION_TYPE.UNIT]: [
+        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元' },
+        { code: OPERATION_TYPE.UNIT, label: '我的单元' },
+      ],
+      [OPERATION_TYPE.DIAGRAM]: [
+        { code: 'basis', label: '系统组件' },
+        { code: OPERATION_TYPE.UNIT, label: '我的单元' },
+      ],
+    },
+  });
+  const [state, setState] = useTRState({
+    categoryList: [],
+  });
+  React.useEffect(() => {
+    onFetchData();
+  }, []);
+  const onFetchData = async () => {
+    const res = await listCategories({ tableId: 18 });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setState({ categoryList: res?.treeList ?? [] });
+    } else {
+      Message.error(res?.message || '获取数据失败');
+    }
+  };
+  const arrayTabs = staticData.operationTabs[operationType] ?? [];
+  if (arrayTabs.length == 0) return null;
+  const paneRender = (code: string) => {
+    if (code === 'basis') {
+      return <BasisBoard operationType={operationType} />;
+    }
+    // @ts-ignore
+    return <PrimitivesOrUnitBasisBoard code={code} categoryList={state.categoryList} />;
+  };
+  return (
+    <Tabs className={styles.baseTabs}>
+      {arrayTabs.map((n) => {
+        return (
+          <Tabs.TabPane tab={n.label} key={n.code}>
+            {paneRender(n.code)}
+          </Tabs.TabPane>
+        );
+      })}
+    </Tabs>
+  );
+}
+
+export default Index;
