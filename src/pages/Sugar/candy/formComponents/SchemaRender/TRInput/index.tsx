@@ -16,6 +16,7 @@ const TRInput = (props: Iprops) => {
   }
   const { otherAttribute = {}, label, otherParams } = props;
   const onShowModal = async () => {
+    if (otherParams?.showModal === undefined) return;
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal);
     if (res.index === 1) {
