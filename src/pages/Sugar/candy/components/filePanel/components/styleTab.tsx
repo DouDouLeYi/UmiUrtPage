@@ -225,15 +225,15 @@ const iconData = [
   },
 ];
 
-const iconFontData = [
-  {
-    title: '字体图标',
-    type: 'iconFont',
-    span: 12,
-    id: 'icon',
-    noWrap: true,
-  },
-];
+// const iconFontData = [
+//   {
+//     title: '字体图标',
+//     type: 'iconFont',
+//     span: 12,
+//     id: 'icon',
+//     noWrap: true,
+//   },
+// ];
 const panel = [
   {
     title: '位置大小',
@@ -252,10 +252,10 @@ const panel = [
     title: '样式',
     data: styleData,
   },
-  {
-    title: '字体图标',
-    data: iconFontData,
-  },
+  // {
+  //   title: '字体图标',
+  //   data: iconFontData,
+  // },
 ];
 export default function StyleTab(props: PropsWithChildren<PanelProps>) {
   const [pen, setPen] = useState<Pen>({});

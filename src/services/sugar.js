@@ -1,4 +1,4 @@
-import request from '#/utils/request';
+import request, { cacheRequest } from '#/utils/request';
 import { s8 } from '@topology/core';
 import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { HttpCode } from '#/utils/contacts';
@@ -6167,33 +6167,6 @@ const dianqiIcon = [
   },
 ];
 
-export const iconConfig = {
-  dianqi: {
-    icon: 'dianqi-',
-    iconFamily: 'dq',
-    arr: dianqiIcon,
-  },
-  dianwang: {
-    icon: 'dianwang-',
-    iconFamily: 'dw',
-    arr: dianwangIcon,
-  },
-};
-
-export function getIcon() {
-  let arr = [];
-  Object.keys(iconConfig).forEach((key) => {
-    iconConfig[key].arr.forEach((n) => {
-      arr.push({
-        unicode: n.unicode_decimal,
-        class: `${iconConfig[key].iconFamily} ${iconConfig[key].icon}${n.font_class || n.name}`,
-        iconFamily: iconConfig[key].iconFamily,
-      });
-    });
-  });
-  return arr;
-}
-
 export function iconfontConfig(obj) {
   return obj.arr.map((m) => {
     return {
@@ -6495,5 +6468,15 @@ export async function memberList(data) {
   return request(`/bff-eam/memberList`, {
     method: 'POST',
     data,
+  });
+}
+
+export async function iconDianWang() {
+  return new Promise(async (resolve) => {
+    let res = await cacheRequest('/bff-eam/combination/icon', {
+      method: 'GET',
+      ttl: 86400000,
+    });
+    return resolve(res?.data ?? {});
   });
 }

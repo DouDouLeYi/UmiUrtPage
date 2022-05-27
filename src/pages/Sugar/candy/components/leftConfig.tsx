@@ -9,9 +9,14 @@ import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
-import { getFolder, removeFolder, removeCutom } from '@/services/sugar.js';
+import {
+  getFolder,
+  removeFolder,
+  removeCutom,
+  iconDianWang,
+  iconfontConfig,
+} from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
-import { iconfontConfig, iconConfig } from '@/services/sugar.js';
 import NewFolder from './newFolder';
 import {
   PlusSquareOutlined,
@@ -55,6 +60,7 @@ function LeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
   });
   const onFetchConfig = async () => {
     if (props?.state?.deptNum) await onFetchOptions();
+    const iconConfig = await iconDianWang();
     const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {

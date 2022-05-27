@@ -11,7 +11,7 @@ import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Tabs, Collapse, Tooltip, Popconfirm, Spin } from 'antd';
 import { delFolderByIds, getFolderList, delMemberByIds, memberList } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
-import { iconfontConfig, iconConfig } from '@/services/sugar.js';
+import { iconfontConfig, iconDianWang } from '@/services/sugar.js';
 import NewFolder from './newFolder';
 import {
   PlusSquareOutlined,
@@ -54,6 +54,7 @@ function CandyLeftConfig(props: ILeftConfigPorops, ref: React.Ref<any>) {
     };
   });
   const onFetchConfig = async () => {
+    const iconConfig = await iconDianWang();
     const array = assetList.map((n: { name: string; list: any[] }) => {
       if (n.name === '电气工程常用字母和字符') {
         return {
