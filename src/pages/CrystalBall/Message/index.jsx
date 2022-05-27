@@ -42,7 +42,7 @@ export default class Message extends Component {
         {
           img: 'windSpeed',
           title: '风速',
-          value: res?.data?.windSpeed || '-',
+          value: res?.data?.windSpeed || '-111',
           unit: 'm/s',
         },
         {
@@ -109,7 +109,7 @@ export default class Message extends Component {
       this.setState({
         weatherLoading: false,
       });
-      meteorologicalModal.show(res?.data, weatherData, nowTime);
+      meteorologicalModal.show(res, weatherData, nowTime);
     }
   };
   _onShowAssetMessageModal = async (isMonitor) => {
@@ -166,22 +166,27 @@ export default class Message extends Component {
         { title: '组串监测数据', icon: 'groupString', data: data.zcMonitorMessage || {} },
       ];
     } else {
+      let obj = {};
+      data?.dataList &&
+        data?.dataList[0]?.deptDataList?.forEach((d) => {
+          obj[d?.label] = d?.value;
+        });
       result.child = [
         {
           title: '设备基本信息',
           icon: 'basicMsg',
           data: {
-            设备编码: data.assetNum || '-',
-            设备大类: data.bigclass || '-',
-            设备名称: data.assetName || '-',
-            设备中类: data.midclass || '-',
-            设备型号: data.windModle || '-',
-            设备小类: data.smaclass || '-',
-            出厂日期: data.productTime || '-',
-            搬运日期: data.prodata || '-',
-            生产厂家: data.manufacturer || '-',
-            间隔单元: data.unit || '-',
-            出厂编号: data.factoryNumber || '-',
+            设备编码: obj?.assetnum || '-',
+            设备大类: obj?.bigclass || '-',
+            设备名称: obj?.descdescription || '-',
+            设备中类: obj?.midclass || '-',
+            设备型号: obj?.unittype || '-',
+            设备小类: obj?.smaclass || '-',
+            出厂日期: obj?.productTime || '-',
+            搬运日期: obj?.prodata || '-',
+            生产厂家: obj?.manufacturer || '-',
+            间隔单元: obj?.unit || '-',
+            出厂编号: obj?.nccbh || '-',
           },
         },
         { title: '设备专有参数', icon: 'properParams', data: data.properParams || {} },
