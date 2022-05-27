@@ -767,6 +767,7 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
             {
               name: '文本框',
               icon: 'icon-text',
+              memberType: OPERATION_TYPE.UNIT,
               data: {
                 text: '天润',
                 rect: {
@@ -777,8 +778,18 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                 name: '文本框',
                 initialValue: {
                   device: 1,
+                  marker: 1,
                 },
                 attributeList: [
+                  // {
+                  //   type: 'input',
+                  //   label: '隐藏标识',
+                  //   id: 'marker',
+                  //   span: 24,
+                  //   otherAttribute: {
+                  //     hidden: true,
+                  //   },
+                  // },
                   {
                     span: 24,
                     id: 'device',
@@ -799,10 +810,6 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                     ],
                   },
                   {
-                    span: 24,
-                    type: 'divider',
-                  },
-                  {
                     type: 'input',
                     label: '设备名称',
                     id: 'deviceName',
@@ -819,7 +826,7 @@ const Candy = (operationType: OPERATION_TYPE | undefined) => {
                   {
                     type: 'input',
                     label: '关联组件',
-                    id: 'associatedComponents',
+                    id: 'linkedDevice',
                     span: 12,
                     otherAttribute: {
                       rules: [{ required: true, message: '请选择关联组件' }],

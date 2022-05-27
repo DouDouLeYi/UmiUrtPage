@@ -72,7 +72,9 @@ export default function CandyHeader(props: IHeaderProps) {
     });
     formData.append('pens', JSON.stringify(newPens));
     formData.append('memberName', coutomRes.memberName);
+    handleLoading(true);
     const request = await memberAddOrUpdate(formData);
+    handleLoading(false);
     if (request?.statusCode === HttpCode.SUCCESS) {
       tMessage.success('保存成功');
       props?.hanldeFolder?.();

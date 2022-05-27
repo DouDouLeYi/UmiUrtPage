@@ -144,7 +144,7 @@ export const containerDragResolve = () => {
       const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
       if (currentDrag) {
         if ((currentDrag?.memberType as OPERATION_TYPE) in OPERATION_TYPE) {
-          resolveCandyDrop(JSON.parse(currentDrag?.pens) || [], e, offsetX, offsetY);
+          resolveCandyDrop(currentDrag, e, offsetX, offsetY);
         } else {
           if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
             return tMessage.error('改组件不能作为组合组件使用');
@@ -363,36 +363,75 @@ const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItem
 };
 
 const resolveCandyDrop = async (
-  pens: AssemblyItemProps[],
+  item,
   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
   y: number,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) => {
-  //@ts-ignore
-  const deepPens: AssemblyItemProps[] = deepClone(pens);
-  if (pens.length === 1) {
-    const pen = deepClone(pens[0]);
-    // @ts-ignore
-    const res: ImodalData = await modalRender.show({
-      column: pen.attributeList,
-      initialValue: { ...pen.initialValue, ...pen.data },
+  if (item.pens) {
+    //@ts-ignore
+    const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+    if (deepPens.length === 1) {
+      const pen = deepClone(deepPens[0]);
       // @ts-ignore
-      staticParams: pen.staticParams,
+      const res: ImodalData = await modalRender.show({
+        column: pen.attributeList,
+        initialValue: { ...pen.initialValue, ...pen.data },
+        // @ts-ignore
+        staticParams: pen.staticParams,
+        // @ts-ignore
+        data: pen.data || {},
+      });
+      if (res?.index === 0) return;
+      const trPen = deepPens.map((v) => {
+        const pen = deepClone(v);
+        return {
+          ...pen,
+          data: res.data,
+        };
+      });
       // @ts-ignore
-      data: pen.data || {},
-    });
-    if (res?.index === 0) return;
-    const trPen = deepPens.map((v) => {
-      const pen = deepClone(v);
-      return {
-        ...pen,
-        data: res.data,
-      };
-    });
+      movePen(trPen, x, y);
+    }
+  } else {
+    const canvas = getCanvas();
+    const { width = 100, height = 100 } = item.data.rect;
     // @ts-ignore
-    movePen(trPen, x, y);
+    const { attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
+    let obj = {};
+    if (attributeList.length > 0) {
+      // @ts-ignore
+      const res: ImodalData = await modalRender.show({
+        column: attributeList,
+        initialValue: initialValue,
+        staticParams: staticParams,
+        span,
+        otherParams: {
+          title: item?.name,
+        },
+      });
+      if (res?.index === 0) return;
+      // @ts-ignore
+      obj = { ...(res?.data || {}) };
+    }
+
+    const trPen = deepClone({
+      ..._.omit(item.data),
+      width: width * config.currentScale,
+      height: height * config.currentScale,
+      x: x - (width * config.currentScale) / 2,
+      y: y - (height * config.currentScale) / 2,
+      ...(item.data?.staticParams ?? {}),
+      data: {
+        ...obj,
+      },
+      // @ts-ignore
+      text: obj.device === 1 ? obj.deviceName : obj.linkedDevice,
+    });
+    //@ts-ignore
+    canvas?.addPen(trPen);
   }
 };
 function movePen(pens: AssemblyItemProps[], x: number, y: number) {

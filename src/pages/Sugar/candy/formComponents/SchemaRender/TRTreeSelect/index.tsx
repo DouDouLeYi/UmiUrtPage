@@ -47,7 +47,7 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
     allowClear,
   } = props;
   const [treeData, setTreeData] = useState<optionsType[]>([]);
-  const [isDisabled, setIsDisabled] = useState<boolean>(false);
+  const [isDisabled, setIsDisabled] = useState<boolean>(true);
   const isView = props.formContext === 'preview';
   useEffect(() => {
     getSelectData();
@@ -104,9 +104,6 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
   const linkageCallback = (emitId, value) => {
     if (props?.otherAttribute?.emitId === emitId && props?.otherAttribute?.linkageChecked) {
       setIsDisabled(value);
-      if (!value) {
-        props.form.resetFields([props.id]);
-      }
     }
   };
 
