@@ -37,3 +37,10 @@ export async function peakValleyTimeControlApi(params) {
     data: params,
   });
 }
+
+//获取操作记录
+export async function getRecordHistoryApi(params) {
+  return request(`/energystorage/issueRecord/listIssueRecords/${params}`, {
+    method: 'POST',
+  });
+}

@@ -1,0 +1,214 @@
+@bgColor: #272829;
+.historyContainer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  .header {
+    margin: 20px 0;
+  }
+  .select_icon {
+    position: absolute;
+    top: 2px;
+    z-index: 1;
+    display: inline-block;
+    width: 8px;
+    height: 5px;
+    background: url('~@/assets/img/control/icon_solid_select.png') no-repeat;
+    background-size: 100% 100%;
+  }
+  .content {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    .timeTableContainer {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      height: 100%;
+      padding: 20px;
+      background-color: #222528;
+      border-radius: 5px;
+      .content_parmars {
+        width: 100%;
+        margin-bottom: 15px;
+        color: white;
+        font-weight: 600;
+        font-size: 18px;
+      }
+      .timeTable {
+        display: flex;
+        flex-direction: row;
+        flex-grow: 1;
+        width: 100%;
+        .timeintervalContanier {
+          display: flex;
+          flex: 1;
+          overflow-x: auto;
+          -webkit-box-flex: 1;
+        }
+        .timeintervalContanier::-webkit-scrollbar {
+          /* 滚动条整体样式 */
+          width: 6px; /* 高宽分别对应横竖滚动条的尺寸 */
+          height: 6px;
+        }
+        .timeintervalContanier::-webkit-scrollbar-thumb {
+          height: 46px;
+          background: #535353;
+
+          /* 滚动条里面小方块 */
+          border-radius: 5px;
+        }
+        .timeintervalContanier::-webkit-scrollbar-track {
+          padding-left: 10px !important;
+          background: @bgColor !important;
+          //border-radius: 10px;
+        }
+      }
+    }
+    .history {
+      width: 336px;
+      height: 100%;
+      margin-left: 20px;
+      padding: 20px;
+      background-color: #222528;
+      border-radius: 5px;
+      .history_title {
+        width: 100%;
+        margin-bottom: 15px;
+        color: white;
+        font-weight: 600;
+        font-size: 18px;
+      }
+      .dotContainer {
+        position: absolute;
+        top: -8px;
+        left: -6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background-color: #6c717a;
+        border-radius: 50%;
+        .dot {
+          width: 8px;
+          height: 8px;
+          background-color: #fff;
+          border-radius: 50%;
+        }
+      }
+      .timeLine_item {
+        .timeLine_item_heade {
+          font-size: 12px;
+        }
+        .oneRecord {
+          width: 260px;
+          height: 70px;
+          margin-top: 15px;
+          padding: 15px;
+          border: 1px solid #9da0a6;
+          border-radius: 5px;
+          .oneRecord_name {
+            width: 100%;
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+            line-height: 17px;
+          }
+          .oneRecord_recordTime {
+            color: #ced0d3;
+            font-weight: 400;
+            font-size: 12px;
+            line-height: 22px;
+          }
+          .oneRecord_play {
+            margin-left: 10px;
+            color: #fff;
+            font-weight: 400;
+            font-size: 12px;
+          }
+        }
+        .checkOne {
+          background-color: rgba(24, 160, 251, 0.1);
+          border: 1px solid #18a0fb;
+        }
+      }
+      :global {
+        .ant-timeline-item-head {
+          position: absolute;
+          width: 8px;
+          height: 8px;
+          border: 1px solid #949494;
+          border-radius: 100px;
+        }
+        .ant-timeline-item-tail {
+          position: absolute;
+          top: 8px;
+          left: 3.5px;
+          height: calc(100% - 8px);
+          border-left: 1px solid #949494;
+        }
+        .ant-timeline-item-last {
+          padding-bottom: 0 !important;
+          .ant-timeline-item-tail {
+            display: block;
+          }
+          .ant-timeline-item-content {
+            min-height: 18px;
+          }
+        }
+      }
+    }
+  }
+  :global {
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+      border-radius: 5px !important;
+    }
+    .ant-select {
+      .ant-select-arrow {
+        right: 15;
+        z-index: 19 !important;
+      }
+    }
+  }
+}
+
+.select_container {
+  :global {
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: #fff !important;
+      background-color: #18a0fb !important;
+    }
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: #18a0fb !important;
+      .ant-select-item-option-active {
+        background: #18a0fb !important;
+        .ant-select-item-option-content {
+          color: white !important;
+        }
+      }
+    }
+    .ant-select-item-option-active {
+      background-color: #18a0fb;
+    }
+  }
+}
+.loading {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.nodata {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}

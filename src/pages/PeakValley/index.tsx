@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button, Select, Space, message, Spin } from 'antd';
 import SettingParmars from './components/SettingParmars';
 import InstructionsModal from './components/InstructionsModal';
+import OperationHistory from './components/OperationHistoryModal';
 // @ts-ignore
 import { CaretDownOutlined } from '#/utils/antdIcons';
 import type { stationListType, facilityType } from './helper';
@@ -19,7 +20,8 @@ const PeakValley: React.FC = () => {
   const [selectChilren, setSelectChlidren] = useState<facilityType[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [staionLoading, setStaionLoading] = useState<boolean>(false);
-  const [assetNum, setAssetNum] = useState<string>();
+  const [assetNum, setAssetNum] = useState<string>('');
+  const [stationCode, setStationCode] = useState<string>('');
   const [refresh, setRefresh] = useState<object>({});
   const [allTimeListData, setAllTimeListData] = useState<{
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
@@ -36,6 +38,7 @@ const PeakValley: React.FC = () => {
       setStaionLoading(false);
       if (statusCode === HttpCode.SUCCESS) {
         setStationList(dataList);
+        setStationCode(dataList[0].deptNum);
         const { assetList = [] } = dataList[0];
         setSelectChlidren(assetList);
         if (assetList.length > 0) {
@@ -56,7 +59,9 @@ const PeakValley: React.FC = () => {
   };
 
   useEffect(() => {
-    getList(assetNum);
+    if (assetNum !== '') {
+      getList(assetNum);
+    }
   }, [refresh]);
 
   const getList = async (parmars) => {
@@ -76,6 +81,7 @@ const PeakValley: React.FC = () => {
   };
   const stationChange = (val: string) => {
     setLoading(true);
+    setStationCode(val);
     const { assetList = [] } = stationList.filter((item) => item.deptNum === val)[0];
     if (assetList.length > 0) {
       setAssetNum(assetList[0].assetNum);
@@ -163,7 +169,30 @@ const PeakValley: React.FC = () => {
           ))}
         </Space>
         <Space>
-          {/* <Button style={{ color: '#18A0FB', border: '#18A0FB 1px solid' }}>操作记录</Button> */}
+          <Button
+            style={
+              buttonDisabled()
+                ? {
+                    color: '#6C717A',
+                    border: '#6C717A 1px solid',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '5px',
+                  }
+                : { color: '#ffffff', border: '#6C717A 1px solid', borderRadius: '5px' }
+            }
+            disabled={buttonDisabled()}
+            onClick={() => {
+              OperationHistory.show({
+                stationList,
+                stationCode,
+                allTimeListData,
+                selectChilren,
+                assetNum,
+              });
+            }}
+          >
+            操作记录
+          </Button>
           <Button
             type="primary"
             style={
