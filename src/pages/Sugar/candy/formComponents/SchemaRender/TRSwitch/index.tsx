@@ -12,13 +12,13 @@ const TRSwitch = (props: Iprops) => {
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
-  useUpdateEffect(() => {
+  useEffect(() => {
     const _v = form?.getFieldValue(id) ?? '';
     if (otherAttribute?.linkageChecked) {
       emitter.emit('linkage_checked', otherAttribute.emitId, _v);
       emitter.emit('isRequired', otherAttribute.emitId, _v);
     }
-  }, []);
+  }, [props]);
   const handleChange = (checked: boolean) => {
     if (otherAttribute?.linkageChecked) {
       emitter.emit('linkage_checked', otherAttribute.emitId, checked);

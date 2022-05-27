@@ -8,7 +8,6 @@ import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -21,6 +20,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [dataStr, setDataStr] = React.useState<string>('');
   const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
   const [tagsValue, setTagValue] = React.useState<any>('');
+  const [__, setReFresh] = React.useState(1);
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -55,11 +55,22 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
-      props.config
-        .getTopology()
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
         // @ts-ignore
-        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...res.data } });
+        data: { ...activePen.data, ...res.data },
+        //  @ts-ignore
+        text: activePen.initialValue.marker
+          ? // @ts-ignore
+            res.data.device === 1
+            ? //  @ts-ignore
+              res.data.deviceName
+            : // @ts-ignore
+              res.data.linkedDevice
+          : activePen.text,
+      });
       props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
     }
   };
   const dateRender = () => {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
-import { Modal, Form, Input } from 'antd';
+import { Modal, Form, Input, Button } from 'antd';
 import { addOrUpdate } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import Message from '#/components/Message/index.jsx';
@@ -29,6 +29,7 @@ enum FOLDER_TRANSLATE {
 function NewFolder(props: IProps & IFolder) {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     setVisible(true);
   }, []);
@@ -36,7 +37,9 @@ function NewFolder(props: IProps & IFolder) {
     const values = await form.validateFields();
     switch (props.folderType) {
       case FOLDER_TYPE.ADD_FOLDER:
+        setLoading(true);
         const res = await addOrUpdate({ folderName: values.name, folderType: props.memberType });
+        setLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
           setVisible(false);
           props.onPress({ index: 1, ...values });
@@ -67,7 +70,6 @@ function NewFolder(props: IProps & IFolder) {
       </div>
     );
   };
-
   return (
     <Modal
       title={titleNode()}
@@ -75,12 +77,18 @@ function NewFolder(props: IProps & IFolder) {
       width="412px"
       wrapClassName={styles.newFolder}
       footer={[
-        <a key="back" onClick={handleCancel} className={styles.back}>
+        <Button key="back" onClick={handleCancel} className={styles.back}>
           取消
-        </a>,
-        <a key="submit" type="primary" onClick={handleOk} className={styles.submit}>
+        </Button>,
+        <Button
+          key="submit"
+          type="primary"
+          onClick={handleOk}
+          loading={loading}
+          className={styles.submit}
+        >
           保存
-        </a>,
+        </Button>,
       ]}
     >
       <Form
