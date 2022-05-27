@@ -43,6 +43,7 @@ export class UserConfig {
       this.current = ref;
       this.onRegisterTopology();
       this.onInitTopologyData(pens);
+      this.topology.lock(1);
     }
   }
   onDestroyTopology() {
@@ -50,6 +51,9 @@ export class UserConfig {
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
+  }
+  onClearTopology() {
+    this.topology?.clear();
   }
   // 注册
   onRegisterTopology = () => {

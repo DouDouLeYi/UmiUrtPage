@@ -9,7 +9,6 @@ import { memberAddOrUpdate } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
-import alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
 import { deepClone } from '@topology/core';
 import _ from 'lodash';

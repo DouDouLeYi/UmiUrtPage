@@ -4,13 +4,18 @@ import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 
-const TRSwitch = (props: Iprops) => {
+export const SwitchComp = (props: Iprops) => {
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
+  return <Switch size={'small'} />;
+};
+
+// form 表单包裹组件
+const TRSwitch = (props: Iprops) => {
   return (
     <BaseComponent {...props}>
-      <Switch size={'small'} />
+      <SwitchComp {...props} />
     </BaseComponent>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
+import React, { useContext, useEffect, useState, useRef, Suspense, lazy } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
