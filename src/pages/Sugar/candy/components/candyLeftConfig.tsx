@@ -27,7 +27,7 @@ import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import _ from 'lodash';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
-import { imageUrlPrefix } from '#/utils/utils';
+import { imageUrlPrefix } from '@/utils/utils';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
