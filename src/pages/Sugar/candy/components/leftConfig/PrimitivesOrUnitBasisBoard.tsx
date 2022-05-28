@@ -14,10 +14,10 @@ import {
   memberAddOrUpdate,
 } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts';
-import { DeleteOutlined, PlusSquareOutlined, EditOutlined } from '#/utils/antdIcons';
+import { DeleteOutlined, PlusSquareOutlined, EditOutlined, FormOutlined } from '#/utils/antdIcons';
 import { useDebounceFn } from 'ahooks';
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
-import { FOLDER_TYPE, fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
+import { FOLDER_TYPE, fileTempData, saveFileTempData, config } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
@@ -54,7 +54,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   });
   React.useEffect(() => {
     emitter.addListener('TRMemberSave', onMemberSave);
-    onFetchFolderData();
+    onFetchFolderData(true);
     return () => {
       emitter.removeListener('TRMemberSave', onMemberSave);
     };
@@ -65,6 +65,8 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     let res: any = await NewFolder.show({
       title: '图元',
       name: 'memberName',
+      // @ts-ignore
+      memberName: fileTempData?.memberObj?.memberName,
       // @ts-ignore
       folderType: fileTempData?.memberObj ? FOLDER_TYPE.ADD_FOLDER : FOLDER_TYPE.EDIT_CUSTOM,
     });
@@ -92,53 +94,66 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
       // @ts-ignore
-      await onFetchMemberList(fileTempData?.currentId);
+      onFetchMemberList(fileTempData?.currentId);
       saveFileTempData(undefined);
+      config.topology?.delete(config.topology?.store?.data?.pens || [], true);
+      config.topology?.clear();
+      config.topology?.render(Infinity);
     } else {
       message.error(res?.message ?? '保存失败');
     }
   };
-  const onFetchFolderData = async () => {
+  const onFetchFolderData = async (isFist) => {
     setState({ isLoading: true });
     const res = await getFolderList({ folderType: code });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({ dataList: res.dataList ?? [], isLoading: false });
+      if (isFist && res.dataList[0].id) {
+        onFetchMemberList(res.dataList[0].id, { expandObj: { [res.dataList[0].id]: true } });
+      }
     } else {
       setState({ isLoading: false });
       message.error(res?.message ?? '请求失败');
     }
   };
-  const onCreatFolder = useDebounceFn(async (obj = {}) => {
-    const res: any = await NewFolder.show({
-      title: '新建',
-      name: 'folderName',
-      folderType: FOLDER_TYPE.ADD_FOLDER,
-      memberType: code,
-      ...obj,
-    });
-    if (res.index === 1) {
-      await onAddOrUpdateFile(Object.assign(obj, res.data ?? {}));
-    }
-  });
+  const onCreatFolder = useDebounceFn(
+    async (obj = {}) => {
+      const res: any = await NewFolder.show({
+        title: '新建',
+        name: 'folderName',
+        folderType: FOLDER_TYPE.ADD_FOLDER,
+        memberType: code,
+        ...obj,
+      });
+      if (res.index === 1) {
+        onAddOrUpdateFile(Object.assign(obj, res.data ?? {}));
+      }
+    },
+    { leading: true, trailing: false },
+  );
   const onAddOrUpdateFile = async (param) => {
     const res = await addOrUpdate({ ...param, folderType: code });
     if (res?.statusCode === HttpCode.SUCCESS) {
       message.success(param.id ? '修改成功' : '新建成功');
-      await onFetchFolderData();
+      onFetchFolderData();
     } else {
       message.error(res?.message ?? (param.id ? '修改失败' : '新建失败'));
     }
   };
-  const deleteFolder = async (delIds) => {
-    const res = await delFolderByIds({ delIds });
+  const deleteFolder = async (delIds, parentId) => {
+    const res = parentId ? await delMemberByIds({ delIds }) : await delFolderByIds({ delIds });
     if (res?.statusCode === HttpCode.SUCCESS) {
       message.success('删除成功');
-      await onFetchFolderData();
+      if (parentId) {
+        onFetchMemberList(parentId);
+      } else {
+        onFetchFolderData();
+      }
     } else {
       message.error(res?.message ?? '删除失败');
     }
   };
-  const onFetchMemberList = async (parentId, other) => {
+  const onFetchMemberList = async (parentId, other = {}) => {
     setState({ isLoading: true });
     const res = await memberList({ memberType: code, parentId });
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -150,16 +165,21 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       message.error(res?.message ?? '获取组件失败');
     }
   };
-  const onCreateMember = async (currentId) => {
+  const onCreateOrUpdateMember = async (currentId, member) => {
     if (config.topology?.hasView()) {
       const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
       if ((obj as any).index === 0) return;
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     config.topology?.clear();
-    config.topology?.render(Infinity);
+    setTimeout(() => {
+      if (member) {
+        config.topology?.addPens(deepClone(JSON.parse(member.pens)));
+      }
+      config.topology?.render(Infinity);
+    }, 200);
     staticState.currentId = currentId;
-    saveFileTempData({ code, currentId });
+    saveFileTempData({ code, currentId, memberObj: member });
   };
   return (
     <Spin spinning={state.isLoading}>
@@ -177,6 +197,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
         ) : null}
         {state.dataList.map((m) => {
           const isExpand = state.expandObj[m.id] ?? false;
+          const list = isExpand ? state.memberObj[m.id] ?? [] : [];
           return (
             <div className={styles.ly_left_render_group} key={m.id}>
               <div
@@ -216,7 +237,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         }}
                         onClick={async (e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
-                          await onCreateMember(m.id);
+                          await onCreateOrUpdateMember(m.id);
                         }}
                       />
                     </Tooltip>
@@ -226,7 +247,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         title="删除后目录下组件将不显示,确定删除吗？"
                         onConfirm={async (e) => {
                           (e as any).stopPropagation();
-                          await deleteFolder([m.id]);
+                          deleteFolder([m.id]);
                         }}
                         onCancel={(e) => {
                           (e as any).stopPropagation();
@@ -244,6 +265,57 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                 ) : null}
                 <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
               </div>
+              {isExpand ? (
+                <div className={styles.custom_tabPane_group_list}>
+                  {list.map((member) => {
+                    return (
+                      <div
+                        key={`Panel-${member.id}`}
+                        className={styles.custom_tabPane_group_list_item}
+                      >
+                        <div className={styles.custom_tabPane_group_list_item_container}>
+                          <div
+                            className={styles.custom_tabPane_group_list_item_container_img}
+                            style={{ backgroundImage: `url(${imageUrlPrefix(member.fileId)})` }}
+                            {...(isEdit ? {} : dragEventResolve(member))}
+                          />
+                        </div>
+                        {isEdit ? (
+                          <div className={styles.custom_tabPane_group_list_item_icons}>
+                            <Tooltip title="修改组件">
+                              <FormOutlined
+                                style={{
+                                  paddingLeft: '5px',
+                                  color: '#b3b3b3',
+                                }}
+                                onClick={() => {
+                                  onCreateOrUpdateMember(m.id, member);
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="删除组件">
+                              <Popconfirm
+                                placement="rightTop"
+                                title="确定删除吗？"
+                                onConfirm={() => {
+                                  deleteFolder([member.id], m.id);
+                                }}
+                                onCancel={(e) => {
+                                  (e as any).stopPropagation();
+                                }}
+                                okText="确定"
+                                cancelText="取消"
+                              >
+                                <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                              </Popconfirm>
+                            </Tooltip>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
           );
         })}
