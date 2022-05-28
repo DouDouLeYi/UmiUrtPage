@@ -21,6 +21,7 @@
 
 .ly_left_render {
   width: 250px;
+  min-height: 500px;
   overflow-x: hidden;
   overflow-y: auto;
   &_group {
@@ -34,11 +35,22 @@
       &_title {
         flex: 1;
         margin-left: 5px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      &_options {
+        display: none;
       }
     }
     &_header:hover {
       color: #1890ff;
       cursor: pointer;
+    }
+    &_header:hover &_header_options {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
     }
     &_list {
       display: flex;
@@ -120,7 +132,7 @@
     }
   }
 }
-.cutom_tabPane {
+.custom_tabPane {
   width: 250px;
   &_new_folder {
     position: relative;

@@ -1,13 +1,10 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
 import { Modal, Form, Input, Button } from 'antd';
-import { addOrUpdate } from '@/services/sugar.js';
-import { HttpCode } from '#/utils/contacts.js';
-import Message from '#/components/Message/index.jsx';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
 import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import type { FOLDER_TYPE } from '@/pages/Sugar/helper';
 
 interface IFolder {
   onPress: Function;
@@ -22,8 +19,6 @@ interface IProps {
 enum FOLDER_TRANSLATE {
   ADD_FOLDER = '新建',
   EDIT_FOLDER = '修改',
-  ADD_CUSTOM = '新建',
-  EDIT_CUSTOM = '修改',
 }
 
 function NewFolder(props: IProps & IFolder) {
@@ -35,23 +30,8 @@ function NewFolder(props: IProps & IFolder) {
   }, []);
   const handleOk = async () => {
     const values = await form.validateFields();
-    switch (props.folderType) {
-      case FOLDER_TYPE.ADD_FOLDER:
-        setLoading(true);
-        const res = await addOrUpdate({ folderName: values.name, folderType: props.memberType });
-        setLoading(false);
-        if (res?.statusCode === HttpCode.SUCCESS) {
-          setVisible(false);
-          props.onPress({ index: 1, ...values });
-        } else {
-          Message.error(res?.message || '新建失败');
-        }
-        break;
-      default:
-        props.onPress({ index: 1, ...values });
-        setVisible(false);
-        break;
-    }
+    props.onPress({ index: 1, data: values });
+    setVisible(false);
   };
   const handleCancel = () => {
     setVisible(false);
@@ -99,9 +79,9 @@ function NewFolder(props: IProps & IFolder) {
       >
         <Form.Item
           name={props?.name || 'name'}
-          rules={[{ required: true, message: '' }, { whitespace: true }]}
+          rules={[{ required: true, message: '请输入内容' }, { whitespace: true }]}
         >
-          <Input maxLength={50} />
+          <Input maxLength={50} placeholder={'请输入内容'} />
         </Form.Item>
       </Form>
     </Modal>

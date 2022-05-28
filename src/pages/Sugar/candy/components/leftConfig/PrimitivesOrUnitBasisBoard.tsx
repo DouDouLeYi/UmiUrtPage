@@ -3,7 +3,22 @@ import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import { imageUrlPrefix } from '@/utils/utils';
-import { delFolderByIds, getFolderList, delMemberByIds, memberList } from '@/services/sugar.js';
+import {
+  delFolderByIds,
+  getFolderList,
+  delMemberByIds,
+  memberList,
+  addOrUpdate,
+} from '@/services/sugar.js';
+import { HttpCode } from '#/utils/contacts';
+import { DeleteOutlined, PlusSquareOutlined, EditOutlined } from '#/utils/antdIcons';
+import { useDebounceFn } from 'ahooks';
+import NewFolder from '@/pages/Sugar/candy/components/newFolder';
+import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import message from '#/components/Message';
+import { Popconfirm, Spin, Tooltip } from 'antd';
+import { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 
 interface CategoryItemProps {
   title: string;
@@ -14,21 +29,160 @@ interface CategoryItemProps {
 interface PrimitivesOrUnitBasisBoardProps {
   code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT;
   categoryList: CategoryItemProps[];
+  isEdit: boolean;
 }
 function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
-  const { code } = props;
+  const { code, isEdit } = props;
 
   const [state, setState] = useTRState({
+    isLoading: true,
+    expandObj: {},
     dataList: [],
     memberObj: {},
   });
   React.useEffect(() => {
-    onFetchData();
+    onFetchFolderData();
   }, []);
-  const onFetchData = async () => {
-    const res = await getFolderList({ folderType: 'PRIMITIVES' });
+  const onFetchFolderData = async () => {
+    setState({ isLoading: true });
+    const res = await getFolderList({ folderType: code });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setState({ dataList: res.dataList ?? [], isLoading: false });
+    } else {
+      setState({ isLoading: false });
+      message.error(res?.message ?? '请求失败');
+    }
   };
-  return <div className={styles.ly_left_render} />;
+  const onCreatFolder = useDebounceFn(async (obj = {}) => {
+    const res: any = await NewFolder.show({
+      title: '新建',
+      name: 'folderName',
+      folderType: FOLDER_TYPE.ADD_FOLDER,
+      memberType: code,
+      ...obj,
+    });
+    if (res.index === 1) {
+      await onAddOrUpdateFile(Object.assign(obj, res.data ?? {}));
+    }
+  });
+  const onAddOrUpdateFile = async (param) => {
+    const res = await addOrUpdate({ ...param, folderType: code });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      message.success(param.id ? '修改成功' : '新建成功');
+      await onFetchFolderData();
+    } else {
+      message.error(res?.message ?? (param.id ? '修改失败' : '新建失败'));
+    }
+  };
+  const deleteFolder = async (delIds) => {
+    const res = await delFolderByIds({ delIds });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      message.success('删除成功');
+      await onFetchFolderData();
+    } else {
+      message.error(res?.message ?? '删除失败');
+    }
+  };
+  const onFetchMemberList = async (parentId, other) => {
+    setState({ isLoading: true });
+    const res = await memberList({ memberType: code, parentId });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const obj = state.memberObj;
+      obj[parentId] = res.dataList ?? [];
+      setState({ isLoading: false, ...other, memberObj: obj });
+    } else {
+      setState({ isLoading: false });
+      message.error(res?.message ?? '获取组件失败');
+    }
+  };
+  return (
+    <Spin spinning={state.isLoading}>
+      <div className={styles.ly_left_render}>
+        {isEdit ? (
+          <div
+            className={styles.custom_tabPane_new_folder}
+            onClick={() => {
+              onCreatFolder.run();
+            }}
+          >
+            <span>新建文件夹</span>
+            <PlusSquareOutlined />
+          </div>
+        ) : null}
+        {state.dataList.map((m) => {
+          const isExpand = state.expandObj[m.id] ?? false;
+          return (
+            <div className={styles.ly_left_render_group} key={m.id}>
+              <div
+                className={styles.ly_left_render_group_header}
+                onClick={() => {
+                  const ebj = { ...state.expandObj };
+                  ebj[m.id] = !(ebj[m.id] ?? false);
+                  if (ebj[m.id]) {
+                    onFetchMemberList(m.id, { expandObj: ebj });
+                  } else {
+                    setState({ expandObj: ebj });
+                  }
+                }}
+              >
+                <i className={`schemaform icon-wenjianjia`} />
+                <Tooltip title={m.folderName} placement="topLeft">
+                  <span className={styles.ly_left_render_group_header_title}>{m.folderName}</span>
+                </Tooltip>
+                {isEdit ? (
+                  <div className={styles.ly_left_render_group_header_options}>
+                    <Tooltip title="修改文件夹名字">
+                      <EditOutlined
+                        style={{ paddingLeft: '5px' }}
+                        onClick={(e: { stopPropagation: () => void }) => {
+                          e.stopPropagation();
+                          onCreatFolder.run({ id: m.id, folderName: m.folderName });
+                        }}
+                      />
+                    </Tooltip>
+                    <Tooltip title="创建组件">
+                      <i
+                        className={`schemaform icon-xinjianmulu`}
+                        style={{
+                          paddingLeft: '5px',
+                          fontSize: '12px',
+                          color: '#1890ff',
+                        }}
+                        onClick={(e: { stopPropagation: () => void }) => {
+                          e.stopPropagation();
+                        }}
+                      />
+                    </Tooltip>
+                    <Tooltip title="删除文件夹">
+                      <Popconfirm
+                        placement="rightTop"
+                        title="删除后目录下组件将不显示,确定删除吗？"
+                        onConfirm={async (e) => {
+                          (e as any).stopPropagation();
+                          await deleteFolder([m.id]);
+                        }}
+                        onCancel={(e) => {
+                          (e as any).stopPropagation();
+                        }}
+                        okText="确定"
+                        cancelText="取消"
+                      >
+                        <DeleteOutlined
+                          style={{ paddingLeft: '5px' }}
+                          onClick={(e: { stopPropagation: () => void }) => e.stopPropagation()}
+                        />
+                      </Popconfirm>
+                    </Tooltip>
+                  </div>
+                ) : null}
+                <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Spin>
+  );
 }
 
 export default React.memo(PrimitivesOrUnitBasisBoard);

@@ -24,11 +24,11 @@ function Index(props: ILeftConfigProps) {
     operationTabs: {
       [OPERATION_TYPE.PRIMITIVES]: [
         { code: 'basis', label: '系统组件' },
-        { code: 'primitives', label: '我的图元' },
+        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', isEdit: true },
       ],
       [OPERATION_TYPE.UNIT]: [
         { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元' },
-        { code: OPERATION_TYPE.UNIT, label: '我的单元' },
+        { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true },
       ],
       [OPERATION_TYPE.DIAGRAM]: [
         { code: 'basis', label: '系统组件' },
@@ -52,19 +52,27 @@ function Index(props: ILeftConfigProps) {
   };
   const arrayTabs = staticData.operationTabs[operationType] ?? [];
   if (arrayTabs.length == 0) return null;
-  const paneRender = (code: string) => {
-    if (code === 'basis') {
+  const paneRender = (n: {
+    code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT | 'basis';
+    isEdit?: boolean;
+  }) => {
+    if (n.code === 'basis') {
       return <BasisBoard operationType={operationType} />;
     }
-    // @ts-ignore
-    return <PrimitivesOrUnitBasisBoard code={code} categoryList={state.categoryList} />;
+    return (
+      <PrimitivesOrUnitBasisBoard
+        code={n.code}
+        categoryList={state.categoryList}
+        isEdit={n.isEdit ?? false}
+      />
+    );
   };
   return (
     <Tabs className={styles.baseTabs}>
       {arrayTabs.map((n) => {
         return (
           <Tabs.TabPane tab={n.label} key={n.code}>
-            {paneRender(n.code)}
+            {paneRender(n)}
           </Tabs.TabPane>
         );
       })}
