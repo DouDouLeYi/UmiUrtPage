@@ -29,7 +29,7 @@ function Index(props: ILeftConfigProps) {
         { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', isEdit: true },
       ],
       [OPERATION_TYPE.UNIT]: [
-        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元' },
+        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', hasBasis: true },
         { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true },
       ],
       [OPERATION_TYPE.DIAGRAM]: [
@@ -48,6 +48,7 @@ function Index(props: ILeftConfigProps) {
     const res = await listCategories({ tableId: 18 });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({ categoryList: res?.treeList ?? [] });
+      props.config.setTianrunObj({ assetList: res?.treeList ?? [], isDraw: true });
     } else {
       Message.error(res?.message || '获取数据失败');
     }
@@ -57,6 +58,7 @@ function Index(props: ILeftConfigProps) {
   const paneRender = (n: {
     code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT | 'basis';
     isEdit?: boolean;
+    hasBasis?: boolean;
   }) => {
     if (n.code === 'basis') {
       return <BasisBoard operationType={operationType} />;
@@ -64,6 +66,7 @@ function Index(props: ILeftConfigProps) {
     return (
       <PrimitivesOrUnitBasisBoard
         code={n.code}
+        hasBasis={n.hasBasis ?? false}
         config={props.config}
         categoryList={state.categoryList}
         isEdit={n.isEdit ?? false}

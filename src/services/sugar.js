@@ -335,9 +335,10 @@ export async function memberList(data) {
  * @returns
  */
 export async function listCategories(data) {
-  return request(`/eam-ledger/asset/listCategories`, {
+  return cacheRequest(`/eam-ledger/asset/listCategories`, {
     method: 'POST',
     data,
+    ttl: 1200000,
   });
 }
 

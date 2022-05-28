@@ -5,6 +5,7 @@ import styles from '@/pages/Sugar/candy/components/index.less';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import pLoading from '#/components/PLoading';
 import { imageUrlPrefix } from '@/utils/utils';
+import { BasisPanel } from './BasisBoard';
 import {
   delFolderByIds,
   getFolderList,
@@ -23,6 +24,7 @@ import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
 import { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
+import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen } from '@topology/core';
 import { deepClone } from '@topology/core';
@@ -39,6 +41,7 @@ interface PrimitivesOrUnitBasisBoardProps {
   code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT;
   categoryList: CategoryItemProps[];
   isEdit: boolean;
+  hasBasis: boolean;
   config: UserConfig;
 }
 function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
@@ -183,6 +186,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   return (
     <Spin spinning={state.isLoading}>
+      {props.hasBasis ? <BasisPanel assetList={Candy} /> : null}
       <div className={styles.ly_left_render}>
         {isEdit ? (
           <div
@@ -237,7 +241,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         }}
                         onClick={async (e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
-                          await onCreateOrUpdateMember(m.id);
+                          onCreateOrUpdateMember(m.id);
                         }}
                       />
                     </Tooltip>

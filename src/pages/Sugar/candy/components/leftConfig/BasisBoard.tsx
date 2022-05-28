@@ -78,19 +78,33 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
 
   return (
     <div className={styles.ly_left_render}>
+      <BasisPanel assetList={assetList} expandObj={expandObj} onExpandClick={onExpandClick} />
+      <div style={{ height: '60px' }} />
+    </div>
+  );
+}
+
+export default React.memo(BasisBoard);
+
+export function BasisPanel({ assetList, onExpandClick, expandObj }) {
+  return (
+    <React.Fragment>
       {assetList.map((m) => {
-        const isExpand = expandObj[m.name] ?? false;
+        const isExpand = expandObj ? expandObj[m.name] ?? false : true;
         return (
           <div className={styles.ly_left_render_group} key={m.name}>
             <div
               className={styles.ly_left_render_group_header}
               onClick={() => {
-                onExpandClick(m.name, isExpand);
+                if (!expandObj) return;
+                onExpandClick && onExpandClick(m.name, isExpand);
               }}
             >
               <i className="iconfont icon-cube" />
               <span className={styles.ly_left_render_group_header_title}>{m.name}</span>
-              <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
+              {expandObj ? (
+                <i className={`iconfont ${isExpand ? 'icon-angle-down' : 'icon-angle-right'}`} />
+              ) : null}
             </div>
             <div className={styles.ly_left_render_group_list}>
               {true === isExpand
@@ -114,9 +128,6 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
           </div>
         );
       })}
-      <div style={{ height: '60px' }} />
-    </div>
+    </React.Fragment>
   );
 }
-
-export default React.memo(BasisBoard);
