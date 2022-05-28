@@ -1,7 +1,9 @@
 import React, { PropsWithChildren, useState } from 'react';
 import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import emitter from '#/utils/events';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { useStaticState, useTRState } from '#/utils/trHooks';
+import pLoading from '#/components/PLoading';
 import { imageUrlPrefix } from '@/utils/utils';
 import {
   delFolderByIds,
@@ -9,16 +11,23 @@ import {
   delMemberByIds,
   memberList,
   addOrUpdate,
+  memberAddOrUpdate,
 } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts';
 import { DeleteOutlined, PlusSquareOutlined, EditOutlined } from '#/utils/antdIcons';
 import { useDebounceFn } from 'ahooks';
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
-import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import { FOLDER_TYPE, fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
+import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
 import { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
+import Alert from '@/pages/TransformerDistribution/components/Alert';
+import type { Pen } from '@topology/core';
+import { deepClone } from '@topology/core';
+import _ from 'lodash';
+import { dataURLtoFile } from '@/pages/Sugar/candy/components/Header/helper';
 
 interface CategoryItemProps {
   title: string;
@@ -30,10 +39,13 @@ interface PrimitivesOrUnitBasisBoardProps {
   code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT;
   categoryList: CategoryItemProps[];
   isEdit: boolean;
+  config: UserConfig;
 }
 function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
-  const { code, isEdit } = props;
-
+  const { code, isEdit, config } = props;
+  const staticState = useStaticState({
+    currentId: -1,
+  });
   const [state, setState] = useTRState({
     isLoading: true,
     expandObj: {},
@@ -41,8 +53,51 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     memberObj: {},
   });
   React.useEffect(() => {
+    emitter.addListener('TRMemberSave', onMemberSave);
     onFetchFolderData();
+    return () => {
+      emitter.removeListener('TRMemberSave', onMemberSave);
+    };
   }, []);
+  const onMemberSave = async () => {
+    // @ts-ignore
+    if (fileTempData.code !== code || fileTempData.currentId !== staticState.currentId) return;
+    let res: any = await NewFolder.show({
+      title: '图元',
+      name: 'memberName',
+      // @ts-ignore
+      folderType: fileTempData?.memberObj ? FOLDER_TYPE.ADD_FOLDER : FOLDER_TYPE.EDIT_CUSTOM,
+    });
+    if (res?.index === 0) return;
+    pLoading.show('请求中...');
+    const pens: Pen[] = config.topology?.store?.data?.pens || [];
+    const newPens = deepClone(pens).map((item) => {
+      return _.omit(item, ['calculative']);
+    });
+    const blob = config.topology?.toPng();
+    const file = dataURLtoFile(blob, `${res?.data?.memberName ?? '组件'}.png`);
+    const formData = new window.FormData();
+    formData.append('file', file);
+    formData.append('pens', JSON.stringify(newPens));
+    formData.append('memberName', res.data.memberName);
+    formData.append('memberType', code);
+    // @ts-ignore
+    formData.append('parentId', fileTempData?.currentId ?? -1);
+    // @ts-ignore
+    if (fileTempData?.memberObj?.id) {
+      // @ts-ignore
+      formData.append('id', fileTempData?.memberObj?.id);
+    }
+    res = await memberAddOrUpdate(formData);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      // @ts-ignore
+      await onFetchMemberList(fileTempData?.currentId);
+      saveFileTempData(undefined);
+    } else {
+      message.error(res?.message ?? '保存失败');
+    }
+  };
   const onFetchFolderData = async () => {
     setState({ isLoading: true });
     const res = await getFolderList({ folderType: code });
@@ -94,6 +149,17 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       setState({ isLoading: false });
       message.error(res?.message ?? '获取组件失败');
     }
+  };
+  const onCreateMember = async (currentId) => {
+    if (config.topology?.hasView()) {
+      const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
+      if ((obj as any).index === 0) return;
+    }
+    config.topology?.delete(config.topology?.store?.data?.pens || [], true);
+    config.topology?.clear();
+    config.topology?.render(Infinity);
+    staticState.currentId = currentId;
+    saveFileTempData({ code, currentId });
   };
   return (
     <Spin spinning={state.isLoading}>
@@ -148,8 +214,9 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                           fontSize: '12px',
                           color: '#1890ff',
                         }}
-                        onClick={(e: { stopPropagation: () => void }) => {
+                        onClick={async (e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
+                          await onCreateMember(m.id);
                         }}
                       />
                     </Tooltip>

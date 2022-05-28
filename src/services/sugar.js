@@ -325,7 +325,7 @@ export async function delMemberByIds(data) {
  * @returns
  */
 export async function memberList(data) {
-  return cacheRequest(`/bff-eam/combination/memberList`, {
+  return request(`/bff-eam/combination/memberList`, {
     method: 'POST',
     data,
   });

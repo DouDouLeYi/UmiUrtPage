@@ -186,7 +186,6 @@ export class UserConfig {
       this.topologyData = deepClone({ ...this.topology.data() });
       this.onRegisterTopology();
       this.onForceUpdate();
-      this.rightForceUpdate();
       setTimeout(() => {
         this.topology?.resize();
       }, 300);

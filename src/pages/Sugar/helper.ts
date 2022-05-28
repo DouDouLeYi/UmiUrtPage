@@ -39,6 +39,12 @@ export let previewData: undefined | object = undefined;
 export const savePreviewData = (data: undefined | object) => {
   previewData = data;
 };
+
+export let fileTempData: undefined | object = undefined;
+export const saveFileTempData = (data: undefined | object) => {
+  fileTempData = data;
+};
+
 export const handleTopologyData = (obj: any) => {
   const canvasTopology = getCanvas();
   canvasTopology?.open(obj);

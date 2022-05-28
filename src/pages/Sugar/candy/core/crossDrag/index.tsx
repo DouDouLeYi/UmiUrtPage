@@ -11,12 +11,13 @@ import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { config } from '@/pages/Sugar/helper';
+import { config, fileTempData } from '@/pages/Sugar/helper';
 import { calculatePoint, _getDeviceStatusPenlist } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -33,6 +34,9 @@ async function resolveDrop(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) {
+  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && fileTempData === undefined) {
+    return message.info('请选择需要添加的文件夹');
+  }
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
   // attributeList 组件配置列表项

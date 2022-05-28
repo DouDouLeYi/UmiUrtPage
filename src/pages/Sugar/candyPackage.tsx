@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useRef, Suspense, lazy } from 'react';
+import React, { useContext, useEffect, useState, useRef, Suspense, lazy, useMemo } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
@@ -10,13 +10,19 @@ import { Spin } from 'antd';
 const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 import { getDvaApp } from 'umi';
 import SugarHoc from '@/pages/Sugar/SugarHoc';
+import { saveFileTempData } from './helper';
 
 function CandyPackage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const [operationType, setOperationType] = useState<OPERATION_TYPE>();
   const config = useContext(ConfigContext);
-
   config.setContext('edit');
+  const [force, setForce] = useState(0);
+  useMemo(() => {
+    config.onForceUpdate = () => {
+      setForce((v) => v + 1);
+    };
+  }, [config]);
   // 禁用默认右键事件
   useEffect(() => {
     document.oncontextmenu = () => false;
@@ -30,6 +36,7 @@ function CandyPackage(props: IPageProps) {
     return () => {
       document.oncontextmenu = () => true;
       window.removeEventListener('beforeunload', _onBeforeunload);
+      saveFileTempData(undefined);
     };
   }, []);
   const _onBeforeunload = (e) => {
@@ -45,20 +52,13 @@ function CandyPackage(props: IPageProps) {
   return (
     <Spin spinning={loading}>
       <div className={styles.container}>
-        <CandyHeader
-          HeaderHeight={HeaderHeight}
-          config={config}
-          pageState={PAGE_TYPE.EDIT}
-          handleLoading={handleLoading}
-          hanldeFolder={hanldeFolder}
-          operationType={operationType}
-        />
+        <CandyHeader HeaderHeight={HeaderHeight} config={config} operationType={operationType} />
         <div
           className={styles.container_diagram}
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <LeftConfig operationType={operationType} />
+            <LeftConfig operationType={operationType} config={config} />
           </Suspense>
           <Container
             config={config}

@@ -44,8 +44,8 @@ function NewFolder(props: IProps & IFolder) {
         <div className="title_node_icon">
           <FileAddOutlined />
         </div>
-        <span className="title_node_text">
-          {FOLDER_TRANSLATE[props?.folderType || ''] || '新建'}
+        <span className="title_node_text" style={{ marginLeft: '5px' }}>
+          {props?.title ?? ''}
         </span>
       </div>
     );
@@ -55,6 +55,7 @@ function NewFolder(props: IProps & IFolder) {
       title={titleNode()}
       visible={visible}
       width="412px"
+      onCancel={handleCancel}
       wrapClassName={styles.newFolder}
       footer={[
         <Button key="back" onClick={handleCancel} className={styles.back}>

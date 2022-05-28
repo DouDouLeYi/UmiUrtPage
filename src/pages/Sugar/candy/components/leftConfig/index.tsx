@@ -13,9 +13,11 @@ import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
 import { HttpCode } from '#/utils/contacts';
 import Message from '#/components/Message';
+import type { UserConfig } from '@/pages/Sugar/config';
 
 interface ILeftConfigProps {
   operationType: OPERATION_TYPE;
+  config: UserConfig;
 }
 
 function Index(props: ILeftConfigProps) {
@@ -62,13 +64,14 @@ function Index(props: ILeftConfigProps) {
     return (
       <PrimitivesOrUnitBasisBoard
         code={n.code}
+        config={props.config}
         categoryList={state.categoryList}
         isEdit={n.isEdit ?? false}
       />
     );
   };
   return (
-    <Tabs className={styles.baseTabs}>
+    <Tabs className={styles.baseTabs} defaultActiveKey={OPERATION_TYPE.PRIMITIVES}>
       {arrayTabs.map((n) => {
         return (
           <Tabs.TabPane tab={n.label} key={n.code}>
