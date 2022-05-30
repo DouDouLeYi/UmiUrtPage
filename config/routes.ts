@@ -62,7 +62,7 @@ export default [
         title: '集中监控',
       }, // 集中监控
       {
-        path: '/candy',
+        path: '/powerDistributionConfig',
         title: '变配电配置',
         component: '@/pages/TransformerDistribution/index',
       },
