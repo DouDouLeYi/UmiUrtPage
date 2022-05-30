@@ -37,6 +37,11 @@ async function resolveDrop(
   if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && fileTempData === undefined) {
     return message.info('请选择需要添加的文件夹');
   }
+  if (['PRIMITIVES'].includes(config?.operationType ?? '')) {
+    //@ts-ignore
+    const pens: AssemblyItemProps[] = config.topology?.data().pens;
+    if (pens?.length > 0) return message.info('已存在图元');
+  }
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
   // attributeList 组件配置列表项

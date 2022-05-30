@@ -269,7 +269,7 @@ const TRTable = (props: PropsType) => {
                         return (
                           <tr
                             {...trProps}
-                            onMouseMove={() => {
+                            onMouseEnter={() => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {
                                 emitter.emit(
                                   'TRCanvas_highlight',

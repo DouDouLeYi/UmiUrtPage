@@ -6,8 +6,8 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import type { Options, Pen, TopologyData } from '@topology/core';
-import { Topology, LockState } from '@topology/core';
+import type { Options, Pen, TopologyData, LockState } from '@topology/core';
+import { Topology, deepClone } from '@topology/core';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
@@ -43,17 +43,22 @@ export class UserConfig {
       this.current = ref;
       this.onRegisterTopology();
       this.onInitTopologyData(pens);
-      this.topology.lock(1);
     }
   }
   onDestroyTopology() {
-    // this.topology?.destroy(true);
     this.translate = { x: 0, y: 0 };
     this.topology = null;
     this.current = null;
   }
   onClearTopology() {
     this.topology?.clear();
+  }
+  onAddTopologyPens(pens: Pen[], locked: LockState = 1) {
+    let deepPens = deepClone(pens);
+    if (!_.isArray(pens)) deepPens = [pens];
+    this.topology?.addPens(deepPens);
+    this.topology?.lock(locked);
+    this.onCenterView();
   }
   // 注册
   onRegisterTopology = () => {
@@ -69,9 +74,8 @@ export class UserConfig {
     this.topology?.resize();
   }
   onInitTopologyData(pens: Pen[]) {
-    this.topology?.addPens(pens);
     const topologyData = this.topology?.store.data;
-    this.topology?.open({ ...topologyData, locked: LockState.DisableEdit } as TopologyData);
+    this.topology?.open({ ...topologyData, pens: deepClone(pens) } as TopologyData);
     this.topology?.centerView();
     this.topology?.render(Infinity);
   }

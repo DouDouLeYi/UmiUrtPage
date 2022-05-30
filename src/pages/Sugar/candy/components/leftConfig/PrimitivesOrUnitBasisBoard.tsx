@@ -231,7 +231,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         style={{ paddingLeft: '5px' }}
                         onClick={(e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
-                          onCreatFolder.run({ id: m.id, folderName: m.folderName });
+                          onCreatFolder.run({
+                            id: m.id,
+                            folderName: m.folderName,
+                            title: '修改文件夹名字',
+                          });
                         }}
                       />
                     </Tooltip>
@@ -285,7 +289,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                       >
                         <div className={styles.custom_tabPane_group_list_item_container}>
                           <div
-                            className={styles.custom_tabPane_group_list_item_container_img}
+                            className={
+                              isEdit
+                                ? styles.custom_tabPane_group_list_item_container_img
+                                : styles.custom_tabPane_group_list_item_container_imgEdit
+                            }
                             style={{ backgroundImage: `url(${imageUrlPrefix(member.fileId)})` }}
                             {...(isEdit ? {} : dragEventResolve(member))}
                           />

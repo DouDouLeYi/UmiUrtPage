@@ -49,17 +49,17 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       const topology = config.getTopology();
       topology?.delete([highlightPen(undefined)]);
       props.pens.forEach((pen) => {
-        if (record.pid === pen.id) topology?.addPen(highlightPen(pen));
+        if (record.pid === pen.id) {
+          topology?.addPen(highlightPen(pen));
+        }
       });
       topology?.render(Infinity);
     }
   };
   const penCallback = (pen, emitId) => {
-    const topology = config.getTopology();
     if (props?.otherAttribute?.emitId === emitId) {
       config.onClearTopology();
-      topology?.addPen(pen);
-      config.onCenterView();
+      config.onAddTopologyPens(pen);
     }
   };
   useEffect(() => {

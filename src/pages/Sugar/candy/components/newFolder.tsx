@@ -16,15 +16,10 @@ interface IProps {
   memberType?: OPERATION_TYPE;
 }
 
-enum FOLDER_TRANSLATE {
-  ADD_FOLDER = '新建',
-  EDIT_FOLDER = '修改',
-}
-
 function NewFolder(props: IProps & IFolder) {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, _setLoading] = useState(false);
   useEffect(() => {
     setVisible(true);
   }, []);

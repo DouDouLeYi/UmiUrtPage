@@ -20,7 +20,15 @@ const TRInput = (props: Iprops) => {
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal);
     if (res.index === 1) {
-      props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
+      if (otherParams.callBackIds) {
+        const setData = otherParams.callBackIds.reduce((prev, curr) => {
+          prev[curr.clabel] = res.data.data[curr.cvalue];
+          return prev;
+        }, {});
+        props.form.setFieldsValue(setData);
+      } else {
+        props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
+      }
     }
   };
   return (

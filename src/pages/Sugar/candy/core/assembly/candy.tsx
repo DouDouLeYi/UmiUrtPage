@@ -6,7 +6,7 @@ const customObj = {
     {
       type: 'trCanvas',
       id: 'trCanvas',
-      label: 'IOT相关',
+      label: '',
       span: 6,
       pens: [],
       canvasOptions: {},
@@ -17,7 +17,7 @@ const customObj = {
     {
       type: 'table',
       id: 'canvasTable',
-      label: 'IOT相关',
+      label: '',
       span: 18,
       operation: 'partition',
       hideAction: true,
@@ -117,6 +117,9 @@ const customObj = {
     isFooter: false,
     callBackOk: true,
   },
+  otherParams: {
+    title: '选择组件',
+  },
 };
 export default [
   {
@@ -140,15 +143,6 @@ export default [
             marker: 1,
           },
           attributeList: [
-            // {
-            //   type: 'input',
-            //   label: '隐藏标识',
-            //   id: 'marker',
-            //   span: 24,
-            //   otherAttribute: {
-            //     hidden: true,
-            //   },
-            // },
             {
               span: 24,
               id: 'device',
@@ -197,6 +191,16 @@ export default [
               },
               otherParams: {
                 showModal: customObj,
+                callBackIds: [
+                  {
+                    clabel: 'linkedDevice',
+                    cvalue: 'deviceName',
+                  },
+                  {
+                    clabel: 'properties',
+                    cvalue: 'equipmentClassification',
+                  },
+                ],
               },
               defaultValue: true,
               name: '设备编号',
@@ -207,11 +211,25 @@ export default [
               id: 'properties',
               span: 12,
               otherAttribute: {
-                rules: [{ required: true, message: '请输入显示属性' }, { whitespace: true }],
+                rules: [{ required: false, message: '请输入显示属性' }, { whitespace: true }],
                 maxLength: 50,
                 emitId: 'radioEmitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
+                readOnly: true,
+              },
+              otherParams: {
+                showModal: customObj,
+                callBackIds: [
+                  {
+                    clabel: 'linkedDevice',
+                    cvalue: 'deviceName',
+                  },
+                  {
+                    clabel: 'properties',
+                    cvalue: 'equipmentClassification',
+                  },
+                ],
               },
               defaultValue: true,
             },
