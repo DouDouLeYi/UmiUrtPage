@@ -22,14 +22,14 @@ import { FOLDER_TYPE, fileTempData, saveFileTempData, config } from '@/pages/Sug
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
-import { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
-import type { Pen } from '@topology/core';
+import type { Pen, Rect, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
 import _ from 'lodash';
 import { dataURLtoFile } from '@/pages/Sugar/candy/components/Header/helper';
+import { formatPadding, calcExy, isShowChild, renderPenRaw, renderPen } from '@topology/core';
 
 interface CategoryItemProps {
   title: string;
@@ -79,7 +79,8 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     const newPens = deepClone(pens).map((item) => {
       return _.omit(item, ['calculative']);
     });
-    const blob = config.topology?.toPng();
+    // @ts-ignore
+    const blob = toTRPng(config.topology);
     const file = dataURLtoFile(blob, `${res?.data?.memberName ?? '组件'}.png`);
     const formData = new window.FormData();
     formData.append('file', file);
@@ -106,7 +107,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       message.error(res?.message ?? '保存失败');
     }
   };
-  const onFetchFolderData = async (isFist) => {
+  const onFetchFolderData = async (isFist = false) => {
     setState({ isLoading: true });
     const res = await getFolderList({ folderType: code });
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -150,6 +151,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       if (parentId) {
         onFetchMemberList(parentId);
       } else {
+        // @ts-ignore
         onFetchFolderData();
       }
     } else {
@@ -186,7 +188,9 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   return (
     <Spin spinning={state.isLoading}>
-      {props.hasBasis ? <BasisPanel assetList={Candy} /> : null}
+      {props.hasBasis ? (
+        <BasisPanel assetList={Candy} expandObj={undefined} onExpandClick={null} />
+      ) : null}
       <div className={styles.ly_left_render}>
         {isEdit ? (
           <div
@@ -241,6 +245,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         }}
                         onClick={async (e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
+                          // @ts-ignore
                           onCreateOrUpdateMember(m.id);
                         }}
                       />
@@ -251,6 +256,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         title="删除后目录下组件将不显示,确定删除吗？"
                         onConfirm={async (e) => {
                           (e as any).stopPropagation();
+                          // @ts-ignore
                           deleteFolder([m.id]);
                         }}
                         onCancel={(e) => {
@@ -329,3 +335,59 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
 }
 
 export default React.memo(PrimitivesOrUnitBasisBoard);
+
+function toTRPng(topology: Topology) {
+  const rect = topology.getRect(topology.store.data.pens);
+  const oldRect = deepClone(rect);
+  const storeData = topology.store.data;
+  const p = formatPadding(0);
+  // @ts-ignore
+  rect.x -= p[3];
+  // @ts-ignore
+  rect.y -= p[0];
+  // @ts-ignore
+  rect.width += p[3] + p[1];
+  // @ts-ignore
+  rect.height += p[0] + p[2];
+  calcExy(rect);
+  const canvas = document.createElement('canvas');
+  // @ts-ignore
+  canvas.width = rect.width;
+  // @ts-ignore
+  canvas.height = rect.height;
+  const ctx = canvas.getContext('2d');
+  // @ts-ignore
+  ctx.textBaseline = 'middle'; // 默认垂直居中
+  // 绘制背景颜色
+  // @ts-ignore
+  ctx.save();
+  // @ts-ignore
+  ctx.fillStyle = 'transparent';
+  // @ts-ignore
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // @ts-ignore
+  ctx.restore();
+  // @ts-ignore
+  ctx.translate(-oldRect.x, -oldRect.y);
+  for (const pen of topology.store.data.pens) {
+    // 不使用 calculative.inView 的原因是，如果 pen 在 view 之外，那么它的 calculative.inView 为 false，但是它的绘制还是需要的
+    if (!isShowChild(pen, topology.store) || pen.visible == false) {
+      continue;
+    }
+    // @ts-ignore
+    const { active } = pen.calculative;
+    // @ts-ignore
+    pen.calculative.active = false;
+    // @ts-ignore
+    if (pen.calculative.img) {
+      // @ts-ignore
+      renderPenRaw(ctx, pen);
+    } else {
+      // @ts-ignore
+      renderPen(ctx, pen);
+    }
+    // @ts-ignore
+    pen.calculative.active = active;
+  }
+  return canvas.toDataURL();
+}

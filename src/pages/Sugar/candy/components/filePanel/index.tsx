@@ -36,7 +36,7 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
       space: 30,
     },
   );
-  const [force, setForce] = useState(0);
+  const [__, setForce] = useState(0);
   const [active, setActive] = useState<string>(TAB_TYPE.PANEL);
   const tabData: { title: string; type: string }[] = [
     { title: '外观', type: TAB_TYPE.PANEL },

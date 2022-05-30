@@ -74,8 +74,8 @@ const FormComponents = React.forwardRef(
           <ItemComponent
             span={props.span}
             {...n}
-            formContext={props.formContext}
             {...props.staticParams}
+            formContext={props.formContext}
             // @ts-ignore
             otherData={formRef.current ? formRef.current[n.id] : {}}
             onChangeOtherData={onChangeOtherData}

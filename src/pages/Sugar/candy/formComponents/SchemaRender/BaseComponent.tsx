@@ -34,6 +34,19 @@ const BaseComponent = (props: Iprops) => {
       setCheckNick(value ?? false);
     }
   };
+  let rules = [];
+  if (formContext === 'edit') {
+    // @ts-ignore
+    rules = _.map(_.cloneDeep(otherAttribute?.rules ?? []), (m) => {
+      if (Object.keys(m).includes('required')) {
+        return {
+          ...m,
+          required: checkNick,
+        };
+      }
+      return m;
+    });
+  }
   return (
     <Col
       key={id}
@@ -57,15 +70,7 @@ const BaseComponent = (props: Iprops) => {
           label={label ? label + ' :' : ''}
           name={id}
           {..._.omit(_.cloneDeep(otherAttribute), ['rules'])}
-          rules={_.map(_.cloneDeep(otherAttribute?.rules ?? []), (m) => {
-            if (Object.keys(m).includes('required')) {
-              return {
-                ...m,
-                required: checkNick,
-              };
-            }
-            return m;
-          })}
+          rules={rules}
         >
           {props?.children}
         </Form.Item>
