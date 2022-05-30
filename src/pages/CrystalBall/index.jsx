@@ -247,7 +247,7 @@ export default class CrystalBall extends controlMainBasePage {
             simpleWeatherBody: response?.data || {},
             ...(dlxxDataObj || {}),
             dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
-            radiation: dlxxDataObj?.WeatherPass10?.value, // 总辐射量
+            radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
             dataDeptBody: {
               assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
               pvNum: E02L1Count, // 组串数量
@@ -267,7 +267,7 @@ export default class CrystalBall extends controlMainBasePage {
             simpleWeatherBody: response?.data || {},
             ...(dlxxDataObj || {}),
             dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
-            radiation: dlxxDataObj?.WeatherPass10?.value, // 总辐射量
+            radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
             dataDeptBody: {
               assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
               pvNum: E02L1Count, // 组串数量

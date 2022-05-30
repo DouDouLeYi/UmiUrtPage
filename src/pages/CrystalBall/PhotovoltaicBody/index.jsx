@@ -847,14 +847,14 @@ class PhotovoltaicBody extends React.Component {
         },
         ...{
           powerActive: assetObj?.P, // 有功功率
-          lightIntensity: assetObj?.gzqd, // 光照强度
-          dailyEnergy: assetObj?.Inv1_DailyEnergy, // 日发电量
-          Dept_TotalEnergy: assetObj?.Dept_TotalEnergy, // 累计发电量
-          Inv1_TotalEnergy: assetObj?.Inv1_TotalEnergy, // 累计发电量
+          lightIntensity: assetObj?.Radiation, // 光照强度
+          dailyEnergy: assetObj?.Production_day, // 日发电量
+          Dept_power: assetObj?.Dept_power, // 累计发电量
+          Production_sum: assetObj?.Production_sum, // 累计发电量
           electricCurrent: assetObj?.DC, //电流
           voltage: assetObj?.DV, // 电压
-          frequency: assetObj?.Inv1_f, // 频率
-          temperature: assetObj?.Temper, //温度
+          frequency: assetObj?.F, // 频率
+          temperature: assetObj?.temp, //温度
         },
         errorMessageBody: gjresponse?.data ? gjresponse?.data[0] : {},
         pvAssetName: CrystalBallData[i].pvAssetName,
