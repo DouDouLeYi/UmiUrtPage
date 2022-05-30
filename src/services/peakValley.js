@@ -44,3 +44,9 @@ export async function getRecordHistoryApi(params) {
     method: 'POST',
   });
 }
+//获取某次操作记录的下发数据
+export async function getOneRecordHistoryApi(params) {
+  return request(`/energystorage/peakValleyTime/listAssetZoneTimesByRecordId/${params}`, {
+    method: 'GET',
+  });
+}

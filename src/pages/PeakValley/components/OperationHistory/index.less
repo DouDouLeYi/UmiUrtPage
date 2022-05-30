@@ -70,6 +70,8 @@
       }
     }
     .history {
+      display: flex;
+      flex-direction: column;
       width: 336px;
       height: 100%;
       margin-left: 20px;
@@ -83,10 +85,57 @@
         font-weight: 600;
         font-size: 18px;
       }
+      .history_timeline {
+        flex: 1 0 auto;
+        height: 0;
+        overflow-y: auto;
+        :global {
+          .ant-timeline-item-tail {
+            position: absolute;
+            top: 8px;
+            left: 7px;
+            height: calc(100% - 8px);
+            border-left: 1px solid #949494;
+          }
+          .ant-timeline-item:not(:first-child) {
+            .ant-timeline-item-head {
+              position: absolute;
+              left: 3px;
+              width: 8px;
+              height: 8px;
+              border: 1px solid #949494;
+              border-radius: 100px;
+            }
+            .ant-timeline-item-content {
+              position: relative;
+              top: -6px;
+              margin: 0 0 0 26px;
+              word-break: break-word;
+            }
+          }
+          .ant-timeline-item:first-child {
+            .ant-timeline-item-content {
+              position: relative;
+              top: 0;
+              margin: 0 0 0 26px;
+              word-break: break-word;
+            }
+          }
+          .ant-timeline-item-last {
+            padding-bottom: 0 !important;
+            .ant-timeline-item-tail {
+              display: block;
+            }
+            .ant-timeline-item-content {
+              min-height: 18px;
+            }
+          }
+        }
+      }
       .dotContainer {
         position: absolute;
-        top: -8px;
-        left: -6px;
+        top: 0;
+        left: -4px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -136,31 +185,6 @@
         .checkOne {
           background-color: rgba(24, 160, 251, 0.1);
           border: 1px solid #18a0fb;
-        }
-      }
-      :global {
-        .ant-timeline-item-head {
-          position: absolute;
-          width: 8px;
-          height: 8px;
-          border: 1px solid #949494;
-          border-radius: 100px;
-        }
-        .ant-timeline-item-tail {
-          position: absolute;
-          top: 8px;
-          left: 3.5px;
-          height: calc(100% - 8px);
-          border-left: 1px solid #949494;
-        }
-        .ant-timeline-item-last {
-          padding-bottom: 0 !important;
-          .ant-timeline-item-tail {
-            display: block;
-          }
-          .ant-timeline-item-content {
-            min-height: 18px;
-          }
         }
       }
     }

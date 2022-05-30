@@ -3,7 +3,11 @@ import { Select, Space, Empty, Timeline, Spin, message } from 'antd';
 // @ts-ignore
 import { CaretDownOutlined, UpSquareOutlined, DownSquareOutlined } from '#/utils/antdIcons';
 // @ts-ignore
-import { getTimeTableApi, getRecordHistoryApi } from '@/services/peakValley';
+import {
+  getTimeTableApi,
+  getRecordHistoryApi,
+  getOneRecordHistoryApi,
+} from '@/services/peakValley';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import TableList from '../TableList';
@@ -28,7 +32,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
   const [assetNumList, setAssetNumList] = useState<any[]>(selectChilren);
   const [timeLineList, setTimeLineList] = useState<TimeLineDataType[]>([]);
   const [checkTime, setCheckTime] = useState<string>('');
-  const [checkRecordTime, setCheckRecordTimeIndex] = useState<number>();
+  const [checkRecordId, setCheckRecordId] = useState<number | string>();
   const [recordLoading, setRecordLoading] = useState<boolean>(false);
   const [currentAllTimeListData, setCurrentAllTimeListData] = useState<{
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
@@ -53,11 +57,27 @@ const OperationHistory: React.FC<operationHistoryType> = ({
         return item;
       });
       setTimeLineList(newData);
+      setCheckTime(newData[0].time);
+      setCheckRecordId(newData[0].recordList[0].issueRecordId);
     } else {
       message.error(data.message || '请求失败');
     }
   };
-
+  const getOneRecordHistory = async (issueRecordId) => {
+    setLoading(true);
+    const { data, message, statusCode } = await getOneRecordHistoryApi(issueRecordId);
+    if (statusCode === HttpCode.SUCCESS) {
+      if (data) {
+        setCurrentAllTimeListData(data);
+      } else {
+        setCurrentAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
+      }
+      setLoading(false);
+    } else {
+      setLoading(false);
+      message.error(message || '请求失败');
+    }
+  };
   const stationChange = (val: string) => {
     setLoading(true);
     const { assetList = [] } = stationList.filter((item) => item.deptNum === val)[0];
@@ -109,9 +129,10 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     });
     setTimeLineList(newData);
   };
-  const checkOneRecord = (checkTime: string, index: number) => {
+  const checkOneRecord = (checkTime: string, issueRecordId: number | string) => {
     setCheckTime(checkTime);
-    setCheckRecordTimeIndex(index);
+    setCheckRecordId(issueRecordId);
+    getOneRecordHistory(issueRecordId);
   };
   const renderSelectData = [
     {
@@ -191,15 +212,15 @@ const OperationHistory: React.FC<operationHistoryType> = ({
                   {item.isShow === true ? (
                     <div>
                       {item.recordList.length > 0 &&
-                        item.recordList.map((m, index) => (
+                        item.recordList.map((m) => (
                           <div
                             className={`${styles.oneRecord} ${
                               checkTime === item.time &&
-                              checkRecordTime === index &&
+                              checkRecordId === m.issueRecordId &&
                               styles.checkOne
                             }`}
-                            key={index}
-                            onClick={() => checkOneRecord(item.time, index)}
+                            key={m.issueRecordId}
+                            onClick={() => checkOneRecord(item.time, m.issueRecordId)}
                           >
                             <div className={styles.oneRecord_name}>{m.userName}</div>
                             <div>
@@ -217,6 +238,60 @@ const OperationHistory: React.FC<operationHistoryType> = ({
             );
           })}
       </Timeline>
+    );
+  };
+  const renderParmars = () => {
+    if (loading) {
+      return (
+        <div className={styles.loading}>
+          <Spin />
+        </div>
+      );
+    }
+    if (
+      currentAllTimeListData.peakValleyTimeBodyList.length === 0 ||
+      currentAllTimeListData.intervalTimeBodyList.length === 0
+    ) {
+      return (
+        <div className={styles.nodata}>
+          <Empty description={'暂无数据'} image={emptySvg} />
+        </div>
+      );
+    }
+    return (
+      <div className={styles.timeTable}>
+        <TableList
+          title="时区表"
+          list={currentAllTimeListData.peakValleyTimeBodyList}
+          //@ts-ignore
+          columns={getColumns()}
+          rowKey="id"
+        />
+        <div
+          style={{
+            margin: '0 20px 0 5px',
+            height: '100%',
+            width: '1px',
+            borderRight: '1px solid #4F4F4F',
+          }}
+        >
+          {null}
+        </div>
+        <div className={styles.timeintervalContanier}>
+          {currentAllTimeListData.intervalTimeBodyList.length > 0 &&
+            currentAllTimeListData.intervalTimeBodyList.map((item) => (
+              <div key={item.timeIntervalId}>
+                <TableList
+                  rowKey={item.timeIntervalId}
+                  title={item.timeIntervalName}
+                  list={item.intervalTimeChildBodyList}
+                  //@ts-ignore
+                  columns={timeIntervalColumns}
+                />
+              </div>
+            ))}
+        </div>
+      </div>
     );
   };
   return (
@@ -249,61 +324,16 @@ const OperationHistory: React.FC<operationHistoryType> = ({
           ))}
         </Space>
       </div>
-      {loading === true ? (
-        <div className={styles.loading}>
-          <Spin />
+      <div className={styles.content}>
+        <div className={styles.timeTableContainer}>
+          <div className={styles.content_parmars}>参数设定</div>
+          {renderParmars()}
         </div>
-      ) : (
-        <div className={styles.content}>
-          <div className={styles.timeTableContainer}>
-            <div className={styles.content_parmars}>参数设定</div>
-            {currentAllTimeListData.peakValleyTimeBodyList.length === 0 ||
-            currentAllTimeListData.intervalTimeBodyList.length === 0 ? (
-              <div className={styles.nodata}>
-                <Empty description={'暂无数据'} image={emptySvg} />
-              </div>
-            ) : (
-              <div className={styles.timeTable}>
-                <TableList
-                  title="时区表"
-                  list={currentAllTimeListData.peakValleyTimeBodyList}
-                  //@ts-ignore
-                  columns={getColumns()}
-                  rowKey="id"
-                />
-                <div
-                  style={{
-                    margin: '0 20px 0 5px',
-                    height: '100%',
-                    width: '1px',
-                    borderRight: '1px solid #4F4F4F',
-                  }}
-                >
-                  {null}
-                </div>
-                <div className={styles.timeintervalContanier}>
-                  {currentAllTimeListData.intervalTimeBodyList.length > 0 &&
-                    currentAllTimeListData.intervalTimeBodyList.map((item) => (
-                      <div key={item.timeIntervalId}>
-                        <TableList
-                          rowKey={item.timeIntervalId}
-                          title={item.timeIntervalName}
-                          list={item.intervalTimeChildBodyList}
-                          //@ts-ignore
-                          columns={timeIntervalColumns}
-                        />
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-          </div>
-          <div className={styles.history}>
-            <div className={styles.history_title}>操作记录</div>
-            {renderTimeLineItem()}
-          </div>
+        <div className={styles.history}>
+          <div className={styles.history_title}>操作记录</div>
+          <div className={styles.history_timeline}>{renderTimeLineItem()}</div>
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -16,5 +16,6 @@ export interface TimeLineDataType {
   recordList: {
     userName: string;
     issueTime: any;
+    issueRecordId: string | number;
   }[];
 }
