@@ -56,6 +56,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     let _prSum = 0;
     _.forEach(state.dataList, ({ deptNum = '', data = ([] = []), projectType = '' }) => {
       state.codeArr.push(deptNum);
+      state.countUnits = countUnits;
       if (state.activeProjectType?.name !== projectType) return;
       _.forEach(data, (item) => {
         const isPr = item?.code === CODE_ENUM.PR && item?.val;
