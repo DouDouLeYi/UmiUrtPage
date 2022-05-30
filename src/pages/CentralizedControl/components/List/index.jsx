@@ -32,7 +32,7 @@ const SWITCH_STYLE = {
     },
     {
       // 电压
-      divisor: 'UC',
+      divisor: 'Ua',
       coverDivisor: 'EDDY',
       key: 'EDDYPowerPercentage',
     },
