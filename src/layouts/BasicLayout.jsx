@@ -37,19 +37,19 @@ const BasicLayout = ({ globalData, onHandle, children, dispatch, global, locatio
     if (res2?.statusCode === HttpCode.SUCCESS && res?.statusCode === HttpCode.SUCCESS) {
       const { userMenus = [], displayMenus = [] } = res2;
       const permissionsList = flatArr(userMenus);
-      setDev(false);
       dispatch({
         type: 'global/onSaveGlobalData',
         payload: {
           ...(global?.configure || {}),
-          menuCode: globalData?.menuCode || 'candyUnit',
+          menuCode: globalData?.menuCode || '',
           routeList: flatArr(displayMenus),
           currentUser: res?.dataPersonBody,
           buttonPermissions: permissionsList,
-          location: '/candy/unit',
+          location: location,
         },
         successCallback: () => {
-          // history.push('dashboard');
+          setDev(false);
+          history.push('dashboard');
         },
       });
     } else {
