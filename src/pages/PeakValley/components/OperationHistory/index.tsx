@@ -7,7 +7,7 @@ import { getTimeTableApi, getRecordHistoryApi } from '@/services/peakValley';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import TableList from '../TableList';
-import type { operationHistoryType } from './helper';
+import type { operationHistoryType, TimeLineDataType } from './helper';
 import type { peakValleyTimeBodyListType } from '../SettingParmars/helper';
 import { timeIntervalColumns, handelColumns } from '../SettingParmars/helper';
 import moment from 'moment';
@@ -15,14 +15,6 @@ import emptySvg from '@/assets/empty.svg';
 import styles from './index.less';
 
 const { Option } = Select;
-interface TimeLineDataType {
-  time: string;
-  isShow: boolean;
-  recordList: {
-    userName: string;
-    issueTime: any;
-  }[];
-}
 
 const OperationHistory: React.FC<operationHistoryType> = ({
   stationCode,
@@ -36,7 +28,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
   const [assetNumList, setAssetNumList] = useState<any[]>(selectChilren);
   const [timeLineList, setTimeLineList] = useState<TimeLineDataType[]>([]);
   const [checkTime, setCheckTime] = useState<string>('');
-  const [checkRecordTime, setCheckRecordTime] = useState<string>('');
+  const [checkRecordTime, setCheckRecordTimeIndex] = useState<number>();
   const [recordLoading, setRecordLoading] = useState<boolean>(false);
   const [currentAllTimeListData, setCurrentAllTimeListData] = useState<{
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
@@ -72,9 +64,11 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     if (assetList.length > 0) {
       setCurrentAssetNum(assetList[0].assetNum);
       getList(assetList[0].assetNum);
+      getRecordHistory(assetList[0].assetNum);
     } else {
       setCurrentAssetNum('');
       setLoading(false);
+      setTimeLineList([]);
       setCurrentAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
     }
     setAssetNumList(assetList);
@@ -82,6 +76,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
   const facilityChange = (val: string) => {
     setCurrentAssetNum(val);
     getList(val);
+    getRecordHistory(val);
   };
   const getList = async (parmars) => {
     setLoading(true);
@@ -114,9 +109,9 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     });
     setTimeLineList(newData);
   };
-  const checkOneRecord = (checkTime, checkRecordTime) => {
+  const checkOneRecord = (checkTime: string, index: number) => {
     setCheckTime(checkTime);
-    setCheckRecordTime(checkRecordTime);
+    setCheckRecordTimeIndex(index);
   };
   const renderSelectData = [
     {
@@ -156,70 +151,72 @@ const OperationHistory: React.FC<operationHistoryType> = ({
       );
     }
     return (
-      timeLineList.length > 0 &&
-      timeLineList.map((item, index) => {
-        return (
-          <Timeline.Item
-            key={item.time}
-            dot={
-              index === 0 ? (
-                <div className={styles.dotContainer}>
-                  <div className={styles.dot}>{null}</div>
-                </div>
-              ) : null
-            }
-          >
-            <div className={styles.timeLine_item}>
-              <div className={styles.timeLine_item_heade}>
-                <span style={{ color: '#ffffff' }}>{item.time && item.time}</span>
-                {item.isShow === true ? (
-                  <span style={{ marginLeft: '12px' }}>
-                    <span onClick={() => handleIsShow(item.time)}>
-                      <UpSquareOutlined style={{ fontSize: '12px', color: '#ACB1C1' }} />
-                      <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
-                        收起（{item.recordList.length}）
-                      </span>
-                    </span>
-                  </span>
-                ) : (
-                  <span style={{ marginLeft: '12px' }}>
-                    <DownSquareOutlined style={{ fontSize: '12px' }} />
-                    <span onClick={() => handleIsShow(item.time)}>
-                      <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
-                        展开 （{item.recordList.length}）
-                      </span>
-                    </span>
-                  </span>
-                )}
-              </div>
-              {item.isShow === true ? (
-                <div>
-                  {item.recordList.length > 0 &&
-                    item.recordList.map((m) => (
-                      <div
-                        className={`${styles.oneRecord} ${
-                          checkTime === item.time &&
-                          checkRecordTime === m.issueTime &&
-                          styles.checkOne
-                        }`}
-                        key={m.issueTime}
-                        onClick={() => checkOneRecord(item.time, m.issueTime)}
-                      >
-                        <div className={styles.oneRecord_name}>{m.userName}</div>
-                        <div>
-                          <span className={styles.oneRecord_recordTime}>
-                            {moment(m.issueTime).format('HH:mm:ss')}
+      <Timeline>
+        {timeLineList.length > 0 &&
+          timeLineList.map((item, index) => {
+            return (
+              <Timeline.Item
+                key={item.time}
+                dot={
+                  index === 0 ? (
+                    <div className={styles.dotContainer}>
+                      <div className={styles.dot}>{null}</div>
+                    </div>
+                  ) : null
+                }
+              >
+                <div className={styles.timeLine_item}>
+                  <div className={styles.timeLine_item_heade}>
+                    <span style={{ color: '#ffffff' }}>{item.time && item.time}</span>
+                    {item.isShow === true ? (
+                      <span style={{ marginLeft: '12px' }}>
+                        <span onClick={() => handleIsShow(item.time)}>
+                          <UpSquareOutlined style={{ fontSize: '12px', color: '#ACB1C1' }} />
+                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
+                            收起（{item.recordList.length}）
                           </span>
-                          <span className={styles.oneRecord_play}>下发指令</span>
-                        </div>
-                      </div>
-                    ))}
+                        </span>
+                      </span>
+                    ) : (
+                      <span style={{ marginLeft: '12px' }}>
+                        <DownSquareOutlined style={{ fontSize: '12px' }} />
+                        <span onClick={() => handleIsShow(item.time)}>
+                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
+                            展开 （{item.recordList.length}）
+                          </span>
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  {item.isShow === true ? (
+                    <div>
+                      {item.recordList.length > 0 &&
+                        item.recordList.map((m, index) => (
+                          <div
+                            className={`${styles.oneRecord} ${
+                              checkTime === item.time &&
+                              checkRecordTime === index &&
+                              styles.checkOne
+                            }`}
+                            key={index}
+                            onClick={() => checkOneRecord(item.time, index)}
+                          >
+                            <div className={styles.oneRecord_name}>{m.userName}</div>
+                            <div>
+                              <span className={styles.oneRecord_recordTime}>
+                                {moment(m.issueTime).format('HH:mm:ss')}
+                              </span>
+                              <span className={styles.oneRecord_play}>下发指令</span>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-          </Timeline.Item>
-        );
-      })
+              </Timeline.Item>
+            );
+          })}
+      </Timeline>
     );
   };
   return (
@@ -303,7 +300,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
           </div>
           <div className={styles.history}>
             <div className={styles.history_title}>操作记录</div>
-            <Timeline>{renderTimeLineItem()}</Timeline>
+            {renderTimeLineItem()}
           </div>
         </div>
       )}

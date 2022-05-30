@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './index.less';
 import { connect } from 'dva';
-import { Button } from 'antd';
+import { Button, Space } from 'antd';
 import { HttpCode } from '#/utils/contacts';
 import { getRemoteControlData } from '@/services/energyStorageRemoteControl';
 import { getDeptSiteData } from '@/services/monitoring';
@@ -238,22 +238,42 @@ class ScreenMonitoring extends controlMainBasePage {
             </div>
           </div>
           <div className={styles.remoteContainer_screen_btn}>
-            <Button
-              type="primary"
-              className={`${styles.rss_updata}`}
-              onClick={() => this.updataData()}
-              disabled={contentSpinLoading || contentErrorMsg?.length}
-            >
-              刷新
-            </Button>
-            <Button
-              type="primary"
-              className={`${styles.rsb_button}`}
-              onClick={() => this.btnClick('success')}
-              disabled={contentSpinLoading || contentErrorMsg?.length}
-            >
-              下发指令
-            </Button>
+            <Space>
+              <Button
+                type="primary"
+                style={
+                  contentSpinLoading || contentErrorMsg?.length
+                    ? {
+                        color: '#6C717A',
+                        border: '#6C717A 1px solid',
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        borderRadius: '5px',
+                      }
+                    : { borderRadius: '5px', backgroundColor: '#18A0FB' }
+                }
+                onClick={() => this.updataData()}
+                disabled={contentSpinLoading || contentErrorMsg?.length}
+              >
+                刷新
+              </Button>
+              <Button
+                type="primary"
+                style={
+                  contentSpinLoading || contentErrorMsg?.length
+                    ? {
+                        color: '#6C717A',
+                        border: '#6C717A 1px solid',
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        borderRadius: '5px',
+                      }
+                    : { borderRadius: '5px', backgroundColor: '#18A0FB' }
+                }
+                onClick={() => this.btnClick('success')}
+                disabled={contentSpinLoading || contentErrorMsg?.length}
+              >
+                下发指令
+              </Button>
+            </Space>
             {/*<Button*/}
             {/*disabled={false}*/}
             {/*type="primary"*/}

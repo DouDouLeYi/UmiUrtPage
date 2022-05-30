@@ -10,3 +10,11 @@ export interface operationHistoryType {
   stationCode: string;
   assetNum: string;
 }
+export interface TimeLineDataType {
+  time: string;
+  isShow: boolean;
+  recordList: {
+    userName: string;
+    issueTime: any;
+  }[];
+}
