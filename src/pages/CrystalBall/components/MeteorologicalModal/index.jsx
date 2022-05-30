@@ -67,17 +67,21 @@ class PreviewComponent extends Component {
             <div className={styles.msg}>
               <div className={styles.msgLeft}>
                 <div className={styles.weather}>
-                  {data.temperature ? data.temperature + '°' : '-'}
-                  {data.weatherPath ? <img alt="" src={ICON[data.weatherPath]} /> : ''}
-                  <span>{data.weather}</span>
+                  {data?.data?.temperature ? data?.data?.temperature + '°' : '-'}
+                  {data?.data?.weatherPath ? (
+                    <img alt="" src={ICON[data?.data?.weatherPath]} />
+                  ) : (
+                    ''
+                  )}
+                  <span>{data?.data?.weather}</span>
                 </div>
                 <div className={styles.weather2}>
                   <img alt="" src={shidu} />
-                  湿度 {data.humidity ? data.humidity + '%' : '-'}
+                  湿度 {data?.data?.humidity ? data?.data?.humidity + '%' : '-'}
                   <span>
                     <img alt="" src={fj} />
-                    {data.windDirectionDescription || ''}
-                    {data.windGrade ? data.windGrade + '级' : '-'}
+                    {data?.data?.windDirectionDescription || ''}
+                    {data?.data?.windGrade ? data?.data?.windGrade + '级' : '-'}
                   </span>
                 </div>
               </div>
@@ -85,7 +89,9 @@ class PreviewComponent extends Component {
                 <p>太阳轨迹</p>
                 <p className={styles.time}>
                   日照时长:{' '}
-                  {data.sunshineDuration ? data.sunshineDuration.replace(':', '时') + '分' : '-'}
+                  {data?.data?.sunshineDuration
+                    ? data?.data?.sunshineDuration.replace(':', '时') + '分'
+                    : '-'}
                 </p>
                 <div className={styles.Trajectories}>
                   <WeatherEchart weatherData={{ weatherData, nowTime, id }} />
