@@ -339,7 +339,6 @@ export default React.memo(PrimitivesOrUnitBasisBoard);
 function toTRPng(topology: Topology) {
   const rect = topology.getRect(topology.store.data.pens);
   const oldRect = deepClone(rect);
-  const storeData = topology.store.data;
   const p = formatPadding(0);
   // @ts-ignore
   rect.x -= p[3];

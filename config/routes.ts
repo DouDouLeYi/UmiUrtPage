@@ -65,7 +65,6 @@ export default [
         path: '/candy',
         title: '变配电配置',
         component: '@/pages/TransformerDistribution/index',
-
       },
       {
         path: '/candy/draw',
