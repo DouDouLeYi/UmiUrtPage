@@ -49,7 +49,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     setRecordLoading(false);
     const { dataList = [] } = data;
     if (data.statusCode === HttpCode.SUCCESS) {
-      if (dataList.length > 0) {
+      if (Array.isArray(dataList) && dataList.length > 0) {
         const newData = dataList.map((item, index) => {
           if (index === 0) {
             item.isShow = true;
@@ -198,22 +198,32 @@ const OperationHistory: React.FC<operationHistoryType> = ({
               >
                 <div className={styles.timeLine_item}>
                   <div className={styles.timeLine_item_heade}>
-                    <span style={{ color: '#ffffff' }}>{item.time && item.time}</span>
+                    <span style={{ color: '#ffffff', fontWeight: '600' }}>
+                      {item.time && item.time}
+                    </span>
                     {item.isShow === true ? (
-                      <span style={{ marginLeft: '12px' }}>
-                        <span onClick={() => handleIsShow(item.time)}>
+                      <span
+                        style={{ marginLeft: '12px', cursor: 'pointer' }}
+                        onClick={() => handleIsShow(item.time)}
+                      >
+                        <span>
                           <UpSquareOutlined style={{ fontSize: '12px', color: '#ACB1C1' }} />
-                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
-                            收起（{item.recordList.length}）
+                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>收起</span>
+                          <span style={{ marginLeft: '3px', color: '#9DA0A6' }}>
+                            ({item.recordList.length})
                           </span>
                         </span>
                       </span>
                     ) : (
-                      <span style={{ marginLeft: '12px' }}>
+                      <span
+                        style={{ marginLeft: '12px', cursor: 'pointer' }}
+                        onClick={() => handleIsShow(item.time)}
+                      >
                         <DownSquareOutlined style={{ fontSize: '12px' }} />
-                        <span onClick={() => handleIsShow(item.time)}>
-                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>
-                            展开 （{item.recordList.length}）
+                        <span>
+                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>展开</span>
+                          <span style={{ marginLeft: '3px', color: '#9DA0A6' }}>
+                            ({item.recordList.length})
                           </span>
                         </span>
                       </span>
