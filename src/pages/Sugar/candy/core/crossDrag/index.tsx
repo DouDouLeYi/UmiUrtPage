@@ -152,8 +152,12 @@ export const containerDragResolve = () => {
       const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
       const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
       if (currentDrag) {
-        if ((currentDrag?.memberType as OPERATION_TYPE) in OPERATION_TYPE) {
+        //@ts-ignore
+        if ([OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(currentDrag.memberType)) {
           resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          //@ts-ignore
+        } else if ([OPERATION_TYPE.DIAGRAM].includes(currentDrag.memberType)) {
+          resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
         } else {
           if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
             return tMessage.error('改组件不能作为组合组件使用');

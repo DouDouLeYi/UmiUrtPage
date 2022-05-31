@@ -1,8 +1,6 @@
 import { Image } from 'antd';
 import React from 'react';
 import styles from './index.less';
-import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
-import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
 
 interface IAppProps {
   style: object; // 固定样式

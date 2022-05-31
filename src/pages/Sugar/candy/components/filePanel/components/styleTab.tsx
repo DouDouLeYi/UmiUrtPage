@@ -9,24 +9,28 @@ const positionData = [
     type: 'inputNumber',
     span: 12,
     id: 'x',
+    joinCalc: true,
   },
   {
     title: 'y (px)',
     type: 'inputNumber',
     span: 12,
     id: 'y',
+    joinCalc: true,
   },
   {
     title: '宽 (px)',
     type: 'inputNumber',
     span: 12,
     id: 'width',
+    joinCalc: true,
   },
   {
     title: '高 (px)',
     type: 'inputNumber',
     span: 12,
     id: 'height',
+    joinCalc: true,
   },
   {
     title: '圆角 (0-1)',
@@ -266,12 +270,13 @@ export default function StyleTab(props: PropsWithChildren<PanelProps>) {
 
   const updateValue = (obj: Pen) => {
     if (pen.id) {
-      props?.config?.updateValue(pen, obj);
+      props?.config?.topology?.setValue({ id: pen.id, ...obj });
     }
   };
   return (
     <div>
       {panel.map((item, index) => {
+        //@ts-ignore
         return <FoldPanel {...item} key={index} updateValue={updateValue} initData={pen} />;
       })}
     </div>

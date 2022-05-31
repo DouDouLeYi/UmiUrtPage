@@ -11,6 +11,7 @@ import { config } from '@/pages/Sugar/helper';
 const { Option } = Select;
 const { TextArea } = Input;
 interface IFoldPanelData {
+  joinCalc: boolean;
   noWrap: boolean;
   span?: number;
   title?: string;
@@ -110,7 +111,7 @@ export default function FoldPanel(props: IFoldPanel) {
                       [item.id]: value,
                     });
                     props.updateValue({
-                      [item.id]: value * config.currentScale,
+                      [item.id]: item?.joinCalc ? value * config.currentScale : value,
                     });
                   }}
                 />

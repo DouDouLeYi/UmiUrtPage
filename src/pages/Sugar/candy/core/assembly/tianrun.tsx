@@ -4,6 +4,7 @@ import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
 import { commonAttr, justifyContentOptions } from './helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default [
   {
@@ -12,6 +13,7 @@ export default [
     type: 'main-select',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -78,7 +80,10 @@ export default [
     type: 'returnBtn',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
+      // id: `return-main-${s8()}`,
+      tags: ['returnButton'],
       disableInput: true,
       lineWidth: 0,
       text: '',
@@ -109,6 +114,7 @@ export default [
     type: 'listItem',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -211,7 +217,7 @@ export default [
             {
               name: '左侧文本',
               code: 'leftText',
-              label: '右侧文本',
+              label: '左侧文本',
               id: 'leftText',
               type: 'input',
               otherAttribute: {
@@ -241,6 +247,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -422,6 +429,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -615,6 +623,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -802,6 +811,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -982,6 +992,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -1005,9 +1016,11 @@ export default [
       },
       attributeList: [
         {
-          type: 'label',
+          type: 'input',
           label: '状态key',
           id: 'statusKey',
+          name: '状态key',
+          code: 'statusKey',
           otherAttribute: {
             hidden: true,
           },
@@ -1033,6 +1046,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -1093,6 +1107,7 @@ export default [
     type: 'canvas',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       lineWidth: 0,
@@ -1128,6 +1143,7 @@ export default [
     type: 'icon',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       lineWidth: 0,

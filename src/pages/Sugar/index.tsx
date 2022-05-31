@@ -5,7 +5,7 @@ import { ConfigContext } from '@/pages/Sugar/helper';
 import SugarHoc from './SugarHoc';
 import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
-import { previewData, savePreviewData, PAGE_TYPE } from './helper';
+import { previewData, savePreviewData, PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
@@ -86,7 +86,12 @@ function IndexPage(props: IPageProps) {
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <LeftConfig ref={LeftConfigRef} state={props.history.location.state} />
+            <LeftConfig
+              // ref={LeftConfigRef}
+              operationType={OPERATION_TYPE.DIAGRAM}
+              // state={props.history.location.state}
+              config={config}
+            />
           </Suspense>
           <Container
             config={config}

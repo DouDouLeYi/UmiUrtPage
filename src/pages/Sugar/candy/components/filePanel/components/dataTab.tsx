@@ -60,7 +60,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         data: { ...activePen.data, ...res.data },
         //  @ts-ignore
-        text: activePen.initialValue.marker
+        text: activePen?.initialValue?.marker
           ? // @ts-ignore
             res.data.device === 1
             ? //  @ts-ignore

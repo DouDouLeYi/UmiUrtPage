@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Form, Col } from 'antd';
 import type { Iprops } from '../helper';
 import styles from '../index.less';
-import emitter from '#/utils/events.js';
+import emitter from '#/utils/events';
 import _ from 'lodash';
 
 const BaseComponent = (props: Iprops) => {
@@ -22,18 +22,18 @@ const BaseComponent = (props: Iprops) => {
     };
   }, []);
   const hiddenCallback = (emitId: string) => {
-    if (props?.otherAttribute?.emitId === emitId && props.otherAttribute.hiddeName) {
-      const hiddeName = props.form.getFieldValue(props.otherAttribute.hiddeName);
-      setIsHidden(!!(hiddeName == props.otherAttribute.hiddenValue));
+    if (otherAttribute?.emitId === emitId && otherAttribute.hiddeName) {
+      const hiddeName = props.form.getFieldValue(otherAttribute.hiddeName);
+      setIsHidden(!!(hiddeName == otherAttribute.hiddenValue));
     }
   };
-  if (otherAttribute?.hidden) return <Form.Item key={id} name={id} hidden noStyle />;
-  if (isHidden) return <Form.Item key={id} name={id} hidden noStyle />;
   const linkageCallback = (emitId, value) => {
     if (otherAttribute?.emitId === emitId && otherAttribute?.linkageChecked) {
       setCheckNick(value ?? false);
     }
   };
+  if (otherAttribute?.hidden) return <Form.Item key={id} name={id} hidden noStyle />;
+  if (isHidden) return <Form.Item key={id} name={id} hidden noStyle />;
   let rules = [];
   if (formContext === 'edit') {
     // @ts-ignore
