@@ -34,6 +34,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
   const [checkTime, setCheckTime] = useState<string>('');
   const [checkRecordId, setCheckRecordId] = useState<number | string>();
   const [recordLoading, setRecordLoading] = useState<boolean>(false);
+  const [totalLoading, setTotalLoading] = useState<boolean>(false);
   const [currentAllTimeListData, setCurrentAllTimeListData] = useState<{
     peakValleyTimeBodyList: peakValleyTimeBodyListType[];
     intervalTimeBodyList: any[];
@@ -48,18 +49,27 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     setRecordLoading(false);
     const { dataList = [] } = data;
     if (data.statusCode === HttpCode.SUCCESS) {
-      const newData = dataList.map((item, index) => {
-        if (index === 0) {
-          item.isShow = true;
-        } else {
-          item.isShow = false;
-        }
-        return item;
-      });
-      setTimeLineList(newData);
-      setCheckTime(newData[0].time);
-      setCheckRecordId(newData[0].recordList[0].issueRecordId);
+      if (dataList.length > 0) {
+        const newData = dataList.map((item, index) => {
+          if (index === 0) {
+            item.isShow = true;
+          } else {
+            item.isShow = false;
+          }
+          return item;
+        });
+        setTimeLineList(newData);
+        setCheckTime(newData[0].time);
+        setCheckRecordId(newData[0].recordList[0].issueRecordId);
+      } else {
+        setTimeLineList([]);
+        setCheckTime('');
+        setCheckRecordId('');
+      }
     } else {
+      setTimeLineList([]);
+      setCheckTime('');
+      setCheckRecordId('');
       message.error(data.message || '请求失败');
     }
   };
@@ -79,7 +89,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     }
   };
   const stationChange = (val: string) => {
-    setLoading(true);
+    setTotalLoading(true);
     const { assetList = [] } = stationList.filter((item) => item.deptNum === val)[0];
     if (assetList.length > 0) {
       setCurrentAssetNum(assetList[0].assetNum);
@@ -87,7 +97,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
       getRecordHistory(assetList[0].assetNum);
     } else {
       setCurrentAssetNum('');
-      setLoading(false);
+      setTotalLoading(false);
       setTimeLineList([]);
       setCurrentAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
     }
@@ -99,7 +109,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
     getRecordHistory(val);
   };
   const getList = async (parmars) => {
-    setLoading(true);
+    setTotalLoading(true);
     const { data, message, statusCode } = await getTimeTableApi(parmars);
     if (statusCode === HttpCode.SUCCESS) {
       if (data) {
@@ -107,10 +117,10 @@ const OperationHistory: React.FC<operationHistoryType> = ({
       } else {
         setCurrentAllTimeListData({ peakValleyTimeBodyList: [], intervalTimeBodyList: [] });
       }
-      setLoading(false);
+      setTotalLoading(false);
     } else {
       message.error(message || '请求失败');
-      setLoading(false);
+      setTotalLoading(false);
     }
   };
   const getColumns = () => {
@@ -324,16 +334,22 @@ const OperationHistory: React.FC<operationHistoryType> = ({
           ))}
         </Space>
       </div>
-      <div className={styles.content}>
-        <div className={styles.timeTableContainer}>
-          <div className={styles.content_parmars}>参数设定</div>
-          {renderParmars()}
+      {totalLoading ? (
+        <div className={styles.loading}>
+          <Spin />
         </div>
-        <div className={styles.history}>
-          <div className={styles.history_title}>操作记录</div>
-          <div className={styles.history_timeline}>{renderTimeLineItem()}</div>
+      ) : (
+        <div className={styles.content}>
+          <div className={styles.timeTableContainer}>
+            <div className={styles.content_parmars}>参数设定</div>
+            {renderParmars()}
+          </div>
+          <div className={styles.history}>
+            <div className={styles.history_title}>操作记录</div>
+            <div className={styles.history_timeline}>{renderTimeLineItem()}</div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
