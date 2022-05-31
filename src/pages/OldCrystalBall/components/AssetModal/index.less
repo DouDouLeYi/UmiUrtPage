@@ -1,0 +1,104 @@
+.assetMessage {
+  box-sizing: border-box;
+  padding: 0 24px 21px;
+  color: #000;
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 18px;
+    .left {
+      display: flex;
+      align-items: center;
+      color: rgba(0, 0, 0, 0.8);
+    }
+    span {
+      height: 20px;
+      margin-left: 10px;
+      padding: 2px 5px;
+      color: #fff;
+      font-weight: normal;
+      font-size: 12px;
+      font-style: normal;
+      line-height: 16px;
+      text-align: center;
+      background: #219653;
+      border-radius: 3px;
+    }
+    .close {
+      color: #acb1c1;
+      font-size: 14px;
+      background: none;
+    }
+    img {
+      width: 30px;
+      height: 30px;
+      margin-right: 13px;
+    }
+  }
+  .content {
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 24px 40px 10px;
+      padding-bottom: 0;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      &::after {
+        width: 28%;
+        content: '';
+      }
+      p {
+        width: 100%;
+        color: #1e7ce8;
+        font-weight: bold;
+        font-size: 16px;
+        line-height: 18px;
+        img {
+          width: 18px;
+          height: 18px;
+          margin-right: 8px;
+        }
+      }
+      li {
+        display: flex;
+        flex-shrink: 0;
+        justify-content: space-between;
+        width: 296px;
+        height: 40px;
+        .left {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          height: 16px;
+          color: rgba(0, 0, 0, 0.45);
+          font-size: 14px;
+          line-height: 16px;
+          span {
+            width: 6px;
+            height: 6px;
+            margin-right: 6px;
+            background: #1e7ce8;
+            border-radius: 50%;
+          }
+        }
+        .right {
+          color: rgba(0, 0, 0, 0.8);
+          font-weight: bold;
+          font-size: 14px;
+          line-height: 16px;
+        }
+      }
+    }
+    ul:nth-child(2) {
+      margin-top: 20px;
+    }
+  }
+}
