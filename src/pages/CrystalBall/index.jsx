@@ -128,7 +128,7 @@ export default class CrystalBall extends controlMainBasePage {
           async () => {
             await this._windowsResize();
             await this._nodeDetail(true, false);
-            await this._getDeviceStatusCount(true, false);
+            await this._getDeviceStatusCount();
             await this._Message(true, false);
             await this._getListByCode();
           },
@@ -167,7 +167,7 @@ export default class CrystalBall extends controlMainBasePage {
   }
 
   //  根据设备标识和场标号查询设备状态数量统计*
-  async _getDeviceStatusCount(first, second) {
+  async _getDeviceStatusCount() {
     const { CrystalBallData, equipment, E02L1Count } = this.state;
     let dataStatusCountBody = {},
       ECount = E02L1Count;
@@ -262,19 +262,8 @@ export default class CrystalBall extends controlMainBasePage {
         message.error('请求数据失败');
         this.setState({
           asideLoading: false,
-          messageData: {
-            ...(response || {}),
-            simpleWeatherBody: response?.data || {},
-            ...(dlxxDataObj || {}),
-            dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
-            radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
-            dataDeptBody: {
-              assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
-              pvNum: E02L1Count, // 组串数量
-            }, // 场站信息
-            loadCure: loadCureResponse?.dataList[0]?.deptData || null,
-          },
-          ifmessage: true,
+          messageData: {},
+          ifmessage: false,
         });
       }
     }
@@ -385,7 +374,7 @@ export default class CrystalBall extends controlMainBasePage {
         },
         () => {
           this.refs.PhotovoltaicBody._equipmentChange();
-          this._getDeviceStatusCount(false, true);
+          this._getDeviceStatusCount();
         },
       );
     }
@@ -576,6 +565,7 @@ export default class CrystalBall extends controlMainBasePage {
         menuDefault: option,
         showNode: false,
         selectDept,
+        E02L1Count: 0,
       },
       async () => {
         await this._nodeDetail(false, true);
