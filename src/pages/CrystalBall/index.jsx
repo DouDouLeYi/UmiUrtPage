@@ -239,33 +239,23 @@ export default class CrystalBall extends controlMainBasePage {
       dlxxRes?.dataList[0]?.deptDataList?.forEach((d) => {
         dlxxDataObj[d?.label] = d;
       });
-
-      if (response && response.statusCode === HttpCode.SUCCESS) {
-        this.setState({
-          messageData: {
-            ...(response || {}),
-            simpleWeatherBody: response?.data || {},
-            ...(dlxxDataObj || {}),
-            dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
-            radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
-            dataDeptBody: {
-              assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
-              pvNum: E02L1Count, // 组串数量
-            }, // 场站信息
-            loadCure: loadCureResponse?.dataList[0]?.deptData || null,
-          },
-          asideLoading: false,
-          ifmessage: true,
-          nowTime: moment().format('LT'),
-        });
-      } else {
-        message.error('请求数据失败');
-        this.setState({
-          asideLoading: false,
-          messageData: {},
-          ifmessage: false,
-        });
-      }
+      this.setState({
+        messageData: {
+          ...(response || {}),
+          simpleWeatherBody: response?.data || {},
+          ...(dlxxDataObj || {}),
+          dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
+          radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
+          dataDeptBody: {
+            assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
+            pvNum: E02L1Count, // 组串数量
+          }, // 场站信息
+          loadCure: loadCureResponse?.dataList[0]?.deptData || null,
+        },
+        asideLoading: false,
+        ifmessage: true,
+        nowTime: moment().format('LT'),
+      });
     }
   }
 
