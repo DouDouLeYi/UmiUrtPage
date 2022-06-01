@@ -177,7 +177,6 @@ const FormTableList: React.FC<tableType> = ({
         }
       }
     } catch (error) {
-      console.log(error);
       setSubmitLoading(false);
     }
   };
