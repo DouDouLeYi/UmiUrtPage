@@ -517,6 +517,7 @@ export class UserConfig {
         // @ts-ignore
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
+      array = _.filter(array, (n) => n);
       // @ts-ignore
       this.topology?.open({
         ...deepClone(
@@ -576,14 +577,18 @@ export class UserConfig {
     }
     return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
   }
+  // 处理下拉框位置，x，y轴位置
   handelSelect(pen: TrPen, offsetX: number = this.mainReact.x, offsetY: number = this.mainReact.y) {
-    return {
-      ...pen,
-      x: offsetX - this.mainSelectReact.offsetX,
-      y: offsetY - this.mainSelectReact.offsetY,
-      width: this.mainSelectReact.width,
-      height: this.mainSelectReact.height,
-    };
+    if (pen.id === 'main-select') {
+      return {
+        ...pen,
+        x: offsetX - this.mainSelectReact.offsetX,
+        y: offsetY - this.mainSelectReact.offsetY,
+        width: this.mainSelectReact.width,
+        height: this.mainSelectReact.height,
+      };
+    }
+    return null;
   }
 }
 

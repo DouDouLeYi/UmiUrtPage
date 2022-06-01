@@ -407,6 +407,8 @@ const resolveCandyDrop = async (
       });
       // @ts-ignore
       movePen(trPen, x, y);
+    } else {
+      movePen(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
