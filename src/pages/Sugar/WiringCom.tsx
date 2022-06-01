@@ -3,26 +3,26 @@ import React, {
   useEffect,
   useMemo,
   useState,
-  useRef,
   forwardRef,
   useImperativeHandle,
 } from 'react';
 import { Container } from './candy';
-import { ConfigContext } from '@/pages/Sugar/helper';
+import { ConfigContext, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import type { IPageProps } from './helper';
-import { previewData, handleTopologyData, PAGE_TYPE } from './helper';
-import { useSize } from 'ahooks';
+import { PAGE_TYPE } from './helper';
+import { useStaticState } from '#/utils/trHooks';
+import _ from 'lodash';
+
 import wiringMqttCall from '@/pages/Sugar/wiringMqttCall';
-import type { Timeout } from 'ahooks/es/useRequest/src/types';
 import emitter from '#/utils/events.js';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
-  const timer: null | Timeout = null;
+  const staticData = useStaticState({
+    dataList: [],
+  });
   config.setContext('preview');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [force, setForce] = useState(0);
-
+  const [__, setForce] = useState(0);
   useImperativeHandle(ref, () => {
     return {
       renderIcon,
@@ -31,9 +31,8 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   // 修改pens属性
   const renderIcon = (data: object[] = []) => {
+    staticData.dataList = _.uniqBy([].concat(data, staticData.dataList), 'id');
     wiringMqttCall(config?.topology, data, 'render');
-    config?.topology?.render();
-    props.getData && props.getData(config?.topology);
   };
 
   // 创建canvas
@@ -41,13 +40,15 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     let obj = { locked: 1 };
     config?.topology?.setOptions({
       disableScale: true, //	禁止画布缩放
+      rule: false,
       disableTranslate: true, //
     });
     try {
       obj = { ...JSON.parse(data?.draw || '{}'), ...obj };
     } catch (e) {}
+    staticData.dataList = _.uniqBy(data?.data ?? [], 'id');
     config?.onInitTopologyData(obj);
-    renderIcon(data.data);
+    props.getData && props.getData(config?.topology);
   };
 
   useMemo(() => {
@@ -57,17 +58,10 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   }, [config]);
 
   useEffect(() => {
+    config.onChangePart = () => {
+      wiringMqttCall(config?.topology, staticData.dataList, 'render');
+    };
     createCanvas(props?.response || {});
-
-    config.setOptions({
-      rule: false,
-    });
-    if (previewData) {
-      handleTopologyData({
-        ...previewData,
-        locked: 1,
-      });
-    }
   }, []);
   return (
     <div style={{ width: '100%', height: '100%' }}>
