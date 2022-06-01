@@ -59,7 +59,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   useEffect(() => {
     config.onChangePart = () => {
-      wiringMqttCall(config?.topology, staticData.dataList, 'render');
+      wiringMqttCall(config?.topology, staticData.dataList, 'renderAll');
     };
     createCanvas(props?.response || {});
   }, []);
