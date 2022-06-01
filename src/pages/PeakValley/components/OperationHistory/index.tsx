@@ -248,7 +248,7 @@ const OperationHistory: React.FC<operationHistoryType> = ({
   const renderParmars = () => {
     if (loading) {
       return (
-        <div className={styles.loading}>
+        <div className={styles.timeIntervalLoading}>
           <Spin />
         </div>
       );
