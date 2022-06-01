@@ -104,6 +104,7 @@ export class UserConfig {
   public bounding: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
+  public onChangePart = () => {};
   public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
   public onClick = () => {};
@@ -537,6 +538,7 @@ export class UserConfig {
       }
       this.isFistFlag = false;
       this?.topology?.fitView(true, 10);
+      this.onChangePart && this.onChangePart();
     } catch (e) {}
   }
   onCacheData() {
