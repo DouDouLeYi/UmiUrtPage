@@ -198,36 +198,21 @@ const OperationHistory: React.FC<operationHistoryType> = ({
               >
                 <div className={styles.timeLine_item}>
                   <div className={styles.timeLine_item_heade}>
-                    <span style={{ color: '#ffffff', fontWeight: '600' }}>
-                      {item.time && item.time}
+                    <span className={styles.header_time}>{item.time && item.time}</span>
+                    <span className={styles.header_is_show} onClick={() => handleIsShow(item.time)}>
+                      {item.isShow ? (
+                        <>
+                          <UpSquareOutlined className={styles.is_show_icon} />
+                          <span className={styles.is_show_word}>收起</span>
+                        </>
+                      ) : (
+                        <>
+                          <DownSquareOutlined className={styles.is_show_icon} />
+                          <span className={styles.is_show_word}>展开</span>
+                        </>
+                      )}
+                      <span className={styles.datalength}>({item.recordList.length})</span>
                     </span>
-                    {item.isShow === true ? (
-                      <span
-                        style={{ marginLeft: '12px', cursor: 'pointer' }}
-                        onClick={() => handleIsShow(item.time)}
-                      >
-                        <span>
-                          <UpSquareOutlined style={{ fontSize: '12px', color: '#ACB1C1' }} />
-                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>收起</span>
-                          <span style={{ marginLeft: '3px', color: '#9DA0A6' }}>
-                            ({item.recordList.length})
-                          </span>
-                        </span>
-                      </span>
-                    ) : (
-                      <span
-                        style={{ marginLeft: '12px', cursor: 'pointer' }}
-                        onClick={() => handleIsShow(item.time)}
-                      >
-                        <DownSquareOutlined style={{ fontSize: '12px' }} />
-                        <span>
-                          <span style={{ marginLeft: '5px', color: '#9DA0A6' }}>展开</span>
-                          <span style={{ marginLeft: '3px', color: '#9DA0A6' }}>
-                            ({item.recordList.length})
-                          </span>
-                        </span>
-                      </span>
-                    )}
                   </div>
                   {item.isShow === true ? (
                     <div>
