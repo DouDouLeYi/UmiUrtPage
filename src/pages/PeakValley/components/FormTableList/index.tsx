@@ -189,7 +189,7 @@ const FormTableList: React.FC<tableType> = ({
       canCelOk && canCelOk();
       setRefresh && setRefresh({});
     } else {
-      message.error(res.message || '下发失败！');
+      message.error('下发失败！');
     }
     setSubmitLoading(false);
   };
