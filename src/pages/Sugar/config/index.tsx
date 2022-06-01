@@ -526,7 +526,6 @@ export class UserConfig {
         ),
         pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
       });
-
       if (this.currentId === 'main' && this.mainReact.width === 0) {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
@@ -566,15 +565,18 @@ export class UserConfig {
       (n) => n.id !== 'teabag' && n.id !== 'main-select',
     );
     if (!_.isEmpty(deepPens)) {
-      const minX = Math.min(...deepPens.map((n) => n.x || 0));
-      const minY = Math.min(...deepPens.map((n) => n.y || 0));
       // @ts-ignore
-      const maxX = Math.max(...deepPens.map((n) => n.x || 0 + n?.width || 0));
+      const minX: number = _.min(deepPens.map((o) => o.x));
       // @ts-ignore
-      const maxY = Math.max(...deepPens.map((n) => n.y || 0 + n?.height || 0));
-      const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
-      const x = center.x - this.mainReact.width / 2;
-      const y = center.y - this.mainReact.height / 2;
+      const minY: number = _.min(deepPens.map((o) => o.y));
+      // @ts-ignore
+      const maxX: number = _.max(deepPens.map((o) => _.add(o.x, o.width)));
+      // @ts-ignore
+      const maxY: number = _.max(deepPens.map((o) => _.add(o.y, o.hieght)));
+      // @ts-ignore
+      const center = { x: _.divide(_.add(minX + maxX), 2), y: _.divide(_.add(minY + maxY), 2) };
+      const x = _.subtract(center.x, _.divide(this.mainReact.width, 2));
+      const y = _.subtract(center.y, _.divide(this.mainReact.height, 2));
       return [this.onAddTempPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
     }
     return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
