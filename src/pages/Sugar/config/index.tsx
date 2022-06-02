@@ -382,7 +382,7 @@ export class UserConfig {
    * 根据分图id 切换分图数据
    * @param id 组件的唯一表示 id
    */
-  onChangeTopologyData(id: string = 'main') {
+  onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
     const topologyData = this.topology?.data();
     if (topologyData) {
@@ -417,7 +417,7 @@ export class UserConfig {
           };
         }
       }
-      this.onPenTopologyData(id);
+      this.onPenTopologyData(id, initialState);
       this.onHeaderForceUpdate();
     }
   }
@@ -505,7 +505,7 @@ export class UserConfig {
       color: context === 'edit' ? '#f8e71c' : 'transparent', //transparent
     };
   }
-  onPenTopologyData(id: string = 'main') {
+  onPenTopologyData(id: string = 'main', initialState: boolean = false) {
     this.currentId = id;
     try {
       const mainSelect =
@@ -538,7 +538,7 @@ export class UserConfig {
         this.rightForceUpdate();
       }
       this.isFistFlag = false;
-      this?.topology?.fitView(true, 10);
+      !initialState && this?.topology?.fitView(true, 10);
       this.onChangePart && this.onChangePart();
     } catch (e) {}
   }

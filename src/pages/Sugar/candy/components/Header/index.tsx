@@ -192,6 +192,8 @@ export default function Header(props: IHeaderProps) {
     const { handleLoading, state } = props;
     if (state) {
       handleLoading(true);
+      config?.getTopology()?.centerView();
+      config.onChangeTopologyData('main', true);
       const jsonText = operation(operationType.saveJson);
       const params = {
         deptNum: state?.deptNum || '',
@@ -203,6 +205,7 @@ export default function Header(props: IHeaderProps) {
       handleLoading(false);
       if (res?.statusCode === HttpCode.SUCCESS) {
         history.push('/powerDistributionConfig');
+        tMessage.success('保存成功');
       } else {
         tMessage.error(res.message || '保存失败');
       }
@@ -298,7 +301,7 @@ export default function Header(props: IHeaderProps) {
               placeholder={'请选择分图'}
               value={config.currentId}
               onChange={(event: string) => {
-                config?.getTopology()?.centerView();
+                // config?.getTopology()?.centerView();
                 config.onChangeTopologyData(event);
               }}
               style={{ minWidth: '120px', marginLeft: '10px' }}
