@@ -31,6 +31,8 @@ export interface InitConfig {
 type ContextProps = 'edit' | 'preview';
 
 interface TrPen extends Pen {
+  height?: number;
+  width?: number;
   data?: { [key: string]: any };
 }
 
@@ -488,7 +490,7 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
-  onAddTempPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
+  onTeabagPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
     return {
       name: 'rectangle',
       id: 'teabag',
@@ -513,12 +515,11 @@ export class UserConfig {
       let array = [];
       if (this.currentId !== 'main') {
         // @ts-ignore
-        array.push(...this.onAddPen(this.pensData[id], mainSelect));
+        array.push(...this.onTeabagRect(this.pensData[id], mainSelect));
       } else {
         // @ts-ignore
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
-      array = _.filter(array, (n) => n);
       // @ts-ignore
       this.topology?.open({
         ...deepClone(
@@ -559,10 +560,10 @@ export class UserConfig {
       partitionData: deepClone(this.partitionData),
     });
   }
-  onAddPen(pens: TrPen[], mainSelect: TrPen[]) {
-    const deepPens: TrPen[] = _.remove(
+  onTeabagRect(pens: TrPen[], mainSelect: TrPen) {
+    const deepPens = _.filter(
       deepClone(pens),
-      (n) => n.id !== 'teabag' && n.id !== 'main-select',
+      (n: { id: string }) => !['teabag', 'main-select'].includes(n.id),
     );
     if (!_.isEmpty(deepPens)) {
       // @ts-ignore
@@ -577,22 +578,25 @@ export class UserConfig {
       const center = { x: _.divide(_.add(minX + maxX), 2), y: _.divide(_.add(minY + maxY), 2) };
       const x = _.subtract(center.x, _.divide(this.mainReact.width, 2));
       const y = _.subtract(center.y, _.divide(this.mainReact.height, 2));
-      return [this.onAddTempPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
+      if (_.isEmpty(mainSelect)) {
+        return [this.onTeabagPen(this.context, x, y)];
+      }
+      return [this.onTeabagPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
     }
-    return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
+    if (_.isEmpty(mainSelect)) {
+      return [this.onTeabagPen(this.context)];
+    }
+    return [this.onTeabagPen(this.context), this.handelSelect(mainSelect)];
   }
   // 处理下拉框位置，x，y轴位置
   handelSelect(pen: TrPen, offsetX: number = this.mainReact.x, offsetY: number = this.mainReact.y) {
-    if (pen.id === 'main-select') {
-      return {
-        ...pen,
-        x: offsetX - this.mainSelectReact.offsetX,
-        y: offsetY - this.mainSelectReact.offsetY,
-        width: this.mainSelectReact.width,
-        height: this.mainSelectReact.height,
-      };
-    }
-    return null;
+    return {
+      ...pen,
+      x: offsetX - this.mainSelectReact.offsetX,
+      y: offsetY - this.mainSelectReact.offsetY,
+      width: this.mainSelectReact.width,
+      height: this.mainSelectReact.height,
+    };
   }
 }
 
