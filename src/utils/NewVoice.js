@@ -2,20 +2,6 @@ import _ from 'lodash';
 import { cacheRequest } from '#/utils/request';
 import { HttpCode } from '#/utils/contacts';
 
-const ERR_CODE = {
-  500: '不支持输入',
-  501: '输入参数不正确',
-  502: 'token验证失败',
-  503: '合成后端错误',
-  13: 'Open api qps request limit reached" QPS超限',
-  16: 'Open api characters limit reached" 字数超限,检查对应接口额度,区分普通发音人和精品发音人',
-};
-
-const TOKEN_CHECK = {
-  client_id: '2ek0HoTMvSdv6dHwP48GgnD6', // 必须参数，应用的 API Key；
-  client_secret: 'yjo4nGOwA7UP7CFmGNhky55idYGx2P9D', // 必须参数，应用的 Secret Key;
-  grant_type: 'client_credentials', // 必须参数，固定为“client_credentials”
-};
 class Voice {
   constructor() {
     this.speakList = new window.Map();
@@ -34,7 +20,6 @@ class Voice {
     this.callBack = null;
     this.source = null;
     this.token = null;
-    this.count = 0;
     this.gainNode = null;
     this.timer = null;
     this.timingTask();
@@ -52,7 +37,7 @@ class Voice {
       { ttl: 86400000 },
       { isForce: isClear },
     );
-    if (res.statusCode === HttpCode.SUCCESS) {
+    if (res?.statusCode === HttpCode.SUCCESS) {
       this.token = res.accessToken;
     }
   }
@@ -66,7 +51,6 @@ class Voice {
     this.resetAudio();
     this.clearCallBack();
     this.speakList.clear();
-    this.count = 0;
     this.token = null;
     this.timer && clearInterval(this.timer);
   }
@@ -108,10 +92,6 @@ class Voice {
 
   // 播放语音
   add(list = []) {
-    if (this.count === 0) {
-      // token 获取
-      // this.getToken();
-    }
     if (list && list?.length === 0) return;
     if (!this.speakList.size) {
       this.ready({ ...list[0] });
@@ -206,21 +186,6 @@ Voice.prototype.dealformData = function (params) {
   return formData;
 };
 
-Voice.prototype.getToken = function () {
-  const xhr = new XMLHttpRequest();
-  const _that = this;
-  xhr.open('POST', 'https://openapi.baidu.com/oauth/2.0/token', true);
-  xhr.responseType = 'json';
-  xhr.onload = function (e) {
-    _that.token = e.target?.response && e.target.response?.access_token; // this.response is an ArrayBuffer.
-    _that.count++;
-  };
-  xhr.onerror = function () {};
-  xhr.onloadstart = function (e) {};
-  xhr.onreadystatechange = function (e) {};
-  xhr.send(_that.dealformData(TOKEN_CHECK));
-};
-
 // 请求参数构造
 Voice.prototype.loadBufferSound = function () {
   // https://ai.baidu.com/ai-doc/SPEECH/Qk38y8lrl#post%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89
@@ -292,7 +257,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       // eslint-disable-next-line no-console
       if (errJson?.err_no === '502') {
         // token验证失败 TOKEN_CHECK
-        this.getVoiceToken(true);
+        _that.getVoiceToken(true);
       }
     },
   );
