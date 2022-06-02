@@ -19,7 +19,8 @@ import {
   menuCodeSelectDataModal,
   BTN_OBJ_ENUM,
 } from './helper';
-import { Grid } from 'react-virtualized';
+import { MultiGrid } from 'react-virtualized';
+import { CellMeasurer, CellMeasurerCache } from 'react-virtualized';
 import Pagination from '@/components/Pagination';
 import _ from 'lodash';
 import zhCN from 'antd/lib/locale/zh_CN';
@@ -28,9 +29,14 @@ import { downloadHandle } from '#/utils/utils';
 import Alert from '#/components/Alert';
 import { buttonPermissionsCodeModal } from '@/pages/CentralizedControl/helper';
 import { WEIGHT_ENUM } from '@/pages/helper';
+import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+const cache = new CellMeasurerCache({
+  defaultHeight: 44,
+  fixedHeight: true,
+});
 
 export default class AlertModal extends Component {
   tableParentRef = React.createRef();
@@ -63,7 +69,7 @@ export default class AlertModal extends Component {
       listLoading: true,
       confirmedMask: false,
       currentPage: 1,
-      pageSize: 10,
+      pageSize: 100,
       total: 0,
       alertType: {}, // 告警类型
       alertList: [], // 告警列表
@@ -209,7 +215,21 @@ export default class AlertModal extends Component {
 
     let res = await getDeptHeaderAlertData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      let alertList = [];
+      let alertList = [
+        {
+          check: 'all',
+          id: '序号',
+          deptName: '场站名称',
+          thirdclass: '系统',
+          alertClassify: '告警分类',
+          alertType: '告警等级',
+          assetName: '设备名称',
+          createTime: '发生时间',
+          description: '描述',
+          personName: '确认人',
+          updateTime: '确认时间',
+        },
+      ];
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
       this.setState({
         listLoading: false,
@@ -477,82 +497,108 @@ export default class AlertModal extends Component {
     });
   };
 
-  cellRenderer = ({ columnIndex, key, rowIndex, style }) => {
-    const { alertList = [], selectedRowKeys = {} } = this.state;
+  cellRenderer = (obj = {}) => {
+    const { columnIndex, key, rowIndex, parent, style } = obj;
+    const { alertList = [], selectedRowKeys = {}, indeterminate, checkAll } = this.state;
     const columnSlide = TABLE_HEADER[columnIndex] || {},
       dataSlide = alertList[rowIndex] || {};
+    let columnList = [];
+    if (!rowIndex) {
+      columnList = Object.values(dataSlide || {});
+    }
     return (
-      <div
+      <CellMeasurer
+        cache={cache}
+        columnIndex={columnIndex}
         key={key}
-        style={{
-          ...style,
-          lineHeight: `${style?.height || 0}px`,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
-          background: rowIndex % 2 ? '#3a3a3a' : '#313131',
-        }}
+        parent={parent}
+        rowIndex={rowIndex}
       >
-        {!columnIndex ? (
-          <Checkbox
-            onChange={this.onCheckChange.bind(this, dataSlide)}
-            style={{ margin: 'auto' }}
-            checked={selectedRowKeys[dataSlide?.id]}
-          />
+        {!rowIndex ? (
+          <div
+            key={key}
+            style={{
+              ...style,
+              lineHeight: `${style?.height || 0}px`,
+              background: '#454646',
+              fontWeight: 'bold',
+              padding: '0 10px',
+            }}
+          >
+            {!columnIndex ? (
+              <Checkbox
+                indeterminate={indeterminate}
+                checked={checkAll}
+                onChange={this.onCheckAllChange.bind(this)}
+                style={{ margin: 'auto' }}
+              />
+            ) : (
+              columnList[columnIndex] || ''
+            )}
+          </div>
         ) : (
-          ''
+          <div
+            key={key}
+            style={{
+              ...style,
+              lineHeight: `${style?.height || 0}px`,
+              // overflow: 'hidden',
+              // textOverflow: 'ellipsis',
+              padding: '0 10px',
+              whiteSpace: 'nowrap',
+              color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
+              background: rowIndex % 2 ? '#3a3a3a' : '#313131',
+            }}
+          >
+            {!columnIndex ? (
+              <Checkbox
+                onChange={this.onCheckChange.bind(this, dataSlide)}
+                style={{ margin: 'auto' }}
+                checked={selectedRowKeys[dataSlide?.id]}
+              />
+            ) : (
+              ''
+            )}
+            {columnSlide?.render
+              ? columnSlide?.render(dataSlide[columnSlide?.dataIndex])
+              : dataSlide[columnSlide?.dataIndex] || ''}
+            {columnSlide?.dataIndex === 'description'
+              ? Number(dataSlide?.actived)
+                ? '动作'
+                : '复归'
+              : ''}
+          </div>
         )}
-        {columnSlide?.render
-          ? columnSlide?.render(dataSlide[columnSlide?.dataIndex])
-          : dataSlide[columnSlide?.dataIndex] || ''}
-        {columnSlide?.dataIndex === 'description'
-          ? Number(dataSlide?.actived)
-            ? '动作'
-            : '复归'
-          : ''}
-      </div>
+      </CellMeasurer>
     );
   };
 
   renderGrid = () => {
-    const { alertList = [], tableBoxSize = {}, indeterminate, checkAll } = this.state;
+    const { alertList = [], tableBoxSize = {} } = this.state;
     return (
       <React.Fragment>
-        <div className={styles.alertContainer_connect_tableheader}>
-          {TABLE_HEADER?.map((t) => {
-            return (
-              <div
-                key={t?.dataIndex}
-                style={{ width: (tableBoxSize?.width / 100) * t?.width || 100 }}
-              >
-                {t?.dataIndex === 'check' ? (
-                  <Checkbox
-                    indeterminate={indeterminate}
-                    checked={checkAll}
-                    onChange={this.onCheckAllChange.bind(this)}
-                    style={{ margin: 'auto' }}
-                  />
-                ) : (
-                  t?.title || ''
-                )}
-              </div>
-            );
-          })}
-        </div>
         <div className={styles.alertContainer_connect_tablebody} ref={this.tableParentRef}>
-          <Grid
-            ref={this.GridRef}
-            cellRenderer={this.cellRenderer.bind(this)}
-            columnCount={TABLE_HEADER.length || 0}
-            columnWidth={(obj) =>
-              (tableBoxSize?.width / 100) * TABLE_HEADER[obj?.index]?.width || 100
-            }
-            height={tableBoxSize?.height || 0}
-            width={tableBoxSize?.width || 0}
-            rowCount={alertList?.length || 0}
-            rowHeight={40}
-          />
+          <AutoSizer disableHeight style={{ width: '100%' }}>
+            {({ width }) => {
+              return (
+                <MultiGrid
+                  ref={this.GridRef}
+                  cellRenderer={this.cellRenderer.bind(this)}
+                  columnCount={TABLE_HEADER.length || 0}
+                  columnWidth={cache.columnWidth}
+                  deferredMeasurementCache={cache}
+                  fixedColumnCount={1}
+                  fixedRowCount={1}
+                  height={tableBoxSize?.height || 0}
+                  overscanColumnCount={0}
+                  overscanRowCount={0}
+                  width={width || 0}
+                  rowCount={alertList?.length || 0}
+                  rowHeight={40}
+                />
+              );
+            }}
+          </AutoSizer>
         </div>
       </React.Fragment>
     );

@@ -21,17 +21,17 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'id',
     title: '序号',
-    width: 4,
+    width: 5,
   },
   {
     dataIndex: 'deptName',
     title: '场站名称',
-    width: 10,
+    width: 13,
   },
   {
     dataIndex: 'thirdclass',
     title: '系统',
-    width: 4,
+    width: 5,
     render: (text) => {
       return <span>{typeObj?.systemType[text]?.name || ''}</span>;
     },
@@ -39,7 +39,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertClassify',
     title: '告警分类',
-    width: 4,
+    width: 5,
     render: (text) => {
       return <span>{text || ''}</span>;
     },
@@ -47,7 +47,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'alertType',
     title: '告警等级',
-    width: 4,
+    width: 5,
     render: (text) => {
       return (
         <span
@@ -65,7 +65,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'assetName',
     title: '设备名称',
-    width: 14.5,
+    width: 8,
   },
   {
     dataIndex: 'createTime',
@@ -78,7 +78,7 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'description',
     title: '描述',
-    width: 28.5,
+    width: 28,
   },
   {
     dataIndex: 'personName',
