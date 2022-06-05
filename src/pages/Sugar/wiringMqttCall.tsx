@@ -26,7 +26,7 @@ export default function (canvas, data, type) {
   }
 }
 function onHandlePen(canvas, pen, item = {}) {
-  let params: any = {};
+  const params: any = {};
   if (pen.name === 'text' && pen?.data?.tagName) {
     params.text = pen.text.split('：')[0] + `：${item.value || 0}`;
   } else {
@@ -38,7 +38,7 @@ function onHandlePen(canvas, pen, item = {}) {
       currentValue = item.value === 'True' ? '1' : '0';
     }
     if (pen?.data?.handelType) {
-      params = pen?.data?.handelType?.[currentValue] ?? pen?.data?.handelType?.null ?? {};
+      params.data = {...pen?.data??{},...pen?.data?.handelType?.[currentValue] ?? pen?.data?.handelType?.null ?? {}};
     } else if (pen.icon && pen?.data?.typeName && item.value) {
       let typeName = pen?.data?.typeName ?? '',
         iconColor = '';

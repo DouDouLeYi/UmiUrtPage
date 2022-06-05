@@ -32,7 +32,9 @@ function PreviewPage(props: IPageProps) {
       });
     }
     return () => {
-      savePreviewData(undefined);
+      if (props.history?.location?.state===undefined){
+        savePreviewData(undefined);
+      }
     };
   }, []);
 
