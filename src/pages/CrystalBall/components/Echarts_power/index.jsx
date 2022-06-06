@@ -19,12 +19,12 @@ export default class Pdf_bar_column extends Component {
       yAxis = {},
       formatVal = 'YYYY/M/D HH:mm:ss',
       TIME_FORMAT = 'YYYY/MM/DD HH:mm';
-    let lastData = loadCure[0]?.dataList?.map((val) => {
+    let lastData = loadCure?.curvelist?.map((val) => {
       let data = {};
-      val?.list?.map((bal) => {
-        let nameStr = isTRDate(Number(bal.time))
-          ? moment(Number(bal.time)).format(TIME_FORMAT)
-          : bal.time;
+      val?.curveNodeDataList?.map((bal) => {
+        let nameStr = isTRDate(Number(bal.title))
+          ? moment(Number(bal.title)).format(TIME_FORMAT)
+          : bal.title;
         if (!data[nameStr]) {
           data[nameStr] = { name: nameStr, value: [nameStr, bal.value] };
         }
@@ -34,8 +34,8 @@ export default class Pdf_bar_column extends Component {
         type: 'line',
         showSymbol: false,
         data: Object.values(data || {}),
-        color: val.color,
-        yAxisIndex: val.yAxisIndex,
+        color: val?.curveStyle?.color,
+        yAxisIndex: val?.curveStyle?.yAxisIndex,
         lineStyle: {
           width: 1,
         },
@@ -52,12 +52,12 @@ export default class Pdf_bar_column extends Component {
       };
     });
 
-    loadCure[0]?.nodeList?.forEach((n) => {
-      if (!yAxis[n?.unit]) {
-        yAxis[n?.unit] = {
+    loadCure?.nowNodeList?.forEach((n) => {
+      if (!yAxis[n?.unitName]) {
+        yAxis[n?.unitName] = {
           type: 'value',
           boundaryGap: false,
-          name: n?.unit || '',
+          name: n?.unitName || '',
           nameTextStyle: {
             fontSize: 12,
             color: '#737373',
@@ -111,7 +111,7 @@ export default class Pdf_bar_column extends Component {
           },
         },
       },
-      yAxis: loadCure[0]
+      yAxis: Object.values(yAxis || {})?.length
         ? Object.values(yAxis || {})
         : [
             {

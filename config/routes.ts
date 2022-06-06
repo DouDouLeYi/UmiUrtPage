@@ -45,6 +45,11 @@ export default [
       { path: '/powerDistribution', component: '@/pages/PowerDistribution/index', title: '变配电' }, // 变配电
       {
         path: '/photovoltaic/crystalBall',
+        component: '@/pages/OldCrystalBall/index',
+        title: '光伏场站监控',
+      }, // 光伏场站监控
+      {
+        path: '/photovoltaic/PVMonitor',
         component: '@/pages/CrystalBall/index',
         title: '光伏场站监控',
       }, // 光伏场站监控

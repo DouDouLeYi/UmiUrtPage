@@ -8,6 +8,7 @@ import { NB_data, NB_msg } from '../../helper.js';
 import Progress from '../Progress';
 import { LeftOutlined, RightOutlined } from '#/utils/antdIcons';
 import PropTypes from 'prop-types';
+import moment from 'moment';
 
 class NBdetail extends Component {
   constructor() {
@@ -58,12 +59,43 @@ class NBdetail extends Component {
       this.setState({
         sbloading: true,
       });
-      res = await getNBQWindowMessage(assetNum);
+      let messageRes = await getNBQWindowMessage({
+        assetNum,
+        deptNum: '1',
+        menuCode: 'PVMonitor',
+        thirdClass: 'E02I1',
+      });
+      let assetRes = await getAssetsWindowMessage({
+        modularCode: 'secondPageAssetRealTimeData',
+        assetNumList: [assetNum],
+        menuCode: 'PVMonitor',
+      });
+
+      let assetObj = {},
+        messageObj = {};
+      messageRes?.dataList &&
+        messageRes?.dataList[0]?.data?.forEach((d) => {
+          messageObj[`${d?.deviceData?.assetName}电流`] = d?.deviceData?.DC;
+          messageObj[`${d?.deviceData?.assetName}电压`] = d?.deviceData?.DV;
+        });
+      assetRes?.dataList &&
+        assetRes?.dataList[0]?.deptDataList?.forEach((d) => {
+          if (d?.display) assetObj[d?.name] = d?.value;
+        });
+      res = {
+        zcMonitorMessage: messageObj,
+        assetMonitorMessage: assetObj,
+        statusCode: '1000',
+      };
     } else {
       this.setState({
         zcloading: true,
       });
-      res = await getAssetsWindowMessage(assetNum);
+      res = await getAssetsWindowMessage({
+        modularCode: 'E02I1secondPageAssetMessage',
+        assetNumList: [assetNum],
+        menuCode: 'PVMonitor',
+      });
     }
     if (res && res.statusCode === HttpCode.SUCCESS) {
       const result = this._onHandleModelData(isMonitor, res);
@@ -85,25 +117,30 @@ class NBdetail extends Component {
         { title: '组串监测数据', icon: 'groupString', data: data.zcMonitorMessage || {} },
       ];
     } else {
+      let obj = {};
+      data?.dataList &&
+        data?.dataList[0]?.deptDataList?.forEach((d) => {
+          obj[d?.label] = d?.value;
+        });
       result.child = [
         {
           title: '设备基本信息',
           icon: 'basicMsg',
           data: {
-            设备编码: data.assetNum || '-',
-            设备大类: data.bigclass || '-',
-            设备名称: data.assetName || '-',
-            设备中类: data.midclass || '-',
-            设备型号: data.windModle || '-',
-            设备小类: data.smaclass || '-',
-            出厂日期: data.productTime || '-',
-            搬运日期: data.prodata || '-',
-            生产厂家: data.manufacturer || '-',
-            间隔单元: data.unit || '-',
-            出厂编号: data.factoryNumber || '-',
+            设备编码: obj?.assetnum || '-',
+            设备大类: obj?.bigclass || '-',
+            设备名称: obj?.descdescription || '-',
+            设备中类: obj?.midclass || '-',
+            设备型号: obj?.unittype || '-',
+            设备小类: obj?.smaclass || '-',
+            出厂日期: obj?.productTime || '-',
+            搬运日期: obj?.prodata || '-',
+            生产厂家: obj?.manufacturer || '-',
+            间隔单元: obj?.unit || '-',
+            出厂编号: obj?.nccbh || '-',
           },
         },
-        { title: '设备专有参数', icon: 'properParams', data: data.properParams || {} },
+        { title: '设备专有参数', icon: 'properParams', data: obj?.properParams || {} },
       ];
     }
     return result;
@@ -116,15 +153,15 @@ class NBdetail extends Component {
   _nodeState() {
     let { nodeState } = this.props.state;
     switch (nodeState) {
-      case 0:
+      case 'run':
         return <h3 style={{ background: '#219653' }}>发电</h3>;
-      case 1:
+      case 'fault':
         return <h3 style={{ background: '#EB5757' }}>告警</h3>;
-      case 2:
+      case 'shutDown':
         return <h3 style={{ background: '#F2994A' }}>计划停机</h3>;
-      case 3:
+      case 'standby':
         return <h3 style={{ background: '#A57CDB' }}>待机</h3>;
-      case 4:
+      case 'comloss':
         return <h3 style={{ background: '#BDBDBD' }}>通讯中断</h3>;
     }
   }
@@ -163,14 +200,16 @@ class NBdetail extends Component {
             <h2>告警信息</h2>
             <h3>{/* 查看历史信息 */}</h3>
           </div>
-          {nodeState == '1' ? (
+          {nodeState === 'fault' ? (
             <div className={styles.NBdetail_warn_body}>
               <div className={styles.Normal_content}>
                 <div className={styles.Normal_content_head}>
                   <h2>
                     {nodeDetailData
                       ? nodeDetailData.errorMessageBody
-                        ? nodeDetailData.errorMessageBody.messageTime
+                        ? moment(nodeDetailData.errorMessageBody.createTime || '').format(
+                            'YYYY-MM-DD HH:mm:ss',
+                          )
                         : '暂无信息'
                       : '暂无信息'}
                   </h2>
@@ -180,7 +219,7 @@ class NBdetail extends Component {
                   <div className={styles.Normal_content_body1}>
                     {nodeDetailData
                       ? nodeDetailData.errorMessageBody
-                        ? nodeDetailData.errorMessageBody.errorMessage
+                        ? nodeDetailData.errorMessageBody.description
                         : '暂无信息'
                       : '暂无信息'}
                   </div>

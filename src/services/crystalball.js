@@ -1,40 +1,69 @@
 import request from '#/utils/request';
+import { HttpCode } from '#/utils/contacts';
 
 /* 查询逆变器监测数据弹窗 */
-export async function getNBQWindowMessage(assetNum) {
-  return request('/pvmonitoring/pvData/getNBQWindowMessage/' + assetNum, {
+export async function getNBQWindowMessage(data) {
+  return request('/center-monitor/asset/childAsset/deviceList', {
     method: 'POST',
+    data,
   });
 }
 
+const ENUM_SMALL = {
+  电流: 'DC',
+  电压: 'DV',
+};
 /* 查询逆变器和组串资产信息弹窗 */
-export async function getAssetsWindowMessage(assetNum) {
-  return request('/pvmonitoring/pvData/getAssetsWindowMessage/' + assetNum, {
+export async function getAssetsWindowMessage(data) {
+  let res = await request('/common-monitor/common/listCommonBusinessDatas', {
     method: 'POST',
+    data,
   });
+  if (res && res.statusCode === HttpCode.SUCCESS) {
+    res?.dataList?.forEach((d) => {
+      d?.deptDataList?.forEach((s) => {
+        if (ENUM_SMALL[s?.name]) s.label = ENUM_SMALL[s?.name];
+      });
+    });
+  }
+  return {
+    ...res,
+  };
 }
 
 /* 天气信息 */
 export async function getWeatherInfo(deptNum) {
-  return request(`/pvmonitoring/weather/info`, {
-    method: 'POST',
-    data: {
-      deptId: deptNum,
-    },
+  return request(`/pvmonitor/weather/detailsWeatherInfo/${deptNum}`, {
+    method: 'GET',
   });
 }
-/* 查询电场汇总信息*/
+/* 查询首页电场天气*/
 export async function allmessage(params) {
-  return request(`/pvmonitoring/pvData/getPvDeptMessage/${params}`, {
+  return request(`/pvmonitor/weather/homeWeatherInfo/${params}`, {
     method: 'GET',
   });
 }
-/* 查询*/
+/* 首页曲线 */
+export async function getListLoadCurvesg(formData) {
+  return request('/common-monitor/common/listLoadCurves', {
+    method: 'POST',
+    data: formData,
+  });
+}
+/* 查询单个设备告警信息*/
+export async function getAssetWorkTracking(data) {
+  return request(`/common-monitor/common/jobTracking/getAssetWorkTracking`, {
+    method: 'POST',
+    data,
+  });
+}
+/* 查询设备 */
 export async function nodeDetail(params) {
-  return request(`/pvmonitoring/pvData/getPositionAndstatus/${params}`, {
+  return request(`/pvmonitor/pvData/getPositionAndstatus/${params}`, {
     method: 'GET',
   });
 }
+
 /* 上传背景图片 */
 export async function uploadBackgroudImage(formData) {
   return request('/config-info/ftp-upload/uploading', {
@@ -49,31 +78,9 @@ export async function saveBackgroudImage(imgInfo) {
     data: imgInfo,
   });
 }
-/* 查询单个设备基础信息*/
-export async function getAssetBaseMessage(assetNum) {
-  return request(`/pvmonitoring/pvData/getAssetBaseMessage/${assetNum}`, {
-    method: 'POST',
-  });
-}
 /* 获取字典值列表通过主CODE*/
 export async function getListByCode() {
   return request(`/dictionary/dictionaryValue/getListByCode/pv_asset`, {
     method: 'GET',
-  });
-}
-/* 数据权限*/
-export async function dataPower() {
-  return request(`/power/dataPower/common/PV`, {
-    method: 'GET',
-  });
-}
-/* 根据设备标识和场标号查询设备状态数量统计*/
-export async function getDeviceStatusCount(deptNum, smaclass) {
-  return request(`/pvmonitoring/pvData/getDeviceStatusCount`, {
-    method: 'POST',
-    data: {
-      deptId: deptNum,
-      smaclass: smaclass,
-    },
   });
 }

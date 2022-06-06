@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import styles from './index.less';
 import { Empty, Popover } from 'antd';
 import { NAMEARR, SORTARR, BUTTON } from '../../helper.js';
-import { getAssetBaseMessage } from '@/services/crystalball';
+import { getAssetsWindowMessage, getAssetWorkTracking } from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
 import {
   CheckOutlined,
@@ -31,12 +31,61 @@ export default class DiffList extends Component {
     this.props.difflist({
       asideLoading: true,
     });
-    let response = await getAssetBaseMessage(item.assetNum);
+
+    let response = await getAssetsWindowMessage({
+      modularCode: 'assetRealTimeData',
+      assetNumList: [item.assetNum],
+      menuCode: 'PVMonitor',
+    });
+    let zcxxresponse = await getAssetsWindowMessage({
+      modularCode: 'AssetMessage',
+      assetNumList: [item.assetNum],
+      menuCode: 'PVMonitor',
+    });
+    let gjresponse = await getAssetWorkTracking({
+      modularCode: 'CommonJobTrackingTwo',
+      assetNum: item.assetNum,
+      current: 1,
+      size: 1,
+      assetType: 'E02I1',
+      eventState: 'notEliminated',
+      eventType: 'all',
+    });
+    let zcxxObj = {},
+      assetObj = {};
+    zcxxresponse?.dataList &&
+      zcxxresponse?.dataList[0]?.deptDataList?.forEach((d) => {
+        zcxxObj[d?.label] = d?.value || '';
+      });
+    response?.dataList &&
+      response?.dataList[0]?.deptDataList?.forEach((d) => {
+        assetObj[d?.label] = d?.value || '';
+      });
+    let dataObj = {
+      assetsBody: {
+        factory: zcxxObj?.manufacturer,
+        model: zcxxObj?.unittype,
+        ratedPower: zcxxObj?.FJ_rated_P,
+        installTime: zcxxObj?.azrq,
+      },
+      ...{
+        powerActive: assetObj?.P, // 有功功率
+        lightIntensity: assetObj?.Radiation, // 光照强度
+        dailyEnergy: assetObj?.Production_day, // 日发电量
+        Production_sum: assetObj?.Production_sum, // 累计发电量
+        electricCurrent: assetObj?.DC, //电流
+        voltage: assetObj?.DV, // 电压
+        frequency: assetObj?.F, // 频率
+        temperature: assetObj?.temp, //温度
+      },
+      errorMessageBody: gjresponse?.data ? gjresponse?.data[0] : {},
+      pvAssetName: item.pvAssetName,
+    };
     if (response && response.statusCode === HttpCode.SUCCESS) {
       this.props.difflist({
         assetNum: item.assetNum,
         nodeDetailShow: true,
-        detailData: response,
+        detailData: dataObj,
         type: item.smaClass,
         status: item.status,
         asideLoading: false,

@@ -31,8 +31,8 @@ const MyIcon = createFromIconfontCN({
       divisor: 'Ia',
       coverDivisor: 'EDDL',
     },
-    UC: {
-      divisor: 'UC',
+    Ua: {
+      divisor: 'Ua',
       coverDivisor: 'EDDY',
     },
   };

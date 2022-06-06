@@ -582,11 +582,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   };
   const pushFan = (slide = {}) => {
     if (!slide?.deptNum) return;
-    const qn = _props?.deptList?.filter((_d) => _d?.deptNum === slide?.deptNum)[0]?.deptId || 0;
     OnHistory({
       path:
         slide?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
-      params: { qid: slide?.projectType === '光伏' ? qn : slide?.deptNum || '', qn },
+      params: { qid: slide?.deptNum || '' },
       openType: 1,
     });
   };

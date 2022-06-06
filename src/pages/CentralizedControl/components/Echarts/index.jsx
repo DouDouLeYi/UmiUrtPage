@@ -269,7 +269,9 @@ class Echarts extends React.Component {
         this.loadCureTabsTimer = null;
       }, 500);
     } else if (topic === 'loadCurve') {
+      let list = [];
       res?.forEach((r) => {
+        list.push(r?.deptNum || r?.assetNum);
         const deptSlide = selectDeptObj[r?.deptNum] || {};
         if (
           Object.keys(deptSlide)?.length &&
@@ -296,6 +298,7 @@ class Echarts extends React.Component {
             value: Number(r?.value || 0),
           };
       });
+      if (!list?.includes(deptN)) return;
       let stateLoadCureData = {};
       Object.keys(_loadCureData || {})?.forEach((l) => {
         stateLoadCureData[l] = {};

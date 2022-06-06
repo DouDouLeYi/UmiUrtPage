@@ -11,8 +11,9 @@ import {
   nodeDetail,
   getListByCode,
   getDeviceStatusCount,
+  getListLoadCurvesg,
+  getAssetsWindowMessage,
 } from '@/services/crystalball';
-import { getStationSide } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { SELECTSHOW, BUTTON, _diffMenuHandler } from './helper';
@@ -43,6 +44,7 @@ export default class CrystalBall extends controlMainBasePage {
       bgImgHeight: 0,
       bgImgStartX: 0,
       bgImgStartY: 0,
+      E02L1Count: 0,
       messageHeight: '',
       messageData: {},
       btnCol: 'all',
@@ -84,7 +86,7 @@ export default class CrystalBall extends controlMainBasePage {
   }
   componentDidMount() {
     super.componentDidMount();
-    this._onGetStation(() => {
+    this._onGetDeptStation(() => {
       if (this.state.deptList.length > 0) {
         this.__onListenerMnue__();
         setTimeout(() => {
@@ -100,50 +102,41 @@ export default class CrystalBall extends controlMainBasePage {
                 : PhotovoltaicBody_out.clientWidth - 160;
           }
         }, 10);
-        let arr1 = [];
+        let arr1 = [...this.state.deptList];
         let _defaultMenu = '';
-        let queryUid = this.props.history?.location?.query?.qid || '';
-        const hrefDeptNum = this.props?.location?.query?.deptNum || '';
+        let hrefDeptNum = this.props.history?.location?.query?.qid || '';
 
-        _diffMenuHandler(this.state.deptList, arr1);
+        // _diffMenuHandler(this.state.deptList, arr1);
         if (arr1.length > 0) {
-          _defaultMenu = arr1[0].deptId;
+          _defaultMenu = arr1[0].deptNum;
         }
         let ifnum = arr1.some(function (item) {
-          if (item.deptId === 291) {
+          if (item.deptNum === '01003058') {
             return true;
           }
         });
-        if (
-          arr1.filter(
-            (n) =>
-              String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
-          ).length > 0
-        ) {
+        if (arr1.filter((n) => String(n.deptNum) === String(hrefDeptNum)).length > 0) {
           ifnum = false;
-          _defaultMenu = Number(queryUid);
-          if (hrefDeptNum?.length > 0) {
-            _defaultMenu = Number(hrefDeptNum);
-          }
+          _defaultMenu = Number(hrefDeptNum);
         }
         this.setState(
           {
             menulist: arr1,
-            menuDefault: ifnum ? 291 : _defaultMenu,
+            menuDefault: ifnum ? '01003058' : _defaultMenu,
             selectDept: this.state.deptList[0] || {},
           },
           async () => {
             await this._windowsResize();
-            await this._Message(true, false);
             await this._nodeDetail(true, false);
-            await this._getDeviceStatusCount(true, false);
+            await this._getDeviceStatusCount();
+            await this._Message(true, false);
             await this._getListByCode();
           },
         );
         this.interval = setInterval(async () => {
-          await this._Message();
           await this._nodeDetail();
           await this._getDeviceStatusCount();
+          await this._Message();
         }, 300000);
       }
     });
@@ -174,28 +167,28 @@ export default class CrystalBall extends controlMainBasePage {
   }
 
   //  根据设备标识和场标号查询设备状态数量统计*
-  async _getDeviceStatusCount(first, second) {
-    let { menuDefault, equipment } = this.state;
-    if (menuDefault) {
-      if (first || second) {
-        this.setState({
-          headNumLoad: true,
-        });
-      }
-
-      let response = await getDeviceStatusCount(menuDefault, equipment);
-      if (response && response.statusCode === HttpCode.SUCCESS) {
-        this.setState({
-          dataStatusCountBody: response,
-          headNumLoad: false,
-        });
-      } else {
-        message.error('请求数量失败');
-        this.setState({
-          headNumLoad: false,
-        });
-      }
+  async _getDeviceStatusCount() {
+    const { CrystalBallData, equipment, E02L1Count } = this.state;
+    let dataStatusCountBody = {},
+      ECount = E02L1Count;
+    if (equipment === 'all') {
+      CrystalBallData?.forEach((s) => {
+        if (s?.smaClass === 'E02L1' && !E02L1Count) ECount += 1;
+        if (dataStatusCountBody[s?.status]) dataStatusCountBody[s?.status] += 1;
+        else dataStatusCountBody[s?.status] = 1;
+      });
+    } else {
+      CrystalBallData?.forEach((s) => {
+        if (s?.smaClass === equipment) {
+          if (dataStatusCountBody[s?.status]) dataStatusCountBody[s?.status] += 1;
+          else dataStatusCountBody[s?.status] = 1;
+        }
+      });
     }
+    this.setState({
+      dataStatusCountBody,
+      E02L1Count: ECount,
+    });
   }
 
   // 获取字典值列表通过主CODE
@@ -223,7 +216,7 @@ export default class CrystalBall extends controlMainBasePage {
 
   // 右侧列表信息
   async _Message(first, second) {
-    let { menuDefault } = this.state;
+    let { menuDefault, E02L1Count } = this.state;
     if (menuDefault) {
       if (first || second) {
         this.setState({
@@ -232,25 +225,37 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await allmessage(menuDefault);
-      let loadCureResponse = await getStationSide('pv-control', {
-        deptNums: [this.state.selectDept?.deptNum],
+      let dlxxRes = await getAssetsWindowMessage({
+        modularCode: 'operationIndex',
+        deptNumList: [menuDefault],
+        menuCode: 'PVMonitor',
       });
-
-      if (response && response.statusCode === HttpCode.SUCCESS) {
-        this.setState({
-          messageData: { ...(response || {}), loadCure: loadCureResponse?.loadCure || [] },
-          asideLoading: false,
-          ifmessage: true,
-          nowTime: moment().format('LT'),
-        });
-      } else {
-        message.error('请求数据失败');
-        this.setState({
-          asideLoading: false,
-          messageData: [],
-          ifmessage: false,
-        });
-      }
+      let loadCureResponse = await getListLoadCurvesg({
+        deptNumList: [this.state.selectDept?.deptNum],
+        modularCode: 'loadCurve',
+        menuCode: this.props.menuCode || '',
+      });
+      let dlxxDataObj = {};
+      dlxxRes?.dataList[0]?.deptDataList?.forEach((d) => {
+        dlxxDataObj[d?.label] = d;
+      });
+      this.setState({
+        messageData: {
+          ...(response || {}),
+          simpleWeatherBody: response?.data || {},
+          ...(dlxxDataObj || {}),
+          dailyEnergy: dlxxDataObj?.Dept_power_day?.value, // 日发电量
+          radiation: dlxxDataObj?.Dept_Daily_Radiation?.value, // 总辐射量
+          dataDeptBody: {
+            assetCount: dlxxDataObj?.contractCapacity?.value, // 装机容量
+            pvNum: E02L1Count, // 组串数量
+          }, // 场站信息
+          loadCure: loadCureResponse?.dataList[0]?.deptData || null,
+        },
+        asideLoading: false,
+        ifmessage: true,
+        nowTime: moment().format('LT'),
+      });
     }
   }
 
@@ -266,43 +271,47 @@ export default class CrystalBall extends controlMainBasePage {
       }
 
       let response = await nodeDetail(menuDefault);
-      if (response && response.statusCode === HttpCode.SUCCESS && response.positionStatusBodyList) {
+      if (
+        response &&
+        response.statusCode === HttpCode.SUCCESS &&
+        response?.data.positionStatusBodyList
+      ) {
         let normalArr = [],
           errorArr = [],
           awaitArr = [],
           planArr = [],
           breakArr = [];
-        let CrystalBallData = response.positionStatusBodyList;
+        let CrystalBallData = response?.data?.positionStatusBodyList;
         if (CrystalBallData) {
           normalArr = CrystalBallData.filter((item) => {
-            return item.status == '0';
+            return item.status === 'run';
           });
           errorArr = CrystalBallData.filter((item) => {
-            return item.status == '1';
+            return item.status === 'fault';
           });
           planArr = CrystalBallData.filter((item) => {
-            return item.status == '2';
+            return item.status === 'shutDown';
           });
           awaitArr = CrystalBallData.filter((item) => {
-            return item.status == '3';
+            return item.status === 'standby';
           });
           breakArr = CrystalBallData.filter((item) => {
-            return item.status == '4';
+            return item.status === 'comloss';
           });
         }
         this.setState({
           CrystalBallData: CrystalBallData,
-          bgImgWidth: response?.pvImgInfo?.width,
-          bgImgHeight: response?.pvImgInfo?.height,
-          bgImgStartX: response?.pvImgInfo?.x,
-          bgImgStartY: response?.pvImgInfo?.y,
+          bgImgWidth: response?.data?.pvImgInfo?.width,
+          bgImgHeight: response?.data?.pvImgInfo?.height,
+          bgImgStartX: response?.data?.pvImgInfo?.x,
+          bgImgStartY: response?.data?.pvImgInfo?.y,
           ifNodeDetail: true,
           normalArr,
           errorArr,
           awaitArr,
           planArr,
           breakArr,
-          localtionImg: response?.pvImgInfo?.localtionImg,
+          localtionImg: response?.data?.pvImgInfo?.localtionImg,
           ifLoading: false,
         });
         this.refs.PhotovoltaicBody
@@ -313,7 +322,7 @@ export default class CrystalBall extends controlMainBasePage {
         this.setState({
           ifLoading: false,
           ifNodeDetail: false,
-          localtionImg: response?.pvImgInfo?.localtionImg || '',
+          localtionImg: response?.data?.pvImgInfo?.localtionImg || '',
         });
       }
     }
@@ -355,7 +364,7 @@ export default class CrystalBall extends controlMainBasePage {
         },
         () => {
           this.refs.PhotovoltaicBody._equipmentChange();
-          this._getDeviceStatusCount(false, true);
+          this._getDeviceStatusCount();
         },
       );
     }
@@ -382,19 +391,19 @@ export default class CrystalBall extends controlMainBasePage {
       breakArr1 = [];
 
     normalArr1 = normalArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     errorArr1 = errorArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     awaitArr1 = awaitArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     planArr1 = planArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     breakArr1 = breakArr.filter((item) => {
-      return item.smaClass == equipment;
+      return item.smaClass === equipment;
     });
     if (!showNode) {
       if (this.refs.diffNode && this.refs.diffBtn) {
@@ -478,7 +487,7 @@ export default class CrystalBall extends controlMainBasePage {
     }
     let _DETAIL = <Empty />;
     _DETAIL = DIFFNODE.map((item) => {
-      if (item.name == nodeType || item.name == nodeDetailData?.smaClass) {
+      if (item.name == nodeType || item.name == nodeType) {
         let Detail = item.component;
         return (
           <Detail
@@ -540,17 +549,18 @@ export default class CrystalBall extends controlMainBasePage {
   }
   // 菜单切换 重新请求数据
   _onCascaderChange(option) {
-    const selectDept = this.state.deptList?.filter((d) => d?.deptId === option)[0] || {};
+    const selectDept = this.state.deptList?.filter((d) => d?.deptNum === option)[0] || {};
     this.setState(
       {
         menuDefault: option,
         showNode: false,
         selectDept,
+        E02L1Count: 0,
       },
       async () => {
-        await this._Message(false, true);
         await this._nodeDetail(false, true);
         await this._getDeviceStatusCount();
+        await this._Message(false, true);
       },
     );
   }
@@ -559,7 +569,7 @@ export default class CrystalBall extends controlMainBasePage {
     if (menulist) {
       return menulist.map((item) => {
         return (
-          <Option value={item.deptId} key={item.deptId}>
+          <Option value={item.deptNum} key={item.deptNum}>
             {item.deptName}
           </Option>
         );

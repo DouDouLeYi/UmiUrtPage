@@ -10,7 +10,9 @@ html[data-type-color='dark'] {
       background: #18a0fb;
       border-radius: 5px;
     }
-
+    .notBtn {
+      background: rgba(255, 255, 255, 0.08);
+    }
     &_header {
       &_title {
         color: #fff;
@@ -27,12 +29,12 @@ html[data-type-color='dark'] {
   .remoteContainer_screen_btn,
   .edit_wrap {
     :global {
-      .ant-btn-primary,
-      .ant-btn-primary:hover,
-      .ant-btn-primary:focus,
-      .ant-btn-primary:active {
-        background: #18a0fb;
-      }
+      //.ant-btn-primary,
+      //.ant-btn-primary:hover,
+      //.ant-btn-primary:focus,
+      //.ant-btn-primary:active {
+      //  background: #18a0fb;
+      //}
       .ant-btn-background-ghost.ant-btn-primary:hover,
       .ant-btn-background-ghost.ant-btn-primary:active,
       .ant-btn-background-ghost.ant-btn-primary:focus {
@@ -131,6 +133,9 @@ html[data-type-color='dark'] {
         &:last-child {
           margin-left: 10px;
         }
+      }
+      .notBtn {
+        background: rgba(255, 255, 255, 0.08);
       }
       .rsb_ghostbutton {
         color: #fff;

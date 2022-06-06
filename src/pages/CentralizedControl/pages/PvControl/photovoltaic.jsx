@@ -282,12 +282,10 @@ class Photovoltaic extends React.Component {
   deptChange = (obj = {}) => {
     const { deptNum = '', projectType = '' } = obj;
     if (!deptNum) return;
-    const { selectDeptObj = {} } = this.props,
-      qn = selectDeptObj[deptNum]?.deptId || 0;
 
     OnHistory({
       path: projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/StationMonitor',
-      params: { qid: projectType === '光伏' ? qn : deptNum || '', qn },
+      params: { qid: deptNum || '' },
       openType: 1,
     });
   };

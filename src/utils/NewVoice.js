@@ -95,6 +95,7 @@ class Voice {
     if (list && list?.length === 0) return;
     if (!this.speakList.size) {
       this.ready({ ...list[0] });
+      this.callBack && this.callBack(this.speakSlide);
     }
     // 保存数据来源
     _.map(list || [], (_t) => {

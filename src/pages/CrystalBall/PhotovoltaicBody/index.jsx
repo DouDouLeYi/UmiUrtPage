@@ -4,7 +4,7 @@ import JTopo from '../utils/jtopo.js';
 import styles from './index.less';
 import Electricity_legend from '../components/Electricity_legend';
 import Voltage_legend from '../components/Voltage_legend';
-import { getAssetBaseMessage } from '@/services/crystalball';
+import { getAssetsWindowMessage, getAssetWorkTracking } from '@/services/crystalball';
 import { HttpCode } from '#/utils/contacts';
 import { uploadBackgroudImage, saveBackgroudImage } from '@/services/crystalball';
 import {
@@ -236,31 +236,31 @@ class PhotovoltaicBody extends React.Component {
           }
           if (CrystalBallData[i].smaClass == 'E02I1' || CrystalBallData[i].smaClass == 'E02I2') {
             switch (CrystalBallData[i].status) {
-              case 1:
+              case 'fault':
                 node.setImage(NBQ_ERROR, true);
                 break;
-              case 2:
+              case 'shutDown':
                 node.setImage(NBQ_PLAN, true);
                 break;
-              case 3:
+              case 'standby':
                 node.setImage(NBQ_WAIT, true);
                 break;
-              case 4:
+              case 'comloss':
                 node.setImage(NBQ_BREAK, true);
                 break;
             }
           } else if (CrystalBallData[i].smaClass == 'E02J1') {
             switch (CrystalBallData[i].status) {
-              case 1:
+              case 'fault':
                 node.setImage(HLX_ERROR, true);
                 break;
-              case 2:
+              case 'shutDown':
                 node.setImage(HLX_PLAN, true);
                 break;
-              case 3:
+              case 'standby':
                 node.setImage(HLX_WAIT, true);
                 break;
-              case 4:
+              case 'comloss':
                 node.setImage(HLX_BREAK, true);
                 break;
             }
@@ -284,22 +284,22 @@ class PhotovoltaicBody extends React.Component {
             if (view) {
               node.fontColor = '33,150,83';
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   node.borderColor = '33,150,83';
                   break;
-                case 1:
+                case 'fault':
                   node.borderColor = '235,87,87';
                   node.fontColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.borderColor = '242,153,74';
                   node.fontColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.borderColor = '165,124,219';
                   node.fontColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.borderColor = '189,189,189';
                   node.fontColor = '189,189,189';
                   break;
@@ -317,23 +317,23 @@ class PhotovoltaicBody extends React.Component {
               node.fontColor = '95,128,183';
 
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   node.borderColor = '95,128,183';
                   break;
-                case 1:
+                case 'fault':
                   node.borderColor = '235,87,87';
                   node.fontColor = '235,87,87';
 
                   break;
-                case 2:
+                case 'shutDown':
                   node.borderColor = '242,153,74';
                   node.fontColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.borderColor = '165,124,219';
                   node.fontColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.borderColor = '189,189,189';
                   node.fontColor = '189,189,189';
                   break;
@@ -355,7 +355,7 @@ class PhotovoltaicBody extends React.Component {
             // node.borderColor = '0,0,0';
             if (view) {
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   // eslint-disable-next-line no-case-declarations
                   let electricCurrent = CrystalBallData[i].electricCurrent;
                   if (electricCurrent > ELECTRICITY_NUM[ELECTRICITY_NUM.length - 2]) {
@@ -365,16 +365,16 @@ class PhotovoltaicBody extends React.Component {
                       ELECTRICITY_COLOR[Math.floor(electricCurrent / 2)] ?? ELECTRICITY_COLOR[0];
                   }
                   break;
-                case 1:
+                case 'fault':
                   node.fillColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.fillColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.fillColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.fillColor = '189,189,189';
                   break;
                 default:
@@ -384,7 +384,7 @@ class PhotovoltaicBody extends React.Component {
               node.borderColor = '255,255,255';
             } else {
               switch (CrystalBallData[i].status) {
-                case 0:
+                case 'run':
                   // eslint-disable-next-line no-case-declarations
                   let voltage = CrystalBallData[i].voltage;
                   if (voltage > VOLTAGE_NUM[VOLTAGE_NUM.length - 2]) {
@@ -393,16 +393,16 @@ class PhotovoltaicBody extends React.Component {
                     node.fillColor = VOLTAGE_COLOR[Math.floor(voltage / 2)] ?? VOLTAGE_COLOR[0];
                   }
                   break;
-                case 1:
+                case 'fault':
                   node.fillColor = '235,87,87';
                   break;
-                case 2:
+                case 'shutDown':
                   node.fillColor = '242,153,74';
                   break;
-                case 3:
+                case 'standby':
                   node.fillColor = '165,124,219';
                   break;
-                case 4:
+                case 'comloss':
                   node.fillColor = '189,189,189';
                   break;
                 default:
@@ -809,14 +809,64 @@ class PhotovoltaicBody extends React.Component {
       this.props.nodeDetail({
         ifLoading: true,
       });
-      let response = await getAssetBaseMessage(CrystalBallData[i].assetNum);
+      let response = await getAssetsWindowMessage({
+        modularCode: 'assetRealTimeData',
+        assetNumList: [CrystalBallData[i].assetNum],
+        menuCode: 'PVMonitor',
+      });
+      let zcxxresponse = await getAssetsWindowMessage({
+        modularCode: 'AssetMessage',
+        assetNumList: [CrystalBallData[i].assetNum],
+        menuCode: 'PVMonitor',
+      });
+      let gjresponse = await getAssetWorkTracking({
+        modularCode: 'CommonJobTrackingTwo',
+        assetNum: CrystalBallData[i].assetNum,
+        current: 1,
+        size: 1,
+        assetType: 'E02I1',
+        eventState: 'notEliminated',
+        eventType: 'all',
+      });
+      let zcxxObj = {},
+        assetObj = {};
+      zcxxresponse?.dataList &&
+        zcxxresponse?.dataList[0]?.deptDataList?.forEach((d) => {
+          zcxxObj[d?.label] = d?.value || '';
+        });
+      response?.dataList &&
+        response?.dataList[0]?.deptDataList?.forEach((d) => {
+          assetObj[d?.label] = d?.value || '';
+        });
+      let dataObj = {
+        assetsBody: {
+          factory: zcxxObj?.manufacturer,
+          model: zcxxObj?.unittype,
+          ratedPower: zcxxObj?.FJ_rated_P,
+          installTime: zcxxObj?.azrq,
+        },
+        ...{
+          powerActive: assetObj?.P, // 有功功率
+          lightIntensity: assetObj?.Radiation, // 光照强度
+          dailyEnergy: assetObj?.Production_day, // 日发电量
+          Dept_power: assetObj?.Dept_power, // 累计发电量
+          Production_sum: assetObj?.Production_sum, // 累计发电量
+          electricCurrent: assetObj?.DC, //电流
+          voltage: assetObj?.DV, // 电压
+          frequency: assetObj?.F, // 频率
+          temperature: assetObj?.temp, //温度
+        },
+        errorMessageBody: gjresponse?.data ? gjresponse?.data[0] : {},
+        pvAssetName: CrystalBallData[i].pvAssetName,
+      };
+
       if (response && response.statusCode === HttpCode.SUCCESS) {
         // 将选中的node的具体信息返回去
         this.props.nodeDetail({
           type: CrystalBallData[i].smaClass,
           state: CrystalBallData[i].status,
           assetNum: CrystalBallData[i].assetNum,
-          detailData: response,
+          detailData: dataObj,
           ifLoading: false,
           showBack: false,
           showNode: true,

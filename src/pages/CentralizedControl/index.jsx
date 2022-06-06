@@ -190,6 +190,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       return faultObj[n];
     });
 
+    if (!faultData?.length) return;
     await SlideInModal.show(
       {
         deptNum: cur.deptNum,

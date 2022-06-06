@@ -38,15 +38,15 @@ class PreviewComponent extends Component {
   }
   _nodeState(nodeState) {
     switch (nodeState) {
-      case 0:
+      case 'run':
         return <span style={{ background: '#219653' }}>发电</span>;
-      case 1:
+      case 'fault':
         return <span style={{ background: '#EB5757' }}>告警</span>;
-      case 2:
+      case 'shutDown':
         return <span style={{ background: '#F2994A' }}>计划停机</span>;
-      case 3:
+      case 'standby':
         return <span style={{ background: '#A57CDB' }}>待机</span>;
-      case 4:
+      case 'comloss':
         return <span style={{ background: '#BDBDBD' }}>通讯中断</span>;
     }
   }

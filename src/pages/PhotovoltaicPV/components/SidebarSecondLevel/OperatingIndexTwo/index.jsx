@@ -170,7 +170,7 @@ function OperatingIndexTwo(props = {}) {
     OnHistory({
       path: obj?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
       params: {
-        qid: obj?.projectType === '光伏' ? obj?.deptId || 0 : obj?.deptNum || '',
+        qid: obj?.deptNum || '',
         qn: obj?.deptId || 0,
       },
       openType: 1,
