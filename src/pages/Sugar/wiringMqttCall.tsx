@@ -38,7 +38,10 @@ function onHandlePen(canvas, pen, item = {}) {
       currentValue = item.value === 'True' ? '1' : '0';
     }
     if (pen?.data?.handelType) {
-      params.data = {...pen?.data??{},...pen?.data?.handelType?.[currentValue] ?? pen?.data?.handelType?.null ?? {}};
+      params.data = {
+        ...(pen?.data ?? {}),
+        ...(pen?.data?.handelType?.[currentValue] ?? pen?.data?.handelType?.null ?? {}),
+      };
     } else if (pen.icon && pen?.data?.typeName && item.value) {
       let typeName = pen?.data?.typeName ?? '',
         iconColor = '';

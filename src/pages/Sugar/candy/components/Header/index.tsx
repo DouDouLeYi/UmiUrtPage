@@ -194,21 +194,23 @@ export default function Header(props: IHeaderProps) {
       handleLoading(true);
       config?.getTopology()?.centerView();
       config.onChangeTopologyData('main', true);
-      const jsonText = operation(operationType.saveJson);
-      const params = {
-        deptNum: state?.deptNum || '',
-        jsonText,
-        id: state?.id || undefined,
-        description: state?.description || '',
-      };
-      const res = await addOrUpdateDrawInfo(params);
-      handleLoading(false);
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        history.push('/powerDistributionConfig');
-        tMessage.success('保存成功');
-      } else {
-        tMessage.error(res.message || '保存失败');
-      }
+      setTimeout(async () => {
+        const jsonText = operation(operationType.saveJson);
+        const params = {
+          deptNum: state?.deptNum || '',
+          jsonText,
+          id: state?.id || undefined,
+          description: state?.description || '',
+        };
+        const res = await addOrUpdateDrawInfo(params);
+        handleLoading(false);
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          history.push('/powerDistributionConfig');
+          tMessage.success('保存成功');
+        } else {
+          tMessage.error(res.message || '保存失败');
+        }
+      }, 1000);
     } else {
       const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
       const newPens = deepClone(pens).map((item) => {

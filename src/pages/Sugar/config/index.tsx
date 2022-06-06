@@ -549,7 +549,11 @@ export class UserConfig {
     obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
     Object.keys(obj).forEach((ckey) => {
-      obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
+      obj[ckey] = obj[ckey].filter((n) => {
+        // @ts-ignore
+        if (isNaN(n.x) || _.isUndefined(n.x)) return false;
+        return !(n?.data?.isOverall ?? false);
+      });
     });
     // @ts-ignore
     return deepClone({
