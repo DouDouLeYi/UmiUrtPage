@@ -22,7 +22,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
       ctx.measureText(rightText ?? '事故总信息').width + ctx.measureText(currentData.icon).width;
     ctx.fillText(
       fittingString(ctx, rightText ?? '事故总信息', maxWidth, width),
-      x + width - ctx.measureText(rightText ?? '事故总信息').width,
+      x + width - ctx.measureText(rightText ?? '事故总信息').width - 10,
       y + height / 2,
     );
   } else {
@@ -118,7 +118,7 @@ function drawIcon(
     ctx.translate(-(x + width / 2), -(y + height / 2));
   }
   ctx.beginPath();
-  ctx.fillText(currentData.icon, ex, ey);
+  ctx.fillText(currentData.icon, ex + 10, ey);
   ctx.restore();
 }
 function getFont({

@@ -89,6 +89,9 @@ export const calculatePoint = (values, x: number, y: number, pdata: AssemblyItem
     });
   });
   if (values?.headerTitle) {
+    Object.keys(titleConf).forEach((key) => {
+      ['width', 'height'].includes(key) && (titleConf[key] = titleConf[key] * config.currentScale);
+    });
     return [{ ...titleConf, x, y, text: values?.headerTitle }, ...finalList];
   }
   return [...finalList];
@@ -192,6 +195,9 @@ export const _getInformation = (values, x: number, y: number, pdata: AssemblyIte
     });
   });
   if (values?.headerTitle) {
+    Object.keys(titleConf).forEach((key) => {
+      ['width', 'height'].includes(key) && (titleConf[key] = titleConf[key] * config.currentScale);
+    });
     return [{ ...titleConf, x, y, text: values?.headerTitle }, ...finalList];
   }
   return [...finalList];
