@@ -563,6 +563,7 @@ export default class AlertModal extends Component {
                 onChange={this.onCheckChange.bind(this, dataSlide)}
                 style={{ margin: 'auto' }}
                 checked={selectedRowKeys[dataSlide?.id]}
+                className={styles.checkradio}
               />
             ) : (
               ''

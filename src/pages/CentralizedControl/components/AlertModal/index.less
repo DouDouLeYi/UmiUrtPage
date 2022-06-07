@@ -122,7 +122,8 @@
         height: 100%;
       }
       .ant-checkbox-inner {
-        border-color: #1e7ce8 !important;
+        background: transparent !important;
+        border-color: rgb(58, 160, 251) !important;
       }
       .TopRightGrid_ScrollWrapper > .ReactVirtualized__Grid,
       .BottomLeftGrid_ScrollWrapper > .ReactVirtualized__Grid {
@@ -198,6 +199,13 @@
   .button_successNoClick {
     color: #6c717a !important;
     border-color: #6c717a !important;
+  }
+  .checkradio {
+    :global {
+      .ant-checkbox-inner {
+        border-color: rgba(58, 160, 251, 0.7) !important;
+      }
+    }
   }
 }
 .alert_spin {
