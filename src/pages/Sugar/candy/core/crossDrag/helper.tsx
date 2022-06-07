@@ -167,16 +167,16 @@ export const _getInformation = (values, x: number, y: number, pdata: AssemblyIte
       }
       finalList.push({
         data: {
-          // ...s,
+          ...s,
           // justifyContent: values.justifyContent,
-          // isBorder: values.isBorder,
-          // isBorderBottom: values.isBorderBottom,
-          // hasIcon: values?.hasIcon,
+          isBorder: values.isBorder,
+          isBorderBottom: values.isBorderBottom,
+          hasIcon: values?.hasIcon,
           statusKey: values?.statusKey,
           handelType: pdata?.handelType,
-          innerText: {
-            rightText: s.rightText,
-          },
+          // innerText: {
+          //   rightText: s.rightText,
+          // },
         },
         name: 'deviceInformation',
         id: s.pointId,

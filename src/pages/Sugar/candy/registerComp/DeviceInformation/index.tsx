@@ -8,113 +8,124 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     width = 180,
     x,
     y,
-    data: { innerText, handelType, statusKey, defaultValue },
+    data,
+    data: { handelType, statusKey, defaultValue, hasIcon, isBorder, isBorderBottom },
   } = pen;
   const fontSize = height * 0.41 > 15 ? 15 : height * 0.41;
   ctx.font = `${fontSize}px Microsoft YaHei`;
-  ctx.fillStyle = innerText?.textColor ?? '#ffffff';
-  const currentData = data[statusKey] ?? handelType?.[defaultValue];
-
-  if (_.isEmpty(handelType)) {
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(innerText?.rightText ?? '事故总信息', x + width / 2, y + height / 2);
-  } else {
-    drawIcon(ctx, pen); //添加图标
+  const currentData = data?.[statusKey] ?? handelType?.[defaultValue];
+  const rightText = currentData?.rightText ?? data.rightText;
+  ctx.fillStyle = pen?.textColor ?? '#ffffff';
+  if (hasIcon) {
+    drawIcon(ctx, pen, currentData); //添加图标
+    const maxWidth =
+      ctx.measureText(rightText ?? '事故总信息').width + ctx.measureText(currentData.icon).width;
     ctx.fillText(
-      innerText?.rightText ?? '事故总信息',
-      x + width - ctx.measureText(innerText?.rightText ?? '事故总信息').width,
+      fittingString(ctx, rightText ?? '事故总信息', maxWidth, width),
+      x + width - ctx.measureText(rightText ?? '事故总信息').width,
       y + height / 2,
     );
+  } else {
+    ctx.textAlign = pen.textAlign ?? 'center';
+    ctx.textBaseline = pen.textBaseline ?? 'middle';
+    ctx.fillText(rightText ?? '事故总信息', x + width / 2, y + height / 2);
   }
-  ctx.strokeRect(x, y, width, height); //绘制描边矩形
+  if (isBorder) ctx.strokeRect(x, y, width, height); //绘制描边矩形
+  if (isBorderBottom) {
+    ctx.moveTo(x, y + height);
+    ctx.lineTo(x + width, y + height);
+    ctx.stroke();
+  }
 }
-function drawIcon(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, pen: Pen) {
-  const { handelType, statusKey } = pen.data;
-  const innerIcon = handelType?.[pen?.data?.[statusKey] || null];
+function drawIcon(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  pen: Pen,
+  currentData,
+) {
+  const { x, y, width, height } = pen;
   ctx.save();
   ctx.shadowColor = '';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
-  let x = pen.x + pen.width / 2;
-  let y = pen.y + pen.height / 2;
-  switch (innerIcon.iconAlign) {
+  let ex = x + width / 2;
+  let ey = y + height / 2;
+  switch (currentData.iconAlign) {
     case 'top':
-      y = pen.y;
+      ey = y;
       ctx.textBaseline = 'top';
       break;
     case 'bottom':
-      y = pen.y + pen.height;
+      ey = y + height;
       ctx.textBaseline = 'bottom';
       break;
     case 'left':
-      x = pen.x;
+      ex = x;
       break;
     case 'right':
-      x = pen.x + pen.width;
+      ex = x + width;
       break;
     case 'left-top':
-      x = pen.x;
-      y = pen.y;
+      ex = x;
+      ey = y;
       ctx.textBaseline = 'top';
       break;
     case 'right-top':
-      x = pen.x + pen.width;
-      y = pen.y;
+      ex = x + width;
+      ey = y;
       ctx.textBaseline = 'top';
       break;
     case 'left-bottom':
-      x = pen.x;
-      y = pen.y + pen.height;
+      ex = x;
+      ey = y + height;
       ctx.textBaseline = 'bottom';
       break;
     case 'right-bottom':
-      x = pen.x + pen.width;
-      y = pen.y + pen.height;
+      ex = x + width;
+      ey = y + height;
       ctx.textBaseline = 'bottom';
       break;
     case 'center': {
-      x = pen.x + pen.width / 2;
-      y = pen.y + pen.height / 2;
+      ex = x + width / 2;
+      ey = y + height / 2;
       break;
     }
     default:
-      x = pen.x;
+      ex = x;
       break;
   }
 
-  const fontWeight = innerIcon.iconWeight;
+  const fontWeight = currentData.iconWeight;
   let fontSize: number = undefined;
-  const fontFamily = innerIcon.iconFamily;
-  if (innerIcon.iconSize > 0) {
-    fontSize = innerIcon.iconSize;
-  } else if (pen.width > pen.height) {
-    fontSize = pen.height;
+  const fontFamily = currentData.iconFamily;
+  if (currentData.iconSize > 0) {
+    fontSize = currentData.iconSize;
+  } else if (width > height) {
+    fontSize = height;
   } else {
-    fontSize = pen.width;
+    fontSize = width;
   }
-  fontSize = fontSize > 15 ? 15 : fontSize;
+  fontSize = fontSize > 20 ? 20 : fontSize;
   ctx.font = getFont({
     fontSize,
     fontWeight,
     fontFamily,
   });
-  ctx.fillStyle = innerIcon.iconColor || innerIcon.textColor || '#808080';
-  if (innerIcon.iconRotate) {
-    ctx.translate(pen.x + pen.width / 2, pen.y + pen.height / 2);
-    ctx.rotate((innerIcon.iconRotate * Math.PI) / 180);
-    ctx.translate(-(pen.x + pen.width / 2), -(pen.y + pen.height / 2));
+  ctx.fillStyle = currentData.iconColor || currentData.textColor || '#808080';
+  if (currentData.iconRotate) {
+    ctx.translate(x + width / 2, y + height / 2);
+    ctx.rotate((currentData.iconRotate * Math.PI) / 180);
+    ctx.translate(-(x + width / 2), -(y + height / 2));
   }
   ctx.beginPath();
-  ctx.fillText(innerIcon.icon, x, y);
+  ctx.fillText(currentData.icon, ex, ey);
   ctx.restore();
 }
 function getFont({
   fontStyle = 'normal',
   textDecoration = 'normal',
   fontWeight = 'normal',
-  fontSize = 12,
+  fontSize = 20,
   fontFamily = 'Arial',
   lineHeight = 1, // TODO: lineHeight 默认值待测试
 }: {
@@ -126,4 +137,26 @@ function getFont({
   lineHeight?: number;
 } = {}) {
   return `${fontStyle} ${textDecoration} ${fontWeight} ${fontSize}px/${lineHeight} ${fontFamily}`;
+}
+//canvas单行文本自动省略
+function fittingString(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  width: number,
+) {
+  let strWidth = ctx.measureText(text).width;
+  let str = text;
+  const ellipsis = '…';
+  const ellipsisWidth = ctx.measureText(ellipsis).width;
+  if (maxWidth < width) {
+    return str;
+  } else {
+    let len = str.length;
+    while (strWidth >= maxWidth - ellipsisWidth && len-- > 0) {
+      str = str.slice(0, len);
+      strWidth = ctx.measureText(str).width;
+    }
+    return str + ellipsis;
+  }
 }
