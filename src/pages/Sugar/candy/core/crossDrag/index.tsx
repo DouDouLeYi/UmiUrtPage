@@ -12,7 +12,7 @@ import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config, fileTempData } from '@/pages/Sugar/helper';
-import { calculatePoint, _getDeviceStatusPenlist } from './helper';
+import { calculatePoint, _getDeviceStatusPenlist, _getInformation } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -56,6 +56,7 @@ async function resolveDrop(
     staticParams = {},
     span,
     handelType,
+    innerText = {},
   } = item?.data;
   let obj = {};
   const cItem = config.globalData[id];
@@ -78,13 +79,16 @@ async function resolveDrop(
     }
     if (item?.data?.batchaddPens) {
       const penList = _getPensAfterDrag(res?.data, x, y, item?.data);
-      penList.length && canvas?.addPens(penList);
+      penList?.length && canvas?.addPens(penList);
       return;
     }
     // @ts-ignore
     obj = { ...(res?.data || {}) };
     if (handelType) {
       Object.assign(obj, { handelType });
+    }
+    if (innerText) {
+      Object.assign(obj, { innerText });
     }
   }
   const trPen = deepClone({
@@ -104,7 +108,7 @@ async function resolveDrop(
   if (trPen.data.isOverall === true) {
     config.onCreatGlobalItem(trPen);
   }
-  //@ts-ignore
+  3; //@ts-ignore
   canvas?.addPen(trPen);
 }
 
@@ -360,19 +364,18 @@ async function resolveCutomDrop(
  * @returns pens []
  */
 const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItemDataProps) => {
-  let penList: object[] = [];
   const { name } = data;
   switch (name) {
     case 'singleitem':
     case 'listitem':
-      penList = calculatePoint(res, x, y, data);
-      break;
+      return calculatePoint(res, x, y, data);
     case 'deviceStatus':
-      penList = _getDeviceStatusPenlist(res, x, y, data);
+      return _getDeviceStatusPenlist(res, x, y, data);
+    case 'deviceInformation':
+      return _getInformation(res, x, y, data);
     default:
       break;
   }
-  return penList;
 };
 
 const resolveCandyDrop = async (

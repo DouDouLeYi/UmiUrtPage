@@ -18,6 +18,7 @@ export interface AssemblyItemDataProps {
   filterAttrIdList?: string[];
   span?: number;
   id?: number | string;
+  innerText: Record<string, string | number>;
 }
 
 export interface AssemblyItemProps {

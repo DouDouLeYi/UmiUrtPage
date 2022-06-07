@@ -3,27 +3,33 @@ import _ from 'lodash';
 import type { Pen } from '@topology/core';
 
 export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pen): void {
-  const { height = 30, width = 180, x, y, innerText } = pen;
+  const {
+    height = 30,
+    width = 180,
+    x,
+    y,
+    data: { innerText, handelType },
+  } = pen;
   const fontSize = height * 0.41 > 15 ? 15 : height * 0.41;
   ctx.font = `${fontSize}px Microsoft YaHei`;
-  ctx.fillStyle = innerText?.textColor ?? '#808080';
-  if (_.isEmpty(pen?.handelType)) {
+  ctx.fillStyle = innerText?.textColor ?? '#ffffff';
+  if (_.isEmpty(handelType)) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(innerText ?? '事故总信息', x + width / 2, y + height / 2);
+    ctx.fillText(innerText?.rightText ?? '事故总信息', x + width / 2, y + height / 2);
   } else {
     drawIcon(ctx, pen); //添加图标
     ctx.fillText(
-      innerText?.text ?? '事故总信息',
-      x + width - ctx.measureText(innerText?.text ?? '事故总信息').width,
+      innerText?.rightText ?? '事故总信息',
+      x + width - ctx.measureText(innerText?.rightText ?? '事故总信息').width,
       y + height / 2,
     );
   }
   ctx.strokeRect(x, y, width, height); //绘制描边矩形
 }
-
 function drawIcon(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, pen: Pen) {
-  const innerIcon = pen.handelType?.[pen?.data?.[pen?.data?.statusKey] || null];
+  const { handelType, statusKey } = pen.data;
+  const innerIcon = handelType?.[pen?.data?.[statusKey] || null];
   ctx.save();
   ctx.shadowColor = '';
   ctx.shadowBlur = 0;
