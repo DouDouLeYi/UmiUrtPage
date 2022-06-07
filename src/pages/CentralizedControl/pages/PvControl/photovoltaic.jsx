@@ -284,7 +284,7 @@ class Photovoltaic extends React.Component {
     if (!deptNum) return;
 
     OnHistory({
-      path: projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/StationMonitor',
+      path: projectType === '光伏' ? '/photovoltaic/PVMonitor' : '/photovoltaic/StationMonitor',
       params: { qid: deptNum || '' },
       openType: 1,
     });

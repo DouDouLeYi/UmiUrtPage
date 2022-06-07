@@ -187,7 +187,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
   const goPhotovoltaic = (obj) => {
     OnHistory({
       path:
-        obj?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/StationMonitor',
+        obj?.projectType === '光伏' ? '/photovoltaic/PVMonitor' : '/photovoltaic/StationMonitor',
       params: {
         qid: obj?.deptNum || '',
         qn: obj?.deptId || 0,
