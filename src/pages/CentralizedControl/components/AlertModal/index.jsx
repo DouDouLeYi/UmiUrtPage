@@ -101,6 +101,9 @@ export default class AlertModal extends Component {
   async componentDidMount() {
     window.addEventListener('resize', this._onResize, false);
     await this._onInit();
+    setTimeout(() => {
+      this._onResize();
+    }, 1500);
   }
 
   async componentWillUnmount() {
@@ -231,6 +234,7 @@ export default class AlertModal extends Component {
         },
       ];
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
+      cache.clearAll();
       this.setState({
         listLoading: false,
         alertList,
@@ -465,6 +469,7 @@ export default class AlertModal extends Component {
         selectedRowKeys[a?.id] = { ...a };
       });
     }
+    this.GridRef?.current?.forceUpdateGrids();
     this.setState({
       checkAll: e.target.checked,
       indeterminate: false,
@@ -480,6 +485,7 @@ export default class AlertModal extends Component {
     } else {
       delete _selectedRowKeys[obj?.id];
     }
+    this.GridRef?.current?.forceUpdateGrids();
     const checkListLen = Object.keys(_selectedRowKeys)?.length;
     this.setState({
       checkAll: checkListLen === total,
@@ -497,7 +503,7 @@ export default class AlertModal extends Component {
     });
   };
 
-  cellRenderer = (obj = {}) => {
+  cellRenderer = (w, obj = {}) => {
     const { columnIndex, key, rowIndex, parent, style } = obj;
     const { alertList = [], selectedRowKeys = {}, indeterminate, checkAll } = this.state;
     const columnSlide = TABLE_HEADER[columnIndex] || {},
@@ -523,6 +529,8 @@ export default class AlertModal extends Component {
               background: '#454646',
               fontWeight: 'bold',
               padding: '0 10px',
+              width: !columnIndex ? style.width : style?.width + w,
+              left: !columnIndex ? style.left : style?.left + w * (columnIndex - 1) - 0.4,
             }}
           >
             {!columnIndex ? (
@@ -542,12 +550,12 @@ export default class AlertModal extends Component {
             style={{
               ...style,
               lineHeight: `${style?.height || 0}px`,
-              // overflow: 'hidden',
-              // textOverflow: 'ellipsis',
               padding: '0 10px',
               whiteSpace: 'nowrap',
               color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
               background: rowIndex % 2 ? '#3a3a3a' : '#313131',
+              width: !columnIndex ? style.width : style?.width + w,
+              left: !columnIndex ? style.left : style?.left + w * (columnIndex - 1) - 0.4,
             }}
           >
             {!columnIndex ? (
@@ -575,6 +583,13 @@ export default class AlertModal extends Component {
 
   renderGrid = () => {
     const { alertList = [], tableBoxSize = {} } = this.state;
+    const sum = Object.values(cache._columnWidthCache || {})?.reduce(function (prev, cur, index) {
+      return prev + cur;
+    }, 0);
+    let slideWidth = 0,
+      isT = sum && sum < tableBoxSize?.width;
+
+    if (isT) slideWidth = (tableBoxSize?.width - sum) / (cache._columnCount - 1);
     return (
       <React.Fragment>
         <div className={styles.alertContainer_connect_tablebody} ref={this.tableParentRef}>
@@ -582,8 +597,10 @@ export default class AlertModal extends Component {
             {({ width }) => {
               return (
                 <MultiGrid
+                  classNameTopRightGrid={isT ? styles.TopRightGrid : ''}
+                  classNameBottomRightGrid={isT ? styles.BottomRightGrid : ''}
                   ref={this.GridRef}
-                  cellRenderer={this.cellRenderer.bind(this)}
+                  cellRenderer={this.cellRenderer.bind(this, slideWidth)}
                   columnCount={TABLE_HEADER.length || 0}
                   columnWidth={cache.columnWidth}
                   deferredMeasurementCache={cache}
