@@ -1175,4 +1175,234 @@ export default [
       ],
     },
   },
+  // {
+  //   name: '装置信息',
+  //   icon: 'icon-huanxingjindutiao',
+  //   type: 'canvas',
+  //   iconFamily: 'schemaform',
+  //   isNotComponent: true,
+  //   memberType: OPERATION_TYPE.DIAGRAM,
+  //   width: 180,
+  //   height: 30,
+  //   data: {
+  //     text: '',
+  //     disableInput: true,
+  //     lineWidth: 1,
+  //     innerText: {
+  //       rightText: '事故总信息',
+  //       textColor: '#ffffff',
+  //     },
+  //     fontSize: 15,
+  //     background: 'transparent',
+  //     rect: {
+  //       width: 180,
+  //       height: 30,
+  //     },
+  //     name: 'deviceInformation',
+  //     initialValue: {
+  //       defaultValue: '0',
+  //     },
+  //     handelType: {
+  //       0: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+  //       1: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
+  //       null: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+  //     },
+  //     attributeList: [
+  //       ...commonAttr,
+  //       {
+  //         name: '默认值',
+  //         code: 'defaultValue',
+  //         type: 'input',
+  //         label: '默认值',
+  //         otherAttribute: {
+  //           rules: [{ required: true, message: '请输入默认值' }],
+  //         },
+  //         id: 'defaultValue',
+  //         defaultValue: true,
+  //       },
+  //     ],
+  //   },
+  // },
+  {
+    name: '硬压板(红)',
+    icon: 'sugar-a-Group16631',
+    type: 'react',
+    iconFamily: 'sugar',
+    isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
+    data: {
+      span: 6,
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 200,
+        height: 50,
+      },
+      name: 'deviceInformation',
+      cname: '列表列',
+      batchaddPens: true,
+      data: {},
+      handelType: {
+        0: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+        1: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
+        null: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+      },
+      initialValue: {
+        stepId: [
+          {
+            rightText: '装置检修',
+            defaultValue: '0',
+          },
+        ],
+        colNum: 2,
+        colSpacing: 31,
+        rowSpacing: 23,
+        height: 29,
+        width: 179,
+        justifyContent: 'start',
+        isBorder: true,
+        headerTitle: '硬压板',
+        hasIcon: true,
+        statusKey: 'status',
+      },
+      staticParams: {
+        modalWidth: '50%',
+      },
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'colSpacing',
+        'rowSpacing',
+        'height',
+        'width',
+      ],
+      attributeList: [
+        {
+          type: 'input',
+          label: '一行几列',
+          id: 'colNum',
+          otherAttribute: {
+            rules: [{ required: true, message: '一行几列必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyContent',
+          otherAttribute: {
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
+          },
+          options: justifyContentOptions,
+        },
+        {
+          type: 'label',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'label',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'input',
+          label: '标题',
+          span: 12,
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'label',
+          label: '状态key',
+          id: 'statusKey',
+          otherAttribute: {
+            rules: [{ required: true, message: '状态key必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'table',
+          id: 'stepId',
+          label: '配置项数据:',
+          span: 24,
+          otherTableAttribute: {
+            copyProperties: ['rightText', 'deviceId'],
+          },
+          columns: [
+            {
+              name: '文本',
+              code: 'rightText',
+              label: '文本',
+              id: 'rightText',
+              width: 100,
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '文本必须' }],
+              },
+            },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
+            ...commonAttr,
+          ],
+        },
+      ],
+    },
+  },
 ];
