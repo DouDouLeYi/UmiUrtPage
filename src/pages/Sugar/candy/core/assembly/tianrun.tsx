@@ -392,7 +392,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -574,7 +574,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -768,7 +768,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -949,7 +949,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
