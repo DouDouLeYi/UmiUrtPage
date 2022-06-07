@@ -1175,4 +1175,52 @@ export default [
       ],
     },
   },
+  {
+    name: '装置信息',
+    icon: 'icon-huanxingjindutiao',
+    type: 'canvas',
+    iconFamily: 'schemaform',
+    isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
+    width: 180,
+    height: 30,
+    data: {
+      text: '',
+      disableInput: true,
+      lineWidth: 1,
+      innerText: {
+        text: '事故总信息',
+        textColor: '#ffffff',
+      },
+      fontSize: 15,
+      background: 'transparent',
+      rect: {
+        width: 180,
+        height: 30,
+      },
+      name: 'deviceInformation',
+      initialValue: {
+        defaultValue: '0',
+      },
+      handelType: {
+        0: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
+        1: { icon: 'sugar sugar-a-Group16621', fontSize: '30px' },
+        null: { icon: String.fromCharCode(+`0xe651`), iconFamily: 'sugar' },
+      },
+      attributeList: [
+        ...commonAttr,
+        {
+          name: '默认值',
+          code: 'defaultValue',
+          type: 'input',
+          label: '默认值',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入默认值' }],
+          },
+          id: 'defaultValue',
+          defaultValue: true,
+        },
+      ],
+    },
+  },
 ];
