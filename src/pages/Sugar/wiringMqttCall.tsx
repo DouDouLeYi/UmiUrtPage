@@ -39,7 +39,7 @@ function onHandlePen(canvas, pen, item = {}) {
     }
     if (pen?.data?.handelType) {
       const handelObj = pen?.data?.handelType ?? {};
-      const statusKey = pen?.data.statusKey ?? 'value';
+      const statusKey = pen?.data.statusKey ?? 'statusKey';
       params.data = {
         ...(pen?.data ?? {}),
         [statusKey]: handelObj[currentValue] ?? {},

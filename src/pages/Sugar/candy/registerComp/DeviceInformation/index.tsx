@@ -8,11 +8,13 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     width = 180,
     x,
     y,
-    data: { innerText, handelType },
+    data: { innerText, handelType, statusKey, defaultValue },
   } = pen;
   const fontSize = height * 0.41 > 15 ? 15 : height * 0.41;
   ctx.font = `${fontSize}px Microsoft YaHei`;
   ctx.fillStyle = innerText?.textColor ?? '#ffffff';
+  const currentData = data[statusKey] ?? handelType?.[defaultValue];
+
   if (_.isEmpty(handelType)) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
