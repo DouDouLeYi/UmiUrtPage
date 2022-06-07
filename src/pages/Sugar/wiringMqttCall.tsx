@@ -38,9 +38,11 @@ function onHandlePen(canvas, pen, item = {}) {
       currentValue = item.value === 'True' ? '1' : '0';
     }
     if (pen?.data?.handelType) {
+      const handelObj = pen?.data?.handelType ?? {};
+      const statusKey = pen?.data.statusKey ?? 'value';
       params.data = {
         ...(pen?.data ?? {}),
-        ...(pen?.data?.handelType?.[currentValue] ?? pen?.data?.handelType?.null ?? {}),
+        [statusKey]: handelObj[currentValue] ?? {},
       };
     } else if (pen.icon && pen?.data?.typeName && item.value) {
       let typeName = pen?.data?.typeName ?? '',
