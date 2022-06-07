@@ -7,6 +7,7 @@ interface IAppProps {
   title: string; // 标题
   handelType: object; // 状态配置
   statusKey: string; // 状态key
+  defaultValue: string; // 状态key
 }
 
 const imageStyle = {
@@ -15,7 +16,8 @@ const imageStyle = {
 };
 
 const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
-  const { style, handelType, statusKey = 'status' } = props;
+  const { style, handelType, statusKey = 'status', defaultValue } = props;
+  const currentData = props[statusKey] ?? handelType?.[defaultValue];
   return (
     <div
       className={styles.contentwrap}
@@ -23,7 +25,7 @@ const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
         ...style,
       }}
     >
-      <Image {...imageStyle} src={handelType[props[statusKey] || 'null']} preview={false} />
+      <Image {...imageStyle} src={currentData} preview={false} />
     </div>
   );
 };
