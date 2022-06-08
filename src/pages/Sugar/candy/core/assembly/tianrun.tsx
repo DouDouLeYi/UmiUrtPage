@@ -392,7 +392,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -574,7 +574,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -768,7 +768,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -949,7 +949,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -1169,52 +1169,4 @@ export default [
       ],
     },
   },
-  // {
-  //   name: '装置信息',
-  //   icon: 'icon-huanxingjindutiao',
-  //   type: 'canvas',
-  //   iconFamily: 'schemaform',
-  //   isNotComponent: true,
-  //   memberType: OPERATION_TYPE.DIAGRAM,
-  //   width: 180,
-  //   height: 30,
-  //   data: {
-  //     text: '',
-  //     disableInput: true,
-  //     lineWidth: 1,
-  //     innerText: {
-  //       rightText: '事故总信息',
-  //       textColor: '#ffffff',
-  //     },
-  //     fontSize: 15,
-  //     background: 'transparent',
-  //     rect: {
-  //       width: 180,
-  //       height: 30,
-  //     },
-  //     name: 'deviceInformation',
-  //     initialValue: {
-  //       defaultValue: '0',
-  //     },
-  //     handelType: {
-  //       0: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
-  //       1: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
-  //       null: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
-  //     },
-  //     attributeList: [
-  //       ...commonAttr,
-  //       {
-  //         name: '默认值',
-  //         code: 'defaultValue',
-  //         type: 'input',
-  //         label: '默认值',
-  //         otherAttribute: {
-  //           rules: [{ required: true, message: '请输入默认值' }],
-  //         },
-  //         id: 'defaultValue',
-  //         defaultValue: true,
-  //       },
-  //     ],
-  //   },
-  // },
 ];

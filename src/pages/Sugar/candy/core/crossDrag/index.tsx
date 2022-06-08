@@ -56,7 +56,6 @@ async function resolveDrop(
     staticParams = {},
     span,
     handelType,
-    innerText = {},
   } = item?.data;
   let obj = {};
   const cItem = config.globalData[id];
@@ -86,9 +85,6 @@ async function resolveDrop(
     obj = { ...(res?.data || {}) };
     if (handelType) {
       Object.assign(obj, { handelType });
-    }
-    if (innerText) {
-      Object.assign(obj, { innerText });
     }
   }
   const trPen = deepClone({
