@@ -20,6 +20,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
       hasStyles,
     },
   } = pen;
+  ctx.save();
   const currentData = data?.[statusKey] ?? handelType?.[defaultValue];
   if (hasStyles) {
     ctx.fillStyle = currentData?.background ?? 'transparent'; // 背景色
@@ -35,11 +36,17 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     ctx.strokeRect(x, y, width, height); //绘制描边矩形
     ctx.fillRect(x, y, width, height); //绘制填充矩形
   }
-
+  ctx.restore();
   const fontSize = height * 0.45 > 15 ? 15 : height * 0.45;
-  ctx.font = `${fontSize}px Microsoft YaHei`;
+  ctx.font = getFont({
+    fontSize,
+    fontWeight: pen?.fontWeight ?? 'normal',
+    fontFamily: pen?.fontFamily ?? 'Microsoft YaHei',
+    lineHeight: pen?.lineHeight ?? 1,
+  });
   const rightTextData = currentData?.rightText ?? rightText ?? '事故总信息';
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
+  ctx.save();
   if (hasIcon) {
     drawIcon(ctx, pen, currentData); //添加图标
     const maxWidth = ctx.measureText(rightTextData).width + ctx.measureText(currentData.icon).width;
@@ -53,6 +60,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     ctx.textBaseline = pen.textBaseline ?? 'middle';
     ctx.fillText(rightTextData, x + width / 2, y + height / 2);
   }
+  ctx.restore();
 }
 function drawIcon(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
