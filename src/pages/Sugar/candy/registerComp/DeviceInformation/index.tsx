@@ -9,32 +9,49 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     x,
     y,
     data,
-    data: { handelType, statusKey, defaultValue, hasIcon, isBorder, isBorderBottom },
+    data: {
+      handelType,
+      statusKey,
+      defaultValue,
+      hasIcon,
+      isBorder,
+      isBorderBottom,
+      rightText,
+      hasStyles,
+    },
   } = pen;
-  const fontSize = height * 0.41 > 15 ? 15 : height * 0.41;
-  ctx.font = `${fontSize}px Microsoft YaHei`;
   const currentData = data?.[statusKey] ?? handelType?.[defaultValue];
-  const rightText = currentData?.rightText ?? data.rightText;
-  ctx.fillStyle = pen?.textColor ?? '#ffffff';
+  if (hasStyles) {
+    ctx.fillStyle = currentData?.background ?? 'transparent'; // 背景色
+  } else {
+    ctx.fillStyle = pen?.background ?? 'transparent'; // 背景色
+  }
+  if (isBorderBottom) {
+    ctx.moveTo(x, y + height);
+    ctx.lineTo(x + width, y + height);
+    ctx.stroke();
+  }
+  if (isBorder) {
+    ctx.strokeRect(x, y, width, height); //绘制描边矩形
+    ctx.fillRect(x, y, width, height); //绘制填充矩形
+  }
+
+  const fontSize = height * 0.45 > 15 ? 15 : height * 0.45;
+  ctx.font = `${fontSize}px Microsoft YaHei`;
+  const rightTextData = currentData?.rightText ?? rightText ?? '事故总信息';
+  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
   if (hasIcon) {
     drawIcon(ctx, pen, currentData); //添加图标
-    const maxWidth =
-      ctx.measureText(rightText ?? '事故总信息').width + ctx.measureText(currentData.icon).width;
+    const maxWidth = ctx.measureText(rightTextData).width + ctx.measureText(currentData.icon).width;
     ctx.fillText(
-      fittingString(ctx, rightText ?? '事故总信息', maxWidth, width),
-      x + width - ctx.measureText(rightText ?? '事故总信息').width - 10,
+      fittingString(ctx, rightTextData, maxWidth, width),
+      x + width - ctx.measureText(rightTextData).width - 10,
       y + height / 2,
     );
   } else {
     ctx.textAlign = pen.textAlign ?? 'center';
     ctx.textBaseline = pen.textBaseline ?? 'middle';
-    ctx.fillText(rightText ?? '事故总信息', x + width / 2, y + height / 2);
-  }
-  if (isBorder) ctx.strokeRect(x, y, width, height); //绘制描边矩形
-  if (isBorderBottom) {
-    ctx.moveTo(x, y + height);
-    ctx.lineTo(x + width, y + height);
-    ctx.stroke();
+    ctx.fillText(rightTextData, x + width / 2, y + height / 2);
   }
 }
 function drawIcon(

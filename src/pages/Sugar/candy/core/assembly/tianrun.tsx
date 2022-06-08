@@ -211,7 +211,7 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['leftText', 'deviceId'],
+            copyProperties: ['leftText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -821,9 +821,9 @@ export default [
       batchaddPens: true,
       data: {},
       handelType: {
-        0: '#222629',
-        1: '#FD4F43',
-        null: '#222629',
+        0: { background: '#222629' },
+        1: { background: '#fd4f43' },
+        null: { background: '#222629' },
       },
       filterAttrIdList: [
         'stepId',
@@ -854,6 +854,7 @@ export default [
         isBorder: true,
         headerTitle: '35kv润风一线事故总',
         hasIcon: false,
+        hasStyles: true,
         statusKey: 'status',
       },
       staticParams: {
@@ -900,16 +901,6 @@ export default [
             rules: [{ required: true, message: '宽必须' }],
           },
         },
-        // {
-        //   type: 'select',
-        //   label: '内容对齐方式',
-        //   id: 'justifyContent',
-        //   otherAttribute: {
-        //     rules: [{ required: true, message: '内容对齐方式必须' }],
-        //     disabled: true,
-        //   },
-        //   options: justifyContentOptions,
-        // },
         {
           type: 'label',
           label: '是否存在边框',
@@ -920,8 +911,8 @@ export default [
         },
         {
           type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
+          label: '是否样式',
+          id: 'hasStyles',
           otherAttribute: {
             hidden: true,
           },
