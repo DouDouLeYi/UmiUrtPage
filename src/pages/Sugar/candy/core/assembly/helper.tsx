@@ -105,7 +105,7 @@ export const commonAttr = [
     code: 'deviceId',
     id: 'deviceId',
     isDraw: true,
-    type: 'input',
+    type: 'select',
     otherAttribute: {
       rules: [{ required: true, message: '设备编号必须' }],
       size: 'small',
@@ -122,7 +122,7 @@ export const commonAttr = [
     code: 'tagName',
     id: 'tagName',
     isDraw: true,
-    type: 'input',
+    type: 'select',
     otherAttribute: {
       rules: [{ required: true, message: '点位名称必须' }],
       showSearch: true,

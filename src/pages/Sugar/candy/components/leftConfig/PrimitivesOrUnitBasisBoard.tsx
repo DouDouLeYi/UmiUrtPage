@@ -1,5 +1,5 @@
-import React, { PropsWithChildren, useState } from 'react';
-import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import React from 'react';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import emitter from '#/utils/events';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { useStaticState, useTRState } from '#/utils/trHooks';
@@ -18,14 +18,14 @@ import { HttpCode } from '#/utils/contacts';
 import { DeleteOutlined, PlusSquareOutlined, EditOutlined, FormOutlined } from '#/utils/antdIcons';
 import { useDebounceFn } from 'ahooks';
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
-import { FOLDER_TYPE, fileTempData, saveFileTempData, config } from '@/pages/Sugar/helper';
+import { FOLDER_TYPE, fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
 import Alert from '@/pages/TransformerDistribution/components/Alert';
-import type { Pen, Rect, Topology } from '@topology/core';
+import type { Pen, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
 import _ from 'lodash';
 import { dataURLtoFile } from '@/pages/Sugar/candy/components/Header/helper';
@@ -43,6 +43,8 @@ interface PrimitivesOrUnitBasisBoardProps {
   isEdit: boolean;
   hasBasis: boolean;
   config: UserConfig;
+  operationType: OPERATION_TYPE;
+  onChangeActiveKey: () => void;
 }
 function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   const { code, isEdit, config } = props;
@@ -55,6 +57,10 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     dataList: [],
     memberObj: {},
   });
+  const MEMBER_TITLE = {
+    [OPERATION_TYPE.PRIMITIVES]: '图元',
+    [OPERATION_TYPE.UNIT]: '单元',
+  };
   React.useEffect(() => {
     emitter.addListener('TRMemberSave', onMemberSave);
     onFetchFolderData(true);
@@ -66,7 +72,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     // @ts-ignore
     if (fileTempData.code !== code || fileTempData.currentId !== staticState.currentId) return;
     let res: any = await NewFolder.show({
-      title: '图元',
+      title: MEMBER_TITLE?.[props.operationType] ?? '图元',
       name: 'memberName',
       // @ts-ignore
       memberName: fileTempData?.memberObj?.memberName,
@@ -185,6 +191,9 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     }, 200);
     staticState.currentId = currentId;
     saveFileTempData({ code, currentId, memberObj: member });
+    if (!member) {
+      props?.onChangeActiveKey();
+    }
   };
   return (
     <Spin spinning={state.isLoading}>
@@ -239,7 +248,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         }}
                       />
                     </Tooltip>
-                    <Tooltip title="创建组件">
+                    <Tooltip title={`创建${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}>
                       <i
                         className={`schemaform icon-xinjianmulu`}
                         style={{
@@ -300,7 +309,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         </div>
                         {isEdit ? (
                           <div className={styles.custom_tabPane_group_list_item_icons}>
-                            <Tooltip title="修改组件">
+                            <Tooltip title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}>
                               <FormOutlined
                                 style={{
                                   paddingLeft: '5px',

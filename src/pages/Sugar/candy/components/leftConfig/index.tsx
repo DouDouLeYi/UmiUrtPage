@@ -22,18 +22,26 @@ interface ILeftConfigProps {
 
 function Index(props: ILeftConfigProps) {
   const { operationType } = props;
+  const [activeKey, setActiveKey] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
+  const [formTab, setFormTab] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
   const staticData = useStaticState({
     operationTabs: {
       [OPERATION_TYPE.PRIMITIVES]: [
-        { code: 'basis', label: '系统组件' },
-        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', isEdit: true },
+        { code: 'basis', label: '系统组件', isForm: true },
+        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', isEdit: true, frontPage: true },
       ],
       [OPERATION_TYPE.UNIT]: [
-        { code: OPERATION_TYPE.PRIMITIVES, label: '我的图元', hasBasis: true },
+        {
+          code: OPERATION_TYPE.PRIMITIVES,
+          label: '我的图元',
+          hasBasis: true,
+          isForm: true,
+          frontPage: true,
+        },
         { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true },
       ],
       [OPERATION_TYPE.DIAGRAM]: [
-        { code: 'basis', label: '系统组件' },
+        { code: 'basis', label: '系统组件', frontPage: true },
         { code: OPERATION_TYPE.UNIT, label: '我的单元' },
       ],
     },
@@ -55,6 +63,10 @@ function Index(props: ILeftConfigProps) {
   };
   const arrayTabs = staticData.operationTabs[operationType] ?? [];
   if (arrayTabs.length == 0) return null;
+  React.useEffect(() => {
+    arrayTabs.forEach((tab) => tab.frontPage && setActiveKey(tab.code));
+    setFormTab(arrayTabs.find((tab) => tab.isForm)?.code ?? arrayTabs[0].code);
+  }, [arrayTabs]);
   const paneRender = (n: {
     code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT | 'basis';
     isEdit?: boolean;
@@ -70,11 +82,16 @@ function Index(props: ILeftConfigProps) {
         config={props.config}
         categoryList={state.categoryList}
         isEdit={n.isEdit ?? false}
+        operationType={operationType}
+        onChangeActiveKey={onChangeActiveKey}
       />
     );
   };
+  const onChangeActiveKey = (key = formTab) => {
+    setActiveKey(key);
+  };
   return (
-    <Tabs className={styles.baseTabs} defaultActiveKey={OPERATION_TYPE.PRIMITIVES}>
+    <Tabs className={styles.baseTabs} activeKey={activeKey} onChange={onChangeActiveKey}>
       {arrayTabs.map((n) => {
         return (
           <Tabs.TabPane tab={n.label} key={n.code}>

@@ -118,6 +118,7 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.lock:
       handleTopologyData({
         ...topologyData,
+        //@ts-ignore
         locked: topologyData?.locked !== LOCK_TYPE.LOCK ? LOCK_TYPE.LOCK : LOCK_TYPE.UN_LOCK,
       });
       break;
