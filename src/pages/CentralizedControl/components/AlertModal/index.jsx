@@ -465,9 +465,11 @@ export default class AlertModal extends Component {
     const { alertList = [] } = this.state;
     let selectedRowKeys = {};
     if (e.target.checked) {
-      alertList?.forEach((a) => {
-        selectedRowKeys[a?.id] = { ...a };
-      });
+      alertList
+        ?.filter((s) => s?.check !== 'all')
+        ?.forEach((a) => {
+          selectedRowKeys[a?.id] = { ...a };
+        });
     }
     this.GridRef?.current?.forceUpdateGrids();
     this.setState({
