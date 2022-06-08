@@ -23,18 +23,18 @@ function SlideIn(Comp) {
 class SlideInModal {
   __key__ = '';
   childRef = React.createRef();
-  show = (props, ShowModal) => {
+  show = async (props, ShowModal) => {
     if (this.__key__) {
       this.update(props);
       return;
     }
-    const ShowComp = SlideIn(ShowModal);
-    this.__key__ = String(Date.now());
-    TRNotification.add({
+    const ShowComp = await SlideIn(ShowModal);
+    await TRNotification.add({
       key: this.__key__,
       content: <ShowComp {...props} ref={this.childRef} />,
       dismiss: this.dismiss,
     });
+    this.__key__ = String(Date.now());
   };
 
   update = (props) => {

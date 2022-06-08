@@ -108,7 +108,7 @@ class Currency {
       { label: 'FJ_rated_P', name: '容量', unitName: 'MW', divisor: 1000 },
       { label: 'FJ_wind_speed', name: '平均风速', unitName: 'm/s', average: true },
       { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000 },
-      { label: 'FJ_power_day', name: '日发电量', unitName: '万kWh', divisor: 10000 },
+      { label: 'Production_day', name: '日发电量', unitName: '万kWh', divisor: 10000 },
     ],
   ) => {
     const { merge = false, ...rest } = params;
