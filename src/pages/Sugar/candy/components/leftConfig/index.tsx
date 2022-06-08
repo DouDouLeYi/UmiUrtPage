@@ -8,12 +8,11 @@ import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { listCategories, listTagType, getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
-import { Tabs, Spin } from 'antd';
+import { Tabs } from 'antd';
 import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
 import { HttpCode } from '#/utils/contacts';
 import type { UserConfig } from '@/pages/Sugar/config';
-import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
 
 interface IState {
   deptNum?: string | undefined;
@@ -110,7 +109,6 @@ function Index(props: ILeftConfigProps) {
     setActiveKey(key);
   };
   return (
-    // <Spin spinning={isLoading}>
     <Tabs className={styles.baseTabs} activeKey={activeKey} onChange={onChangeActiveKey}>
       {arrayTabs.map((n) => {
         return (
@@ -120,7 +118,6 @@ function Index(props: ILeftConfigProps) {
         );
       })}
     </Tabs>
-    // </Spin>
   );
 }
 

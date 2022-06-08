@@ -69,7 +69,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
                   data: {
                     ...t.data,
                     attributeList: t.data.attributeList.map((p) => {
-                      if (p.type === 'table') {
+                      if (p.type === 'table' && p?.columns?.length) {
                         return {
                           ...p,
                           columns: p.columns.map((q) => {
