@@ -9,13 +9,15 @@ import styles from '@/pages/Sugar/candy/components/index.less';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
 import { useStaticState } from '#/utils/trHooks';
+import type { UserConfig } from '@/pages/Sugar/config';
 
 export interface BasisBoardProps {
   operationType: OPERATION_TYPE;
+  config: UserConfig;
 }
 
 function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
-  const { operationType } = props;
+  const { operationType, config } = props;
   const staticData = useStaticState({
     filterList: {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwang', 'process'],
@@ -54,21 +56,49 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
             }),
           };
         }
-        if ([OPERATION_TYPE.DIAGRAM].includes(operationType) && n.code === 'tianrun') {
-          n.list.forEach((v) => {
-            v.data.attributeList = v.data.attributeList.map((n) => {
-              if (['deviceId', 'tagName'].includes(n.id)) {
+        return n;
+      })
+      .map((tab) => {
+        if (operationType === OPERATION_TYPE.DIAGRAM) {
+          return {
+            ...tab,
+            list: tab?.list?.map((t) => {
+              if (t?.data?.attributeList?.length) {
                 return {
-                  ...n,
-                  type: 'select',
+                  ...t,
+                  data: {
+                    ...t.data,
+                    attributeList: t.data.attributeList.map((p) => {
+                      if (p.type === 'table') {
+                        return {
+                          ...p,
+                          columns: p.columns.map((q) => {
+                            if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
+                              return {
+                                ...q,
+                                type: 'select',
+                              };
+                            }
+                            if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
+                              return {
+                                ...q,
+                                type: 'select',
+                              };
+                            }
+                            return q;
+                          }),
+                        };
+                      }
+                      return p;
+                    }),
+                  },
                 };
               }
-              return n;
-            });
-          });
-          return n;
+              return t;
+            }),
+          };
         }
-        return n;
+        return tab;
       });
     setAssetList(array);
   };

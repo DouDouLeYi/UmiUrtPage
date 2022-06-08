@@ -7,23 +7,32 @@ import React from 'react';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import styles from '@/pages/Sugar/candy/components/index.less';
-import { listCategories } from '@/services/sugar.js';
-import { Tabs } from 'antd';
+import { listCategories, listTagType, getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
+import { Tabs, Spin } from 'antd';
 import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
 import { HttpCode } from '#/utils/contacts';
-import Message from '#/components/Message';
 import type { UserConfig } from '@/pages/Sugar/config';
+import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
 
+interface IState {
+  deptNum?: string | undefined;
+  action?: string | undefined;
+  id?: number | undefined;
+  description?: string | undefined;
+  isLoading?: boolean | undefined;
+}
 interface ILeftConfigProps {
   operationType: OPERATION_TYPE;
   config: UserConfig;
+  state: IState | null | undefined;
 }
 
 function Index(props: ILeftConfigProps) {
   const { operationType } = props;
   const [activeKey, setActiveKey] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
   const [formTab, setFormTab] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
+  const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const staticData = useStaticState({
     operationTabs: {
       [OPERATION_TYPE.PRIMITIVES]: [
@@ -48,18 +57,27 @@ function Index(props: ILeftConfigProps) {
   });
   const [state, setState] = useTRState({
     categoryList: [],
+    fore: true,
   });
   React.useEffect(() => {
     onFetchData();
   }, []);
   const onFetchData = async () => {
-    const res = await listCategories({ tableId: 18 });
+    const [res, res1, res2] = await Promise.all([
+      listCategories({ tableId: 18 }),
+      listTagType(),
+      getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
+    ]);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({ categoryList: res?.treeList ?? [] });
-      props.config.setTianrunObj({ assetList: res?.treeList ?? [], isDraw: true });
-    } else {
-      Message.error(res?.message || '获取数据失败');
     }
+    props.config.setTianrunObj({
+      assetList: res?.treeList ?? [],
+      deviceId: res1?.data ?? [],
+      tagName: res2?.data ?? [],
+      isDraw: true,
+    });
+    setIsLoading(false);
   };
   const arrayTabs = staticData.operationTabs[operationType] ?? [];
   if (arrayTabs.length == 0) return null;
@@ -67,13 +85,14 @@ function Index(props: ILeftConfigProps) {
     arrayTabs.forEach((tab) => tab.frontPage && setActiveKey(tab.code));
     setFormTab(arrayTabs.find((tab) => tab.isForm)?.code ?? arrayTabs[0].code);
   }, [arrayTabs]);
+  if (isLoading) return <div style={{ width: '250px' }} />;
   const paneRender = (n: {
     code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT | 'basis';
     isEdit?: boolean;
     hasBasis?: boolean;
   }) => {
     if (n.code === 'basis') {
-      return <BasisBoard operationType={operationType} />;
+      return <BasisBoard operationType={operationType} config={props.config} />;
     }
     return (
       <PrimitivesOrUnitBasisBoard
@@ -91,6 +110,7 @@ function Index(props: ILeftConfigProps) {
     setActiveKey(key);
   };
   return (
+    // <Spin spinning={isLoading}>
     <Tabs className={styles.baseTabs} activeKey={activeKey} onChange={onChangeActiveKey}>
       {arrayTabs.map((n) => {
         return (
@@ -100,6 +120,7 @@ function Index(props: ILeftConfigProps) {
         );
       })}
     </Tabs>
+    // </Spin>
   );
 }
 

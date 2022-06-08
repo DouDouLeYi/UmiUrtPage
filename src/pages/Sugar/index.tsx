@@ -89,7 +89,7 @@ function IndexPage(props: IPageProps) {
             <LeftConfig
               // ref={LeftConfigRef}
               operationType={OPERATION_TYPE.DIAGRAM}
-              // state={props.history.location.state}
+              state={props.history.location.state}
               config={config}
             />
           </Suspense>

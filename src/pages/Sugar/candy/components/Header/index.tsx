@@ -14,13 +14,7 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import {
-  showLineStyle,
-  addOrUpdateDrawInfo,
-  setCutom,
-  listTagType,
-  getDeviceInfoByStationDeptNums,
-} from '@/services/sugar.js';
+import { showLineStyle, addOrUpdateDrawInfo, setCutom } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -107,22 +101,12 @@ export default function Header(props: IHeaderProps) {
   const feachDetail = async (deptNum?: string, id?: number) => {
     const { handleLoading } = props;
     handleLoading(true);
-    const [res, res1, res2] = await Promise.all([
-      showLineStyle({ deptNum, id }),
-      listTagType(),
-      getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
-    ]);
+    const res = await showLineStyle({ deptNum, id });
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
     } else {
       tMessage.error(res.message || '请求失败');
-    }
-    if (res1?.statusCode === HttpCode.SUCCESS) {
-      config.setTianrunObj({ deviceId: res1?.data || [] });
-    }
-    if (res2?.statusCode === HttpCode.SUCCESS) {
-      config.setTianrunObj({ tagName: res2?.data || [] });
     }
   };
   const hasPens = () => {
