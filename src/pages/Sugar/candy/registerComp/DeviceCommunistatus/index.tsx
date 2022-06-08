@@ -10,11 +10,6 @@ interface IAppProps {
   defaultValue: string; // 状态key
 }
 
-const imageStyle = {
-  height: '20px',
-  width: '30px',
-};
-
 const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
   const { style, handelType, statusKey = 'status', defaultValue } = props;
   const currentData = props[statusKey] ?? handelType?.[defaultValue];
@@ -25,7 +20,7 @@ const DeviceCommunistatus: React.FunctionComponent<IAppProps> = (props) => {
         ...style,
       }}
     >
-      <Image {...imageStyle} src={currentData} preview={false} />
+      <Image src={currentData} preview={false} />
     </div>
   );
 };
