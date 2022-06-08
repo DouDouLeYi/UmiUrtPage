@@ -122,7 +122,7 @@ function drawIcon(
   } else {
     fontSize = width;
   }
-  fontSize = fontSize > 20 ? 20 : fontSize;
+  fontSize = fontSize > 18 ? 18 : fontSize * 0.8;
   ctx.font = getFont({
     fontSize,
     fontWeight,
@@ -142,7 +142,7 @@ function getFont({
   fontStyle = 'normal',
   textDecoration = 'normal',
   fontWeight = 'normal',
-  fontSize = 20,
+  fontSize = 15,
   fontFamily = 'Arial',
   lineHeight = 1, // TODO: lineHeight 默认值待测试
 }: {
