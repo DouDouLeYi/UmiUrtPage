@@ -1,6 +1,4 @@
 import request, { cacheRequest } from '#/utils/request';
-import { s8 } from '@topology/core';
-import { FOLDER_TYPE } from '@/pages/Sugar/helper';
 import { HttpCode } from '#/utils/contacts';
 /**
  * 点位信息列表
@@ -127,86 +125,6 @@ export async function getMenuIconList() {
 }
 
 /**
- * 获取组合组件
- * @returns
- */
-export async function getCutom() {
-  const customList = JSON.parse(sessionStorage.getItem('cutom') || '[]');
-  return {
-    statusCode: '1000',
-    data: customList,
-  };
-}
-
-/**
- * 新建组合组件
- * @returns
- */
-export async function setCutom(params) {
-  // 新增组件
-  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  switch (params.folderType) {
-    case FOLDER_TYPE.ADD_CUSTOM:
-      if (!params.folder) {
-        return {
-          statusCode: '1001',
-          message: '请选择需要添加的文件夹',
-        };
-      }
-      folderList.forEach((v) => {
-        if (v.folder === params.folder) {
-          v.list.push({
-            id: s8(),
-            pens: params.pens,
-            name: params.coutomName,
-          });
-        }
-      });
-      sessionStorage.setItem('folder', JSON.stringify(folderList));
-      return {
-        statusCode: '1000',
-      };
-    case FOLDER_TYPE.EDIT_CUSTOM:
-      folderList.forEach((v) => {
-        if (v.folder === params.folder) {
-          v.list.forEach((item) => {
-            if (item.id === params.id) {
-              item.pens = params.pens;
-              item.name = params.coutomName;
-            }
-          });
-        }
-      });
-      sessionStorage.setItem('folder', JSON.stringify(folderList));
-      return {
-        statusCode: '1000',
-      };
-  }
-}
-
-/**
- * 删除组合组件
- * @returns
- */
-export async function removeCutom(params) {
-  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  folderList.forEach((cur) => {
-    if (cur.folder === params.folder) {
-      cur.list.forEach((v, i) => {
-        if (v.id === params.id) {
-          cur.list.splice(i, 1);
-        }
-      });
-      return cur;
-    }
-  }, []);
-  sessionStorage.setItem('folder', JSON.stringify(folderList));
-  return {
-    statusCode: '1000',
-  };
-}
-
-/**
  * 配置select框请求数据事接口
  * @returns
  */
@@ -216,59 +134,7 @@ export async function getSelectOptionsApi(url, method, params) {
     data: params,
   });
 }
-/**
- * 获取文件夹
- * @returns
- */
-export async function getFolder() {
-  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  return {
-    statusCode: '1000',
-    data: folderList,
-  };
-}
 
-/**
- * 新建文件夹
- * @returns
- */
-export async function addFolder(folder) {
-  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  const folderName = folderList.find((item) => item.folder === folder);
-  if (folderName) {
-    return {
-      statusCode: '1001',
-      message: `${folder}已存在`,
-    };
-  } else {
-    folderList.push({ folder, list: [] });
-    sessionStorage.setItem('folder', JSON.stringify(folderList));
-    return {
-      statusCode: '1000',
-    };
-  }
-}
-
-/**
- * 删除文件夹
- * @returns
- */
-export async function removeFolder(params) {
-  const folderList = JSON.parse(sessionStorage.getItem('folder') || '[]');
-  const folderItem = folderList.find((item) => item.folder === params.folder).list;
-  if (folderItem?.length) {
-    return {
-      statusCode: '1001',
-      message: '文件夹必须为空',
-    };
-  } else {
-    const newFolderList = folderList.filter((item) => item.folder !== params.folder);
-    sessionStorage.setItem('folder', JSON.stringify(newFolderList));
-    return {
-      statusCode: '1000',
-    };
-  }
-}
 // /bff-eam
 /**
  * 新增或修改文件夹

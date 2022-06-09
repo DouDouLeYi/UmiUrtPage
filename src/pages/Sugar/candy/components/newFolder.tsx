@@ -3,8 +3,8 @@ import TRNotification from '#/utils/notification.js';
 import { Modal, Form, Input, Button } from 'antd';
 import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
-import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import type { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import emitter from '#/utils/events';
+import _ from 'lodash';
 
 interface IFolder {
   onPress: Function;
@@ -12,11 +12,16 @@ interface IFolder {
 interface IProps {
   title?: string;
   name: string;
-  folderType?: FOLDER_TYPE;
-  memberType?: OPERATION_TYPE;
+  callBackFn?: Function;
 }
 
 function NewFolder(props: IProps & IFolder) {
+  useEffect(() => {
+    emitter.addListener('CancelNewFolder', onFolderCancel);
+    return () => {
+      emitter.removeListener('CancelNewFolder', onFolderCancel);
+    };
+  }, []);
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
   const [loading, _setLoading] = useState(false);
@@ -25,14 +30,20 @@ function NewFolder(props: IProps & IFolder) {
   }, []);
   const handleOk = async () => {
     const values = await form.validateFields();
-    props.onPress({ index: 1, data: values });
-    setVisible(false);
+    if (props?.callBackFn) {
+      props.callBackFn({ ..._.omit(props, ['title', 'name', 'callBackFn']), ...values });
+    } else {
+      setVisible(false);
+      props.onPress({ index: 1, data: values });
+    }
   };
   const handleCancel = () => {
     setVisible(false);
     props.onPress({ index: 0 });
   };
-
+  const onFolderCancel = () => {
+    handleCancel();
+  };
   const titleNode = () => {
     return (
       <div className="title_node">

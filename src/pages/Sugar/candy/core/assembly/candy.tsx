@@ -43,16 +43,6 @@ const customObj = {
         hideAction: true,
       },
       columns: [
-        // {
-        //   type: 'img',
-        //   label: '图标',
-        //   id: 'img',
-        //   name: '图标',
-        //   code: 'img',
-        //   defaultValue: true,
-        //   otherAttribute: {},
-        //   width: 70,
-        // },
         {
           type: 'text',
           label: '位置编码',
@@ -67,9 +57,9 @@ const customObj = {
           type: 'text',
           typeFake: 'switch',
           formContext: 'preview',
-          label: '是否简历设备台账',
+          label: '是否建立设备台账',
           id: 'isLedger',
-          name: '是否简历设备台账',
+          name: '是否建立设备台账',
           code: 'isLedger',
           defaultValue: true,
           otherAttribute: {},
@@ -85,12 +75,23 @@ const customObj = {
           width: 100,
         },
         {
-          name: '设备分类',
-          code: 'equipmentClassification',
           type: 'text',
+          name: '设备分类',
           label: '设备分类',
+          code: 'deviceType',
+          id: 'deviceType',
+          otherAttribute: {
+            hidden: true,
+          },
+          width: 0,
+        },
+        {
+          type: 'text',
+          name: '设备分类',
+          label: '设备分类',
+          code: 'deviceTypeTitle',
+          id: 'deviceTypeTitle',
           otherAttribute: {},
-          id: 'equipmentClassification',
           width: 100,
         },
         {
@@ -191,16 +192,26 @@ export default [
               },
               otherParams: {
                 showModal: customObj,
-                callBackIds: [
-                  {
-                    clabel: 'linkedDevice',
-                    cvalue: 'deviceName',
-                  },
-                  {
-                    clabel: 'properties',
-                    cvalue: 'equipmentClassification',
-                  },
-                ],
+                compile: {
+                  callBackIds: [
+                    {
+                      clabel: 'linkedDevice',
+                      cvalue: 'deviceName',
+                    },
+                    {
+                      clabel: 'properties',
+                      cvalue: 'deviceType',
+                    },
+                  ],
+                  publicArray: 'assetList',
+                  publicKey: 'deviceType',
+                  publicEscapeArray: [
+                    {
+                      clabel: 'propertiesTitle',
+                      cvalue: 'title',
+                    },
+                  ],
+                },
               },
               defaultValue: true,
               name: '设备编号',
@@ -209,6 +220,17 @@ export default [
               type: 'input',
               label: '显示属性',
               id: 'properties',
+              span: 12,
+              otherAttribute: {
+                hidden: true,
+              },
+              otherParams: {},
+              defaultValue: true,
+            },
+            {
+              type: 'input',
+              label: '显示属性',
+              id: 'propertiesTitle',
               span: 12,
               otherAttribute: {
                 rules: [{ required: false, message: '请输入显示属性' }, { whitespace: true }],
@@ -220,16 +242,26 @@ export default [
               },
               otherParams: {
                 showModal: customObj,
-                callBackIds: [
-                  {
-                    clabel: 'linkedDevice',
-                    cvalue: 'deviceName',
-                  },
-                  {
-                    clabel: 'properties',
-                    cvalue: 'equipmentClassification',
-                  },
-                ],
+                compile: {
+                  callBackIds: [
+                    {
+                      clabel: 'linkedDevice',
+                      cvalue: 'deviceName',
+                    },
+                    {
+                      clabel: 'properties',
+                      cvalue: 'deviceType',
+                    },
+                  ],
+                  publicArray: 'assetList',
+                  publicKey: 'deviceType',
+                  publicEscapeArray: [
+                    {
+                      clabel: 'propertiesTitle',
+                      cvalue: 'title',
+                    },
+                  ],
+                },
               },
               defaultValue: true,
             },

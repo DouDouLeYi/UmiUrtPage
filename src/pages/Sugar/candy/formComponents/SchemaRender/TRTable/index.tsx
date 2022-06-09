@@ -14,7 +14,7 @@ import { SelectComp as TRSelect } from '../TRSelect';
 import { ColorComp as TRColor } from '../TRColor';
 import TRText from '../TRText';
 import { ImgComp as TRImg } from '../TRImg';
-// import { SwitchComp as TRSwitch } from '../TRSwitch';
+import { TreeSelectComp as TRTreeSelect } from '../TRTreeSelect';
 import TRButton from '../TRButton';
 import BaseComponent from '../BaseComponent';
 import { config } from '@/pages/Sugar/helper';
@@ -31,6 +31,7 @@ interface PropsType extends Iprops {
   otherTableAttribute: ITRTableProps;
   onChangeOtherData: (param: Record<string, any>) => void;
   response: Record<string, any>;
+  columns: any[];
 }
 interface RecordType {
   row: any;
@@ -90,15 +91,15 @@ const TRTable = (props: PropsType) => {
         break;
     }
   };
-
   const handleFunction = (list) => {
     const pensList = list.reduce((pre, pen) => {
       pre.push({
-        // img: `${serverUrl}/annex/annex/downLoadFile/${acc.fileId}`,
         locationCode: pen.data.locationCode,
         isLedger: pen.data.isLedger,
         deviceName: pen.data.deviceName,
-        equipmentClassification: pen.data.equipmentClassification,
+        deviceType: pen.data.deviceType,
+        deviceTypeTitle:
+          onAssetList(config?.tianrunObj?.assetList ?? [], pen.data.deviceType)?.title ?? '',
         active: '选中关联',
       });
       return pre;
@@ -107,6 +108,15 @@ const TRTable = (props: PropsType) => {
       [props.id]: pensList,
     };
     setTebleState(obj);
+  };
+
+  const onAssetList = (arr, value) => {
+    return arr.find((item) => {
+      if (item.value === value) return item;
+      if (item.children.length) {
+        onAssetList(item.children, value);
+      }
+    });
   };
 
   useEffect(() => {
@@ -140,6 +150,9 @@ const TRTable = (props: PropsType) => {
       case 'img':
         // @ts-ignore
         return <TRImg size="small" {...column} />;
+      case 'treeSelect':
+        // @ts-ignore
+        return <TRTreeSelect size="small" {...column} />;
       case 'button':
         const obj = Object.assign({}, column, {
           penData: dataList[key],
@@ -237,7 +250,7 @@ const TRTable = (props: PropsType) => {
         <BaseComponent {...pageProps}>
           <Form.List name={props.id}>
             {(fields: FormListFieldData[], opts: FormListOperation) => {
-              let columns: any[] = props.columns ?? [];
+              let columns = _.filter(props.columns ?? [], (o) => !o?.otherAttribute?.hidden);
               if (props.formContext === 'edit' && columns.length > 0) {
                 if (!hideOperationCol) {
                   columns = [

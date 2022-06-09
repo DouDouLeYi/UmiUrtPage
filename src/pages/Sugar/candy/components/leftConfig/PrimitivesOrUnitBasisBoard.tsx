@@ -18,7 +18,7 @@ import { HttpCode } from '#/utils/contacts';
 import { DeleteOutlined, PlusSquareOutlined, EditOutlined, FormOutlined } from '#/utils/antdIcons';
 import { useDebounceFn } from 'ahooks';
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
-import { FOLDER_TYPE, fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
+import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
 import { Popconfirm, Spin, Tooltip } from 'antd';
@@ -70,16 +70,16 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   }, []);
   const onMemberSave = async () => {
     // @ts-ignore
-    if (fileTempData.code !== code || fileTempData.currentId !== staticState.currentId) return;
-    let res: any = await NewFolder.show({
+    if (fileTempData?.code !== code || fileTempData?.currentId !== staticState.currentId) return;
+    NewFolder.show({
       title: MEMBER_TITLE?.[props.operationType] ?? '图元',
       name: 'memberName',
       // @ts-ignore
-      memberName: fileTempData?.memberObj?.memberName,
-      // @ts-ignore
-      folderType: fileTempData?.memberObj ? FOLDER_TYPE.ADD_FOLDER : FOLDER_TYPE.EDIT_CUSTOM,
+      memberName: fileTempData?.memberObj?.memberName ?? '',
+      callBackFn: onMemberSaveCBFn,
     });
-    if (res?.index === 0) return;
+  };
+  const onMemberSaveCBFn = async (data) => {
     pLoading.show('请求中...');
     const pens: Pen[] = config.topology?.store?.data?.pens || [];
     const newPens = deepClone(pens).map((item) => {
@@ -87,11 +87,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     });
     // @ts-ignore
     const blob = toTRPng(config.topology);
-    const file = dataURLtoFile(blob, `${res?.data?.memberName ?? '组件'}.png`);
+    const file = dataURLtoFile(blob, `${data?.memberName ?? '组件'}.png`);
     const formData = new window.FormData();
     formData.append('file', file);
     formData.append('pens', JSON.stringify(newPens));
-    formData.append('memberName', res.data.memberName);
+    formData.append('memberName', data.memberName);
     formData.append('memberType', code);
     // @ts-ignore
     formData.append('parentId', fileTempData?.currentId ?? -1);
@@ -100,9 +100,10 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       // @ts-ignore
       formData.append('id', fileTempData?.memberObj?.id);
     }
-    res = await memberAddOrUpdate(formData);
+    const res = await memberAddOrUpdate(formData);
     pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('CancelNewFolder');
       // @ts-ignore
       onFetchMemberList(fileTempData?.currentId);
       saveFileTempData(undefined);
@@ -127,23 +128,26 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     }
   };
   const onCreatFolder = useDebounceFn(
-    async (obj = {}) => {
-      const res: any = await NewFolder.show({
-        title: '新建',
+    (obj = {}) => {
+      NewFolder.show({
+        title: obj.id ? '修改文件夹' : '新建文件夹',
         name: 'folderName',
-        folderType: FOLDER_TYPE.ADD_FOLDER,
-        memberType: code,
+        callBackFn: onCreatFolderCBFn,
         ...obj,
       });
-      if (res.index === 1) {
-        onAddOrUpdateFile(Object.assign(obj, res.data ?? {}));
-      }
     },
     { leading: true, trailing: false },
   );
+  const onCreatFolderCBFn = (data) => {
+    onAddOrUpdateFile(data);
+    // emitter.emit('TRMemberSave');
+  };
   const onAddOrUpdateFile = async (param) => {
+    pLoading.show('请求中...');
     const res = await addOrUpdate({ ...param, folderType: code });
+    pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('CancelNewFolder');
       message.success(param.id ? '修改成功' : '新建成功');
       onFetchFolderData();
     } else {
@@ -320,7 +324,9 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                 }}
                               />
                             </Tooltip>
-                            <Tooltip title="删除组件">
+                            <Tooltip
+                              title={`"删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                            >
                               <Popconfirm
                                 placement="rightTop"
                                 title="确定删除吗？"

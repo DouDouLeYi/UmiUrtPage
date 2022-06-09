@@ -8,7 +8,7 @@ import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { listCategories, listTagType, getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
-import { Tabs } from 'antd';
+import { Tabs, Spin } from 'antd';
 import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
 import { HttpCode } from '#/utils/contacts';
@@ -62,20 +62,27 @@ function Index(props: ILeftConfigProps) {
     onFetchData();
   }, []);
   const onFetchData = async () => {
-    const [res, res1, res2] = await Promise.all([
-      listCategories({ tableId: 18 }),
-      listTagType(),
-      getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
-    ]);
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      setState({ categoryList: res?.treeList ?? [] });
+    if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(operationType)) {
+      const [res] = await Promise.all([listCategories({ tableId: 18 })]);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        setState({ categoryList: res?.treeList ?? [] });
+      }
+      props.config.setTianrunObj({
+        assetList: res?.treeList ?? [],
+        isDraw: true,
+      });
+    } else if ([OPERATION_TYPE.DIAGRAM].includes(operationType)) {
+      const [res1, res2] = await Promise.all([
+        listCategories({ tableId: 18 }),
+        listTagType(),
+        getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
+      ]);
+      props.config.setTianrunObj({
+        deviceId: res1?.data ?? [],
+        tagName: res2?.data ?? [],
+        isDraw: true,
+      });
     }
-    props.config.setTianrunObj({
-      assetList: res?.treeList ?? [],
-      deviceId: res1?.data ?? [],
-      tagName: res2?.data ?? [],
-      isDraw: true,
-    });
     setIsLoading(false);
   };
   const arrayTabs = staticData.operationTabs[operationType] ?? [];
@@ -84,7 +91,7 @@ function Index(props: ILeftConfigProps) {
     arrayTabs.forEach((tab) => tab.frontPage && setActiveKey(tab.code));
     setFormTab(arrayTabs.find((tab) => tab.isForm)?.code ?? arrayTabs[0].code);
   }, [arrayTabs]);
-  if (isLoading) return <div style={{ width: '250px' }} />;
+  if (isLoading) return <Spin style={{ width: '250px', marginTop: '100px' }} />;
   const paneRender = (n: {
     code: OPERATION_TYPE.PRIMITIVES | OPERATION_TYPE.UNIT | 'basis';
     isEdit?: boolean;

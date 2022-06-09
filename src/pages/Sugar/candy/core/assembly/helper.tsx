@@ -196,7 +196,7 @@ export const primitivesLayout = {
         emitId: 'linkage_device_type',
         linkageChecked: true,
       },
-      id: 'equipmentClassification',
+      id: 'deviceType',
       defaultValue: true,
       response: {
         getGlobal: true,

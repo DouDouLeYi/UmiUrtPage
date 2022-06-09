@@ -25,7 +25,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
   if (hasStyles) {
     ctx.fillStyle = currentData?.background ?? 'transparent'; // 背景色
   } else {
-    ctx.fillStyle = pen?.background ?? 'transparent'; // 背景色
+    ctx.fillStyle = 'transparent';
   }
   if (isBorderBottom) {
     ctx.moveTo(x, y + height);
@@ -41,8 +41,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
   ctx.font = getFont({
     fontSize,
     fontWeight: pen?.fontWeight ?? 'normal',
-    fontFamily: pen?.fontFamily ?? 'Microsoft YaHei',
-    lineHeight: pen?.lineHeight ?? 1,
+    fontFamily: pen?.fontFamily ?? 'Microsoft',
   });
   const rightTextData = currentData?.rightText ?? rightText ?? '事故总信息';
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
@@ -65,7 +64,16 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
 function drawIcon(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   pen: Pen,
-  currentData,
+  currentData: {
+    iconAlign: any;
+    iconWeight: any;
+    iconFamily: any;
+    iconSize: number;
+    iconColor: any;
+    textColor: any;
+    iconRotate: number;
+    icon: any;
+  },
 ) {
   const { x, y, width, height } = pen;
   ctx.save();
@@ -151,7 +159,7 @@ function getFont({
   textDecoration = 'normal',
   fontWeight = 'normal',
   fontSize = 15,
-  fontFamily = 'Arial',
+  fontFamily = 'Microsoft',
   lineHeight = 1, // TODO: lineHeight 默认值待测试
 }: {
   fontStyle?: string;

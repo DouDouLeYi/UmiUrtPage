@@ -45,7 +45,7 @@ interface formpRrops {
 type OtherAttribute = Record<string, any>;
 export interface Iprops extends formpRrops {
   otherParams: any;
-  columns?: [];
+  columns?: any[];
   operation?: string;
   formContext: 'edit' | 'preview';
   form: FormInstance;

@@ -47,7 +47,7 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
     allowClear,
   } = props;
   const [treeData, setTreeData] = useState<optionsType[]>([]);
-  const [isDisabled, setIsDisabled] = useState<boolean>(true);
+  const [isDisabled, setIsDisabled] = useState<boolean>(otherAttribute.isDisabled ?? true);
   const isView = props.formContext === 'preview';
   useEffect(() => {
     getSelectData();
