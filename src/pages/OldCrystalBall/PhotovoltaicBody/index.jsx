@@ -964,9 +964,9 @@ class PhotovoltaicBody extends React.Component {
         {this.state.isTiaoShi ? (
           <div className={styles.plane}>
             <div className={styles.plane_title}>调试面板</div>
-            {SETTRING_INPUT.map((ele) => {
+            {SETTRING_INPUT.map((ele, index) => {
               return (
-                <Fragment>
+                <Fragment key={`ele${index}`}>
                   {/* <div className={styles.plane_row}>
                     <div>{ele.label}</div>
                     <div>{this._lastNode?.[ele.value]}</div>

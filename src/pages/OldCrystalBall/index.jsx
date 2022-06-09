@@ -114,17 +114,12 @@ export default class CrystalBall extends controlMainBasePage {
             return true;
           }
         });
-        if (
-          arr1.filter(
-            (n) =>
-              String(n.deptId) === String(queryUid) || String(n.deptId) === String(hrefDeptNum),
-          ).length > 0
-        ) {
+        let fArr = arr1.filter(
+          (n) => String(n.deptId) === String(queryUid) || String(n.deptNum) === String(hrefDeptNum),
+        );
+        if (fArr.length > 0) {
           ifnum = false;
-          _defaultMenu = Number(queryUid);
-          if (hrefDeptNum?.length > 0) {
-            _defaultMenu = Number(hrefDeptNum);
-          }
+          _defaultMenu = fArr[0]?.deptId ?? Number(queryUid);
         }
         this.setState(
           {

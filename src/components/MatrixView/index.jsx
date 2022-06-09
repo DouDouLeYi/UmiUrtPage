@@ -585,7 +585,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     OnHistory({
       path:
         slide?.projectType === '光伏' ? '/photovoltaic/crystalBall' : '/photovoltaic/Centralized',
-      params: { qid: slide?.projectType === '光伏' ? slide?.deptId : slide?.deptNum || '' },
+      params: {
+        [slide?.projectType === '光伏' ? 'deptNum' : 'qid']: slide?.deptNum || '',
+      },
       openType: 1,
     });
   };
