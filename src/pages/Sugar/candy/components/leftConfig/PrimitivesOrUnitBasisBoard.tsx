@@ -49,7 +49,7 @@ interface PrimitivesOrUnitBasisBoardProps {
 function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   const { code, isEdit, config } = props;
   const staticState = useStaticState({
-    currentId: -1,
+    parentId: -1,
   });
   const [state, setState] = useTRState({
     isLoading: true,
@@ -70,7 +70,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   }, []);
   const onMemberSave = async () => {
     // @ts-ignore
-    if (fileTempData?.code !== code || fileTempData?.currentId !== staticState.currentId) return;
+    if (fileTempData?.code !== code || fileTempData?.parentId !== staticState.parentId) return;
     NewFolder.show({
       title: MEMBER_TITLE?.[props.operationType] ?? '图元',
       name: 'memberName',
@@ -94,7 +94,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     formData.append('memberName', data.memberName);
     formData.append('memberType', code);
     // @ts-ignore
-    formData.append('parentId', fileTempData?.currentId ?? -1);
+    formData.append('parentId', fileTempData?.parentId ?? -1);
     // @ts-ignore
     if (fileTempData?.memberObj?.id) {
       // @ts-ignore
@@ -105,7 +105,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     if (res?.statusCode === HttpCode.SUCCESS) {
       emitter.emit('CancelNewFolder');
       // @ts-ignore
-      onFetchMemberList(fileTempData?.currentId);
+      onFetchMemberList(fileTempData?.parentId);
       saveFileTempData(undefined);
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
       config.topology?.clear();
@@ -180,9 +180,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       message.error(res?.message ?? '获取组件失败');
     }
   };
-  const onCreateOrUpdateMember = async (currentId, member) => {
+  const onCreateOrUpdateMember = async (parentId, member) => {
     if (config.topology?.hasView()) {
-      const obj = await Alert.show('当前工作将不被保存，继续执行此操作？');
+      const obj = await Alert.show(
+        `该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`,
+      );
       if ((obj as any).index === 0) return;
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
@@ -193,8 +195,18 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       }
       config.topology?.render(Infinity);
     }, 200);
-    staticState.currentId = currentId;
-    saveFileTempData({ code, currentId, memberObj: member });
+    staticState.parentId = parentId;
+    const devicesInFolder = _.includes([OPERATION_TYPE.PRIMITIVES], code)
+      ? _.difference(state?.memberObj?.[parentId]?.map((mem) => mem.deviceName) ?? [], [
+          member?.deviceName ?? '',
+        ])
+      : [];
+    saveFileTempData({
+      code,
+      parentId,
+      memberObj: member,
+      devicesInFolder,
+    });
     if (!member) {
       props?.onChangeActiveKey();
     }

@@ -44,9 +44,8 @@ function Index(props: ILeftConfigProps) {
           label: '我的图元',
           hasBasis: true,
           isForm: true,
-          frontPage: true,
         },
-        { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true },
+        { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true, frontPage: true },
       ],
       [OPERATION_TYPE.DIAGRAM]: [
         { code: 'basis', label: '系统组件', frontPage: true },

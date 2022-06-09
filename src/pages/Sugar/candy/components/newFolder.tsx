@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
 import { Modal, Form, Input, Button } from 'antd';
-import { FileAddOutlined } from '#/utils/antdIcons.js';
 import styles from './index.less';
 import emitter from '#/utils/events';
 import _ from 'lodash';
+import ModelTitle from '@/assets/img/Sugar/ModelTitle.svg';
 
 interface IFolder {
   onPress: Function;
@@ -48,7 +48,7 @@ function NewFolder(props: IProps & IFolder) {
     return (
       <div className="title_node">
         <div className="title_node_icon">
-          <FileAddOutlined />
+          <img src={ModelTitle} />
         </div>
         <span className="title_node_text" style={{ marginLeft: '5px' }}>
           {props?.title ?? ''}
@@ -86,7 +86,10 @@ function NewFolder(props: IProps & IFolder) {
       >
         <Form.Item
           name={props?.name || 'name'}
-          rules={[{ required: true, message: '请输入内容' }, { whitespace: true }]}
+          rules={[
+            { required: true, message: '该字段只能输入文字或者特殊符号' },
+            { whitespace: true, message: '该字段只能输入文字或者特殊符号' },
+          ]}
         >
           <Input maxLength={50} placeholder={'请输入内容'} />
         </Form.Item>

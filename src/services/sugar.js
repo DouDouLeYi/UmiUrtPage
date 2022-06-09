@@ -191,9 +191,21 @@ export async function delMemberByIds(data) {
  * @returns
  */
 export async function memberList(data) {
-  return request(`/bff-eam/combination/memberList`, {
-    method: 'POST',
-    data,
+  return new Promise(async (resolve) => {
+    const res = await request(`/bff-eam/combination/memberList`, {
+      method: 'POST',
+      data,
+    });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      res.dataList =
+        res?.dataList?.map((v) => {
+          return {
+            ...v,
+            deviceName: (JSON.parse(v.pens ?? '[{}]')?.[0] ?? {})?.data?.deviceName ?? '',
+          };
+        }) ?? [];
+    }
+    resolve(res);
   });
 }
 /**

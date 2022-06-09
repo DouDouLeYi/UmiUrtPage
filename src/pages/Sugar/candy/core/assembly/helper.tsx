@@ -1,3 +1,6 @@
+import _ from 'lodash';
+import { fileTempData } from '@/pages/Sugar/helper';
+
 interface toolsHelperProps {
   name: string[];
   iconName: string[];
@@ -160,8 +163,14 @@ export const primitivesLayout = {
       type: 'input',
       label: '设备名称',
       otherAttribute: {
-        rules: [{ required: true, message: '请输入设备名称' }, { whitespace: true }],
+        rules: [
+          { required: true, message: '请输入设备名称' },
+          { whitespace: true, message: '设备名称字段只能输入文字或者特殊符号' },
+        ],
         maxLength: 50,
+        otherRules: {
+          isFileTempData: true,
+        },
       },
       defaultValue: true,
     },
@@ -180,7 +189,10 @@ export const primitivesLayout = {
       type: 'input',
       label: '位置编码',
       otherAttribute: {
-        rules: [{ required: true, message: '请输入位置编码' }, { whitespace: true }],
+        rules: [
+          { required: false, message: '请输入位置编码' },
+          { whitespace: true, message: '位置编码字段只能输入文字或者特殊符号' },
+        ],
         maxLength: 50,
       },
       id: 'locationCode',

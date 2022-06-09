@@ -35,12 +35,12 @@ export interface IPensSlideProps {
   value?: string;
 }
 
-export let previewData: undefined | object = undefined;
+export let previewData: undefined | Record<any, any> = undefined;
 export const savePreviewData = (data: undefined | object) => {
   previewData = data;
 };
 
-export let fileTempData: undefined | object = undefined;
+export let fileTempData: undefined | Record<any, any> = undefined;
 export const saveFileTempData = (data: undefined | object) => {
   fileTempData = data;
 };
