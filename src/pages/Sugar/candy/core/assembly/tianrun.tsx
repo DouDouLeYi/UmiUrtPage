@@ -1,4 +1,3 @@
-import { s8 } from '@topology/core';
 import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';

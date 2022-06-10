@@ -163,6 +163,7 @@ export const primitivesLayout = {
       type: 'input',
       label: '设备名称',
       otherAttribute: {
+        noColon: true,
         rules: [
           { required: true, message: '请输入设备名称' },
           { whitespace: true, message: '设备名称字段只能输入文字或者特殊符号' },
@@ -182,6 +183,8 @@ export const primitivesLayout = {
         linkageChecked: true,
         valuePropName: 'checked',
         emitId: 'linkage_device_type',
+        noColon: true,
+        linkageValidateFields: ['deviceType'],
       },
       defaultValue: true,
     },
@@ -194,6 +197,7 @@ export const primitivesLayout = {
           { whitespace: true, message: '位置编码字段只能输入文字或者特殊符号' },
         ],
         maxLength: 50,
+        noColon: true,
       },
       id: 'locationCode',
       defaultValue: true,
@@ -207,6 +211,7 @@ export const primitivesLayout = {
         showSearch: true,
         emitId: 'linkage_device_type',
         linkageChecked: true,
+        noColon: true,
       },
       id: 'deviceType',
       defaultValue: true,

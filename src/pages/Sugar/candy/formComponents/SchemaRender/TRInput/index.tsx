@@ -52,13 +52,12 @@ const TRInput = (props: Iprops) => {
       }
     }
   };
-  const onAssetList = (arr, value) => {
-    return arr.find((item) => {
-      if (item.value === value) return item;
-      if (item.children.length) {
-        onAssetList(item.children, value);
-      }
-    });
+  const onAssetList = (list, value) => {
+    for (const o of list || []) {
+      if (o.value == value) return o;
+      const o_ = onAssetList(o.children, value);
+      if (o_) return o_;
+    }
   };
   return (
     <BaseComponent {...props}>

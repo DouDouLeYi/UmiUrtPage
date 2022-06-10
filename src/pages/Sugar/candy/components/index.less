@@ -131,6 +131,17 @@
       border-top: none;
     }
   }
+  .modal_title {
+    display: flex;
+    align-items: center;
+    [class='modal_title_img'] {
+      margin-right: 8px;
+    }
+    [class='modal_title_name'] {
+      font-weight: bold;
+      font-size: 16px;
+    }
+  }
 }
 .custom_tabPane {
   width: 250px;
@@ -180,6 +191,7 @@
       overflow: hidden;
       border: 1px solid #b3b3b3;
       &:hover {
+        border-color: #1890ff;
         .custom_tabPane_group_list_item_icons {
           height: 25px;
           transition: all 0.3s;

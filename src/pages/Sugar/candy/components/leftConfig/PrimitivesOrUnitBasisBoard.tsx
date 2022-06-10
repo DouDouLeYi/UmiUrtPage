@@ -110,6 +110,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
       config.topology?.clear();
       config.topology?.render(Infinity);
+      message.success('保存成功');
     } else {
       message.error(res?.message ?? '保存失败');
     }
@@ -158,6 +159,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     const res = parentId ? await delMemberByIds({ delIds }) : await delFolderByIds({ delIds });
     if (res?.statusCode === HttpCode.SUCCESS) {
       message.success('删除成功');
+      saveFileTempData(undefined);
       if (parentId) {
         onFetchMemberList(parentId);
       } else {
@@ -182,10 +184,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   const onCreateOrUpdateMember = async (parentId, member) => {
     if (config.topology?.hasView()) {
-      const obj = await Alert.show(
-        `该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`,
-      );
-      if ((obj as any).index === 0) return;
+      // const obj = await Alert.show(
+      //   `该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`,
+      // );
+      // if ((obj as any).index === 0) return;
+      return message.info(`该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`);
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     config.topology?.clear();
@@ -336,9 +339,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                 }}
                               />
                             </Tooltip>
-                            <Tooltip
-                              title={`"删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
-                            >
+                            <Tooltip title={`删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}>
                               <Popconfirm
                                 placement="rightTop"
                                 title="确定删除吗？"

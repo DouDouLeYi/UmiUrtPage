@@ -7,6 +7,8 @@ import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
+import { config } from '@/pages/Sugar/helper';
+import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
 
 const { NODE_ENV } = process.env;
 
@@ -67,10 +69,18 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
   };
-
   return (
     <Modal
-      title={(title && `属性配置：${title}`) || '属性配置'}
+      title={
+        ['PRIMITIVES'].includes(config?.operationType ?? '') ? (
+          <div className={styles.modal_title}>
+            <img src={primitives_modelTtile} className={'modal_title_img'} />
+            <span className={'modal_title_name'}>组件</span>
+          </div>
+        ) : (
+          (title && `属性配置：${title}`) || '属性配置'
+        )
+      }
       className={styles.tr_modal}
       width={props?.staticParams?.modalWidth || 600}
       centered={true}

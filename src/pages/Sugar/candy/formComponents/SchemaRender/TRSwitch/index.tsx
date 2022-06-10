@@ -4,7 +4,6 @@ import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 import emitter from '#/utils/events.js';
-import { useUpdateEffect } from 'ahooks';
 
 // form 表单包裹组件
 const TRSwitch = (props: Iprops) => {

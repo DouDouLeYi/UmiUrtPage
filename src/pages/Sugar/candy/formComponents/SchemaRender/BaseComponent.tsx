@@ -30,6 +30,9 @@ const BaseComponent = (props: Iprops) => {
   };
   const linkageCallback = (emitId, value) => {
     if (otherAttribute?.emitId === emitId && otherAttribute?.linkageChecked) {
+      if (!value && otherAttribute?.linkageValidateFields) {
+        props?.form?.validateFields(otherAttribute?.linkageValidateFields ?? []);
+      }
       setCheckNick(value ?? false);
     }
   };
@@ -84,7 +87,7 @@ const BaseComponent = (props: Iprops) => {
         props?.children
       ) : (
         <Form.Item
-          label={label ? label + ' :' : ''}
+          label={label ? `${label} ${otherAttribute?.noColon ? '' : ':'}` : ''}
           name={id}
           {..._.omit(_.cloneDeep(otherAttribute), ['rules'])}
           rules={rules}

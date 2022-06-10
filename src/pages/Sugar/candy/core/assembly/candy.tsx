@@ -83,7 +83,7 @@ const customObj = {
           otherAttribute: {
             hidden: true,
           },
-          width: 0,
+          width: 100,
         },
         {
           type: 'text',
@@ -169,11 +169,15 @@ export default [
               id: 'deviceName',
               span: 24,
               otherAttribute: {
-                rules: [{ required: true, message: '请输入设备名称' }, { whitespace: true }],
+                rules: [
+                  { required: true, message: '请输入设备名称' },
+                  { whitespace: true, message: '只能输入文字或者特殊符号' },
+                ],
                 maxLength: 50,
                 emitId: 'radioEmitid',
                 hiddenValue: 2,
                 hiddeName: 'device',
+                noColon: true,
               },
               defaultValue: true,
             },
@@ -183,12 +187,14 @@ export default [
               id: 'linkedDevice',
               span: 12,
               otherAttribute: {
+                placeholder: '请选择关联组件',
                 rules: [{ required: true, message: '请选择关联组件' }],
                 size: 'small',
                 emitId: 'radioEmitid',
                 hiddenValue: 1,
                 readOnly: true,
                 hiddeName: 'device',
+                noColon: true,
               },
               otherParams: {
                 showModal: customObj,
@@ -223,6 +229,8 @@ export default [
               span: 12,
               otherAttribute: {
                 hidden: true,
+                noColon: true,
+                placeholder: '请选择显示属性',
               },
               otherParams: {},
               defaultValue: true,
@@ -233,12 +241,14 @@ export default [
               id: 'propertiesTitle',
               span: 12,
               otherAttribute: {
+                placeholder: '请选择显示属性',
                 rules: [{ required: false, message: '请输入显示属性' }, { whitespace: true }],
                 maxLength: 50,
                 emitId: 'radioEmitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
                 readOnly: true,
+                noColon: true,
               },
               otherParams: {
                 showModal: customObj,

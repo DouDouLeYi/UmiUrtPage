@@ -82,8 +82,10 @@ const TRTable = (props: PropsType) => {
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
-    //@ts-ignore
-    const deepPens = deepClone(pens)?.filter((item) => !item.noPrimitives);
+    const deepPens = deepClone(pens)?.filter(
+      //@ts-ignore
+      (item) => (!(item?.noPrimitives ?? false) && item?.data?.isLedger) ?? false,
+    );
     setDataList(deepPens);
     switch (response.staticParams.handleFunction) {
       case 'handleFunction':
@@ -110,13 +112,12 @@ const TRTable = (props: PropsType) => {
     setTebleState(obj);
   };
 
-  const onAssetList = (arr, value) => {
-    return arr.find((item) => {
-      if (item.value === value) return item;
-      if (item.children.length) {
-        onAssetList(item.children, value);
-      }
-    });
+  const onAssetList = (list, value) => {
+    for (const o of list || []) {
+      if (o.value == value) return o;
+      const o_ = onAssetList(o.children, value);
+      if (o_) return o_;
+    }
   };
 
   useEffect(() => {
