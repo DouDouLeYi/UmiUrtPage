@@ -93,6 +93,11 @@ export default [
         component: '@/pages/PeakValley/index',
         title: '尖峰平谷时段配置',
       }, // 尖峰平谷时段配置
+      {
+        path: '/TaskCalendar',
+        component: '@/pages/TaskCalendar',
+        title: '任务日历',
+      }, // 任务日历
       { path: '/404', component: './404' },
     ],
   },

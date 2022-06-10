@@ -1,0 +1,22 @@
+@import '../../variables.less';
+.leftwrap {
+  display: flex;
+  flex-direction: column;
+  width: 436px;
+  margin-right: 16px;
+}
+
+/***** 日历样式 *****/
+.calendarwrap {
+  // height: 553px;
+  flex: 1;
+  margin-bottom: 16px;
+  &:extend(.wrap-flex-column);
+}
+
+/***** 任务类型 *****/
+.tasktypewrap {
+  flex: 1;
+  height: 378px;
+  &:extend(.wrap-flex-column);
+}
