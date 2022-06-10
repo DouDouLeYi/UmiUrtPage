@@ -19,8 +19,9 @@ import {
   menuCodeSelectDataModal,
   BTN_OBJ_ENUM,
 } from './helper';
-import { MultiGrid } from 'react-virtualized';
-import { CellMeasurer, CellMeasurerCache } from 'react-virtualized';
+import VMultiGrid from 'react-virtualized/dist/commonjs/MultiGrid';
+import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
+import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import Pagination from '@/components/Pagination';
 import _ from 'lodash';
 import zhCN from 'antd/lib/locale/zh_CN';
@@ -33,7 +34,7 @@ import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
-const cache = new CellMeasurerCache({
+const cache = new VCellMeasurerCache({
   defaultHeight: 44,
   fixedHeight: true,
 });
@@ -515,7 +516,7 @@ export default class AlertModal extends Component {
       columnList = Object.values(dataSlide || {});
     }
     return (
-      <CellMeasurer
+      <VCellMeasurer
         cache={cache}
         columnIndex={columnIndex}
         key={key}
@@ -580,7 +581,7 @@ export default class AlertModal extends Component {
               : ''}
           </div>
         )}
-      </CellMeasurer>
+      </VCellMeasurer>
     );
   };
 
@@ -599,7 +600,7 @@ export default class AlertModal extends Component {
           <AutoSizer disableHeight style={{ width: '100%' }}>
             {({ width }) => {
               return (
-                <MultiGrid
+                <VMultiGrid
                   classNameTopRightGrid={isT ? styles.TopRightGrid : ''}
                   classNameBottomRightGrid={isT ? styles.BottomRightGrid : ''}
                   ref={this.GridRef}

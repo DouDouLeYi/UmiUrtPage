@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect } from 'react';
 import styles from './index.less';
-import { MultiGrid } from 'react-virtualized';
+import VMultiGrid from 'react-virtualized/dist/commonjs/MultiGrid';
 import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 import { useSetState, useSize } from 'ahooks';
 import {
@@ -275,7 +275,7 @@ const GridCom = (props = {}) => {
       <div className={styles.grid_body} ref={boxRef}>
         <AutoSizer disableHeight>
           {({ width }) => (
-            <MultiGrid
+            <VMultiGrid
               ref={GridRef}
               cellRenderer={cellRenderer}
               columnCount={dataObj?.indexNum + 1 || 0}
