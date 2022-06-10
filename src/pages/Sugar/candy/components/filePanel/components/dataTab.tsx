@@ -14,7 +14,7 @@ interface TrPen extends Pen {
   data?: any;
   cType?: string;
   attributeList?: any[];
-  staticParams?: object;
+  staticParams?: Record<any, any>;
 }
 
 export default function (props: PropsWithChildren<PanelProps>) {
@@ -52,7 +52,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
     } else if (props.config.operationType === OPERATION_TYPE.UNIT && activePen?.name !== '文本框') {
       title = '组件';
     }
-    const res = await modalRender.show({
+    const res: any = await modalRender.show({
       column: activePen?.attributeList ?? [],
       initialValue: activePen.data ?? {},
       staticParams: activePen?.staticParams ?? {},
@@ -69,19 +69,21 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
+      let text = activePen?.text ?? '';
+      if (activePen?.staticParams?.markerText) {
+        text =
+          res.data?.[
+            activePen?.staticParams?.markerText?.valueObj?.[
+              res.data?.[activePen?.staticParams?.markerText?.label ?? ''] ?? ''
+            ].label ?? ''
+          ] ?? activePen.text;
+      }
       props.config.getTopology()?.setValue({
         id: activePen.id,
         // @ts-ignore
         data: { ...activePen.data, ...res.data },
         //  @ts-ignore
-        text: activePen?.initialValue?.marker
-          ? // @ts-ignore
-            res.data.device === 1
-            ? //  @ts-ignore
-              res.data.deviceName
-            : // @ts-ignore
-              res.data.linkedDevice
-          : activePen.text,
+        text: text,
       });
       props.config.onForceUpdate();
       setReFresh((v) => v + 1);

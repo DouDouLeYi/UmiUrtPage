@@ -141,7 +141,19 @@ export default [
           name: '文本框',
           initialValue: {
             device: 1,
-            marker: 1,
+          },
+          staticParams: {
+            markerText: {
+              label: 'device',
+              valueObj: {
+                1: {
+                  label: 'deviceName',
+                },
+                2: {
+                  label: 'linkedDevice',
+                },
+              },
+            },
           },
           attributeList: [
             {
