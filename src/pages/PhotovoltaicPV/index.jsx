@@ -163,13 +163,16 @@ class PhotovoltaicPV extends TControlMainBasePage {
         deptViewType: JSON.stringify(slide) === '{}' ? optionPageType : OPTION_ENUM.ENUM_EQUIPMENT,
       },
       isActive = slide?.assetInfo?.assetNum !== activeDept?.assetInfo?.assetNum;
-    let _projectType = slide?.assetInfo?.assetType === 'G' ? '风电' : '光伏';
+    let _projectType =
+      slide?.assetInfo?.assetType === 'G' ? '风电' : obj?.deptInfo?.info?.projectType || '光伏';
     this.setState({
       projectType: _projectType,
       activeDept: isActive ? slide : {},
     });
-    if (slide?.assetInfo?.assetType === 'G') {
-      let res = await stationInformation(slide?.assetInfo?.deptNum || 0);
+    if (slide?.assetInfo?.assetType === 'G' || obj?.deptInfo?.info?.projectType === '风电') {
+      let res = await stationInformation(
+        slide?.assetInfo?.deptNum || obj?.deptInfo?.info?.deptNum || '',
+      );
       this.setState({
         viewId: res?.dataList?.filter((_d) => _d?.deptViewType === 'DeptFanView')[0]?.id || 1,
       });
@@ -190,6 +193,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
   _upDataPage = (obj = {}) => {
     this.setState({
       projectType: this.state.deptInfo?.projectType || '',
+      activeDept: {},
     });
     this.setState(
       {
@@ -200,6 +204,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
       },
     );
     this.sideRef?.current?._onInit();
+    this.cebSideRef?.current?._onInit();
     this.viewPagesRef?.current[obj?.deptViewType]?.current?._onInit();
     this.viewPagesRef?.current[obj?.deptViewType]?.current?._upData &&
       this.viewPagesRef?.current[obj?.deptViewType]?.current?._upData();
@@ -294,7 +299,7 @@ class PhotovoltaicPV extends TControlMainBasePage {
             refSource={'diagramInformation'}
             ref={this.cebSideRef}
             pageOperate={'DeptView'}
-            isNoInit={false}
+            isNoInit={!(checkDeptList?.length === 1)}
             isGetData={deptInfo?.projectType}
             globalProps={{
               deptNum: deptInfo?.deptNum || activeDept?.assetInfo?.deptNum || '',

@@ -377,6 +377,7 @@ class CebSider extends controlMainBasePage {
       this.setState({
         allData: { ...dateobj },
         spinLoading: false,
+        deviceStatus: '',
         errorMsg: '',
       });
     } else {
@@ -386,6 +387,7 @@ class CebSider extends controlMainBasePage {
       this.setState({
         allData: {},
         spinLoading: false,
+        deviceStatus: '',
         errorMsg: response?.message || '请求数据失败',
       });
     }
@@ -594,7 +596,7 @@ class CebSider extends controlMainBasePage {
 
   async updateStatus(e) {
     this._canvasClear(e?.fanId || '');
-    const { operateKey = '', deviceKey = '', fanId = '' } = e,
+    const { operateKey = '', deviceKey = '', fanId = '' } = e || {},
       { pageOperate = {} } = this.props;
     const updateObj = {
       operateStatus: operateKey ? operateKey : pageOperate,
@@ -611,15 +613,20 @@ class CebSider extends controlMainBasePage {
     }
     this._curruntAssetNum_ = fanId;
     this._temporaryDeviceData = {};
-    deviceKey.length !== 0 && this.getRealTime(fanId, e, updateObj);
+    if (deviceKey.length !== 0) {
+      this.setState(
+        {
+          spinLoading: true,
+        },
+        () => {
+          this.getRealTime(fanId, e, updateObj);
+        },
+      );
+    }
   }
 
   async getRealTime(fanId = '', e = {}, other = {}) {
     this.isReceiveMQTT = true;
-    this.setState({
-      spinLoading: true,
-      ...other,
-    });
     const { globalProps = {} } = this.props;
     let obj = {
       deptNum: globalProps.deptNum || '',
@@ -640,6 +647,7 @@ class CebSider extends controlMainBasePage {
         return m;
       });
       this.setState({
+        ...other,
         deviceData: { ...dateobj, realTime: realTime },
         spinLoading: false,
         errorMsg: '',
@@ -647,6 +655,7 @@ class CebSider extends controlMainBasePage {
     } else {
       this.isReceiveMQTT = false;
       this.setState({
+        ...other,
         spinLoading: false,
         errorMsg: response?.message || '请求数据失败',
       });
