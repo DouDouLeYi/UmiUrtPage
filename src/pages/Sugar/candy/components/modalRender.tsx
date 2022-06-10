@@ -26,7 +26,6 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const [visible, setVisible] = useState(false);
   const [isFooter, setIsFooter] = useState(true);
   const [okButtonProps, setOkButtonProps] = useState({});
-  const { title } = props?.otherParams || {};
   // const [cancelButtonProps, setCancelButtonProps] = useState({});
   useEffect(() => {
     setVisible(true);
@@ -69,18 +68,20 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
   };
+  const titleNode = () => {
+    const { title = '', isTitleNode = false } = props?.otherParams ?? {};
+    return (
+      <div className={styles.modal_title}>
+        <img src={primitives_modelTtile} className={'modal_title_img'} />
+        <span className={'modal_title_name'}>
+          {isTitleNode ? title : (title && `属性配置：${title}`) || '属性配置'}
+        </span>
+      </div>
+    );
+  };
   return (
     <Modal
-      title={
-        ['PRIMITIVES'].includes(config?.operationType ?? '') ? (
-          <div className={styles.modal_title}>
-            <img src={primitives_modelTtile} className={'modal_title_img'} />
-            <span className={'modal_title_name'}>组件</span>
-          </div>
-        ) : (
-          (title && `属性配置：${title}`) || '属性配置'
-        )
-      }
+      title={titleNode()}
       className={styles.tr_modal}
       width={props?.staticParams?.modalWidth || 600}
       centered={true}

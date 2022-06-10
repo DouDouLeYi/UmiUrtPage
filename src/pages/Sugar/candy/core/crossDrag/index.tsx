@@ -70,7 +70,10 @@ async function resolveDrop(
       staticParams: staticParams,
       span,
       otherParams: {
-        title: item?.name,
+        title: [OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? '')
+          ? '组件'
+          : item?.name,
+        isTitleNode: [OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? ''),
       },
     });
     if (res?.index === 0) {
@@ -398,6 +401,10 @@ const resolveCandyDrop = async (
         staticParams: pen.staticParams,
         // @ts-ignore
         data: pen.data || {},
+        otherParams: {
+          title: '组件',
+          isTitleNode: true,
+        },
       });
       if (res?.index === 0) return;
       const trPen = deepPens.map((v) => {
@@ -426,7 +433,8 @@ const resolveCandyDrop = async (
         staticParams: staticParams,
         span,
         otherParams: {
-          title: item?.name,
+          title: '文本框',
+          isTitleNode: true,
         },
       });
       if (res?.index === 0) return;

@@ -8,6 +8,8 @@ import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
@@ -44,10 +46,22 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
   const onDataClick = async () => {
+    let title = activePen?.name;
+    if (props.config.operationType === OPERATION_TYPE.PRIMITIVES) {
+      title = '组件';
+    } else if (props.config.operationType === OPERATION_TYPE.UNIT && activePen?.name !== '文本框') {
+      title = '组件';
+    }
     const res = await modalRender.show({
       column: activePen?.attributeList ?? [],
       initialValue: activePen.data ?? {},
       staticParams: activePen?.staticParams ?? {},
+      otherParams: {
+        title: title,
+        isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+          props.config?.operationType ?? '',
+        ),
+      },
     });
     // @ts-ignore
     if (res.index === 1) {
