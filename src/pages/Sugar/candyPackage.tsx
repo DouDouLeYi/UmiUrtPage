@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useRef, Suspense, lazy, useMemo } from 'react';
+import { useContext, useEffect, useState, Suspense, lazy, useMemo } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
@@ -11,7 +11,7 @@ import { getDvaApp } from 'umi';
 import SugarHoc from '@/pages/Sugar/SugarHoc';
 import { saveFileTempData } from './helper';
 
-function CandyPackage(props: IPageProps) {
+function CandyPackage(_props: IPageProps) {
   const [operationType, setOperationType] = useState<OPERATION_TYPE>();
   const config = useContext(ConfigContext);
   config.setContext('edit');
@@ -48,7 +48,7 @@ function CandyPackage(props: IPageProps) {
       <CandyHeader HeaderHeight={HeaderHeight} config={config} operationType={operationType} />
       <div className={styles.container_diagram} style={{ height: `calc(100vh - ${HeaderHeight})` }}>
         <Suspense fallback={null}>
-          <LeftConfig operationType={operationType} config={config} />
+          <LeftConfig operationType={operationType} config={config} state={undefined} />
         </Suspense>
         <Container
           config={config}

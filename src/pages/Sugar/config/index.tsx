@@ -223,7 +223,7 @@ export class UserConfig {
     this.bounding = {};
     this.globalData = {};
     this.partitionData = {};
-    this.currentScale = 0.8;
+    this.currentScale = 1;
     this.isImport = false;
     this.topologyData = {};
   }

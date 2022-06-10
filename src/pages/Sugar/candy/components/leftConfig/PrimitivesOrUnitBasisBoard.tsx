@@ -86,7 +86,8 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       return _.omit(item, ['calculative']);
     });
     // @ts-ignore
-    const blob = toTRPng(config.topology);
+    const blob = toTRPng(config.topology); //toPng
+    // return;
     const file = dataURLtoFile(blob, `${data?.memberName ?? '组件'}.png`);
     const formData = new window.FormData();
     formData.append('file', file);
@@ -155,11 +156,15 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       message.error(res?.message ?? (param.id ? '修改失败' : '新建失败'));
     }
   };
-  const deleteFolder = async (delIds, parentId) => {
+  const deleteFolder = async (delIds, parentId, memberId) => {
     const res = parentId ? await delMemberByIds({ delIds }) : await delFolderByIds({ delIds });
     if (res?.statusCode === HttpCode.SUCCESS) {
       message.success('删除成功');
-      saveFileTempData(undefined);
+      if (memberId === fileTempData?.memberObj?.id) {
+        config.topology?.delete(config.topology?.store?.data?.pens || [], true);
+        config.topology?.clear();
+        saveFileTempData(undefined);
+      }
       if (parentId) {
         onFetchMemberList(parentId);
       } else {
@@ -183,7 +188,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     }
   };
   const onCreateOrUpdateMember = async (parentId, member) => {
-    if (config.topology?.hasView()) {
+    if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
       // const obj = await Alert.show(
       //   `该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`,
       // );
@@ -344,7 +349,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                 placement="rightTop"
                                 title="确定删除吗？"
                                 onConfirm={() => {
-                                  deleteFolder([member.id], m.id);
+                                  deleteFolder([member.id], m.id, member.id);
                                 }}
                                 onCancel={(e) => {
                                   (e as any).stopPropagation();

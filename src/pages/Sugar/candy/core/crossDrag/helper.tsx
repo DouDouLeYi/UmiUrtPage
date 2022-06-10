@@ -1,6 +1,5 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
-import { commonAttr } from '../assembly/helper';
 import { config } from '@/pages/Sugar/helper';
 
 const titleConf = {
