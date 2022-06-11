@@ -468,7 +468,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
   // 设备单击
   const handelTab = (obj = {}) => {
-    const { slide = {}, deptInfo = {} } = obj;
+    const { slide = {} } = obj;
     const { checkData } = state,
       assetNum = slide?.assetInfo?.assetNum || obj?.assetNum || '';
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
@@ -477,7 +477,15 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       checkData: _slide,
     });
     _props?.equipmentData &&
-      _props?.equipmentData({ slide: !_assetNum ? { ..._slide } : {}, deptInfo });
+      _props?.equipmentData({
+        slide: !_assetNum ? { ..._slide } : {},
+        deptInfo:
+          Object.keys(state.sumObj || {})?.length === 1
+            ? state.sumObj[slide?.assetInfo?.deptNum] || {}
+            : _assetNum
+            ? {}
+            : state.sumObj[slide?.assetInfo?.deptNum] || {},
+      });
   };
 
   // 设备双击
@@ -493,7 +501,15 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         checkData: _slide,
       });
       _props?.equipmentData &&
-        _props?.equipmentData({ slide: !_assetNum ? { ...slide } : {}, deptInfo });
+        _props?.equipmentData({
+          slide: !_assetNum ? { ...slide } : {},
+          deptInfo:
+            Object.keys(state.sumObj || {})?.length === 1
+              ? state.sumObj[slide?.assetInfo?.deptNum] || {}
+              : _assetNum
+              ? {}
+              : state.sumObj[slide?.assetInfo?.deptNum] || {},
+        });
       _props.dispatch({
         type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
         payload: {

@@ -28,13 +28,13 @@ class SlideInModal {
       this.update(props);
       return;
     }
+    this.__key__ = String(Date.now());
     const ShowComp = await SlideIn(ShowModal);
     await TRNotification.add({
       key: this.__key__,
       content: <ShowComp {...props} ref={this.childRef} />,
       dismiss: this.dismiss,
     });
-    this.__key__ = String(Date.now());
   };
 
   update = (props) => {

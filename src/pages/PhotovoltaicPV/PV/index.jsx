@@ -24,6 +24,7 @@ const pageSize = 10,
   ({ PhotovoltaicTVMqtt, PhotovoltaicTV }) => ({
     deptNum: PhotovoltaicTV?.deptNum || '',
     total: PhotovoltaicTV?.deptList?.length - 1,
+    deptList: PhotovoltaicTV?.deptList || [],
     partData: PhotovoltaicTV?.partData || {},
     siteData: PhotovoltaicTVMqtt?.siteData || {},
   }),
@@ -333,6 +334,8 @@ class PV extends React.Component {
               deptSum[_d?.deptNum].treeData[_t][_tr] / 1000,
               100,
             );
+            deptSum[_d?.deptNum].info =
+              this.props.deptList?.filter((ds) => ds?.deptNum === _d?.deptNum)[0] || {};
           }
         });
       });
