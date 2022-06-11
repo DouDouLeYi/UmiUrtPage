@@ -184,7 +184,8 @@ const Side = () => {
       </div>
     );
   };
-
+  // eslint-disable-next-line no-console
+  console.log('ddddddd');
   return (
     <div className={styles.container}>
       {Object.keys(state.sideCodeModalData[state.activeDeptType] || {})?.map((m) =>
