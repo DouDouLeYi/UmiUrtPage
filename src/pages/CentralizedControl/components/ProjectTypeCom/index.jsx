@@ -1,6 +1,5 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 import styles from './index.less';
-import { useSetState } from 'ahooks';
 
 const tabsEnum = [
   {
@@ -13,36 +12,42 @@ const tabsEnum = [
   },
 ];
 
-const ProjectType = forwardRef((props) => {
-  const [state, setState] = useSetState({
-    tabs: [...(props?.tabs || tabsEnum)],
-    activeTab: { ...(props?.activeProject || tabsEnum[0]) },
-  });
+class ProjectType extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tabs: [...(props?.tabs || tabsEnum)],
+      activeTab: { ...(props?.activeProject || tabsEnum[0]) },
+    };
+  }
 
-  const projectClick = (obj = {}) => {
-    if (obj?.key === state.activeTab?.key) return;
-    props?.projectChange && props?.projectChange(obj);
-    setState({
+  projectClick = (obj = {}) => {
+    if (obj?.key === this.state.activeTab?.key) return;
+    this.props?.projectChange && this.props?.projectChange(obj);
+    this.setState({
       activeTab: obj,
     });
   };
 
-  return (
-    <div className={styles.container}>
-      {state.tabs?.map((t) => {
-        return (
-          <div
-            className={`${styles.container_slide} ${
-              state.activeTab?.key === t?.key ? styles.container_activeSlide : ''
-            }`}
-            key={t?.key}
-            onClick={() => projectClick(t)}
-          >
-            {t?.name || ''}
-          </div>
-        );
-      })}
-    </div>
-  );
-});
-export default ProjectType;
+  render() {
+    const { tabs, activeTab } = this.state;
+    return (
+      <div className={styles.container}>
+        {tabs?.map((t) => {
+          return (
+            <div
+              className={`${styles.container_slide} ${
+                activeTab?.key === t?.key ? styles.container_activeSlide : ''
+              }`}
+              key={t?.key}
+              onClick={this.projectClick.bind(this, t)}
+            >
+              {t?.name || ''}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+}
+export default React.memo(ProjectType);

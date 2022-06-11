@@ -81,7 +81,7 @@ const Side = () => {
       emitter.off('visualMapData', getSideVisualMapData);
       emitter.off('onDeptDatas', getDeptMqttDataSide);
     };
-  }, [state.activeDeptType, state.activeProject]);
+  }, [state.activeDeptType]);
 
   const headerClick = (slide = {}) => {
     let obj = {};
