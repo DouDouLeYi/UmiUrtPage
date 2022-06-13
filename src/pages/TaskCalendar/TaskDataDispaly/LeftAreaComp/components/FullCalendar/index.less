@@ -77,6 +77,14 @@
           }
         }
         [class='ant-picker-content'] {
+          thead th {
+            height: auto;
+            padding: 0 0px 8px 4px;
+            font-weight: 400;
+            font-size: 12px;
+            line-height: 22px;
+            text-align: left;
+          }
           [class~='ant-picker-cell'] {
             [class~='ant-picker-calendar-date'] {
               width: 52px;
@@ -84,9 +92,12 @@
               padding: 0;
               border-top: 1px solid #4e5154;
               [class='ant-picker-calendar-date-value'] {
+                height: 28px;
+                margin-top: 3px;
                 font-weight: 500;
                 font-size: 20px;
                 line-height: 28px;
+                text-align: left;
               }
             }
             // 当日
