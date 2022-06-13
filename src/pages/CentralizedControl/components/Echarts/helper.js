@@ -130,8 +130,12 @@ export const getOptions = function (obj = {}) {
         let str = `<div style="padding-left:5px;padding-right:5px;padding-top:5px;padding-bottom:5px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px;background-color: #383B3E">
             <div style="color:#ffffff"><img src=${ImageRes.time_block} style="margin-right:4px;margin-top:-2px;width:14px;height:auto;" />${nameStr}</div>`;
         params.forEach((val) => {
-          str += `<div><span style="width:8px;height:8px;background-color:${val.color};border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span>
-          <span style="margin-left:5px;color:#ffffff">${val.seriesName} ${val.value[1]}</span></div>`;
+          str += `<div><span style="width:8px;height:8px;background-color:${
+            val.color
+          };border-radius:50%;margin-top:5px;margin-left:2px;display:inline-block;"></span>
+          <span style="margin-left:5px;color:#ffffff">${val.seriesName} ${val.value[1].toFixed(
+            2,
+          )}</span></div>`;
         });
         str += `</div>`;
         return str;
