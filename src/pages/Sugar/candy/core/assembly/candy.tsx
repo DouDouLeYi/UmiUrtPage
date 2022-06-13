@@ -183,7 +183,7 @@ export default [
               otherAttribute: {
                 rules: [
                   { required: true, message: '请输入设备名称' },
-                  { whitespace: true, message: '只能输入文字或者特殊符号' },
+                  { whitespace: true, message: '设备名称只能输入文字或者特殊符号' },
                 ],
                 maxLength: 50,
                 emitId: 'radioEmitid',
