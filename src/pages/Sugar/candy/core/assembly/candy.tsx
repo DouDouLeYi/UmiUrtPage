@@ -1,5 +1,6 @@
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { s8 } from '@topology/core';
+import { CaretDownOutlined } from '@ant-design/icons';
 const emitId = s8();
 const customObj = {
   column: [
@@ -207,6 +208,7 @@ export default [
                 readOnly: true,
                 hiddeName: 'device',
                 noColon: true,
+                suffix: <CaretDownOutlined style={{ color: '#ACB1C1' }} />,
               },
               otherParams: {
                 showModal: customObj,
@@ -253,38 +255,16 @@ export default [
               id: 'propertiesTitle',
               span: 12,
               otherAttribute: {
-                placeholder: '请选择显示属性',
-                rules: [{ required: false, message: '请输入显示属性' }, { whitespace: true }],
-                maxLength: 50,
+                placeholder: '-',
+                rules: [{ required: false, message: '-' }],
                 emitId: 'radioEmitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
                 readOnly: true,
                 noColon: true,
+                bordered: false,
               },
-              otherParams: {
-                showModal: customObj,
-                compile: {
-                  callBackIds: [
-                    {
-                      clabel: 'linkedDevice',
-                      cvalue: 'deviceName',
-                    },
-                    {
-                      clabel: 'properties',
-                      cvalue: 'deviceType',
-                    },
-                  ],
-                  publicArray: 'assetList',
-                  publicKey: 'deviceType',
-                  publicEscapeArray: [
-                    {
-                      clabel: 'propertiesTitle',
-                      cvalue: 'title',
-                    },
-                  ],
-                },
-              },
+              otherParams: {},
               defaultValue: true,
             },
           ],

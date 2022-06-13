@@ -1,4 +1,3 @@
-import React from 'react';
 import BaseComponent from '../BaseComponent';
 import styles from './index.less';
 import type { Iprops } from '../../helper';

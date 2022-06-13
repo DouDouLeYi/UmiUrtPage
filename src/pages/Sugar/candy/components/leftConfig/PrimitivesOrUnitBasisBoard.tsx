@@ -15,7 +15,13 @@ import {
   memberAddOrUpdate,
 } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts';
-import { DeleteOutlined, PlusSquareOutlined, EditOutlined, FormOutlined } from '#/utils/antdIcons';
+import {
+  DeleteOutlined,
+  PlusSquareOutlined,
+  EditOutlined,
+  FormOutlined,
+  EyeOutlined,
+} from '#/utils/antdIcons';
 import { useDebounceFn } from 'ahooks';
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
@@ -56,6 +62,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     dataList: [],
     memberObj: {},
   });
+  const [visiblePopover, setVisiblePopover] = React.useState({});
   const MEMBER_TITLE = {
     [OPERATION_TYPE.PRIMITIVES]: '图元',
     [OPERATION_TYPE.UNIT]: '单元',
@@ -221,21 +228,16 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   // 图片详情
   const imageContent = (member) => {
     return (
-      <div
-        style={{
-          width: '300px',
-          maxHeight: '300px',
-        }}
-      >
-        <img
-          style={{
-            width: '300px',
-            maxHeight: '300px',
-          }}
-          src={imageUrlPrefix(member.fileId)}
-        />
+      <div className="image_popover">
+        <div className="image_content">
+          <img className="image_content_img" src={imageUrlPrefix(member.fileId)} />
+        </div>
+        <div className="image_content_name">{member.memberName}</div>
       </div>
     );
+  };
+  const handleVisibleChange = (newVisible, memberId) => {
+    setVisiblePopover({ ...visiblePopover, [memberId]: newVisible });
   };
   return (
     <Spin spinning={state.isLoading}>
@@ -337,6 +339,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                       <div
                         key={`Panel-${member.id}`}
                         className={styles.custom_tabPane_group_list_item}
+                        id={`member-${member.id}`}
                       >
                         <Popover
                           placement="right"
@@ -344,6 +347,9 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                           content={() => imageContent(member)}
                           overlayClassName={styles.imagePopover}
                           destroyTooltipOnHide={true}
+                          trigger="contextMenu"
+                          visible={visiblePopover?.[member.id] ?? false}
+                          onVisibleChange={() => handleVisibleChange(false, member.id)}
                         >
                           <div className={styles.custom_tabPane_group_list_item_container}>
                             <div
@@ -359,12 +365,25 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                           {isEdit ? (
                             <div className={styles.custom_tabPane_group_list_item_icons}>
                               <Tooltip
+                                title={`查看${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                              >
+                                <EyeOutlined
+                                  style={{
+                                    color: '#2F80ED',
+                                  }}
+                                  onClick={() => {
+                                    handleVisibleChange(true, member.id);
+                                  }}
+                                />
+                              </Tooltip>
+
+                              <Tooltip
                                 title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
                               >
                                 <FormOutlined
                                   style={{
                                     paddingLeft: '5px',
-                                    color: '#b3b3b3',
+                                    color: '#2F80ED',
                                   }}
                                   onClick={() => {
                                     onCreateOrUpdateMember(m.id, member);
@@ -386,11 +405,22 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                   okText="确定"
                                   cancelText="取消"
                                 >
-                                  <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                                  <DeleteOutlined
+                                    style={{ paddingLeft: '5px', color: '#2F80ED' }}
+                                  />
                                 </Popconfirm>
                               </Tooltip>
                             </div>
                           ) : null}
+                          <div
+                            className={
+                              isEdit
+                                ? styles.custom_tabPane_group_list_item_memberName
+                                : styles.custom_tabPane_group_list_item_memberName_isEdit
+                            }
+                          >
+                            {member.memberName}
+                          </div>
                         </Popover>
                       </div>
                     );
@@ -432,7 +462,7 @@ function toTRPng(topology: Topology) {
   // @ts-ignore
   ctx.save();
   // @ts-ignore
-  ctx.fillStyle = 'transparent';
+  ctx.fillStyle = '#f4f4f4'; // 背景色
   // @ts-ignore
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   // @ts-ignore
