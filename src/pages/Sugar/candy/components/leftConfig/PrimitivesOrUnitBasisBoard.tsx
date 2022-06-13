@@ -21,10 +21,9 @@ import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
-import { Popconfirm, Spin, Tooltip } from 'antd';
+import { Popconfirm, Spin, Tooltip, Popover } from 'antd';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
-import Alert from '@/pages/TransformerDistribution/components/Alert';
 import type { Pen, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
 import _ from 'lodash';
@@ -219,6 +218,25 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       props?.onChangeActiveKey();
     }
   };
+  // 图片详情
+  const imageContent = (member) => {
+    return (
+      <div
+        style={{
+          width: '300px',
+          maxHeight: '300px',
+        }}
+      >
+        <img
+          style={{
+            width: '300px',
+            maxHeight: '300px',
+          }}
+          src={imageUrlPrefix(member.fileId)}
+        />
+      </div>
+    );
+  };
   return (
     <Spin spinning={state.isLoading}>
       {props.hasBasis ? (
@@ -320,48 +338,60 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         key={`Panel-${member.id}`}
                         className={styles.custom_tabPane_group_list_item}
                       >
-                        <div className={styles.custom_tabPane_group_list_item_container}>
-                          <div
-                            className={
-                              isEdit
-                                ? styles.custom_tabPane_group_list_item_container_img
-                                : styles.custom_tabPane_group_list_item_container_imgEdit
-                            }
-                            style={{ backgroundImage: `url(${imageUrlPrefix(member.fileId)})` }}
-                            {...(isEdit ? {} : dragEventResolve(member))}
-                          />
-                        </div>
-                        {isEdit ? (
-                          <div className={styles.custom_tabPane_group_list_item_icons}>
-                            <Tooltip title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}>
-                              <FormOutlined
-                                style={{
-                                  paddingLeft: '5px',
-                                  color: '#b3b3b3',
-                                }}
-                                onClick={() => {
-                                  onCreateOrUpdateMember(m.id, member);
-                                }}
-                              />
-                            </Tooltip>
-                            <Tooltip title={`删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}>
-                              <Popconfirm
-                                placement="rightTop"
-                                title="确定删除吗？"
-                                onConfirm={() => {
-                                  deleteFolder([member.id], m.id, member.id);
-                                }}
-                                onCancel={(e) => {
-                                  (e as any).stopPropagation();
-                                }}
-                                okText="确定"
-                                cancelText="取消"
-                              >
-                                <DeleteOutlined style={{ paddingLeft: '5px' }} />
-                              </Popconfirm>
-                            </Tooltip>
+                        <Popover
+                          placement="right"
+                          title={''}
+                          content={() => imageContent(member)}
+                          overlayClassName={styles.imagePopover}
+                          destroyTooltipOnHide={true}
+                        >
+                          <div className={styles.custom_tabPane_group_list_item_container}>
+                            <div
+                              className={
+                                isEdit
+                                  ? styles.custom_tabPane_group_list_item_container_img
+                                  : styles.custom_tabPane_group_list_item_container_imgEdit
+                              }
+                              style={{ backgroundImage: `url(${imageUrlPrefix(member.fileId)})` }}
+                              {...(isEdit ? {} : dragEventResolve(member))}
+                            />
                           </div>
-                        ) : null}
+                          {isEdit ? (
+                            <div className={styles.custom_tabPane_group_list_item_icons}>
+                              <Tooltip
+                                title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                              >
+                                <FormOutlined
+                                  style={{
+                                    paddingLeft: '5px',
+                                    color: '#b3b3b3',
+                                  }}
+                                  onClick={() => {
+                                    onCreateOrUpdateMember(m.id, member);
+                                  }}
+                                />
+                              </Tooltip>
+                              <Tooltip
+                                title={`删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                              >
+                                <Popconfirm
+                                  placement="rightTop"
+                                  title="确定删除吗？"
+                                  onConfirm={() => {
+                                    deleteFolder([member.id], m.id, member.id);
+                                  }}
+                                  onCancel={(e) => {
+                                    (e as any).stopPropagation();
+                                  }}
+                                  okText="确定"
+                                  cancelText="取消"
+                                >
+                                  <DeleteOutlined style={{ paddingLeft: '5px' }} />
+                                </Popconfirm>
+                              </Tooltip>
+                            </div>
+                          ) : null}
+                        </Popover>
                       </div>
                     );
                   })}
