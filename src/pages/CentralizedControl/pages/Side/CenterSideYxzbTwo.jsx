@@ -132,7 +132,11 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
       _.forEach(dataList, (item) => {
         const _code = item?.code; //获取code
         if (mapObj.get(deptNum)) {
-          const _index = _.findIndex(mapObj.get(deptNum).dataList, (_item) => _item.code === _code); //获取mqtt推过来要更改的下标
+          const _index = _.findIndex(
+            mapObj.get(deptNum)?.dataList || [],
+            (_item) => _item.code === _code,
+          ); //获取mqtt推过来要更改的下标
+          if (_index < 0) return;
           const arr = mapObj.get(deptNum).dataList;
           state.countUnits[_code] =
             (state.countUnits[_code] || 0) * 1 -

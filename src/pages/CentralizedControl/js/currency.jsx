@@ -54,9 +54,11 @@ class Currency {
       }
     }
     let res = await getPVString({ ...rest }),
-      deptList = [];
+      deptList = [],
+      sizeCount = 0;
 
     if (res?.statusCode === HttpCode.SUCCESS) {
+      sizeCount = res?.total || 0;
       res?.dataList?.forEach((d) => {
         deptList.push(d?.deptNum || '');
         let deptTotalObj = {},
@@ -94,7 +96,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading, deptList };
+    return { comLoading: this.spinLoading, deptList, sizeCount };
   };
 
   /**
@@ -127,8 +129,10 @@ class Currency {
       this.errorMessage = '';
     }
     let res = await getMatrixData({ ...rest }),
-      deptList = [];
+      deptList = [],
+      sizeCount = 0;
     if (res?.statusCode === HttpCode.SUCCESS) {
+      sizeCount = res?.total || 0;
       res?.dataList?.forEach((d) => {
         const { deptDataList = [], deptTotalValue = [], ...rest } = d;
         if (!deptDataList?.length) return;
@@ -234,7 +238,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading, deptList };
+    return { comLoading: this.spinLoading, deptList, sizeCount };
   };
 
   setEventTreeObj = (obj = {}) => {

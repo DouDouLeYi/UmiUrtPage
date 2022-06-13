@@ -9,14 +9,13 @@ import { ImageRes } from '@/assets/img/control';
 import Empty from '#/components/Empty';
 import GridCom from '@/pages/CentralizedControl/components/Grid';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
-import InfiniteLoader from 'react-virtualized/dist/commonjs/InfiniteLoader';
 import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
 import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
 import { OnHistory } from '#/utils/interactive';
-import { awrap } from '@jiaminghi/data-view-react/lib/index-cd27b7f6';
+import { Spin } from 'antd';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -45,6 +44,7 @@ class Photovoltaic extends React.Component {
       assetObj: currency?.assetObj || {},
       deptObj: { ...deptObj },
       size: {},
+      sizeCount: 0,
       contentLoading: false,
       selectAsset: '',
       isChoice: props?.isChoice,
@@ -170,6 +170,7 @@ class Photovoltaic extends React.Component {
       isChoice: true,
       deptObj,
       deptNumList: res?.deptList || [],
+      sizeCount: res?.sizeCount || 0,
     });
     this.props.setChoice && this.props.setChoice(true);
   };
@@ -223,6 +224,7 @@ class Photovoltaic extends React.Component {
       isChoice: true,
       contentLoading: false,
       deptNumList: res?.deptList || [],
+      sizeCount: res?.sizeCount || 0,
     });
     this.props.setChoice && this.props.setChoice(true);
   };
@@ -282,10 +284,15 @@ class Photovoltaic extends React.Component {
       });
     }
 
-    this.setState({
-      isScrollLoading: false,
-      deptNumList: [].concat([...deptNumList], res?.deptList || []),
-    });
+    this.setState(
+      {
+        isScrollLoading: false,
+        deptNumList: [].concat([...deptNumList], res?.deptList || []),
+      },
+      () => {
+        cache.clearAll();
+      },
+    );
   };
 
   deptChange = (obj = {}) => {
@@ -490,7 +497,13 @@ class Photovoltaic extends React.Component {
   // 场
   renderDept = (obj = {}) => {
     const { index, key, parent, style } = obj,
-      { deptObj = {}, activeParts = {}, selectAsset = '', deptNumList = [] } = this.state,
+      {
+        deptObj = {},
+        activeParts = {},
+        selectAsset = '',
+        deptNumList = [],
+        sizeCount = 0,
+      } = this.state,
       deptInfo = deptObj[deptNumList[index]] || {},
       selectDeptLeng = Object.values(deptObj || {});
 
@@ -516,6 +529,11 @@ class Photovoltaic extends React.Component {
                   )
                 ) : null}
               </div>
+              {index === deptNumList?.length - 1 && deptNumList?.length !== sizeCount ? (
+                <div className={styles.pds_list_loading}>
+                  <Spin />
+                </div>
+              ) : null}
             </div>
           )}
         </VCellMeasurer>
@@ -524,7 +542,15 @@ class Photovoltaic extends React.Component {
 
   // 虚拟列表
   renderVList = () => {
-    const { assetObj = {}, size = {}, contentLoading, deptObj = {}, deptNumList = [] } = this.state;
+    const {
+      assetObj = {},
+      size = {},
+      contentLoading,
+      deptObj = {},
+      deptNumList = [],
+      currentPage = 1,
+      sizeCount = 0,
+    } = this.state;
     if (contentLoading) return <SpinLoading />;
     if (!Object.keys(assetObj || {})?.length || !Object.keys(deptObj || {})?.length)
       return (
@@ -545,6 +571,7 @@ class Photovoltaic extends React.Component {
               rowCount={deptNumList?.length}
               rowRenderer={this.renderDept.bind(this)}
               onScroll={(obj) => {
+                if (currentPage >= Math.ceil(sizeCount / this.size)) return;
                 if (obj?.scrollTop && obj?.scrollTop + obj?.clientHeight >= obj?.scrollHeight) {
                   this.setState(
                     {
