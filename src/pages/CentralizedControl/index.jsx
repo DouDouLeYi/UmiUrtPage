@@ -36,6 +36,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
   marqueeRef = React.createRef();
   MQTTList = [];
   prefix = 'main';
+  faultObj = {};
+  voiceArr = [];
   constructor(props) {
     super(props);
     this.state.alertObj = {};
@@ -43,8 +45,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
     this.state.comLoading = true;
     this.state.isShowChart = true;
     this.state.amapBounds = [];
-    this.state.voiceArr = [];
-    this.state.faultObj = {};
     this._getMainVisualMapData = this.getMainVisualMapData.bind(this);
   }
 
@@ -133,8 +133,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   clientMessage = (res, key, topic = '') => {
-    const { faultObj = {} } = this.state;
-    let obj = { ...faultObj };
+    let obj = { ...this.faultObj };
     switch (topic) {
       case 'alertMessage': // 告警信息
         currency.monitorMqtt(res, topic);
@@ -144,18 +143,12 @@ class CentralizedControl extends TCentralizedControlBasePage {
           obj[n.id] = { ...n };
           voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '' });
         });
-        this.setState(
-          {
-            faultObj: obj,
-          },
-          () => {
-            if (String(this.props.userMobile) !== '13269424998') {
-              // 故障弹框
-              voice.setCallBack(this.voiceCallBack);
-              voice.add(voiceArr, { faultData: Object.values(obj).reverse() });
-            }
-          },
-        );
+        this.faultObj = obj;
+        if (String(this.props.userMobile) !== '13269424998') {
+          // 故障弹框
+          voice.setCallBack(this.voiceCallBack);
+          voice.add(voiceArr, { faultData: Object.values(obj).reverse() });
+        }
         this.marqueeRef?.current?.mqttMessage(res);
         break;
       case 'assetMessage': // 设备
@@ -178,16 +171,12 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   voiceCallBack = async (cur = {}) => {
-    let { voiceArr = [], faultObj = {} } = this.state;
-    if (cur?.id && faultObj[cur.id] && voiceArr.indexOf(cur.id) === -1) {
-      voiceArr.push(cur.id);
+    if (cur?.id && this.faultObj[cur.id] && this.voiceArr.indexOf(cur.id) === -1) {
+      this.voiceArr.push(cur.id);
     }
-    this.setState({
-      voiceArr,
-    });
 
-    let faultData = voiceArr.map((n) => {
-      return faultObj[n];
+    let faultData = this.voiceArr.map((n) => {
+      return this.faultObj[n];
     });
 
     if (!faultData?.length) return;
@@ -205,13 +194,12 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   changeFaultModal = () => {
     SlideInModal.dismiss();
-    let { faultObj = {}, voiceArr = [] } = this.state;
-    Object.keys(faultObj).forEach((id) => {
-      if (voiceArr.indexOf(id)) {
-        delete faultObj[id];
+    Object.keys(this.faultObj).forEach((id) => {
+      if (this.voiceArr.indexOf(id)) {
+        delete this.faultObj[id];
       }
     });
-    this.setState({ faultObj, voiceArr: [] });
+    this.voiceArr = [];
   };
 
   getMainVisualMapData = (obj = {}) => {

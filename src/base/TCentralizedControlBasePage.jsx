@@ -159,6 +159,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         isChoice: false,
       },
       async () => {
+        await this.setPartsAndStatus();
         await this.getAlertList();
         dList?.length <= 1 && (await this.setDeptInfo(obj));
         await this.initData();

@@ -94,7 +94,11 @@ class TabsBase extends React.Component {
             );
           })}
         </div>
-        <div className={styles.tabsContainer_inner}>
+        <div
+          className={`${styles.tabsContainer_inner} ${
+            activeTab?.key === 'glqx' ? styles.tabsContainer_glinner : ''
+          }`}
+        >
           {ChildCom ? (
             <ChildCom
               apiParams={{
