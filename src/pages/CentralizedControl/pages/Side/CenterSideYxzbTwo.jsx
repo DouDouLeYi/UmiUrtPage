@@ -132,10 +132,16 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
       _.forEach(dataList, (item) => {
         const _code = item?.code; //获取code
         if (mapObj.get(deptNum)) {
-          const _index = _.findIndex(mapObj.get(deptNum).dataList, (_item) => _item.code === _code); //获取mqtt推过来要更改的下标
+          const _index = _.findIndex(
+            mapObj.get(deptNum)?.dataList || [],
+            (_item) => _item.code === _code,
+          ); //获取mqtt推过来要更改的下标
+          if (_index < 0) return;
           const arr = mapObj.get(deptNum).dataList;
           state.countUnits[_code] =
-            state.countUnits[_code] * 1 - arr[_index].val * 1 + item?.value * 1;
+            (state.countUnits[_code] || 0) * 1 -
+            (arr[_index]?.val || 0) * 1 +
+            (item?.value || 0) * 1;
           arr[_index].val = item?.value || '';
           mapObj.set(deptNum, { dataList: [...arr] });
         }
@@ -304,7 +310,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
           >
             <li>合计</li>
             <li>{getValue(showValue(getUnits(CODE_ENUM.ACCESS_CAPACITY), 100))}MW</li>
-            <li>{getValue(showValue(getUnits(CODE_ENUM.TOTAL_DAILY_POWER), 100))}kWh</li>
+            <li>{getValue(showValue(getUnits(CODE_ENUM.TOTAL_DAILY_POWER), 100))}万kWh</li>
             {state.activeProjectType?.key === 'gf' ? (
               <>
                 <li>
