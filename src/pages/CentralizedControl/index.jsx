@@ -230,7 +230,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
     if (activeParts?.code === 'E02L1') {
-      await currency.getDeptZuChuanData(
+      deptRes = await currency.getDeptZuChuanData(
         {
           deptNums: Object.keys(selectDeptObj || {}),
           thirdClass: activeParts?.code || '',

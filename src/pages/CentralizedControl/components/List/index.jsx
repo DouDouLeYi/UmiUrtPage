@@ -21,7 +21,7 @@ const SWITCH_STYLE = {
   calculationModal = [
     {
       divisor: 'P',
-      coverDivisor: 'FJ_rated_P',
+      coverDivisor: 'rated_P',
       key: 'powerPercentage',
     },
     {

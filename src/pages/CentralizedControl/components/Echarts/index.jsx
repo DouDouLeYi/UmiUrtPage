@@ -386,7 +386,9 @@ class Echarts extends React.Component {
     let res = await listLoadCures(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let loadCureTabs = {},
-        loadCureData = {};
+        loadCureData = {},
+        projectCountObj = {},
+        averageList = ['Dept_wind_speed', 'Dept_Radiation'];
       res?.dataList?.forEach((l) => {
         const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
           l?.deptData || {};
@@ -399,6 +401,11 @@ class Echarts extends React.Component {
         let nodeObj = {},
           dataObj = {};
         nowNodeList?.forEach((n) => {
+          if (averageList.includes(n?.label)) {
+            if (projectCountObj[projectTypeCodeModal[projectType]])
+              projectCountObj[projectTypeCodeModal[projectType]] += 1;
+            else projectCountObj[projectTypeCodeModal[projectType]] = 1;
+          }
           const s = { ...n, value: Number(n?.value || 0) };
           nodeObj[n?.label] = { ...s };
           if (loadCureTabs[projectTypeCodeModal[projectType]][n?.label]) {
@@ -436,6 +443,13 @@ class Echarts extends React.Component {
         });
         loadCureTabs[l?.deptNum || assetNum] = { ...nodeObj };
         loadCureData[l?.deptNum || assetNum] = { ...dataObj };
+      });
+      Object.keys(projectCountObj || {})?.forEach((pc) => {
+        averageList?.forEach((al) => {
+          if (loadCureTabs[pc][al]) {
+            loadCureTabs[pc][al].value = loadCureTabs[pc][al].value / projectCountObj[pc] || 1;
+          }
+        });
       });
       this.loadCureData = loadCureData;
 

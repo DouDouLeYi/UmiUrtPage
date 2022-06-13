@@ -28,7 +28,7 @@ class Photovoltaic extends React.Component {
   resizeTime = null;
   constructor(props) {
     super(props);
-    const { menuCode = '', selectDeptObj = {} } = this.props;
+    const { menuCode = '', selectDeptObj = {}, sizeCount = 0 } = this.props;
     this.isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
     const partsData =
       Object.values(
@@ -44,7 +44,7 @@ class Photovoltaic extends React.Component {
       assetObj: currency?.assetObj || {},
       deptObj: { ...deptObj },
       size: {},
-      sizeCount: 0,
+      sizeCount,
       contentLoading: false,
       selectAsset: '',
       isChoice: props?.isChoice,
@@ -169,7 +169,7 @@ class Photovoltaic extends React.Component {
       contentLoading: false,
       isChoice: true,
       deptObj,
-      deptNumList: res?.deptList || [],
+      deptNumList: res?.deptShowNumList || [],
       sizeCount: res?.sizeCount || 0,
     });
     this.props.setChoice && this.props.setChoice(true);
@@ -223,7 +223,7 @@ class Photovoltaic extends React.Component {
     this.setState({
       isChoice: true,
       contentLoading: false,
-      deptNumList: res?.deptList || [],
+      deptNumList: res?.deptShowNumList || [],
       sizeCount: res?.sizeCount || 0,
     });
     this.props.setChoice && this.props.setChoice(true);
@@ -287,7 +287,7 @@ class Photovoltaic extends React.Component {
     this.setState(
       {
         isScrollLoading: false,
-        deptNumList: [].concat([...deptNumList], res?.deptList || []),
+        deptNumList: [].concat([...deptNumList], res?.deptShowNumList || []),
       },
       () => {
         cache.clearAll();
@@ -403,8 +403,12 @@ class Photovoltaic extends React.Component {
                         {sumSlide?.name || t}:{' '}
                         <span className={styles.mcs_num}>
                           {sumSlide?.average
-                            ? (sumSlide?.sum / lineSlide?.children?.length).toFixed(2)
-                            : (sumSlide?.sum / sumSlide?.divisor || 0).toFixed(2)}
+                            ? Math.floor(
+                                (sumSlide?.sum / lineSlide?.children?.length) * sumSlide?.toFixed,
+                              ) / sumSlide?.toFixed
+                            : Math.floor(
+                                (sumSlide?.sum / sumSlide?.divisor || 0) * sumSlide?.toFixed,
+                              ) / sumSlide?.toFixed}
                           {sumSlide?.unitName || ''}
                         </span>
                       </div>
@@ -558,35 +562,33 @@ class Photovoltaic extends React.Component {
       );
 
     return (
-      <div>
-        <AutoSizer>
-          {({ width, height }) => (
-            <VList
-              overscanRowCount={3}
-              className={styles.BodyGrid}
-              height={height || size?.height || 0}
-              width={width || size?.width || 0}
-              rowHeight={cache.rowHeight}
-              deferredMeasurementCache={cache}
-              rowCount={deptNumList?.length}
-              rowRenderer={this.renderDept.bind(this)}
-              onScroll={(obj) => {
-                if (currentPage >= Math.ceil(sizeCount / this.size)) return;
-                if (obj?.scrollTop && obj?.scrollTop + obj?.clientHeight >= obj?.scrollHeight) {
-                  this.setState(
-                    {
-                      isScrollLoading: true,
-                    },
-                    () => {
-                      this.loadMoreRows();
-                    },
-                  );
-                }
-              }}
-            />
-          )}
-        </AutoSizer>
-      </div>
+      <AutoSizer>
+        {({ width, height }) => (
+          <VList
+            overscanRowCount={3}
+            className={styles.BodyGrid}
+            height={height || size?.height || 0}
+            width={width || size?.width || 0}
+            rowHeight={cache.rowHeight}
+            deferredMeasurementCache={cache}
+            rowCount={deptNumList?.length}
+            rowRenderer={this.renderDept.bind(this)}
+            onScroll={(obj) => {
+              if (currentPage >= Math.ceil(sizeCount / this.size)) return;
+              if (obj?.scrollTop + obj?.clientHeight >= obj?.scrollHeight) {
+                this.setState(
+                  {
+                    isScrollLoading: true,
+                  },
+                  () => {
+                    this.loadMoreRows();
+                  },
+                );
+              }
+            }}
+          />
+        )}
+      </AutoSizer>
     );
   };
 

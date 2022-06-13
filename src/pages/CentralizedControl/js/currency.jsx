@@ -96,7 +96,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading, deptList, sizeCount };
+    return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
 
   /**
@@ -109,10 +109,10 @@ class Currency {
     params = {},
     isMqtt = false,
     keyList = [
-      { label: 'FJ_rated_P', name: '容量', unitName: 'MW', divisor: 1000 },
-      { label: 'FJ_wind_speed', name: '平均风速', unitName: 'm/s', average: true },
-      { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000 },
-      { label: 'Production_day', name: '日发电量', unitName: '万kWh', divisor: 10000 },
+      { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
+      { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
+      { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
+      { label: 'power_day', name: '日发电量', unitName: '万kWh', divisor: 1, toFixed: 10000 },
     ],
   ) => {
     const { merge = false, ...rest } = params;
@@ -238,7 +238,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading, deptList, sizeCount };
+    return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
 
   setEventTreeObj = (obj = {}) => {
@@ -474,6 +474,7 @@ Currency.prototype.destroy = function () {
   this.spinLoading = true;
   this.mqttConect = false;
   this.errorMessage = '';
+  this.isMQTT = false;
   this.deptObj = {}; // 场集合
   this.assetObj = {}; // 设备集合
   this.eventObj = {}; // 事件集合
@@ -481,13 +482,12 @@ Currency.prototype.destroy = function () {
   this.controlBoothData = []; // 控制台数据
   this.controlBoothObj = {}; // 控制台数据
   this.activeAsset = null; // 选中的设备
-  this.activeControlInfo = {};
+  this.activeControlInfo = {}; // 选中的控制台数据
   this.defaultActiveControlInfo = {};
   this.jiDianXianLu = [];
-  this.times = null;
-  this.isMQTT = false;
 
   clearTimeout(this.times);
+  this.times = null;
 };
 
 Currency.getInstance = (function () {

@@ -25,7 +25,7 @@ const MyIcon = createFromIconfontCN({
   calculationModal = {
     P: {
       divisor: 'P',
-      coverDivisor: 'FJ_rated_P',
+      coverDivisor: 'rated_P',
     },
     Ia: {
       divisor: 'Ia',
