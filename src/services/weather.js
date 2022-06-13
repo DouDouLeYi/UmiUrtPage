@@ -1,6 +1,6 @@
 import DQHttp from 'umi-request';
 import moment from 'moment';
-import request from '#/utils/request';
+import request, { cacheRequest } from '#/utils/request';
 
 const { NODE_ENV } = process.env;
 const OVER_TIME = NODE_ENV === 'development' ? 60 : 10;
@@ -40,8 +40,9 @@ export async function getWeather(params) {
 
 //获取布局数据
 export async function getBackstageWeather(params) {
-  return request('/power/weather/listWeatherWithDeptByIds', {
+  return cacheRequest('/power/weather/listWeatherWithDeptByIds', {
     method: 'POST',
     data: params,
+    ttl: 9000000,
   });
 }

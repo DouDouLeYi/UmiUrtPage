@@ -491,14 +491,16 @@ class Echarts extends React.Component {
 
   // 翻页
   pageTurning = (m, s) => {
-    let { countProgress = 0 } = this.state;
+    let { countProgress = 0, projectEcharts = {}, activeProject = {} } = this.state;
     if ((!countProgress && !m) || countProgress === s) return;
     let count = countProgress;
     if (m) count += 1;
     else count -= 1;
+    let deptNum = projectEcharts[activeProject?.key][count][0] || '';
     this.setState({
       countProgress: count,
     });
+    this.activeEchartsChange(deptNum);
   };
 
   // 切换echarts

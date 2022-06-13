@@ -53,10 +53,12 @@ class Currency {
         this.assetObj = {};
       }
     }
-    let res = await getPVString({ ...rest });
+    let res = await getPVString({ ...rest }),
+      deptList = [];
 
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
+        deptList.push(d?.deptNum || '');
         let deptTotalObj = {},
           children = [],
           column = [
@@ -92,7 +94,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading };
+    return { comLoading: this.spinLoading, deptList };
   };
 
   /**
@@ -124,12 +126,13 @@ class Currency {
       }
       this.errorMessage = '';
     }
-    let res = await getMatrixData({ ...rest });
+    let res = await getMatrixData({ ...rest }),
+      deptList = [];
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
         const { deptDataList = [], deptTotalValue = [], ...rest } = d;
         if (!deptDataList?.length) return;
-
+        deptList.push(d?.deptNum || '');
         let obj = [],
           line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
           deptTotalObj = {};
@@ -231,7 +234,7 @@ class Currency {
     }
     this.spinLoading = false;
     this.upData();
-    return { comLoading: this.spinLoading };
+    return { comLoading: this.spinLoading, deptList };
   };
 
   setEventTreeObj = (obj = {}) => {
