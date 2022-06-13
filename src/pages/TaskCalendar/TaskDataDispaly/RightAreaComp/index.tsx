@@ -6,9 +6,10 @@ interface Iprops {
   isLoading: boolean;
   tableLoading: boolean;
   initLoding: boolean;
+  filterObj: object;
 }
 const RightAreaComp: React.FunctionComponent<Iprops> = (props) => {
-  const { tableLoading, isLoading, initLoding } = props;
+  const { tableLoading, isLoading, initLoding, filterObj } = props;
 
   function _renderComp() {
     if (tableLoading || isLoading || initLoding) {

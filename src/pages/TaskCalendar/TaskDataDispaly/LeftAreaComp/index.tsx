@@ -29,7 +29,7 @@ const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
   }
   return (
     <section className={styles.leftwrap}>
-      <section className={styles.calendarwrap}>{_renderComp('canlender')}</section>
+      {_renderComp('canlender')}
       <section className={styles.tasktypewrap}>{_renderComp('tasktype')}</section>
     </section>
   );
