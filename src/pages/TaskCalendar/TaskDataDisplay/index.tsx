@@ -12,7 +12,7 @@ interface IAppProps {
   tableData: any[];
 }
 
-const TaskDataDispaly: React.FunctionComponent<IAppProps> = (props) => {
+const TaskDataDisplay: React.FunctionComponent<IAppProps> = (props) => {
   const { isLoading, tableLoading, initLoding, filterObj } = props;
   return (
     <section className={styles.contenwrap}>
@@ -27,4 +27,4 @@ const TaskDataDispaly: React.FunctionComponent<IAppProps> = (props) => {
   );
 };
 
-export default TaskDataDispaly;
+export default TaskDataDisplay;

@@ -2,84 +2,76 @@ import { useSetState } from 'ahooks';
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
-import { getAll, getTableData, getTaskList } from './service';
-import TaskDataDispaly from './TaskDataDispaly';
+import { getCalenderData, getTaskData } from './service';
+import TaskDataDisplay from './TaskDataDisplay';
 import { HttpCode } from '#/utils/contacts';
 import { Spin } from 'antd';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import _ from 'lodash';
+import message from '#/components/Message';
+import moment from 'moment';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
-    initLoding: true,
+    initLoading: true,
     isLoading: false,
     errMes: '',
-    tableLoading: false,
-    errTableMes: '',
     taskList: [],
     tableData: [],
     initData: {},
-    filterObj: {},
+    filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
   });
   useEffect(() => {
-    initGetAll();
-    return () => {};
+    onInitFetchData();
   }, []);
 
-  async function initGetAll() {
-    setState({ initLoding: true });
-    const allRes: any = await getAll();
+  async function onInitFetchData() {
+    const allRes: any = await getCalenderData(onHandleFilter());
     if (allRes?.statusCode === HttpCode.SUCCESS) {
       setState({
-        initLoding: false,
-        initData: allRes?.data?.initData ?? {},
-        taskList: allRes?.data?.taskList ?? [],
-        tableData: allRes?.data?.tableData ?? [],
+        initLoading: false,
+        errMes: '',
+        ...allRes.data,
       });
     } else {
-      setState({ initLoding: false, errMes: allRes.message });
+      setState({ initLoading: false, errMes: allRes?.message ?? '数据获取异常' });
     }
   }
+  const onChangFilter = (obj) => {
+    setState({
+      filterObj: obj,
+    });
+  };
+  useEffect(() => {
+    if (state.initLoading) return;
+    onFetchData();
+  }, [state.filterObj]);
 
-  // 日历数据 任务类型  任务列表
+  const onHandleFilter = () => {
+    const params = { ...state.filterObj };
+    params.startTime = params.startTime.valueOf();
+    params.endTime = params.endTime.valueOf();
+    return params;
+  };
   async function onFetchData() {
     setState({ isLoading: true });
-    const res: any = await getTaskList();
+    const res: any = await getTaskData(onHandleFilter());
     if (res?.statusCode === HttpCode.SUCCESS) {
-      if (res?.data && res.data.length) {
-        setState({
-          isLoading: false,
-        });
-        getTaskTableList();
-      }
+      setState({
+        isLoading: false,
+        ...res.data,
+      });
     } else {
       setState({
         isLoading: false,
-        errMes: res.message || '数据获取异常',
       });
-    }
-  }
-
-  async function getTaskTableList() {
-    setState({ tableLoading: true });
-    const res: any = await getTableData();
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      if (res?.data && res.data.length) {
-        setState({
-          tableLoading: false,
-        });
-      }
-    } else {
-      setState({
-        tableLoading: false,
-        errTableMes: res.message || '数据获取异常',
-      });
+      message.error(res?.message || '数据获取异常');
     }
   }
 
   const _renderComp = () => {
-    if (state.initLoding) {
-      return <Spin spinning={state.initLoding} />;
+    if (state.initLoading) {
+      return <Spin spinning />;
     }
     if (state.errMes.length) {
       return <TRDefault message={state.errMes} />;
@@ -89,25 +81,22 @@ const TaskCalendar: React.FunctionComponent = () => {
       return <TRDefault message={'暂无数据'} />;
     }
     return (
-      <>
+      <React.Fragment>
         <SearchHeader
-          initLoding={state.initLoding}
           filterObj={state.filterObj}
+          onChangeFilter={onChangFilter}
           initData={state.taskList}
         />
-        <TaskDataDispaly
-          isLoading={state.isLoading}
-          tableLoading={state.tableLoading}
-          initLoding={state.initLoding}
+        <TaskDataDisplay
           filterObj={state.filterObj}
-          taskList={state.taskList}
-          tableData={state.tableData}
+          taskList={state.taskList ?? []}
+          tableData={state.tableData ?? []}
         />
-      </>
+      </React.Fragment>
     );
   };
 
-  return <main className={styles.mainwrap}>{_renderComp()}</main>;
+  return <main className={styles.mainWrap}>{_renderComp()}</main>;
 };
 
 export default TaskCalendar;
