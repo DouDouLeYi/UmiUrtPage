@@ -2,7 +2,7 @@ import { useSetState } from 'ahooks';
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
-import { getTableData, getTaskList } from './service';
+import { getAll, getTableData, getTaskList } from './service';
 import TaskDataDispaly from './TaskDataDispaly';
 import { HttpCode } from '#/utils/contacts';
 
@@ -15,26 +15,17 @@ const TaskCalendar: React.FunctionComponent = () => {
     errTableMes: '',
   });
   useEffect(() => {
-    onInitConfig();
+    initGetAll();
     return () => {};
   }, []);
 
-  // 查询头部数据
-  async function onInitConfig() {
+  async function initGetAll() {
     setState({ initLoding: true });
-    const res: any = await getTaskList();
-    if (res && res.statusCode === HttpCode.SUCCESS) {
-      if (res?.data && res.data.length) {
-        setState({
-          initLoding: false,
-        });
-        onFetchData();
-      }
+    const allRes: any = await getAll();
+    if (allRes && allRes.statusCode === HttpCode.SUCCESS) {
+      setState({ initLoding: false });
     } else {
-      setState({
-        initLoding: false,
-        errMes: res.message || '初始化数据异常',
-      });
+      setState({ initLoding: false });
     }
   }
 

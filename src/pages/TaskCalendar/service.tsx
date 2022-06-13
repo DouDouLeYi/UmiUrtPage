@@ -1,15 +1,36 @@
 import request from '#/utils/request';
-// TODO 聚合接口
-/* export async function getAll() {
-  return new Promise( async(resolve, reject) => {
+//  聚合接口
+export async function getAll() {
+  return new Promise(async (resolve, reject) => {
     const res: any = await getConfigInitData();
-    if(res.statusCode!=='1000') return reject({
-      ...res.data,
+    if (res?.statusCode !== '1000') {
+      return reject({
+        ...res,
+      });
+    }
+    const taskRes: any = await getTaskList();
+    if (taskRes?.statusCode !== '1000') {
+      return reject({
+        ...res,
+      });
+    }
+    const tasbleRes: any = await getTableData();
+    if (tasbleRes?.statusCode !== '1000') {
+      return reject({
+        ...res,
+      });
+    }
+    resolve({
+      statusCode: '1000',
+      data: {
+        initData: res.data,
+        taskList: taskRes.data,
+        tableData: tasbleRes.data,
+      },
     });
-    const taskRes = await getTaskList();
-  })
+  });
 }
- */
+
 export async function getConfigInitData() {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
