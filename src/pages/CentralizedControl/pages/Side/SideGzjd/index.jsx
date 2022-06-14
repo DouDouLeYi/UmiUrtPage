@@ -2,17 +2,18 @@ import React, { useEffect, useRef, Fragment, forwardRef } from 'react';
 import { getOption, FINISH_STATUS, PLAN_ENUM, PLAN_TEXT } from './helper';
 import { useReactive, useInterval } from 'ahooks';
 import hocModal from '@/components/ModalHoc';
-import SidebarSecondLevel from '@/pages/PhotovoltaicPV/components/SidebarSecondLevel';
 import { ImageRes } from '@/assets/img/control/index';
 import { getPVWorkProgress } from '@/services/centralizedControl';
 import { HttpCode } from '#/utils/contacts';
 import styles from './index.less';
 import * as meter from 'echarts';
-import { ThemeContext } from '@/pages/CentralizedControl/helper';
+import { SecondPagesCodeStyleModal, ThemeContext } from '@/pages/CentralizedControl/helper';
 import { Empty } from 'antd';
 import SpinLoading from '@/pages/CentralizedControl/components/SpinLoading';
+import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
 
 function DishCom(props) {
+  const contextValue = React.useContext(ThemeContext);
   const {
     planObj: { notExpired, overdueMap },
     planText,
@@ -41,9 +42,14 @@ function DishCom(props) {
             title: ' ',
             closeIcon: ImageRes.close,
             type: 'workProgress',
+            ...contextValue,
+            activeTab: sideCodeModal.CenterMonitor.gzjd,
+            tabs: { ...(sideCodeModal.CenterMonitor || {}) },
+            activeAsset: {},
+            activeProjectType: { ...(props?.activeProject || {}) },
             paramData: { option: planText },
           },
-          SidebarSecondLevel,
+          SecondPagesCodeStyleModal.CenterMonitor.Com,
         );
     });
     window.addEventListener('resize', _onResize, false);
@@ -81,7 +87,7 @@ function DishCom(props) {
   );
 }
 
-const SideGzgz = forwardRef(() => {
+const SideGzgz = forwardRef((props = {}) => {
   const contextValue = React.useContext(ThemeContext);
   const { selectDeptObj = {}, menuCode = '' } = contextValue || {};
   const state = useReactive({
@@ -131,8 +137,12 @@ const SideGzgz = forwardRef(() => {
     >
       {state.planObj?.plan ? (
         <Fragment>
-          <DishCom planObj={state.planObj?.plan || {}} planText={PLAN_ENUM.PLAN} />
-          <DishCom planObj={state.planObj?.unplanned || {}} planText={PLAN_ENUM.UNPLANNED} />
+          <DishCom planObj={state.planObj?.plan || {}} planText={PLAN_ENUM.PLAN} {...props} />
+          <DishCom
+            planObj={state.planObj?.unplanned || {}}
+            planText={PLAN_ENUM.UNPLANNED}
+            {...props}
+          />
         </Fragment>
       ) : (
         <Empty imageStyle={{ height: '80px' }} image={ImageRes.work_empty} description="暂无数据" />
