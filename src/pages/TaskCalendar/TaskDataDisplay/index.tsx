@@ -4,25 +4,17 @@ import LeftAreaComp from './LeftAreaComp';
 import RightAreaComp from './RightAreaComp';
 
 interface IAppProps {
-  isLoading: boolean;
-  tableLoading: boolean;
-  initLoding: boolean;
   filterObj: object;
   taskList: any[];
   tableData: any[];
 }
 
 const TaskDataDisplay: React.FunctionComponent<IAppProps> = (props) => {
-  const { isLoading, tableLoading, initLoding, filterObj } = props;
+  const { filterObj } = props;
   return (
     <section className={styles.contenwrap}>
-      <LeftAreaComp isLoading={isLoading} initLoding={initLoding} />
-      <RightAreaComp
-        tableLoading={tableLoading}
-        isLoading={isLoading}
-        initLoding={initLoding}
-        filterObj={filterObj}
-      />
+      <LeftAreaComp />
+      <RightAreaComp filterObj={filterObj} />
     </section>
   );
 };

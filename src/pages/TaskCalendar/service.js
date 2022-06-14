@@ -68,7 +68,7 @@ export async function getConfigInitData() {
       return resolve({
         statusCode: '1000',
         data: {
-          optionData: {
+          initData: {
             areaList: [],
             stationList: [],
             personList: [],

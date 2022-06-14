@@ -49,19 +49,19 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
     setState({ selectedValue: getDate({ [type]: value }) });
   }
 
-  function _handleCanlendarCahnge(date: moment.Moment) {
+  function _handleCalendarChange(date: moment.Moment) {
     setState({ selectedValue: date });
-    const slectedMoment = moment(date).toArray();
+    const selectedMoment = moment(date).toArray();
     setState({
-      yearValue: slectedMoment[0],
-      monthValue: slectedMoment[1] + 1,
-      dayValue: slectedMoment[2],
+      yearValue: selectedMoment[0],
+      monthValue: selectedMoment[1] + 1,
+      dayValue: selectedMoment[2],
     });
   }
 
   return (
-    <section className={styles.calendarwrap}>
-      <header className={styles.headerwrap}>
+    <section className={styles.calendarWrap}>
+      <header className={styles.headerWrap}>
         <section className={styles.date_left}>
           {TYPE_COMP_SELECT.map((item) => {
             return (
@@ -89,8 +89,8 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           {DATE_TYPE.map((item: IDate) => {
             return (
               <div
-                className={`${styles.dateitem} ${
-                  state.dateType === item.key ? styles.dateitem_checked : ''
+                className={`${styles.dateItem} ${
+                  state.dateType === item.key ? styles.dateItem_checked : ''
                 }`}
                 key={item.key}
                 onClick={() => {
@@ -103,17 +103,17 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           })}
         </section>
       </header>
-      <section className={styles.fullcalendar}>
+      <section className={styles.fullCalendar}>
         <Calendar
           mode={state.dateType}
           value={moment(state.selectedValue)}
-          onSelect={_handleCanlendarCahnge}
+          onSelect={_handleCalendarChange}
         />
       </section>
       <section className={styles.footer}>
         {FOOTER_TYPE_LIST.map((item) => {
           return (
-            <div className={styles.typeitem} key={item.key}>
+            <div className={styles.typeItem} key={item.key}>
               <div
                 style={{ background: item.backGround }}
                 className={styles.circle}

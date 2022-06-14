@@ -17,26 +17,26 @@ export const DATE_TYPE: IDate[] = [
 ];
 
 const yearOptionList = (count: number) => {
-  const leftyearList: any = _.fill(new Array(count), {});
-  const rightyearList: any = _.fill(new Array(count), {});
+  const leftYearList: any = _.fill(new Array(count), {});
+  const rightYearList: any = _.fill(new Array(count), {});
   const nowYear: number = new Date().getFullYear();
-  _.forEachRight(leftyearList, (item, index) => {
+  _.forEachRight(leftYearList, (item, index) => {
     const objLeft = {};
     Object.assign(objLeft, {
       key: nowYear - Number(index) - 1,
       title: `${nowYear - Number(index) - 1}年`,
     });
-    leftyearList[count - Number(index) - 1] = objLeft;
+    leftYearList[count - Number(index) - 1] = objLeft;
   });
-  _.forEach(rightyearList, (item, index) => {
-    const objRifht: any = {};
-    Object.assign(objRifht, {
+  _.forEach(rightYearList, (item, index) => {
+    const objRight: any = {};
+    Object.assign(objRight, {
       key: nowYear + index + 1,
       title: `${nowYear + index}年`,
     });
-    rightyearList[index] = objRifht;
+    rightYearList[index] = objRight;
   });
-  return [...leftyearList, { key: nowYear, title: `${nowYear}年` }, ...rightyearList];
+  return [...leftYearList, { key: nowYear, title: `${nowYear}年` }, ...rightYearList];
 };
 
 const monthOptionList = (count: number) => {
