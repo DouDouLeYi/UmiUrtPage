@@ -68,7 +68,7 @@
           [class~='ant-picker-cell-selected'] {
             [class~='ant-picker-calendar-date'] {
               [class='ant-picker-calendar-date-value'] {
-                color: #fff !important;
+                color: #fff;
               }
 
               background: rgba(24, 160, 251, 0.1) !important;
@@ -85,12 +85,23 @@
             line-height: 22px;
             text-align: left;
           }
+          tbody {
+            td:nth-child(6)[class~='ant-picker-cell-in-view'],
+            td:nth-child(7)[class~='ant-picker-cell-in-view'] {
+              [class='ant-picker-calendar-date-value'] {
+                color: #a7a8a9 !important;
+              }
+            }
+          }
           [class~='ant-picker-cell'] {
             [class~='ant-picker-calendar-date'] {
+              display: flex;
+              flex-direction: column;
               width: 52px;
               height: 68px;
               padding: 0;
               border-top: 1px solid #4e5154;
+              // 日期显示style
               [class='ant-picker-calendar-date-value'] {
                 height: 28px;
                 margin-top: 3px;
@@ -98,6 +109,29 @@
                 font-size: 20px;
                 line-height: 28px;
                 text-align: left;
+              }
+              // 内容区域style
+              [class='ant-picker-calendar-date-content'] {
+                display: flex;
+                flex: 1;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                .events_month {
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-content: flex-start;
+                  padding: 0 10px 0 0;
+                  .events_month_item {
+                    width: 6px;
+                    height: 6px;
+                    margin: 0 3px 3px 0;
+                    border-radius: 50%;
+                    &:nth-child(5n) {
+                      margin: 0;
+                    }
+                  }
+                }
               }
             }
             // 当日
@@ -124,7 +158,56 @@
       // 年视图样式
       [class='ant-picker-month-panel'] {
         [class~='ant-picker-calendar-date'] {
-          height: 100px;
+          display: flex;
+          flex-direction: column;
+          width: 125px;
+          height: 101px;
+          padding: 0;
+          border-top: 1px solid #4e5154;
+          &[class~='ant-picker-calendar-date-today'] {
+            background: transparent !important;
+            [class='ant-picker-calendar-date-value'] {
+              color: #18a0fb;
+            }
+          }
+          [class='ant-picker-calendar-date-value'] {
+            height: 28px;
+            margin-top: 3px;
+            color: #fff;
+            font-weight: 500;
+            font-size: 20px;
+            line-height: 28px;
+            text-align: left;
+          }
+          [class='ant-picker-calendar-date-content'] {
+            flex: 1;
+            overflow: hidden;
+            .events_year {
+              display: flex;
+              flex-wrap: wrap;
+              align-content: flex-start;
+              padding: 3px 8px 6px 0;
+              .events_year_item {
+                width: 6px;
+                height: 6px;
+                margin: 0 2.5px 3px 0;
+                border-radius: 50%;
+                &:nth-child(14n) {
+                  margin-right: 0;
+                }
+              }
+            }
+          }
+        }
+        [class='ant-picker-content'] {
+          [class~='ant-picker-cell-selected'] {
+            [class~='ant-picker-calendar-date'] {
+              background: rgba(24, 160, 251, 0.1) !important;
+              & > [class='ant-picker-calendar-date-value'] {
+                color: #fff;
+              }
+            }
+          }
         }
       }
     }
@@ -149,7 +232,7 @@
         height: 8px;
         margin-right: 4px;
         border-radius: 50%;
-        &[data-circle-key] {
+        &[data-circle-key='undone'] {
           border: 1px solid #a7a8a9;
         }
       }

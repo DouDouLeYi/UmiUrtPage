@@ -97,3 +97,10 @@ export const FOOTER_TYPE_LIST = [
     backGround: '#222629',
   },
 ];
+
+export const FOOTER_TYPE_OBJ = _.keyBy(FOOTER_TYPE_LIST, 'key');
+
+export const STATUS_OBJ = {
+  COMPLETED: '1',
+  UNDONE: '0',
+};

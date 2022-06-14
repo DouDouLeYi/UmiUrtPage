@@ -3,16 +3,27 @@ import React from 'react';
 import { FullCalendar, TaskTypeTable } from './components';
 import styles from './index.less';
 
-interface Iprops {}
+interface Iprops {
+  taskList: any[];
+  onSelectChange: (value: any) => void;
+  calendarObj: object;
+}
 const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
+  const { taskList, onSelectChange, calendarObj } = props;
   const COMP_OBJ = {
     canlender: {
       rows: 16,
-      comp: () => <FullCalendar />,
+      comp: () => (
+        <FullCalendar
+          taskList={taskList}
+          onSelectChange={onSelectChange}
+          calendarObj={calendarObj}
+        />
+      ),
     },
     tasktype: {
       rows: 6,
-      comp: () => <TaskTypeTable />,
+      comp: () => <TaskTypeTable taskList={taskList} />,
     },
   };
 

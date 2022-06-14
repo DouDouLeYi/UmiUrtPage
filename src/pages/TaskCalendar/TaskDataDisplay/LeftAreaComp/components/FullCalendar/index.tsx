@@ -1,18 +1,25 @@
-import { useSetState } from 'ahooks';
+import { useSetState, useUpdateEffect } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
-import * as React from 'react';
+import React, { useEffect } from 'react';
 import type { IDate } from './helper';
+import { STATUS_OBJ } from './helper';
+import { FOOTER_TYPE_OBJ } from './helper';
 import { FOOTER_TYPE_LIST } from './helper';
 import { TYPE_COMP_SELECT } from './helper';
 import { DATE_TYPE } from './helper';
+import _ from 'lodash';
 import styles from './index.less';
 
 const { Option } = Select;
-interface IAppProps {}
+interface IAppProps {
+  taskList: any[];
+  onSelectChange: (value: any) => void;
+  calendarObj: ICalendarProps;
+}
 
-interface IState {
-  selectedValue: any;
+interface ICalendarProps {
+  selectedValue: any; // 选择年
   dateType: 'month' | 'year' | string;
   yearValue: number;
   monthValue: number;
@@ -20,13 +27,17 @@ interface IState {
 }
 
 const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
-  const [state, setState] = useSetState<IState>({
-    selectedValue: new Date(),
-    dateType: 'month',
-    yearValue: new Date().getFullYear(),
-    monthValue: new Date().getMonth() + 1,
-    dayValue: new Date().getDate(),
-  });
+  const { taskList, onSelectChange } = props;
+  const [state, setState] = useSetState<ICalendarProps>({});
+
+  useEffect(() => {
+    // @ts-ignore
+    setState({ ...props?.calendarObj });
+  }, []);
+
+  useUpdateEffect(() => {
+    setState({ ...props?.calendarObj });
+  }, [props?.calendarObj]);
 
   function getDate(params: any) {
     const dateObj: object = {
@@ -40,24 +51,65 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   }
 
   function _handleChangeType(type: string) {
-    setState({ dateType: type });
+    // 切换时请求
+    if (type !== state.dateType) {
+      onSelectChange && onSelectChange({ ...state, dateType: type });
+    }
   }
 
   function _handleSelectChange(value: number, _, type: string) {
     // @ts-ignore
-    setState({ [type]: value });
-    setState({ selectedValue: getDate({ [type]: value }) });
+    setState({ [type]: value, selectedValue: getDate({ [type]: value }) });
+    onSelectChange({ ...state, [type]: value, selectedValue: getDate({ [type]: value }) });
   }
 
   function _handleCalendarChange(date: moment.Moment) {
-    setState({ selectedValue: date });
     const selectedMoment = moment(date).toArray();
-    setState({
+    const paramsObj = {
+      selectedValue: date,
       yearValue: selectedMoment[0],
       monthValue: selectedMoment[1] + 1,
       dayValue: selectedMoment[2],
-    });
+    };
+    setState(paramsObj);
+    onSelectChange && onSelectChange(paramsObj);
   }
+
+  const getListData = (value: moment.Moment, formatStr: string) => {
+    const _taskList = _.keyBy(taskList, 'date');
+    return _taskList[String(moment(value).format(formatStr))]?.dataList || [];
+  };
+
+  const _cellRender = (value: moment.Moment) => {
+    let listData: any = [];
+    if (state.dateType === 'month') {
+      listData = getListData(value, 'YYYY-MM-DD');
+    } else {
+      listData = getListData(value, 'YYYY-MM');
+    }
+
+    if (listData.length) {
+      return (
+        <div className={styles[`events_${state.dateType}`]}>
+          {listData.map((item, i) => {
+            let bgStyle = {};
+            if (item.status && item.status === STATUS_OBJ.UNDONE) {
+              bgStyle = { border: `0.8px solid ${FOOTER_TYPE_OBJ[item.type]?.backGround}` };
+            } else {
+              bgStyle = { background: FOOTER_TYPE_OBJ[item.type]?.backGround };
+            }
+            return (
+              <div
+                key={`${item.type}-${i}`}
+                className={styles[`events_${state.dateType}_item`]}
+                style={bgStyle}
+              />
+            );
+          })}
+        </div>
+      );
+    }
+  };
 
   return (
     <section className={styles.calendarWrap}>
@@ -73,6 +125,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
                   _handleSelectChange(newValue, _, item.valueKey);
                 }}
                 size="large"
+                style={{ display: state.dateType === 'year' && item.key === 'month' ? 'none' : '' }}
               >
                 {item.options.map((option) => {
                   return (
@@ -108,6 +161,8 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           mode={state.dateType}
           value={moment(state.selectedValue)}
           onSelect={_handleCalendarChange}
+          dateCellRender={_cellRender}
+          monthCellRender={_cellRender}
         />
       </section>
       <section className={styles.footer}>

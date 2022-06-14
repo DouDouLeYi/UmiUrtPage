@@ -1,4 +1,4 @@
-import { useSetState } from 'ahooks';
+import { useSetState, useUpdateEffect } from 'ahooks';
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
@@ -20,6 +20,14 @@ const TaskCalendar: React.FunctionComponent = () => {
     tableData: [],
     initData: {},
     filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
+    calendarObj: {},
+  });
+  const [calendarObj, setCalendarObj] = useSetState({
+    selectedValue: new Date(),
+    dateType: 'month',
+    yearValue: new Date().getFullYear(),
+    monthValue: new Date().getMonth() + 1,
+    dayValue: new Date().getDate(),
   });
   useEffect(() => {
     onInitFetchData();
@@ -42,13 +50,14 @@ const TaskCalendar: React.FunctionComponent = () => {
       filterObj: obj,
     });
   };
-  useEffect(() => {
+
+  useUpdateEffect(() => {
     if (state.initLoading) return;
     onFetchData();
-  }, [state.filterObj]);
+  }, [state.filterObj, calendarObj]);
 
   const onHandleFilter = () => {
-    const params = { ...state.filterObj };
+    const params = { ...state.filterObj, ...calendarObj };
     params.startTime = params.startTime.valueOf();
     params.endTime = params.endTime.valueOf();
     return params;
@@ -69,6 +78,10 @@ const TaskCalendar: React.FunctionComponent = () => {
     }
   }
 
+  const _onSelectChange = (value: object) => {
+    setCalendarObj({ ...value });
+  };
+
   const _renderComp = () => {
     if (state.initLoading) {
       return <Spin spinning />;
@@ -77,7 +90,7 @@ const TaskCalendar: React.FunctionComponent = () => {
       return <TRDefault message={state.errMes} />;
     }
 
-    if (_.isEmpty(state.initData)) {
+    if (_.isEmpty(state.initData) && !state.initLoading) {
       return <TRDefault message={'暂无数据'} />;
     }
     return (
@@ -91,12 +104,18 @@ const TaskCalendar: React.FunctionComponent = () => {
           filterObj={state.filterObj}
           taskList={state.taskList ?? []}
           tableData={state.tableData ?? []}
+          onSelectChange={_onSelectChange}
+          calendarObj={calendarObj}
         />
       </React.Fragment>
     );
   };
 
-  return <main className={styles.mainWrap}>{_renderComp()}</main>;
+  return (
+    <Spin spinning={state.isLoading}>
+      <main className={styles.mainWrap}>{_renderComp()}</main>
+    </Spin>
+  );
 };
 
 export default TaskCalendar;
