@@ -109,6 +109,7 @@ export default class AlertModal extends Component {
 
   async componentWillUnmount() {
     clearTimeout(this.timer);
+    this.timer = null;
     window.removeEventListener('resize', this._onResize, false);
   }
 
