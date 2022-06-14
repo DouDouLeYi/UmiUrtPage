@@ -381,6 +381,7 @@ const resolveCandyDrop = async (
   if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && fileTempData === undefined) {
     return message.info('请选择需要添加的文件夹');
   }
+  config.getTopology()?.inactive(); // 清空高亮画笔
   if (item.pens) {
     //@ts-ignore
     const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
