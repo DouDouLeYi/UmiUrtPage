@@ -376,7 +376,6 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                   }}
                                 />
                               </Tooltip>
-
                               <Tooltip
                                 title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
                               >
