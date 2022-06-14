@@ -47,9 +47,12 @@ export default function (props: PropsWithChildren<PanelProps>) {
   );
   const onDataClick = async () => {
     let title = activePen?.name;
-    if (props.config.operationType === OPERATION_TYPE.PRIMITIVES) {
+    if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
       title = '组件';
-    } else if (props.config.operationType === OPERATION_TYPE.UNIT && activePen?.name !== '文本框') {
+    } else if (
+      [OPERATION_TYPE.UNIT].includes(props.config.operationType) &&
+      activePen?.name !== '文本框'
+    ) {
       title = '组件';
     }
     const res: any = await modalRender.show({

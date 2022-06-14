@@ -22,7 +22,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
     filterList: {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
-      [OPERATION_TYPE.DIAGRAM]: ['basis'],
+      [OPERATION_TYPE.DIAGRAM]: ['tianrun', 'dianqi', 'dianwang', 'process'], //'basis'
     },
   });
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
@@ -60,43 +60,73 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
       })
       .map((tab) => {
         if (operationType === OPERATION_TYPE.DIAGRAM) {
-          return {
-            ...tab,
-            list: tab?.list?.map((t) => {
-              if (t?.data?.attributeList?.length) {
+          if (tab.code === 'basis') {
+            return {
+              ...tab,
+              list: tab?.list?.map((t) => {
+                if (t?.data?.attributeList?.length) {
+                  return {
+                    ...t,
+                    data: {
+                      ...t.data,
+                      attributeList: t.data.attributeList.map((p) => {
+                        if (p.type === 'table' && p?.columns?.length) {
+                          return {
+                            ...p,
+                            columns: p.columns.map((q) => {
+                              if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
+                                return {
+                                  ...q,
+                                  type: 'select',
+                                };
+                              }
+                              if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
+                                return {
+                                  ...q,
+                                  type: 'select',
+                                };
+                              }
+                              return q;
+                            }),
+                          };
+                        }
+                        return p;
+                      }),
+                    },
+                  };
+                }
+                return t;
+              }),
+            };
+          }
+          if (tab.code === 'tianrun') {
+            return {
+              ...tab,
+              list: tab?.list?.map((t) => {
                 return {
                   ...t,
                   data: {
                     ...t.data,
-                    attributeList: t.data.attributeList.map((p) => {
-                      if (p.type === 'table' && p?.columns?.length) {
+                    attributeList: t.data.attributeList.map((q) => {
+                      if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
                         return {
-                          ...p,
-                          columns: p.columns.map((q) => {
-                            if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
-                              return {
-                                ...q,
-                                type: 'select',
-                              };
-                            }
-                            if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
-                              return {
-                                ...q,
-                                type: 'select',
-                              };
-                            }
-                            return q;
-                          }),
+                          ...q,
+                          type: 'select',
                         };
                       }
-                      return p;
+                      if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
+                        return {
+                          ...q,
+                          type: 'select',
+                        };
+                      }
+                      return q;
                     }),
                   },
                 };
-              }
-              return t;
-            }),
-          };
+              }),
+            };
+          }
         }
         return tab;
       });

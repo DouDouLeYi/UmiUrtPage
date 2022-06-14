@@ -20,7 +20,7 @@ const TRInput = (props: Iprops) => {
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal);
     if (res.index === 1) {
-      if (otherParams.compile) {
+      if (otherParams?.compile) {
         let setData = {};
         setData = Object.assign(
           {},

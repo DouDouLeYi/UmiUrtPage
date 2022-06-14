@@ -385,7 +385,7 @@ const resolveCandyDrop = async (
   if (item.pens) {
     //@ts-ignore
     const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
-    if (deepPens.length === 1) {
+    if (deepPens?.length === 1 && deepPens[0].data.name !== '文本框') {
       const pen = deepClone(deepPens[0]);
       pen?.attributeList?.map((p) => {
         if (p?.otherAttribute?.otherRules?.isFileTempData) {
