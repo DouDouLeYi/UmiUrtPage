@@ -362,7 +362,9 @@ class List extends React.Component {
                 style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
               />
             ) : null}
-            {slide?.label === DEPT_CODE_ENUM.status ? slide?.realState || '' : slide?.value || '--'}
+            {slide?.label === DEPT_CODE_ENUM.status
+              ? slide?.realState || ''
+              : Math.floor(slide?.value * 100) / 100 || '--'}
           </span>
         ) : null}
       </>

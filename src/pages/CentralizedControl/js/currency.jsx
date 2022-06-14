@@ -112,7 +112,7 @@ class Currency {
       { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
       { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
       { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
-      { label: 'power_day', name: '日发电量', unitName: '万kWh', divisor: 1, toFixed: 10000 },
+      { label: 'power_day', name: '日发电量', unitName: '万kWh', divisor: 10000, toFixed: 10000 },
     ],
   ) => {
     const { merge = false, ...rest } = params;
