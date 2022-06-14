@@ -48,7 +48,6 @@ const BaseComponent = (props: Iprops) => {
           required: checkNick,
         };
       }
-
       return m;
     });
     if (otherAttribute?.otherRules?.isFileTempData) {
@@ -58,7 +57,28 @@ const BaseComponent = (props: Iprops) => {
         {
           // @ts-ignore
           validator: (__, value, callback) => {
-            if (_.includes(fileTempData?.devicesInFolder ?? [], value)) {
+            if (!otherAttribute?.otherRules?.parentId) {
+              if (
+                _.includes(
+                  _.map(
+                    fileTempData?.devicesInFolder?.[fileTempData?.parentId ?? ''] ?? [],
+                    (m) => m.id !== (fileTempData?.memberObj?.id ?? '') && m.deviceName,
+                  ),
+                  value,
+                )
+              ) {
+                callback(`该设备名称已存在`);
+              }
+            }
+            if (
+              _.includes(
+                _.map(
+                  fileTempData?.devicesInFolder?.[otherAttribute?.otherRules?.parentId ?? ''] ?? [],
+                  (m) => m.id !== (otherAttribute?.otherRules?.id ?? '') && m.deviceName,
+                ),
+                value,
+              )
+            ) {
               callback(`该设备名称已存在`);
             }
             callback();

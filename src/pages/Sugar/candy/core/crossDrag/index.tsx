@@ -168,13 +168,6 @@ export const containerDragResolve = () => {
           if (deepClone(currentDrag)?.pens) {
             resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
           } else {
-            //@ts-ignore
-            if (
-              history?.location?.query?.memberType &&
-              history?.location?.query?.folderType &&
-              config.getTopology()?.hasView()
-            )
-              return tMessage.error('图元只能存在一个视图');
             resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
           }
         }
@@ -393,6 +386,16 @@ const resolveCandyDrop = async (
     const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
     if (deepPens.length === 1) {
       const pen = deepClone(deepPens[0]);
+      pen?.attributeList?.map((p) => {
+        if (p?.otherAttribute?.otherRules?.isFileTempData) {
+          p.otherAttribute.otherRules = {
+            ...p?.otherAttribute?.otherRules,
+            id: item.id,
+            parentId: item.parentId,
+          };
+        }
+        return p;
+      });
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
         column: pen.attributeList,
@@ -407,13 +410,7 @@ const resolveCandyDrop = async (
         },
       });
       if (res?.index === 0) return;
-      const trPen = deepPens.map((v) => {
-        const pen = deepClone(v);
-        return {
-          ...pen,
-          data: res.data,
-        };
-      });
+      const trPen = deepClone([{ ...pen, data: res.data }]);
       // @ts-ignore
       movePen(trPen, x, y);
     } else {

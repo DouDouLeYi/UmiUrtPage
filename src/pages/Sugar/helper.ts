@@ -42,7 +42,8 @@ export const savePreviewData = (data: undefined | object) => {
 
 export let fileTempData: undefined | Record<any, any> = undefined;
 export const saveFileTempData = (data: undefined | object) => {
-  fileTempData = data;
+  if (data) fileTempData = { ...fileTempData, ...data };
+  else fileTempData = data;
 };
 
 export const handleTopologyData = (obj: any) => {

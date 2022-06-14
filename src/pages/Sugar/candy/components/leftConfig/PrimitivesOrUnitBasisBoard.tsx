@@ -172,7 +172,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
         saveFileTempData(undefined);
       }
       if (parentId) {
-        onFetchMemberList(parentId);
+        onFetchMemberList(parentId, undefined);
       } else {
         // @ts-ignore
         onFetchFolderData();
@@ -181,48 +181,53 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       message.error(res?.message ?? '删除失败');
     }
   };
-  const onFetchMemberList = async (parentId, other = {}) => {
+  const onFetchMemberList = async (
+    parentId: string | number,
+    other: { expandObj: any } | undefined,
+  ) => {
     setState({ isLoading: true });
     const res = await memberList({ memberType: code, parentId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       const obj = state.memberObj;
       obj[parentId] = res.dataList ?? [];
       setState({ isLoading: false, ...other, memberObj: obj });
+      if (_.includes([OPERATION_TYPE.PRIMITIVES], code)) {
+        const devicesInFolder = _.map(res?.dataList ?? [], (m) => {
+          return { deviceName: m.deviceName, id: m.id };
+        });
+        saveFileTempData({
+          devicesInFolder: {
+            ...(fileTempData?.devicesInFolder ?? {}),
+            ...{ [parentId]: devicesInFolder },
+          },
+        });
+      }
     } else {
       setState({ isLoading: false });
       message.error(res?.message ?? '获取组件失败');
     }
   };
-  const onCreateOrUpdateMember = async (parentId, member) => {
+  const onCreateOrUpdateMember = async (parentId, member, type: 'add' | 'edit') => {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
-      // const obj = await Alert.show(
-      //   `该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`,
-      // );
-      // if ((obj as any).index === 0) return;
       return message.info(`该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`);
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     config.topology?.clear();
     setTimeout(() => {
-      if (member) {
+      if (type === 'edit') {
         config.topology?.addPens(deepClone(JSON.parse(member.pens)));
       }
       config.topology?.render(Infinity);
     }, 200);
     staticState.parentId = parentId;
-    const devicesInFolder = _.includes([OPERATION_TYPE.PRIMITIVES], code)
-      ? _.difference(state?.memberObj?.[parentId]?.map((mem) => mem.deviceName) ?? [], [
-          member?.deviceName ?? '',
-        ])
-      : [];
     saveFileTempData({
       code,
       parentId,
-      memberObj: member,
-      devicesInFolder,
+      memberObj: type === 'edit' ? member : undefined,
     });
-    if (!member) {
+    if (type === 'add') {
       props?.onChangeActiveKey();
+      onFetchMemberList(member.id, { expandObj: { [member.id]: true } });
     }
   };
   // 图片详情
@@ -303,7 +308,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         onClick={async (e: { stopPropagation: () => void }) => {
                           e.stopPropagation();
                           // @ts-ignore
-                          onCreateOrUpdateMember(m.id);
+                          onCreateOrUpdateMember(m.id, m, 'add');
                         }}
                       />
                     </Tooltip>
@@ -385,7 +390,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                     color: '#2F80ED',
                                   }}
                                   onClick={() => {
-                                    onCreateOrUpdateMember(m.id, member);
+                                    onCreateOrUpdateMember(m.id, member, 'edit');
                                   }}
                                 />
                               </Tooltip>

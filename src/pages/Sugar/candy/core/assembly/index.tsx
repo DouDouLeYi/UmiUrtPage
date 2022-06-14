@@ -28,7 +28,10 @@ export interface AssemblyItemProps {
         name: string;
         code: string;
         type: string;
-        otherAttribute: { rules: { required: boolean; message: string }[] };
+        otherAttribute: {
+          rules: { required: boolean; message: string }[];
+          otherRules?: Record<any, any>;
+        };
         label?: undefined;
         id?: undefined;
         defaultValue?: undefined;
@@ -38,7 +41,10 @@ export interface AssemblyItemProps {
         code: string;
         type: string;
         label: string;
-        otherAttribute: { rules: { required: boolean; message: string }[] };
+        otherAttribute: {
+          rules: { required: boolean; message: string }[];
+          otherRules?: Record<any, any>;
+        };
         id: string;
         defaultValue: boolean;
       }
