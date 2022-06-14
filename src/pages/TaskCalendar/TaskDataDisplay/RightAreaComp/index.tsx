@@ -12,13 +12,12 @@ import type { RecordType } from './helper';
 import type { Iprops, taskInfoType } from './helper';
 import styles from './index.less';
 
-const RightAreaComp: React.FunctionComponent<Iprops> = (props) => {
-  const { tableLoading, isLoading, initLoding } = props;
+const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   const [taskListInfo, setTaskListInfo] = useState<taskInfoType>();
   const [clickInfo, setClickInfo] = useState<{ id: string; clomn: string } | null>(null);
   useEffect(() => {
     getTaskList();
-  }, []);
+  }, [filterObj]);
   const clickTable = (id: string, clomn: string) => {
     setClickInfo({ id, clomn });
   };
@@ -164,9 +163,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = (props) => {
   ];
 
   function _renderComp() {
-    if (tableLoading || isLoading || initLoding) {
-      return <Skeleton active paragraph={{ rows: 24 }} />;
-    }
     if (taskListInfo?.loading) {
       return (
         <div className={styles.taskLoading}>
@@ -214,8 +210,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = (props) => {
       </>
     );
   }
-
   return <section className={styles.rightwrap}>{_renderComp()}</section>;
 };
-
 export default RightAreaComp;

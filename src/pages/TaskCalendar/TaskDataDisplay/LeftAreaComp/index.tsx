@@ -4,32 +4,35 @@ import { FullCalendar, TaskTypeTable } from './components';
 import styles from './index.less';
 
 interface Iprops {
-  isLoading: boolean;
-  initLoding: boolean;
+  taskList: any[];
+  onSelectChange: (value: any) => void;
+  calendarObj: object;
 }
 const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
-  const { isLoading, initLoding } = props;
-
+  const { taskList, onSelectChange, calendarObj } = props;
   const COMP_OBJ = {
     canlender: {
       rows: 16,
-      comp: () => <FullCalendar />,
+      comp: () => (
+        <FullCalendar
+          taskList={taskList}
+          onSelectChange={onSelectChange}
+          calendarObj={calendarObj}
+        />
+      ),
     },
     tasktype: {
       rows: 6,
-      comp: () => <TaskTypeTable />,
+      comp: () => <TaskTypeTable taskList={taskList} />,
     },
   };
 
   function _renderComp(flag: string) {
-    if (isLoading || initLoding) {
-      return <Skeleton active paragraph={{ rows: COMP_OBJ[flag].rows }} />;
-    }
     return COMP_OBJ[flag].comp();
   }
   return (
     <section className={styles.leftwrap}>
-      <section className={styles.calendarwrap}>{_renderComp('canlender')}</section>
+      {_renderComp('canlender')}
       <section className={styles.tasktypewrap}>{_renderComp('tasktype')}</section>
     </section>
   );

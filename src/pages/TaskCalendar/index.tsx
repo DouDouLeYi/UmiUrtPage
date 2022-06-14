@@ -1,79 +1,121 @@
-import { useSetState } from 'ahooks';
+import { useSetState, useUpdateEffect } from 'ahooks';
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
-import { getAll, getTableData, getTaskList } from './service';
-import TaskDataDispaly from './TaskDataDispaly';
+import { getCalenderData, getTaskData } from './service';
+import TaskDataDisplay from './TaskDataDisplay';
 import { HttpCode } from '#/utils/contacts';
+import { Spin } from 'antd';
+import TRDefault from '#/components/TRTheme/TRDefault';
+import _ from 'lodash';
+import message from '#/components/Message';
+import moment from 'moment';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
-    initLoding: true,
+    initLoading: true,
     isLoading: false,
     errMes: '',
-    tableLoading: false,
-    errTableMes: '',
+    taskList: [],
+    tableData: [],
+    initData: {},
+    filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
+    calendarObj: {},
+  });
+  const [calendarObj, setCalendarObj] = useSetState({
+    selectedValue: new Date(),
+    dateType: 'month',
+    yearValue: new Date().getFullYear(),
+    monthValue: new Date().getMonth() + 1,
+    dayValue: new Date().getDate(),
+    selectFlag: true,
   });
   useEffect(() => {
-    initGetAll();
-    return () => {};
+    onInitFetchData();
   }, []);
 
-  async function initGetAll() {
-    setState({ initLoding: true });
-    const allRes: any = await getAll();
-    if (allRes && allRes.statusCode === HttpCode.SUCCESS) {
-      setState({ initLoding: false });
+  async function onInitFetchData() {
+    const allRes: any = await getCalenderData(onHandleFilter());
+    if (allRes?.statusCode === HttpCode.SUCCESS) {
+      setState({
+        initLoading: false,
+        errMes: '',
+        ...allRes.data,
+      });
     } else {
-      setState({ initLoding: false });
+      setState({ initLoading: false, errMes: allRes?.message ?? '数据获取异常' });
     }
   }
+  const onChangFilter = (obj) => {
+    setState({
+      filterObj: obj,
+    });
+  };
 
-  // 日历数据 任务类型  任务列表
+  useUpdateEffect(() => {
+    if (state.initLoading) return;
+    onFetchData();
+  }, [state.filterObj, calendarObj]);
+
+  const onHandleFilter = () => {
+    const params = { ...state.filterObj, ...calendarObj };
+    params.startTime = params.startTime.valueOf();
+    params.endTime = params.endTime.valueOf();
+    return params;
+  };
   async function onFetchData() {
     setState({ isLoading: true });
-    const res: any = await getTaskList();
-    if (res && res.statusCode === HttpCode.SUCCESS) {
-      if (res?.data && res.data.length) {
-        setState({
-          isLoading: false,
-        });
-        getTaskTableList();
-      }
+    const res: any = await getTaskData(onHandleFilter());
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setState({
+        isLoading: false,
+        ...res.data,
+      });
     } else {
       setState({
         isLoading: false,
-        errMes: res.message || '数据获取异常',
       });
+      message.error(res?.message || '数据获取异常');
     }
   }
 
-  async function getTaskTableList() {
-    setState({ tableLoading: true });
-    const res: any = await getTableData();
-    if (res && res.statusCode === HttpCode.SUCCESS) {
-      if (res?.data && res.data.length) {
-        setState({
-          tableLoading: false,
-        });
-      }
-    } else {
-      setState({
-        tableLoading: false,
-        errTableMes: res.message || '数据获取异常',
-      });
+  const _onSelectChange = (value: object) => {
+    setCalendarObj({ ...value });
+  };
+
+  const _renderComp = () => {
+    if (state.initLoading) {
+      return <Spin spinning />;
     }
-  }
+    if (state.errMes.length) {
+      return <TRDefault message={state.errMes} />;
+    }
+
+    if (_.isEmpty(state.initData) && !state.initLoading) {
+      return <TRDefault message={'暂无数据'} />;
+    }
+    return (
+      <React.Fragment>
+        <SearchHeader
+          filterObj={state.filterObj}
+          onChangeFilter={onChangFilter}
+          initData={state.taskList}
+        />
+        <TaskDataDisplay
+          filterObj={state.filterObj}
+          taskList={state.taskList ?? []}
+          tableData={state.tableData ?? []}
+          onSelectChange={_onSelectChange}
+          calendarObj={calendarObj}
+        />
+      </React.Fragment>
+    );
+  };
 
   return (
-    <main className={styles.mainwrap}>
-      <SearchHeader initLoding={state.initLoding} />
-      <TaskDataDispaly
-        isLoading={state.isLoading}
-        tableLoading={state.tableLoading}
-        initLoding={state.initLoding}
-      />
-    </main>
+    <Spin spinning={state.isLoading}>
+      <main className={styles.mainWrap}>{_renderComp()}</main>
+    </Spin>
   );
 };
 

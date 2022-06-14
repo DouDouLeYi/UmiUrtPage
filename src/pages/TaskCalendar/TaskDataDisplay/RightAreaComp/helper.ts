@@ -1,7 +1,5 @@
 export interface Iprops {
-  isLoading: boolean;
-  tableLoading: boolean;
-  initLoding: boolean;
+  filterObj: object;
 }
 
 export interface taskInfoType {

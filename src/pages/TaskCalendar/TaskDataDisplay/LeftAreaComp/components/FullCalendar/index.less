@@ -1,0 +1,254 @@
+@import '../../../../variables.less';
+
+/***** 日历样式 *****/
+.calendarWrap {
+  flex: 1;
+  height: 553px;
+  margin-bottom: 16px;
+  padding: 8px 24px 13px 24px;
+  &:extend(.wrap-flex-column);
+  .headerWrap {
+    display: flex;
+    justify-content: space-between;
+    .date_left {
+      [class~='ant-select-lg'] {
+        width: 108px;
+        color: #d3d4d4;
+        font-size: 14px;
+      }
+      [class='ant-select-arrow'] {
+        color: #a7a8a9;
+      }
+      [data-select-type='month'] {
+        margin-left: 10px;
+      }
+      :global {
+        .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+          border: 1px solid #4e5154;
+          border-radius: 5px;
+        }
+      }
+    }
+    .radio_right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 97px;
+      height: 40px;
+      padding: 7.5px 7px;
+      border: 1px solid #4e5154;
+      border-radius: 5px;
+      .dateItem {
+        width: 38px;
+        height: 25px;
+        line-height: 25px;
+        text-align: center;
+        border-radius: 5px;
+        cursor: pointer;
+        &_checked {
+          color: #fff;
+          background: rgba(24, 160, 251, 0.5);
+        }
+      }
+    }
+  }
+  .fullCalendar {
+    flex: 1;
+    margin-top: 37px;
+    [class='ant-picker-calendar-header'] {
+      display: none;
+    }
+    [class='ant-picker-panel'] {
+      background: #222629 !important;
+
+      /*** 月视图样式 ***/
+      [class='ant-picker-date-panel'] {
+        [class='ant-picker-body'] {
+          padding: 0 !important;
+          [class~='ant-picker-cell-selected'] {
+            [class~='ant-picker-calendar-date'] {
+              [class='ant-picker-calendar-date-value'] {
+                color: #fff;
+              }
+
+              background: rgba(24, 160, 251, 0.1) !important;
+              border-top: 1px solid #18a0fb !important;
+            }
+          }
+        }
+        [class='ant-picker-content'] {
+          thead th {
+            height: auto;
+            padding: 0 0 8px 4px;
+            font-weight: 400;
+            font-size: 12px;
+            line-height: 22px;
+            text-align: left;
+          }
+          tbody {
+            td:nth-child(6)[class~='ant-picker-cell-in-view'],
+            td:nth-child(7)[class~='ant-picker-cell-in-view'] {
+              [class='ant-picker-calendar-date-value'] {
+                color: #a7a8a9 !important;
+              }
+            }
+          }
+          [class~='ant-picker-cell'] {
+            [class~='ant-picker-calendar-date'] {
+              display: flex;
+              flex-direction: column;
+              width: 52px;
+              height: 68px;
+              padding: 0;
+              border-top: 1px solid #4e5154;
+              // 日期显示style
+              [class='ant-picker-calendar-date-value'] {
+                height: 28px;
+                margin-top: 3px;
+                font-weight: 500;
+                font-size: 20px;
+                line-height: 28px;
+                text-align: left;
+              }
+              // 内容区域style
+              [class='ant-picker-calendar-date-content'] {
+                display: flex;
+                flex: 1;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                .events_month {
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-content: flex-start;
+                  padding: 0 10px 0 0;
+                  .events_month_item {
+                    width: 6px;
+                    height: 6px;
+                    margin: 0 3px 3px 0;
+                    border-radius: 50%;
+                    &:nth-child(5n) {
+                      margin: 0;
+                    }
+                  }
+                }
+              }
+            }
+            // 当日
+            [class~='ant-picker-calendar-date-today'] {
+              [class='ant-picker-calendar-date-value'] {
+                color: #18a0fb;
+              }
+            }
+          }
+          [class='ant-picker-cell ant-picker-cell-in-view'] {
+            [class='ant-picker-calendar-date-value'] {
+              color: #fff;
+            }
+          }
+          [class='ant-picker-cell'],
+          [class='ant-picker-cell ant-picker-cell-end'] {
+            [class='ant-picker-calendar-date-value'] {
+              color: #646769 !important;
+              font-weight: 400 !important;
+            }
+          }
+        }
+      }
+      // 年视图样式
+      [class='ant-picker-month-panel'] {
+        [class='ant-picker-body'] {
+          padding: 0;
+        }
+        [class~='ant-picker-calendar-date'] {
+          display: flex;
+          flex-direction: column;
+          width: 125px;
+          height: 101px;
+          padding: 0;
+          border-top: 1px solid #4e5154;
+          &[class~='ant-picker-calendar-date-today'] {
+            background: transparent !important;
+            [class='ant-picker-calendar-date-value'] {
+              color: #18a0fb;
+            }
+          }
+          [class='ant-picker-calendar-date-value'] {
+            height: 28px;
+            margin-top: 3px;
+            color: #fff;
+            font-weight: 500;
+            font-size: 20px;
+            line-height: 28px;
+            text-align: left;
+          }
+          [class='ant-picker-calendar-date-content'] {
+            flex: 1;
+            overflow: hidden;
+            .events_year {
+              display: flex;
+              flex-wrap: wrap;
+              align-content: flex-start;
+              padding: 3px 8px 6px 0;
+              .events_year_item {
+                width: 6px;
+                height: 6px;
+                margin: 0 2.5px 3px 0;
+                border-radius: 50%;
+                &:nth-child(14n) {
+                  margin-right: 0;
+                }
+              }
+            }
+          }
+        }
+        [class='ant-picker-content'] {
+          [class~='ant-picker-cell-selected'] {
+            [class~='ant-picker-calendar-date'] {
+              background: rgba(24, 160, 251, 0.1) !important;
+              border-top: 1px solid #18a0fb;
+              & > [class='ant-picker-calendar-date-value'] {
+                color: #fff;
+              }
+            }
+          }
+        }
+      }
+    }
+    // 非选中样式覆盖
+    &.calendarNotSelected {
+      [class~='ant-picker-cell-selected'][class~='ant-picker-cell'] {
+        [class~='ant-picker-calendar-date'][class~='ant-picker-cell-inner'] {
+          background: transparent !important;
+          border-top: 1px solid #4e5154 !important;
+        }
+      }
+    }
+  }
+  .footer {
+    display: flex;
+    justify-content: center;
+    height: 14px;
+    .typeItem {
+      &:last-child {
+        margin-right: 0;
+      }
+
+      display: flex;
+      align-items: center;
+      margin-right: 17px;
+      color: #a7a8a9;
+      font-weight: 400;
+      font-size: 10px;
+      .circle {
+        width: 8px;
+        height: 8px;
+        margin-right: 4px;
+        border-radius: 50%;
+        &[data-circle-key='undone'] {
+          border: 1px solid #a7a8a9;
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@ import styles from './index.less';
 
 interface IAppProps {
   initLoding: boolean;
+  filterObj: object;
+  initData: object;
 }
 
 const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
