@@ -28,6 +28,7 @@ const TaskCalendar: React.FunctionComponent = () => {
     yearValue: new Date().getFullYear(),
     monthValue: new Date().getMonth() + 1,
     dayValue: new Date().getDate(),
+    selectFlag: true,
   });
   useEffect(() => {
     onInitFetchData();

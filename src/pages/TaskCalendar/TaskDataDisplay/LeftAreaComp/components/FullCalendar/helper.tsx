@@ -31,12 +31,12 @@ const yearOptionList = (count: number) => {
   _.forEach(rightYearList, (item, index) => {
     const objRight: any = {};
     Object.assign(objRight, {
-      key: nowYear + index + 1,
+      key: nowYear + index,
       title: `${nowYear + index}年`,
     });
     rightYearList[index] = objRight;
   });
-  return [...leftYearList, { key: nowYear, title: `${nowYear}年` }, ...rightYearList];
+  return [...leftYearList, ...rightYearList];
 };
 
 const monthOptionList = (count: number) => {

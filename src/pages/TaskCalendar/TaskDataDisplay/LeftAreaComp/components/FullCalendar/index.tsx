@@ -24,6 +24,7 @@ interface ICalendarProps {
   yearValue: number;
   monthValue: number;
   dayValue: number;
+  selectFlag: boolean;
 }
 
 const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
@@ -53,7 +54,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   function _handleChangeType(type: string) {
     // 切换时请求
     if (type !== state.dateType) {
-      onSelectChange && onSelectChange({ ...state, dateType: type });
+      onSelectChange && onSelectChange({ ...state, dateType: type, selectFlag: true });
     }
   }
 
@@ -71,6 +72,12 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
       monthValue: selectedMoment[1] + 1,
       dayValue: selectedMoment[2],
     };
+    // 选中是否标识
+    if (_.isEqual(selectedMoment, moment(state.selectedValue).toArray())) {
+      Object.assign(paramsObj, { selectFlag: false });
+    } else {
+      Object.assign(paramsObj, { selectFlag: true });
+    }
     setState(paramsObj);
     onSelectChange && onSelectChange(paramsObj);
   }
@@ -156,13 +163,16 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           })}
         </section>
       </header>
-      <section className={styles.fullCalendar}>
+      <section
+        className={`${styles.fullCalendar} ${!state.selectFlag ? styles.calendarNotSelected : ''}`}
+      >
         <Calendar
           mode={state.dateType}
           value={moment(state.selectedValue)}
           onSelect={_handleCalendarChange}
           dateCellRender={_cellRender}
           monthCellRender={_cellRender}
+          data-type={state.dateType}
         />
       </section>
       <section className={styles.footer}>
