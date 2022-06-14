@@ -5,6 +5,7 @@ import styles from '../index.less';
 import emitter from '#/utils/events';
 import _ from 'lodash';
 import { fileTempData } from '@/pages/Sugar/helper';
+import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 const BaseComponent = (props: Iprops) => {
   const [isHidden, setIsHidden] = useState<boolean>(false);
@@ -51,40 +52,53 @@ const BaseComponent = (props: Iprops) => {
       return m;
     });
     if (otherAttribute?.otherRules?.isFileTempData) {
+      const deviceNamePens = _.map(
+        config?.getTopology()?.data()?.pens ?? [],
+        // @ts-ignore
+        (o) => o?.data?.deviceName ?? '',
+      );
+      const activeDeviceNamePens = _.map(
+        config?.topology?.store?.active ?? [],
+        // @ts-ignore
+        (o) => o?.data?.deviceName ?? '',
+      );
       rules = [
         // @ts-ignore
         ...rules,
         {
           // @ts-ignore
           validator: (__, value, callback) => {
-            if (!otherAttribute?.otherRules?.parentId) {
+            if (_.includes(OPERATION_TYPE.UNIT, config.operationType)) {
+              if (_.includes(_.difference(deviceNamePens, activeDeviceNamePens), value)) {
+                callback(`该设备名称已存在`);
+              }
+              callback();
+            }
+            if (_.includes(OPERATION_TYPE.PRIMITIVES, config.operationType)) {
               if (
                 _.includes(
-                  _.map(
-                    fileTempData?.devicesInFolder?.[fileTempData?.parentId ?? ''] ?? [],
-                    (m) => m.id !== (fileTempData?.memberObj?.id ?? '') && m.deviceName,
+                  _.difference(
+                    _.concat(
+                      _.map(
+                        fileTempData?.devicesInFolder?.[fileTempData?.parentId ?? ''] ?? [],
+                        (m) => m.id !== (fileTempData?.memberObj?.id ?? '') && m.deviceName,
+                      ),
+                      deviceNamePens,
+                    ),
+                    activeDeviceNamePens,
                   ),
                   value,
                 )
               ) {
                 callback(`该设备名称已存在`);
               }
-            }
-            if (
-              _.includes(
-                _.map(
-                  fileTempData?.devicesInFolder?.[otherAttribute?.otherRules?.parentId ?? ''] ?? [],
-                  (m) => m.id !== (otherAttribute?.otherRules?.id ?? '') && m.deviceName,
-                ),
-                value,
-              )
-            ) {
-              callback(`该设备名称已存在`);
+              callback();
             }
             callback();
           },
         },
       ];
+      props?.form?.validateFields(['deviceName']);
     }
   }
   return (
