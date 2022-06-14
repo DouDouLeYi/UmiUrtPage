@@ -1,5 +1,5 @@
 import { useSetState, useUpdateEffect } from 'ahooks';
-import { Calendar, Select } from 'antd';
+import { Calendar, Col, Radio, Row, Select, Typography } from 'antd';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import type { IDate } from './helper';
@@ -10,6 +10,7 @@ import { TYPE_COMP_SELECT } from './helper';
 import { DATE_TYPE } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
+import type { CalendarMode } from 'antd/lib/calendar/generateCalendar';
 
 const { Option } = Select;
 interface IAppProps {
@@ -74,7 +75,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
     };
     // 选中是否标识
     if (_.isEqual(selectedMoment, moment(state.selectedValue).toArray())) {
-      Object.assign(paramsObj, { selectFlag: false });
+      Object.assign(paramsObj, { selectFlag: !state.selectFlag });
     } else {
       Object.assign(paramsObj, { selectFlag: true });
     }
@@ -118,51 +119,12 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
     }
   };
 
+  const onPanelChange = (value: moment.Moment, mode: CalendarMode) => {
+    setState({ dateType: mode });
+  };
+
   return (
     <section className={styles.calendarWrap}>
-      <header className={styles.headerWrap}>
-        <section className={styles.date_left}>
-          {TYPE_COMP_SELECT.map((item) => {
-            return (
-              <Select
-                key={item.key}
-                data-select-type={item.key}
-                value={state[item.valueKey]}
-                onChange={(newValue, _) => {
-                  _handleSelectChange(newValue, _, item.valueKey);
-                }}
-                size="large"
-                style={{ display: state.dateType === 'year' && item.key === 'month' ? 'none' : '' }}
-              >
-                {item.options.map((option) => {
-                  return (
-                    <Option value={option.key} key={option.key}>
-                      {option.title}
-                    </Option>
-                  );
-                })}
-              </Select>
-            );
-          })}
-        </section>
-        <section className={styles.radio_right}>
-          {DATE_TYPE.map((item: IDate) => {
-            return (
-              <div
-                className={`${styles.dateItem} ${
-                  state.dateType === item.key ? styles.dateItem_checked : ''
-                }`}
-                key={item.key}
-                onClick={() => {
-                  _handleChangeType(item.key);
-                }}
-              >
-                {item.value}
-              </div>
-            );
-          })}
-        </section>
-      </header>
       <section
         className={`${styles.fullCalendar} ${!state.selectFlag ? styles.calendarNotSelected : ''}`}
       >
@@ -173,6 +135,72 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           dateCellRender={_cellRender}
           monthCellRender={_cellRender}
           data-type={state.dateType}
+          onPanelChange={onPanelChange}
+          headerRender={({ value, type, onChange, onTypeChange }) => {
+            const month = value.month();
+            const year = value.year();
+            return (
+              <header className={styles.headerWrap}>
+                <section className={styles.date_left}>
+                  {TYPE_COMP_SELECT.map((item) => {
+                    return (
+                      <Select
+                        key={item.key}
+                        data-select-type={item.key}
+                        // value={state[item.valueKey]}
+                        value={item.key === 'year' ? Number(year) : Number(month + 1)}
+                        // onChange={(newValue, _) => {
+                        //   _handleSelectChange(newValue, _, item.valueKey);
+                        // }}
+                        onChange={(newValueT) => {
+                          if (item.key === 'year') {
+                            const now = value.clone().year(Number(newValueT));
+                            onChange(now);
+                            _handleSelectChange(newValueT, _, item.valueKey);
+                          } else {
+                            const newValue = value.clone();
+                            newValue.month(parseInt(String(newValueT), 10));
+                            onChange(newValue);
+                            _handleSelectChange(newValueT, _, item.valueKey);
+                          }
+                        }}
+                        size="large"
+                        style={{
+                          display: state.dateType === 'year' && item.key === 'month' ? 'none' : '',
+                        }}
+                      >
+                        {item.options.map((option) => {
+                          return (
+                            <Option value={option.key} key={option.key}>
+                              {option.title}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    );
+                  })}
+                </section>
+                <section className={styles.radio_right}>
+                  {DATE_TYPE.map((item: IDate) => {
+                    return (
+                      <div
+                        className={`${styles.dateItem} ${
+                          state.dateType === item.key ? styles.dateItem_checked : ''
+                        }`}
+                        key={item.key}
+                        onClick={() => {
+                          onTypeChange(item.key);
+                          _handleChangeType(item.key);
+                        }}
+                      >
+                        {item.value}
+                      </div>
+                    );
+                  })}
+                </section>
+              </header>
+            );
+          }}
         />
       </section>
       <section className={styles.footer}>
