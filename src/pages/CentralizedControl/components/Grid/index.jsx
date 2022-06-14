@@ -20,6 +20,7 @@ import { iconUrl } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
 import { ImageRes } from '@/assets/img/control';
 import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
+import { useThrottleFn } from 'ahooks';
 
 const MyIcon = createFromIconfontCN({
   scriptUrl: iconUrl,
@@ -236,19 +237,29 @@ const GridCom = (props = {}) => {
   const [state, setState] = useSetState({
     assetObj: { ...(currency?.assetObj || {}) },
   });
-
+  const { run } = useThrottleFn(
+    () => {
+      setState({
+        assetObj: { ...(currency?.assetObj || {}) },
+      });
+    },
+    { wait: 500, leading: false },
+  );
   const gridGetData = () => {
-    setState({
-      assetObj: { ...(currency?.assetObj || {}) },
-    });
+    run();
   };
 
   useEffect(() => {
     emitter.on('onDeptDatas', gridGetData);
-    GridRef?.current?.recomputeGridSize();
     return () => {
       emitter.off('onDeptDatas', gridGetData);
     };
+  }, []);
+
+  useEffect(() => {
+    if (size) {
+      GridRef?.current?.recomputeGridSize();
+    }
   }, [size]);
 
   const cellRenderer = (obj = {}) => {
@@ -269,7 +280,7 @@ const GridCom = (props = {}) => {
       <RenderSlide key={key} {...props} assetInfo={assetInfo} childList={childList} rowInfo={obj} />
     );
   };
-
+  const rowCount = Object.keys(dataObj?.childObj || {})?.length || 0;
   return (
     <div className={styles.grid}>
       <div className={styles.grid_body} ref={boxRef}>
@@ -290,7 +301,7 @@ const GridCom = (props = {}) => {
               enableFixedRowScroll
               hideTopRightGridScrollbar
               hideBottomLeftGridScrollbar
-              height={200}
+              height={Math.min(rowCount * 32 + 32, 200)}
               width={width || 0}
               rowCount={Object.keys(dataObj?.childObj || {})?.length || 0}
               rowHeight={32}

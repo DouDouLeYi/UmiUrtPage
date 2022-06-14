@@ -20,7 +20,8 @@ const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 const CurveEcharts = forwardRef(
   ({ changeEcharts, data = {}, id = '', activeEchartsNum = '', activeDept = {} }) => {
     const curveRef = useRef(null);
-    let myCurve = null;
+    let myCurve = null,
+      tabTimer = null;
 
     const getOptionFun = async () => {
       myCurve = echarts.init(curveRef.current);
@@ -29,8 +30,11 @@ const CurveEcharts = forwardRef(
     };
 
     const _onResize = () => {
-      setTimeout(() => {
+      if (tabTimer) return;
+      tabTimer = setTimeout(() => {
         myCurve && myCurve.resize();
+        clearTimeout(tabTimer);
+        tabTimer = null;
       }, 500);
     };
 
@@ -38,6 +42,8 @@ const CurveEcharts = forwardRef(
       getOptionFun();
       window.addEventListener('resize', _onResize, false);
       return () => {
+        clearTimeout(tabTimer);
+        tabTimer = null;
         window.removeEventListener('resize', _onResize, false);
       };
     }, []);
@@ -215,6 +221,7 @@ class Echarts extends React.Component {
     clearMqtt({ list: this.MQTTList, prefix: this.prefix });
     window.removeEventListener('resize', this.onResizeChange, false);
     clearTimeout(this.timer);
+    this.timer = null;
     this.myChart?.dispose();
   }
 
@@ -389,9 +396,11 @@ class Echarts extends React.Component {
   };
 
   onResizeChange = () => {
+    if (this.timer) return;
     this.timer = setTimeout(() => {
       this.myChart && this.myChart?.resize();
       clearTimeout(this.timer);
+      this.timer = null;
     }, 100);
   };
 

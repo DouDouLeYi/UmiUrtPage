@@ -64,11 +64,13 @@ class Photovoltaic extends React.Component {
 
   componentWillUnmount() {
     clearTimeout(this.resizeTime);
+    this.resizeTime = null;
     window.removeEventListener('resize', this._onResize, false);
     emitter.off('onDeptDatas', this._photovoltaicGetData);
   }
 
   onResize = () => {
+    if (this.resizeTime) return;
     this.resizeTime = setTimeout(() => {
       const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
       this.setState({
