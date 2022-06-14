@@ -45,12 +45,12 @@ export const columns = [
   },
   {
     title: '环境温度',
-    key: 'FJ_temp',
+    key: 'temp',
     unit: '℃',
   },
   {
     title: '实时风速',
-    key: 'FJ_wind_speed',
+    key: 'wind_speed',
     unit: 'm/s',
   },
   {
@@ -60,7 +60,7 @@ export const columns = [
   },
   {
     title: '日发电量',
-    key: 'Production_day',
+    key: 'power_day',
     unit: 'kWh',
   },
 ];

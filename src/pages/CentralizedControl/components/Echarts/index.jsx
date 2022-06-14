@@ -63,6 +63,8 @@ class Echarts extends React.Component {
   loadCureTabsMqtt = false;
   prefix = 'echarts';
   MQTTList = [];
+  projectDeptCount = {}; // 按照类型分场的个数
+  averageList = ['Dept_wind_speed', 'Dept_wind_speed_5m', 'Dept_Radiation', 'Dept_Radiation_5m'];
   constructor(props) {
     super(props);
     this.state = {
@@ -112,7 +114,9 @@ class Echarts extends React.Component {
       let res = await listLoadCures(params);
       if (res?.statusCode === HttpCode.SUCCESS) {
         let loadCureTabs = {},
-          loadCureData = {};
+          loadCureData = {},
+          projectValCountObj = {},
+          projectCountObj = {};
         res?.dataList?.forEach((l) => {
           const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
             l?.deptData || {};
@@ -122,9 +126,17 @@ class Echarts extends React.Component {
           loadCureData[projectTypeCodeModal[projectType]] = {
             ...(loadCureData[projectTypeCodeModal[projectType]] || {}),
           };
+          if (projectCountObj[projectTypeCodeModal[projectType]])
+            projectCountObj[projectTypeCodeModal[projectType]] += 1;
+          else projectCountObj[projectTypeCodeModal[projectType]] = 1;
           let nodeObj = {},
             dataObj = {};
           nowNodeList?.forEach((n) => {
+            if (this.averageList.includes(n?.label)) {
+              if (projectValCountObj[projectTypeCodeModal[projectType]])
+                projectValCountObj[projectTypeCodeModal[projectType]] += 1;
+              else projectValCountObj[projectTypeCodeModal[projectType]] = 1;
+            }
             const s = { ...n, value: Number(n?.value || 0) };
             nodeObj[n?.label] = { ...s };
             if (loadCureTabs[projectTypeCodeModal[projectType]][n?.label]) {
@@ -163,10 +175,28 @@ class Echarts extends React.Component {
           loadCureTabs[l?.deptNum || assetNum] = { ...nodeObj };
           loadCureData[l?.deptNum || assetNum] = { ...dataObj };
         });
+        Object.keys(projectValCountObj || {})?.forEach((pc) => {
+          this.averageList?.forEach((al) => {
+            if (loadCureTabs[pc][al]) {
+              loadCureTabs[pc][al].value = loadCureTabs[pc][al].value / projectValCountObj[pc] || 1;
+            }
+          });
+        });
+        Object.keys(projectCountObj || {})?.forEach((pc) => {
+          this.averageList?.forEach((al) => {
+            Object.keys(loadCureData[pc][al]?.listObj || {})?.forEach((lv) => {
+              loadCureData[pc][al].listObj[lv].value =
+                Math.floor(
+                  (loadCureData[pc][al]?.listObj[lv].value / projectCountObj[pc] || 1) * 100,
+                ) / 100;
+            });
+          });
+        });
         this.loadCureData = loadCureData;
 
         this.setState(
           {
+            spinLoading: false,
             loadCureTabs,
             loadCureData,
           },
@@ -227,6 +257,12 @@ class Echarts extends React.Component {
         : activeProject?.key || 'fd';
 
     if (topic === 'assetMessage') {
+      const labelModal = {
+        ..._loadCureTabs.gf,
+        ..._loadCureTabs.fd,
+      };
+      if (!res?.filter((rs) => labelModal[rs?.label])?.length) return;
+
       res?.forEach((r) => {
         if (!_loadCureTabs[r?.deptNum || r?.assetNum]) return;
         if (this.loadCureTabs[r?.deptNum || r?.assetNum]) {
@@ -243,21 +279,27 @@ class Echarts extends React.Component {
           };
         }
       });
-      if (this.loadCureTabsMqtt) return;
+      if (this.loadCureTabsMqtt || !Object.keys(this.loadCureTabs || {})?.length) return;
       this.loadCureTabsMqtt = true;
 
       this.loadCureTabsTimer = setTimeout(() => {
+        Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
+          this.averageList?.forEach((al) => {
+            Object.keys(this.loadCureTabs || {})?.forEach((lct) => {
+              if (_loadCureTabs[pc][al] && this.loadCureTabs[lct][al]?.value) {
+                _loadCureTabs[pc][al].value -=
+                  _loadCureTabs[lct][al]?.value / this.projectDeptCount[pc];
+                _loadCureTabs[pc][al].value +=
+                  this.loadCureTabs[lct][al]?.value / this.projectDeptCount[pc];
+              }
+            });
+          });
+        });
         Object.keys(this.loadCureTabs || {})?.forEach((l) => {
-          const tabsSlide = this.loadCureTabs[l] || {},
-            deptSlide = selectDeptObj[l] || {};
+          const tabsSlide = this.loadCureTabs[l] || {};
           Object.keys(tabsSlide)?.forEach((t) => {
             if (_loadCureTabs[l] && _loadCureTabs[l][t])
               _loadCureTabs[l][t].value = tabsSlide[t]?.value || 0;
-            if (!_loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t]) return;
-            _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value -=
-              _loadCureTabs[l][t].value;
-            _loadCureTabs[projectTypeCodeModal[deptSlide?.projectType]][t].value +=
-              tabsSlide[t]?.value;
           });
         });
         this.setState({
@@ -272,6 +314,10 @@ class Echarts extends React.Component {
       let list = [];
       res?.forEach((r) => {
         list.push(r?.deptNum || r?.assetNum);
+      });
+      if (!list?.includes(deptN)) return;
+
+      res?.forEach((r) => {
         const deptSlide = selectDeptObj[r?.deptNum] || {};
         if (
           Object.keys(deptSlide)?.length &&
@@ -298,7 +344,16 @@ class Echarts extends React.Component {
             value: Number(r?.value || 0),
           };
       });
-      if (!list?.includes(deptN)) return;
+      Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
+        this.averageList?.forEach((al) => {
+          Object.keys(_loadCureData[pc][al]?.listObj || {})?.forEach((lv) => {
+            _loadCureData[pc][al].listObj[lv].value =
+              Math.floor(
+                (_loadCureData[pc][al]?.listObj[lv].value / this.projectDeptCount[pc] || 1) * 100,
+              ) / 100;
+          });
+        });
+      });
       let stateLoadCureData = {};
       Object.keys(_loadCureData || {})?.forEach((l) => {
         stateLoadCureData[l] = {};
@@ -386,7 +441,9 @@ class Echarts extends React.Component {
     let res = await listLoadCures(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let loadCureTabs = {},
-        loadCureData = {};
+        loadCureData = {},
+        projectValCountObj = {},
+        projectCountObj = {};
       res?.dataList?.forEach((l) => {
         const { nowNodeList = [], curvelist = [], projectType = '', assetNum = '' } =
           l?.deptData || {};
@@ -396,9 +453,17 @@ class Echarts extends React.Component {
         loadCureData[projectTypeCodeModal[projectType]] = {
           ...(loadCureData[projectTypeCodeModal[projectType]] || {}),
         };
+        if (projectCountObj[projectTypeCodeModal[projectType]])
+          projectCountObj[projectTypeCodeModal[projectType]] += 1;
+        else projectCountObj[projectTypeCodeModal[projectType]] = 1;
         let nodeObj = {},
           dataObj = {};
         nowNodeList?.forEach((n) => {
+          if (this.averageList.includes(n?.label)) {
+            if (projectValCountObj[projectTypeCodeModal[projectType]])
+              projectValCountObj[projectTypeCodeModal[projectType]] += 1;
+            else projectValCountObj[projectTypeCodeModal[projectType]] = 1;
+          }
           const s = { ...n, value: Number(n?.value || 0) };
           nodeObj[n?.label] = { ...s };
           if (loadCureTabs[projectTypeCodeModal[projectType]][n?.label]) {
@@ -437,8 +502,25 @@ class Echarts extends React.Component {
         loadCureTabs[l?.deptNum || assetNum] = { ...nodeObj };
         loadCureData[l?.deptNum || assetNum] = { ...dataObj };
       });
+      Object.keys(projectValCountObj || {})?.forEach((pc) => {
+        this.averageList?.forEach((al) => {
+          if (loadCureTabs[pc][al]) {
+            loadCureTabs[pc][al].value = loadCureTabs[pc][al].value / projectValCountObj[pc] || 1;
+          }
+        });
+      });
+      Object.keys(projectCountObj || {})?.forEach((pc) => {
+        this.averageList?.forEach((al) => {
+          Object.keys(loadCureData[pc][al]?.listObj || {})?.forEach((lv) => {
+            loadCureData[pc][al].listObj[lv].value =
+              Math.floor(
+                (loadCureData[pc][al]?.listObj[lv].value / projectCountObj[pc] || 1) * 100,
+              ) / 100;
+          });
+        });
+      });
       this.loadCureData = loadCureData;
-
+      this.projectDeptCount = projectCountObj;
       this.setState(
         {
           spinLoading: false,

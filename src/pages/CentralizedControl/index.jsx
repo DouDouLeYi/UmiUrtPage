@@ -60,7 +60,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     );
     this._onInit(
       async () => {
-        await this.getAlertList();
+        this.getAlertList();
         await this.initData();
         this.monitorMqttChange();
       },
@@ -82,15 +82,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
       };
       let res = await getDeptHeaderAlertData(params);
       if (res?.statusCode === HttpCode.SUCCESS) {
-        let alertObj = {},
-          alertDeptObj = {};
+        let alertObj = {};
         _.forEach(res?.alertInfoBodyList || {}, (s) => {
           alertObj[s?.id] = { ...(s || {}) };
-          if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
-          else alertDeptObj[s?.deptNum] = [s?.id];
         });
         this.setState({
-          alertDeptObj,
           alertObj,
         });
       }
@@ -230,7 +226,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       await currency?.getDeptMenuTree(Object.keys(selectDeptObj)[0] || '');
     }
     if (activeParts?.code === 'E02L1') {
-      await currency.getDeptZuChuanData(
+      deptRes = await currency.getDeptZuChuanData(
         {
           deptNums: Object.keys(selectDeptObj || {}),
           thirdClass: activeParts?.code || '',
@@ -275,15 +271,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
     };
     let res = await getDeptHeaderAlertData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      let alertObj = {},
-        alertDeptObj = {};
+      let alertObj = {};
       _.forEach(res?.alertInfoBodyList || {}, (s) => {
         alertObj[s?.id] = { ...(s || {}) };
-        if (alertDeptObj[s?.deptNum]) alertDeptObj[s?.deptNum].push(s?.id);
-        else alertDeptObj[s?.deptNum] = [s?.id];
       });
       this.setState({
-        alertDeptObj,
         alertObj,
         alertLoading: false,
       });

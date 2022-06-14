@@ -40,9 +40,15 @@ export async function getWeather(params) {
 
 //获取布局数据
 export async function getBackstageWeather(params) {
-  return cacheRequest('/power/weather/listWeatherWithDeptByIds', {
-    method: 'POST',
-    data: params,
-    ttl: 9000000,
-  });
+  return cacheRequest(
+    '/power/weather/listWeatherWithDeptByIds',
+    {
+      method: 'POST',
+      data: params,
+      ttl: 9000000,
+    },
+    {
+      diffParams: true,
+    },
+  );
 }
