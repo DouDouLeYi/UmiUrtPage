@@ -34,7 +34,7 @@ async function resolveDrop(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) {
-  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && fileTempData === undefined) {
+  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
     return message.info('请选择需要添加的文件夹');
   }
   if (['PRIMITIVES'].includes(config?.operationType ?? '')) {
@@ -378,7 +378,7 @@ const resolveCandyDrop = async (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) => {
-  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && fileTempData === undefined) {
+  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
     return message.info('请选择需要添加的文件夹');
   }
   config.getTopology()?.inactive(); // 清空高亮画笔

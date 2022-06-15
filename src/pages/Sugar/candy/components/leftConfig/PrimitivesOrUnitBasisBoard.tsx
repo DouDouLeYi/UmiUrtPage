@@ -359,9 +359,13 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                           <div className={styles.custom_tabPane_group_list_item_container}>
                             <div
                               className={styles.custom_tabPane_group_list_item_container_img}
-                              style={{ backgroundImage: `url(${imageUrlPrefix(member.fileId)})` }}
                               {...(isEdit ? {} : dragEventResolve(member))}
-                            />
+                            >
+                              <img
+                                className={styles.custom_tabPane_group_list_item_container_img_url}
+                                src={imageUrlPrefix(member.fileId)}
+                              />
+                            </div>
                           </div>
                           <div className={styles.custom_tabPane_group_list_item_icons}>
                             {isEdit ? (
@@ -461,9 +465,9 @@ function toTRPng(topology: Topology) {
   calcExy(rect);
   const canvas = document.createElement('canvas');
   // @ts-ignore
-  canvas.width = rect.width;
+  canvas.width = rect.width + 100;
   // @ts-ignore
-  canvas.height = rect.height;
+  canvas.height = rect.height + 100;
   const ctx = canvas.getContext('2d');
   // @ts-ignore
   ctx.textBaseline = 'middle'; // 默认垂直居中

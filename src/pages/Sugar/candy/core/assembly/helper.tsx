@@ -1,5 +1,4 @@
 import _ from 'lodash';
-import { fileTempData } from '@/pages/Sugar/helper';
 
 interface toolsHelperProps {
   name: string[];
