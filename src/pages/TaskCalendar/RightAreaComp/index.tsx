@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Skeleton, Spin } from 'antd';
+import React, { useEffect, useState, useRef } from 'react';
+import { Spin } from 'antd';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, ExclamationCircleOutlined, CloseOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import { getTaskListApi } from '../service';
-import { TYPE_COLOR } from './helper';
+import { getTaskListApi } from '../service.jsx';
+import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import type { RecordType } from './helper';
 import type { Iprops, taskInfoType } from './helper';
 import styles from './index.less';
@@ -18,6 +18,11 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   useEffect(() => {
     getTaskList();
   }, [filterObj]);
+
+  // useEffect(() => {
+  //   document.getElementsByClassName('view_table')[0].addEventListener('scroll', onScrollEvent);
+  // }, []);
+
   const clickTable = (id: string, clomn: string) => {
     setClickInfo({ id, clomn });
   };
@@ -30,138 +35,88 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
       setTaskListInfo({ loading: false, errMsg: res?.message || '请求失败' });
     }
   };
-  const columns: RecordType['column'][] = [
-    {
-      name: '日期',
-      code: 'date',
-      align: 'center',
-    },
-    {
-      name: '区域',
-      code: 'rateName',
-      align: 'center',
-      width: 200,
-      render: (value, record) => (
-        <div
-          className={`${styles.oneCell} ${
-            record.id === clickInfo?.id && clickInfo?.clomn === 'rateName' && styles.oneCellClixck
-          }`}
-          onClick={() => clickTable(record.id, 'rateName')}
-        >
-          <span style={{ color: '#18A0FB' }}>{value}</span>
-        </div>
-      ),
-    },
-    {
-      name: '场站',
-      code: 'intervalTime',
-      align: 'center',
-      width: 200,
-      render: (value, record) => (
-        <div
-          className={`${styles.oneCell} ${
-            record.id === clickInfo?.id &&
-            clickInfo?.clomn === 'intervalTime' &&
-            styles.oneCellClixck
-          }`}
-          onClick={() => clickTable(record.id, 'intervalTime')}
-        >
-          <span style={{ color: '#18A0FB' }}>{value}</span>
-        </div>
-      ),
-    },
-    {
-      name: '任务',
-      code: 'electricityPrice',
-      align: 'center',
-      render: (value, record) => (
-        <div
-          className={`${styles.oneCell} ${
-            record.id === clickInfo?.id &&
-            clickInfo?.clomn === 'electricityPrice' &&
-            styles.oneCellClixck
-          }`}
-          onClick={() => clickTable(record.id, 'electricityPrice')}
-        >
-          <span style={{ color: '#18A0FB' }}>{value}</span>
-        </div>
-      ),
-    },
-    {
-      name: '类型',
-      code: 'type',
-      align: 'center',
-      width: 70,
-      render: (value, record) => {
-        return TYPE_COLOR.map((item) => {
-          if (item.type === value) {
-            return (
-              <div className={styles.oneCell}>
-                <div
-                  className={styles.tag}
-                  style={{
-                    backgroundColor: item.bgColor,
-                    color: item.color,
-                  }}
-                >
-                  {value}
-                </div>
-              </div>
-            );
-          }
-        });
-      },
-    },
-    {
-      name: '状态',
-      code: 'status',
-      align: 'center',
-      render: (value, record) => {
-        if (record.overDate) {
-          return (
-            <div className={styles.oneCell}>
-              <div style={{ paddingLeft: '20px' }}>
-                <span>{value}</span>
-                <ExclamationCircleOutlined
-                  style={{ color: '#FD4F43', marginLeft: '10px' }}
-                  onClick={() => setClickInfo(null)}
-                />
-              </div>
+  const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
+    switch (item.code) {
+      case 'rateName':
+      case 'intervalTime':
+      case 'fuzeren':
+      case 'electricityPrice':
+        return {
+          ...item,
+          render: (value, record) => (
+            <div
+              className={`${styles.oneCell} ${
+                record.id === clickInfo?.id &&
+                clickInfo?.clomn === item.code &&
+                styles.oneCellClixck
+              }`}
+              onClick={() => clickTable(record.id, item.code)}
+            >
+              <span style={{ color: '#18A0FB' }}>{value}</span>
             </div>
-          );
-        }
-        return <span>{value}</span>;
-      },
-    },
-    {
-      name: '负责人',
-      code: 'fuzeren',
-      align: 'center',
-      width: 70,
-      render: (value, record) => (
-        <div
-          className={`${styles.oneCell} ${
-            record.id === clickInfo?.id && clickInfo?.clomn === 'fuzeren' && styles.oneCellClixck
-          }`}
-          onClick={() => clickTable(record.id, 'fuzeren')}
-        >
-          <span style={{ color: '#18A0FB' }}>{value}</span>
-        </div>
-      ),
-    },
-    {
-      name: '操作',
-      code: 'operationDel',
-      align: 'center',
-      width: 80,
-      render: (value, record) => (
-        <div className={styles.oneCell}>
-          <span style={{ color: '#18A0FB' }}>删除</span>
-        </div>
-      ),
-    },
-  ];
-
+          ),
+        };
+      case 'type':
+        return {
+          ...item,
+          render: (value, record) => {
+            return TYPE_COLOR.map((item) => {
+              if (item.type === value) {
+                return (
+                  <div className={styles.oneCell}>
+                    <div
+                      className={styles.tag}
+                      style={{
+                        backgroundColor: item.bgColor,
+                        color: item.color,
+                      }}
+                    >
+                      {value}
+                    </div>
+                  </div>
+                );
+              }
+            });
+          },
+        };
+      case 'status':
+        return {
+          ...item,
+          render: (value, record) => {
+            if (record.overDate) {
+              return (
+                <div className={styles.oneCell}>
+                  <div style={{ paddingLeft: '20px' }}>
+                    <span>{value}</span>
+                    <ExclamationCircleOutlined style={{ color: '#FD4F43', marginLeft: '10px' }} />
+                  </div>
+                </div>
+              );
+            }
+            return <span>{value}</span>;
+          },
+        };
+      case 'operationDel':
+        return {
+          ...item,
+          render: (value, record) => {
+            if (record.status === '任务创建') {
+              return (
+                <div className={styles.oneCell}>
+                  <span style={{ color: '#18A0FB' }}>删除</span>
+                </div>
+              );
+            }
+            return null;
+          },
+        };
+      default:
+        return item;
+    }
+  });
+  // const onScrollEvent = (e) => {
+  //   console.log(e);
+  // };
   function _renderComp() {
     if (taskListInfo?.loading) {
       return (
@@ -181,13 +136,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
         </div>
         <div className={styles.viewTable}>
           <AntdBaseTable
-            columns={columns}
+            columns={tableColumns}
             primaryKey={'id '}
             defaultColumnWidth={100}
-            className={`${styles.table_list} dark`}
+            className={`${styles.table_list} dark view_table`}
             dataSource={taskListInfo?.list ?? []}
             pagination={false}
-            useVirtual={true}
+            //useVirtual={true}
             style={{ overflow: 'auto' }}
             components={{
               Row: ({ row, rowIndex, trProps }) => {
