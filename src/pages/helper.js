@@ -16,6 +16,7 @@ export const clientMqtt = (obj = {}) => {
   const { list = [], callBack, prefix = 'power', deptNum = '', deptId = '' } = obj;
   list.forEach((t) => {
     let topic = '';
+    let topicWildcard = undefined;
     switch (t?.mqttType) {
       case 'power':
         topic = deptId || '';
@@ -24,12 +25,17 @@ export const clientMqtt = (obj = {}) => {
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
           deptNum || ''
         }${t?.value || ''}`;
+        topicWildcard = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
+          deptNum || ''
+        }`;
         break;
       case 'photovoltaic':
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
+        topicWildcard = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}`;
         break;
       case 'energy':
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.value || ''}`;
+        topicWildcard = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}`;
         break;
       case 'common':
         if (_.isArray(t.value)) {
@@ -42,15 +48,26 @@ export const clientMqtt = (obj = {}) => {
           topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${t?.deptNum ? '/' : ''}${
             t?.deptNum || ''
           }${t?.value || ''}`;
+          topicWildcard = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${
+            t?.deptNum ? '/' : ''
+          }${t?.deptNum || ''}`;
         }
         break;
       default:
         topic = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
           deptNum || ''
         }${t?.value || ''}`;
+        topicWildcard = `${env || ''}${t?.side ? '/' : ''}${t?.side || ''}${deptNum ? '/' : ''}${
+          deptNum || ''
+        }`;
         break;
     }
-    mqttCentre.subscribe(`${prefix}${t?.key}`, topic, callBack);
+    mqttCentre.subscribe(
+      `${prefix}${t?.key}`,
+      topic,
+      callBack,
+      t.isWildcard ?? false ? topicWildcard : undefined,
+    );
   });
 };
 export const clearMqtt = (obj = {}) => {

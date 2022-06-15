@@ -227,11 +227,13 @@ class Echarts extends React.Component {
 
   monitorMqttChange = () => {
     const { selectDeptObj = {}, menuCode = '', apiParams = {}, activeTab = {} } = this.props;
+    this.MQTTList = [];
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
         key: `${activeTab?.key || ''}${apiParams?.modularCode || ''}Echarts${s}`,
         side: 'web',
         value: '/#',
+        isWildcard: true,
         mqttType: 'common',
         menuCode,
         deptNum: s,
