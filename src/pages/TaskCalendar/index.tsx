@@ -20,7 +20,11 @@ const TaskCalendar: React.FunctionComponent = () => {
     taskList: [],
     tableData: [],
     initData: {},
-    filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
+    filterObj: {
+      startTime: moment().startOf('day'),
+      endTime: moment().endOf('day'),
+      dateType: 'month',
+    },
   });
 
   useEffect(() => {

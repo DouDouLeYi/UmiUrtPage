@@ -1,1 +1,71 @@
 @import '../../../variables.less';
+
+/***** 任务类型 *****/
+.taskTypeWrap {
+  flex: 1;
+  padding: 24px 24px 27px 24px;
+  &:extend(.wrap-flex-column);
+  .title {
+    height: 25px;
+    margin-bottom: 28px;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 25px;
+  }
+  .taskTypeTable {
+    flex: 1 0 116px;
+    height: 0;
+    [class~='art-table-wrapper'] {
+      // border-bottom: 1px solid #4e5154;
+      border-radius: 5px !important;
+      [class='art-table'] {
+        [class~='art-table-header'] {
+          thead {
+            tr > th {
+              &:first-child {
+                border-left: 1px solid #4e5154 !important;
+              }
+              &:last-child {
+                border-right: 1px solid #4e5154 !important;
+              }
+
+              height: 32px;
+              color: #fff;
+              font-weight: 500;
+              font-size: 12px;
+              background: #383c3e;
+              border-top: 1px solid #4e5154 !important;
+              border-bottom: none;
+            }
+          }
+        }
+        [class~='art-table-body'] {
+          overflow-x: hidden;
+          tbody {
+            tr:last-child {
+              td {
+                // border-bottom: none;
+              }
+              td:first-child {
+                border-bottom-left-radius: 5px;
+              }
+            }
+            tr > td {
+              &:first-child {
+                border-left: 1px solid #4e5154 !important;
+              }
+
+              height: 42px;
+              color: #d3d4d4;
+              font-weight: 400;
+              font-size: 12px;
+              background: #222629;
+              border-right: 1px solid #4e5154 !important;
+              border-bottom: 1px solid #4e5154;
+            }
+          }
+        }
+      }
+    }
+  }
+}

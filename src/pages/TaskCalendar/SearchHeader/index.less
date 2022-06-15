@@ -1,10 +1,32 @@
 @import '../variables.less';
-.headerWrap {
+.headerCalendarWrap {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   height: 72px;
+  padding: 16px 24px;
   background: @background-color;
   border-radius: @border-radius;
-  [class='ant-skeleton-paragraph'] {
-    margin-top: 12px !important;
+  .header_left {
+    display: flex;
+  }
+  .header_right {
+    display: flex;
+    align-items: center;
+    .header_buttons {
+      width: 98px;
+      height: 40px;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 40px;
+      text-align: center;
+      border: 1px solid #4e5154;
+      border-radius: 5px;
+      cursor: pointer;
+      &[data-button-key='search'] {
+        margin-left: 22px;
+        background: #18a0fb;
+      }
+    }
   }
 }
