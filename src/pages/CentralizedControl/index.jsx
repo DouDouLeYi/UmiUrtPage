@@ -111,17 +111,18 @@ class CentralizedControl extends TCentralizedControlBasePage {
     this.MQTTList = [];
     const { selectDeptObj = {} } = this.state;
     const { menuCode = '' } = this.props;
+    this.MQTTList = [];
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
         key: `Message${s}`,
         side: 'web',
         value: '/#',
+        isWildcard: true,
         mqttType: 'common',
         menuCode,
         deptNum: s,
       });
     });
-
     clientMqtt({
       list: this.MQTTList,
       callBack: this.clientMessage.bind(this),

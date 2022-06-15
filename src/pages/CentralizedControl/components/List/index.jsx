@@ -125,11 +125,13 @@ class List extends React.Component {
 
   monitorMqttChange = () => {
     const { selectDeptObj = {}, apiParams = {}, menuCode = '' } = this.props;
+    this.MQTTList = [];
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
         key: `${apiParams?.modularCode || ''}List${s}`,
         side: 'web',
         value: '/#',
+        isWildcard: true,
         mqttType: 'common',
         menuCode,
         deptNum: s,
@@ -365,7 +367,9 @@ class List extends React.Component {
             ) : null}
             {slide?.label === DEPT_CODE_ENUM.status
               ? slide?.realState || ''
-              : Math.floor(slide?.value * 100) / 100 || slide?.value || '--'}
+              : isNaN(slide?.value)
+              ? slide?.value || ''
+              : Math.floor(slide?.value * 100) / 100 || '--'}
           </span>
         ) : null}
       </>
