@@ -17,7 +17,7 @@ const TaskTypeTable = (props: Iprops) => {
         return item.dataList.map((a) => ({ ...a }));
       }
     });
-    let mock: any = _.fill(new Array(2), {});
+    let mock: any = _.fill(new Array(10), {});
     mock = _.map(mock, (item) => {
       return {
         area: '负荷侧京津区域',
