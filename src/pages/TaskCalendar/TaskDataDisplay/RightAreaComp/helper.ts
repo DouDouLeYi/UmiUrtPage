@@ -49,3 +49,56 @@ export const TYPE_COLOR: {
     color: '#30D485',
   },
 ];
+
+export const COLUMNS_DATA: {
+  name: string;
+  code: string;
+  align: string;
+  width?: number;
+}[] = [
+  {
+    name: '日期',
+    code: 'date',
+    align: 'center',
+  },
+  {
+    name: '区域',
+    code: 'rateName',
+    align: 'center',
+    width: 200,
+  },
+  {
+    name: '场站',
+    code: 'intervalTime',
+    align: 'center',
+    width: 200,
+  },
+  {
+    name: '任务',
+    code: 'electricityPrice',
+    align: 'center',
+  },
+  {
+    name: '类型',
+    code: 'type',
+    align: 'center',
+    width: 70,
+  },
+  {
+    name: '状态',
+    code: 'status',
+    align: 'center',
+  },
+  {
+    name: '负责人',
+    code: 'fuzeren',
+    align: 'center',
+    width: 70,
+  },
+  {
+    name: '操作',
+    code: 'operationDel',
+    align: 'center',
+    width: 80,
+  },
+];

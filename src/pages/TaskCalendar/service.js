@@ -268,7 +268,7 @@ export async function getTableData(params) {
 }
 export async function getTaskListApi() {
   const list = [];
-  for (let index = 0; index < 1000; index++) {
+  for (let index = 0; index < 20; index++) {
     list.push({
       id: `${5 + index}`,
       date: '05/01-05/10',
