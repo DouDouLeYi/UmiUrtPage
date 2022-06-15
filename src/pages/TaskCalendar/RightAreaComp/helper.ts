@@ -4,6 +4,7 @@ export interface Iprops {
 
 export interface taskInfoType {
   list?: any[];
+  pageNum?: number;
   errMsg?: string;
 }
 export interface RecordType {
