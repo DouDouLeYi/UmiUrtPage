@@ -106,7 +106,7 @@ class Photovoltaic extends React.Component {
         isOpen: deptObj[selectDeptKeys[0]]
           ? deptObj[selectDeptKeys[0]]?.isOpen
           : currency?.deptObj[selectDeptKeys[0]]?.isOpen,
-        projectType: selectDeptObj[d]?.projectType || '',
+        projectType: selectDeptObj[0]?.projectType || '',
       };
     }
     return _deptObj;
@@ -153,14 +153,28 @@ class Photovoltaic extends React.Component {
         currentPage: 1,
       });
     } else {
-      res = await currency?.getDeptList({
-        deptNumList: Object.keys(selectDeptObj),
-        thirdClassList: [obj?.assetType],
-        menuCode,
-        size: this.size,
-        currentPage: 1,
-        modularCode: 'assetMatrix',
-      });
+      res = await currency?.getDeptList(
+        {
+          deptNumList: Object.keys(selectDeptObj),
+          thirdClassList: [obj?.assetType],
+          menuCode,
+          size: this.size,
+          currentPage: 1,
+          modularCode: 'assetMatrix',
+        },
+        false,
+        [
+          { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
+          { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
+          {
+            label: 'Production_day',
+            name: '总日发电量',
+            unitName: '万kWh',
+            divisor: 10000,
+            toFixed: 10000,
+          },
+        ],
+      );
     }
     this.handleTab();
     cache.clearAll();
@@ -208,15 +222,29 @@ class Photovoltaic extends React.Component {
         currentPage: 1,
       });
     } else {
-      res = await currency?.getDeptList({
-        stateList: [...Object.keys(obj || {})],
-        deptNumList: Object.keys(selectDeptObj),
-        thirdClassList: [partsObj?.assetType],
-        menuCode,
-        size: this.size,
-        currentPage: 1,
-        modularCode: 'assetMatrix',
-      });
+      res = await currency?.getDeptList(
+        {
+          stateList: [...Object.keys(obj || {})],
+          deptNumList: Object.keys(selectDeptObj),
+          thirdClassList: [partsObj?.assetType],
+          menuCode,
+          size: this.size,
+          currentPage: 1,
+          modularCode: 'assetMatrix',
+        },
+        false,
+        [
+          { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
+          { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
+          {
+            label: 'Production_day',
+            name: '总日发电量',
+            unitName: '万kWh',
+            divisor: 10000,
+            toFixed: 10000,
+          },
+        ],
+      );
     }
     cache.clearAll();
     this.handleTab();
@@ -515,7 +543,10 @@ class Photovoltaic extends React.Component {
         <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
           {({ measure, registerChild }) => (
             <div ref={registerChild} style={style} onLoad={measure}>
-              {Object.keys(selectDeptObj)?.length <= 1 ? null : this.renderDeptHeader(deptInfo)}
+              {Object.keys(selectDeptObj)?.length <= 1 &&
+              Object.values(selectDeptObj)[0]?.projectType === '风电'
+                ? null
+                : this.renderDeptHeader(deptInfo)}
               <div className={styles.pds_list}>
                 {deptInfo?.isOpen ? (
                   activeParts?.code === 'E02L1' ? (

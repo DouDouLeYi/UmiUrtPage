@@ -22,6 +22,7 @@ import {
   ThemeContext,
   DEPT_CODE_ENUM,
   selectDeptMenuCodeModal,
+  TOTAL_CODE,
 } from './helper';
 import { clientMqtt, clearMqtt } from '@/pages/helper';
 import emitter from '#/utils/events';
@@ -255,6 +256,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           modularCode: 'assetMatrix',
         },
         bool,
+        TOTAL_CODE[menuCode],
       );
     }
     await this.setOptionChoice(true);

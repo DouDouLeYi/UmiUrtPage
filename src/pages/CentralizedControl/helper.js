@@ -380,4 +380,30 @@ export const ALERT_SHOW_ENUM = [
   },
 ];
 
+export const TOTAL_CODE = {
+  StationMonitor: [
+    { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
+    { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
+    { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
+    {
+      label: 'Production_day',
+      name: '日发电量',
+      unitName: '万kWh',
+      divisor: 10000,
+      toFixed: 10000,
+    },
+  ],
+  CenterMonitor: [
+    { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
+    { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
+    {
+      label: 'Production_day',
+      name: '总日发电量',
+      unitName: '万kWh',
+      divisor: 10000,
+      toFixed: 10000,
+    },
+  ],
+};
+
 export const modalInfo = { title: '告警', type: 'realTime' };

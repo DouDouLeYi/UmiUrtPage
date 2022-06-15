@@ -112,7 +112,13 @@ class Currency {
       { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
       { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
       { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
-      { label: 'power_day', name: '日发电量', unitName: '万kWh', divisor: 10000, toFixed: 10000 },
+      {
+        label: 'Production_day',
+        name: '日发电量',
+        unitName: '万kWh',
+        divisor: 10000,
+        toFixed: 10000,
+      },
     ],
   ) => {
     const { merge = false, ...rest } = params;
@@ -430,20 +436,33 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
     case 'assetMessage': // 其他状态信息
       res?.forEach((n) => {
         const { assetNum = '', deptNum = '', label = '', value = '' } = n;
-        if (assetNum && this.assetObj[assetNum]) {
+        const msgAssetObj = this.assetObj[assetNum];
+        if (assetNum && msgAssetObj) {
           if (
-            this.assetObj[assetNum]?.jiDianXianLu &&
+            msgAssetObj?.jiDianXianLu &&
             this.jiDianXianLu?.filter((j) => j?.label === label)?.length
           ) {
-            this.deptObj[this.assetObj[assetNum]?.deptNum].line[
-              this.assetObj[assetNum]?.jiDianXianLu
-            ].theSum[label].sum -= this.assetObj[assetNum][label];
-            this.deptObj[this.assetObj[assetNum]?.deptNum].line[
-              this.assetObj[assetNum]?.jiDianXianLu
-            ].theSum[label].sum += Number(value || 0);
+            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum -=
+              msgAssetObj[label] /
+              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
+            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum +=
+              Number(value || 0) /
+              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
           }
-          this.assetObj[assetNum][label] = value || '';
-          if (label === 'status') this.assetObj[assetNum].statusDesc = n?.description || '';
+          if (label === 'status' && value !== msgAssetObj?.status) {
+            // if(this.deptObj[msgAssetObj?.deptNum].children?.includes[assetNum]){
+            //   this.deptObj[msgAssetObj?.deptNum].children = this.deptObj[msgAssetObj?.deptNum].children?.filter(dc => dc !== assetNum);
+            // } else {
+            //   this.deptObj[msgAssetObj?.deptNum].children.push(assetNum);
+            // }
+            // if(this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.includes[assetNum]){
+            //   this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children = this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.filter(dc => dc !== assetNum);
+            // } else {
+            //   this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children.push(assetNum);
+            // }
+            this.assetObj[assetNum].statusDesc = n?.description || '';
+            this.assetObj[assetNum][label] = value || '';
+          }
         } else if (deptNum && this.deptObj[deptNum]) {
           if (!this.deptObj[deptNum].deptTotalObj[label]) return;
           // 场站
