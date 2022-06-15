@@ -22,7 +22,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
     filterList: {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
-      [OPERATION_TYPE.DIAGRAM]: ['tianrun', 'dianqi', 'dianwang', 'process'], //'basis'
+      [OPERATION_TYPE.DIAGRAM]: ['tianrun', 'basis', 'dianqi', 'dianwang', 'process'], //'basis'
     },
   });
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
