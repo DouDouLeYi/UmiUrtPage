@@ -208,12 +208,12 @@ export default [
                 readOnly: true,
                 hiddeName: 'device',
                 noColon: true,
-                suffixObj: {
-                  icon: 'CaretDownOutlined',
-                  styles: {
-                    color: '#ACB1C1',
-                  },
-                },
+                // suffixObj: {
+                //   icon: 'CaretDownOutlined',
+                //   styles: {
+                //     color: '#ACB1C1',
+                //   },
+                // },
               },
               otherParams: {
                 showModal: customObj,

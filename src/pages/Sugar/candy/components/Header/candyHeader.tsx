@@ -44,10 +44,7 @@ export default function CandyHeader(props: IHeaderProps) {
       <div className={styles.header_candy_left}>
         <a
           style={{ color: '#000000' }}
-          className={classnames(
-            styles.header_candy_left_text,
-            isHasPen ? styles.header_candy_left_active : '',
-          )}
+          className={classnames(styles.header_left_text, isHasPen ? styles.header_left_active : '')}
           onClick={handleSave}
         >
           保存

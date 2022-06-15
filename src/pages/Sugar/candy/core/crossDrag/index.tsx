@@ -107,7 +107,7 @@ async function resolveDrop(
   if (trPen.data.isOverall === true) {
     config.onCreatGlobalItem(trPen);
   }
-  3; //@ts-ignore
+  //@ts-ignore
   canvas?.addPen(trPen);
 }
 
@@ -468,8 +468,9 @@ function movePen(pens: AssemblyItemProps[], x: number, y: number) {
   const maxY = Math.max(...pens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
   const cutomWidth = maxX - minX; // 计算组件宽度
   const cutomHeight = maxY - minY; // 计算组件高度
-  const xOffset = minX - x; // 计算组件X轴偏移量
-  const yOffset = minY - y; // 计算组件Y轴偏移量
+  const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
+  const xOffset = conter.x - x; // 计算组件X轴偏移量
+  const yOffset = conter.y - y; // 计算组件Y轴偏移量
 
   const newPen = pens.map((o) => {
     delete o.id;
@@ -477,8 +478,8 @@ function movePen(pens: AssemblyItemProps[], x: number, y: number) {
       ...o,
       width: o.width * config.currentScale,
       height: o.height * config.currentScale,
-      x: (o.x - xOffset) * config.currentScale - (cutomWidth * config.currentScale) / 2,
-      y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
+      x: o.x - xOffset + (o.x - minX) * (config.currentScale - 1),
+      y: o.y - yOffset + (o.y - minY) * (config.currentScale - 1),
     };
   });
   //@ts-ignore
