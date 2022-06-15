@@ -266,7 +266,7 @@ export async function getTableData(params) {
     }, 1000);
   });
 }
-export async function getTaskListApi() {
+export async function getTaskListApi(params) {
   const list = [];
   for (let index = 0; index < 20; index++) {
     list.push({
@@ -280,6 +280,21 @@ export async function getTaskListApi() {
       fuzeren: '张三',
       overDate: true,
     });
+  }
+  if (params) {
+    for (let index = 0; index < 20; index++) {
+      list.push({
+        id: `${26 + index}`,
+        date: '05/01-05/10',
+        rateName: '负荷侧京津区域',
+        intervalTime: '新希望养猪场分布式光伏',
+        electricityPrice: '月度巡检',
+        type: '故障',
+        status: '到达现场',
+        fuzeren: '张三',
+        overDate: true,
+      });
+    }
   }
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -335,6 +350,6 @@ export async function getTaskListApi() {
         result: 'OK',
         message: '请求正常',
       });
-    }, 500);
+    }, 1000);
   });
 }

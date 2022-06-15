@@ -20,17 +20,20 @@
       color: #18a0fb;
     }
   }
+
   .viewTable {
     flex: 1 0 auto;
     width: 100%;
     height: 0;
     overflow-y: hidden;
     .table_list {
-      height: 100%;
+      height: fit-content;
+      max-height: 100%;
+      overflow: overlay;
       background: #222629;
       border: 1px solid #4e5154;
-      border-right: none;
-      border-radius: 5px 11px 11px 5px;
+      border-radius: 5px;
+      // position: relative;
       .oneCell {
         display: flex;
         align-items: center;
@@ -55,12 +58,22 @@
       :global {
         .art-table-cell {
           padding: 0;
-          border: 1px solid #4e5154;
-          border-top: none;
-          border-right: none;
+          border-left: 1px solid #4e5154;
         }
-        .art-table-cell:last-child {
-          border-right: 1px solid #4e5154 !important;
+        .art-table-row:first-child {
+          .art-table-cell {
+            border-bottom: none !important;
+          }
+        }
+        .art-table-row:nth-child(2) {
+          .art-table-cell {
+            border-top: 1px solid #4e5154;
+          }
+        }
+        .art-table-row {
+          .art-table-cell:first-child {
+            border-left: none;
+          }
         }
         .art-table-cell,
         .art-table-row,
@@ -69,7 +82,6 @@
         }
         .art-table {
           .art-table-header {
-            border-radius: 5px 5px 0 0 !important;
             .art-table-header-cell {
               box-sizing: border-box;
               border-left: 1px solid #4e5154 !important;
@@ -78,31 +90,27 @@
               border-left: none !important;
             }
           }
-          .art-table-body {
-            .art-table-row:last-child {
-              .art-table-cell:first-child {
-                border-radius: 0 0 0 5px !important;
-              }
-              .art-table-cell:last-child {
-                border-radius: 0 0 5px 0 !important;
-              }
-            }
-          }
         }
         .art-table-header-row,
         .art-table-header-cell {
           padding: 5px;
           background-color: #383c3e !important;
         }
-        .art-table-header-cell:last-child {
-          border-right: 1px solid #4e5154 !important;
-        }
         tr:not(.no-hover):hover > td {
           background: rgba(24, 160, 251, 0.1) !important;
         }
       }
     }
+    .noData {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 29px;
+      padding: 5px 0;
+    }
   }
+
   .otherInfo {
     width: 100%;
     height: 320px;

@@ -8,32 +8,36 @@ import { PlusCircleOutlined, ExclamationCircleOutlined, CloseOutlined } from '#/
 import { HttpCode } from '#/utils/contacts';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
-import type { RecordType } from './helper';
+import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, taskInfoType } from './helper';
 import styles from './index.less';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
-  const [taskListInfo, setTaskListInfo] = useState<taskInfoType>();
-  const [clickInfo, setClickInfo] = useState<{ id: string; clomn: string } | null>(null);
+  const [taskListInfo, setTaskListInfo] = useState<taskInfoType>({
+    list: [],
+    errMsg: '',
+  });
+  const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
+  const [testLoading, setTestLoading] = useState<boolean>(false);
   useEffect(() => {
     getTaskList();
   }, [filterObj]);
 
-  // useEffect(() => {
-  //   document.getElementsByClassName('view_table')[0].addEventListener('scroll', onScrollEvent);
-  // }, []);
+  useEffect(() => {
+    window.addEventListener('scroll', onScrollEvent, true);
+  }, []);
 
-  const clickTable = (id: string, clomn: string) => {
-    setClickInfo({ id, clomn });
+  const clickTable = (id: string, clomn: string, title: string) => {
+    setClickInfo({ id, clomn, title });
   };
-  const getTaskList = async () => {
-    setTaskListInfo({ loading: true });
-    const res: any = await getTaskListApi();
+  const getTaskList = async (params?: any) => {
+    const res: any = await getTaskListApi(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setTaskListInfo({ loading: false, list: res?.data ?? [] });
+      setTaskListInfo({ list: res?.data ?? [] });
     } else {
-      setTaskListInfo({ loading: false, errMsg: res?.message || '请求失败' });
+      setTaskListInfo({ errMsg: res?.message || '请求失败' });
     }
+    setTestLoading(false);
   };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
@@ -50,7 +54,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
                 clickInfo?.clomn === item.code &&
                 styles.oneCellClixck
               }`}
-              onClick={() => clickTable(record.id, item.code)}
+              onClick={() => clickTable(record.id, item.code, value)}
             >
               <span style={{ color: '#18A0FB' }}>{value}</span>
             </div>
@@ -114,17 +118,14 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
         return item;
     }
   });
-  // const onScrollEvent = (e) => {
-  //   console.log(e);
-  // };
-  function _renderComp() {
-    if (taskListInfo?.loading) {
-      return (
-        <div className={styles.taskLoading}>
-          <Spin />
-        </div>
-      );
+  const onScrollEvent = (e) => {
+    const node = document.getElementsByClassName('view_table')[0];
+    if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
+      setTestLoading(true);
+      getTaskList(2);
     }
+  };
+  function _renderComp() {
     return (
       <>
         <div className={styles.header}>
@@ -138,14 +139,29 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
           <AntdBaseTable
             columns={tableColumns}
             primaryKey={'id '}
+            emptyCellHeight={500}
             defaultColumnWidth={100}
             className={`${styles.table_list} dark view_table`}
             dataSource={taskListInfo?.list ?? []}
             pagination={false}
-            //useVirtual={true}
+            useVirtual={true}
             style={{ overflow: 'auto' }}
             components={{
               Row: ({ row, rowIndex, trProps }) => {
+                // @ts-ignore
+                const lastData = taskListInfo.list?.length - 1;
+                if (lastData === rowIndex && testLoading) {
+                  return (
+                    <>
+                      <tr {...trProps} data-tr-key={row.status} />.
+                      <tr>
+                        <td className={styles.noData}>
+                          <Spin />
+                        </td>
+                      </tr>
+                    </>
+                  );
+                }
                 return <tr {...trProps} data-tr-key={row.status} />;
               },
             }}
@@ -154,7 +170,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
         {clickInfo?.id ? (
           <div className={styles.otherInfo}>
             <div className={styles.otherInfo_header}>
-              <div className={styles.title}>title</div>
+              <div className={styles.title}>{clickInfo?.title}</div>
               <CloseOutlined
                 style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
                 onClick={() => setClickInfo(null)}

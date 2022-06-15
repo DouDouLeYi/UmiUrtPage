@@ -4,7 +4,6 @@ export interface Iprops {
 
 export interface taskInfoType {
   list?: any[];
-  loading: boolean;
   errMsg?: string;
 }
 export interface RecordType {
@@ -22,7 +21,11 @@ export interface RecordType {
   rowIndex: number;
   tdProps?: object;
 }
-
+export interface clickInfoType {
+  id: string;
+  clomn: string;
+  title: string;
+}
 export const TYPE_COLOR: {
   type: '缺陷' | '普通' | '故障' | '巡检';
   bgColor: string;
