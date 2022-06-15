@@ -44,7 +44,7 @@ const monthOptionList = (count: number) => {
   _.forEach(monthList, (_, index) => {
     const obj: any = {};
     Object.assign(obj, {
-      key: Number(index + 1),
+      key: Number(index),
       title: `${index + 1}月`,
     });
     monthList[index] = obj;

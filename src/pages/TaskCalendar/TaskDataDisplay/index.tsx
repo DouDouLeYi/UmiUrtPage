@@ -15,8 +15,8 @@ const TaskDataDisplay: React.FunctionComponent<IAppProps> = (props) => {
   const { filterObj, taskList, onSelectChange, calendarObj } = props;
   return (
     <section className={styles.contenwrap}>
-      <LeftAreaComp taskList={taskList} onSelectChange={onSelectChange} calendarObj={calendarObj} />
-      <RightAreaComp filterObj={filterObj} />
+      <LeftAreaComp taskList={taskList} onSelectChange={onSelectChange} />
+      <RightAreaComp filterObj={filterObj} calendarObj={calendarObj} />
     </section>
   );
 };
