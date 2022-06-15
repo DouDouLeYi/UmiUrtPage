@@ -175,7 +175,7 @@ const Side = () => {
   };
 
   const renderSideCom = (m = '') => {
-    const slide = state.sideCodeModalData[state.activeDeptType][m] || {},
+    const slide = state.sideCodeModalData[tDeptType][m] || {},
       Com = slide?.Com || null;
     return (
       <div className={styles.container_slide} key={m}>
@@ -185,6 +185,7 @@ const Side = () => {
             <Com
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
+              {...otherObj}
               ref={ComRef}
             />
           ) : null}
