@@ -324,9 +324,13 @@ class Currency {
             statusObj[t?.status] = { ...t };
             count += t?.count || 0;
           });
-          this.statusObj[d?.deptNum][s?.assetType] = { ...s, statusObj, count };
+          this.statusObj[d?.deptNum][s?.assetType] = {
+            ...s,
+            statusObj: _.cloneDeep(statusObj),
+            count,
+          };
           if (!this.statusObj.all[s?.assetType])
-            this.statusObj.all[s?.assetType] = { ...s, statusObj, count };
+            this.statusObj.all[s?.assetType] = { ...s, statusObj: _.cloneDeep(statusObj), count };
           else {
             s?.stateData?.forEach((t) => {
               this.statusObj.all[s?.assetType].statusObj[t?.status].count += t?.count || 0;

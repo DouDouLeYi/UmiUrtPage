@@ -550,6 +550,7 @@ class Photovoltaic extends React.Component {
       deptObj = {},
       deptNumList = [],
       sizeCount = 0,
+      isScrollLoading,
     } = this.state;
     if (contentLoading) return <SpinLoading />;
     if (!Object.keys(assetObj || {})?.length || !Object.keys(deptObj || {})?.length)
@@ -570,7 +571,7 @@ class Photovoltaic extends React.Component {
             rowCount={deptNumList?.length}
             rowRenderer={this.renderDept.bind(this)}
             onScroll={(obj) => {
-              if (this.currentPage >= Math.ceil(sizeCount / this.size)) return;
+              if (this.currentPage >= Math.ceil(sizeCount / this.size) || isScrollLoading) return;
               if (obj?.scrollTop + obj?.clientHeight >= obj?.scrollHeight) {
                 this.setState(
                   {
