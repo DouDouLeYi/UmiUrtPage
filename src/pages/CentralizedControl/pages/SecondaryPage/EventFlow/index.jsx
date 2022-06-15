@@ -123,6 +123,7 @@ export default class EventFlow extends React.Component {
 
   mqttUnubscribe = () => {
     clearMqtt({ list: this._MQTT_CLIENT_, prefix: this._quad_ });
+    this._MQTT_CLIENT_ = [];
   };
 
   setPartsInfo = (unit = false) => {

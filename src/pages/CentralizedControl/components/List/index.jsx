@@ -59,7 +59,7 @@ class List extends React.Component {
         : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
     };
-    // this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
+    this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
 
   async shouldComponentUpdate(nextProps, nextState) {
@@ -68,13 +68,14 @@ class List extends React.Component {
       nextState.spinLoading = true;
       await this.getDeptMqttData();
       await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+      this.MQTTList = [];
       this.monitorMqttChange();
     }
     return true;
   }
 
   async componentDidMount() {
-    // emitter.on('onDeptDatas', this._getListMqttDataSide);
+    emitter.on('onDeptDatas', this._getListMqttDataSide);
     if (!this.props?.responseData) {
       await this.getDeptMqttData();
     }
@@ -119,7 +120,7 @@ class List extends React.Component {
   componentWillUnmount() {
     mqttCentre.unsubscribeReconnect(`${this.prefix}Reconnect`);
     clearMqtt({ list: this.MQTTList, prefix: this.prefix });
-    // emitter.off('onDeptDatas', this._getListMqttDataSide);
+    emitter.off('onDeptDatas', this._getListMqttDataSide);
   }
 
   monitorMqttChange = () => {
@@ -205,21 +206,21 @@ class List extends React.Component {
     }, 500);
   };
 
-  // getListMqttDataSide = () => {
-  //   let obj = this.props?.activeAsset?.assetNum
-  //     ? this.props?.activeAsset
-  //     : currency?.activeAsset || {};
-  //   if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
-  //   this.setState(
-  //     {
-  //       activeAsset: obj,
-  //       spinLoading: true,
-  //     },
-  //     () => {
-  //       this.getDeptMqttData();
-  //     },
-  //   );
-  // };
+  getListMqttDataSide = () => {
+    let obj = this.props?.activeAsset?.assetNum
+      ? this.props?.activeAsset
+      : currency?.activeAsset || {};
+    if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
+    this.setState(
+      {
+        activeAsset: obj,
+        spinLoading: true,
+      },
+      () => {
+        this.getDeptMqttData();
+      },
+    );
+  };
 
   getDeptMqttData = () => {
     let deptNumList = [];
@@ -364,7 +365,7 @@ class List extends React.Component {
             ) : null}
             {slide?.label === DEPT_CODE_ENUM.status
               ? slide?.realState || ''
-              : Math.floor(slide?.value * 100) / 100 || '--'}
+              : Math.floor(slide?.value * 100) / 100 || slide?.value || '--'}
           </span>
         ) : null}
       </>
@@ -410,7 +411,7 @@ class List extends React.Component {
           <div className={styles[styleName]} style={{ flexDirection: flex }}>
             {this.renderSlide({
               display: 1,
-              name: '电厂个数',
+              name: '场站个数',
               unitName: '个',
               value: deptList?.length || 0,
             })}

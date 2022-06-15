@@ -95,6 +95,7 @@ class Echarts extends React.Component {
       nextState.activeTabs = {};
       await this.getLoadCures();
       await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+      this.MQTTList = [];
       this.monitorMqttChange();
     }
     return true;

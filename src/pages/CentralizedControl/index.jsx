@@ -108,6 +108,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   monitorMqttChange = () => {
     clearMqtt({ list: this.MQTTList, prefix: this.prefix });
+    this.MQTTList = [];
     const { selectDeptObj = {} } = this.state;
     const { menuCode = '' } = this.props;
     Object.keys(selectDeptObj || {})?.forEach((s) => {
