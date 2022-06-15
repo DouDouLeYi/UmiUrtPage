@@ -67,6 +67,7 @@ class Echarts extends React.Component {
   loadCureData = {};
   loadCureTabs = {};
   loadCureTabsMqtt = false;
+  loadCureDataMqtt = false;
   prefix = 'echarts';
   MQTTList = [];
   projectDeptCount = {}; // 按照类型分场的个数
@@ -323,58 +324,59 @@ class Echarts extends React.Component {
     } else if (topic === 'loadCurve') {
       let list = [];
       res?.forEach((r) => {
-        list.push(r?.deptNum || r?.assetNum);
+        if (this.loadCureData[r?.deptNum || r?.assetNum]) list.push(r?.deptNum || r?.assetNum);
       });
-      if (!list?.includes(deptN)) return;
-
+      if (!list?.length) return;
       res?.forEach((r) => {
         const deptSlide = selectDeptObj[r?.deptNum] || {};
         if (
           Object.keys(deptSlide)?.length &&
-          _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label]
+          this.loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label]
         ) {
           if (
-            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[r?.title]
+            this.loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
+              r?.title
+            ]
           ) {
-            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
+            this.loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
               r?.title
             ].value += Number(r?.value || 0);
           } else {
-            _loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj = {
-              [r?.title]: { title: r?.title || '', value: Number(r?.value || 0) },
-            };
+            this.loadCureData[projectTypeCodeModal[deptSlide?.projectType]][r?.label].listObj[
+              r?.title
+            ] = { title: r?.title || '', value: Number(r?.value || 0) };
           }
         }
         if (
-          _loadCureData[r?.deptNum || r?.assetNum] &&
-          _loadCureData[r?.deptNum || r?.assetNum][r?.label]
+          this.loadCureData[r?.deptNum || r?.assetNum] &&
+          this.loadCureData[r?.deptNum || r?.assetNum][r?.label]
         )
-          _loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
+          this.loadCureData[r?.deptNum || r?.assetNum][r?.label].listObj[r?.title] = {
             title: r?.title || '',
             value: Number(r?.value || 0),
           };
       });
-      Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
-        this.averageList?.forEach((al) => {
-          Object.keys(_loadCureData[pc][al]?.listObj || {})?.forEach((lv) => {
-            _loadCureData[pc][al].listObj[lv].value =
-              Math.floor(
-                (_loadCureData[pc][al]?.listObj[lv].value / this.projectDeptCount[pc] || 1) * 100,
-              ) / 100;
+      if (this.loadCureDataMqtt) return;
+      this.loadCureDataMqtt = true;
+      this.loadCureDataTimer = setTimeout(() => {
+        Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
+          this.averageList?.forEach((al) => {
+            if (this.loadCureData[pc][al]) {
+              const _listKeyList = Object.keys(this.loadCureData[pc][al]?.listObj || {});
+              this.loadCureData[pc][al].listObj[_listKeyList[_listKeyList?.length - 1]].value =
+                Math.floor(
+                  (this.loadCureData[pc][al]?.listObj[_listKeyList[_listKeyList?.length - 1]]
+                    .value / this.projectDeptCount[pc] || 1) * 100,
+                ) / 100;
+            }
           });
         });
-      });
-      let stateLoadCureData = {};
-      Object.keys(_loadCureData || {})?.forEach((l) => {
-        stateLoadCureData[l] = {};
-        Object.keys(_loadCureData[l])?.forEach((ls) => {
-          if (!activeTabs[_loadCureData[l]?.curveStyle?.color])
-            stateLoadCureData[l][ls] = { ...(_loadCureData[l][ls] || {}) };
-        });
-      });
 
-      this.loadCureData = stateLoadCureData;
-      this.setOption(stateLoadCureData[deptN] || {});
+        this.setOption(this.loadCureData[deptN] || {});
+        this.loadCureDataMqtt = false;
+        clearTimeout(this.loadCureDataTimer);
+        this.loadCureDataTimer = null;
+      }, 10000);
     }
   };
 
