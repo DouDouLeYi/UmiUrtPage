@@ -73,6 +73,13 @@ const Side = () => {
       sideCodeModalData,
     });
   }, [contextValue?.optionPageInfo]);
+  let otherObj = {};
+  let tDeptType = state.activeDeptType;
+  const selectList = Object.values(contextValue?.selectDeptObj ?? {});
+  if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
+    tDeptType = 'StationMonitor';
+    otherObj.menuCode = 'StationMonitor';
+  }
 
   useEffect(() => {
     emitter.on('visualMapData', getSideVisualMapData);
@@ -85,10 +92,10 @@ const Side = () => {
 
   const headerClick = (slide = {}) => {
     let obj = {};
-    if (sideCodeModal[state.activeDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX]) {
+    if (sideCodeModal[tDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX]) {
       obj = {
         [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: {
-          ...sideCodeModal[state.activeDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX],
+          ...sideCodeModal[tDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX],
           Com: SideCzxx,
         },
       };
@@ -99,11 +106,12 @@ const Side = () => {
         closeIcon: ImageRes.close,
         type: '',
         ...contextValue,
-        style: SecondPagesCodeStyleModal[state.activeDeptType]?.style || {},
+        style: SecondPagesCodeStyleModal[tDeptType]?.style || {},
         activeTab: { ...slide, ...(slide?.key === SIDE_CODE_ENUM.ENUM_SIDE_CZXX ? obj?.czxx : {}) },
-        tabs: { ...(sideCodeModal[state.activeDeptType] || {}), ...obj },
+        tabs: { ...(sideCodeModal[tDeptType] || {}), ...obj },
         activeAsset: currency?.activeAsset || {},
         activeProjectType: { ...(state.activeProject || {}) },
+        ...otherObj,
       },
       currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
         ? SecondPagesCodeStyleModal?.StationMonitor?.Com
@@ -187,9 +195,7 @@ const Side = () => {
   // eslint-disable-next-line no-console
   return (
     <div className={styles.container}>
-      {Object.keys(state.sideCodeModalData[state.activeDeptType] || {})?.map((m) =>
-        renderSideCom(m),
-      )}
+      {Object.keys(state.sideCodeModalData[tDeptType] || {})?.map((m) => renderSideCom(m))}
     </div>
   );
 };

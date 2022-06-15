@@ -60,7 +60,7 @@ export const columns = [
   },
   {
     title: '日发电量',
-    key: 'power_day',
+    key: 'Production_day',
     unit: 'kWh',
   },
 ];

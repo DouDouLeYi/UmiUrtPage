@@ -174,7 +174,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
       <SwitchDept
         deptOptionTabs={deptOptionTabs}
         isChoice={isChoice}
-        isMultiple={selectDeptMenuCodeModal.checkbox?.includes(this.props?.menuCode)}
+        isMultiple={false}
         isAll={selectDeptMenuCodeModal.all?.includes(this.props?.menuCode)}
         deptList={deptList}
         optionPageInfo={optionPageInfo}

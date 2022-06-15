@@ -52,12 +52,15 @@ export const getOptions = function (obj = {}) {
     seriesData.push({
       ...seriesOpt,
       name: val?.name || '',
-      data: Object.values(val?.listObj || {})?.map((bal) => {
-        let nameStr = isTRDate(Number(bal.title))
-          ? moment(Number(bal.title)).format(TIME_FORMAT)
-          : bal.title;
-        return { name: nameStr, value: [nameStr, bal.value] };
-      }),
+      data: Object.keys(val?.listObj || {})
+        .sort()
+        ?.map((balKey) => {
+          const bal = val?.listObj[balKey];
+          let nameStr = isTRDate(Number(bal.title))
+            ? moment(Number(bal.title)).format(TIME_FORMAT)
+            : bal.title;
+          return { name: nameStr, value: [nameStr, bal.value] };
+        }),
       ...(val?.curveStyle || {}),
     });
   });
@@ -170,12 +173,14 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
     seriesData.push({
       ...seriesOpt,
       name: val?.name || '',
-      data: Object.values(val?.listObj || {})?.map((bal) => {
-        let nameStr = isTRDate(Number(bal.title))
-          ? moment(Number(bal.title)).format(TIME_FORMAT)
-          : bal.title;
-        return { name: nameStr, value: [nameStr, bal.value] };
-      }),
+      data: Object.values(val?.listObj || {})
+        .sort()
+        ?.map((bal) => {
+          let nameStr = isTRDate(Number(bal.title))
+            ? moment(Number(bal.title)).format(TIME_FORMAT)
+            : bal.title;
+          return { name: nameStr, value: [nameStr, bal.value] };
+        }),
       ...(val?.curveStyle || {}),
     });
   });
