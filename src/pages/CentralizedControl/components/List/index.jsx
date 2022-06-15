@@ -366,6 +366,8 @@ class List extends React.Component {
             ) : null}
             {slide?.label === DEPT_CODE_ENUM.status
               ? slide?.realState || ''
+              : isNaN(slide?.value)
+              ? slide?.value || ''
               : Math.floor(slide?.value * 100) / 100 || '--'}
           </span>
         ) : null}
