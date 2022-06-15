@@ -1,6 +1,6 @@
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { s8 } from '@topology/core';
-import { CaretDownOutlined } from '@ant-design/icons';
+
 const emitId = s8();
 const customObj = {
   column: [
@@ -163,7 +163,7 @@ export default [
               type: 'radio',
               label: '',
               otherAttribute: {
-                emitId: 'radioEmitid',
+                emitId: 'radio_link_emitid',
               },
               options: [
                 {
@@ -187,7 +187,7 @@ export default [
                   { whitespace: true, message: '设备名称只能输入文字或者特殊符号' },
                 ],
                 maxLength: 50,
-                emitId: 'radioEmitid',
+                emitId: 'radio_link_emitid',
                 hiddenValue: 2,
                 hiddeName: 'device',
                 noColon: true,
@@ -203,12 +203,17 @@ export default [
                 placeholder: '请选择关联组件',
                 rules: [{ required: true, message: '请选择关联组件' }],
                 size: 'small',
-                emitId: 'radioEmitid',
+                emitId: 'radio_link_emitid',
                 hiddenValue: 1,
                 readOnly: true,
                 hiddeName: 'device',
                 noColon: true,
-                suffix: <CaretDownOutlined style={{ color: '#ACB1C1' }} />,
+                suffixObj: {
+                  icon: 'CaretDownOutlined',
+                  styles: {
+                    color: '#ACB1C1',
+                  },
+                },
               },
               otherParams: {
                 showModal: customObj,
@@ -257,7 +262,7 @@ export default [
               otherAttribute: {
                 placeholder: '-',
                 rules: [{ required: false, message: '-' }],
-                emitId: 'radioEmitid',
+                emitId: 'radio_link_emitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
                 readOnly: true,

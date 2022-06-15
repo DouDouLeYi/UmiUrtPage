@@ -1,9 +1,11 @@
+import React from 'react';
 import { Input } from 'antd';
 import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/pages/Sugar/helper';
+import { CaretDownOutlined } from '@ant-design/icons';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -11,10 +13,23 @@ interface ImodalData {
 }
 
 const TRInput = (props: Iprops) => {
+  const [suffixIcon, setSuffixIcon] = React.useState<any>(null);
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
   const { otherAttribute = {}, label, otherParams } = props;
+  React.useEffect(() => {
+    if (otherAttribute?.suffixObj) {
+      setSuffixIcon(otherAttribute.suffixObj.icon);
+      switch (otherAttribute?.suffixObj.icon) {
+        case 'CaretDownOutlined':
+          setSuffixIcon(<CaretDownOutlined style={otherAttribute?.suffixObj?.styles ?? ''} />);
+          break;
+        default:
+          break;
+      }
+    }
+  }, [props]);
   const onShowModal = async () => {
     if (otherParams?.showModal === undefined) return;
     //@ts-ignore
@@ -59,6 +74,7 @@ const TRInput = (props: Iprops) => {
       if (o_) return o_;
     }
   };
+
   return (
     <BaseComponent {...props}>
       <Input
@@ -66,6 +82,7 @@ const TRInput = (props: Iprops) => {
         placeholder={`请输入${label}`}
         {...otherAttribute}
         onClick={onShowModal}
+        suffix={suffixIcon}
       />
     </BaseComponent>
   );

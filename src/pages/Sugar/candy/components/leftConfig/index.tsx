@@ -71,12 +71,13 @@ function Index(props: ILeftConfigProps) {
         isDraw: true,
       });
     } else if ([OPERATION_TYPE.DIAGRAM].includes(operationType)) {
-      const [res1, res2] = await Promise.all([
+      const [res, res1, res2] = await Promise.all([
         listCategories({ tableId: 18 }),
         listTagType(),
         getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
       ]);
       props.config.setTianrunObj({
+        assetList: res?.treeList ?? [],
         deviceId: res1?.data ?? [],
         tagName: res2?.data ?? [],
         isDraw: true,
