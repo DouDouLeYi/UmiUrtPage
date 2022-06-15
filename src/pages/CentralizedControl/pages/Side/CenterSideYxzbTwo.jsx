@@ -128,26 +128,28 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
 
   const setMqtt = (mqttData) => {
     //连接mqtt
+    let flag = false;
     _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
       _.forEach(dataList, (item) => {
         const _code = item?.code; //获取code
-        if (mapObj.get(deptNum)) {
-          const _index = _.findIndex(
-            mapObj.get(deptNum)?.dataList || [],
-            (_item) => _item.code === _code,
-          ); //获取mqtt推过来要更改的下标
+        const origData = mapObj.get(deptNum);
+        if (origData) {
+          const _index = _.findIndex(origData?.data || [], (_item) => _item.code === _code); //获取mqtt推过来要更改的下标
           if (_index < 0) return;
-          const arr = mapObj.get(deptNum).dataList;
+          const arr = mapObj.get(deptNum).data;
           state.countUnits[_code] =
             (state.countUnits[_code] || 0) * 1 -
             (arr[_index]?.val || 0) * 1 +
             (item?.value || 0) * 1;
           arr[_index].val = item?.value || '';
-          mapObj.set(deptNum, { dataList: [...arr] });
+          mapObj.set(deptNum, { ...origData, data: [...arr] });
+          flag = true;
         }
       });
     });
-    setMapObj(new window.Map([...mapObj]));
+    if (flag) {
+      setCountUnits();
+    }
   };
 
   const prefix = 'secondOperatingIndex',
