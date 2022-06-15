@@ -113,6 +113,7 @@ class TabsBase extends React.Component {
               activeTab={activeTab}
               activeChildAsset={activeChildAsset}
               menuCode={this.props?.menuCode || ''}
+              selectDept={this.props?.selectDeptObj || {}}
               style={{
                 position: 'absolute',
                 width: '64%',

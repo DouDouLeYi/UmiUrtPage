@@ -45,7 +45,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     prTendencyTotal: [],
     selectFlag: null,
     projectList: [],
-    activeProjectType: props?.activeProjectType || '',
+    activeProjectType: props?.activeProjectType || { name: '光伏', key: 'gf' },
     activeList: [],
   });
 
@@ -161,7 +161,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     cache.clearAll();
   };
 
-  const activeProjectTypeFun = (obj = {}) => {
+  const activeProjectTypeFun = (obj = { name: '光伏', key: 'gf' }) => {
     state.activeProjectType = obj;
     state.activeList = [].concat(
       [],
