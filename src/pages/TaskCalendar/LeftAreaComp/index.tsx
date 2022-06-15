@@ -6,22 +6,15 @@ import styles from './index.less';
 interface Iprops {
   taskList: any[];
   onSelectChange: (value: any) => void;
-  calendarObj: object;
 }
 const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
-  const { taskList, onSelectChange, calendarObj } = props;
+  const { taskList, onSelectChange } = props;
   const COMP_OBJ = {
-    canlender: {
+    calender: {
       rows: 16,
-      comp: () => (
-        <FullCalendar
-          taskList={taskList}
-          onSelectChange={onSelectChange}
-          calendarObj={calendarObj}
-        />
-      ),
+      comp: () => <FullCalendar taskList={taskList} onSelectChange={onSelectChange} />,
     },
-    tasktype: {
+    taskType: {
       rows: 6,
       comp: () => <TaskTypeTable taskList={taskList} />,
     },
@@ -31,9 +24,9 @@ const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
     return COMP_OBJ[flag].comp();
   }
   return (
-    <section className={styles.leftwrap}>
-      {_renderComp('canlender')}
-      <section className={styles.tasktypewrap}>{_renderComp('tasktype')}</section>
+    <section className={styles.leftWrap}>
+      {_renderComp('calender')}
+      <section className={styles.taskTypeWrap}>{_renderComp('taskType')}</section>
     </section>
   );
 };

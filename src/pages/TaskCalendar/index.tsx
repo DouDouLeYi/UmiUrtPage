@@ -3,13 +3,14 @@ import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
 import { getCalenderData, getTaskData } from './service';
-import TaskDataDisplay from './TaskDataDisplay';
 import { HttpCode } from '#/utils/contacts';
 import { Spin } from 'antd';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import _ from 'lodash';
 import message from '#/components/Message';
 import moment from 'moment';
+import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
+import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
@@ -20,16 +21,8 @@ const TaskCalendar: React.FunctionComponent = () => {
     tableData: [],
     initData: {},
     filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
-    calendarObj: {},
   });
-  const [calendarObj, setCalendarObj] = useSetState({
-    selectedValue: new Date(),
-    dateType: 'month',
-    yearValue: new Date().getFullYear(),
-    monthValue: new Date().getMonth() + 1,
-    dayValue: new Date().getDate(),
-    selectFlag: true,
-  });
+
   useEffect(() => {
     onInitFetchData();
   }, []);
@@ -48,17 +41,17 @@ const TaskCalendar: React.FunctionComponent = () => {
   }
   const onChangFilter = (obj) => {
     setState({
-      filterObj: obj,
+      filterObj: { ...state.filterObj, ...obj },
     });
   };
 
   useUpdateEffect(() => {
     if (state.initLoading) return;
     onFetchData();
-  }, [state.filterObj, calendarObj]);
+  }, [state.filterObj]);
 
   const onHandleFilter = () => {
-    const params = { ...state.filterObj, ...calendarObj };
+    const params = { ...state.filterObj };
     params.startTime = params.startTime.valueOf();
     params.endTime = params.endTime.valueOf();
     return params;
@@ -78,11 +71,6 @@ const TaskCalendar: React.FunctionComponent = () => {
       message.error(res?.message || '数据获取异常');
     }
   }
-
-  const _onSelectChange = (value: object) => {
-    setCalendarObj({ ...value });
-  };
-
   const _renderComp = () => {
     if (state.initLoading) {
       return <Spin spinning />;
@@ -90,7 +78,6 @@ const TaskCalendar: React.FunctionComponent = () => {
     if (state.errMes.length) {
       return <TRDefault message={state.errMes} />;
     }
-
     if (_.isEmpty(state.initData) && !state.initLoading) {
       return <TRDefault message={'暂无数据'} />;
     }
@@ -101,13 +88,10 @@ const TaskCalendar: React.FunctionComponent = () => {
           onChangeFilter={onChangFilter}
           initData={state.taskList}
         />
-        <TaskDataDisplay
-          filterObj={state.filterObj}
-          taskList={state.taskList ?? []}
-          tableData={state.tableData ?? []}
-          onSelectChange={_onSelectChange}
-          calendarObj={calendarObj}
-        />
+        <section className={styles.contentWrap}>
+          <LeftAreaComp taskList={state.taskList ?? []} onSelectChange={onChangFilter} />
+          <RightAreaComp filterObj={state.filterObj} calendarObj={state.filterObj} />
+        </section>
       </React.Fragment>
     );
   };
