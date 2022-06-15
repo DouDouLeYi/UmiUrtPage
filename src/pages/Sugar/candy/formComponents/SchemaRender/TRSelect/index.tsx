@@ -97,7 +97,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         placeholder={placeholder || `请选择${label}`}
         disabled={isView}
         filterOption={(input, option) => {
-          return (option?.label as string).toLowerCase().indexOf(input.toLowerCase()) >= 0;
+          return (
+            (option?.label as string)?.toLowerCase()?.indexOf?.(input?.toLowerCase() ?? '') >= 0
+          );
         }}
       >
         {selectData.map((item) => {

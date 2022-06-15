@@ -106,6 +106,10 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
       setIsDisabled(value);
     }
   };
+  const filterTreeNode = (inputValue, treeNode) => {
+    if (treeNode.title?.toLowerCase()?.indexOf?.(inputValue?.toLowerCase() ?? '') >= 0) return true;
+    return false;
+  };
 
   return (
     <div className={isView ? styles.dis_select : null}>
@@ -121,6 +125,7 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
         treeDefaultExpandAll
         onChange={_handleChange}
         allowClear={allowClear ?? true}
+        filterTreeNode={filterTreeNode}
       />
     </div>
   );

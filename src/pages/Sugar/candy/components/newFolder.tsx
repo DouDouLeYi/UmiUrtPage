@@ -91,7 +91,10 @@ function NewFolder(props: IProps & IFolder) {
             { whitespace: true, message: '该字段只能输入文字或者特殊符号' },
           ]}
         >
-          <Input maxLength={50} placeholder={'请输入内容'} />
+          <Input
+            maxLength={50}
+            placeholder={`请输入${props?.title ? props.title + '名称' : '内容'}`}
+          />
         </Form.Item>
       </Form>
     </Modal>
