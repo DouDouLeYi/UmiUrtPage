@@ -16,48 +16,55 @@ const { Option } = Select;
 interface IAppProps {
   taskList: any[];
   onSelectChange: (value: any) => void;
+  filterObj: object;
 }
 
 interface ICalendarProps {
-  selectedValue: any; // 选择年
+  startTime: any; // 选择年
   dateType: 'month' | 'year' | string;
   selectFlag: boolean;
+  selectFlagWithYear: boolean;
 }
 
 const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
-  const { taskList, onSelectChange } = props;
+  const { taskList, onSelectChange, filterObj } = props;
   const [state, setState] = useSetState<ICalendarProps>({
-    selectedValue: moment().startOf('day'),
+    // @ts-ignore
+    startTime: filterObj?.startTime,
     dateType: 'month',
     selectFlag: true,
+    selectFlagWithYear: true,
   });
 
   function _handleChangeType(type: string) {
     // 切换时请求
     if (type !== state.dateType) {
-      onSelectChange && onSelectChange({ ...state, dateType: type, selectFlag: true });
+      setState({ dateType: type, selectFlagWithYear: true, selectFlag: false });
+      onSelectChange && onSelectChange({ ...state, dateType: type });
     }
-  }
-
-  function _handleSelectChange(value: moment.Moment, type: string) {
-    // @ts-ignore
-    setState({ [type]: value, selectedValue: value });
-    onSelectChange({ ...state, selectedValue: value });
   }
 
   function dateFormat(date: moment.Moment, formatStr: string = 'YYYY-MM-DD') {
     return moment(date).format(formatStr);
   }
 
+  function _handleCalendarSelect(date: moment.Moment) {
+    if (_.isEqual(dateFormat(date), dateFormat(state.startTime))) {
+      setState({ selectFlag: !state.selectFlag });
+      onSelectChange &&
+        onSelectChange({ ...state, startTime: date, selectFlag: !state.selectFlag });
+    }
+  }
+
   function _handleCalendarChange(date: moment.Moment) {
     const paramsObj = {
       ...state,
-      selectedValue: date,
+      startTime: date,
     };
-    // 选中是否标识
-    if (_.isEqual(dateFormat(date), dateFormat(state.selectedValue))) {
-      Object.assign(paramsObj, { selectFlag: !state.selectFlag });
+    if (state.dateType === 'month') {
+      Object.assign(paramsObj, { selectFlag: true });
     } else {
+      // 年视图无反选功能
       Object.assign(paramsObj, { selectFlag: true });
     }
     setState(paramsObj);
@@ -101,7 +108,12 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   };
 
   const onPanelChange = (value: moment.Moment, mode: CalendarMode) => {
-    setState({ dateType: mode });
+    setState({ dateType: mode, startTime: value });
+    onSelectChange && onSelectChange({ ...state, dateType: mode, startTime: value });
+  };
+
+  const _handleSelect = () => {
+    setState({ selectFlag: false });
   };
 
   const _headerRender = ({ value, type, onChange, onTypeChange }) => {
@@ -120,13 +132,12 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
                   if (item.key === 'year') {
                     const now = value.clone().year(Number(newValueT));
                     onChange(now);
-                    _handleSelectChange(value, item.valueKey);
                   } else {
                     const newValue = value.clone();
                     newValue.month(parseInt(String(newValueT), 10));
                     onChange(newValue);
-                    _handleSelectChange(value, item.valueKey);
                   }
+                  _handleSelect();
                 }}
                 size="large"
                 style={{
@@ -169,17 +180,22 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   return (
     <section className={styles.calendarWrap}>
       <section
-        className={`${styles.fullCalendar} ${!state.selectFlag ? styles.calendarNotSelected : ''}`}
+        className={`${styles.fullCalendar} ${
+          (state.dateType === 'month' ? !state.selectFlag : !state.selectFlagWithYear)
+            ? styles.calendarNotSelected
+            : ''
+        }`}
       >
         <Calendar
           //@ts-ignore
-          mode={state.dateType}
-          onSelect={_handleCalendarChange}
+          // mode={state.dateType}
+          onChange={_handleCalendarChange}
           dateCellRender={_cellRender}
           monthCellRender={_cellRender}
           data-type={state.dateType}
           onPanelChange={onPanelChange}
           headerRender={_headerRender}
+          onSelect={_handleCalendarSelect}
         />
       </section>
       <section className={styles.footer}>

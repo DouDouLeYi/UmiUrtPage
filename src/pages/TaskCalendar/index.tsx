@@ -20,7 +20,11 @@ const TaskCalendar: React.FunctionComponent = () => {
     taskList: [],
     tableData: [],
     initData: {},
-    filterObj: { startTime: moment().startOf('day'), endTime: moment().endOf('day') },
+    filterObj: {
+      startTime: moment().startOf('day'),
+      endTime: moment().endOf('day'),
+      dateType: 'month',
+    },
   });
 
   useEffect(() => {
@@ -89,8 +93,12 @@ const TaskCalendar: React.FunctionComponent = () => {
           initData={state.taskList}
         />
         <section className={styles.contentWrap}>
-          <LeftAreaComp taskList={state.taskList ?? []} onSelectChange={onChangFilter} />
-          <RightAreaComp filterObj={state.filterObj} calendarObj={state.filterObj} />
+          <LeftAreaComp
+            taskList={state.taskList ?? []}
+            onSelectChange={onChangFilter}
+            filterObj={state.filterObj}
+          />
+          <RightAreaComp filterObj={state.filterObj} />
         </section>
       </React.Fragment>
     );
