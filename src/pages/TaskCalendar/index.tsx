@@ -3,13 +3,14 @@ import React, { useEffect } from 'react';
 import styles from './index.less';
 import SearchHeader from './SearchHeader';
 import { getCalenderData, getTaskData } from './service';
-import TaskDataDisplay from './TaskDataDisplay';
 import { HttpCode } from '#/utils/contacts';
 import { Spin } from 'antd';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import _ from 'lodash';
 import message from '#/components/Message';
 import moment from 'moment';
+import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
+import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
@@ -40,7 +41,7 @@ const TaskCalendar: React.FunctionComponent = () => {
   }
   const onChangFilter = (obj) => {
     setState({
-      filterObj: obj,
+      filterObj: { ...state.filterObj, ...obj },
     });
   };
 
@@ -70,11 +71,6 @@ const TaskCalendar: React.FunctionComponent = () => {
       message.error(res?.message || '数据获取异常');
     }
   }
-
-  const _onSelectChange = (value: object) => {
-    setState({ filterObj: { ...state.filterObj, ...value } });
-  };
-
   const _renderComp = () => {
     if (state.initLoading) {
       return <Spin spinning />;
@@ -82,7 +78,6 @@ const TaskCalendar: React.FunctionComponent = () => {
     if (state.errMes.length) {
       return <TRDefault message={state.errMes} />;
     }
-
     if (_.isEmpty(state.initData) && !state.initLoading) {
       return <TRDefault message={'暂无数据'} />;
     }
@@ -93,13 +88,10 @@ const TaskCalendar: React.FunctionComponent = () => {
           onChangeFilter={onChangFilter}
           initData={state.taskList}
         />
-        <TaskDataDisplay
-          filterObj={state.filterObj}
-          taskList={state.taskList ?? []}
-          tableData={state.tableData ?? []}
-          onSelectChange={_onSelectChange}
-          calendarObj={state.filterObj}
-        />
+        <section className={styles.contentWrap}>
+          <LeftAreaComp taskList={state.taskList ?? []} onSelectChange={onChangFilter} />
+          <RightAreaComp filterObj={state.filterObj} calendarObj={state.filterObj} />
+        </section>
       </React.Fragment>
     );
   };

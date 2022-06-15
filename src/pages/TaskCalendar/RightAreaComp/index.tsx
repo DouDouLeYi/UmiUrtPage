@@ -6,7 +6,7 @@ import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { PlusCircleOutlined, ExclamationCircleOutlined, CloseOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import { getTaskListApi } from '../../service';
+import { getTaskListApi } from '../service';
 import { TYPE_COLOR } from './helper';
 import type { RecordType } from './helper';
 import type { Iprops, taskInfoType } from './helper';
