@@ -73,6 +73,13 @@ const Side = () => {
       sideCodeModalData,
     });
   }, [contextValue?.optionPageInfo]);
+  let otherObj = {};
+  let tDeptType = state.activeDeptType;
+  const selectList = Object.values(contextValue?.selectDeptObj ?? {});
+  if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
+    tDeptType = 'StationMonitor';
+    otherObj.menuCode = 'StationMonitor';
+  }
 
   useEffect(() => {
     emitter.on('visualMapData', getSideVisualMapData);
@@ -85,13 +92,6 @@ const Side = () => {
 
   const headerClick = (slide = {}) => {
     let obj = {};
-    let otherObj = {};
-    let tDeptType = state.activeDeptType;
-    const selectList = Object.values(contextValue?.selectDeptObj ?? {});
-    if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
-      tDeptType = 'StationMonitor';
-      otherObj.menuCode = 'StationMonitor';
-    }
     if (sideCodeModal[tDeptType][SIDE_CODE_ENUM.ENUM_SIDE_CZXX]) {
       obj = {
         [SIDE_CODE_ENUM.ENUM_SIDE_CZXX]: {
@@ -195,9 +195,7 @@ const Side = () => {
   // eslint-disable-next-line no-console
   return (
     <div className={styles.container}>
-      {Object.keys(state.sideCodeModalData[state.activeDeptType] || {})?.map((m) =>
-        renderSideCom(m),
-      )}
+      {Object.keys(state.sideCodeModalData[tDeptType] || {})?.map((m) => renderSideCom(m))}
     </div>
   );
 };
