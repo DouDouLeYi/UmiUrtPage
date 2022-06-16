@@ -362,7 +362,7 @@ class PhotovoltaicBody extends React.Component {
                     node.fillColor = ELECTRICITY_COLOR[ELECTRICITY_COLOR.length - 1];
                   } else {
                     node.fillColor =
-                      ELECTRICITY_COLOR[Math.floor(electricCurrent / 2)] ?? ELECTRICITY_COLOR[0];
+                      ELECTRICITY_COLOR[Math.floor(electricCurrent / 100)] ?? ELECTRICITY_COLOR[0];
                   }
                   break;
                 case 1:
@@ -390,7 +390,7 @@ class PhotovoltaicBody extends React.Component {
                   if (voltage > VOLTAGE_NUM[VOLTAGE_NUM.length - 2]) {
                     node.fillColor = VOLTAGE_COLOR[VOLTAGE_COLOR.length - 1];
                   } else {
-                    node.fillColor = VOLTAGE_COLOR[Math.floor(voltage / 2)] ?? VOLTAGE_COLOR[0];
+                    node.fillColor = VOLTAGE_COLOR[Math.floor(voltage / 100)] ?? VOLTAGE_COLOR[0];
                   }
                   break;
                 case 1:
