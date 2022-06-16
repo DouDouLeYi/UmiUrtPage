@@ -405,10 +405,33 @@ class Photovoltaic extends React.Component {
     );
   };
 
+  renderTotalCount = (lineSlide = {}) => {
+    return (
+      <div className={styles.mlh_count}>
+        {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+          const sumSlide = lineSlide?.theSum[t] || {};
+          return (
+            <div key={t} className={styles.mlh_count_slide}>
+              {sumSlide?.name || t}:{' '}
+              <span className={styles.mcs_num}>
+                {sumSlide?.average
+                  ? Math.floor((sumSlide?.sum / lineSlide?.children?.length) * sumSlide?.toFixed) /
+                    sumSlide?.toFixed
+                  : Math.floor((sumSlide?.sum / sumSlide?.divisor || 0) * sumSlide?.toFixed) /
+                    sumSlide?.toFixed}
+                {sumSlide?.unitName || ''}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   // 矩阵
   renderMatrix = (deptInfo = {}) => {
     const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state,
-      { selectDeptObj = {} } = this.props,
+      { selectDeptObj = {}, menuCode = '' } = this.props,
       { height, width } = itemSize({ ...size, oW: 210 });
     const selectDeptLeng = Object.values(selectDeptObj || {});
     if (selectDeptLeng?.length === 1 && selectDeptLeng[0]?.projectType === '风电') {
@@ -429,27 +452,9 @@ class Photovoltaic extends React.Component {
                     />
                     {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
                   </span>
+                  {menuCode === 'CenterMonitor' ? this.renderTotalCount(lineSlide) : null}
                 </span>
-                <div className={styles.mlh_count}>
-                  {Object?.keys(lineSlide?.theSum || {}).map((t) => {
-                    const sumSlide = lineSlide?.theSum[t] || {};
-                    return (
-                      <div key={t} className={styles.mlh_count_slide}>
-                        {sumSlide?.name || t}:{' '}
-                        <span className={styles.mcs_num}>
-                          {sumSlide?.average
-                            ? Math.floor(
-                                (sumSlide?.sum / lineSlide?.children?.length) * sumSlide?.toFixed,
-                              ) / sumSlide?.toFixed
-                            : Math.floor(
-                                (sumSlide?.sum / sumSlide?.divisor || 0) * sumSlide?.toFixed,
-                              ) / sumSlide?.toFixed}
-                          {sumSlide?.unitName || ''}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                {menuCode === 'StationMonitor' ? this.renderTotalCount(lineSlide) : null}
               </div>
               <div className={styles.matrix_line_list}>
                 {lineSlide?.isOpen
