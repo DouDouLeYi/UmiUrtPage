@@ -76,7 +76,9 @@ const Side = () => {
   let otherObj = {};
   let tDeptType = state.activeDeptType;
   const selectList = Object.values(contextValue?.selectDeptObj ?? {});
-  if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
+  if (currency?.activeAsset?.assetNum) {
+    tDeptType = 'asset';
+  } else if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
     tDeptType = 'StationMonitor';
     otherObj.menuCode = 'StationMonitor';
   }
@@ -160,7 +162,7 @@ const Side = () => {
             <ProjectType projectChange={projectChange} activeProject={state.activeProject} />
           ) : null}
           {slide?.isAmap &&
-          state.activeDeptType === 'StationMonitor' &&
+          tDeptType === 'StationMonitor' &&
           optionPageInfo?.deptViewType === 'DeptView' &&
           Object.keys(currency.assetObj)?.length ? (
             <div onClick={() => overViewChange(slide)} className={styles.csh_left_inner}>
@@ -183,9 +185,9 @@ const Side = () => {
         <div className={styles.container_slide_inner}>
           {Com ? (
             <Com
+              {...otherObj}
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
-              {...otherObj}
               ref={ComRef}
             />
           ) : null}

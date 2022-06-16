@@ -1,6 +1,7 @@
 import React, { Fragment } from 'react';
 import styles from './style.less';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import ResizeObserver from 'resize-observer-polyfill';
 import _ from 'lodash';
 import emitter from '#/utils/events';
 import ModSingel from '@/pages/CentralizedControl/components/ModSingel';
@@ -53,19 +54,24 @@ class Photovoltaic extends React.Component {
     };
     this._photovoltaicGetData = this.photovoltaicGetData.bind(this);
     this._onResize = this.onResize.bind(this);
+    this.myObserver = new ResizeObserver((entries, observer) => {
+      for (let entrie of entries) {
+        this._onResize();
+      }
+    });
   }
 
   async componentDidMount() {
     cache.clearAll();
     emitter.on('onDeptDatas', this._photovoltaicGetData);
-    window.addEventListener('resize', this._onResize, false);
+
+    this.myObserver.observe(document.getElementById('photovoltaicList'));
     await this.onInit();
   }
 
   componentWillUnmount() {
     clearTimeout(this.resizeTime);
     this.resizeTime = null;
-    window.removeEventListener('resize', this._onResize, false);
     emitter.off('onDeptDatas', this._photovoltaicGetData);
   }
 
