@@ -1,4 +1,4 @@
-import { useSetState, useUpdateEffect } from 'ahooks';
+import { useDebounceFn } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
 import React, { useEffect } from 'react';
@@ -16,69 +16,28 @@ const { Option } = Select;
 interface IAppProps {
   taskList: any[];
   onSelectChange: (value: any) => void;
-  filterObj: object;
-}
-
-interface ICalendarProps {
-  startTime: any; // 选择年
-  dateType: 'month' | 'year' | string;
-  selectFlag: boolean;
-  selectFlagWithYear: boolean;
+  filterObj: {
+    startTime: moment.Moment;
+    endTime: moment.Moment;
+    dateType: CalendarMode;
+  };
 }
 
 const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   const { taskList, onSelectChange, filterObj } = props;
-  const [state, setState] = useSetState<ICalendarProps>({
-    // @ts-ignore
-    startTime: filterObj?.startTime,
-    dateType: 'month',
-    selectFlag: true,
-    selectFlagWithYear: true,
-  });
-
   function _handleChangeType(type: string) {
     // 切换时请求
-    if (type !== state.dateType) {
-      setState({ dateType: type, selectFlagWithYear: true, selectFlag: false });
-      onSelectChange && onSelectChange({ ...state, dateType: type });
+    if (type !== filterObj.dateType) {
+      onPanelChange.run(filterObj.startTime, type, true);
     }
   }
-
-  function dateFormat(date: moment.Moment, formatStr: string = 'YYYY-MM-DD') {
-    return moment(date).format(formatStr);
-  }
-
-  function _handleCalendarSelect(date: moment.Moment) {
-    if (_.isEqual(dateFormat(date), dateFormat(state.startTime))) {
-      setState({ selectFlag: !state.selectFlag });
-      onSelectChange &&
-        onSelectChange({ ...state, startTime: date, selectFlag: !state.selectFlag });
-    }
-  }
-
-  function _handleCalendarChange(date: moment.Moment) {
-    const paramsObj = {
-      ...state,
-      startTime: date,
-    };
-    if (state.dateType === 'month') {
-      Object.assign(paramsObj, { selectFlag: true });
-    } else {
-      // 年视图无反选功能
-      Object.assign(paramsObj, { selectFlag: true });
-    }
-    setState(paramsObj);
-    onSelectChange && onSelectChange(paramsObj);
-  }
-
   const getListData = (value: moment.Moment, formatStr: string) => {
     const _taskList = _.keyBy(taskList, 'date');
     return _taskList[String(moment(value).format(formatStr))]?.dataList || [];
   };
-
   const _cellRender = (value: moment.Moment) => {
     let listData: any = [];
-    if (state.dateType === 'month') {
+    if (filterObj.dateType === 'month') {
       listData = getListData(value, 'YYYY-MM-DD');
     } else {
       listData = getListData(value, 'YYYY-MM');
@@ -86,7 +45,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
 
     if (listData.length) {
       return (
-        <div className={styles[`events_${state.dateType}`]}>
+        <div className={styles[`events_${filterObj.dateType}`]}>
           {listData.map((item, i) => {
             let bgStyle = {};
             if (item.status && item.status === STATUS_OBJ.UNDONE) {
@@ -97,7 +56,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
             return (
               <div
                 key={`${item.type}-${i}`}
-                className={styles[`events_${state.dateType}_item`]}
+                className={styles[`events_${filterObj.dateType}_item`]}
                 style={bgStyle}
               />
             );
@@ -107,14 +66,24 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
     }
   };
 
-  const onPanelChange = (value: moment.Moment, mode: CalendarMode) => {
-    setState({ dateType: mode, startTime: value });
-    onSelectChange && onSelectChange({ ...state, dateType: mode, startTime: value });
-  };
-
-  const _handleSelect = () => {
-    setState({ selectFlag: false });
-  };
+  const onPanelChange = useDebounceFn(
+    (value: moment.Moment, mode = filterObj.dateType, isMonth = false) => {
+      const obj: { startTime?: moment.Moment; endTime?: moment.Moment } = {};
+      const isSameDay = filterObj.startTime.isSame(value, mode === 'year' ? 'month' : 'day');
+      if (!isMonth && mode === 'year' && isSameDay) return;
+      if (!isMonth && mode == 'month') {
+        obj.startTime = moment(value.valueOf()).startOf(isSameDay ? 'month' : 'day');
+        obj.endTime = moment(value.valueOf()).endOf(isSameDay ? 'month' : 'day');
+      } else if (isMonth || mode === 'year') {
+        obj.startTime = moment(value.valueOf()).startOf('month');
+        obj.endTime = moment(value.valueOf()).endOf('month');
+      }
+      onSelectChange && onSelectChange({ ...filterObj, dateType: mode, ...obj });
+    },
+    {
+      wait: 300,
+    },
+  );
 
   const _headerRender = ({ value, type, onChange, onTypeChange }) => {
     const month = value.month();
@@ -129,19 +98,18 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
                 data-select-type={item.key}
                 value={item.key === 'year' ? Number(year) : Number(month)}
                 onChange={(newValueT) => {
+                  const mt = moment(value.valueOf());
                   if (item.key === 'year') {
-                    const now = value.clone().year(Number(newValueT));
-                    onChange(now);
+                    mt.year(Number(newValueT));
                   } else {
-                    const newValue = value.clone();
-                    newValue.month(parseInt(String(newValueT), 10));
-                    onChange(newValue);
+                    mt.month(Number(newValueT));
                   }
-                  _handleSelect();
+                  onChange(mt);
+                  onPanelChange.run(mt, filterObj.dateType, true);
                 }}
                 size="large"
                 style={{
-                  display: state.dateType === 'year' && item.key === 'month' ? 'none' : '',
+                  display: filterObj.dateType === 'year' && item.key === 'month' ? 'none' : '',
                 }}
               >
                 {item.options.map((option) => {
@@ -160,7 +128,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
             return (
               <div
                 className={`${styles.dateItem} ${
-                  state.dateType === item.key ? styles.dateItem_checked : ''
+                  filterObj.dateType === item.key ? styles.dateItem_checked : ''
                 }`}
                 key={item.key}
                 onClick={() => {
@@ -176,26 +144,24 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
       </header>
     );
   };
-
+  let selectFlag = true;
+  const granularity = filterObj.dateType === 'month' ? 'day' : 'month';
+  if (filterObj.startTime.isSame(filterObj.endTime, granularity)) {
+    selectFlag = false;
+  }
   return (
     <section className={styles.calendarWrap}>
-      <section
-        className={`${styles.fullCalendar} ${
-          (state.dateType === 'month' ? !state.selectFlag : !state.selectFlagWithYear)
-            ? styles.calendarNotSelected
-            : ''
-        }`}
-      >
+      <section className={`${styles.fullCalendar} ${selectFlag ? styles.calendarNotSelected : ''}`}>
         <Calendar
           //@ts-ignore
           // mode={state.dateType}
-          onChange={_handleCalendarChange}
+          onChange={onPanelChange.run}
           dateCellRender={_cellRender}
           monthCellRender={_cellRender}
-          data-type={state.dateType}
-          onPanelChange={onPanelChange}
+          data-type={filterObj.dateType}
+          onPanelChange={onPanelChange.run}
           headerRender={_headerRender}
-          onSelect={_handleCalendarSelect}
+          onSelect={onPanelChange.run}
         />
       </section>
       <section className={styles.footer}>
