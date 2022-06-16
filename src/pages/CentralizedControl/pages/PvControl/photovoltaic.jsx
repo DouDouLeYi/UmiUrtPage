@@ -292,6 +292,7 @@ class Photovoltaic extends React.Component {
       res = {};
 
     this.currentPage = pageSize;
+    this.props.setChoice && this.props.setChoice(false);
     // 加载更多数据
     if (activeParts?.code === 'E02L1') {
       res = await currency.getDeptZuChuanData({
@@ -323,6 +324,7 @@ class Photovoltaic extends React.Component {
       },
       () => {
         cache.clearAll();
+        this.props.setChoice && this.props.setChoice(true);
       },
     );
   };

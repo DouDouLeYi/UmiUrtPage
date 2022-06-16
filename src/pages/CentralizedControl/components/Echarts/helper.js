@@ -173,9 +173,10 @@ export const getSwiperEcharts = function (obj = {}, text = '') {
     seriesData.push({
       ...seriesOpt,
       name: val?.name || '',
-      data: Object.values(val?.listObj || {})
+      data: Object.keys(val?.listObj || {})
         .sort()
-        ?.map((bal) => {
+        ?.map((balKey) => {
+          const bal = val?.listObj[balKey];
           let nameStr = isTRDate(Number(bal.title))
             ? moment(Number(bal.title)).format(TIME_FORMAT)
             : bal.title;

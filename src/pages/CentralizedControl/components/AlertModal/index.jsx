@@ -234,7 +234,6 @@ export default class AlertModal extends Component {
         },
       ];
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
-      cache.clearAll();
       this.setState({
         listLoading: false,
         firstLoading: false,
@@ -586,12 +585,12 @@ export default class AlertModal extends Component {
       </VCellMeasurer>
     );
   };
-  onChangeColumnWidth = ({ index }) => {
-    // const val =  cache._columnWidthCache[`0-${rowCol.index}`];
-    // if (val){ return  val};
-    //  if ([0,2,3,4].includes(rowCol.index)){
-    //    return 200
-    //  }
+  onChangeColumnWidth = (obj = {}) => {
+    const { index } = obj;
+    const val = cache._columnWidthCache[`0-${index}`];
+    if (val) {
+      return val;
+    }
     return 200;
   };
   renderGrid = () => {
@@ -658,7 +657,7 @@ export default class AlertModal extends Component {
     }
     return (
       <div className={styles.alertContainer_connect}>
-        <Spin wrapperClassName={styles.alertContainer_spin} spinning={this.state.listLoading}>
+        <Spin wrapperClassName={styles.alertContainer_spin} spinning={listLoading}>
           {this.renderGrid()}
           <Pagination
             currentPage={currentPage}

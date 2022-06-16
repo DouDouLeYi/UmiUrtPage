@@ -58,6 +58,7 @@ class List extends React.Component {
         ? props?.activeAsset
         : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
+      currentActiveAsset: { ...(props?.activeChildAsset || props?.activeAsset || {}) },
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -209,10 +210,18 @@ class List extends React.Component {
   };
 
   getListMqttDataSide = () => {
+    const { activeAsset = {}, currentActiveAsset = {} } = this.state;
     let obj = this.props?.activeAsset?.assetNum
       ? this.props?.activeAsset
       : currency?.activeAsset || {};
-    if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
+    if (
+      !currency?.activeAsset?.assetNum ||
+      !activeAsset?.assetNum ||
+      currency?.activeAsset?.assetNum === activeAsset?.assetNum ||
+      this.props?.activeAsset?.assetNum === activeAsset?.assetNum ||
+      currentActiveAsset?.assetNum === activeAsset?.assetNum
+    )
+      return;
     this.setState(
       {
         activeAsset: obj,
@@ -247,6 +256,7 @@ class List extends React.Component {
     this.setState(
       {
         activeAsset: obj,
+        currentActiveAsset: obj,
       },
       () => {
         this.getDeptMqttData();
