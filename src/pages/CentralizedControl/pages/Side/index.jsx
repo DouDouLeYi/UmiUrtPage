@@ -26,14 +26,20 @@ const Side = () => {
   });
   const [state, setState] = useSetState({
     activeDeptType: contextValue?.menuCode || '',
-    activeProject: projectList?.length > 1 ? { name: '风电', key: 'fd' } : {},
+    activeProject:
+      projectList?.length > 1
+        ? { name: '风电', key: 'fd' }
+        : { name: projectList[0] || '', key: projectList[0] === '风电' ? 'fd' : 'gf' },
     sideCodeModalData: { ...sideCodeModal },
     amapZoom: 0,
     initZoom: 0,
   });
 
   const getDeptMqttDataSide = () => {
-    let _activeProject = projectList?.length > 1 ? { name: '风电', key: 'fd' } : {},
+    let _activeProject =
+        projectList?.length > 1
+          ? { name: '风电', key: 'fd' }
+          : { name: projectList[0] || '', key: projectList[0] === '风电' ? 'fd' : 'gf' },
       _activeDeptType = currency?.activeAsset?.assetNum
         ? DEPT_CODE_ENUM.asset
         : contextValue?.menuCode || '';
@@ -91,6 +97,20 @@ const Side = () => {
       emitter.off('onDeptDatas', getDeptMqttDataSide);
     };
   }, [state.activeDeptType]);
+
+  useEffect(() => {
+    let sideCodeModalData = { ...state.sideCodeModalData };
+    sideCodeModalData.StationMonitor.czxx.Com = SideCzxx;
+    sideCodeModalData.StationMonitor.czxx.isActive = true;
+    sideCodeModalData.StationMonitor.czxx.name = '地图缩略图';
+    setState({
+      activeProject:
+        projectList?.length > 1
+          ? { name: '风电', key: 'fd' }
+          : { name: projectList[0] || '', key: projectList[0] === '风电' ? 'fd' : 'gf' },
+      sideCodeModalData,
+    });
+  }, [contextValue?.selectDeptObj]);
 
   const headerClick = (slide = {}) => {
     let obj = {};

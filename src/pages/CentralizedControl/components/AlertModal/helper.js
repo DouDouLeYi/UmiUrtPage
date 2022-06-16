@@ -29,11 +29,11 @@ export const TABLE_HEADER = [
     width: 13,
   },
   {
-    dataIndex: 'thirdclass',
+    dataIndex: 'systemDesc',
     title: '系统',
     width: 5,
     render: (text) => {
-      return <span>{typeObj?.systemType[text]?.name || ''}</span>;
+      return <span>{text || ''}</span>;
     },
   },
   {
