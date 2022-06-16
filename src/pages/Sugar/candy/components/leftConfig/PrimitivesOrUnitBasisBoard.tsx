@@ -465,9 +465,9 @@ function toTRPng(topology: Topology) {
   calcExy(rect);
   const canvas = document.createElement('canvas');
   // @ts-ignore
-  canvas.width = rect.width + 100;
+  canvas.width = rect.width;
   // @ts-ignore
-  canvas.height = rect.height + 100;
+  canvas.height = rect.height;
   const ctx = canvas.getContext('2d');
   // @ts-ignore
   ctx.textBaseline = 'middle'; // 默认垂直居中

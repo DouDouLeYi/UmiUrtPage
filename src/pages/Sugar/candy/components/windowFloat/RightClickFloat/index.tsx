@@ -1,10 +1,18 @@
 import type { PropsWithChildren } from 'react';
 import React, { useMemo, useState, useRef } from 'react';
 import type { FloatMenuProps } from './helper';
-import { FLOAT_ENUM, FLOAT_CANVAS, FLOAT_ONE, FLOAT_OR, FLOAT_ID_ENUM } from './helper';
+import {
+  FLOAT_ENUM,
+  FLOAT_CANVAS,
+  FLOAT_ONE,
+  FLOAT_OR,
+  FLOAT_ID_ENUM,
+  PACKAGE_ENUM,
+} from './helper';
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -22,7 +30,16 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
       } else {
         setIsTranslateY('translateY(0)');
       }
-      let floatArr: any = [...FLOAT_ENUM];
+      let floatArr: any = [];
+      if (
+        [OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(
+          props?.config?.operationType ?? '',
+        )
+      ) {
+        floatArr = [...PACKAGE_ENUM];
+      } else {
+        floatArr = [...FLOAT_ENUM];
+      }
       const topology: any = props?.config?.topology;
       const activeArr = topology?.store?.active || [];
       const activeLen = activeArr?.length;
@@ -59,7 +76,6 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         )
           f.noDrop = true;
       });
-
       setFloat(floatArr);
       setBounds(config?.bounding?.e || {});
       setShow(true);
