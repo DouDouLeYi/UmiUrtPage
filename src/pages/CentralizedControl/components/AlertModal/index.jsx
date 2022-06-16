@@ -258,7 +258,7 @@ export default class AlertModal extends Component {
   };
 
   alertExport = async () => {
-    const { selectDeptObj = {} } = this.props;
+    const { menuCode, selectDeptObj = {} } = this.props;
     const { activeAlertInfo = {}, selectedRowKeys = {} } = this.state;
     if (Object.keys(selectedRowKeys)?.length > 10000) {
       Alert.show('您导出的数据超过10000条, 请重新导出');
@@ -271,6 +271,7 @@ export default class AlertModal extends Component {
       deptNums: Object.keys(selectDeptObj || {}),
       endTime: activeAlertInfo?.time?.endTime || null,
       ids: Object.keys(selectedRowKeys),
+      menuCode,
       systemType: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
     let res = await getAlertExport(params);

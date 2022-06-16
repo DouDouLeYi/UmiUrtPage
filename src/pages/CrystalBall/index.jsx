@@ -117,7 +117,7 @@ export default class CrystalBall extends controlMainBasePage {
         });
         if (arr1.filter((n) => String(n.deptNum) === String(hrefDeptNum)).length > 0) {
           ifnum = false;
-          _defaultMenu = Number(hrefDeptNum);
+          _defaultMenu = hrefDeptNum;
         }
         this.setState(
           {
