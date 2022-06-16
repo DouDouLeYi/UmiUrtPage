@@ -127,7 +127,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   const onScrollEvent = (e) => {
     const node = document.getElementsByClassName('view_table')[0];
     if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
-      if (pageNumRef.current > 3) return;
+      if (pageNumRef.current >= 3) return;
       setTestLoading(true);
       setPageNum((pageNum) => pageNum + 1);
     }
@@ -151,7 +151,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
               className={`${styles.table_list} dark view_table`}
               dataSource={list}
               pagination={false}
-              //useVirtual={true}
+              useVirtual={true}
               style={{ overflow: 'auto' }}
               components={{
                 Row: ({ row, rowIndex, trProps }) => {
@@ -165,7 +165,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
               <Spin />
             </div>
           ) : null}
-          {pageNum > 3 ? <div>到底啦</div> : null}
         </div>
 
         {clickInfo?.id ? (
