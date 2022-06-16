@@ -29,7 +29,7 @@ export function _renderMarkerContent(obj = {}, option = {}) {
           ${!curData?.isShow ? styles.marker_content_none : ''}
         `}">
 <img
-          src=${REVEAL_DATA[curData?.status]?.url || REVEAL_DATA.run.url}
+          src=${REVEAL_DATA[curData?.manageStatus]?.url || REVEAL_DATA.run.url}
           class=${styles.marker_content_img}
         />
 <img
@@ -47,7 +47,7 @@ export function _renderMarkerText(curData = {}, option = {}) {
   const asset = currency?.assetObj[curData?.assetNum] || {},
     isG = asset?.thirdClass === 'G0001';
   let dom = `<div class=${styles.marker_content_text} style="color: ${
-    REVEAL_DATA[asset?.status]?.color || '#ffffff'
+    REVEAL_DATA[asset?.manageStatus]?.color || '#ffffff'
   }">${
     isG
       ? option?.showCode?.value
@@ -89,7 +89,7 @@ export function _renderMarkerInfo(curData = {}, option = {}) {
   let dom = `<div class=${styles.marker_content_info}>
 <div class=${styles.mci_top}>
 <div class=${styles.mci_top_name}>
-<span style='color: ${REVEAL_DATA[asset?.status]?.color || REVEAL_DATA.run.color}'>
+<span style='color: ${REVEAL_DATA[asset?.manageStatus]?.color || REVEAL_DATA.run.color}'>
 ${asset?.assetName || ''}
 ${
   asset?.eventObj?.limitRun?.length

@@ -392,7 +392,7 @@ class Echarts extends React.Component {
     });
     Object.keys(obj)?.forEach((o) => {
       if (obj[o]?.length) {
-        projectEcharts[o] = _.chunk(obj[o], 5);
+        projectEcharts[o] = _.chunk(obj[o], 6);
       }
     });
     this.setState({

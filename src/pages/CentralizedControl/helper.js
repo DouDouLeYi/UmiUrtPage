@@ -43,7 +43,7 @@ export const DEPT_CODE_ENUM = {
   checkbox: 'checkbox',
   all: 'all',
   asset: 'asset',
-  status: 'status',
+  manageStatus: 'manageStatus',
   EnergyStorageDeviceMonitoring: 'EnergyStorageDeviceMonitoring',
 };
 

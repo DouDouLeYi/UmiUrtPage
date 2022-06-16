@@ -73,7 +73,7 @@ class ModSingel extends Component {
       <div className={styles.martFloat}>
         <div className={styles.martTitle}>
           <div>
-            <span style={{ color: STATUS_ENUM[slide?.status]?.color || '' }}>
+            <span style={{ color: STATUS_ENUM[slide?.manageStatus]?.color || '' }}>
               {slide?.assetName || ''}
             </span>
             {slide?.eventObj?.limitRun?.length ? (
@@ -180,8 +180,8 @@ class ModSingel extends Component {
           <div
             className={styles.listCenter_slide_status}
             style={{
-              background: `${REVEAL_DATA[val?.status]?.color || ''}40`,
-              color: `${REVEAL_DATA[val?.status]?.color || ''}`,
+              background: `${REVEAL_DATA[val?.manageStatus]?.color || ''}40`,
+              color: `${REVEAL_DATA[val?.manageStatus]?.color || ''}`,
             }}
           >
             {isEmpty(val?.statusDesc || '')}
@@ -206,10 +206,10 @@ class ModSingel extends Component {
       <div
         className={[
           styles.contentList,
-          STATUS_ENUM[val?.status || '']?.name || '', //风机运行状态
+          STATUS_ENUM[val?.manageStatus || '']?.name || '', //风机运行状态
           singelShow && singelShow.length
             ? !isCheck
-              ? val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_WRONG_PLAN_SHUT_DOWN
+              ? val?.manageStatus === FAN_STATUS_ENUM.FAN_STATUS_ENUM_WRONG_PLAN_SHUT_DOWN
                 ? styles.unCheck
                 : styles.unSecond
               : ''
@@ -231,9 +231,9 @@ class ModSingel extends Component {
         }}
         id="ModSingel"
       >
-        {!STATUS_ENUM[val?.status || '']?.allBord ? (
+        {!STATUS_ENUM[val?.manageStatus || '']?.allBord ? (
           <div
-            style={{ background: STATUS_ENUM[val?.status]?.leftColor || '' }}
+            style={{ background: STATUS_ENUM[val?.manageStatus]?.leftColor || '' }}
             className={styles.contentLeft}
           />
         ) : null}
@@ -253,7 +253,7 @@ class ModSingel extends Component {
               );
             })}
           </div>
-          {val?.status === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN &&
+          {val?.manageStatus === FAN_STATUS_ENUM.FAN_STATUS_ENUM_RUN &&
           val[calculationModal.P.coverDivisor] ? (
             <ScheduleStip
               val={Math.ceil(

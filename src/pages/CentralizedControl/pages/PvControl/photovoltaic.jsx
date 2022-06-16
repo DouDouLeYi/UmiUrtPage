@@ -203,8 +203,8 @@ class Photovoltaic extends React.Component {
     this.props.setChoice && this.props.setChoice(false);
     const obj =
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
-    if (obj[statusObj?.status]) delete obj[statusObj?.status];
-    else obj[statusObj?.status] = statusObj?.status || '';
+    if (obj[statusObj?.manageStatus]) delete obj[statusObj?.manageStatus];
+    else obj[statusObj?.manageStatus] = statusObj?.manageStatus || '';
     currency.setActiveAsset();
     this.currentPage = 1;
     this.setState(
@@ -369,7 +369,7 @@ class Photovoltaic extends React.Component {
               <div className={styles.pss_status}>
                 {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], (s) => {
                   const slide = d?.statusObj[s],
-                    _enums = REVEAL_DATA[slide?.status];
+                    _enums = REVEAL_DATA[slide?.manageStatus];
                   return (
                     <div
                       className={`
@@ -405,10 +405,33 @@ class Photovoltaic extends React.Component {
     );
   };
 
+  renderTotalCount = (lineSlide = {}) => {
+    return (
+      <div className={styles.mlh_count}>
+        {Object?.keys(lineSlide?.theSum || {}).map((t) => {
+          const sumSlide = lineSlide?.theSum[t] || {};
+          return (
+            <div key={t} className={styles.mlh_count_slide}>
+              {sumSlide?.name || t}:{' '}
+              <span className={styles.mcs_num}>
+                {sumSlide?.average
+                  ? Math.floor((sumSlide?.sum / lineSlide?.children?.length) * sumSlide?.toFixed) /
+                    sumSlide?.toFixed
+                  : Math.floor((sumSlide?.sum / sumSlide?.divisor || 0) * sumSlide?.toFixed) /
+                    sumSlide?.toFixed}
+                {sumSlide?.unitName || ''}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   // 矩阵
   renderMatrix = (deptInfo = {}) => {
     const { assetObj = {}, selectAsset = '', size = {}, deptObj = {} } = this.state,
-      { selectDeptObj = {} } = this.props,
+      { selectDeptObj = {}, menuCode = '' } = this.props,
       { height, width } = itemSize({ ...size, oW: 210 });
     const selectDeptLeng = Object.values(selectDeptObj || {});
     if (selectDeptLeng?.length === 1 && selectDeptLeng[0]?.projectType === '风电') {
@@ -429,27 +452,9 @@ class Photovoltaic extends React.Component {
                     />
                     {lineSlide?.isOpen ? '收起' : '展开'} ({lineSlide?.children?.length || 0})
                   </span>
+                  {menuCode === 'CenterMonitor' ? this.renderTotalCount(lineSlide) : null}
                 </span>
-                <div className={styles.mlh_count}>
-                  {Object?.keys(lineSlide?.theSum || {}).map((t) => {
-                    const sumSlide = lineSlide?.theSum[t] || {};
-                    return (
-                      <div key={t} className={styles.mlh_count_slide}>
-                        {sumSlide?.name || t}:{' '}
-                        <span className={styles.mcs_num}>
-                          {sumSlide?.average
-                            ? Math.floor(
-                                (sumSlide?.sum / lineSlide?.children?.length) * sumSlide?.toFixed,
-                              ) / sumSlide?.toFixed
-                            : Math.floor(
-                                (sumSlide?.sum / sumSlide?.divisor || 0) * sumSlide?.toFixed,
-                              ) / sumSlide?.toFixed}
-                          {sumSlide?.unitName || ''}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                {menuCode === 'StationMonitor' ? this.renderTotalCount(lineSlide) : null}
               </div>
               <div className={styles.matrix_line_list}>
                 {lineSlide?.isOpen

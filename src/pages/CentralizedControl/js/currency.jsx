@@ -327,7 +327,7 @@ class Currency {
           let statusObj = {},
             count = 0;
           s?.stateData?.forEach((t) => {
-            statusObj[t?.status] = { ...t };
+            statusObj[t?.manageStatus] = { ...t };
             count += t?.count || 0;
           });
           this.statusObj[d?.deptNum][s?.assetType] = {
@@ -339,7 +339,7 @@ class Currency {
             this.statusObj.all[s?.assetType] = { ...s, statusObj: _.cloneDeep(statusObj), count };
           else {
             s?.stateData?.forEach((t) => {
-              this.statusObj.all[s?.assetType].statusObj[t?.status].count += t?.count || 0;
+              this.statusObj.all[s?.assetType].statusObj[t?.manageStatus].count += t?.count || 0;
               this.statusObj.all[s?.assetType].count += t?.count || 0;
             });
           }
@@ -449,7 +449,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               Number(value || 0) /
               this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
           }
-          if (label === 'status' && value !== msgAssetObj?.status) {
+          if (label === 'manageStatus' && value !== msgAssetObj?.manageStatus) {
             // if(this.deptObj[msgAssetObj?.deptNum].children?.includes[assetNum]){
             //   this.deptObj[msgAssetObj?.deptNum].children = this.deptObj[msgAssetObj?.deptNum].children?.filter(dc => dc !== assetNum);
             // } else {
