@@ -67,6 +67,7 @@ export default class AlertModal extends Component {
       listMessage: '',
       btnType: '',
       spinLoading: true,
+      firstLoading: true,
       listLoading: true,
       confirmedMask: false,
       currentPage: 1,
@@ -102,9 +103,6 @@ export default class AlertModal extends Component {
   async componentDidMount() {
     window.addEventListener('resize', this._onResize, false);
     await this._onInit();
-    setTimeout(() => {
-      this._onResize();
-    }, 1500);
   }
 
   async componentWillUnmount() {
@@ -239,6 +237,7 @@ export default class AlertModal extends Component {
       cache.clearAll();
       this.setState({
         listLoading: false,
+        firstLoading: false,
         alertList,
         selectedRowKeys: {},
         checkAll: false,
@@ -248,6 +247,7 @@ export default class AlertModal extends Component {
     } else {
       this.setState({
         listLoading: false,
+        firstLoading: false,
         selectedRowKeys: {},
         checkAll: false,
         indeterminate: false,
@@ -586,7 +586,14 @@ export default class AlertModal extends Component {
       </VCellMeasurer>
     );
   };
-
+  onChangeColumnWidth = ({ index }) => {
+    // const val =  cache._columnWidthCache[`0-${rowCol.index}`];
+    // if (val){ return  val};
+    //  if ([0,2,3,4].includes(rowCol.index)){
+    //    return 200
+    //  }
+    return 200;
+  };
   renderGrid = () => {
     const { alertList = [], tableBoxSize = {} } = this.state;
     const sum = Object.values(cache._columnWidthCache || {})?.reduce(function (prev, cur, index) {
@@ -608,7 +615,7 @@ export default class AlertModal extends Component {
                   ref={this.GridRef}
                   cellRenderer={this.cellRenderer.bind(this, slideWidth)}
                   columnCount={TABLE_HEADER.length || 0}
-                  columnWidth={cache.columnWidth}
+                  columnWidth={this.onChangeColumnWidth.bind(this)}
                   deferredMeasurementCache={cache}
                   fixedColumnCount={1}
                   fixedRowCount={1}
@@ -628,8 +635,15 @@ export default class AlertModal extends Component {
   };
 
   renderAlertList = () => {
-    const { listLoading, listMessage = '', total = 0, currentPage, pageSize } = this.state;
-    if (listLoading) {
+    const {
+      listLoading,
+      firstLoading,
+      listMessage = '',
+      total = 0,
+      currentPage,
+      pageSize,
+    } = this.state;
+    if (firstLoading) {
       return <Spin className={styles.alert_spin} />;
     }
     if (listMessage || !total) {
@@ -644,18 +658,20 @@ export default class AlertModal extends Component {
     }
     return (
       <div className={styles.alertContainer_connect}>
-        {this.renderGrid()}
-        <Pagination
-          currentPage={currentPage}
-          pageSize={pageSize}
-          total={total || 0}
-          pageSizeOptions={[10, 20, 50, 100, 1000]}
-          showQuickJumper={true}
-          size="small"
-          showSizeChanger={true}
-          showSizeText={false}
-          paginationChange={this.paginationChange.bind(this)}
-        />
+        <Spin wrapperClassName={styles.alertContainer_spin} spinning={this.state.listLoading}>
+          {this.renderGrid()}
+          <Pagination
+            currentPage={currentPage}
+            pageSize={pageSize}
+            total={total || 0}
+            pageSizeOptions={[10, 20, 50, 100, 1000]}
+            showQuickJumper={true}
+            size="small"
+            showSizeChanger={true}
+            showSizeText={false}
+            paginationChange={this.paginationChange.bind(this)}
+          />
+        </Spin>
       </div>
     );
   };
