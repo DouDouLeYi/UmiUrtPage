@@ -185,8 +185,9 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   // 更新视图
-  _handelTabView = () => {
-    this.handleOptionPageType({ type: 'MapView' });
+  _handelTabView = (obj = {}) => {
+    if (this.state.optionPageType === obj.deptViewType) return;
+    this.handleOptionPageType({ type: obj.deptViewType ?? 'MapView' });
   };
 
   // 单个设备
