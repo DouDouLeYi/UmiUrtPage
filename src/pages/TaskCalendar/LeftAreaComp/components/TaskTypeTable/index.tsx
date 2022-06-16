@@ -40,8 +40,8 @@ const TaskTypeTable = (props: Iprops) => {
         dataSource={_dealTaskList() || []}
         pagination={false}
         useVirtual={true}
-        style={{ height: '100%', overflow: 'auto' }}
         data-table-taskTable
+        useOuterBorder={true}
       />
     );
   };
