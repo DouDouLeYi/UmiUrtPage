@@ -273,11 +273,30 @@ export default function StyleTab(props: PropsWithChildren<PanelProps>) {
       props?.config?.topology?.setValue({ id: pen.id, ...obj });
     }
   };
+  const updatePenRect = (obj: Pen) => {
+    const oldObj = ['width', 'height', 'x', 'y'].reduce((pre, cur) => {
+      if (pen[cur] !== undefined) {
+        pre[cur] = pen[cur];
+      }
+      return pre;
+    }, {});
+    if (pen.id) {
+      props?.config?.topology?.setPenRect(pen, { ...oldObj, ...obj });
+    }
+  };
   return (
     <div>
       {panel.map((item, index) => {
-        //@ts-ignore
-        return <FoldPanel {...item} key={index} updateValue={updateValue} initData={pen} />;
+        return (
+          //@ts-ignore
+          <FoldPanel
+            {...item}
+            key={index}
+            updateValue={updateValue}
+            updatePenRect={updatePenRect}
+            initData={pen}
+          />
+        );
       })}
     </div>
   );

@@ -19,22 +19,34 @@ const TAB_TYPE = {
 
 export default function PenPanel(props: PropsWithChildren<PanelProps>) {
   const [active, setActive] = useState(TAB_TYPE.STYLE);
-  const tabData = () => {
-    return [
-      { title: '外观', type: TAB_TYPE.STYLE },
-      { title: '属性', type: TAB_TYPE.DATA },
-      { title: '事件', type: TAB_TYPE.EVENT },
-      { title: '动效', type: TAB_TYPE.ANIMATE },
-      { title: '结构', type: TAB_TYPE.STRUCT },
-    ];
+  const tabData = (operationType: undefined | OPERATION_TYPE) => {
+    switch (operationType) {
+      case OPERATION_TYPE.DIAGRAM:
+        return [
+          { title: '外观', type: TAB_TYPE.STYLE },
+          { title: '属性', type: TAB_TYPE.DATA },
+          { title: '事件', type: TAB_TYPE.EVENT },
+          { title: '动效', type: TAB_TYPE.ANIMATE },
+          { title: '结构', type: TAB_TYPE.STRUCT },
+        ];
+      default:
+        return [
+          { title: '外观', type: TAB_TYPE.STYLE },
+          { title: '属性', type: TAB_TYPE.DATA },
+        ];
+    }
   };
   return (
     <Fragment>
       {(props?.operationType as OPERATION_TYPE) in OPERATION_TYPE ? (
-        <DataTab {...props} state={props.state} />
+        <div className={styles.container}>
+          <TabPan tabData={tabData(undefined)} active={active} setActive={setActive} />
+          {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
+          {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
+        </div>
       ) : (
         <div className={styles.container}>
-          <TabPan tabData={tabData()} active={active} setActive={setActive} />
+          <TabPan tabData={tabData(OPERATION_TYPE.DIAGRAM)} active={active} setActive={setActive} />
           {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
           {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
           {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}

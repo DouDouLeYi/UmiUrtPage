@@ -26,6 +26,7 @@ interface IFoldPanel {
   tips?: string;
   title?: string;
   updateValue: Function;
+  updatePenRect: Function;
   initData: object;
 }
 
@@ -111,6 +112,21 @@ export default function FoldPanel(props: IFoldPanel) {
                       [item.id]: value,
                     });
                     props.updateValue({
+                      [item.id]: item?.joinCalc ? value * config.currentScale : value,
+                    });
+                  }}
+                />
+              ) : null}
+              {item.type === 'setPenRect' ? (
+                <InputNumber
+                  value={curData}
+                  onChange={(e) => {
+                    const value = e;
+                    setPen({
+                      ...pen,
+                      [item.id]: value,
+                    });
+                    props.updatePenRect({
                       [item.id]: item?.joinCalc ? value * config.currentScale : value,
                     });
                   }}
