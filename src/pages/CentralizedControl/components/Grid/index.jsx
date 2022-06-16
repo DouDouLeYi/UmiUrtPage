@@ -58,7 +58,7 @@ const ToolTipCom = (props = {}) => {
       <div className={styles.GridFloatTool}>
         <div className={styles.martTitle}>
           <div>
-            <span style={{ color: STATUS_ENUM[assetInfo?.status]?.color || '' }}>
+            <span style={{ color: STATUS_ENUM[assetInfo?.manageStatus]?.color || '' }}>
               {assetInfo?.assetName || ''}
             </span>
             {assetInfo?.eventObj?.limitRun?.length ? (
@@ -154,7 +154,7 @@ const ToolTipCom = (props = {}) => {
         style={{
           background:
             selectAsset && selectAsset === assetInfo?.assetNum
-              ? `${REVEAL_DATA[assetInfo?.status]?.color}40` || '#ffffff40'
+              ? `${REVEAL_DATA[assetInfo?.manageStatus]?.color}40` || '#ffffff40'
               : '',
         }}
       >
@@ -193,7 +193,7 @@ const RenderSlide = (props = {}) => {
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
         ...style,
-        color: REVEAL_DATA[assetInfo?.status]?.color || '#ffffff',
+        color: REVEAL_DATA[assetInfo?.manageStatus]?.color || '#ffffff',
         background: rowIndex % 2 ? '#272829' : '#2D3134',
         paddingLeft: !columnIndex ? '10px' : 0,
       }}
@@ -202,13 +202,13 @@ const RenderSlide = (props = {}) => {
         <span
           className={styles.first_c}
           style={{
-            background: `${REVEAL_DATA[assetInfo?.status]?.color || '#ffffff'}30`,
+            background: `${REVEAL_DATA[assetInfo?.manageStatus]?.color || '#ffffff'}30`,
             opacity: textOpacity,
           }}
         >
           <span
             className={styles.nei_c}
-            style={{ background: REVEAL_DATA[assetInfo?.status]?.color || '#ffffff' }}
+            style={{ background: REVEAL_DATA[assetInfo?.manageStatus]?.color || '#ffffff' }}
           />
         </span>
       ) : null}

@@ -108,7 +108,7 @@ class StationMonitor extends TRTabsBaseComponent {
               <span
                 className={styles.shs_c}
                 style={{
-                  background: REVEAL_DATA[showAsset?.status]?.color || REVEAL_DATA.run.color,
+                  background: REVEAL_DATA[showAsset?.manageStatus]?.color || REVEAL_DATA.run.color,
                 }}
               />
               {showAsset?.statusDesc || ''}

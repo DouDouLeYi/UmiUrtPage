@@ -103,7 +103,7 @@ class TableListCom extends React.Component {
                                     <>
                                       <span
                                         style={{
-                                          background: REVEAL_DATA[item?.status]?.color || '',
+                                          background: REVEAL_DATA[item?.manageStatus]?.color || '',
                                         }}
                                       />
                                       {item.statusDesc || ''}

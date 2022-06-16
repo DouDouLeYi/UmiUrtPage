@@ -234,7 +234,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   const statusChange = (obj = {}) => {
     if (!obj?.count) return;
     setState({
-      activeStatus: obj?.status === state.activeStatus?.status ? {} : obj,
+      activeStatus: obj?.manageStatus === state.activeStatus?.manageStatus ? {} : obj,
       assetObj: { ...(currency?.assetObj || {}) },
       activeEventObj: {},
     });
@@ -294,9 +294,9 @@ const MatrixPage = forwardRef((props = {}, ref) => {
       hNum = Math.floor((size.height - 44) / height) + 1;
     let num = wNum * hNum,
       activeLeng = 0;
-    if (obj?.activeStatus?.status) {
+    if (obj?.activeStatus?.manageStatus) {
       activeLeng = Object.values(state?.assetObj || {})?.filter(
-        (a) => a?.status === obj?.activeStatus?.status,
+        (a) => a?.manageStatus === obj?.activeStatus?.manageStatus,
       )?.length;
     } else if (obj?.activeEventObj?.key) {
       activeLeng = Object.values(state?.assetObj || {})?.filter(
@@ -335,8 +335,8 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                   className={`
                     ${styles.chl_status_slide}
                     ${
-                      activeStatus?.status
-                        ? slide?.status === activeStatus?.status
+                      activeStatus?.manageStatus
+                        ? slide?.manageStatus === activeStatus?.manageStatus
                           ? styles.chl_status_activeslide
                           : styles.chl_status_noslide
                         : ''
@@ -345,14 +345,14 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                   key={s}
                   onClick={() => statusChange(slide)}
                   style={{
-                    background: activeStatus?.status
-                      ? `${REVEAL_DATA[slide?.status]?.color || '#ffffff'}20`
+                    background: activeStatus?.manageStatus
+                      ? `${REVEAL_DATA[slide?.manageStatus]?.color || '#ffffff'}20`
                       : '',
                   }}
                 >
                   <span
                     className={styles.csa_status}
-                    style={{ background: REVEAL_DATA[slide?.status]?.color || '#ffffff' }}
+                    style={{ background: REVEAL_DATA[slide?.manageStatus]?.color || '#ffffff' }}
                   />
                   <span className={styles.csa_name}>{slide?.description || ''}</span>
                   <span className={styles.csa_num}>{slide?.count || 0}</span>
@@ -431,7 +431,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
     if (state.viewType === MATRIX_FAN_OPERATE_ENUM.MATRIX_FAN_OPERATE_RECTANGLE) {
       return assetList?.map((itemData) => {
         if (
-          (activeStatus?.status && itemData?.status !== activeStatus?.status) ||
+          (activeStatus?.manageStatus && itemData?.manageStatus !== activeStatus?.manageStatus) ||
           (activeEventObj?.key && !itemData?.eventObj[activeEventObj?.key]?.length)
         )
           return;
@@ -458,8 +458,8 @@ const MatrixPage = forwardRef((props = {}, ref) => {
           let isChild = [];
           lineSlide?.children?.forEach((c) => {
             if (
-              (!activeStatus?.status && !activeEventObj?.key) ||
-              assetObj[c]?.status === activeStatus?.status ||
+              (!activeStatus?.manageStatus && !activeEventObj?.key) ||
+              assetObj[c]?.manageStatus === activeStatus?.manageStatus ||
               assetObj[c]?.eventObj[activeEventObj?.key]?.length
             ) {
               isChild.push(c);
@@ -503,7 +503,8 @@ const MatrixPage = forwardRef((props = {}, ref) => {
                       const itemData = assetObj[val];
                       if (!itemData) return;
                       if (
-                        (activeStatus?.status && itemData?.status !== activeStatus?.status) ||
+                        (activeStatus?.manageStatus &&
+                          itemData?.manageStatus !== activeStatus?.manageStatus) ||
                         (activeEventObj?.key && !itemData?.eventObj[activeEventObj?.key]?.length)
                       )
                         return;

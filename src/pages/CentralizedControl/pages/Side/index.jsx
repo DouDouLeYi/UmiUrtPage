@@ -209,9 +209,9 @@ const Side = () => {
         <div className={styles.container_slide_inner}>
           {Com ? (
             <Com
-              {...otherObj}
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
+              {...otherObj}
               ref={ComRef}
             />
           ) : null}

@@ -183,7 +183,7 @@ class CenterMonitor extends TRTabsBaseComponent {
                     : ''
                 }`}
                 style={{
-                  borderColor: REVEAL_DATA[slide?.status]?.color,
+                  borderColor: REVEAL_DATA[slide?.manageStatus]?.color,
                 }}
                 onClick={this.childAssetChange.bind(this, slide)}
               >
@@ -194,8 +194,8 @@ class CenterMonitor extends TRTabsBaseComponent {
                         className={styles.cbl_slide_status}
                         key={l?.label}
                         style={{
-                          background: `${REVEAL_DATA[slide?.status]?.color}40`,
-                          color: REVEAL_DATA[slide?.status]?.color,
+                          background: `${REVEAL_DATA[slide?.manageStatus]?.color}40`,
+                          color: REVEAL_DATA[slide?.manageStatus]?.color,
                         }}
                       >
                         {slide?.statusDesc || ''}
@@ -254,7 +254,7 @@ class CenterMonitor extends TRTabsBaseComponent {
             <div className={styles.centerContainer_top_status}>
               <span
                 style={{
-                  background: REVEAL_DATA[showAsset?.status]?.color || REVEAL_DATA.run.color,
+                  background: REVEAL_DATA[showAsset?.manageStatus]?.color || REVEAL_DATA.run.color,
                 }}
               />
               {showAsset?.statusDesc || ''}

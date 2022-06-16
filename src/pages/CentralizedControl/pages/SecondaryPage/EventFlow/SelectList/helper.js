@@ -2,7 +2,7 @@ import { eventSecondSelectCodeModal } from '../helper';
 const SORT_LIST = [
   eventSecondSelectCodeModal.assetType,
   eventSecondSelectCodeModal.type,
-  eventSecondSelectCodeModal.status,
+  eventSecondSelectCodeModal.manageStatus,
 ];
 
 const KEYS_TYPE = {

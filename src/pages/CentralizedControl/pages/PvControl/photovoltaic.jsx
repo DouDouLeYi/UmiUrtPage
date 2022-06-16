@@ -203,8 +203,8 @@ class Photovoltaic extends React.Component {
     this.props.setChoice && this.props.setChoice(false);
     const obj =
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
-    if (obj[statusObj?.status]) delete obj[statusObj?.status];
-    else obj[statusObj?.status] = statusObj?.status || '';
+    if (obj[statusObj?.manageStatus]) delete obj[statusObj?.manageStatus];
+    else obj[statusObj?.manageStatus] = statusObj?.manageStatus || '';
     currency.setActiveAsset();
     this.currentPage = 1;
     this.setState(
@@ -369,7 +369,7 @@ class Photovoltaic extends React.Component {
               <div className={styles.pss_status}>
                 {_.map(Object.keys({ ...(d?.statusObj || {}) }) || [], (s) => {
                   const slide = d?.statusObj[s],
-                    _enums = REVEAL_DATA[slide?.status];
+                    _enums = REVEAL_DATA[slide?.manageStatus];
                   return (
                     <div
                       className={`
