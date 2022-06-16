@@ -1,4 +1,6 @@
 export { default as SysAssembly } from './sysAssembly';
+export { default as Candy } from './candy';
+import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export interface AssemblyItemDataProps {
   conf: any[];
@@ -19,6 +21,34 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  pens: any;
+  memberType?: OPERATION_TYPE;
+  attributeList: (
+    | {
+        name: string;
+        code: string;
+        type: string;
+        otherAttribute: {
+          rules: { required: boolean; message: string }[];
+          otherRules?: Record<any, any>;
+        };
+        label?: undefined;
+        id?: undefined;
+        defaultValue?: undefined;
+      }
+    | {
+        name: string;
+        code: string;
+        type: string;
+        label: string;
+        otherAttribute: {
+          rules: { required: boolean; message: string }[];
+          otherRules?: Record<any, any>;
+        };
+        id: string;
+        defaultValue: boolean;
+      }
+  )[];
   initialValue: any;
   cType?: string;
   iconFamily: string;

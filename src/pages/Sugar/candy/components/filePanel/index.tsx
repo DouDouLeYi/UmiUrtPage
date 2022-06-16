@@ -8,6 +8,7 @@ import { TypesettingList } from './helper';
 import ColorPicker from './components/colorpicker';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import { TabPan } from './penPanel';
+import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export interface IState {
   deptNum?: string | undefined;
@@ -19,6 +20,7 @@ export interface IState {
 export interface PanelProps {
   config: UserConfig;
   state?: IState | null | undefined;
+  operationType?: OPERATION_TYPE;
 }
 
 const TAB_TYPE: Record<string, 'panel' | 'struct'> = {
@@ -34,7 +36,7 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
       space: 30,
     },
   );
-  const [force, setForce] = useState(0);
+  const [__, setForce] = useState(0);
   const [active, setActive] = useState<string>(TAB_TYPE.PANEL);
   const tabData: { title: string; type: string }[] = [
     { title: '外观', type: TAB_TYPE.PANEL },

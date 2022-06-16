@@ -1,5 +1,5 @@
 import { downloadHandle, getCanvas } from '../../utils';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import { message } from 'antd';
 
 export const arrowTypes = [
@@ -118,6 +118,7 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.lock:
       handleTopologyData({
         ...topologyData,
+        //@ts-ignore
         locked: topologyData?.locked !== LOCK_TYPE.LOCK ? LOCK_TYPE.LOCK : LOCK_TYPE.UN_LOCK,
       });
       break;
@@ -164,4 +165,21 @@ const handleTopologyData = (obj: any) => {
   setTimeout(() => {
     config?.topology?.resize();
   }, 500);
+};
+/**
+ *
+ * @param dataurl base64图片转file
+ * @param filename
+ * @returns
+ */
+export const dataURLtoFile = (dataurl, filename) => {
+  const arr = dataurl.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = window.atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
 };

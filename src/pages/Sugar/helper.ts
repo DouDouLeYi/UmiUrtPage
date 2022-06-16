@@ -1,5 +1,8 @@
+import React from 'react';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import type { History } from 'history-with-query';
+import UserConfig from '@/pages/Sugar/config';
+
 export enum PAGE_TYPE {
   EDIT = 'edit',
   PREVIEW = 'preview',
@@ -32,10 +35,17 @@ export interface IPensSlideProps {
   value?: string;
 }
 
-export let previewData: undefined | object = undefined;
+export let previewData: undefined | Record<any, any> = undefined;
 export const savePreviewData = (data: undefined | object) => {
   previewData = data;
 };
+
+export let fileTempData: undefined | Record<any, any> = undefined;
+export const saveFileTempData = (data: undefined | object) => {
+  if (data) fileTempData = { ...fileTempData, ...data };
+  else fileTempData = data;
+};
+
 export const handleTopologyData = (obj: any) => {
   const canvasTopology = getCanvas();
   canvasTopology?.open(obj);
@@ -76,8 +86,17 @@ export const ICON_COLOR_ENUM = {
 };
 
 export enum FOLDER_TYPE {
-  ADD_FOLDER = 'addFolder',
-  EDIT_FOLDER = 'editFolder',
-  ADD_CUSTOM = 'addCutom',
-  EDIT_CUSTOM = 'editCustom',
+  ADD_FOLDER = 'ADD_FOLDER', // 添加文件夹
+  EDIT_FOLDER = 'EDIT_FOLDER', // 修改文件夹
+  ADD_CUSTOM = 'ADD_CUSTOM', // 添加组件
+  EDIT_CUSTOM = 'EDIT_CUSTOM', // 修改组件
 }
+
+// 封装图元、单元类别
+export enum OPERATION_TYPE {
+  PRIMITIVES = 'PRIMITIVES',
+  UNIT = 'UNIT',
+  DIAGRAM = 'DIAGRAM',
+}
+export const config = new UserConfig();
+export const ConfigContext = React.createContext<UserConfig>(config);

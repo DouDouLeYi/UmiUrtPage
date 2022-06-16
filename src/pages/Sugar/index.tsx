@@ -1,10 +1,11 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
 import { Container, RightConfig } from '@/pages/Sugar/candy';
 import styles from './index.less';
-import { ConfigContext } from '@/layouts/SugarLayout';
+import { ConfigContext } from '@/pages/Sugar/helper';
+import SugarHoc from './SugarHoc';
 import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
-import { previewData, savePreviewData, PAGE_TYPE } from './helper';
+import { previewData, savePreviewData, PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
@@ -15,7 +16,7 @@ interface RefObject<T> {
   readonly feachFolder: () => void;
 }
 
-export default function IndexPage(props: IPageProps) {
+function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   const LeftConfigRef = useRef<RefObject<() => void>>();
@@ -56,7 +57,7 @@ export default function IndexPage(props: IPageProps) {
   const changePageState = () => {
     config.onChangeTopologyData();
     savePreviewData(config.onCacheData());
-    props.history.push('/powerDistributionConfig/preview', {
+    props.history.push('/candy/preview', {
       ...props?.history?.location?.state,
       isLoading: false,
     });
@@ -85,7 +86,12 @@ export default function IndexPage(props: IPageProps) {
           style={{ height: `calc(100vh - ${HeaderHeight})` }}
         >
           <Suspense fallback={null}>
-            <LeftConfig ref={LeftConfigRef} state={props.history.location.state} />
+            <LeftConfig
+              // ref={LeftConfigRef}
+              operationType={OPERATION_TYPE.DIAGRAM}
+              state={props.history.location.state}
+              config={config}
+            />
           </Suspense>
           <Container
             config={config}
@@ -99,3 +105,4 @@ export default function IndexPage(props: IPageProps) {
     </Spin>
   );
 }
+export default SugarHoc(IndexPage);

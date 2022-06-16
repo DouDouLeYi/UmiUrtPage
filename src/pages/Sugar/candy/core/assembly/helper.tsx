@@ -1,3 +1,5 @@
+import _ from 'lodash';
+
 interface toolsHelperProps {
   name: string[];
   iconName: string[];
@@ -96,7 +98,7 @@ export const toolsHelper: toolsHelperProps = {
 /**
  * @description: 公用配置
  * tabel 中 name & code  单独表单中 label & value
- * src/pages/Sugar/candy/components/leftConfig.tsx:有特殊处理
+ * src/pages/Sugar/candy/components/index.tsx:有特殊处理
  */
 export const commonAttr = [
   {
@@ -151,3 +153,81 @@ export const justifyContentOptions = [
     value: 'space-between',
   },
 ];
+
+// 图元布局
+export const primitivesLayout = {
+  attributeList: [
+    {
+      id: 'deviceName',
+      type: 'input',
+      label: '设备名称',
+      otherAttribute: {
+        noColon: true,
+        rules: [
+          { required: true, message: '请输入设备名称' },
+          { whitespace: true, message: '设备名称字段只能输入文字或者特殊符号' },
+        ],
+        maxLength: 50,
+        otherRules: {
+          isFileTempData: true,
+        },
+      },
+      defaultValue: true,
+    },
+    {
+      id: 'isLedger',
+      type: 'switch',
+      label: '是否建立设备台账',
+      otherAttribute: {
+        linkageChecked: true,
+        valuePropName: 'checked',
+        emitId: 'linkage_device_type',
+        noColon: true,
+        linkageValidateFields: ['deviceType'],
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '位置编码',
+      otherAttribute: {
+        rules: [
+          { required: false, message: '请输入位置编码' },
+          { whitespace: true, message: '位置编码字段只能输入文字或者特殊符号' },
+        ],
+        maxLength: 50,
+        noColon: true,
+      },
+      id: 'locationCode',
+      defaultValue: true,
+    },
+    {
+      type: 'treeSelect',
+      label: '设备分类',
+      otherAttribute: {
+        selectable: false,
+        rules: [{ required: false, message: '请选择设备分类' }],
+        showSearch: true,
+        emitId: 'linkage_device_type',
+        linkageChecked: true,
+        noColon: true,
+      },
+      id: 'deviceType',
+      defaultValue: true,
+      response: {
+        getGlobal: true,
+        dicUrl: 'assetList',
+      },
+    },
+    {
+      type: 'input',
+      label: '设备管理id',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
+      id: 'rid',
+      defaultValue: true,
+    },
+  ],
+};

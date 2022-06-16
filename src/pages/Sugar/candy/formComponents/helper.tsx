@@ -7,6 +7,12 @@ import {
   TRStep,
   TRCanvas,
   TRColor,
+  TRTreeSelect,
+  TRRadio,
+  TRDivider,
+  TRImg,
+  TRButton,
+  TRText,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -21,6 +27,12 @@ export const Assembly_FILIATION = {
   trtable: TRTable,
   trCanvas: TRCanvas,
   trcolor: TRColor,
+  treeSelect: TRTreeSelect,
+  radio: TRRadio,
+  divider: TRDivider,
+  img: TRImg,
+  button: TRButton,
+  text: TRText,
   // 自定义组件
 };
 
@@ -33,11 +45,13 @@ interface formpRrops {
 type OtherAttribute = Record<string, any>;
 export interface Iprops extends formpRrops {
   otherParams: any;
-  columns?: [];
+  columns?: any[];
   operation?: string;
   formContext: 'edit' | 'preview';
   form: FormInstance;
   otherAttribute?: OtherAttribute;
   span?: number;
   type?: string;
+  typeFake?: string;
+  value?: any;
 }

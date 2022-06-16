@@ -8,12 +8,13 @@ import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 interface TrPen extends Pen {
   data?: any;
   cType?: string;
   attributeList?: any[];
-  staticParams?: object;
+  staticParams?: Record<any, any>;
 }
 
 export default function (props: PropsWithChildren<PanelProps>) {
@@ -21,6 +22,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [dataStr, setDataStr] = React.useState<string>('');
   const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
   const [tagsValue, setTagValue] = React.useState<any>('');
+  const [__, setReFresh] = React.useState(1);
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -44,10 +46,25 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
   const onDataClick = async () => {
-    const res = await modalRender.show({
+    let title = activePen?.name;
+    if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
+      title = '组件';
+    } else if (
+      [OPERATION_TYPE.UNIT].includes(props.config.operationType) &&
+      activePen?.name !== '文本框'
+    ) {
+      title = '组件';
+    }
+    const res: any = await modalRender.show({
       column: activePen?.attributeList ?? [],
       initialValue: activePen.data ?? {},
       staticParams: activePen?.staticParams ?? {},
+      otherParams: {
+        title: title,
+        isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+          props.config?.operationType ?? '',
+        ),
+      },
     });
     // @ts-ignore
     if (res.index === 1) {
@@ -55,11 +72,24 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
-      // @ts-ignore
-      props.config
-        .getTopology()
-        ?.setValue({ id: activePen.id, data: { ...activePen.data, ...res.data } });
+      let text = activePen?.text ?? '';
+      if (activePen?.staticParams?.markerText) {
+        text =
+          res.data?.[
+            activePen?.staticParams?.markerText?.valueObj?.[
+              res.data?.[activePen?.staticParams?.markerText?.label ?? ''] ?? ''
+            ].label ?? ''
+          ] ?? activePen.text;
+      }
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        // @ts-ignore
+        data: { ...activePen.data, ...res.data },
+        //  @ts-ignore
+        text: text,
+      });
       props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
     }
   };
   const dateRender = () => {

@@ -14,6 +14,8 @@ const DQ_PROXY_ARRAY = [
   '/center-monitor',
   '/ledger',
   '/pvmonitor',
+  '/bff-eam',
+  '/eam-ledger'
 ];
 
 const DQ_PROXY = function () {

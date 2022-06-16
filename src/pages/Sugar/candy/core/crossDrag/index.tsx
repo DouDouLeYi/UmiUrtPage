@@ -11,18 +11,15 @@ import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { config } from '@/layouts/SugarLayout';
-import { calculatePoint, _getDeviceStatusPenlist } from './helper';
+import { config, fileTempData } from '@/pages/Sugar/helper';
+import { calculatePoint, _getDeviceStatusPenlist, _getInformation } from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
-interface CrossDragProps {
-  id: string;
-  name: string;
-  pens: AssemblyItemProps[];
-}
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -37,6 +34,14 @@ async function resolveDrop(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) {
+  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
+    return message.info('请选择需要添加的文件夹');
+  }
+  if (['PRIMITIVES'].includes(config?.operationType ?? '')) {
+    //@ts-ignore
+    const pens: AssemblyItemProps[] = config.topology?.data().pens;
+    if (pens?.length > 0) return message.info('已存在图元');
+  }
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
   // attributeList 组件配置列表项
@@ -57,7 +62,7 @@ async function resolveDrop(
   if (cItem) {
     return Message.warning('只能存在一个切换选择器');
   }
-  if (attributeList.length > 0 && !history?.location?.query?.folderType) {
+  if (attributeList.length > 0) {
     // @ts-ignore
     const res: ImodalData = await modalRender.show({
       column: attributeList,
@@ -65,7 +70,10 @@ async function resolveDrop(
       staticParams: staticParams,
       span,
       otherParams: {
-        title: item?.name,
+        title: [OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? '')
+          ? '组件'
+          : item?.name,
+        isTitleNode: [OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? ''),
       },
     });
     if (res?.index === 0) {
@@ -73,7 +81,7 @@ async function resolveDrop(
     }
     if (item?.data?.batchaddPens) {
       const penList = _getPensAfterDrag(res?.data, x, y, item?.data);
-      penList.length && canvas?.addPens(penList);
+      penList?.length && canvas?.addPens(penList);
       return;
     }
     // @ts-ignore
@@ -81,6 +89,9 @@ async function resolveDrop(
     if (handelType) {
       Object.assign(obj, { handelType });
     }
+  }
+  if ([OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? '')) {
+    Object.assign(obj, { rid: s8() });
   }
   const trPen = deepClone({
     ..._.omit(item.data),
@@ -93,11 +104,12 @@ async function resolveDrop(
       ...obj,
     },
   });
-
   // 特殊处理
+  //@ts-ignore
   if (trPen.data.isOverall === true) {
     config.onCreatGlobalItem(trPen);
   }
+  //@ts-ignore
   canvas?.addPen(trPen);
 }
 
@@ -142,15 +154,24 @@ export const containerDragResolve = () => {
       e.preventDefault();
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
+      const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
+      const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
       if (currentDrag) {
-        if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
-          return tMessage.error('改组件不能作为组合组件使用');
-        const offsetX = Math.round(e.nativeEvent.offsetX) - config.translate.x;
-        const offsetY = Math.round(e.nativeEvent.offsetY) - config.translate.y;
-        if (deepClone(currentDrag)?.pens) {
-          resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
-        } else {
+        //@ts-ignore
+        if ([OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(currentDrag.memberType)) {
+          resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          //@ts-ignore
+        } else if ([OPERATION_TYPE.DIAGRAM].includes(currentDrag.memberType)) {
           resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+        } else {
+          if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
+            return tMessage.error('改组件不能作为组合组件使用');
+          //@ts-ignore
+          if (deepClone(currentDrag)?.pens) {
+            resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          } else {
+            resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          }
         }
       }
       currentDrag = null;
@@ -160,13 +181,14 @@ export const containerDragResolve = () => {
 };
 
 async function resolveCutomDrop(
-  item: CrossDragProps,
+  item: AssemblyItemProps,
   _e: DragEvent<HTMLDivElement> | React.MouseEvent,
   x: number,
   y: number,
   _dbclick: boolean = false,
 ) {
   const canvas = getCanvas();
+  //@ts-ignore
   const deepPens: AssemblyItemProps[] = deepClone(item.pens);
   const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
     if (cur?.cType === 'tianrun')
@@ -324,6 +346,7 @@ async function resolveCutomDrop(
       y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
     };
   });
+  //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
 
@@ -335,17 +358,140 @@ async function resolveCutomDrop(
  * @returns pens []
  */
 const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItemDataProps) => {
-  let penList: object[] = [];
   const { name } = data;
   switch (name) {
     case 'singleitem':
     case 'listitem':
-      penList = calculatePoint(res, x, y, data);
-      break;
+      return calculatePoint(res, x, y, data);
     case 'deviceStatus':
-      penList = _getDeviceStatusPenlist(res, x, y, data);
+      return _getDeviceStatusPenlist(res, x, y, data);
+    case 'deviceInformation':
+      return _getInformation(res, x, y, data);
     default:
       break;
   }
-  return penList;
 };
+
+const resolveCandyDrop = async (
+  item,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dbclick: boolean = false,
+) => {
+  if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
+    return message.info('请选择需要添加的文件夹');
+  }
+  config.getTopology()?.inactive(); // 清空高亮画笔
+  if (item.pens) {
+    //@ts-ignore
+    const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+    if (deepPens?.length === 1 && deepPens[0].data.name !== '文本框') {
+      const pen = deepClone(deepPens[0]);
+      pen?.attributeList?.map((p) => {
+        if (p?.otherAttribute?.otherRules?.isFileTempData) {
+          p.otherAttribute.otherRules = {
+            ...p?.otherAttribute?.otherRules,
+            id: item.id,
+            parentId: item.parentId,
+          };
+        }
+        return p;
+      });
+      // @ts-ignore
+      const res: ImodalData = await modalRender.show({
+        column: pen.attributeList,
+        initialValue: { ...pen.initialValue, ...pen.data },
+        // @ts-ignore
+        staticParams: pen.staticParams,
+        // @ts-ignore
+        data: pen.data || {},
+        otherParams: {
+          title: '组件',
+          isTitleNode: true,
+        },
+      });
+      if (res?.index === 0) return;
+      const trPen = deepClone([{ ...pen, data: res.data }]);
+      // @ts-ignore
+      movePen(trPen, x, y);
+    } else {
+      movePen(deepPens, x, y);
+    }
+  } else {
+    const canvas = getCanvas();
+    const { width = 100, height = 100 } = item.data.rect;
+    // @ts-ignore
+    const { attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
+    let obj = {};
+    if (attributeList.length > 0) {
+      // @ts-ignore
+      const res: ImodalData = await modalRender.show({
+        column: attributeList,
+        initialValue: initialValue,
+        staticParams: staticParams,
+        span,
+        otherParams: {
+          title: '文本框',
+          isTitleNode: true,
+        },
+      });
+      if (res?.index === 0) return;
+      // @ts-ignore
+      obj = { ...(res?.data || {}) };
+    }
+    let text = item.data.text;
+    if (item?.data?.staticParams?.markerText) {
+      text =
+        obj?.[
+          item.data?.staticParams?.markerText?.valueObj?.[
+            obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
+          ].label ?? ''
+        ] ?? item?.data.text;
+    }
+    const trPen = deepClone({
+      ..._.omit(item.data),
+      width: width * config.currentScale,
+      height: height * config.currentScale,
+      x: x - (width * config.currentScale) / 2,
+      y: y - (height * config.currentScale) / 2,
+      ...(item.data?.staticParams ?? {}),
+      data: {
+        ...obj,
+      },
+      // @ts-ignore
+      text: text,
+    });
+    //@ts-ignore
+    canvas?.addPen(trPen);
+  }
+};
+function movePen(pens: AssemblyItemProps[], x: number, y: number) {
+  const canvas = getCanvas();
+  /**
+   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
+   */
+  const minX = Math.min(...pens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...pens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...pens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...pens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const cutomWidth = maxX - minX; // 计算组件宽度
+  const cutomHeight = maxY - minY; // 计算组件高度
+  const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
+  const xOffset = conter.x - x; // 计算组件X轴偏移量
+  const yOffset = conter.y - y; // 计算组件Y轴偏移量
+
+  const newPen = pens.map((o) => {
+    delete o.id;
+    return {
+      ...o,
+      width: o.width * config.currentScale,
+      height: o.height * config.currentScale,
+      x: o.x - xOffset + (o.x - minX) * (config.currentScale - 1),
+      y: o.y - yOffset + (o.y - minY) * (config.currentScale - 1),
+    };
+  });
+  //@ts-ignore
+  canvas?.addPens(deepClone(newPen));
+}

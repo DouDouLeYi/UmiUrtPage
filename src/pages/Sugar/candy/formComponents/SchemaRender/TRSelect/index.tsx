@@ -9,7 +9,7 @@ import { HttpCode } from '#/utils/contacts';
 import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 const { Option } = Select;
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
 
 interface TRSelectType extends Iprops {
@@ -97,7 +97,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         placeholder={placeholder || `请选择${label}`}
         disabled={isView}
         filterOption={(input, option) => {
-          return (option?.label as string).toLowerCase().indexOf(input.toLowerCase()) >= 0;
+          return (
+            (option?.label as string)?.toLowerCase()?.indexOf?.(input?.toLowerCase() ?? '') >= 0
+          );
         }}
       >
         {selectData.map((item) => {

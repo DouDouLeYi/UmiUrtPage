@@ -5,6 +5,7 @@ import styles from './index.less';
 import { HttpCode } from '#/utils/contacts.js';
 import addComponent from './components/AddComponent';
 import { history } from 'umi';
+import SugarHoc from '@/pages/Sugar/SugarHoc';
 
 const TransformerDistribution = () => {
   const [dataSource, setDataSource] = useState([]);
@@ -52,7 +53,7 @@ const TransformerDistribution = () => {
     deptNum?: string;
     id?: number;
   }) => {
-    history.push(`/powerDistributionConfig/preview`, {
+    history.push(`/candy/preview`, {
       deptNum,
       isLoading: true,
       id,
@@ -163,4 +164,4 @@ const TransformerDistribution = () => {
   );
 };
 
-export default TransformerDistribution;
+export default SugarHoc(TransformerDistribution);

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   ArrowsAltOutlined,
   MinusOutlined,
@@ -38,8 +38,10 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   );
   useEffect(() => {
     emitter.addListener('TRCanvas_highlight', callback);
+    emitter.addListener('changePens', penCallback);
     return () => {
       emitter.removeListener('TRCanvas_highlight', callback);
+      emitter.removeListener('changePens', penCallback);
     };
   }, []);
   const callback = (record: any, emitId: string) => {
@@ -47,9 +49,17 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       const topology = config.getTopology();
       topology?.delete([highlightPen(undefined)]);
       props.pens.forEach((pen) => {
-        if (record.pid === pen.id) topology?.addPen(highlightPen(pen));
+        if (record.pid === pen.id) {
+          topology?.addPen(highlightPen(pen));
+        }
       });
       topology?.render(Infinity);
+    }
+  };
+  const penCallback = (pen, emitId) => {
+    if (props?.otherAttribute?.emitId === emitId) {
+      config.onClearTopology();
+      config.onAddTopologyPens(pen);
     }
   };
   useEffect(() => {

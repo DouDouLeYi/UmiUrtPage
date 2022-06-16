@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification';
 import { Input, Drawer, Popconfirm } from 'antd';
 import styles from './index.less';
-import { getIcon } from '@/services/sugar';
 import { AlertResult } from '#/utils/contacts';
 
 interface IIconComp {
@@ -11,7 +10,7 @@ interface IIconComp {
 
 function IconComp(props: IIconComp) {
   const [visible, setVisible] = useState(true);
-  const iconList = getIcon();
+  const iconList = [];
 
   const handleIcon = (item) => {
     setVisible(false);

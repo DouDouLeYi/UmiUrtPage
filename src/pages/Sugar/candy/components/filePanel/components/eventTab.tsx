@@ -8,7 +8,7 @@ import styles from './index.less';
 import pStyles from '../index.less';
 import { ACTIVE_LABEL, ACTIVE_TYPE, event_name } from '../helper';
 import { EMIT_LABEL, EMIT_TYPE } from '@/pages/Sugar/helper';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 const { TextArea } = Input;
 
 export default function (props: PropsWithChildren<PanelProps>) {

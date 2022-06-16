@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import styles from './index.less';
 import { Divider, Dropdown, Select, Upload, Popover } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
@@ -14,15 +14,12 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo, setCutom } from '@/services/sugar.js';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
-import type { Pen } from '@topology/core';
-import { deepClone, scaleRect } from '@topology/core';
 import _ from 'lodash';
-import NewFolder from '../newFolder';
 import classnames from 'classnames';
 
 interface IState {
@@ -48,13 +45,12 @@ export default function Header(props: IHeaderProps) {
   const [showMap, setShowMap] = useState(false);
   const [scaleNum, setScaleNum] = useState(1);
   const [startArrow, setStartArrow] = useState('');
-  const [force, setForce] = useState(0);
+  const [__, setForce] = useState(0);
   const [endArrow, setEndArrow] = useState('');
   const [lock, setLock] = useState(false);
   const [drawingLine, setDrawingLine] = useState('');
   const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
   const [isHasPen, setIsHasPen] = useState<boolean>(false);
-  const [currentScale, setCurrentScale] = useState<number>(1);
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
@@ -192,49 +188,25 @@ export default function Header(props: IHeaderProps) {
     const { handleLoading, state } = props;
     if (state) {
       handleLoading(true);
-      const jsonText = operation(operationType.saveJson);
-      const params = {
-        deptNum: state?.deptNum || '',
-        jsonText,
-        id: state?.id || undefined,
-        description: state?.description || '',
-      };
-      const res = await addOrUpdateDrawInfo(params);
-      handleLoading(false);
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        history.push('/powerDistributionConfig');
-      } else {
-        tMessage.error(res.message || '保存失败');
-      }
-    } else {
-      const pens: Pen[] = props?.config?.topology?.store?.data?.pens || [];
-      const newPens = deepClone(pens).map((item) => {
-        delete item.calculative;
-        return item;
-      });
-      const folder = history.location.query;
-      if (_.isEmpty(folder)) return tMessage.error('请选择需要添加的文件夹');
-      if (_.isEmpty(pens)) return tMessage.error('接线图不能为空');
-      const coutomRes: { index: number } | any = await NewFolder.show({
-        ...folder,
-        name: 'cutomName',
-      });
-      if (coutomRes?.index === 0) return;
-      const paramCutom = {
-        ...(folder || {}),
-        pens: newPens,
-        coutomName: coutomRes.cutomName,
-      };
-      const request = await setCutom(paramCutom);
-      if (request?.statusCode === HttpCode.SUCCESS) {
-        tMessage.success('保存成功');
-        props?.hanldeFolder?.();
-        history.push({
-          pathname: history.location.pathname,
-        });
-      } else {
-        tMessage.error(request.message || '保存失败');
-      }
+      config?.getTopology()?.centerView();
+      config.onChangeTopologyData('main', true);
+      setTimeout(async () => {
+        const jsonText = operation(operationType.saveJson);
+        const params = {
+          deptNum: state?.deptNum || '',
+          jsonText,
+          id: state?.id || undefined,
+          description: state?.description || '',
+        };
+        const res = await addOrUpdateDrawInfo(params);
+        handleLoading(false);
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          history.push('/powerDistributionConfig');
+          tMessage.success('保存成功');
+        } else {
+          tMessage.error(res.message || '保存失败');
+        }
+      }, 1000);
     }
   };
   //钢笔
@@ -298,7 +270,7 @@ export default function Header(props: IHeaderProps) {
               placeholder={'请选择分图'}
               value={config.currentId}
               onChange={(event: string) => {
-                config?.getTopology()?.centerView();
+                // config?.getTopology()?.centerView();
                 config.onChangeTopologyData(event);
               }}
               style={{ minWidth: '120px', marginLeft: '10px' }}

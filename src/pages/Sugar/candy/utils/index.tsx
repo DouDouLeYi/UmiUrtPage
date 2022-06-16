@@ -1,4 +1,4 @@
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 
 /**
  * @export  获取全局的canvas对象

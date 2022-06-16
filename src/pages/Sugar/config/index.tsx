@@ -3,25 +3,27 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { Topology, Options, Pen, deepClone, scalePoint } from '@topology/core';
+import { deepClone, Options, Pen, Topology } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { EMIT_TYPE } from '@/pages/Sugar/helper';
+import { EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
 import registerNode, { clearNodes } from '../candy/plugs/registerNode';
 import {
   AntdSelect,
+  ControlHandle,
   DeviceCommunistatus,
+  ProcessCircle,
   ReturnButton,
   SingleItem,
-  ControlHandle,
-  ProcessCircle,
+  DeviceInformation,
 } from '../candy/registerComp';
+
 // 设置部分
 export interface InitConfig {
   leftRenderList: [];
@@ -30,6 +32,8 @@ export interface InitConfig {
 type ContextProps = 'edit' | 'preview';
 
 interface TrPen extends Pen {
+  height?: number;
+  width?: number;
   data?: { [key: string]: any };
 }
 
@@ -51,6 +55,7 @@ interface PartitionItemProps {
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public operationType: OPERATION_TYPE = OPERATION_TYPE.DIAGRAM;
   public isImport: boolean = false;
   public mainReact: { width: number; height: number; x: number; y: number } = {
     width: 0,
@@ -66,7 +71,7 @@ export class UserConfig {
   };
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number } = { x: 0, y: 0 };
-  public topologyData: object = {};
+  public topologyData: Record<string | number, any> = {};
   public currentScale: number = 1;
   public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
@@ -102,6 +107,7 @@ export class UserConfig {
   public bounding: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
+  public onChangePart = () => {};
   public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
   public onClick = () => {};
@@ -110,6 +116,7 @@ export class UserConfig {
   public tianrunObj: any = {
     deviceId: [], // 设备信息
     tagName: [], // 点位列表
+    assetList: [], // 设备分类
     isDraw: false, // 是否绘制
   };
   setTianrunObj(obj: any = {}) {
@@ -138,12 +145,17 @@ export class UserConfig {
     });
     this.topology?.setValue({ id: deepPen.id, ...coordinateObj, ...rect });
   }
-  onInitTopology(ref: HTMLElement) {
+  onInitTopology(
+    ref: HTMLElement,
+    operationType = OPERATION_TYPE.DIAGRAM,
+    initTopologyOpts: Options,
+  ) {
+    this.operationType = operationType;
     if (!this.topology) {
-      this.topology = new Topology(
-        ref,
-        this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions,
-      );
+      this.topology = new Topology(ref, {
+        ...(this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions),
+        ...(initTopologyOpts ?? {}),
+      });
       if (this.context === 'edit') {
         this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
         this.topology.beforeRemovePens = async (pens: Pen[]) => {
@@ -172,6 +184,7 @@ export class UserConfig {
           });
         });
       }
+      // if (this.topologyCandy) this.topology.lock(1);
       this.topology.scale(this.currentScale ?? 1);
       this.current = ref;
       this.topologyData = deepClone({ ...this.topology.data() });
@@ -179,7 +192,7 @@ export class UserConfig {
       this.onForceUpdate();
       setTimeout(() => {
         this.topology?.resize();
-      });
+      }, 300);
     }
   }
   onDestroyTopology() {
@@ -192,6 +205,7 @@ export class UserConfig {
     this.topology = null;
     this.current = null;
     this.tianrunObj = {};
+    this.operationType = OPERATION_TYPE.DIAGRAM;
     clearNodes();
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
@@ -209,7 +223,7 @@ export class UserConfig {
     this.bounding = {};
     this.globalData = {};
     this.partitionData = {};
-    this.currentScale = 0.8;
+    this.currentScale = 1;
     this.isImport = false;
     this.topologyData = {};
   }
@@ -221,11 +235,17 @@ export class UserConfig {
     this.topology?.registerCanvasDraw(sequencePensbyCtx());
     // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
     this.topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
+    this.topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
     this.topology?.register({
+      // @ts-ignore
       antdSelect: registerNode(AntdSelect),
+      // @ts-ignore
       returnButton: registerNode(ReturnButton),
+      // @ts-ignore
       singleitem: registerNode(SingleItem),
+      // @ts-ignore
       deviceStatus: registerNode(DeviceCommunistatus),
+      // @ts-ignore
       controlHandle: registerNode(ControlHandle),
     });
   };
@@ -364,7 +384,7 @@ export class UserConfig {
    * 根据分图id 切换分图数据
    * @param id 组件的唯一表示 id
    */
-  onChangeTopologyData(id: string = 'main') {
+  onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
     const topologyData = this.topology?.data();
     if (topologyData) {
@@ -399,7 +419,7 @@ export class UserConfig {
           };
         }
       }
-      this.onPenTopologyData(id);
+      this.onPenTopologyData(id, initialState);
       this.onHeaderForceUpdate();
     }
   }
@@ -472,7 +492,7 @@ export class UserConfig {
     this.globalData = deepClone(_.omit(this.globalData, ids));
     this.onHeaderForceUpdate();
   }
-  onAddTempPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
+  onTeabagPen(context = 'edit', x: number = this.mainReact.x, y: number = this.mainReact.y) {
     return {
       name: 'rectangle',
       id: 'teabag',
@@ -487,7 +507,7 @@ export class UserConfig {
       color: context === 'edit' ? '#f8e71c' : 'transparent', //transparent
     };
   }
-  onPenTopologyData(id: string = 'main') {
+  onPenTopologyData(id: string = 'main', initialState: boolean = false) {
     this.currentId = id;
     try {
       const mainSelect =
@@ -497,32 +517,18 @@ export class UserConfig {
       let array = [];
       if (this.currentId !== 'main') {
         // @ts-ignore
-        array.push(...this.onAddPen(this.pensData[id], mainSelect));
+        array.push(...this.onTeabagRect(this.pensData[id], mainSelect));
       } else {
         // @ts-ignore
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
-      if (!this.pensData[id]) {
-        // @ts-ignore
-        this.topology?.open({
-          ...deepClone(
-            this.context === 'preview' || this.isFistFlag
-              ? this.topologyData
-              : this.topology?.data(),
-          ),
-          pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
-        });
-      } else {
-        // @ts-ignore
-        this.topology?.open({
-          ...deepClone(
-            this.context === 'preview' || this.isFistFlag
-              ? this.topologyData
-              : this.topology?.data(),
-          ),
-          pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
-        });
-      }
+      // @ts-ignore
+      this.topology?.open({
+        ...deepClone(
+          this.context === 'preview' || this.isFistFlag ? this.topologyData : this.topology?.data(),
+        ),
+        pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
+      });
       if (this.currentId === 'main' && this.mainReact.width === 0) {
         // @ts-ignore
         const { width, height, x, y } = this.topology?.getRect();
@@ -534,7 +540,8 @@ export class UserConfig {
         this.rightForceUpdate();
       }
       this.isFistFlag = false;
-      this?.topology?.fitView(true, 10);
+      !initialState && this?.topology?.fitView(true, 10);
+      this.onChangePart && this.onChangePart();
     } catch (e) {}
   }
   onCacheData() {
@@ -544,7 +551,11 @@ export class UserConfig {
     obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
     Object.keys(obj).forEach((ckey) => {
-      obj[ckey] = obj[ckey].filter((n) => !(n?.data?.isOverall ?? false));
+      obj[ckey] = obj[ckey].filter((n) => {
+        // @ts-ignore
+        if (isNaN(n.x) || _.isUndefined(n.x)) return false;
+        return !(n?.data?.isOverall ?? false);
+      });
     });
     // @ts-ignore
     return deepClone({
@@ -555,25 +566,35 @@ export class UserConfig {
       partitionData: deepClone(this.partitionData),
     });
   }
-  onAddPen(pens: TrPen[], mainSelect: TrPen[]) {
-    const deepPens: TrPen[] = _.remove(
+  onTeabagRect(pens: TrPen[], mainSelect: TrPen) {
+    const deepPens = _.filter(
       deepClone(pens),
-      (n) => n.id !== 'teabag' && n.id !== 'main-select',
+      (n: { id: string }) => !['teabag', 'main-select'].includes(n.id),
     );
     if (!_.isEmpty(deepPens)) {
-      const minX = Math.min(...deepPens.map((n) => n.x || 0));
-      const minY = Math.min(...deepPens.map((n) => n.y || 0));
       // @ts-ignore
-      const maxX = Math.max(...deepPens.map((n) => n.x || 0 + n?.width || 0));
+      const minX: number = _.min(deepPens.map((o) => o.x));
       // @ts-ignore
-      const maxY = Math.max(...deepPens.map((n) => n.y || 0 + n?.height || 0));
-      const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
-      const x = center.x - this.mainReact.width / 2;
-      const y = center.y - this.mainReact.height / 2;
-      return [this.onAddTempPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
+      const minY: number = _.min(deepPens.map((o) => o.y));
+      // @ts-ignore
+      const maxX: number = _.max(deepPens.map((o) => _.add(o.x, o.width)));
+      // @ts-ignore
+      const maxY: number = _.max(deepPens.map((o) => _.add(o.y, o.hieght)));
+      // @ts-ignore
+      const center = { x: _.divide(_.add(minX + maxX), 2), y: _.divide(_.add(minY + maxY), 2) };
+      const x = _.subtract(center.x, _.divide(this.mainReact.width, 2));
+      const y = _.subtract(center.y, _.divide(this.mainReact.height, 2));
+      if (_.isEmpty(mainSelect)) {
+        return [this.onTeabagPen(this.context, x, y)];
+      }
+      return [this.onTeabagPen(this.context, x, y), this.handelSelect(mainSelect, x, y)];
     }
-    return [this.onAddTempPen(this.context), this.handelSelect(mainSelect)];
+    if (_.isEmpty(mainSelect)) {
+      return [this.onTeabagPen(this.context)];
+    }
+    return [this.onTeabagPen(this.context), this.handelSelect(mainSelect)];
   }
+  // 处理下拉框位置，x，y轴位置
   handelSelect(pen: TrPen, offsetX: number = this.mainReact.x, offsetY: number = this.mainReact.y) {
     return {
       ...pen,

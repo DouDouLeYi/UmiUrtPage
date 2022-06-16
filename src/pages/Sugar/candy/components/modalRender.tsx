@@ -1,12 +1,14 @@
 import type { PropsWithChildren } from 'react';
 import React, { useState, useEffect, useRef } from 'react';
 import TRNotification from '#/utils/notification';
-import { Modal, ConfigProvider } from 'antd';
+import { Modal, ConfigProvider, Button } from 'antd';
 import styles from './index.less';
 import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
+import { config } from '@/pages/Sugar/helper';
+import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
 
 const { NODE_ENV } = process.env;
 
@@ -17,26 +19,35 @@ interface ModalRenderProps {
   staticParams: Record<string, any>;
   onPress?: (params: any) => void;
   modalWidth?: number | string;
-  otherParams?: object;
+  otherParams?: Record<string, any>;
 }
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
   const [visible, setVisible] = useState(false);
+  const [isFooter, setIsFooter] = useState(true);
   const [okButtonProps, setOkButtonProps] = useState({});
-  const { title } = props?.otherParams || {};
   // const [cancelButtonProps, setCancelButtonProps] = useState({});
   useEffect(() => {
     setVisible(true);
+    setIsFooter(props?.staticParams?.isFooter ?? true);
   }, []);
   useEffect(() => {
     emitter.addListener('setOkButtonProps', hanldeOkButtonProps);
+    emitter.addListener('callBackOk', handleCallBackOk);
     return () => {
       emitter.removeListener('setOkButtonProps', hanldeOkButtonProps);
+      emitter.removeListener('callBackOk', hanldeOkButtonProps);
     };
   }, []);
   const hanldeOkButtonProps = (obj: React.SetStateAction<{}>, emitId: any) => {
     if (props?.staticParams?.emitId === emitId) {
       setOkButtonProps({ ...okButtonProps, ...obj });
+    }
+  };
+  const handleCallBackOk = (data, emitId) => {
+    if (props?.staticParams?.callBackOk && props?.staticParams?.emitId === emitId) {
+      setVisible(false);
+      props.onPress && props.onPress({ index: 1, data });
     }
   };
   const onCancel = async () => {
@@ -57,10 +68,20 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
   };
-
+  const titleNode = () => {
+    const { title = '', isTitleNode = false } = props?.otherParams ?? {};
+    return (
+      <div className={styles.modal_title}>
+        <img src={primitives_modelTtile} className={'modal_title_img'} />
+        <span className={'modal_title_name'}>
+          {isTitleNode ? title : (title && `属性配置：${title}`) || '属性配置'}
+        </span>
+      </div>
+    );
+  };
   return (
     <Modal
-      title={(title && `属性配置：${title}`) || '属性配置'}
+      title={titleNode()}
       className={styles.tr_modal}
       width={props?.staticParams?.modalWidth || 600}
       centered={true}
@@ -73,6 +94,18 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       destroyOnClose={true}
       okButtonProps={okButtonProps}
       // cancelButtonProps={cancelButtonProps}
+      footer={
+        isFooter
+          ? [
+              <Button key="back" onClick={onCancel}>
+                取消
+              </Button>,
+              <Button key="submit" type="primary" onClick={onOk}>
+                确定
+              </Button>,
+            ]
+          : null
+      }
     >
       <div className={styles.container_render}>
         <ConfigProvider locale={zhCN}>
@@ -93,9 +126,9 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
 class ModalRenderClass {
   __key__ = '';
   show = (params: ModalRenderProps) => {
-    if (this.__key__ !== '') {
-      return;
-    }
+    // if (this.__key__ !== '') {
+    //   return;
+    // }
     this.__key__ = String(Date.now());
     return new Promise((resolve) => {
       TRNotification.add({

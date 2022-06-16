@@ -1,9 +1,9 @@
-import { s8 } from '@topology/core';
 import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
 import { commonAttr, justifyContentOptions } from './helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default [
   {
@@ -12,6 +12,7 @@ export default [
     type: 'main-select',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -78,7 +79,10 @@ export default [
     type: 'returnBtn',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
+      // id: `return-main-${s8()}`,
+      tags: ['returnButton'],
       disableInput: true,
       lineWidth: 0,
       text: '',
@@ -109,6 +113,7 @@ export default [
     type: 'listItem',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -205,13 +210,13 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['leftText', 'deviceId'],
+            copyProperties: ['leftText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
               name: '左侧文本',
               code: 'leftText',
-              label: '右侧文本',
+              label: '左侧文本',
               id: 'leftText',
               type: 'input',
               otherAttribute: {
@@ -241,6 +246,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -251,14 +257,14 @@ export default [
         width: 200,
         height: 50,
       },
-      name: 'singleitem',
+      name: 'deviceInformation',
       cname: '列表列',
       batchaddPens: true,
       data: {},
       handelType: {
-        0: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
-        1: { icon: 'sugar sugar-a-Group16621', fontSize: '30px' },
-        null: { icon: 'sugar sugar-a-Group16631', fontSize: '30px' },
+        0: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+        1: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
+        null: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
       },
       initialValue: {
         stepId: [
@@ -331,16 +337,16 @@ export default [
             rules: [{ required: true, message: '宽必须' }],
           },
         },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-            disabled: true,
-          },
-          options: justifyContentOptions,
-        },
+        // {
+        //   type: 'select',
+        //   label: '内容对齐方式',
+        //   id: 'justifyContent',
+        //   otherAttribute: {
+        //     rules: [{ required: true, message: '内容对齐方式必须' }],
+        //     disabled: true,
+        //   },
+        //   options: justifyContentOptions,
+        // },
         {
           type: 'label',
           label: '是否存在边框',
@@ -385,7 +391,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -422,6 +428,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -432,14 +439,14 @@ export default [
         width: 200,
         height: 50,
       },
-      name: 'singleitem',
+      name: 'deviceInformation',
       cname: '列表列',
       batchaddPens: true,
       data: {},
       handelType: {
-        0: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
-        1: { icon: 'sugar sugar-a-Group1662', fontSize: '30px' },
-        null: { icon: 'sugar sugar-a-Group1663', fontSize: '30px' },
+        0: { icon: String.fromCharCode(+`0xe64e`), iconFamily: 'sugar' },
+        1: { icon: String.fromCharCode(+`0xe64d`), iconFamily: 'sugar' },
+        null: { icon: String.fromCharCode(+`0xe64e`), iconFamily: 'sugar' },
       },
       initialValue: {
         stepId: [
@@ -512,16 +519,16 @@ export default [
             rules: [{ required: true, message: '宽必须' }],
           },
         },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-            disabled: true,
-          },
-          options: justifyContentOptions,
-        },
+        // {
+        //   type: 'select',
+        //   label: '内容对齐方式',
+        //   id: 'justifyContent',
+        //   otherAttribute: {
+        //     rules: [{ required: true, message: '内容对齐方式必须' }],
+        //     disabled: true,
+        //   },
+        //   options: justifyContentOptions,
+        // },
         {
           type: 'label',
           label: '是否存在边框',
@@ -566,7 +573,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -615,6 +622,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -625,7 +633,7 @@ export default [
         width: 200,
         height: 50,
       },
-      name: 'singleitem',
+      name: 'deviceInformation',
       cname: '列表列',
       batchaddPens: true,
       data: {},
@@ -660,15 +668,9 @@ export default [
         modalWidth: '50%',
       },
       handelType: {
-        0: {
-          icon: 'sugar sugar-a-Group16622',
-          fontSize: '16px',
-        },
-        1: { icon: 'sugar sugar-a-Group1662-1', fontSize: '12px' },
-        null: {
-          icon: 'sugar sugar-a-Group16622',
-          fontSize: '16px',
-        },
+        0: { icon: String.fromCharCode(+`0xe655`), iconFamily: 'sugar' },
+        1: { icon: String.fromCharCode(+`0xe651`), iconFamily: 'sugar' },
+        null: { icon: String.fromCharCode(+`0xe655`), iconFamily: 'sugar' },
       },
       attributeList: [
         {
@@ -711,16 +713,16 @@ export default [
             rules: [{ required: true, message: '宽必须' }],
           },
         },
-        {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-            disabled: true,
-          },
-          options: justifyContentOptions,
-        },
+        // {
+        //   type: 'select',
+        //   label: '内容对齐方式',
+        //   id: 'justifyContent',
+        //   otherAttribute: {
+        //     rules: [{ required: true, message: '内容对齐方式必须' }],
+        //     disabled: true,
+        //   },
+        //   options: justifyContentOptions,
+        // },
         {
           type: 'label',
           label: '是否存在边框',
@@ -765,7 +767,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -802,6 +804,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       span: 6,
       disableInput: true,
@@ -812,14 +815,14 @@ export default [
         width: 200,
         height: 50,
       },
-      name: 'singleitem',
+      name: 'deviceInformation',
       cname: '列表列',
       batchaddPens: true,
       data: {},
       handelType: {
-        0: '#222629',
-        1: '#FD4F43',
-        null: '#222629',
+        0: { background: '#222629' },
+        1: { background: '#fd4f43' },
+        null: { background: '#222629' },
       },
       filterAttrIdList: [
         'stepId',
@@ -850,6 +853,7 @@ export default [
         isBorder: true,
         headerTitle: '35kv润风一线事故总',
         hasIcon: false,
+        hasStyles: true,
         statusKey: 'status',
       },
       staticParams: {
@@ -897,16 +901,6 @@ export default [
           },
         },
         {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
-          otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
-            disabled: true,
-          },
-          options: justifyContentOptions,
-        },
-        {
           type: 'label',
           label: '是否存在边框',
           id: 'isBorder',
@@ -916,8 +910,8 @@ export default [
         },
         {
           type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
+          label: '是否样式',
+          id: 'hasStyles',
           otherAttribute: {
             hidden: true,
           },
@@ -945,7 +939,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
@@ -982,6 +976,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -1005,9 +1000,11 @@ export default [
       },
       attributeList: [
         {
-          type: 'label',
+          type: 'input',
           label: '状态key',
           id: 'statusKey',
+          name: '状态key',
+          code: 'statusKey',
           otherAttribute: {
             hidden: true,
           },
@@ -1033,6 +1030,7 @@ export default [
     type: 'react',
     iconFamily: 'sugar',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       disableAnchor: true,
@@ -1093,6 +1091,7 @@ export default [
     type: 'canvas',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       lineWidth: 0,
@@ -1128,6 +1127,7 @@ export default [
     type: 'icon',
     iconFamily: 'schemaform',
     isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
     data: {
       disableInput: true,
       lineWidth: 0,

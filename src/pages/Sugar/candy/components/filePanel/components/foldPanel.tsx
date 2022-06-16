@@ -6,11 +6,12 @@ import { dashArr } from '../helper';
 import ColorPicker from '@/pages/Sugar/candy/components/filePanel/components/colorpicker';
 import IconDraw from './icon';
 import { AlertResult } from '#/utils/contacts';
-import { config } from '@/layouts/SugarLayout';
+import { config } from '@/pages/Sugar/helper';
 
 const { Option } = Select;
 const { TextArea } = Input;
 interface IFoldPanelData {
+  joinCalc: boolean;
   noWrap: boolean;
   span?: number;
   title?: string;
@@ -25,6 +26,7 @@ interface IFoldPanel {
   tips?: string;
   title?: string;
   updateValue: Function;
+  updatePenRect: Function;
   initData: object;
 }
 
@@ -110,7 +112,22 @@ export default function FoldPanel(props: IFoldPanel) {
                       [item.id]: value,
                     });
                     props.updateValue({
-                      [item.id]: value * config.currentScale,
+                      [item.id]: item?.joinCalc ? value * config.currentScale : value,
+                    });
+                  }}
+                />
+              ) : null}
+              {item.type === 'setPenRect' ? (
+                <InputNumber
+                  value={curData}
+                  onChange={(e) => {
+                    const value = e;
+                    setPen({
+                      ...pen,
+                      [item.id]: value,
+                    });
+                    props.updatePenRect({
+                      [item.id]: item?.joinCalc ? value * config.currentScale : value,
                     });
                   }}
                 />

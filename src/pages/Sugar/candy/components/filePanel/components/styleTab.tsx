@@ -9,24 +9,28 @@ const positionData = [
     type: 'inputNumber',
     span: 12,
     id: 'x',
+    joinCalc: true,
   },
   {
     title: 'y (px)',
     type: 'inputNumber',
     span: 12,
     id: 'y',
+    joinCalc: true,
   },
   {
     title: '宽 (px)',
     type: 'inputNumber',
     span: 12,
     id: 'width',
+    joinCalc: true,
   },
   {
     title: '高 (px)',
     type: 'inputNumber',
     span: 12,
     id: 'height',
+    joinCalc: true,
   },
   {
     title: '圆角 (0-1)',
@@ -225,15 +229,15 @@ const iconData = [
   },
 ];
 
-const iconFontData = [
-  {
-    title: '字体图标',
-    type: 'iconFont',
-    span: 12,
-    id: 'icon',
-    noWrap: true,
-  },
-];
+// const iconFontData = [
+//   {
+//     title: '字体图标',
+//     type: 'iconFont',
+//     span: 12,
+//     id: 'icon',
+//     noWrap: true,
+//   },
+// ];
 const panel = [
   {
     title: '位置大小',
@@ -252,10 +256,10 @@ const panel = [
     title: '样式',
     data: styleData,
   },
-  {
-    title: '字体图标',
-    data: iconFontData,
-  },
+  // {
+  //   title: '字体图标',
+  //   data: iconFontData,
+  // },
 ];
 export default function StyleTab(props: PropsWithChildren<PanelProps>) {
   const [pen, setPen] = useState<Pen>({});
@@ -266,13 +270,33 @@ export default function StyleTab(props: PropsWithChildren<PanelProps>) {
 
   const updateValue = (obj: Pen) => {
     if (pen.id) {
-      props?.config?.updateValue(pen, obj);
+      props?.config?.topology?.setValue({ id: pen.id, ...obj });
+    }
+  };
+  const updatePenRect = (obj: Pen) => {
+    const oldObj = ['width', 'height', 'x', 'y'].reduce((pre, cur) => {
+      if (pen[cur] !== undefined) {
+        pre[cur] = pen[cur];
+      }
+      return pre;
+    }, {});
+    if (pen.id) {
+      props?.config?.topology?.setPenRect(pen, { ...oldObj, ...obj });
     }
   };
   return (
     <div>
       {panel.map((item, index) => {
-        return <FoldPanel {...item} key={index} updateValue={updateValue} initData={pen} />;
+        return (
+          //@ts-ignore
+          <FoldPanel
+            {...item}
+            key={index}
+            updateValue={updateValue}
+            updatePenRect={updatePenRect}
+            initData={pen}
+          />
+        );
       })}
     </div>
   );

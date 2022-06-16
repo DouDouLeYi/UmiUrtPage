@@ -1,84 +1,81 @@
 import { useState, useEffect } from 'react';
 import TRNotification from '#/utils/notification.js';
-import { Modal, Form, Input } from 'antd';
-import { addFolder } from '@/services/sugar.js';
-import { HttpCode } from '#/utils/contacts.js';
-import Message from '#/components/Message/index.jsx';
-import { FileAddOutlined } from '#/utils/antdIcons.js';
+import { Modal, Form, Input, Button } from 'antd';
 import styles from './index.less';
-import { FOLDER_TYPE } from '@/pages/Sugar/helper';
+import emitter from '#/utils/events';
+import _ from 'lodash';
+import ModelTitle from '@/assets/img/Sugar/ModelTitle.svg';
 
-interface IPress {
+interface IFolder {
   onPress: Function;
 }
 interface IProps {
   title?: string;
   name: string;
-  folderType?: FOLDER_TYPE;
+  callBackFn?: Function;
 }
 
-enum FOLDER_TRANSLATE {
-  addFolder = '新建',
-  editFolder = '修改',
-  addCutom = '新建',
-  editCustom = '修改',
-}
-
-function NewFolder(props: IProps & IPress) {
+function NewFolder(props: IProps & IFolder) {
+  useEffect(() => {
+    emitter.addListener('CancelNewFolder', onFolderCancel);
+    return () => {
+      emitter.removeListener('CancelNewFolder', onFolderCancel);
+    };
+  }, []);
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(true);
+  const [loading, _setLoading] = useState(false);
   useEffect(() => {
     setVisible(true);
   }, []);
   const handleOk = async () => {
     const values = await form.validateFields();
-    switch (props.folderType) {
-      case FOLDER_TYPE.ADD_FOLDER:
-        const res = await addFolder(values.name);
-        if (res?.statusCode === HttpCode.SUCCESS) {
-          setVisible(false);
-          props.onPress({ index: 1, ...values });
-        } else {
-          Message.error(res?.message || '新建失败');
-        }
-        break;
-      default:
-        props.onPress({ index: 1, ...values });
-        setVisible(false);
-        break;
+    if (props?.callBackFn) {
+      props.callBackFn({ ..._.omit(props, ['title', 'name', 'callBackFn']), ...values });
+    } else {
+      setVisible(false);
+      props.onPress({ index: 1, data: values });
     }
   };
   const handleCancel = () => {
     setVisible(false);
     props.onPress({ index: 0 });
   };
-
+  const onFolderCancel = () => {
+    handleCancel();
+  };
   const titleNode = () => {
     return (
       <div className="title_node">
         <div className="title_node_icon">
-          <FileAddOutlined />
+          <img src={ModelTitle} />
         </div>
-        <span className="title_node_text">
-          {FOLDER_TRANSLATE[props?.folderType || ''] || '新建'}
+        <span className="title_node_text" style={{ marginLeft: '5px' }}>
+          {props?.title ?? ''}
         </span>
       </div>
     );
   };
-
   return (
     <Modal
       title={titleNode()}
       visible={visible}
       width="412px"
+      onCancel={handleCancel}
       wrapClassName={styles.newFolder}
       footer={[
-        <a key="back" onClick={handleCancel} className={styles.back}>
+        <Button key="back" onClick={handleCancel} className={styles.back}>
           取消
-        </a>,
-        <a key="submit" type="primary" onClick={handleOk} className={styles.submit}>
+        </Button>,
+        <Button
+          key="submit"
+          type="primary"
+          onClick={handleOk}
+          loading={loading}
+          className={styles.submit}
+        >
           保存
-        </a>,
+        </Button>,
       ]}
     >
       <Form
@@ -87,8 +84,17 @@ function NewFolder(props: IProps & IPress) {
           [props?.name || 'name']: props[props?.name] === 'name' ? '' : props[props?.name] || '',
         }}
       >
-        <Form.Item name={props?.name || 'name'} rules={[{ required: true, message: '' }]}>
-          <Input />
+        <Form.Item
+          name={props?.name || 'name'}
+          rules={[
+            { required: true, message: '该字段只能输入文字或者特殊符号' },
+            { whitespace: true, message: '该字段只能输入文字或者特殊符号' },
+          ]}
+        >
+          <Input
+            maxLength={50}
+            placeholder={`请输入${props?.title ? props.title + '名称' : '内容'}`}
+          />
         </Form.Item>
       </Form>
     </Modal>

@@ -14,28 +14,6 @@ export default [
     ],
   },
   {
-    path: '/powerDistributionConfig',
-    component: '../layouts/SugarLayout',
-    title: '一次接线图',
-    routes: [
-      {
-        path: '/powerDistributionConfig',
-        title: '变配电配置',
-        component: '@/pages/TransformerDistribution/index',
-      },
-      {
-        path: '/powerDistributionConfig/draw',
-        title: '画图',
-        component: '@/pages/Sugar/index',
-      },
-      {
-        path: '/powerDistributionConfig/preview',
-        component: '@/pages/Sugar/preview',
-      },
-      { path: '/404', component: './404' },
-    ],
-  },
-  {
     path: '/',
     component: '../layouts/BasicLayout',
     title: '业务页面',
@@ -93,6 +71,31 @@ export default [
         component: '@/pages/PeakValley/index',
         title: '尖峰平谷时段配置',
       }, // 尖峰平谷时段配置
+      {
+        path: '/powerDistributionConfig',
+        title: '变配电配置',
+        component: '@/pages/TransformerDistribution/index',
+      },
+      {
+        path: '/candy/draw',
+        title: '画图',
+        component: '@/pages/Sugar/index',
+      },
+      {
+        path: '/candy/preview',
+        component: '@/pages/Sugar/preview',
+      },
+      {
+        path: '/candy/primitives',
+        title: '封装图元',
+        component: '@/pages/Sugar/candyPackage',
+      },
+      {
+        path: '/candy/unit',
+        title: '封装单元',
+        component: '@/pages/Sugar/candyPackage',
+      },
+
       { path: '/404', component: './404' },
     ],
   },
