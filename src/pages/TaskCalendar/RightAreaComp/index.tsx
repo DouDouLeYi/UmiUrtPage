@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Spin } from 'antd';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
@@ -9,33 +9,39 @@ import { HttpCode } from '#/utils/contacts';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import type { RecordType, clickInfoType } from './helper';
-import type { Iprops, taskInfoType } from './helper';
+import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   const [list, setList] = useState<any[]>([]);
-  const [pageNum, setPageNum] = useState<number>(1);
+  const [pageInfo, setPageInfo] = useState<pageInfoType>();
   const [total, setTotal] = useState<number>(0);
   const [errMsg, setErrMsg] = useState<string>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [testLoading, setTestLoading] = useState<boolean>(false);
-  const loadingRef = useRef<boolean>();
-  loadingRef.current = testLoading;
-  const pageNumRef = useRef<number>(1);
-  pageNumRef.current = pageNum;
+  const totalRef = useRef<number>(0);
+  totalRef.current = total;
+  const pageInfoRef = useRef<pageInfoType>();
+  pageInfoRef.current = pageInfo;
   useEffect(() => {
+    const tableNode = document.getElementById('table_container');
+    setPageInfo({
+      pageNum: 1,
+      pageSize: Math.ceil((tableNode?.offsetHeight ?? 0) / 30) + 5,
+    });
     window.addEventListener('scroll', onScrollEvent, true);
   }, []);
+
   useEffect(() => {
     getTaskList();
-  }, [pageNum]);
+  }, [pageInfo]);
 
   const clickTable = (id: string, clomn: string, title: string) => {
     setClickInfo({ id, clomn, title });
   };
   const getTaskList = async () => {
-    const res: any = await getTaskListApi(pageNum);
+    const res: any = await getTaskListApi(pageInfo);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
       setTotal(res?.data?.total ?? 0);
@@ -127,9 +133,16 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   const onScrollEvent = (e) => {
     const node = document.getElementsByClassName('view_table')[0];
     if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
-      if (pageNumRef.current >= 3) return;
+      if (
+        // @ts-ignore
+        pageInfoRef.current?.pageNum >= Math.ceil(totalRef.current / pageInfoRef.current?.pageSize)
+      )
+        return;
       setTestLoading(true);
-      setPageNum((pageNum) => pageNum + 1);
+      setPageInfo({
+        pageNum: (pageInfoRef.current?.pageNum ?? 0) + 1,
+        pageSize: pageInfoRef.current?.pageSize ?? 0,
+      });
     }
   };
   function _renderComp() {
@@ -143,7 +156,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
           </div>
         </div>
         <div className={styles.viewTableContainer}>
-          <div className={styles.viewTable}>
+          <div className={styles.viewTable} id="table_container">
             <AntdBaseTable
               columns={tableColumns}
               primaryKey={'id '}

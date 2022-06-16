@@ -27,6 +27,10 @@ export interface clickInfoType {
   clomn: string;
   title: string;
 }
+export interface pageInfoType {
+  pageNum: number;
+  pageSize: number;
+}
 export const TYPE_COLOR: {
   type: '缺陷' | '普通' | '故障' | '巡检';
   bgColor: string;

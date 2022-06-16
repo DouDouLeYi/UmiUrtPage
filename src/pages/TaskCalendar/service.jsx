@@ -1,4 +1,5 @@
 import request from '#/utils/request';
+import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 //  聚合接口
 export async function getCalenderData(params) {
@@ -267,106 +268,77 @@ export async function getTableData(params) {
   });
 }
 export async function getTaskListApi(params) {
-  const list = [];
-  if (params === 1) {
-    for (let index = 0; index < 20; index++) {
-      list.push({
-        id: `${5 + index}`,
-        date: '05/01-05/10',
-        rateName: '负荷侧京津区域',
-        intervalTime: '新希望养猪场分布式光伏',
-        electricityPrice: '月度巡检',
-        type: '故障',
-        status: '到达现场',
-        fuzeren: '张三',
-        overDate: true,
-      });
-    }
-  }
-  if (params === 2) {
-    for (let index = 0; index < 20; index++) {
-      list.push({
-        id: `${26 + index}`,
-        date: '05/01-05/10',
-        rateName: '负荷侧京津区域',
-        intervalTime: '新希望养猪场分布式光伏',
-        electricityPrice: '月度巡检',
-        type: '故障',
-        status: '到达现场',
-        fuzeren: '张三',
-        overDate: true,
-      });
-    }
-  }
-  if (params === 3) {
-    for (let index = 0; index < 20; index++) {
-      list.push({
-        id: `${46 + index}`,
-        date: '05/01-05/10',
-        rateName: '负荷侧京津区域',
-        intervalTime: '新希望养猪场分布式光伏',
-        electricityPrice: '月度巡检',
-        type: '故障',
-        status: '到达现场',
-        fuzeren: '张三',
-        overDate: true,
-      });
-    }
+  const list = [
+    {
+      id: '1',
+      date: '05/01-05/10',
+      rateName: '负荷侧京津区域',
+      intervalTime: '新希望养猪场分布式光伏',
+      electricityPrice: '月度巡检',
+      type: '缺陷',
+      status: '任务创建',
+      fuzeren: '张三',
+      overDate: false,
+    },
+    {
+      id: '2',
+      date: '05/01-05/10',
+      rateName: '负荷侧京津区域',
+      intervalTime: '新希望养猪场分布式光伏',
+      electricityPrice: '月度巡检',
+      type: '普通',
+      status: '接受任务',
+      fuzeren: '张三',
+      overDate: true,
+    },
+    {
+      id: '3',
+      date: '05/01-05/10',
+      rateName: '负荷侧京津区域',
+      intervalTime: '新希望养猪场分布式光伏',
+      electricityPrice: '月度巡检',
+      type: '故障',
+      status: '到达现场',
+      fuzeren: '张三',
+      overDate: true,
+    },
+    {
+      id: '4',
+      date: '05/01-05/10',
+      rateName: '负荷侧京津区域',
+      intervalTime: '新希望养猪场分布式光伏',
+      electricityPrice: '月度巡检',
+      type: '巡检',
+      status: '任务完成',
+      fuzeren: '张三',
+      overDate: false,
+    },
+  ];
+  for (let index = 0; index < 60; index++) {
+    list.push({
+      id: `${5 + index}`,
+      date: '05/01-05/10',
+      rateName: '负荷侧京津区域',
+      intervalTime: '新希望养猪场分布式光伏',
+      electricityPrice: '月度巡检',
+      type: '故障',
+      status: '到达现场',
+      fuzeren: '张三',
+      overDate: true,
+    });
   }
   return new Promise((resolve) => {
     setTimeout(() => {
       return resolve({
         statusCode: '1000',
         data: {
-          list: [
-            {
-              id: '1',
-              date: '05/01-05/10',
-              rateName: '负荷侧京津区域',
-              intervalTime: '新希望养猪场分布式光伏',
-              electricityPrice: '月度巡检',
-              type: '缺陷',
-              status: '任务创建',
-              fuzeren: '张三',
-              overDate: false,
-            },
-            {
-              id: '2',
-              date: '05/01-05/10',
-              rateName: '负荷侧京津区域',
-              intervalTime: '新希望养猪场分布式光伏',
-              electricityPrice: '月度巡检',
-              type: '普通',
-              status: '接受任务',
-              fuzeren: '张三',
-              overDate: true,
-            },
-            {
-              id: '3',
-              date: '05/01-05/10',
-              rateName: '负荷侧京津区域',
-              intervalTime: '新希望养猪场分布式光伏',
-              electricityPrice: '月度巡检',
-              type: '故障',
-              status: '到达现场',
-              fuzeren: '张三',
-              overDate: true,
-            },
-            {
-              id: '4',
-              date: '05/01-05/10',
-              rateName: '负荷侧京津区域',
-              intervalTime: '新希望养猪场分布式光伏',
-              electricityPrice: '月度巡检',
-              type: '巡检',
-              status: '任务完成',
-              fuzeren: '张三',
-              overDate: false,
-            },
-            ...list,
-          ],
-          pageNum: params,
-          total: 66,
+          list: _.slice(
+            list,
+            (params.pageNum - 1) * params.pageSize,
+            params.pageNum * params.pageSize,
+          ),
+          pageNum: params.pageNum,
+          total: 64,
         },
         result: 'OK',
         message: '请求正常',
