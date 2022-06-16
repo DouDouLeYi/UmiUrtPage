@@ -587,7 +587,27 @@ export default class AlertModal extends Component {
   };
   onChangeColumnWidth = (obj = {}) => {
     const { index } = obj;
-    const val = cache._columnWidthCache[`0-${index}`];
+    let val = cache._columnWidthCache[`0-${index}`];
+    switch (index) {
+      case 2:
+        val = val < 200 ? 200 : val;
+        break;
+      case 3:
+        val = val < 100 ? 100 : val;
+        break;
+      case 4:
+        val = val < 100 ? 100 : val;
+        break;
+      case 5:
+        val = val < 100 ? 100 : val;
+        break;
+      case 6:
+        val = val < 250 ? 250 : val;
+        break;
+      case 8:
+        val = val < 700 ? 700 : val;
+        break;
+    }
     if (val) {
       return val;
     }

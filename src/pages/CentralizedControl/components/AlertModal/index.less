@@ -20,11 +20,11 @@
     margin-top: 20px;
     &_alert {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       .aha_left {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         &_text {
           flex-shrink: 0;
           width: 80px;
@@ -32,9 +32,11 @@
         }
         &_list {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           .all_slide {
             display: flex;
+            flex-shrink: 0;
             align-items: center;
             justify-content: space-between;
             height: 40px;
