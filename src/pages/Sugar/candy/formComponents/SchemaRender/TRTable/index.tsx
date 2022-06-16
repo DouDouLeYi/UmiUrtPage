@@ -88,19 +88,20 @@ const TRTable = (props: PropsType) => {
     );
     setDataList(deepPens);
     switch (response.staticParams.handleFunction) {
-      case 'handleFunction':
-        handleFunction(deepPens || []);
+      case 'description':
+        description(deepPens || []);
         break;
     }
   };
-  const handleFunction = (list) => {
+  const description = (list) => {
     const pensList = list.reduce((pre, pen) => {
       pre.push({
         locationCode: pen.data.locationCode,
         isLedger: pen.data.isLedger,
         deviceName: pen.data.deviceName,
         deviceType: pen.data.deviceType,
-        deviceTypeTitle:
+        relId: pen.data.rid,
+        deviceType_desc:
           onAssetList(config?.tianrunObj?.assetList ?? [], pen.data.deviceType)?.title ?? '',
         active: '选中关联',
       });

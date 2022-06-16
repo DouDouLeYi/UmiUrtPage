@@ -30,7 +30,7 @@ const customObj = {
           memberType: 'PRIMITIVES',
         },
         staticParams: {
-          handleFunction: 'handleFunction',
+          handleFunction: 'description',
         },
       },
       otherAttribute: {
@@ -90,9 +90,20 @@ const customObj = {
           type: 'text',
           name: '设备分类',
           label: '设备分类',
-          code: 'deviceTypeTitle',
-          id: 'deviceTypeTitle',
+          code: 'deviceType_desc',
+          id: 'deviceType_desc',
           otherAttribute: {},
+          width: 100,
+        },
+        {
+          type: 'text',
+          name: '关联组件rid',
+          label: '关联组件rid',
+          code: 'relId',
+          id: 'relId',
+          otherAttribute: {
+            hidden: true,
+          },
           width: 100,
         },
         {
@@ -142,6 +153,8 @@ export default [
           name: '文本框',
           initialValue: {
             device: 1,
+            ledgerField: 'description', // 台账字段 （预留） 属性
+            ledgerField_desc: '设备名称', // 台账字段 （预留） 属性值
           },
           staticParams: {
             markerText: {
@@ -227,12 +240,16 @@ export default [
                       clabel: 'properties',
                       cvalue: 'deviceType',
                     },
+                    {
+                      clabel: 'relId',
+                      cvalue: 'rid',
+                    },
                   ],
                   publicArray: 'assetList',
                   publicKey: 'deviceType',
                   publicEscapeArray: [
                     {
-                      clabel: 'propertiesTitle',
+                      clabel: 'properties_desc',
                       cvalue: 'title',
                     },
                   ],
@@ -240,6 +257,35 @@ export default [
               },
               defaultValue: true,
               name: '设备编号',
+            },
+            {
+              type: 'input',
+              label: '设备属性',
+              id: 'ledgerField',
+              span: 12,
+              otherAttribute: {
+                hidden: true,
+              },
+              otherParams: {},
+              defaultValue: true,
+            },
+            {
+              type: 'input',
+              label: '设备属性值',
+              id: 'ledgerField_desc',
+              span: 12,
+              otherAttribute: {
+                placeholder: '-',
+                rules: [{ required: false, message: '-' }],
+                emitId: 'radio_link_emitid',
+                hiddenValue: 1,
+                hiddeName: 'device',
+                readOnly: true,
+                noColon: true,
+                bordered: false,
+              },
+              otherParams: {},
+              defaultValue: true,
             },
             {
               type: 'input',
@@ -257,9 +303,10 @@ export default [
             {
               type: 'input',
               label: '显示属性',
-              id: 'propertiesTitle',
+              id: 'properties_desc',
               span: 12,
               otherAttribute: {
+                hidden: true,
                 placeholder: '-',
                 rules: [{ required: false, message: '-' }],
                 emitId: 'radio_link_emitid',
@@ -268,6 +315,17 @@ export default [
                 readOnly: true,
                 noColon: true,
                 bordered: false,
+              },
+              otherParams: {},
+              defaultValue: true,
+            },
+            {
+              type: 'input',
+              label: '关联组件id',
+              id: 'relId',
+              span: 12,
+              otherAttribute: {
+                hidden: true,
               },
               otherParams: {},
               defaultValue: true,

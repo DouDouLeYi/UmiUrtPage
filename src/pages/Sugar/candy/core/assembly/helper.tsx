@@ -219,5 +219,15 @@ export const primitivesLayout = {
         dicUrl: 'assetList',
       },
     },
+    {
+      type: 'input',
+      label: '设备管理id',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
+      id: 'rid',
+      defaultValue: true,
+    },
   ],
 };

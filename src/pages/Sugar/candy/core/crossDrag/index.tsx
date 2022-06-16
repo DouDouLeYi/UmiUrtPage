@@ -90,6 +90,9 @@ async function resolveDrop(
       Object.assign(obj, { handelType });
     }
   }
+  if ([OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? '')) {
+    Object.assign(obj, { rid: s8() });
+  }
   const trPen = deepClone({
     ..._.omit(item.data),
     width: width * config.currentScale,
@@ -101,7 +104,6 @@ async function resolveDrop(
       ...obj,
     },
   });
-
   // 特殊处理
   //@ts-ignore
   if (trPen.data.isOverall === true) {
@@ -439,7 +441,15 @@ const resolveCandyDrop = async (
       // @ts-ignore
       obj = { ...(res?.data || {}) };
     }
-
+    let text = item.data.text;
+    if (item?.data?.staticParams?.markerText) {
+      text =
+        obj?.[
+          item.data?.staticParams?.markerText?.valueObj?.[
+            obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
+          ].label ?? ''
+        ] ?? item?.data.text;
+    }
     const trPen = deepClone({
       ..._.omit(item.data),
       width: width * config.currentScale,
@@ -451,7 +461,7 @@ const resolveCandyDrop = async (
         ...obj,
       },
       // @ts-ignore
-      text: obj.device === 1 ? obj.deviceName : obj.linkedDevice,
+      text: text,
     });
     //@ts-ignore
     canvas?.addPen(trPen);
