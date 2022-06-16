@@ -515,14 +515,16 @@ class Photovoltaic extends React.Component {
           </span>
           {deptTotalList?.length ? (
             <div className={styles.pht_total}>
-              {deptTotalList?.map((dt) => {
-                return (
-                  <div className={styles.pht_total_slide} key={dt?.label}>
-                    {dt?.name || ''}：<span className={styles.pts_count}>{dt?.val || '--'}</span>
-                    <span>{dt?.unitName || ''}</span>
-                  </div>
-                );
-              })}
+              {deptTotalList
+                ?.sort((a, b) => a?.sort - b?.sort)
+                ?.map((dt) => {
+                  return (
+                    <div className={styles.pht_total_slide} key={dt?.label}>
+                      {dt?.name || ''}：<span className={styles.pts_count}>{dt?.val || '--'}</span>
+                      <span>{dt?.unitName || ''}</span>
+                    </div>
+                  );
+                })}
             </div>
           ) : null}
         </div>
