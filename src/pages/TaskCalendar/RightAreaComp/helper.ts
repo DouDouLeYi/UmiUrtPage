@@ -96,6 +96,7 @@ export const COLUMNS_DATA: {
     name: '状态',
     code: 'status',
     align: 'center',
+    width: 110,
   },
   {
     name: '负责人',
@@ -107,6 +108,6 @@ export const COLUMNS_DATA: {
     name: '操作',
     code: 'operationDel',
     align: 'center',
-    width: 80,
+    width: 70,
   },
 ];

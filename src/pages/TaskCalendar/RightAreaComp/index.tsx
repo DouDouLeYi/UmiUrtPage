@@ -6,6 +6,7 @@ import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import { PlusCircleOutlined, ExclamationCircleOutlined, CloseOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
+import DetailChart from './components/DetailChart';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import type { RecordType, clickInfoType } from './helper';
@@ -41,6 +42,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
     setClickInfo({ id, clomn, title });
   };
   const getTaskList = async () => {
+    setTestLoading(true);
     const res: any = await getTaskListApi(pageInfo);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
@@ -138,7 +140,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
         pageInfoRef.current?.pageNum >= Math.ceil(totalRef.current / pageInfoRef.current?.pageSize)
       )
         return;
-      setTestLoading(true);
       setPageInfo({
         pageNum: (pageInfoRef.current?.pageNum ?? 0) + 1,
         pageSize: pageInfoRef.current?.pageSize ?? 0,
@@ -146,6 +147,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
     }
   };
   function _renderComp() {
+    if (pageInfo?.pageNum === 1 && testLoading) {
+      return (
+        <div className={styles.taskLoading}>
+          <Spin />
+        </div>
+      );
+    }
     return (
       <>
         <div className={styles.header}>
@@ -189,6 +197,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
                 onClick={() => setClickInfo(null)}
               />
             </div>
+            <DetailChart />
           </div>
         ) : null}
       </>
