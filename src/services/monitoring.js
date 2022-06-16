@@ -1,8 +1,21 @@
 import request from '#/utils/request';
 import _ from 'lodash';
+import { HttpCode } from '#/utils/contacts';
 
 // 请求场站视图
 export async function stationInformation(url, deptNum) {
+  if (url.includes('energystorage/dept/getDeptView')) {
+    return new Promise(async (resolve) => {
+      let res = await request(url + deptNum);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      return resolve({
+        ...res,
+        data: _.unionBy(res.data ?? [], 'deptViewType'),
+      });
+    });
+  }
   return request(url + deptNum);
 }
 
