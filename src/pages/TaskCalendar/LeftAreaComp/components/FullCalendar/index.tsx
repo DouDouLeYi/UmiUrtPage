@@ -27,9 +27,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   const { taskList, onSelectChange, filterObj } = props;
   function _handleChangeType(type: string) {
     // 切换时请求
-    if (type !== filterObj.dateType) {
-      onPanelChange.run(filterObj.startTime, type, true);
-    }
+    onPanelChange.run(filterObj.startTime, type, true);
   }
   const getListData = (value: moment.Moment, formatStr: string) => {
     const _taskList = _.keyBy(taskList, 'date');
@@ -127,11 +125,10 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           {DATE_TYPE.map((item: IDate) => {
             return (
               <div
-                className={`${styles.dateItem} ${
-                  filterObj.dateType === item.key ? styles.dateItem_checked : ''
-                }`}
+                className={`${styles.dateItem} ${type === item.key ? styles.dateItem_checked : ''}`}
                 key={item.key}
                 onClick={() => {
+                  if (item.key === filterObj.dateType) return;
                   onTypeChange(item.key);
                   _handleChangeType(item.key);
                 }}
