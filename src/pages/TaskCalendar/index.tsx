@@ -11,6 +11,7 @@ import message from '#/components/Message';
 import moment from 'moment';
 import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
 import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
+import { getHeaderSearchObj } from './SearchHeader/helper';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
@@ -43,6 +44,10 @@ const TaskCalendar: React.FunctionComponent = () => {
         initLoading: false,
         errMes: '',
         ...allRes.data,
+        filterObj: {
+          ...state.filterObj,
+          ...getHeaderSearchObj(allRes?.data?.initData || {}),
+        },
       });
     } else {
       setState({ initLoading: false, errMes: allRes?.message ?? '数据获取异常' });
@@ -102,6 +107,7 @@ const TaskCalendar: React.FunctionComponent = () => {
             taskList={state.taskList ?? []}
             onSelectChange={onChangFilter}
             filterObj={state.filterObj}
+            initData={state.initData}
           />
           <RightAreaComp filterObj={state.filterObj} />
         </section>

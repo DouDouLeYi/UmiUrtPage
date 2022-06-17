@@ -7,19 +7,23 @@ interface Iprops {
   taskList: any[];
   onSelectChange: (value: any) => void;
   filterObj: object;
+  initData: object;
 }
 const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
-  const { taskList, onSelectChange, filterObj } = props;
+  const { taskList, onSelectChange, filterObj, initData } = props;
   const COMP_OBJ = {
     calender: {
       rows: 16,
       comp: () => (
+        // @ts-ignore
         <FullCalendar taskList={taskList} onSelectChange={onSelectChange} filterObj={filterObj} />
       ),
     },
     taskType: {
       rows: 6,
-      comp: () => <TaskTypeTable taskList={taskList} />,
+      comp: () => (
+        <TaskTypeTable taskList={taskList} filterObj={filterObj} areaData={initData.areaList} />
+      ),
     },
   };
 

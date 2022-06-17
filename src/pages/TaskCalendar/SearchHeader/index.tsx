@@ -1,4 +1,4 @@
-import { Form } from 'antd';
+import { Form, message } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { BUTTON_LIST, getHeaderSearchObj, getNewListByKey, SELECT_TYPE_LIST } from './helper';
 import _ from 'lodash';
@@ -121,6 +121,24 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
   const _handleSearch = useDebounceFn(
     () => {
       const values = form.getFieldsValue();
+      if (values) {
+        let checkIsEmpty = false;
+        for (const type of SELECT_TYPE_LIST) {
+          if (_.isEmpty(values[type.selectKey])) {
+            checkIsEmpty = true;
+            break;
+          }
+        }
+        if (checkIsEmpty) {
+          message.warning({
+            content: '筛选条件不能为空',
+            style: {
+              marginTop: '38vh',
+            },
+          });
+          return;
+        }
+      }
       onChangeFilter && onChangeFilter({ ...values });
     },
     { wait: 500 },
@@ -128,7 +146,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
 
   const _renderForm = () => {
     return (
-      <Form name="basic" autoComplete="off" form={form} initialValues={filterObj}>
+      <Form name="basic" autoComplete="off" form={form}>
         {_renderFormItem()}
       </Form>
     );

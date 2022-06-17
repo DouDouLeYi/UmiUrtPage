@@ -16,7 +16,7 @@ function MulSelect(props: IProps) {
   const { onChange, value, options, selectName, selectKey } = props;
   let all = value;
   if (options.length && (value.length === options.length || value === 'all')) {
-    all = selectName;
+    all = [selectName];
   }
   return (
     <Select
@@ -67,7 +67,7 @@ function MulSelect(props: IProps) {
       showArrow
       {...props}
       value={all}
-      data-isALL={value.length === options.length}
+      data-all={value.length === options.length}
     />
   );
 }

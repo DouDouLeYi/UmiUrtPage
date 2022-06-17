@@ -52,14 +52,23 @@
             }
             tr > td {
               height: 42px;
+              overflow: hidden;
               color: #d3d4d4;
               font-weight: 400;
               font-size: 12px;
+              white-space: nowrap;
+              text-overflow: ellipsis;
               background: #222629;
               border-bottom: 1px solid #4e5154;
             }
           }
         }
+      }
+    }
+    // 无数据style
+    [class='ant-empty-description'] {
+      [class^='tr_default_desc'] {
+        margin-left: 0;
       }
     }
   }

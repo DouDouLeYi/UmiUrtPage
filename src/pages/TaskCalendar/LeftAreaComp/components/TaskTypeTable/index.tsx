@@ -3,42 +3,51 @@ import styles from './index.less';
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { TASK_TYPE_TABLE_COL } from './helper';
 import _ from 'lodash';
+import TRDefault from '#/components/TRTheme/TRDefault';
 
 interface Iprops {
-  taskList: any[];
+  taskList: any[]; // 任务list
+  filterObj: any[]; // 选中的筛选条件
+  areaData: any[]; // 初始化区域数据
 }
 const TaskTypeTable = (props: Iprops) => {
-  const { taskList } = props;
+  const { taskList, filterObj, areaData } = props;
 
   const _dealTaskList = () => {
-    // TODO 处理数据
-    const _taskList = taskList.map((item) => {
+    let _taskList = [];
+    // 总数据集合
+    _.forEach(taskList, (item) => {
+      // @ts-ignore
       if (item?.dataList && item.dataList.length) {
-        return item.dataList.map((a) => ({ ...a }));
+        // @ts-ignore
+        _taskList = _.concat(_taskList, item.dataList);
       }
     });
-    let mock: any = _.fill(new Array(10), {});
-    mock = _.map(mock, (item) => {
-      return {
-        area: '负荷侧京津区域',
-        fault: 100,
-        defect: 30,
-        ordinary: 78,
-        inspection: 67,
-      };
+    // 以区域为key的数据集合
+    const _areaData = _.groupBy(_taskList, 'area');
+    const _tableData = [];
+    filterObj.areaList.forEach((areaItem) => {
+      const _faultData = _.groupBy(_areaData[areaItem], 'type');
+      const obj = { area: _.keyBy(areaData, 'id')?.[areaItem].name };
+      filterObj.typeList.forEach((type) => {
+        obj[type] = _faultData[type]?.length || 0;
+      });
+      _tableData.push(obj);
     });
-    return mock;
+    return _tableData;
   };
 
   const renderComp = () => {
+    if (_.isEmpty(taskList)) {
+      return <TRDefault message="暂无数据" type="sm" />;
+    }
     return (
       <AntdBaseTable
         primaryKey="id"
         className={['compact', 'dark', 'bordered'].join(' ')}
-        defaultColumnWidth={100}
-        columns={TASK_TYPE_TABLE_COL || []}
+        defaultColumnWidth={63}
+        columns={TASK_TYPE_TABLE_COL(filterObj.typeList) || []}
         dataSource={_dealTaskList() || []}
-        pagination={false}
         useVirtual={true}
         data-table-taskTable
         useOuterBorder={true}
