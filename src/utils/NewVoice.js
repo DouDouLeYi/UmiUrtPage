@@ -117,6 +117,8 @@ class Voice {
 
   playSound() {
     this.setStatus('play');
+    // eslint-disable-next-line no-console
+    console.log('this.source', this.source);
     // source is global so we can call .stop() later.
     this.source = this.audioContext.createBufferSource();
     this.source.buffer = this.audioBuffer;
