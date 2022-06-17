@@ -45,7 +45,7 @@ export const getOption = (timeData) => {
     series: [
       {
         type: 'line',
-        smooth: true,
+        // smooth: true,
         symbol: 'none',
         areaStyle: {
           opacity: 0.8,
