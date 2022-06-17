@@ -140,9 +140,9 @@ class ModSingel extends Component {
               : ''
             : '', //判断点击灰暗状态
         ].join(' ')}
-        onClick={() => handelTab({ slide: val })}
+        onClick={() => handelTab(val)}
         onDoubleClick={() => {
-          handelDoubleTab({ slide: val });
+          handelDoubleTab(val);
         }}
         id="ModSingel"
       >
