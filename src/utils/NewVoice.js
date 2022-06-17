@@ -120,24 +120,17 @@ class Voice {
     // source is global so we can call .stop() later.
     this.source = this.audioContext.createBufferSource();
     // eslint-disable-next-line no-console
-    console.log('this.source',this, this.source);
+    console.log('this.source', this, this.source);
     this.source.buffer = this.audioBuffer;
-    this.source.loop = false;
-    this.gainNode = this.audioContext.createGain(); //调节音量、
-    this.source.connect(this.gainNode);
-    this.changeVolume();
-    this.gainNode.connect(this.audioContext.destination);
+    this.source.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
-    this.source.onerror = (e) => {
-      // eslint-disable-next-line no-console
-      console.log('播放语音失败', e);
-    };
     this.source.onended = (event) => {
       // eslint-disable-next-line no-console
       console.log('播放完毕', event);
       this.setStatus('end');
       // 语音播放结束
       if (event.type === 'ended') {
+        this.stopSound();
         this.speakList.delete(this.speakSlide?.text);
         this.speakSlide = {};
         if (this.speakList.size) {
@@ -182,7 +175,7 @@ Voice.prototype.start = function () {
 Voice.prototype.audioStop = function () {
   if (this.source) {
     try {
-      this.source.stop(0);
+      this.source.stop();
     } catch (e) {}
   }
 };
