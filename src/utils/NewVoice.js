@@ -248,6 +248,8 @@ Voice.prototype.base64ToBuffer = function (basecode) {
 Voice.prototype.audioPlay = function (arrayBuffer) {
   const base64String = this.bufferToBase64(arrayBuffer);
   const audioFromString = this.base64ToBuffer(base64String);
+  // eslint-disable-next-line no-console
+  console.log('audioFromString', audioFromString);
   const _that = this;
   this.audioContext.decodeAudioData(
     audioFromString,
@@ -257,6 +259,8 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       _that.playSound();
     },
     function (e) {
+      // eslint-disable-next-line no-console
+      console.log('播放错误', e);
       const enc = new TextDecoder('utf-8');
       const uint8_msg = new Uint8Array(arrayBuffer);
       const errJson = enc.decode(uint8_msg);
