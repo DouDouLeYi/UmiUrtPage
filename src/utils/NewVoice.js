@@ -117,10 +117,10 @@ class Voice {
 
   playSound() {
     this.setStatus('play');
-    // eslint-disable-next-line no-console
-    console.log('this.source', this.source);
     // source is global so we can call .stop() later.
     this.source = this.audioContext.createBufferSource();
+    // eslint-disable-next-line no-console
+    console.log('this.source',this, this.source);
     this.source.buffer = this.audioBuffer;
     this.source.loop = false;
     this.gainNode = this.audioContext.createGain(); //调节音量、
@@ -128,7 +128,7 @@ class Voice {
     this.changeVolume();
     this.gainNode.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
-    this.source.error = (e) => {
+    this.source.onerror = (e) => {
       // eslint-disable-next-line no-console
       console.log('播放语音失败', e);
     };
