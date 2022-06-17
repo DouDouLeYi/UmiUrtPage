@@ -104,9 +104,11 @@ class TabsBase extends React.Component {
               apiParams={{
                 modularCode:
                   activeTab?.key === SIDE_CODE_ENUM.ENUM_SIDE_ZCXX
-                    ? `${activeParts?.partCode ? '' : activeAsset?.thirdClass || ''}${
-                        sideModularCodeModal.er[activeTab?.key] || ''
-                      }`
+                    ? `${
+                        activeParts?.partCode
+                          ? ''
+                          : activeChildAsset?.thirdclass || activeAsset?.thirdClass || ''
+                      }${sideModularCodeModal.er[activeTab?.key] || ''}`
                     : sideModularCodeModal.er[activeTab?.key] || '',
               }}
               activeParts={activeParts}

@@ -222,16 +222,16 @@ class AMapPage extends React.Component {
     let assetObj = { ...currency?.assetObj },
       list = [];
 
-    if (obj?.status === currency?.activeControlInfo?.status?.value) {
+    if (obj?.manageStatus === currency?.activeControlInfo?.manageStatus?.value) {
       currency.setActiveControlInfo({ key: 'status' }, true);
       Object.keys(assetObj)?.forEach((a) => {
         assetObj[a].isActive = 1;
         list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
       });
     } else {
-      currency.setActiveControlInfo({ key: 'status', value: obj?.status || '' });
+      currency.setActiveControlInfo({ key: 'status', value: obj?.manageStatus || '' });
       Object.keys(assetObj)?.forEach((a) => {
-        if (assetObj[a]?.status !== obj?.status) {
+        if (assetObj[a]?.manageStatus !== obj?.manageStatus) {
           assetObj[a].isActive = 0;
         } else {
           list.push([assetObj[a]?.longitude || '0', assetObj[a]?.latitude || '0']);
@@ -244,7 +244,7 @@ class AMapPage extends React.Component {
     this.VisualMapRef?.current?.setFitView(list);
 
     this.setState({
-      activeStatus: obj?.status === this.state.activeStatus?.status ? {} : obj,
+      activeStatus: obj?.manageStatus === this.state.activeStatus?.manageStatus ? {} : obj,
     });
   };
 
@@ -299,7 +299,11 @@ const StatusPanel = React.memo(
               className={`
                 ${styles.container_status_slide}
                 ${!slide?.count ? styles.container_status_noslide : ''}
-                ${slide?.status === activeStatus?.status ? styles.container_status_activeslide : ''}
+                ${
+                  slide?.manageStatus === activeStatus?.manageStatus
+                    ? styles.container_status_activeslide
+                    : ''
+                }
               `}
               key={s}
               onClick={() => {
@@ -308,7 +312,7 @@ const StatusPanel = React.memo(
             >
               <span
                 className={styles.css_status}
-                style={{ background: REVEAL_DATA[slide?.status]?.color || '#ffffff' }}
+                style={{ background: REVEAL_DATA[slide?.manageStatus]?.color || '#ffffff' }}
               />
               <span>{slide?.description || ''}</span>
               <span className={styles.css_num}>{slide?.count || 0}</span>

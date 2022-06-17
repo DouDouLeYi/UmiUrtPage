@@ -189,7 +189,7 @@ const ControlBooth = (props) => {
     currency.setState({
       activeControlInfo: {
         ...(currency?.defaultActiveControlInfo || {}),
-        status: currency?.activeControlInfo?.status || {},
+        status: currency?.activeControlInfo?.manageStatus || {},
       },
     });
     props?.AMapReset && props?.AMapReset();

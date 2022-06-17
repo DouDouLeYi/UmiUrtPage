@@ -58,6 +58,8 @@ class List extends React.Component {
         ? props?.activeAsset
         : currency?.activeAsset || {},
       activeParts: props?.activeParts || {},
+      currentActiveAsset: { ...(props?.activeChildAsset || props?.activeAsset || {}) },
+      menuCode: props.menuCode || '',
     };
     this._getListMqttDataSide = this.getListMqttDataSide.bind(this);
   }
@@ -66,6 +68,7 @@ class List extends React.Component {
     if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
+      nextState.menuCode = nextProps.menuCode;
       await this.getDeptMqttData();
       await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
       this.MQTTList = [];
@@ -81,8 +84,8 @@ class List extends React.Component {
     }
     this.monitorMqttChange();
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
-      const { apiParams = {}, selectDeptObj = {}, menuCode = '' } = this.props;
-      const { activeAsset = {} } = this.state;
+      const { apiParams = {}, selectDeptObj = {} } = this.props;
+      const { activeAsset = {}, menuCode = '' } = this.state;
       const params = {
         modularCode: apiParams?.modularCode || '',
         assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
@@ -124,7 +127,8 @@ class List extends React.Component {
   }
 
   monitorMqttChange = () => {
-    const { selectDeptObj = {}, apiParams = {}, menuCode = '' } = this.props;
+    const { selectDeptObj = {}, apiParams = {} } = this.props;
+    const { menuCode = '' } = this.state;
     this.MQTTList = [];
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
@@ -209,10 +213,18 @@ class List extends React.Component {
   };
 
   getListMqttDataSide = () => {
+    const { activeAsset = {}, currentActiveAsset = {} } = this.state;
     let obj = this.props?.activeAsset?.assetNum
       ? this.props?.activeAsset
       : currency?.activeAsset || {};
-    if (obj?.assetNum === this.state.activeAsset?.assetNum) return;
+    if (
+      !currency?.activeAsset?.assetNum ||
+      !activeAsset?.assetNum ||
+      currency?.activeAsset?.assetNum === activeAsset?.assetNum ||
+      this.props?.activeAsset?.assetNum === activeAsset?.assetNum ||
+      currentActiveAsset?.assetNum === activeAsset?.assetNum
+    )
+      return;
     this.setState(
       {
         activeAsset: obj,
@@ -247,6 +259,7 @@ class List extends React.Component {
     this.setState(
       {
         activeAsset: obj,
+        currentActiveAsset: obj,
       },
       () => {
         this.getDeptMqttData();
@@ -255,8 +268,8 @@ class List extends React.Component {
   };
 
   init = async (deptNumList) => {
-    const { apiParams = {}, menuCode = '' } = this.props;
-    const { activeAsset = {}, activeParts = {} } = this.state;
+    const { apiParams = {} } = this.props;
+    const { activeAsset = {}, activeParts = {}, menuCode = '' } = this.state;
     this.setState({
       spinLoading: true,
     });
@@ -264,7 +277,7 @@ class List extends React.Component {
       modularCode: `${activeParts?.partCode || ''}${apiParams?.modularCode || ''}`,
       assetNumList: activeAsset?.assetNum ? [activeAsset?.assetNum] : [],
       deptNumList: activeAsset?.assetNum ? [] : [...deptNumList],
-      menuCode: menuCode || '',
+      menuCode,
     };
 
     let res = await listBusinessValues(params);
@@ -323,7 +336,8 @@ class List extends React.Component {
               src={require('@/pages/CentralizedControl/assets/icon_xdyxICON.png')}
             />
           ) : null}
-          {(flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.status) && slide?.unitName
+          {(flex !== 'column-reverse' || slide?.label !== DEPT_CODE_ENUM.manageStatus) &&
+          slide?.unitName
             ? `(${slide?.unitName || ''})`
             : null}
           {slide?.powerPercentage ? (
@@ -359,13 +373,13 @@ class List extends React.Component {
         ) : null}
         {slide.dataType !== 'lamp' && slide.dataType !== 'switch' ? (
           <span className={styles.list_slide_val}>
-            {slide?.label === DEPT_CODE_ENUM.status ? (
+            {slide?.label === DEPT_CODE_ENUM.manageStatus ? (
               <span
                 className={styles.lsv_c}
                 style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
               />
             ) : null}
-            {slide?.label === DEPT_CODE_ENUM.status
+            {slide?.label === DEPT_CODE_ENUM.manageStatus
               ? slide?.realState || ''
               : Math.floor(slide?.value * 100) / 100 || slide?.value || '--'}
           </span>
@@ -375,8 +389,8 @@ class List extends React.Component {
   };
 
   render() {
-    const { data = {}, flex = '', spinLoading, activeAsset = {} } = this.state;
-    const { selectDeptObj = {}, menuCode = '', apiParams = {}, deptList = [] } = this.props || {};
+    const { data = {}, flex = '', spinLoading, activeAsset = {}, menuCode = '' } = this.state;
+    const { selectDeptObj = {}, apiParams = {}, deptList = [] } = this.props || {};
     let deptN = activeAsset?.deptNum
       ? activeAsset?.deptNum
       : selectDeptMenuCodeModal.checkbox?.includes(menuCode)
@@ -399,10 +413,10 @@ class List extends React.Component {
             {this.renderSlide({
               assetNum: currency?.activeAsset?.assetNum || '',
               display: 1,
-              label: 'status',
+              label: 'manageStatus',
               name: currency?.activeAsset?.assetName || '',
               unitName: '',
-              value: currency?.assetObj[currency?.activeAsset?.assetNum]?.status || 'run',
+              value: currency?.assetObj[currency?.activeAsset?.assetNum]?.manageStatus || 'run',
               realState: currency?.assetObj[currency?.activeAsset?.assetNum]?.statusDesc || '',
             })}
           </div>

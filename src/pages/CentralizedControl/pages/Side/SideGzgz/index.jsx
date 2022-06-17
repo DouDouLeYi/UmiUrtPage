@@ -54,7 +54,7 @@ let eventProps = {
     modularCode: 'CommonJobTrackingTwo',
   },
   displaySelectList: [
-    eventSecondSelectCodeModal.status,
+    eventSecondSelectCodeModal.manageStatus,
     eventSecondSelectCodeModal.type,
     eventSecondSelectCodeModal.time,
   ],

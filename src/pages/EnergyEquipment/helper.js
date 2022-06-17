@@ -391,21 +391,6 @@ export const getOption = (obj) => {
     },
     series: [
       {
-        name: '充电',
-        data: historicalCharge,
-        type: 'line',
-        smooth: true,
-        itemStyle: { color: '#6CF9F9' },
-        lineStyle: {
-          color: '#6CF9F9',
-        },
-        stack: 'a',
-        symbol: 'circle',
-        areaStyle: {
-          color: 'rgba(108,249,249,.5)',
-        },
-      },
-      {
         name: '放电',
         data: historicalDisCharge,
         type: 'line',
@@ -418,6 +403,21 @@ export const getOption = (obj) => {
         symbol: 'circle',
         areaStyle: {
           color: 'rgba(91,138,149,.5)',
+        },
+      },
+      {
+        name: '充电',
+        data: historicalCharge,
+        type: 'line',
+        smooth: true,
+        itemStyle: { color: '#6CF9F9' },
+        lineStyle: {
+          color: '#6CF9F9',
+        },
+        stack: 'a',
+        symbol: 'circle',
+        areaStyle: {
+          color: 'rgba(108,249,249,.5)',
         },
       },
     ],

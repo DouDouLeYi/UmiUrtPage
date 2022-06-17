@@ -42,7 +42,7 @@ class SlideInModal {
     if (childNode && childNode.hasOwnProperty('onChange')) {
       childNode.onChange(props);
     } else {
-      Message.error('组件缺少更新方法 onChange');
+      // Message.error('组件缺少更新方法 onChange');
     }
   };
 

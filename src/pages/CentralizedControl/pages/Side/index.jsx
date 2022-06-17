@@ -84,9 +84,13 @@ const Side = () => {
   const selectList = Object.values(contextValue?.selectDeptObj ?? {});
   if (currency?.activeAsset?.assetNum) {
     tDeptType = 'asset';
+    otherObj.menuCode = contextValue.menuCode;
   } else if (selectList.length === 1 && selectList[0]?.projectType === '风电') {
     tDeptType = 'StationMonitor';
     otherObj.menuCode = 'StationMonitor';
+  } else {
+    tDeptType = 'CenterMonitor';
+    otherObj.menuCode = 'CenterMonitor';
   }
 
   useEffect(() => {
@@ -205,9 +209,9 @@ const Side = () => {
         <div className={styles.container_slide_inner}>
           {Com ? (
             <Com
-              {...otherObj}
               apiParams={{ modularCode: sideModularCodeModal.yi[m] || '' }}
               activeProject={state.activeProject}
+              {...otherObj}
               ref={ComRef}
             />
           ) : null}

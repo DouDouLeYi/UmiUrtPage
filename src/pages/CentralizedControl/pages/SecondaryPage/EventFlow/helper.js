@@ -4,7 +4,7 @@
  */
 const eventSecondSelectCodeModal = {
   assetType: 'assetType',
-  status: 'status',
+  manageStatus: 'manageStatus',
   type: 'type',
   time: 'time',
   asset: 'asset',

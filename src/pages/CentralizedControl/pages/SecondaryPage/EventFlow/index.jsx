@@ -27,7 +27,7 @@ export default class EventFlow extends React.Component {
   static defaultProps = {
     displaySelectList: [
       eventSecondSelectCodeModal.assetType,
-      eventSecondSelectCodeModal.status,
+      eventSecondSelectCodeModal.manageStatus,
       eventSecondSelectCodeModal.type,
       eventSecondSelectCodeModal.asset,
       eventSecondSelectCodeModal.time,
