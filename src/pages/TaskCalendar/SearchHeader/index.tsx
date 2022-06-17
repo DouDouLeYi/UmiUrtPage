@@ -1,21 +1,150 @@
-import React from 'react';
-import { BUTTTON_LIST } from './helper';
+import { Form } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { BUTTON_LIST, getHeaderSearchObj, getNewListByKey, SELECT_TYPE_LIST } from './helper';
+import _ from 'lodash';
 import styles from './index.less';
+import MulSelect from './MulSelect';
+import { useDebounceFn } from 'ahooks';
 
 interface IAppProps {
   filterObj: object;
   onChangeFilter: (value: any) => void;
-  initData: object;
+  initData: {
+    areaList: any[];
+    stationList: any[];
+    personList: any[];
+    typeList: any[];
+    statusList: any[];
+  };
 }
 
+let initObj = {};
+
 const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
+  const { filterObj, onChangeFilter, initData } = props;
+  const [form] = Form.useForm();
+  const [state, setState] = useState({});
+
+  useEffect(() => {
+    if (!_.isEmpty(initData)) {
+      setState(initData);
+      initObj = getHeaderSearchObj(initData);
+      form.setFieldsValue({ ...initObj });
+    }
+  }, []);
+
+  const _handleSelectChange = (values: any[], selectKey: string, options: []) => {
+    // 切换区域 或 场站 或 人员 变化时，清空其他下拉框的值  设置下拉内容 options
+    if (selectKey === 'areaList') {
+      form.setFieldsValue({
+        stationList: [],
+        personList: [],
+      });
+      if (values.length === initData.areaList.length) {
+        // 全选
+        setState({ ...initData });
+      } else {
+        // 区域下人员 场站
+        const newStationList = getNewListByKey(values, initData.stationList, 'area');
+        let newPersonList: any[] = [];
+        if (newStationList.length) {
+          newPersonList = getNewListByKey(
+            newStationList.map((item) => item.id),
+            initData.personList,
+            'station',
+          );
+        }
+        setState({
+          ...initData,
+          stationList: newStationList,
+          personList: newPersonList,
+        });
+      }
+    } else if (selectKey === 'stationList') {
+      form.setFieldsValue({ personList: [] });
+      if (values.length === initData.stationList.length) {
+        // 全选
+        setState({ ...initData });
+      } else {
+        // 场站下人员
+        setState({
+          ...initData,
+          personList: getNewListByKey(values, initData.personList, 'station'),
+        });
+      }
+    }
+  };
+  function _renderFormItem() {
+    if (!_.isEmpty(state)) {
+      const formItemList = SELECT_TYPE_LIST.map((a) => {
+        const options = state[a.selectKey].map((item) => ({
+          ...item,
+          label: item[a.labelKey],
+          value: item[a.valueKey],
+        }));
+        return (
+          <Form.Item name={a.selectKey} initialValue={[]} key={a.selectKey}>
+            <MulSelect
+              options={options}
+              style={{ height: '40px', minWidth: '108px' }}
+              onChange={(values) => _handleSelectChange(values, a.selectKey, options)}
+              size="large"
+              maxTagTextLength={4}
+              maxTagCount={2}
+              data-select-key={a.selectKey}
+              {...a}
+            />
+          </Form.Item>
+        );
+      });
+      return formItemList;
+    }
+  }
+
+  const _handleButtonClick = (buttonKey: string) => {
+    if (buttonKey === 'reset') {
+      _handleReset.run();
+    } else {
+      _handleSearch.run();
+    }
+  };
+
+  const _handleReset = useDebounceFn(
+    () => {
+      form.setFieldsValue(initObj);
+      setState({ ...initData });
+      onChangeFilter && onChangeFilter({ ...initObj });
+    },
+    { wait: 500 },
+  );
+
+  const _handleSearch = useDebounceFn(
+    () => {
+      const values = form.getFieldsValue();
+      onChangeFilter && onChangeFilter({ ...values });
+    },
+    { wait: 500 },
+  );
+
+  const _renderForm = () => {
+    return (
+      <Form name="basic" autoComplete="off" form={form} initialValues={filterObj}>
+        {_renderFormItem()}
+      </Form>
+    );
+  };
   return (
     <header className={styles.headerCalendarWrap}>
-      <div className={styles.header_left} />
+      <div className={styles.header_left}>{_renderForm()}</div>
       <div className={styles.header_right}>
-        {BUTTTON_LIST.map((item) => {
+        {BUTTON_LIST.map((item) => {
           return (
-            <div key={item.key} className={styles.header_buttons} data-button-key={item.key}>
+            <div
+              key={item.key}
+              className={styles.header_buttons}
+              data-button-key={item.key}
+              onClick={() => _handleButtonClick(item.key)}
+            >
               {item.title}
             </div>
           );

@@ -24,6 +24,11 @@ const TaskCalendar: React.FunctionComponent = () => {
       startTime: moment().startOf('day'),
       endTime: moment().endOf('day'),
       dateType: 'month',
+      areaList: [], // 区域
+      stationList: [], //场站
+      personList: [], // 人员
+      typeList: [], // 类型
+      statusList: [], // 状态
     },
   });
 
@@ -90,7 +95,7 @@ const TaskCalendar: React.FunctionComponent = () => {
         <SearchHeader
           filterObj={state.filterObj}
           onChangeFilter={onChangFilter}
-          initData={state.taskList}
+          initData={state.initData}
         />
         <section className={styles.contentWrap}>
           <LeftAreaComp

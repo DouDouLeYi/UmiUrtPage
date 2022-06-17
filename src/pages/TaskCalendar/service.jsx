@@ -1,6 +1,7 @@
 import request from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
+import { getHeaderSearchObj } from '@/pages/TaskCalendar/SearchHeader/helper.tsx';
 //  聚合接口
 export async function getCalenderData(params) {
   return new Promise(async (resolve) => {
@@ -10,7 +11,7 @@ export async function getCalenderData(params) {
         ...res,
       });
     }
-    const taskRes = await getTaskData(params);
+    const taskRes = await getTaskData({ ...getHeaderSearchObj(res?.data?.initData), ...params });
     if (taskRes?.statusCode !== HttpCode.SUCCESS) {
       return resolve({
         ...taskRes,
@@ -70,9 +71,104 @@ export async function getConfigInitData() {
         statusCode: '1000',
         data: {
           initData: {
-            areaList: [],
-            stationList: [],
-            personList: [],
+            areaList: [
+              {
+                id: '001',
+                name: '负荷侧辽宁区域',
+              },
+              {
+                id: '002',
+                name: '负荷侧京津冀区域 ',
+              },
+              {
+                id: '003',
+                name: '负荷侧山东区域 ',
+              },
+              {
+                id: '004',
+                name: '负荷侧苏浙沪区域 ',
+              },
+            ],
+            stationList: [
+              {
+                id: '001001',
+                name: '锦州东方国际集装箱分布式光伏',
+                area: '001',
+              },
+              {
+                id: '001002',
+                name: '锦州汉拿电机分布式光伏 ',
+                area: '002',
+              },
+              {
+                id: '001003',
+                name: '锦州汉拿电机分布式光伏',
+                area: '003',
+              },
+              {
+                id: '001004',
+                name: '锦州汉拿电机分布式光伏',
+                area: '004',
+              },
+            ],
+            personList: [
+              {
+                id: '100',
+                name: '张三',
+                phone: '18280689542',
+                station: '001001',
+              },
+              {
+                id: '200',
+                name: '李四',
+                phone: '18289689542',
+                station: '001002',
+              },
+              {
+                id: '300',
+                name: '张智浩',
+                phone: '18280679542',
+                station: '001003',
+              },
+              {
+                id: '400',
+                name: '彭秋林',
+                phone: '18280689542',
+                station: '001004',
+              },
+            ],
+            typeList: [
+              {
+                code: 'defect',
+                name: '缺陷',
+              },
+              {
+                code: 'fault',
+                name: '故障',
+              },
+              {
+                code: 'ordinary',
+                name: '普通',
+              },
+              {
+                code: 'inspection',
+                name: '巡检',
+              },
+            ],
+            statusList: [
+              {
+                code: '0',
+                name: '待执行',
+              },
+              {
+                code: '1',
+                name: '进行中',
+              },
+              {
+                code: '2',
+                name: '已完成',
+              },
+            ],
           },
         },
         result: 'OK',

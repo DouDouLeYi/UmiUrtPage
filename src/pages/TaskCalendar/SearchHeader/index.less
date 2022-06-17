@@ -9,6 +9,43 @@
   border-radius: @border-radius;
   .header_left {
     display: flex;
+    align-items: center;
+    [class~='ant-form'] {
+      display: flex;
+      [class~='ant-form-item'] {
+        margin: 0 10px 0 0;
+        [class~='ant-select'] {
+          color: #d3d4d4;
+          font-weight: 400;
+          font-size: 14px;
+          [class='ant-select-selector'] {
+            border: 1px solid #4e5154;
+          }
+          [class='ant-select-arrow'] {
+            color: #a7a8a9;
+          }
+          &[data-isall='true'] {
+            width: 108px;
+            [class~='ant-select-selection-overflow-item'] {
+              [class='ant-select-selection-item'] {
+                padding: 0 10px 0 10px;
+                background: transparent;
+                border: none;
+                [class='ant-select-selection-item-content'] {
+                  overflow: visible;
+                }
+              }
+              [class='ant-select-selection-item-remove'] {
+                display: none;
+              }
+              &[class~='ant-select-selection-overflow-item-suffix'] {
+                display: none;
+              }
+            }
+          }
+        }
+      }
+    }
   }
   .header_right {
     display: flex;
