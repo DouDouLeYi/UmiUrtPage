@@ -306,11 +306,18 @@ class Echarts extends React.Component {
             });
           });
         });
-        Object.keys(this.loadCureTabs || {})?.forEach((l) => {
-          const tabsSlide = this.loadCureTabs[l] || {};
-          Object.keys(tabsSlide)?.forEach((t) => {
-            if (_loadCureTabs[l] && _loadCureTabs[l][t])
-              _loadCureTabs[l][t].value = tabsSlide[t]?.value || 0;
+        Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
+          Object.keys(this.loadCureTabs || {})?.forEach((l) => {
+            const tabsSlide = this.loadCureTabs[l] || {};
+            Object.keys(tabsSlide)?.forEach((t) => {
+              if (_loadCureTabs[pc][t]) {
+                _loadCureTabs[pc][t].value -= _loadCureTabs[l][t]?.value || 0;
+                _loadCureTabs[pc][t].value += tabsSlide[t]?.value || 0;
+                if (_loadCureTabs[l] && _loadCureTabs[l][t]) {
+                  _loadCureTabs[l][t].value = tabsSlide[t]?.value || 0;
+                }
+              }
+            });
           });
         });
         this.setState({
@@ -376,7 +383,7 @@ class Echarts extends React.Component {
         this.loadCureDataMqtt = false;
         clearTimeout(this.loadCureDataTimer);
         this.loadCureDataTimer = null;
-      }, 10000);
+      }, 60000);
     }
   };
 
@@ -467,9 +474,11 @@ class Echarts extends React.Component {
         loadCureData[projectTypeCodeModal[projectType]] = {
           ...(loadCureData[projectTypeCodeModal[projectType]] || {}),
         };
-        if (projectCountObj[projectTypeCodeModal[projectType]])
-          projectCountObj[projectTypeCodeModal[projectType]] += 1;
-        else projectCountObj[projectTypeCodeModal[projectType]] = 1;
+        if (projectTypeCodeModal[projectType]) {
+          if (projectCountObj[projectTypeCodeModal[projectType]])
+            projectCountObj[projectTypeCodeModal[projectType]] += 1;
+          else projectCountObj[projectTypeCodeModal[projectType]] = 1;
+        }
         let nodeObj = {},
           dataObj = {};
         nowNodeList?.forEach((n) => {

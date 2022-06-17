@@ -68,14 +68,11 @@ class List extends React.Component {
     if (nextProps.selectDeptObj !== nextState.selectDeptObj) {
       nextState.selectDeptObj = nextProps.selectDeptObj;
       nextState.spinLoading = true;
+      nextState.menuCode = nextProps.menuCode;
       await this.getDeptMqttData();
       await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
       this.MQTTList = [];
       this.monitorMqttChange();
-    }
-    if (nextProps.menuCode !== nextState.menuCode) {
-      nextState.menuCode = nextProps.menuCode;
-      this.getDeptMqttData();
     }
     return true;
   }

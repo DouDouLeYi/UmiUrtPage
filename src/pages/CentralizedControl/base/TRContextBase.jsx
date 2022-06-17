@@ -10,26 +10,12 @@ export function TRContextBase(Com, props = {}) {
         return (
           <ModalThemeContext.Consumer>
             {(modalThemeContextValue) => {
-              if (props?.apiParams?.modularCode === 'secondPageOperationIndex') {
-                let dataList = Object.values(modalThemeContextValue?.selectDeptObj ?? {});
-                if (dataList[0]?.projectType === '风电') {
-                  return (
-                    <List
-                      {...(themeContextValue || {})}
-                      {...(modalThemeContextValue || {})}
-                      {...props}
-                      menuCode={'StationMonitor'}
-                    />
-                  );
-                }
-              }
-              return (
-                <Com
-                  {...(themeContextValue || {})}
-                  {...(modalThemeContextValue || {})}
-                  {...props}
-                />
-              );
+              const obj = {
+                ...(themeContextValue || {}),
+                ...(modalThemeContextValue || {}),
+                ...props,
+              };
+              return <Com {...obj} />;
             }}
           </ModalThemeContext.Consumer>
         );
