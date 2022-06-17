@@ -209,9 +209,14 @@ Voice.prototype.loadBufferSound = function () {
   xhr.responseType = 'arraybuffer';
   // xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
   xhr.onload = function (e) {
+    // eslint-disable-next-line no-console
+    console.log('成功回调', e);
     _that.audioPlay(e.target.response); // this.response is an ArrayBuffer.
   };
-  xhr.onerror = function () {};
+  xhr.onerror = function (e) {
+    // eslint-disable-next-line no-console
+    console.log('失败回调', e);
+  };
   xhr.onloadstart = function (e) {
     _that.callBack && _that.callBack(_that.speakSlide);
   };
