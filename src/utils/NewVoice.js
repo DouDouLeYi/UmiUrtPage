@@ -126,7 +126,13 @@ class Voice {
     this.changeVolume();
     this.gainNode.connect(this.audioContext.destination);
     this.source.start(); // Play immediately.
+    this.source.error = (e) => {
+      // eslint-disable-next-line no-console
+      console.log('播放语音失败', e);
+    };
     this.source.onended = (event) => {
+      // eslint-disable-next-line no-console
+      console.log('播放完毕', event);
       this.setStatus('end');
       // 语音播放结束
       if (event.type === 'ended') {
@@ -255,6 +261,8 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     audioFromString,
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
+      // eslint-disable-next-line no-console
+      console.log('播放准备的buffer', buffer);
       _that.audioBuffer = buffer;
       _that.playSound();
     },
