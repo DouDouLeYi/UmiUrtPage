@@ -109,6 +109,7 @@ export default class AlertModal extends Component {
   async componentWillUnmount() {
     clearTimeout(this.timer);
     this.timer = null;
+    cache.clearAll();
     window.removeEventListener('resize', this._onResize, false);
   }
 
@@ -140,7 +141,8 @@ export default class AlertModal extends Component {
             isT = sum && sum < this.tableParentRef?.current?.clientWidth;
           if (isT)
             slideWidth =
-              (this.tableParentRef?.current?.clientWidth - sum) / (cache._columnCount - 1);
+              (this.tableParentRef?.current?.clientWidth - sum) / cache?._columnCount || 11;
+
           this.slideAverageWidth = slideWidth;
         },
       );

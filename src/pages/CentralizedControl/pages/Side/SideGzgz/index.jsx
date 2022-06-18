@@ -14,7 +14,7 @@ import {
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
 import { SecondPagesCodeStyleModal } from '@/pages/CentralizedControl/helper';
-import { sideCodeModal } from '@/pages/CentralizedControl/pages/Side/helper';
+import { sideCodeModal, GRADE_ENUM } from '@/pages/CentralizedControl/pages/Side/helper';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 
 const EVENT_TYPE_ENUM = [
@@ -84,6 +84,7 @@ const SideCzgzCom = (props) => {
     setState({
       dataObj,
       headerDataObj: headerObj,
+      activeEventType: Object.keys(headerObj)[0],
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     });
   };
@@ -174,29 +175,30 @@ const SideCzgzCom = (props) => {
       );
     return (
       <div className={styles.container_list}>
-        {Object.values(state.dataObj || {})?.map((d) => {
-          if (d?.workType !== state.activeEventType) return;
-          return (
-            <div
-              key={d?.id}
-              className={styles.container_list_slide}
-              onClick={() => openEventSecond(d)}
-            >
-              <div className={styles.cls_top}>
-                <div>{d?.description || ''}</div>
-                {/*TODO*/}
-                {/*<div className={styles[GRADE_ENUM[alertType].style]}>*/}
-                {/*  {GRADE_ENUM[alertType].text}*/}
-                {/*</div>*/}
+        {Object.values(state.dataObj || {})
+          ?.sort((a, b) => b?.createTime - a?.createTime)
+          ?.map((d) => {
+            if (d?.workType !== state.activeEventType) return;
+            return (
+              <div
+                key={d?.id}
+                className={styles.container_list_slide}
+                onClick={() => openEventSecond(d)}
+              >
+                <div className={styles.cls_top}>
+                  <div>{d?.description || ''}</div>
+                  <div className={styles[GRADE_ENUM[d?.alertType].style]}>
+                    {d?.alertTypeName || ''}
+                  </div>
+                </div>
+                <div className={styles.lastItem}>
+                  {isTRDate(Number(d?.createTime))
+                    ? moment(Number(d?.createTime)).format('YYYY.MM.DD HH:mm:ss')
+                    : '-'}
+                </div>
               </div>
-              <div className={styles.lastItem}>
-                {isTRDate(Number(d?.createTime))
-                  ? moment(Number(d?.createTime)).format('YYYY.MM.DD HH:mm:ss')
-                  : '-'}
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
       </div>
     );
   };

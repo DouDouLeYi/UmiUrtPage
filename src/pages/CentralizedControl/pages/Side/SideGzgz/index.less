@@ -59,11 +59,14 @@
       border-radius: 5px;
       cursor: pointer;
       .cls_top {
-        &:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-weight: bold;
+        > div:first-child {
           width: 85%;
-          margin-bottom: 10px;
           overflow: hidden;
-          font-weight: 700;
           font-size: 16px;
           white-space: nowrap;
           text-overflow: ellipsis;
