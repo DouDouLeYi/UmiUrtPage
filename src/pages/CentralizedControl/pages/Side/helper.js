@@ -43,7 +43,11 @@ export const sideModularCodeModal = {
     [SIDE_CODE_ENUM.ENUM_SIDE_ZCXX]: 'secondPageAssetMessage',
   },
 };
-
+export const GRADE_ENUM = {
+  SLIGHT: { text: '轻微', style: 'slight' },
+  GENERAL: { text: '一般', style: 'common' },
+  SERIOUS: { text: '严重', style: 'severity' },
+};
 // 侧边栏组件
 export const sideCodeModal = {
   StationMonitor: {

@@ -70,6 +70,7 @@ class Photovoltaic extends React.Component {
   }
 
   componentWillUnmount() {
+    cache.clearAll();
     clearTimeout(this.resizeTime);
     this.resizeTime = null;
     emitter.off('onDeptDatas', this._photovoltaicGetData);
