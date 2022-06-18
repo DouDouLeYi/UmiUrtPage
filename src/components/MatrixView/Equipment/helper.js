@@ -41,7 +41,7 @@ export const STATUS_ENUM = {
   },
 
   [EQUIPMENT_STATUS_ENUM.ENUM_SHUTDOWN]: {
-    className: styles.faultAni,
+    className: '',
     border: false,
     leftBorder: false,
     color: EQUIPMENT_STATUS_INFO[EQUIPMENT_STATUS_ENUM.ENUM_SHUTDOWN].statusColor,
@@ -66,7 +66,7 @@ export const STATUS_ENUM = {
     color: EQUIPMENT_STATUS_INFO[EQUIPMENT_STATUS_ENUM.ENUM_ALERT].statusColor,
   },
   [EQUIPMENT_STATUS_ENUM.ENUM_FAULT]: {
-    className: '',
+    className: styles.faultAni,
     border: true,
     leftBorder: false,
     color: EQUIPMENT_STATUS_INFO[EQUIPMENT_STATUS_ENUM.ENUM_FAULT].statusColor,
