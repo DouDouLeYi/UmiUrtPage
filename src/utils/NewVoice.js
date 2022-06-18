@@ -139,9 +139,9 @@ class Voice {
         }
       }
     };
-    this.source.start(); // Play immediately.
-    if (this.audioBuffer.state === 'suspended') {
-      alert.show('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
+    this.source.start(0); // Play immediately.
+    if (this.audioContext.state === 'suspended') {
+      alert.warning('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
     }
   }
 }
