@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { cacheRequest } from '#/utils/request';
 import { HttpCode } from '#/utils/contacts';
+import alert from '#/components/Alert';
 
 class Voice {
   constructor() {
@@ -120,14 +121,13 @@ class Voice {
     // source is global so we can call .stop() later.
     this.audioStop();
     this.source = this.audioContext.createBufferSource();
-    // eslint-disable-next-line no-console
-    console.log('this.source', this, this.source);
     this.source.buffer = this.audioBuffer;
-    this.source.connect(this.audioContext.destination);
-    this.source.start(); // Play immediately.
+    this.source.loop = false;
+    this.gainNode = this.audioContext.createGain(); //调节音量、
+    this.source.connect(this.gainNode);
+    this.changeVolume();
+    this.gainNode.connect(this.audioContext.destination);
     this.source.onended = (event) => {
-      // eslint-disable-next-line no-console
-      console.log('播放完毕', event);
       this.setStatus('end');
       // 语音播放结束
       if (event.type === 'ended') {
@@ -139,6 +139,10 @@ class Voice {
         }
       }
     };
+    this.source.start(); // Play immediately.
+    if (this.audioBuffer.state === 'suspended') {
+      alert.show('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
+    }
   }
 }
 
@@ -211,13 +215,7 @@ Voice.prototype.loadBufferSound = function () {
   xhr.responseType = 'arraybuffer';
   // xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
   xhr.onload = function (e) {
-    // eslint-disable-next-line no-console
-    console.log('成功回调', e);
     _that.audioPlay(e.target.response); // this.response is an ArrayBuffer.
-  };
-  xhr.onerror = function (e) {
-    // eslint-disable-next-line no-console
-    console.log('失败回调', e);
   };
   xhr.onloadstart = function (e) {
     _that.callBack && _that.callBack(_that.speakSlide);
@@ -250,15 +248,11 @@ Voice.prototype.base64ToBuffer = function (basecode) {
 Voice.prototype.audioPlay = function (arrayBuffer) {
   const base64String = this.bufferToBase64(arrayBuffer);
   const audioFromString = this.base64ToBuffer(base64String);
-  // eslint-disable-next-line no-console
-  console.log('audioFromString', audioFromString);
   const _that = this;
   this.audioContext.decodeAudioData(
     audioFromString,
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
-      // eslint-disable-next-line no-console
-      console.log('播放准备的buffer', buffer);
       _that.audioBuffer = buffer;
       _that.playSound();
     },
@@ -268,7 +262,6 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       const enc = new TextDecoder('utf-8');
       const uint8_msg = new Uint8Array(arrayBuffer);
       const errJson = enc.decode(uint8_msg);
-      // eslint-disable-next-line no-console
       if (errJson?.err_no === '502') {
         // token验证失败 TOKEN_CHECK
         _that.getVoiceToken(true);
