@@ -175,7 +175,7 @@ class ModSingel extends Component {
           </div>
         ) : null;
         break;
-      case 'status':
+      case 'statusDesc':
         return (
           <div
             className={styles.listCenter_slide_status}

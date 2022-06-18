@@ -187,6 +187,7 @@ const OperatingIndexTwo = forwardRef((props = {}) => {
     monitorMqtt();
     window.addEventListener('resize', _onResize, false);
     return () => {
+      cache.clearAll();
       window.removeEventListener('resize', _onResize, false);
       clearMqtt({ list: MQTT_LIST, prefix });
     };

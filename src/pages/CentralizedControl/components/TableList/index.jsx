@@ -29,6 +29,7 @@ class TableListCom extends React.Component {
   }
 
   componentWillUnmount() {
+    cache.clearAll();
     emitter.off('onDeptDatas', this._getDeptDataTableList);
   }
 
