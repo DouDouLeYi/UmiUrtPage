@@ -12,6 +12,8 @@ const KEYS_TYPE = {
   asset: 'assetNum',
 };
 
+const SHOW_NUMBER_TYPE = ['manageStatus'];
+
 const onOptionDataList = (data = [], keys = [], isUnit = false) => {
   let dataObj = {};
   let array = SORT_LIST.filter((y) => keys.includes(y)).map((n) => {
@@ -25,7 +27,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
               title: m.desc,
               nType: 'all',
               codeOrder: m.codeOrder,
-              isNumber: n === 'status',
+              isNumber: SHOW_NUMBER_TYPE?.includes(n),
               parent: data.filter((q) => q.type == m.type && q.code !== 'all').map((d) => d.code),
             };
           }
@@ -34,7 +36,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false) => {
             title: m.desc,
             nType: m.code,
             codeOrder: m.codeOrder,
-            isNumber: n === 'status',
+            isNumber: SHOW_NUMBER_TYPE?.includes(n),
           };
         }),
     };

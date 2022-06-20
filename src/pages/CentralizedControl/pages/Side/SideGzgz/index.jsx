@@ -81,16 +81,15 @@ const SideCzgzCom = (props) => {
         else headerObj[workType] = { count: 1 };
       }
     });
-
     setState({
       dataObj,
       headerDataObj: headerObj,
-      activeEventType: Object.keys(headerObj)[0] || EVENT_TYPE_ENUM[0]?.code,
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     });
+    return headerObj;
   };
 
-  const onInit = async () => {
+  const onInit = async (obj = {}) => {
     const { activeAsset } = state;
     eventProps.apiParams.assetType = activeAsset?.thirdClass || '';
     eventProps.eventSelectData.thirdClass = activeAsset?.thirdClass || '';
@@ -101,14 +100,17 @@ const SideCzgzCom = (props) => {
     eventProps.apiParams.eventState =
       props?.eventSelectData?.eliminateStatus || menuCodeModal[activeAsset?.thirdClass] || '0';
 
-    gzgzGetData();
+    let headerObj = gzgzGetData(),
+      _activeEventType = obj?.code || Object.keys(headerObj)[0] || EVENT_TYPE_ENUM[0]?.code;
+    props?.getData && props?.getData({ code: _activeEventType });
     setState({
       eventProps,
+      activeEventType: _activeEventType,
     });
   };
 
-  useEffect(() => {
-    onInit();
+  useEffect(async () => {
+    await onInit();
     emitter.on('onDeptDatas', gzgzGetData);
     return () => {
       emitter.off('onDeptDatas', gzgzGetData);
@@ -116,10 +118,7 @@ const SideCzgzCom = (props) => {
   }, []);
 
   const eventTypeChange = (obj = {}) => {
-    setState({
-      activeEventType: obj?.code || '',
-    });
-    onInit();
+    onInit(obj);
   };
 
   const openEventSecond = (obj = {}) => {

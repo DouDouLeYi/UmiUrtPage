@@ -138,6 +138,9 @@ const Side = () => {
         activeAsset: currency?.activeAsset || {},
         activeProjectType: { ...(state.activeProject || {}) },
         ...otherObj,
+        // eventSelectData: {
+        //   eventType: state.activeEventType
+        // }
       },
       currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
         ? SecondPagesCodeStyleModal?.StationMonitor?.Com
@@ -169,6 +172,12 @@ const Side = () => {
     }
     setState({
       sideCodeModalData,
+    });
+  };
+
+  const getData = (obj = {}) => {
+    setState({
+      activeEventType: obj?.code || '',
     });
   };
 
@@ -213,6 +222,7 @@ const Side = () => {
               activeProject={state.activeProject}
               {...otherObj}
               ref={ComRef}
+              getData={getData}
             />
           ) : null}
         </div>
