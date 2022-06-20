@@ -3,7 +3,7 @@ import { Spin } from 'antd';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
-import { PlusCircleOutlined, ExclamationCircleOutlined, CloseOutlined } from '#/utils/antdIcons';
+import { PlusCircleOutlined, CloseOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import DetailChart from './components/DetailChart';
@@ -105,7 +105,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
                 <div className={styles.oneCell}>
                   <div style={{ paddingLeft: '20px' }}>
                     <span>{value}</span>
-                    <ExclamationCircleOutlined style={{ color: '#FD4F43', marginLeft: '10px' }} />
+                    <ExclamationCircleFilled style={{ color: '#FD4F43', marginLeft: '10px' }} />
                   </div>
                 </div>
               );
@@ -183,11 +183,10 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
           </div>
           {testLoading ? (
             <div className={styles.noData}>
-              <Spin />
+              <Spin size="small" />
             </div>
           ) : null}
         </div>
-
         {clickInfo?.id ? (
           <div className={styles.otherInfo}>
             <div className={styles.otherInfo_header}>
