@@ -64,7 +64,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
           render: (value, record) => (
             <div
               className={`${styles.oneCell} ${
-                record.id === clickInfo?.id &&
+                record.id === clickInfo?.row?.id &&
                 clickInfo?.clomn === item.code &&
                 styles.oneCellClixck
               }`}
