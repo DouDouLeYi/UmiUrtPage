@@ -1,7 +1,6 @@
 .stepWrap {
   display: flex;
   flex-direction: column;
-  margin-top: 19px;
   .step {
     display: flex;
     justify-content: space-between;
@@ -68,8 +67,10 @@
   }
   .info {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    margin-top: 40px;
+    margin-top: 20px;
+    overflow-y: auto;
     &_item {
       display: flex;
       font-weight: 400;
@@ -79,7 +80,7 @@
       }
     }
     &_title {
-      margin: 0 61px 27px 0;
+      margin: 0 61px 20px 0;
       color: #a7a8a9;
     }
     &_desc {

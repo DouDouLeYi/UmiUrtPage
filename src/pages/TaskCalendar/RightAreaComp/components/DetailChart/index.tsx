@@ -9,16 +9,13 @@ const DetailChart: React.FC = () => {
   }, []);
 
   return (
-    <div className={styles.detailChart}>
-      <div className={styles.title}>近30天工作负荷</div>
-      <div className={styles.echart}>
-        <ReactEcharts
-          option={getOption()}
-          style={{
-            height: '100%',
-          }}
-        />
-      </div>
+    <div className={styles.echart}>
+      <ReactEcharts
+        option={getOption()}
+        style={{
+          height: '100%',
+        }}
+      />
     </div>
   );
 };

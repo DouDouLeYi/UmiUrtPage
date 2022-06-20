@@ -1,4 +1,5 @@
 import moment from 'moment';
+
 export const getOption = () => {
   const xAxisData: string[] = [];
   const data1: number[] = [];
@@ -6,13 +7,20 @@ export const getOption = () => {
   const data3: number[] = [];
   const data4: number[] = [];
   for (let i = 30; i > 0; i--) {
-    xAxisData.push(moment().subtract(i, 'days').format('MM/DD'));
-    data1.push(+(Math.random() * 20).toFixed(2));
-    data2.push(+(Math.random() * 15).toFixed(2));
-    data3.push(+(Math.random() + 20).toFixed(2));
-    data4.push(+(Math.random() * 10).toFixed(2));
+    xAxisData.push(
+      moment()
+        .subtract(i - 1, 'days')
+        .format('MM/DD'),
+    );
+    data1.push(+(Math.random() * 20).toFixed());
+    data2.push(+(Math.random() * 15).toFixed());
+    data3.push(+(Math.random() + 20).toFixed());
+    data4.push(+(Math.random() * 10).toFixed());
   }
-  const data1Total = data1.reduce((pre, curr) => pre + curr, 0);
+  const data1Total: number = data1.reduce((pre, cur) => pre + cur, 0);
+  const data2Total: number = data2.reduce((pre, cur) => pre + cur, 0);
+  const data3Total: number = data3.reduce((pre, cur) => pre + cur, 0);
+  const data4Total: number = data4.reduce((pre, cur) => pre + cur, 0);
   const emphasisStyle = {
     itemStyle: {
       shadowBlur: 10,
@@ -26,6 +34,18 @@ export const getOption = () => {
       bottom: 0,
       itemWidth: 15,
       itemHeight: 8,
+      formatter: function (name) {
+        switch (name) {
+          case '故障':
+            return `${name} : ${data1Total}`;
+          case '缺陷':
+            return `${name} : ${data2Total}`;
+          case '普通':
+            return `${name} : ${data3Total}`;
+          case '巡检':
+            return `${name} : ${data4Total}`;
+        }
+      },
       textStyle: {
         color: '#D8D8D8',
       },
@@ -38,8 +58,14 @@ export const getOption = () => {
       containLabel: true,
     },
     tooltip: {
+      trigger: 'item',
       backgroundColor: '#222629',
       borderWidth: 0,
+      // formatter: (parmars: any) => {
+      //   console.log(parmars);
+      //   return null;
+      // },
+      // },
     },
     xAxis: {
       data: xAxisData,

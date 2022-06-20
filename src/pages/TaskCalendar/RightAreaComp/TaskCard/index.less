@@ -1,20 +1,71 @@
-.otherInfo {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+.animateContainer {
   width: 100%;
   height: 320px;
   margin-top: 30px;
   padding-top: 15px;
   border-top: 1px solid #4e5154;
-  .otherInfo_header {
+  .otherInfo {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    .title {
-      color: white;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    .otherInfo_header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      .title {
+        color: white;
+        font-weight: 500;
+        font-size: 24px;
+      }
+      .fuzeren_title {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        color: white;
+        .title_word {
+          margin-left: 5px;
+          font-size: 12px;
+        }
+        .last_login {
+          margin-left: 20px;
+          padding: 2px 24px;
+          color: white;
+          font-size: 12px;
+          background-color: rgba(167, 168, 169, 0.2);
+          border-radius: 5px;
+        }
+      }
+    }
+    .weather {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 65px;
+      margin-bottom: 15px;
+      padding: 13px;
+      border: 1px solid #4e5154;
+      border-radius: 5px;
+      .region {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 83px;
+        height: 38px;
+        color: white;
+        font-size: 12px;
+        background-color: rgba(167, 168, 169, 0.2);
+        border-radius: 5px;
+      }
+    }
+    .fuzeren_fuhe {
+      width: 100%;
+      margin-bottom: 15px;
       font-weight: 500;
-      font-size: 24px;
+      font-size: 14px;
     }
   }
 }

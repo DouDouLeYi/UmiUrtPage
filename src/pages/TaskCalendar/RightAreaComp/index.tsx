@@ -3,10 +3,9 @@ import { Spin } from 'antd';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
-import { PlusCircleOutlined, CloseOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
+import { PlusCircleOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import DetailChart from './components/DetailChart';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import type { RecordType, clickInfoType } from './helper';
