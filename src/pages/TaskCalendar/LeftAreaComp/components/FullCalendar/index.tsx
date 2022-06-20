@@ -1,7 +1,7 @@
 import { useDebounceFn } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React from 'react';
 import type { IDate } from './helper';
 import { STATUS_OBJ } from './helper';
 import { FOOTER_TYPE_OBJ } from './helper';
@@ -59,9 +59,11 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
               />
             );
           })}
+          <span className={styles.textOver}>...</span>
         </div>
       );
     }
+    return null;
   };
 
   const onPanelChange = useDebounceFn(
@@ -151,7 +153,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
       <section className={`${styles.fullCalendar} ${selectFlag ? styles.calendarNotSelected : ''}`}>
         <Calendar
           //@ts-ignore
-          // mode={state.dateType}
+          mode={filterObj.dateType}
           onChange={onPanelChange.run}
           dateCellRender={_cellRender}
           monthCellRender={_cellRender}
