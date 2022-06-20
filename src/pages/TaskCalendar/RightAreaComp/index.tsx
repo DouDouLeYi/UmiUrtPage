@@ -13,6 +13,7 @@ import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
+import TaskCard from './TaskCard';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
   const [list, setList] = useState<any[]>([]);
@@ -38,8 +39,8 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
     getTaskList();
   }, [pageInfo]);
 
-  const clickTable = (id: string, clomn: string, title: string) => {
-    setClickInfo({ id, clomn, title });
+  const clickTable = (row: object, clomn: string, title: string) => {
+    setClickInfo({ row, clomn, title });
   };
   const getTaskList = async () => {
     setTestLoading(true);
@@ -67,7 +68,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
                 clickInfo?.clomn === item.code &&
                 styles.oneCellClixck
               }`}
-              onClick={() => clickTable(record.id, item.code, value)}
+              onClick={() => clickTable(record, item.code, value)}
             >
               <span style={{ color: '#18A0FB' }}>{value}</span>
             </div>
@@ -187,18 +188,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
             </div>
           ) : null}
         </div>
-
-        {clickInfo?.id ? (
-          <div className={styles.otherInfo}>
-            <div className={styles.otherInfo_header}>
-              <div className={styles.title}>{clickInfo?.title}</div>
-              <CloseOutlined
-                style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
-                onClick={() => setClickInfo(null)}
-              />
-            </div>
-            <DetailChart />
-          </div>
+        {clickInfo?.row?.id ? (
+          <TaskCard
+            clickInfo={clickInfo}
+            setClickInfo={() => {
+              setClickInfo(null);
+            }}
+          />
         ) : null}
       </>
     );

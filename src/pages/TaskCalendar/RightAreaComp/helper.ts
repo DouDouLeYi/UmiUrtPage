@@ -23,7 +23,7 @@ export interface RecordType {
   tdProps?: object;
 }
 export interface clickInfoType {
-  id: string;
+  row: object;
   clomn: string;
   title: string;
 }
