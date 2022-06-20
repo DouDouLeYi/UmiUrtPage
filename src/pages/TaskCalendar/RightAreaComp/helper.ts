@@ -1,5 +1,10 @@
 export interface Iprops {
-  filterObj: object;
+  taskTableList: {
+    list: any[];
+    pageNum: number;
+    total: number;
+  };
+  filterObj: Object;
 }
 
 export interface taskInfoType {

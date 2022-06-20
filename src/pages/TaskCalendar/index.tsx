@@ -19,7 +19,7 @@ const TaskCalendar: React.FunctionComponent = () => {
     isLoading: false,
     errMes: '',
     taskList: [],
-    tableData: [],
+    taskTableList: [],
     initData: {},
     filterObj: {
       startTime: moment().startOf('day'),
@@ -109,7 +109,7 @@ const TaskCalendar: React.FunctionComponent = () => {
             filterObj={state.filterObj}
             initData={state.initData}
           />
-          <RightAreaComp filterObj={state.filterObj} />
+          <RightAreaComp taskTableList={state.taskTableList} filterObj={state.filterObj} />
         </section>
       </React.Fragment>
     );

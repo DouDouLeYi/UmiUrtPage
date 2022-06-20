@@ -31,7 +31,7 @@ export async function getTaskData(params) {
   return new Promise(async (resolve) => {
     const [taskRes = {}, tableRes = {}] = await Promise.all([
       getTaskList(params),
-      getTableData(params),
+      getTaskListApi({ ...params, pageSize: 30, pageNum: 1 }),
     ]);
     if (taskRes?.statusCode !== HttpCode.SUCCESS) {
       return resolve({
@@ -47,7 +47,7 @@ export async function getTaskData(params) {
       statusCode: HttpCode.SUCCESS,
       data: {
         ...taskRes.data,
-        ...tableRes.data,
+        taskTableList: tableRes.data,
       },
     });
   });
@@ -380,36 +380,6 @@ export async function getTaskList(params) {
   });
 }
 
-export async function getTableData(params) {
-  return new Promise((resolve, reject) => {
-    // const res = await request('/energystorage/remoteControl/list/asset', {
-    //   method: 'POST',
-    //   data: params,
-    // });
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    //   return resolve({
-    //     ...res,
-    //   });
-    // }
-    // return  resolve({...res})
-
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        data: {
-          taskTableList: [
-            {
-              date: '2020-05-01',
-              area: '负荷侧京津区域 ',
-            },
-          ],
-        },
-        result: 'OK',
-        message: '请求正常',
-      });
-    }, 1000);
-  });
-}
 export async function getTaskListApi(params) {
   const list = [
     {

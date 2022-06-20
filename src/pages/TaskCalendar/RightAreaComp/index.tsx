@@ -14,44 +14,49 @@ import _ from 'lodash';
 import styles from './index.less';
 import TaskCard from './TaskCard';
 
-const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
-  const [list, setList] = useState<any[]>([]);
-  const [pageInfo, setPageInfo] = useState<pageInfoType>();
-  const [total, setTotal] = useState<number>(0);
+const RightAreaComp: React.FunctionComponent<Iprops> = ({
+  taskTableList = {
+    list: [],
+    pageNum: 1,
+    total: 0,
+  },
+  filterObj,
+}) => {
+  const [list, setList] = useState<any[]>(taskTableList.list);
+  const [pageInfo, setPageInfo] = useState<pageInfoType>({
+    pageNum: taskTableList.pageNum,
+    pageSize: 30,
+  });
   const [errMsg, setErrMsg] = useState<string>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [testLoading, setTestLoading] = useState<boolean>(false);
-  const totalRef = useRef<number>(0);
-  totalRef.current = total;
+  const totalRef = useRef<number>(taskTableList.total);
+  totalRef.current = taskTableList.total;
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
   useEffect(() => {
-    const tableNode = document.getElementById('table_container');
-    setPageInfo({
-      pageNum: 1,
-      pageSize: Math.ceil((tableNode?.offsetHeight ?? 0) / 30) + 5,
-    });
     window.addEventListener('scroll', onScrollEvent, true);
   }, []);
 
   useEffect(() => {
     getTaskList();
-  }, [pageInfo]);
+  }, [pageInfo.pageNum]);
 
   const clickTable = (row: object, clomn: string, title: string) => {
     setClickInfo({ row, clomn, title });
   };
   const getTaskList = async () => {
+    if (pageInfoRef.current?.pageNum === 1) return;
     setTestLoading(true);
-    const res: any = await getTaskListApi(pageInfo);
+    const res: any = await getTaskListApi({ ...filterObj, ...pageInfo });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
-      setTotal(res?.data?.total ?? 0);
     } else {
       setErrMsg(res?.message || '请求失败');
     }
     setTestLoading(false);
   };
+
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
       case 'rateName':
@@ -141,19 +146,12 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({ filterObj }) => {
       )
         return;
       setPageInfo({
-        pageNum: (pageInfoRef.current?.pageNum ?? 0) + 1,
-        pageSize: pageInfoRef.current?.pageSize ?? 0,
+        pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
+        pageSize: pageInfoRef.current?.pageSize ?? 30,
       });
     }
   };
   function _renderComp() {
-    if (pageInfo?.pageNum === 1 && testLoading) {
-      return (
-        <div className={styles.taskLoading}>
-          <Spin />
-        </div>
-      );
-    }
     return (
       <>
         <div className={styles.header}>
