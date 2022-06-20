@@ -77,6 +77,7 @@ class Echarts extends React.Component {
     this.state = {
       spinLoading: true,
       errorMessage: '',
+      menuCode: props?.menuCode || '',
       loadCureData: {}, // echarts数据
       loadCureTabs: {}, //
       activeTabs: {}, // 选中的echarts线条
@@ -94,6 +95,7 @@ class Echarts extends React.Component {
       nextState.spinLoading = true;
       nextState.errorMessage = '';
       nextState.activeTabs = {};
+      nextState.menuCode = nextProps.menuCode;
       await this.getLoadCures();
       await clearMqtt({ list: this.MQTTList, prefix: this.prefix });
       this.MQTTList = [];
@@ -111,8 +113,8 @@ class Echarts extends React.Component {
     this.monitorMqttChange();
 
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
-      const { selectDeptObj = {}, menuCode = '', apiParams = {} } = this.props || {};
-      const { activeAsset = {} } = this.state || {};
+      const { selectDeptObj = {}, apiParams = {} } = this.props || {};
+      const { activeAsset = {}, menuCode = '' } = this.state || {};
       let params = {
         modularCode: apiParams?.modularCode || 'loadCure',
         deptNumList: activeAsset?.assetNum ? [] : Object.keys(selectDeptObj || {}),
@@ -228,7 +230,8 @@ class Echarts extends React.Component {
   }
 
   monitorMqttChange = () => {
-    const { selectDeptObj = {}, menuCode = '', apiParams = {}, activeTab = {} } = this.props;
+    const { selectDeptObj = {}, apiParams = {}, activeTab = {} } = this.props;
+    const { menuCode = '' } = this.state;
     this.MQTTList = [];
     Object.keys(selectDeptObj || {})?.forEach((s) => {
       this.MQTTList.push({
@@ -451,8 +454,8 @@ class Echarts extends React.Component {
   };
 
   getLoadCures = async () => {
-    const { menuCode = '', apiParams = {} } = this.props || {};
-    const { activeAsset = {} } = this.state || {};
+    const { apiParams = {} } = this.props || {};
+    const { activeAsset = {}, menuCode = '' } = this.state || {};
     let params = {
       modularCode: apiParams?.modularCode || 'loadCure',
       deptNumList: activeAsset?.assetNum ? [] : Object.keys(this.state.selectDeptObj || {}),
@@ -680,8 +683,9 @@ class Echarts extends React.Component {
       errorMessage = '',
       activeAsset = {},
       activeEchartsNum = '',
+      menuCode = '',
     } = this.state;
-    const { selectDeptObj = {}, menuCode = '', activeTab = {} } = this.props || {},
+    const { selectDeptObj = {}, activeTab = {} } = this.props || {},
       deptList = Object.values(selectDeptObj || {}),
       isCore =
         activeTab?.key === 'glqx' &&
