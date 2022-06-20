@@ -18,6 +18,9 @@ export const STATIC_CODE = {
   STATIC_ELIMINATE: 'eliminate',
   STATIC_NOTELIMINATED: 'notEliminated',
 };
+export const menuCodeModal = {
+  G0001: 'notEliminated',
+};
 
 export const isTRBoolean = function (attr) {
   return Object.prototype.toString.call(attr) === '[object Boolean]';

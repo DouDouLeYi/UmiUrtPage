@@ -10,6 +10,7 @@ import moment from 'moment';
 import {
   eventSecondSelectCodeModal,
   STATIC_CODE,
+  menuCodeModal,
 } from '@/pages/CentralizedControl/pages/SecondaryPage/EventFlow/helper';
 import emitter from '#/utils/events';
 import hocModal from '@/components/ModalHoc';
@@ -62,11 +63,11 @@ let eventProps = {
 const SideCzgzCom = (props) => {
   const EventFlowRef = useRef();
   const [state, setState] = useSetState({
-    activeEventType: EVENT_TYPE_ENUM[0]?.code,
+    activeEventType: '',
     dataObj: {},
     headerDataObj: {},
     activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
-    eventProps,
+    eventProps: {},
   });
 
   const gzgzGetData = () => {
@@ -84,7 +85,7 @@ const SideCzgzCom = (props) => {
     setState({
       dataObj,
       headerDataObj: headerObj,
-      activeEventType: Object.keys(headerObj)[0],
+      activeEventType: Object.keys(headerObj)[0] || EVENT_TYPE_ENUM[0]?.code,
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     });
   };
@@ -96,18 +97,15 @@ const SideCzgzCom = (props) => {
     eventProps.apiParams.assetNum = activeAsset?.assetNum || '';
     eventProps.eventSelectData.assetNum = activeAsset?.assetNum || '';
     eventProps.eventSelectData.eliminateStatus =
-      props?.eventSelectData?.eliminateStatus || 'notEliminated';
-    eventProps.apiParams.eventState = props?.eventSelectData?.eliminateStatus || 'notEliminated';
+      props?.eventSelectData?.eliminateStatus || menuCodeModal[activeAsset?.thirdClass] || '0';
+    eventProps.apiParams.eventState =
+      props?.eventSelectData?.eliminateStatus || menuCodeModal[activeAsset?.thirdClass] || '0';
 
     gzgzGetData();
     setState({
       eventProps,
     });
   };
-
-  useEffect(() => {
-    onInit();
-  }, [state.activeAsset?.assetNum]);
 
   useEffect(() => {
     onInit();

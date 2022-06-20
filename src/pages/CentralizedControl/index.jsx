@@ -251,6 +251,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
                   ?.assetType,
           ]),
           menuCode,
+          stateList: Object.values(activeParts?.statusObj || {}),
           size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
           currentPage: 1,
           modularCode: 'assetMatrix',

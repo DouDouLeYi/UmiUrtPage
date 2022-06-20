@@ -154,6 +154,7 @@ export const menuCodeSelectDataModal = {
       value: '未确认',
       code: '0',
     },
+    alertType: 'SERIOUS',
   },
   CenterMonitor: {
     success: {
@@ -161,6 +162,7 @@ export const menuCodeSelectDataModal = {
       value: '未确认',
       code: '0',
     },
+    alertType: 'SERIOUS',
   },
 };
 

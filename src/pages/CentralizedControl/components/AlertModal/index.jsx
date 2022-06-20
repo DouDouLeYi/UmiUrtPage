@@ -129,14 +129,8 @@ export default class AlertModal extends Component {
           },
         },
         () => {
-          const sum = Object.values(cache._columnWidthCache || {})?.reduce(function (
-            prev,
-            cur,
-            index,
-          ) {
-            return prev + cur;
-          },
-          0);
+          let sum = 0;
+          Object.values(cache._columnWidthCache || {})?.forEach((c) => (sum += c));
           let slideWidth = 0,
             isT = sum && sum < this.tableParentRef?.current?.clientWidth;
           if (isT)
@@ -554,7 +548,7 @@ export default class AlertModal extends Component {
               lineHeight: `${style?.height || 0}px`,
               background: '#454646',
               fontWeight: 'bold',
-              padding: '0 10px',
+              padding: !columnIndex ? '0 10px' : '0 4px',
             }}
           >
             {!columnIndex ? (
@@ -574,7 +568,7 @@ export default class AlertModal extends Component {
             style={{
               ...style,
               lineHeight: `${style?.height || 0}px`,
-              padding: '0 10px',
+              padding: !columnIndex ? '0 10px' : '0 4px',
               whiteSpace: 'nowrap',
               color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
               background: rowIndex % 2 ? '#3a3a3a' : '#313131',
