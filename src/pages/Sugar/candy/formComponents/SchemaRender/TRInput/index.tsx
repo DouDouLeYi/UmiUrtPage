@@ -65,6 +65,7 @@ const TRInput = (props: Iprops) => {
       } else {
         props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
       }
+      // res.data.deviceType
     }
   };
   const onAssetList = (list, value) => {

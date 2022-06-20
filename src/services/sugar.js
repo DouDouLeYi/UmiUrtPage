@@ -229,3 +229,13 @@ export async function iconDianWang() {
     return resolve(res?.data ?? {});
   });
 }
+export async function findClassAtt(data) {
+  return new Promise(async (resolve) => {
+    let res = await cacheRequest('/eam-ledger/classAttribute/findClassAtt', {
+      method: 'POST',
+      ttl: 1200000,
+      data,
+    });
+    return resolve(res?.data ?? {});
+  });
+}

@@ -155,13 +155,13 @@ export const PACKAGE_ENUM = [
   },
   {
     left: '撤销',
-    right: 'Ctrl + Z',
+    right: '',
     type: 'text',
     id: FLOAT_ID_ENUM.undo,
   },
   {
     left: '恢复',
-    right: 'Ctrl + Shift + Z',
+    right: '',
     type: 'text',
     id: FLOAT_ID_ENUM.redo,
   },
