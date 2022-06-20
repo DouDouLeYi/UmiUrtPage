@@ -165,27 +165,6 @@ export const PACKAGE_ENUM = [
     type: 'text',
     id: FLOAT_ID_ENUM.redo,
   },
-  {
-    type: 'line',
-  },
-  {
-    left: '剪切',
-    right: 'Ctrl + X',
-    type: 'text',
-    id: FLOAT_ID_ENUM.cut,
-  },
-  {
-    left: '复制',
-    right: 'Ctrl + C',
-    type: 'text',
-    id: FLOAT_ID_ENUM.copy,
-  },
-  {
-    left: '粘贴',
-    right: 'Ctrl + V',
-    type: 'text',
-    id: FLOAT_ID_ENUM.paste,
-  },
 ];
 
 export const FLOAT_CANVAS = [FLOAT_ID_ENUM.paste];

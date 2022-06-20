@@ -55,7 +55,7 @@ function CandyPackage(_props: IPageProps) {
           context={PAGE_TYPE.EDIT}
           previewContainerStyle={{ width: '100%' }}
           editContainerStyle={{ width: `calc(100% - 500px)` }}
-          otherTopologyOpts={{ disableScale: true }}
+          otherTopologyOpts={{ disableScale: true, keydown: -1 }}
           operationType={operationType}
         />
         <RightConfig config={config} operationType={operationType} />

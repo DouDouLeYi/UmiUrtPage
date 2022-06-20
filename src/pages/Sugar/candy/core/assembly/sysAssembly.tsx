@@ -1,5 +1,5 @@
 import { toolsHelper } from './helper';
-// import TianRunList from './tianrun';
+import TianRunList from './tianrun';
 
 const SysAssems = [
   {
@@ -75,7 +75,7 @@ const SysAssems = [
           name: 'iframe',
         },
       },
-      // ...TianRunList,
+      ...TianRunList,
     ],
   },
   {
