@@ -157,7 +157,7 @@ class List extends React.Component {
 
     if (topic !== 'assetMessage') return;
     res?.forEach((r) => {
-      const { deptNum = '', label = '', value = '', assetNum = '' } = r;
+      const { deptNum = '', label = '', value = '', assetNum = '' } = r || {};
       const mNum = deptNum || currency?.assetObj[assetNum]?.deptNum || '';
       if (
         topic === 'assetMessage' &&

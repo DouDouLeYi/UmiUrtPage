@@ -8,6 +8,18 @@ import { HttpCode } from '#/utils/contacts';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
 
+const deptJDXLCountKeys = [
+  { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
+  { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
+  { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
+  {
+    label: 'Production_day',
+    name: '日发电量',
+    unitName: '万kWh',
+    divisor: 10000,
+    toFixed: 10000,
+  },
+];
 class Currency {
   constructor() {
     this.spinLoading = true;
@@ -25,6 +37,7 @@ class Currency {
     this.activeControlInfo = {}; // 选中的控制台数据
     this.defaultActiveControlInfo = {};
     this.jiDianXianLu = [];
+    this.filterCriteriaObj = {}; // 筛选条件
   }
 
   setZuChuanData = (list = [], obj, children = []) => {
@@ -105,22 +118,7 @@ class Currency {
    * @param keyList 集电线路总值计算需要的code
    * @returns {Promise<{comLoading: boolean}>}
    */
-  getDeptList = async (
-    params = {},
-    isMqtt = false,
-    keyList = [
-      { label: 'rated_P', name: '容量', unitName: 'MW', divisor: 1000, toFixed: 100 },
-      { label: 'wind_speed', name: '平均风速', unitName: 'm/s', average: true, toFixed: 100 },
-      { label: 'P', name: '总有功', unitName: 'MW', divisor: 1000, toFixed: 100 },
-      {
-        label: 'Production_day',
-        name: '日发电量',
-        unitName: '万kWh',
-        divisor: 10000,
-        toFixed: 10000,
-      },
-    ],
-  ) => {
+  getDeptList = async (params = {}, isMqtt = false, keyList = deptJDXLCountKeys) => {
     const { merge = false, ...rest } = params;
     if (!merge) {
       this.jiDianXianLu = keyList;
@@ -134,117 +132,129 @@ class Currency {
       }
       this.errorMessage = '';
     }
+    this.filterCriteriaObj = {
+      stateList: rest?.stateList || [],
+    };
     let res = await getMatrixData({ ...rest }),
       deptList = [],
       sizeCount = 0;
     if (res?.statusCode === HttpCode.SUCCESS) {
       sizeCount = res?.total || 0;
-      res?.dataList?.forEach((d) => {
-        const { deptDataList = [], deptTotalValue = [], ...rest } = d;
-        if (!deptDataList?.length) return;
-        deptList.push(d?.deptNum || '');
-        let obj = [],
-          line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
-          deptTotalObj = {};
-        deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
-        deptDataList?.forEach((s) => {
-          const { deviceData = {}, ...assetRest } = s;
-          const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
-            deviceData || {};
-          // 求所有事件↓↓↓↓↓↓↓↓↓↓
-          let eventObj = {};
-          Object.values(this.controlBoothObj || {})?.forEach((con) => {
-            if (con?.groupCode === 'device' && s?.thirdClass === con?.label) {
-              this.controlBoothObj[con?.id].count += 1;
-            }
-          });
-          eventInfo?.forEach((e) => {
-            Object.values(this.controlBoothObj || {})?.forEach((con) => {
-              if (con?.groupCode === 'event') {
-                if (
-                  `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
-                  `${e?.thirdClass}${e?.workType}`
-                ) {
-                  this.controlBoothObj[con?.id].count += 1;
-                  this.controlBoothObj[con?.parentId].count += 1;
-                  if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
-                    this.controlBoothObj.fault.count += 1;
-                  }
-                } else if (!con?.deptMenuTreeBodyList?.length && con?.label === e?.workType) {
-                  this.controlBoothObj[con?.id].count += 1;
-                }
-              }
-            });
-
-            if (eventObj[e?.workType]) {
-              eventObj[e?.workType].push(e?.id);
-            } else {
-              eventObj[e?.workType] = [e?.id];
-            }
-            this.eventObj[e?.id] = { ...e };
-          });
-          // 求所有事件↑↑↑↑↑↑↑↑↑↑
-          if (assetNum)
-            this.assetObj[assetNum] = {
-              ...assetRest,
-              ...(deviceData || {}),
-              eventObj,
-              isShow: true,
-              isActive: 1,
-              deptName: d?.deptName || '',
-              deptNum: d?.deptNum || '',
-            }; // isActive: 0 未选中    1 正常    2 选中
-          if (!obj?.includes(assetNum)) obj.push(assetNum || '');
-          // 计算总值↓↓↓↓↓↓↓↓↓↓
-          let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
-          keyList?.forEach((k) => {
-            if (theSum[k?.label]) theSum[k?.label].sum += Number(deviceData[k?.label] || 0);
-            else
-              theSum[k?.label] = {
-                sum: Number(deviceData[k?.label] || 0),
-                ...k,
-              };
-          });
-          // 计算总值↑↑↑↑↑↑↑↑↑↑
-          // 算集电线路↓↓↓↓↓↓↓↓↓↓
-          if (jiDianXianLu) {
-            if (line[jiDianXianLu]) {
-              if (line[jiDianXianLu]?.children?.includes(assetNum)) return;
-              line[jiDianXianLu]?.children?.push(assetNum);
-              line[jiDianXianLu].theSum = theSum;
-            } else {
-              line[jiDianXianLu] = {
-                name: jiDianXianLuDesc || '',
-                theSum,
-                isOpen: true,
-                key: jiDianXianLu,
-                children: [assetNum],
-              };
-            }
-          }
-          // 算集电线路↑↑↑↑↑↑↑↑↑↑
-        });
-        // 算场↓↓↓↓↓↓↓↓↓↓
-        if (this.deptObj[d?.deptNum]) {
-          this.deptObj[d?.deptNum].children = [...obj];
-          this.deptObj[d?.deptNum].line = { ...line };
-        } else {
-          this.deptObj[d?.deptNum] = {
-            ...rest,
-            deptTotalObj,
-            children: [...obj],
-            isOpen: true,
-            line,
-          };
-        }
-        // 算场↑↑↑↑↑↑↑↑↑↑
-      });
+      let dataObj = this.setInitData(res, keyList, isMqtt);
+      deptList = dataObj?.deptList || [];
     } else {
       this.errorMessage = '请求数据失败';
     }
     this.spinLoading = false;
     this.upData();
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
+  };
+
+  setInitData = (res = {}, keyList = [], isMqtt = false) => {
+    let deptList = [];
+    res?.dataList?.forEach((d) => {
+      const { deptDataList = [], deptTotalValue = [], ...rest } = d;
+      if (!deptDataList?.length) return;
+      deptList.push(d?.deptNum || '');
+      let obj = [],
+        line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
+        deptTotalObj = {};
+      deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
+      deptDataList?.forEach((s) => {
+        const { deviceData = {}, ...assetRest } = s;
+        const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
+          deviceData || {};
+        // 求所有事件↓↓↓↓↓↓↓↓↓↓
+        let eventObj = {};
+        Object.values(this.controlBoothObj || {})?.forEach((con) => {
+          if (con?.groupCode === 'device' && s?.thirdClass === con?.label) {
+            this.controlBoothObj[con?.id].count += 1;
+          }
+        });
+        eventInfo?.forEach((e) => {
+          Object.values(this.controlBoothObj || {})?.forEach((con) => {
+            if (con?.groupCode === 'event') {
+              if (
+                `${con?.label}${this.controlBoothObj[con?.parentId]?.label}` ===
+                `${e?.thirdClass}${e?.workType}`
+              ) {
+                this.controlBoothObj[con?.id].count += 1;
+                this.controlBoothObj[con?.parentId].count += 1;
+                if (`${con?.label}fault` === `${e?.thirdClass}${e?.workType}`) {
+                  this.controlBoothObj.fault.count += 1;
+                }
+              } else if (!con?.deptMenuTreeBodyList?.length && con?.label === e?.workType) {
+                this.controlBoothObj[con?.id].count += 1;
+              }
+            }
+          });
+
+          if (eventObj[e?.workType]) {
+            eventObj[e?.workType].push(e?.id);
+          } else {
+            eventObj[e?.workType] = [e?.id];
+          }
+          this.eventObj[e?.id] = { ...e };
+        });
+        // 求所有事件↑↑↑↑↑↑↑↑↑↑
+        if (assetNum)
+          this.assetObj[assetNum] = {
+            ...assetRest,
+            ...(deviceData || {}),
+            eventObj,
+            isShow: true,
+            isActive: 1,
+            deptName: d?.deptName || '',
+            deptNum: d?.deptNum || '',
+          }; // isActive: 0 未选中    1 正常    2 选中
+        if (!obj?.includes(assetNum)) obj.push(assetNum || '');
+        // 计算总值↓↓↓↓↓↓↓↓↓↓
+        let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
+        keyList?.forEach((k) => {
+          if (theSum[k?.label]) theSum[k?.label].sum += Number(deviceData[k?.label] || 0);
+          else
+            theSum[k?.label] = {
+              sum: Number(deviceData[k?.label] || 0),
+              ...k,
+            };
+        });
+        // 计算总值↑↑↑↑↑↑↑↑↑↑
+        // 算集电线路↓↓↓↓↓↓↓↓↓↓
+        if (jiDianXianLu) {
+          if (line[jiDianXianLu]) {
+            if (line[jiDianXianLu]?.children?.includes(assetNum)) return;
+            line[jiDianXianLu]?.children?.push(assetNum);
+            line[jiDianXianLu].theSum = theSum;
+          } else {
+            line[jiDianXianLu] = {
+              name: jiDianXianLuDesc || '',
+              theSum,
+              isOpen: true,
+              key: jiDianXianLu,
+              children: [assetNum],
+            };
+          }
+        }
+        // 算集电线路↑↑↑↑↑↑↑↑↑↑
+      });
+      // 算场↓↓↓↓↓↓↓↓↓↓
+      if (this.deptObj[d?.deptNum]) {
+        this.deptObj[d?.deptNum].children = [...obj];
+        this.deptObj[d?.deptNum].line = { ...line };
+      } else {
+        this.deptObj[d?.deptNum] = {
+          ...rest,
+          deptTotalObj,
+          children: [...obj],
+          isOpen: true,
+          line,
+        };
+      }
+      // 算场↑↑↑↑↑↑↑↑↑↑
+    });
+    return {
+      deptList,
+    };
   };
 
   setEventTreeObj = (obj = {}) => {
@@ -434,8 +444,8 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
     case 'assetMessage': // 其他状态信息
-      res?.forEach((n) => {
-        const { assetNum = '', deptNum = '', label = '', value = '' } = n;
+      res?.forEach(async (n) => {
+        const { assetNum = '', deptNum = '', label = '', value = '' } = n || {};
         const msgAssetObj = this.assetObj[assetNum];
         if (assetNum && msgAssetObj) {
           if (
@@ -449,17 +459,28 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               Number(value || 0) /
               this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
           }
-          if (label === 'manageStatus' && value !== msgAssetObj?.manageStatus) {
-            // if(this.deptObj[msgAssetObj?.deptNum].children?.includes[assetNum]){
-            //   this.deptObj[msgAssetObj?.deptNum].children = this.deptObj[msgAssetObj?.deptNum].children?.filter(dc => dc !== assetNum);
-            // } else {
-            //   this.deptObj[msgAssetObj?.deptNum].children.push(assetNum);
-            // }
-            // if(this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.includes[assetNum]){
-            //   this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children = this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.filter(dc => dc !== assetNum);
-            // } else {
-            //   this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children.push(assetNum);
-            // }
+          if (label === 'manageStatus') {
+            if (!msgAssetObj) {
+              // console.log(n, 1)
+              let res = await getMatrixData({});
+              if (res?.statusCode === HttpCode.SUCCESS) {
+                this.setInitData(res, deptJDXLCountKeys);
+              }
+              // 请求接口
+            } else {
+              if (
+                this.filterCriteriaObj?.stateList?.length &&
+                !this.filterCriteriaObj?.stateList?.includes(value)
+              ) {
+                this.deptObj[deptNum].children = this.deptObj[deptNum].children?.filter(
+                  (dc) => dc !== assetNum,
+                );
+              } else if (this.filterCriteriaObj.stateList?.includes(value)) {
+                // console.log(this.deptObj[deptNum].children, assetNum)
+                if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
+                this.deptObj[deptNum].children.push(assetNum);
+              }
+            }
             this.assetObj[assetNum].statusDesc = n?.description || '';
           }
           this.assetObj[assetNum][label] = value || '';

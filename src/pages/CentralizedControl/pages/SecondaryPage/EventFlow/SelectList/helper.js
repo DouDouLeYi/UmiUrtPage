@@ -7,7 +7,7 @@ const SORT_LIST = [
 
 const KEYS_TYPE = {
   assetType: 'thirdClass',
-  status: 'eliminateStatus',
+  manageStatus: 'eliminateStatus',
   type: 'workType',
   asset: 'assetNum',
 };

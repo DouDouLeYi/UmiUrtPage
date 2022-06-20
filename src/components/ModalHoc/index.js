@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal } from 'antd';
+import { Modal, ConfigProvider } from 'antd';
 import styles from './style.less';
 import defaultCloseIcon from '@/assets/img/control/close.png';
 import { Provider } from 'react-redux';
@@ -9,6 +9,7 @@ import { URL_REQUEST_ENUM } from '@/pages/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
 import TRNotification from '#/utils/notification';
+import zhCN from 'antd/es/locale/zh_CN';
 export const ModalThemeContext = React.createContext(null);
 
 const ModalHoc = function (WarpComComponent) {
@@ -138,14 +139,16 @@ class dModal {
         content: (
           <ModalThemeContext.Provider value={{ ...rest }}>
             <Provider store={getDvaApp()._store}>
-              <Child
-                {...params}
-                onPress={(result) => {
-                  TRNotification.remove(this.__key__);
-                  this.__key__ = '';
-                  resolve(result);
-                }}
-              />
+              <ConfigProvider locale={zhCN}>
+                <Child
+                  {...params}
+                  onPress={(result) => {
+                    TRNotification.remove(this.__key__);
+                    this.__key__ = '';
+                    resolve(result);
+                  }}
+                />
+              </ConfigProvider>
             </Provider>
           </ModalThemeContext.Provider>
         ),
