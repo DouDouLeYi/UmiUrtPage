@@ -17,6 +17,7 @@ export const SELECT_TYPE_LIST = [
     valueKey: 'id',
     labelKey: 'name',
     dropdownMatchSelectWidth: false,
+    showSearch: false,
   },
   {
     selectKey: 'stationList',
@@ -24,6 +25,7 @@ export const SELECT_TYPE_LIST = [
     valueKey: 'id',
     labelKey: 'name',
     dropdownMatchSelectWidth: false,
+    showSearch: true,
   },
   {
     selectKey: 'personList',
@@ -31,6 +33,7 @@ export const SELECT_TYPE_LIST = [
     valueKey: 'id',
     labelKey: 'name',
     dropdownMatchSelectWidth: false,
+    showSearch: true,
   },
   {
     selectKey: 'typeList',
@@ -38,6 +41,7 @@ export const SELECT_TYPE_LIST = [
     valueKey: 'code',
     labelKey: 'name',
     dropdownMatchSelectWidth: true,
+    showSearch: false,
   },
   {
     selectKey: 'statusList',
@@ -45,6 +49,7 @@ export const SELECT_TYPE_LIST = [
     valueKey: 'code',
     labelKey: 'name',
     dropdownMatchSelectWidth: true,
+    showSearch: false,
   },
 ];
 
