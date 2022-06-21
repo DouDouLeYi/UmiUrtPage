@@ -402,39 +402,52 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
   switch (topic) {
     case 'alertMessage': // 事件信息
       res?.forEach((n) => {
-        const { assetNum = '', id = '', workType = '', thirdClass = '', eliminateStatus = '' } = n;
+        const {
+          assetNum = '',
+          id = '',
+          workType = '',
+          thirdClass = '',
+          eliminateStatus = '',
+          actived = '',
+        } = n;
         const isEliminateStatus = eliminateStatus === 'eliminate';
         if (assetNum && this.assetObj[assetNum]) {
           Object.values(this.controlBoothObj)?.forEach((c) => {
             if (workType === 'limitRun' && c?.label === workType) {
               if (this.eventObj[id] && isEliminateStatus) {
                 this.controlBoothObj[c?.id].count -= 1;
-                delete this.eventObj[id];
               } else if (!this.eventObj[id] && !isEliminateStatus) {
                 this.controlBoothObj[c?.id].count += 1;
-                this.eventObj[id] = { ...n };
               }
             }
             if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
               if (this.eventObj[id] && isEliminateStatus) {
                 this.controlBoothObj[c?.id].count -= 1;
                 this.controlBoothObj[c?.parentId].count -= 1;
-                delete this.eventObj[id];
               } else if (!this.eventObj[id] && !isEliminateStatus) {
                 this.controlBoothObj[c?.id].count += 1;
                 this.controlBoothObj[c?.parentId].count += 1;
-                this.eventObj[id] = { ...n };
               }
             }
           });
 
-          if (this.assetObj[assetNum].eventObj[workType]?.includes(id) && isEliminateStatus) {
+          if (this.eventObj[id] && isEliminateStatus && Number(actived)) {
+            delete this.eventObj[id];
+          } else if (!this.eventObj[id] && !isEliminateStatus && Number(actived)) {
+            this.eventObj[id] = { ...n };
+          }
+          if (
+            this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            isEliminateStatus &&
+            Number(actived)
+          ) {
             this.assetObj[assetNum].eventObj[workType] = this.assetObj[assetNum].eventObj[
               workType
             ]?.filter((e) => e !== id);
           } else if (
             !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
-            !isEliminateStatus
+            !isEliminateStatus &&
+            Number(actived)
           ) {
             this.assetObj[assetNum].eventObj[workType]
               ? this.assetObj[assetNum].eventObj[workType].push(id)
