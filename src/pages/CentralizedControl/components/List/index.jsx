@@ -408,7 +408,7 @@ class List extends React.Component {
         ${apiParams?.modularCode === 'DeptMessage' ? styles.spaceBetList : ''}
         `}
       >
-        {apiParams?.modularCode === 'assetRealTimeData' ? (
+        {apiParams?.modularCode === 'assetRealTimeData' && showData?.length ? (
           <div className={styles[styleName]} style={{ flexDirection: flex }}>
             {this.renderSlide({
               assetNum: currency?.activeAsset?.assetNum || '',
