@@ -104,3 +104,8 @@ export const STATUS_OBJ = {
   COMPLETED: '1',
   UNDONE: '0',
 };
+
+export const MAX_NUMBER = {
+  year: 14 * 7,
+  month: 5 * 3,
+};

@@ -69,6 +69,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         // 场站下人员
         setState({
           ...initData,
+          stationList: options,
           personList: getNewListByKey(values, initData.personList, 'station'),
         });
       }

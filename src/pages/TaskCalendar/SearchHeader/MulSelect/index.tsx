@@ -1,12 +1,11 @@
-import React, { Fragment, useEffect } from 'react';
-import { Select, Checkbox, Input, Empty } from 'antd';
+import React, { Fragment } from 'react';
+import { Select, Checkbox, Input, Empty, Tag } from 'antd';
 import { CaretDownOutlined } from '#/utils/antdIcons';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/control/index';
-import { useSetState } from 'ahooks';
+import { useSetState, useUpdateEffect } from 'ahooks';
 const { Search } = Input;
 import _ from 'lodash';
-
 interface IProps {
   value: any;
   options: any[];
@@ -24,26 +23,21 @@ function MulSelect(props: IProps) {
     searchText: '',
     isArrList: true,
     value: props.value,
+    options: props.options,
   });
 
-  useEffect(() => {
-    setState({ value: props.value });
-    onSearch('');
+  useUpdateEffect(() => {
+    if (!_.isEqual(state.options, props.options)) {
+      setState({ searchText: '' });
+    }
   }, [options]);
 
-  let all = state.value;
-  if (options.length && (state.value.length === options.length || state.value === 'all')) {
+  let all = value;
+  if (options.length && (value.length === options.length || value === 'all')) {
     all = [selectName];
   }
   const onSearch = (value: string) => {
     setState({ searchText: value });
-    const isArr = options.filter((n) => n.name.includes(value));
-
-    if (isArr && isArr.length > 0) {
-      setState({ isArrList: true });
-    } else {
-      setState({ isArrList: false });
-    }
   };
 
   const treeCheckOptions = {};
@@ -51,13 +45,45 @@ function MulSelect(props: IProps) {
     ? options.filter((n) => n.name.includes(state.searchText))
     : options;
 
-  const filterCheckArray = filterArray.filter((n) => state.value.includes(n.id));
+  const filterCheckArray = filterArray.filter((n) => value.includes(n.id));
   if (filterCheckArray.length > 0 && filterCheckArray.length != filterArray.length) {
     treeCheckOptions.indeterminate = true;
   }
   const treeCheck = filterCheckArray.length > 0 && filterCheckArray.length == filterArray.length;
+
+  const tagRender = (tagProps) => {
+    const { label, value: tagValue, closable } = tagProps;
+
+    const onPreventMouseDown = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const onClose = (e) => {
+      const cloneValue = _.cloneDeep(value);
+      _.pull(cloneValue, tagValue);
+
+      onChange && onChange(cloneValue);
+    };
+
+    return (
+      <Tag
+        color={value}
+        // onMouseDown={onPreventMouseDown}
+        closable={closable}
+        onClose={onClose}
+        style={{
+          marginRight: 3,
+        }}
+      >
+        {label}
+      </Tag>
+    );
+  };
+
   return (
     <Select
+      key={selectKey}
       mode="multiple"
       maxTagCount={2}
       dropdownClassName={styles.dropdown}
@@ -69,14 +95,15 @@ function MulSelect(props: IProps) {
               <Fragment>
                 {showSearch && (
                   <Search
+                    value={state.searchText}
                     onSearch={onSearch}
-                    // onChange={(e) => {
-                    //   setState({ searchText: e.target.value });
-                    // }}
+                    onChange={(e) => {
+                      setState({ searchText: e.target.value });
+                    }}
                     style={{ marginTop: '10px' }}
                   />
                 )}
-                {state.isArrList ? (
+                {filterArray.length ? (
                   <Fragment>
                     <Checkbox
                       indeterminate={
@@ -86,17 +113,15 @@ function MulSelect(props: IProps) {
                       }
                       onChange={() => {
                         if (showSearch) {
-                          const valueRe = _.cloneDeep(state.value);
+                          const valueRe = _.cloneDeep(value);
                           if (treeCheck) {
                             _.pullAll(
                               valueRe,
                               filterCheckArray.map((n) => n.id),
                             );
-                            setState({ value: valueRe });
                             onChange(valueRe);
                           } else {
                             const fvalue = [...valueRe, ...filterArray.map((n) => n.id)];
-                            setState({ value: _.uniq(fvalue) });
                             onChange(_.uniq(fvalue));
                           }
                         } else {
@@ -115,18 +140,16 @@ function MulSelect(props: IProps) {
                       value={showSearch ? filterCheckArray.map((i) => i.id) : value}
                       onChange={(val) => {
                         if (showSearch) {
-                          const cloneData = _.cloneDeep(state.value);
+                          const cloneData = _.cloneDeep(value);
                           const pullValue = filterCheckArray.filter((n) => !val.includes(n.id));
                           if (pullValue.length > 0) {
                             _.pullAll(
                               cloneData,
                               pullValue.map((n) => n.id),
                             );
-                            setState({ value: cloneData });
                             onChange(cloneData);
                           } else {
                             const fValue = _.uniq([...cloneData, ...val]);
-                            setState({ value: fValue });
                             onChange(fValue);
                           }
                         } else {
@@ -161,12 +184,10 @@ function MulSelect(props: IProps) {
         );
       }}
       showArrow
-      {...props}
+      {..._.omit(props, ['onChange'])}
       value={all}
-      data-all={state.value.length === options.length}
-      onChange={(v) => {
-        onChange(v);
-      }}
+      data-all={value.length === options.length}
+      // tagRender={tagRender}
     />
   );
 }

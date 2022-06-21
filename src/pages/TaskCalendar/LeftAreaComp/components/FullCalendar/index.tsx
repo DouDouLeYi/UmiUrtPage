@@ -2,7 +2,7 @@ import { useDebounceFn } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
 import React from 'react';
-import type { IDate } from './helper';
+import { IDate, MAX_NUMBER } from './helper';
 import { STATUS_OBJ } from './helper';
 import { FOOTER_TYPE_OBJ } from './helper';
 import { FOOTER_TYPE_LIST } from './helper';
@@ -59,7 +59,14 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
               />
             );
           })}
-          <span className={styles.textOver}>...</span>
+          <span
+            className={styles.textOver}
+            style={{
+              display: listData.length > MAX_NUMBER[filterObj.dateType] ? 'inline-block' : 'none',
+            }}
+          >
+            ...
+          </span>
         </div>
       );
     }
