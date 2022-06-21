@@ -34,16 +34,16 @@ import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
-const cache = new VCellMeasurerCache({
-  defaultHeight: 44,
-  fixedHeight: true,
-});
 
 export default class AlertModal extends Component {
   tableParentRef = React.createRef();
   GridRef = React.createRef();
   timer = null;
   slideAverageWidth = 0;
+  cache = new VCellMeasurerCache({
+    defaultHeight: 44,
+    fixedHeight: true,
+  });
 
   constructor(props) {
     super(props);
@@ -109,13 +109,25 @@ export default class AlertModal extends Component {
   async componentWillUnmount() {
     clearTimeout(this.timer);
     this.timer = null;
-    cache.clearAll();
+    this.cache.clearAll();
     window.removeEventListener('resize', this._onResize, false);
   }
 
   _onInit = async () => {
     await this.getAlertType();
     await this.onResize();
+  };
+
+  setSlideAverageWidth = () => {
+    let sum = 0;
+    Object.values(this.cache._columnWidthCache || {})?.forEach((c) => (sum += c));
+    let slideWidth = 0,
+      isT = sum && sum < this.tableParentRef?.current?.clientWidth;
+    if (isT)
+      slideWidth =
+        (this.tableParentRef?.current?.clientWidth - sum) / this.cache?._columnCount || 11;
+
+    this.slideAverageWidth = slideWidth;
   };
 
   onResize = () => {
@@ -129,15 +141,7 @@ export default class AlertModal extends Component {
           },
         },
         () => {
-          let sum = 0;
-          Object.values(cache._columnWidthCache || {})?.forEach((c) => (sum += c));
-          let slideWidth = 0,
-            isT = sum && sum < this.tableParentRef?.current?.clientWidth;
-          if (isT)
-            slideWidth =
-              (this.tableParentRef?.current?.clientWidth - sum) / cache?._columnCount || 11;
-
-          this.slideAverageWidth = slideWidth;
+          this.setSlideAverageWidth();
         },
       );
 
@@ -249,6 +253,7 @@ export default class AlertModal extends Component {
           updateTime: '确认时间',
         },
       ];
+      if (!res?.alertInfoBodyList?.length) this.cache.clearAll();
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
       this.setState({
         listLoading: false,
@@ -268,6 +273,7 @@ export default class AlertModal extends Component {
         indeterminate: false,
         listMessage: res?.message || '请求接口失败',
       });
+      this.cache.clearAll();
     }
     this._onResize();
   };
@@ -363,7 +369,7 @@ export default class AlertModal extends Component {
   };
 
   btnClick = async (type = '') => {
-    const { selectedRowKeys = {} } = this.state;
+    const { selectedRowKeys = {}, alertList = [] } = this.state;
     switch (type) {
       case 'EDIT':
         if (!Object.keys(selectedRowKeys)?.length) return;
@@ -382,6 +388,7 @@ export default class AlertModal extends Component {
         this.setState(
           {
             listLoading: true,
+            firstLoading: !alertList?.length,
           },
           () => {
             this.getAlertType();
@@ -534,7 +541,7 @@ export default class AlertModal extends Component {
     }
     return (
       <VCellMeasurer
-        cache={cache}
+        cache={this.cache}
         columnIndex={columnIndex}
         key={key}
         parent={parent}
@@ -600,8 +607,8 @@ export default class AlertModal extends Component {
   onChangeColumnWidth = (obj = {}) => {
     const { index } = obj;
     let val = !index
-      ? cache._columnWidthCache[`0-${index}`]
-      : cache._columnWidthCache[`0-${index}`] + this.slideAverageWidth;
+      ? this.cache._columnWidthCache[`0-${index}`]
+      : this.cache._columnWidthCache[`0-${index}`] + this.slideAverageWidth;
     if (val) {
       return val;
     }
@@ -620,7 +627,7 @@ export default class AlertModal extends Component {
                   cellRenderer={this.cellRenderer.bind(this)}
                   columnCount={TABLE_HEADER.length || 0}
                   columnWidth={this.onChangeColumnWidth.bind(this)}
-                  deferredMeasurementCache={cache}
+                  deferredMeasurementCache={this.cache}
                   fixedColumnCount={1}
                   fixedRowCount={1}
                   height={tableBoxSize?.height || 0}

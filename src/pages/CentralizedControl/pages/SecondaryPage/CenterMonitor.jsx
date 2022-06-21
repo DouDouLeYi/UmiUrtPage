@@ -9,6 +9,7 @@ import { ImageRes } from '@/assets/img/control';
 import { REVEAL_DATA } from '@/pages/CentralizedControl/helper';
 import { clearMqtt, clientMqtt } from '@/pages/helper';
 import { mqttCentre } from '#/utils/mqttCentre';
+import _ from 'lodash';
 
 class CenterMonitor extends TRTabsBaseComponent {
   MQTTList = [];
@@ -187,32 +188,38 @@ class CenterMonitor extends TRTabsBaseComponent {
                 }}
                 onClick={this.childAssetChange.bind(this, slide)}
               >
-                {slide?.listInfo?.map((l) => {
-                  if (l?.label === 'statusDesc')
-                    return (
-                      <div
-                        className={styles.cbl_slide_status}
-                        key={l?.label}
-                        style={{
-                          background: `${REVEAL_DATA[slide?.manageStatus]?.color}40`,
-                          color: REVEAL_DATA[slide?.manageStatus]?.color,
-                        }}
-                      >
-                        {slide?.statusDesc || ''}
-                      </div>
-                    );
-                  if (l?.label === 'assetName')
-                    return (
-                      <div key={l?.label} className={styles.cbl_slide_name}>
-                        {slide?.assetName || ''}
-                      </div>
-                    );
+                {_.chunk(slide?.listInfo, 2)?.map((cl, clInd) => {
                   return (
-                    <div key={l?.label} className={styles.cbl_slide_text}>
-                      <div className={styles.cst_name}>
-                        {l?.name || ''}({l?.unitName || ''})
-                      </div>
-                      <div className={styles.cst_val}>{slide[l?.label] || '- -'}</div>
+                    <div className={styles.cbl_slide_chunk} key={clInd}>
+                      {cl?.map((l) => {
+                        if (l?.label === 'statusDesc')
+                          return (
+                            <div
+                              className={styles.cbl_slide_status}
+                              key={l?.label}
+                              style={{
+                                background: `${REVEAL_DATA[slide?.manageStatus]?.color}40`,
+                                color: REVEAL_DATA[slide?.manageStatus]?.color,
+                              }}
+                            >
+                              {slide?.statusDesc || ''}
+                            </div>
+                          );
+                        if (l?.label === 'assetName')
+                          return (
+                            <div key={l?.label} className={styles.cbl_slide_name}>
+                              {slide?.assetName || ''}
+                            </div>
+                          );
+                        return (
+                          <div key={l?.label} className={styles.cbl_slide_text}>
+                            <div className={styles.cst_name}>
+                              {l?.name || ''}({l?.unitName || ''})
+                            </div>
+                            <div className={styles.cst_val}>{slide[l?.label] || '- -'}</div>
+                          </div>
+                        );
+                      })}
                     </div>
                   );
                 })}

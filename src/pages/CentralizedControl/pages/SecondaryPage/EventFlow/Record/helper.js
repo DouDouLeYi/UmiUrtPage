@@ -1,9 +1,9 @@
 const SECONDARY_HEAD_STATE = {
   notEliminated: 'notEliminated',
   eliminate: 'eliminate',
-  zero: '0',
-  one: '1',
-  two: '2',
+  0: '0',
+  1: '1',
+  2: '2',
 };
 
 const EVENT_STATE = {
@@ -11,9 +11,9 @@ const EVENT_STATE = {
   [SECONDARY_HEAD_STATE.notEliminated]: '未消除',
   [SECONDARY_HEAD_STATE.eliminate]: '已消除',
   //光伏和储能的
-  [SECONDARY_HEAD_STATE.zero]: '未确认',
-  [SECONDARY_HEAD_STATE.one]: '已确认',
-  [SECONDARY_HEAD_STATE.two]: '已清除',
+  [SECONDARY_HEAD_STATE[0]]: '未确认',
+  [SECONDARY_HEAD_STATE[1]]: '已确认',
+  [SECONDARY_HEAD_STATE[2]]: '已清除',
 };
 
 const DEVICE_TYPE = {
