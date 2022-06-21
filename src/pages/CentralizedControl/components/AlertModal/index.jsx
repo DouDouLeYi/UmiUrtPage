@@ -253,7 +253,7 @@ export default class AlertModal extends Component {
           updateTime: '确认时间',
         },
       ];
-      if (!res?.alertInfoBodyList?.length) this.cache.clearAll();
+      this.cache.clearAll();
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
       this.setState({
         listLoading: false,
