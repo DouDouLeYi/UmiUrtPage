@@ -88,6 +88,7 @@ const SideCzgzCom = (props) => {
     setState({
       dataObj,
       headerDataObj: headerObj,
+      activeEventType: Object.keys(headerObj)[0] || EVENT_TYPE_ENUM[0]?.code,
       activeAsset: props?.activeAsset?.assetNum ? props?.activeAsset : currency?.activeAsset || {},
     });
     return headerObj;

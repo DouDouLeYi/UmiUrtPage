@@ -274,7 +274,7 @@
     &_left {
       display: flex;
       flex-direction: column;
-      width: 50%;
+      width: 52%;
       height: 100%;
       padding-top: 20px;
       overflow: hidden;
@@ -288,12 +288,11 @@
       }
       .cbl_slide {
         display: flex;
-        flex-wrap: wrap;
-        align-content: space-between;
+        flex-direction: column;
         justify-content: space-between;
         box-sizing: border-box;
         width: 31%;
-        height: 80px;
+        height: 86px;
         margin: 0 3% 14px 0;
         padding: 2%;
         border: solid 1px;
@@ -302,15 +301,17 @@
         &:nth-child(3n + 0) {
           margin-right: 0;
         }
-        > div {
-          width: 50%;
-          &:nth-child(3) {
+        &_chunk {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          &:nth-child(2) > :first-child {
             border-right: solid 1px #cccccc20;
           }
         }
         &_name {
-          display: inline-block !important;
-          width: 65% !important;
+          flex-grow: 1;
           overflow: hidden;
           color: white;
           font-weight: 600;
@@ -319,22 +320,19 @@
           text-overflow: ellipsis;
         }
         &_status {
-          width: 35% !important;
+          width: max-content !important;
           height: 16px;
-          margin-top: 2px;
           padding: 0 2px;
-          overflow: hidden;
           font-size: 10px;
           line-height: 18px;
           white-space: nowrap;
-          text-align: center;
-          text-overflow: ellipsis;
           border-radius: 3px;
-          zoom: 0.8;
+          zoom: 0.7;
         }
         &_text {
           display: flex;
           flex-direction: column;
+          width: 50%;
           zoom: 0.9;
           &:nth-child(even) {
             align-items: flex-end;
@@ -377,6 +375,6 @@
   .tabsContainer {
     align-items: flex-start;
     width: 100%;
-    padding-left: 6%;
+    padding-left: 4%;
   }
 }

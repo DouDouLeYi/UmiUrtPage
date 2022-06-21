@@ -19,10 +19,10 @@ export default class Record extends React.Component {
     this.loading = false;
     this.eventXcArr = [
       STATIC_CODE.STATIC_ELIMINATE,
-      SECONDARY_HEAD_STATE.one,
-      SECONDARY_HEAD_STATE.two,
+      SECONDARY_HEAD_STATE[1],
+      SECONDARY_HEAD_STATE[2],
     ]; //集控的已消除和光伏的已确认 1，已清除 2是一类，都是消除状态
-    this.eventWxcArr = [STATIC_CODE.STATIC_NOTELIMINATED, SECONDARY_HEAD_STATE.zero]; //集控的未消除和光伏的0是一类，都是未消除
+    this.eventWxcArr = [STATIC_CODE.STATIC_NOTELIMINATED, SECONDARY_HEAD_STATE[0]]; //集控的未消除和光伏的0是一类，都是未消除
     this.state = {
       activedId: this.props.activedId || 0,
       eventListObj: this.props.eventListObj || {},
@@ -179,10 +179,11 @@ export default class Record extends React.Component {
    */
   renderRCSLeftB = (cssName = '', slide = {}) => {
     let { pageType } = this.props;
-    let isTabs = pageType === STATIC_CODE.STATIC_TABS;
-    let times = this.setTime(slide);
-    let _desc = EVENT_STATE[slide?.eliminateStatus || ''];
-    let isEle = this.eventXcArr.includes(slide?.eliminateStatus);
+    let isTabs = pageType === STATIC_CODE.STATIC_TABS,
+      times = this.setTime(slide),
+      checkEliminateStatus = slide?.thirdClass === 'G0001' ? 'eliminateStatus' : 'confirmed';
+    let _desc = EVENT_STATE[slide[checkEliminateStatus]];
+    let isEle = this.eventXcArr.includes(slide[checkEliminateStatus]);
     return (
       <div
         className={`${styles[cssName]} ${styles.rcs_left_box} ${
@@ -191,7 +192,7 @@ export default class Record extends React.Component {
       >
         <div
           className={`${styles.rlb_l} ${styles.rlb_box}
-        ${this.eventXcArr.includes(slide?.eliminateStatus) ? styles.rlb_lColor : ''}`}
+        ${this.eventXcArr.includes(slide[checkEliminateStatus]) ? styles.rlb_lColor : ''}`}
         >
           <span className={`${styles.rlb_l_time}`}>
             {isEle
@@ -206,9 +207,9 @@ export default class Record extends React.Component {
           <i
             className={`
           ${
-            this.eventXcArr.includes(slide?.eliminateStatus)
+            this.eventXcArr.includes(slide[checkEliminateStatus])
               ? styles.rlb_l_xcicon
-              : this.eventWxcArr.includes(slide?.eliminateStatus)
+              : this.eventWxcArr.includes(slide[checkEliminateStatus])
               ? styles.rlb_l_wxcicon
               : ''
           }`}
