@@ -39,9 +39,16 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
   };
 
   return (
-    <QueueAnim type={['bottom', 'top']} duration={300} className={styles.animateContainer}>
+    <QueueAnim
+      interval={[100, 0]}
+      duration={[450, 0]}
+      type={['bottom', 'top']}
+      className={styles.animateContainer}
+    >
       {clickInfo ? (
-        <div className={styles.otherInfo}>{COMP_OBJ[clickInfo?.clomn]?.comp()}</div>
+        <div className={styles.otherInfo} key={COMP_OBJ[clickInfo?.clomn]?.key}>
+          {COMP_OBJ[clickInfo?.clomn]?.comp()}
+        </div>
       ) : null}
     </QueueAnim>
   );
