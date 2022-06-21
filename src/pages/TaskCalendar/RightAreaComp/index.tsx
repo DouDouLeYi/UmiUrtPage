@@ -4,7 +4,8 @@ import { Spin } from 'antd';
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
-import DelTask from '../RightAreaComp/components/DelTask';
+import TaskCard from './TaskCard';
+import DelTask from './components/DelTask';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import { getTaskListApi } from '../service.jsx';
@@ -13,7 +14,6 @@ import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
-import TaskCard from './TaskCard';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
   taskTableList = {

@@ -2,6 +2,7 @@ import request from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import { getHeaderSearchObj } from '@/pages/TaskCalendar/SearchHeader/helper.tsx';
+import { async } from '@jiaminghi/data-view-react/lib/index-cd27b7f6';
 //  聚合接口
 export async function getCalenderData(params) {
   return new Promise(async (resolve) => {
@@ -467,6 +468,101 @@ export async function delTaskApi(id) {
         statusCode: '1000',
         result: 'OK',
         message: '删除成功',
+      });
+    }, 500);
+  });
+}
+
+export async function getRegionTaskApi(parmars) {
+  const list1 = [];
+  const list2 = [];
+  const list3 = [];
+  const list4 = [];
+  for (let i = 30; i > 0; i--) {
+    list1.push(+(Math.random() * 20).toFixed());
+    list2.push(+(Math.random() * 15).toFixed());
+    list3.push(+(Math.random() + 20).toFixed());
+    list4.push(+(Math.random() * 10).toFixed());
+  }
+  const data1Total = list1.reduce((pre, cur) => pre + cur, 0);
+  const data2Total = list2.reduce((pre, cur) => pre + cur, 0);
+  const data3Total = list3.reduce((pre, cur) => pre + cur, 0);
+  const data4Total = list4.reduce((pre, cur) => pre + cur, 0);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      return resolve({
+        statusCode: '1000',
+        data: {
+          data1: {
+            list: list1,
+            total: data1Total,
+          },
+          data2: {
+            list: list2,
+            total: data2Total,
+          },
+          data3: {
+            list: list3,
+            total: data3Total,
+          },
+          data4: {
+            list: list4,
+            total: data4Total,
+          },
+        },
+        message: '请求成功',
+      });
+    }, 500);
+  });
+}
+
+export async function getPersonInChargeApi(parmars) {
+  const list1 = [];
+  const list2 = [];
+  const list3 = [];
+  const list4 = [];
+  for (let i = 30; i > 0; i--) {
+    list1.push(+(Math.random() * 20).toFixed());
+    list2.push(+(Math.random() * 15).toFixed());
+    list3.push(+(Math.random() + 20).toFixed());
+    list4.push(+(Math.random() * 10).toFixed());
+  }
+  const data1Total = list1.reduce((pre, cur) => pre + cur, 0);
+  const data2Total = list2.reduce((pre, cur) => pre + cur, 0);
+  const data3Total = list3.reduce((pre, cur) => pre + cur, 0);
+  const data4Total = list4.reduce((pre, cur) => pre + cur, 0);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      return resolve({
+        statusCode: '1000',
+        data: {
+          userInfo: {
+            region: '负荷侧京津区域',
+            position: '区域经理',
+            tel: '1360000000',
+            lastLoginCity: '北京',
+            lastLoginTime: '2022/06/21 08:00',
+          },
+          echartsData: {
+            data1: {
+              list: list1,
+              total: data1Total,
+            },
+            data2: {
+              list: list2,
+              total: data2Total,
+            },
+            data3: {
+              list: list3,
+              total: data3Total,
+            },
+            data4: {
+              list: list4,
+              total: data4Total,
+            },
+          },
+        },
+        message: '请求成功',
       });
     }, 500);
   });

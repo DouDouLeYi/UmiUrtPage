@@ -1,14 +1,11 @@
 import React from 'react';
-import { Avatar } from 'antd';
 import QueueAnim from 'rc-queue-anim';
-import styles from './index.less';
-import { UserOutlined } from '@ant-design/icons';
-import { CloseOutlined } from '#/utils/antdIcons';
-import DetailChart from '../components/DetailChart';
 import StationComp from '../components/StationComp';
 import PersonInCharge from '../components/PersonInCharge';
-import type { clickInfoType } from '../helper';
+import Region from '../components/Region';
 import Step from '../components/Step';
+import type { clickInfoType } from '../helper';
+import styles from './index.less';
 
 interface IAppProps {
   clickInfo: clickInfoType;
@@ -22,53 +19,29 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
     rateName: {
       key: 'rateName',
       name: '区域',
-      comp: () => <DetailChart />,
+      comp: () => <Region clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
     intervalTime: {
       key: 'intervalTime',
       name: '场站',
-      comp: () => <StationComp />,
+      comp: () => <StationComp clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
     electricityPrice: {
       key: 'electricityPrice',
       name: '任务',
-      comp: () => <Step clickInfo={clickInfo} />,
+      comp: () => <Step clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
     fuzeren: {
       key: 'fuzeren',
       name: '负责人',
-      comp: () => <PersonInCharge />,
+      comp: () => <PersonInCharge clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
-  };
-  const renderTitle = () => {
-    if (clickInfo?.clomn === 'fuzeren') {
-      return (
-        <div className={styles.fuzeren_title}>
-          <Avatar size="large" icon={<UserOutlined />} />
-          <div style={{ fontSize: '24px', marginLeft: '15px' }}>{clickInfo?.title}</div>
-          <div className={styles.title_word}>负荷侧京津区域</div>
-          <div className={styles.title_word}>区域经理</div>
-          <div className={styles.title_word}>1350000000</div>
-          <div className={styles.last_login}>上次登陆：北京 2022/06/02 08:00</div>
-        </div>
-      );
-    }
-    return <div className={styles.title}>{clickInfo?.title}</div>;
   };
 
   return (
     <QueueAnim type={['bottom', 'top']} duration={300} className={styles.animateContainer}>
       {clickInfo ? (
-        <div className={styles.otherInfo}>
-          <div className={styles.otherInfo_header}>
-            {renderTitle()}
-            <CloseOutlined
-              style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
-              onClick={() => setClickInfo(null)}
-            />
-          </div>
-          {COMP_OBJ[clickInfo?.clomn]?.comp()}
-        </div>
+        <div className={styles.otherInfo}>{COMP_OBJ[clickInfo?.clomn]?.comp()}</div>
       ) : null}
     </QueueAnim>
   );

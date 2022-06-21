@@ -1,17 +1,17 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import ReactEcharts from 'echarts-for-react';
+import type { echartsDataType } from '../../TaskCard/helper';
 import { getOption } from './helper';
 import styles from './index.less';
 
-const DetailChart: React.FC = () => {
-  useEffect(() => {
-    getOption();
-  }, []);
-
+interface detailChartType {
+  echartData: Record<string, echartsDataType>;
+}
+const DetailChart: React.FC<detailChartType> = ({ echartData }) => {
   return (
     <div className={styles.echart}>
       <ReactEcharts
-        option={getOption()}
+        option={getOption(echartData)}
         style={{
           height: '100%',
         }}

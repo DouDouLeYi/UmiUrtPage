@@ -1,11 +1,72 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Spin } from 'antd';
 import DetailChart from '../DetailChart';
+import { Avatar } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
+import { CloseOutlined } from '#/utils/antdIcons';
+// @ts-ignore
+import { HttpCode } from '#/utils/contacts';
+import TRDefault from '#/components/TRTheme/TRDefault';
+import { getPersonInChargeApi } from '../../../service';
+import type { cardType, echartsDataType } from '../../TaskCard/helper';
 import styles from '../../TaskCard/index.less';
-const PersonInCharge: React.FC = () => {
+const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
+  const [echartData, setEchartData] = useState<Record<string, echartsDataType>>({});
+  const [userInfo, setUserInfo] = useState<{
+    region: string;
+    position: string;
+    tel: string;
+    lastLoginCity: string;
+    lastLoginTime: string;
+  }>();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errMsg, setErrMsg] = useState<string>();
+
+  useEffect(() => {
+    getPersonInCharge();
+  }, [clickInfo]);
+
+  const getPersonInCharge = async () => {
+    setLoading(true);
+    const res = await getPersonInChargeApi();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setUserInfo(res?.data?.userInfo ?? {});
+      setEchartData(res?.data?.echartsData ?? {});
+    } else {
+      setErrMsg(res?.message || '请求失败');
+    }
+    setLoading(false);
+  };
+  if (loading) {
+    return (
+      <div className={styles.otherInfo_loading}>
+        <Spin />
+      </div>
+    );
+  }
+  if (errMsg) {
+    return <TRDefault message={errMsg} />;
+  }
   return (
     <>
+      <div className={styles.otherInfo_header}>
+        <div className={styles.fuzeren_title}>
+          <Avatar size="large" icon={<UserOutlined />} />
+          <div style={{ fontSize: '24px', marginLeft: '15px' }}>{clickInfo?.title}</div>
+          <div className={styles.title_word}>{userInfo?.region || ''}</div>
+          <div className={styles.title_word}>{userInfo?.position || ''}</div>
+          <div className={styles.title_word}>{userInfo?.tel}</div>
+          <div className={styles.last_login}>
+            上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
+          </div>
+        </div>
+        <CloseOutlined
+          style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
+          onClick={() => setClickInfo(null)}
+        />
+      </div>
       <div className={styles.fuzeren_fuhe}>近30天工作负荷</div>
-      <DetailChart />
+      <DetailChart echartData={echartData} />
     </>
   );
 };
