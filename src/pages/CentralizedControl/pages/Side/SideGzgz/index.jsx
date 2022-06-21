@@ -193,7 +193,7 @@ const SideCzgzCom = (props) => {
                 <div className={styles.cls_top}>
                   <div>{d?.description || ''}</div>
                   <div className={styles[GRADE_ENUM[d?.alertType].style]}>
-                    {d?.alertTypeName || ''}
+                    {GRADE_ENUM[d?.alertType]?.text || ''}
                   </div>
                 </div>
                 <div className={styles.lastItem}>
