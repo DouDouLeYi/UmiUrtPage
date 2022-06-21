@@ -401,7 +401,7 @@ export async function getTaskListApi(params) {
       id: '1',
       date: '05/01-05/10',
       rateName: '负荷侧京津区域',
-      intervalTime: '新希望养猪场分布式光伏',
+      intervalTime: '四川省成都市锦江区金石路2号新希望养猪场分布式光伏',
       electricityPrice: '月度巡检',
       type: '缺陷',
       status: '任务创建',
@@ -575,6 +575,28 @@ export async function getPersonInChargeApi(parmars) {
               total: data4Total,
             },
           },
+        },
+        message: '请求成功',
+      });
+    }, 500);
+  });
+}
+
+export async function getTaskDetailApi(parmars) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      return resolve({
+        statusCode: '1000',
+        data: {
+          taskFlowTime: {
+            creatTime: '06/06 09:00',
+            receiveTime: '06/07 12:00',
+            arriveSiteTime: '06/07 16:00',
+            finishTime: '06/08 11:00',
+          },
+          taskDes: '建议XXX',
+          treatmentMeasure: 'XXXXX',
+          partner: '李四',
         },
         message: '请求成功',
       });

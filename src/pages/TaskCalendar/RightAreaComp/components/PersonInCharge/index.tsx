@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Spin } from 'antd';
+import { Spin, Skeleton } from 'antd';
 import DetailChart from '../DetailChart';
 import { Avatar } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
@@ -37,36 +37,43 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
     setLoading(false);
   };
-  if (loading) {
-    return (
-      <div className={styles.otherInfo_loading}>
-        <Spin />
-      </div>
-    );
-  }
-  if (errMsg) {
-    return <TRDefault message={errMsg} />;
-  }
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className={styles.otherInfo_loading}>
+          <Spin />
+        </div>
+      );
+    }
+    if (errMsg) {
+      return <TRDefault message={errMsg} />;
+    }
+    return <DetailChart echartData={echartData} />;
+  };
   return (
     <>
       <div className={styles.otherInfo_header}>
-        <div className={styles.fuzeren_title}>
-          <Avatar size="large" icon={<UserOutlined />} />
-          <div style={{ fontSize: '24px', marginLeft: '15px' }}>{clickInfo?.title}</div>
-          <div className={styles.title_word}>{userInfo?.region || ''}</div>
-          <div className={styles.title_word}>{userInfo?.position || ''}</div>
-          <div className={styles.title_word}>{userInfo?.tel}</div>
-          <div className={styles.last_login}>
-            上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
+        {loading ? (
+          <Skeleton avatar paragraph={{ rows: 0 }} />
+        ) : (
+          <div className={styles.fuzeren_title}>
+            <Avatar size="large" icon={<UserOutlined />} />
+            <div style={{ fontSize: '24px', marginLeft: '15px' }}>{clickInfo?.title}</div>
+            <div className={styles.title_word}>{userInfo?.region || ''}</div>
+            <div className={styles.title_word}>{userInfo?.position || ''}</div>
+            <div className={styles.title_word}>{userInfo?.tel}</div>
+            <div className={styles.last_login}>
+              上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
+            </div>
           </div>
-        </div>
+        )}
         <CloseOutlined
           style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
           onClick={() => setClickInfo(null)}
         />
       </div>
       <div className={styles.fuzeren_fuhe}>近30天工作负荷</div>
-      <DetailChart echartData={echartData} />
+      {renderContent()}
     </>
   );
 };

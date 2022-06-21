@@ -1,19 +1,44 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
+import { Spin } from 'antd';
 import { INFO_LIST, STEP_LIST } from './helper';
 import { CloseOutlined } from '#/utils/antdIcons';
+// @ts-ignore
+import { HttpCode } from '#/utils/contacts';
+import TRDefault from '#/components/TRTheme/TRDefault';
 import type { cardType } from '../../TaskCard/helper';
+import type { taskDetailType } from './helper';
+import { getTaskDetailApi } from '../../../service';
 import styles from './index.less';
 import style from '../../TaskCard/index.less';
 const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
-  return (
-    <>
-      <div className={style.otherInfo_header}>
-        <div className={style.title}>{clickInfo?.title}</div>
-        <CloseOutlined
-          style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
-          onClick={() => setClickInfo(null)}
-        />
-      </div>
+  const [taskDetail, setTaskDetail] = useState<taskDetailType>();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errMsg, setErrMsg] = useState<string>();
+  useEffect(() => {
+    getTaskDetail();
+  }, [clickInfo]);
+  const getTaskDetail = async () => {
+    setLoading(true);
+    const res = await getTaskDetailApi();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setTaskDetail(res?.data ?? {});
+    } else {
+      setErrMsg(res?.message || '请求失败');
+    }
+    setLoading(false);
+  };
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className={style.otherInfo_loading}>
+          <Spin />
+        </div>
+      );
+    }
+    if (errMsg) {
+      return <TRDefault message={errMsg} />;
+    }
+    return (
       <section className={styles.stepWrap}>
         <div className={styles.step}>
           {STEP_LIST.map((item, index) => {
@@ -30,7 +55,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                   </div>
                   <div className={styles.step_time}>
                     {clickInfo?.row?.fuzeren ?? '-'}&nbsp;
-                    {clickInfo[item.timeKey] ?? '-'}
+                    {taskDetail?.taskFlowTime[item.timeKey] ?? '-'}
                   </div>
                 </div>
               </Fragment>
@@ -42,12 +67,24 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
             return (
               <div className={styles.info_item} key={item.infoKey}>
                 <div className={styles.info_title}>{item.name}</div>
-                <div className={styles.info_desc}>{clickInfo?.[item.infoKey] || '-'}</div>
+                <div className={styles.info_desc}>{taskDetail?.[item.infoKey] || '-'}</div>
               </div>
             );
           })}
         </div>
       </section>
+    );
+  };
+  return (
+    <>
+      <div className={style.otherInfo_header}>
+        <div className={style.title}>{clickInfo?.title}</div>
+        <CloseOutlined
+          style={{ color: '#A7A8A9', cursor: 'pointer', fontSize: '16px' }}
+          onClick={() => setClickInfo(null)}
+        />
+      </div>
+      {renderContent()}
     </>
   );
 };

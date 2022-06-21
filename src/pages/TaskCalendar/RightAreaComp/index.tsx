@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Spin } from 'antd';
+import { Spin, Popover } from 'antd';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
@@ -8,6 +8,7 @@ import TaskCard from './TaskCard';
 import DelTask from './components/DelTask';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
+import TRDefault from '#/components/TRTheme/TRDefault';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import type { RecordType, clickInfoType } from './helper';
@@ -36,6 +37,8 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const [freshPage, setFreshPage] = useState<Object>({});
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
+  const moreLoadingRef = useRef<boolean>();
+  moreLoadingRef.current = moreLoading;
   useEffect(() => {
     window.addEventListener('scroll', onScrollEvent, true);
   }, []);
@@ -70,7 +73,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   };
   const getTaskList = async () => {
     if (pageInfoRef.current?.pageNum === 1) return;
-    if (moreLoading) return;
     setMoreLoading(true);
     const res: any = await getTaskListApi({ ...filterObj, ...pageInfo });
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -83,19 +85,22 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   };
   const onScrollEvent = (e) => {
     const node = document.getElementsByClassName('view_table')[0];
-    if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
-      if (
-        // @ts-ignore
-        pageInfoRef.current?.pageNum >=
-        // @ts-ignore
-        Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.pageSize)
-      )
-        return;
-      setPageInfo({
-        pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
-        pageSize: pageInfoRef.current?.pageSize ?? 30,
-        total: pageInfoRef.current?.total || 0,
-      });
+    if (e.srcElement === node) {
+      if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
+        if (
+          // @ts-ignore
+          pageInfoRef.current?.pageNum >=
+          // @ts-ignore
+          Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.pageSize)
+        )
+          return;
+        if (moreLoadingRef.current) return;
+        setPageInfo({
+          pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
+          pageSize: pageInfoRef.current?.pageSize ?? 30,
+          total: pageInfoRef.current?.total || 0,
+        });
+      }
     }
   };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
@@ -115,7 +120,19 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               }`}
               onClick={() => clickTable(record, item.code, value)}
             >
-              <span style={{ color: '#18A0FB' }}>{value}</span>
+              <Popover content={value} color="#222629" overlayInnerStyle={{ borderRadius: '5px' }}>
+                <div
+                  style={{
+                    color: '#18A0FB',
+                    textAlign: 'center',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {value}
+                </div>
+              </Popover>
             </div>
           ),
         };
@@ -186,6 +203,9 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           <Spin />
         </div>
       );
+    }
+    if (errMsg) {
+      return <TRDefault message={errMsg} />;
     }
     return (
       <>

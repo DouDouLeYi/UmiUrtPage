@@ -27,16 +27,26 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
     setLoading(false);
   };
-  if (loading) {
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className={styles.otherInfo_loading}>
+          <Spin />
+        </div>
+      );
+    }
+    if (errMsg) {
+      return <TRDefault message={errMsg} />;
+    }
     return (
-      <div className={styles.otherInfo_loading}>
-        <Spin />
-      </div>
+      <>
+        <div className={styles.weather}>
+          <div className={styles.region}>北京</div>
+        </div>
+        <DetailChart echartData={echartData} />
+      </>
     );
-  }
-  if (errMsg) {
-    return <TRDefault message={errMsg} />;
-  }
+  };
   return (
     <>
       <div className={styles.otherInfo_header}>
@@ -46,10 +56,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
           onClick={() => setClickInfo(null)}
         />
       </div>
-      <div className={styles.weather}>
-        <div className={styles.region}>北京</div>
-      </div>
-      <DetailChart echartData={echartData} />
+      {renderContent()}
     </>
   );
 };
