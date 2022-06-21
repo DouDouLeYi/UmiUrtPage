@@ -95,6 +95,16 @@ export default [
         title: '封装单元',
         component: '@/pages/Sugar/candyPackage',
       },
+      {
+        path: '/pvStatisticsQuery/dataStatistics',
+        title: '数据统计查询',
+        component: '@/pages/PVStatisticsQuery/DataStatistics',
+      },
+      {
+        path: '/pvStatisticsQuery/historicalData',
+        title: '历史数据查询',
+        component: '@/pages/PVStatisticsQuery/HistoricalData',
+      },
 
       { path: '/404', component: './404' },
     ],
