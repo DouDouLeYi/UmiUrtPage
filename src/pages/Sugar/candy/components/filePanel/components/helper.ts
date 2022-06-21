@@ -267,8 +267,4 @@ export const modulePanel = [
     title: '文字',
     data: fontData,
   },
-  {
-    title: '样式',
-    data: styleData,
-  },
 ];
