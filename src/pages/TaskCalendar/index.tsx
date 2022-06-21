@@ -25,11 +25,11 @@ const TaskCalendar: React.FunctionComponent = () => {
       startTime: moment().startOf('day'),
       endTime: moment().endOf('day'),
       dateType: 'month',
-      areaList: [], // 区域
-      stationList: [], //场站
-      personList: [], // 人员
-      typeList: [], // 类型
-      statusList: [], // 状态
+      regionList: [],
+      farmList: [],
+      userList: [],
+      taskTypeList: [],
+      taskStatusList: [],
     },
   });
 
@@ -41,7 +41,6 @@ const TaskCalendar: React.FunctionComponent = () => {
     const allRes: any = await getCalenderData(onHandleFilter());
     if (allRes?.statusCode === HttpCode.SUCCESS) {
       setState({
-        initLoading: false,
         errMes: '',
         ...allRes.data,
         filterObj: {
@@ -60,7 +59,10 @@ const TaskCalendar: React.FunctionComponent = () => {
   };
 
   useUpdateEffect(() => {
-    if (state.initLoading) return;
+    if (state.initLoading) {
+      setState({ initLoading: false });
+      return;
+    }
     onFetchData();
   }, [state.filterObj]);
 

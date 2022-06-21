@@ -26,10 +26,10 @@ const TaskTypeTable = (props: Iprops) => {
     // 以区域为key的数据集合
     const _areaData = _.groupBy(_taskList, 'area');
     const _tableData = [];
-    filterObj.areaList.forEach((areaItem) => {
+    filterObj.regionList.forEach((areaItem) => {
       const _faultData = _.groupBy(_areaData[areaItem], 'type');
       const obj = { area: _.keyBy(areaData, 'id')?.[areaItem].name };
-      filterObj.typeList.forEach((type) => {
+      filterObj.taskTypeList.forEach((type) => {
         obj[type] = _faultData[type]?.length || 0;
       });
       _tableData.push(obj);
@@ -46,7 +46,7 @@ const TaskTypeTable = (props: Iprops) => {
         primaryKey="id"
         className={['compact', 'dark', 'bordered'].join(' ')}
         defaultColumnWidth={63}
-        columns={TASK_TYPE_TABLE_COL(filterObj.typeList) || []}
+        columns={TASK_TYPE_TABLE_COL(filterObj.taskTypeList) || []}
         dataSource={_dealTaskList() || []}
         useVirtual={true}
         data-table-taskTable

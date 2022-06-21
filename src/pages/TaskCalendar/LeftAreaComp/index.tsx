@@ -22,7 +22,7 @@ const LeftAreaComp: React.FunctionComponent<Iprops> = (props) => {
     taskType: {
       rows: 6,
       comp: () => (
-        <TaskTypeTable taskList={taskList} filterObj={filterObj} areaData={initData.areaList} />
+        <TaskTypeTable taskList={taskList} filterObj={filterObj} areaData={initData.regionList} />
       ),
     },
   };

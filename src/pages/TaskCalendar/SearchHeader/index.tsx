@@ -10,11 +10,11 @@ interface IAppProps {
   filterObj: object;
   onChangeFilter: (value: any) => void;
   initData: {
-    areaList: any[];
-    stationList: any[];
-    personList: any[];
-    typeList: any[];
-    statusList: any[];
+    regionList: any[];
+    farmList: any[];
+    userList: any[];
+    taskTypeList: any[];
+    taskStatusList: any[];
   };
 }
 
@@ -37,40 +37,40 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
     // 切换区域 或 场站 或 人员 变化时，清空其他下拉框的值  设置下拉内容 options
     if (selectKey === 'areaList') {
       form.setFieldsValue({
-        stationList: [],
-        personList: [],
+        farmList: [],
+        userList: [],
       });
       if (values.length === initData.areaList.length) {
         // 全选
         setState({ ...initData });
       } else {
         // 区域下人员 场站
-        const newStationList = getNewListByKey(values, initData.stationList, 'area');
+        const newStationList = getNewListByKey(values, initData.farmList, 'reigonId');
         let newPersonList: any[] = [];
         if (newStationList.length) {
           newPersonList = getNewListByKey(
-            newStationList.map((item) => item.id),
-            initData.personList,
-            'station',
+            newStationList.map((item) => item.farmNum),
+            initData.userList,
+            'farmNum',
           );
         }
         setState({
           ...initData,
-          stationList: newStationList,
-          personList: newPersonList,
+          farmList: newStationList,
+          userList: newPersonList,
         });
       }
-    } else if (selectKey === 'stationList') {
-      form.setFieldsValue({ personList: [] });
-      if (values.length === initData.stationList.length) {
+    } else if (selectKey === 'farmList') {
+      form.setFieldsValue({ userList: [] });
+      if (values.length === initData.farmList.length) {
         // 全选
         setState({ ...initData });
       } else {
         // 场站下人员
         setState({
           ...initData,
-          stationList: options,
-          personList: getNewListByKey(values, initData.personList, 'station'),
+          farmList: options,
+          userList: getNewListByKey(values, initData.userList, 'farmNum'),
         });
       }
     }
