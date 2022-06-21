@@ -10,7 +10,8 @@ import { containerDragResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import type { Options } from '@topology/core';
 import styles from './index.less';
 import RightClickFloat from './windowFloat/RightClickFloat';
-import type { PAGE_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import type { PAGE_TYPE } from '@/pages/Sugar/helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useSize, useThrottleFn } from 'ahooks';
 import emitter from '#/utils/events';
 
@@ -20,7 +21,7 @@ interface ContainerProps {
   editContainerStyle?: CSSProperties;
   previewContainerStyle?: CSSProperties;
   otherTopologyOpts?: Options;
-  operationType?: OPERATION_TYPE;
+  operationType: OPERATION_TYPE;
 }
 function Container(props: PropsWithChildren<ContainerProps>) {
   const { editContainerStyle, previewContainerStyle, config } = props;
@@ -44,7 +45,11 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   }, []);
   const { run } = useThrottleFn(
     () => {
-      config?.topology?.fitView(true, 10);
+      if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(props.operationType)) {
+        config?.topology?.resize();
+      } else {
+        config?.topology?.fitView(false, 10);
+      }
     },
     { wait: 300, leading: false },
   );

@@ -107,6 +107,7 @@ export default [
       cname: '返回按钮',
     },
   },
+
   {
     name: '列表组',
     icon: 'icon-list',
@@ -124,22 +125,34 @@ export default [
         width: 100,
         height: 50,
       },
-      name: 'listitem',
+      name: 'unitValueLsit',
       cname: '列表组',
       batchaddPens: true,
-      filterAttrIdList: ['stepId', 'headerTitle', 'colNum', 'rowSpacing', 'height', 'width'],
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'rowSpacing',
+        'colSpacing',
+        'height',
+        'width',
+        'isAlignLeft',
+        'isValueLeft',
+        'isBorderBottom',
+      ],
       initialValue: {
         stepId: [
           {
             defaultValue: '0',
           },
         ],
-        rowSpacing: 0,
+        colSpacing: 31,
+        rowSpacing: 23,
         height: 50,
         width: 200,
-        justifyContent: 'space-between',
         isBorderBottom: true,
-        statusKey: 'status',
+        isValueLeft: true,
+        isAlignLeft: false,
         headerTitle: '测量数据(CT变比：600/1)',
       },
       staticParams: {
@@ -155,13 +168,12 @@ export default [
           },
         },
         {
-          type: 'select',
-          label: '内容对齐方式',
-          id: 'justifyContent',
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
           otherAttribute: {
-            rules: [{ required: true, message: '内容对齐方式必须' }],
+            rules: [{ required: true, message: '列间距必须' }],
           },
-          options: justifyContentOptions,
         },
         {
           type: 'input',
@@ -189,19 +201,27 @@ export default [
           },
         },
         {
-          type: 'label',
+          type: 'switch',
           label: '是否存在下边框',
           id: 'isBorderBottom',
           otherAttribute: {
-            hidden: true,
+            valuePropName: 'checked',
           },
         },
         {
-          type: 'label',
-          label: '状态key',
-          id: 'statusKey',
+          type: 'switch',
+          label: '是否左对齐',
+          id: 'isAlignLeft',
           otherAttribute: {
-            hidden: true,
+            valuePropName: 'checked',
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否数值在左边',
+          id: 'isValueLeft',
+          otherAttribute: {
+            valuePropName: 'checked',
           },
         },
         {
@@ -210,19 +230,30 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['leftText', 'deviceId', 'defaultValue'],
+            copyProperties: ['unit', 'deviceId', 'defaultValue'],
           },
           columns: [
             {
-              name: '左侧文本',
-              code: 'leftText',
-              label: '左侧文本',
-              id: 'leftText',
+              name: '单位',
+              label: '单位',
+              code: 'unit',
+              id: 'unit',
               type: 'input',
               otherAttribute: {
-                rules: [{ required: true, message: '左侧文本必须' }],
+                rules: [{ required: true, message: '单位必须' }],
               },
             },
+            {
+              name: '数据',
+              label: '数据',
+              code: 'value',
+              id: 'value',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '数据必须' }],
+              },
+            },
+            ...commonAttr,
             {
               name: '默认值',
               code: 'defaultValue',
@@ -234,7 +265,6 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
           ],
         },
       ],

@@ -3,6 +3,9 @@ export { default as Candy } from './candy';
 import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export interface AssemblyItemDataProps {
+  isColon: any;
+  isValueLeft: any;
+  isAlignLeft: any;
   conf: any[];
   name: string;
   rect: { height: number; width: number };

@@ -155,36 +155,15 @@ export const PACKAGE_ENUM = [
   },
   {
     left: '撤销',
-    right: 'Ctrl + Z',
+    right: '',
     type: 'text',
     id: FLOAT_ID_ENUM.undo,
   },
   {
     left: '恢复',
-    right: 'Ctrl + Shift + Z',
+    right: '',
     type: 'text',
     id: FLOAT_ID_ENUM.redo,
-  },
-  {
-    type: 'line',
-  },
-  {
-    left: '剪切',
-    right: 'Ctrl + X',
-    type: 'text',
-    id: FLOAT_ID_ENUM.cut,
-  },
-  {
-    left: '复制',
-    right: 'Ctrl + C',
-    type: 'text',
-    id: FLOAT_ID_ENUM.copy,
-  },
-  {
-    left: '粘贴',
-    right: 'Ctrl + V',
-    type: 'text',
-    id: FLOAT_ID_ENUM.paste,
   },
 ];
 
