@@ -22,6 +22,7 @@ import {
   ReturnButton,
   SingleItem,
   DeviceInformation,
+  UnitValue,
 } from '../candy/registerComp';
 
 // 设置部分
@@ -236,6 +237,7 @@ export class UserConfig {
     // this.topology?.registerCanvasDraw(formPens()); 表单组件 禁用
     this.topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
     this.topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
+    this.topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),

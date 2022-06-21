@@ -12,7 +12,12 @@ import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config, fileTempData } from '@/pages/Sugar/helper';
-import { calculatePoint, _getDeviceStatusPenlist, _getInformation } from './helper';
+import {
+  calculatePoint,
+  _getDeviceStatusPenlist,
+  _getInformation,
+  _getUnitValueList,
+} from './helper';
 import Message from '#/components/Message';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -367,6 +372,8 @@ const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItem
       return _getDeviceStatusPenlist(res, x, y, data);
     case 'deviceInformation':
       return _getInformation(res, x, y, data);
+    case 'unitValueLsit':
+      return _getUnitValueList(res, x, y, data);
     default:
       break;
   }
