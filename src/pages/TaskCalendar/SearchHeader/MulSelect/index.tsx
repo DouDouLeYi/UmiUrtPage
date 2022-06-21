@@ -12,12 +12,14 @@ interface IProps {
   style: object;
   selectName: string;
   selectKey: string;
+  valueKey: string;
+  labelKey: string;
   showSearch: boolean;
   onChange: (value: any) => void;
 }
 
 function MulSelect(props: IProps) {
-  const { onChange, value, options, selectName, selectKey, showSearch } = props;
+  const { onChange, value, options, selectName, selectKey, showSearch, valueKey, labelKey } = props;
 
   const [state, setState] = useSetState({
     searchText: '',
@@ -42,10 +44,10 @@ function MulSelect(props: IProps) {
 
   const treeCheckOptions = {};
   const filterArray = showSearch
-    ? options.filter((n) => n.name.includes(state.searchText))
+    ? options.filter((n) => n[labelKey].includes(state.searchText))
     : options;
 
-  const filterCheckArray = filterArray.filter((n) => value.includes(n.id));
+  const filterCheckArray = filterArray.filter((n) => value.includes(n[valueKey]));
   if (filterCheckArray.length > 0 && filterCheckArray.length != filterArray.length) {
     treeCheckOptions.indeterminate = true;
   }
@@ -117,11 +119,11 @@ function MulSelect(props: IProps) {
                           if (treeCheck) {
                             _.pullAll(
                               valueRe,
-                              filterCheckArray.map((n) => n.id),
+                              filterCheckArray.map((n) => n[valueKey]),
                             );
                             onChange(valueRe);
                           } else {
-                            const fvalue = [...valueRe, ...filterArray.map((n) => n.id)];
+                            const fvalue = [...valueRe, ...filterArray.map((n) => n[valueKey])];
                             onChange(_.uniq(fvalue));
                           }
                         } else {
@@ -137,15 +139,17 @@ function MulSelect(props: IProps) {
                       全选
                     </Checkbox>
                     <Checkbox.Group
-                      value={showSearch ? filterCheckArray.map((i) => i.id) : value}
+                      value={showSearch ? filterCheckArray.map((i) => i[valueKey]) : value}
                       onChange={(val) => {
                         if (showSearch) {
                           const cloneData = _.cloneDeep(value);
-                          const pullValue = filterCheckArray.filter((n) => !val.includes(n.id));
+                          const pullValue = filterCheckArray.filter(
+                            (n) => !val.includes(n[valueKey]),
+                          );
                           if (pullValue.length > 0) {
                             _.pullAll(
                               cloneData,
-                              pullValue.map((n) => n.id),
+                              pullValue.map((n) => n[valueKey]),
                             );
                             onChange(cloneData);
                           } else {
@@ -162,10 +166,10 @@ function MulSelect(props: IProps) {
                           <Checkbox value={c.value} key={c.value}>
                             <div className={styles.label}>
                               {c.label}
-                              {c.phone && (
+                              {c.phoneNum && (
                                 <span className={styles.phone}>
                                   <img src={ImageRes.icon_phone} />
-                                  {c.phone}
+                                  {c.phoneNum}
                                 </span>
                               )}
                             </div>
@@ -184,7 +188,7 @@ function MulSelect(props: IProps) {
         );
       }}
       showArrow
-      {..._.omit(props, ['onChange'])}
+      {..._.omit(props, ['onChange', 'selectName', 'selectKey', 'labelKey', 'valueKey'])}
       value={all}
       data-all={value.length === options.length}
       // tagRender={tagRender}

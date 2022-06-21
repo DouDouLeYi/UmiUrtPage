@@ -67,22 +67,22 @@ export const TYPE_COMP_SELECT = [
 
 export const FOOTER_TYPE_LIST = [
   {
-    key: 'fault',
+    key: 'FH_GZ_TASK',
     title: '故障',
     backGround: '#FD4F43',
   },
   {
-    key: 'defect',
+    key: 'FH_QX_TASK',
     title: '缺陷',
     backGround: '#FF9F0A',
   },
   {
-    key: 'ordinary',
+    key: 'FH_PT_TASK',
     title: '普通',
     backGround: '#18A0FB',
   },
   {
-    key: 'inspection',
+    key: 'FH_XJ_TASK',
     title: '巡检',
     backGround: '#30D485',
   },
