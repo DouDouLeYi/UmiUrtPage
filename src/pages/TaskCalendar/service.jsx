@@ -459,3 +459,15 @@ export async function getTaskListApi(params) {
     }, 1000);
   });
 }
+
+export async function delTaskApi(id) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      return resolve({
+        statusCode: '1000',
+        result: 'OK',
+        message: '删除成功',
+      });
+    }, 500);
+  });
+}

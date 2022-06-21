@@ -1,14 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Space, Button, Form } from 'antd';
+import { Modal, Space, Button, Input, message } from 'antd';
+import { useDebounceFn } from 'ahooks';
+import { ExclamationCircleOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import TRNotification from '#/utils/notification';
+// @ts-ignore
+import { HttpCode } from '#/utils/contacts';
+import { delTaskApi } from '../../../service';
 import styles from './index.less';
 interface delModalProps {
   onPress: () => void;
-  onOk?: Function;
+  id: string;
+  setFreshPage: Function;
 }
-const DelTask: React.FC<delModalProps> = ({ onPress, onOk }) => {
+const DelTask: React.FC<delModalProps> = ({ onPress, id, setFreshPage }) => {
   const [visible, setVisible] = useState(false); // modal
+  const [delReason, setdelReason] = useState<string>();
+  const [delLoding, setDelLoding] = useState<boolean>(false);
   useEffect(() => {
     setVisible(true);
   }, []);
@@ -16,16 +24,33 @@ const DelTask: React.FC<delModalProps> = ({ onPress, onOk }) => {
     setVisible(false);
     onPress();
   };
-  const _onOk = () => {
-    onOk && onOk();
-    _onCancel();
+  const { run } = useDebounceFn(
+    () => {
+      _onOk();
+    },
+    {
+      wait: 500,
+    },
+  );
+  const _onOk = async () => {
+    if (delReason) {
+      setDelLoding(true);
+      const res = await delTaskApi({ id, delReason });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        _onCancel();
+        setFreshPage({});
+      } else {
+        message.error(res.message || '删除失败');
+      }
+      setDelLoding(false);
+    }
   };
   return (
     <Modal
       visible={visible}
       centered={true}
       bodyStyle={{
-        backgroundColor: '#3A3A3A',
+        backgroundColor: '#222629',
         color: '#fff',
         padding: '24px',
         borderRadius: '6px',
@@ -36,9 +61,18 @@ const DelTask: React.FC<delModalProps> = ({ onPress, onOk }) => {
       onCancel={_onCancel}
       onOk={_onOk}
       footer={false}
-      width={408}
+      width={348}
     >
       <div className={styles.messageContainer}>
+        <div className={styles.message}>
+          <ExclamationCircleOutlined className={styles.icon} />
+          <div style={{ marginLeft: '15px', color: '#ffffff', fontSize: '18px' }}>删除</div>
+        </div>
+        <Input
+          placeholder="删除原因"
+          onChange={(e) => setdelReason(e.target.value)}
+          maxLength={100}
+        />
         <div className={`${styles.footer}`}>
           <Space>
             <Button onClick={_onCancel} style={{ borderRadius: '5px' }}>
@@ -46,7 +80,8 @@ const DelTask: React.FC<delModalProps> = ({ onPress, onOk }) => {
             </Button>
             <Button
               type="primary"
-              onClick={_onOk}
+              onClick={run}
+              loading={delLoding}
               style={{ borderRadius: '5px', backgroundColor: '#18A0FB' }}
             >
               确定
@@ -60,7 +95,7 @@ const DelTask: React.FC<delModalProps> = ({ onPress, onOk }) => {
 
 class DelTaskModal {
   __key__ = '';
-  show = (onOk?: Function) => {
+  show = (id: string, setFreshPage: Function) => {
     if (this.__key__ !== '') {
       return;
     }
@@ -69,7 +104,8 @@ class DelTaskModal {
       key: this.__key__,
       content: (
         <DelTask
-          onOk={onOk}
+          id={id}
+          setFreshPage={setFreshPage}
           onPress={() => {
             TRNotification.remove(this.__key__);
             this.__key__ = '';

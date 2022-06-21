@@ -4,6 +4,7 @@ import { Spin } from 'antd';
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 // @ts-ignore
 import { PlusCircleOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
+import DelTask from '../RightAreaComp/components/DelTask';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import { getTaskListApi } from '../service.jsx';
@@ -26,12 +27,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const [pageInfo, setPageInfo] = useState<pageInfoType>({
     pageNum: taskTableList.pageNum,
     pageSize: 30,
+    total: taskTableList.total,
   });
   const [errMsg, setErrMsg] = useState<string>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
-  const [testLoading, setTestLoading] = useState<boolean>(false);
-  const totalRef = useRef<number>(taskTableList.total);
-  totalRef.current = taskTableList.total;
+  const [moreLoading, setMoreLoading] = useState<boolean>(false);
+  const [pageLoading, setPageLoading] = useState<boolean>(false);
+  const [freshPage, setFreshPage] = useState<Object>({});
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
   useEffect(() => {
@@ -42,21 +44,60 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     getTaskList();
   }, [pageInfo.pageNum]);
 
+  useEffect(() => {
+    handelFreshPage();
+  }, [freshPage]);
+
   const clickTable = (row: object, clomn: string, title: string) => {
     setClickInfo({ row, clomn, title });
   };
+  const handelFreshPage = async () => {
+    if (pageInfoRef.current?.pageNum === 1) return;
+    setPageLoading(true);
+    const res: any = await getTaskListApi({ ...filterObj, pageNum: 1, pageSize: 30 });
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setList([...(res?.data?.list ?? [])]);
+      setPageInfo({
+        pageNum: 1,
+        pageSize: 30,
+        total: res?.data.total ?? 0,
+      });
+    } else {
+      setList([]);
+      setErrMsg(res?.message || '请求失败');
+    }
+    setPageLoading(false);
+  };
   const getTaskList = async () => {
     if (pageInfoRef.current?.pageNum === 1) return;
-    setTestLoading(true);
+    if (moreLoading) return;
+    setMoreLoading(true);
     const res: any = await getTaskListApi({ ...filterObj, ...pageInfo });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
-    } else {
-      setErrMsg(res?.message || '请求失败');
     }
-    setTestLoading(false);
+    setMoreLoading(false);
   };
-
+  const handelDel = (id: string) => {
+    DelTask.show(id, setFreshPage);
+  };
+  const onScrollEvent = (e) => {
+    const node = document.getElementsByClassName('view_table')[0];
+    if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
+      if (
+        // @ts-ignore
+        pageInfoRef.current?.pageNum >=
+        // @ts-ignore
+        Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.pageSize)
+      )
+        return;
+      setPageInfo({
+        pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
+        pageSize: pageInfoRef.current?.pageSize ?? 30,
+        total: pageInfoRef.current?.total || 0,
+      });
+    }
+  };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
       case 'rateName':
@@ -67,7 +108,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           ...item,
           render: (value, record) => (
             <div
-              className={`${styles.oneCell} ${
+              className={`${styles.oneCell} ${styles.isClickCell} ${
                 record.id === clickInfo?.row?.id &&
                 clickInfo?.clomn === item.code &&
                 styles.oneCellClixck
@@ -124,8 +165,10 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           render: (value, record) => {
             if (record.status === '任务创建') {
               return (
-                <div className={styles.oneCell}>
-                  <span style={{ color: '#18A0FB' }}>删除</span>
+                <div className={`${styles.oneCell} ${styles.isClickCell}`}>
+                  <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
+                    删除
+                  </span>
                 </div>
               );
             }
@@ -136,22 +179,14 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return item;
     }
   });
-
-  const onScrollEvent = (e) => {
-    const node = document.getElementsByClassName('view_table')[0];
-    if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
-      if (
-        // @ts-ignore
-        pageInfoRef.current?.pageNum >= Math.ceil(totalRef.current / pageInfoRef.current?.pageSize)
-      )
-        return;
-      setPageInfo({
-        pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
-        pageSize: pageInfoRef.current?.pageSize ?? 30,
-      });
-    }
-  };
   function _renderComp() {
+    if (pageLoading) {
+      return (
+        <div className={styles.page_loading}>
+          <Spin />
+        </div>
+      );
+    }
     return (
       <>
         <div className={styles.header}>
@@ -179,7 +214,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               }}
             />
           </div>
-          {testLoading ? (
+          {moreLoading ? (
             <div className={styles.noData}>
               <Spin size="small" />
             </div>

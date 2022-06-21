@@ -35,6 +35,7 @@ export interface clickInfoType {
 export interface pageInfoType {
   pageNum: number;
   pageSize: number;
+  total: number;
 }
 export const TYPE_COLOR: {
   type: '缺陷' | '普通' | '故障' | '巡检';

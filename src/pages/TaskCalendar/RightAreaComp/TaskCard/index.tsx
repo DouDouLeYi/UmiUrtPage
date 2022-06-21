@@ -5,6 +5,8 @@ import styles from './index.less';
 import { UserOutlined } from '@ant-design/icons';
 import { CloseOutlined } from '#/utils/antdIcons';
 import DetailChart from '../components/DetailChart';
+import StationComp from '../components/StationComp';
+import PersonInCharge from '../components/PersonInCharge';
 import type { clickInfoType } from '../helper';
 import Step from '../components/Step';
 
@@ -25,7 +27,7 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
     intervalTime: {
       key: 'intervalTime',
       name: '场站',
-      comp: () => <DetailChart />,
+      comp: () => <StationComp />,
     },
     electricityPrice: {
       key: 'electricityPrice',
@@ -35,7 +37,7 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
     fuzeren: {
       key: 'fuzeren',
       name: '负责人',
-      comp: () => <DetailChart />,
+      comp: () => <PersonInCharge />,
     },
   };
   const renderTitle = () => {
@@ -53,14 +55,7 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
     }
     return <div className={styles.title}>{clickInfo?.title}</div>;
   };
-  const renderWeather = () => {
-    if (clickInfo?.clomn !== 'intervalTime') return;
-    return (
-      <div className={styles.weather}>
-        <div className={styles.region}>北京</div>
-      </div>
-    );
-  };
+
   return (
     <QueueAnim type={['bottom', 'top']} duration={300} className={styles.animateContainer}>
       {clickInfo ? (
@@ -72,10 +67,6 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
               onClick={() => setClickInfo(null)}
             />
           </div>
-          {clickInfo?.clomn === 'fuzeren' ? (
-            <div className={styles.fuzeren_fuhe}>近30天工作负荷</div>
-          ) : null}
-          {renderWeather()}
           {COMP_OBJ[clickInfo?.clomn]?.comp()}
         </div>
       ) : null}
