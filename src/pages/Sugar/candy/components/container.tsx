@@ -48,7 +48,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
       if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(props.operationType)) {
         config?.topology?.resize();
       } else {
-        config?.topology?.fitView(false, 10);
+        config?.topology?.fitView(true, 10);
       }
     },
     { wait: 300, leading: false },
