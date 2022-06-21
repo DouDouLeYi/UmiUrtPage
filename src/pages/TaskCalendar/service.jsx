@@ -217,6 +217,20 @@ export async function getTaskList(params) {
           ],
         },
         {
+          date: '2022-06-10',
+          dataList: [
+            { type: 'fault', status: '1', area: '001' },
+            { type: 'inspection', status: '1', area: '002' },
+            { type: 'fault', status: '0', area: '003' },
+            { type: 'fault', status: '1', area: '001' },
+            { type: 'inspection', status: '1', area: '002' },
+            { type: 'fault', status: '0', area: '003' },
+            { type: 'fault', status: '1', area: '001' },
+            { type: 'inspection', status: '1', area: '002' },
+            { type: 'fault', status: '0', area: '003' },
+          ],
+        },
+        {
           date: '2022-06-23',
           dataList: [
             { type: 'fault', status: '1', area: '001' },
