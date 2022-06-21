@@ -138,9 +138,13 @@ const Side = () => {
         activeAsset: currency?.activeAsset || {},
         activeProjectType: { ...(state.activeProject || {}) },
         ...otherObj,
-        // eventSelectData: {
-        //   eventType: state.activeEventType
-        // }
+        eventSelectData: {
+          workType: state.activeEventType,
+          eliminateStatus:
+            currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001 ? 'notEliminated' : '0',
+          thirdClass: currency?.activeAsset?.thirdClass || '',
+          assetNum: currency?.activeAsset?.assetNum || '',
+        },
       },
       currency?.activeAsset?.thirdClass === DEPT_CODE_ENUM.G0001
         ? SecondPagesCodeStyleModal?.StationMonitor?.Com

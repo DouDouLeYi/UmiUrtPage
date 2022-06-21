@@ -7,6 +7,7 @@ import { Empty } from 'antd';
 import { ImageRes } from '@/assets/img/control';
 import { isTRDate } from '#/utils/attribute';
 import moment from 'moment';
+import _ from 'lodash';
 import {
   eventSecondSelectCodeModal,
   STATIC_CODE,
@@ -62,6 +63,7 @@ let eventProps = {
 };
 const SideCzgzCom = (props) => {
   const EventFlowRef = useRef();
+  let thisDataObj = {};
   const [state, setState] = useSetState({
     activeEventType: '',
     dataObj: {},
@@ -75,12 +77,14 @@ const SideCzgzCom = (props) => {
       headerObj = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
       const { workType = '', assetNum = '', id = '' } = e;
-      if (assetNum === state.activeAsset?.assetNum) {
+      if (assetNum === currency?.activeAsset?.assetNum) {
         dataObj[id] = { ...e };
         if (headerObj[workType]) headerObj[workType].count += 1;
         else headerObj[workType] = { count: 1 };
       }
     });
+    if (_.isEqual(thisDataObj, dataObj)) return {};
+    thisDataObj = dataObj;
     setState({
       dataObj,
       headerDataObj: headerObj,
@@ -125,8 +129,10 @@ const SideCzgzCom = (props) => {
     let hisEventProps = JSON.parse(JSON.stringify(eventProps));
     const { activeAsset = {}, activeEventType = '' } = state;
     if (obj?.id) {
-      hisEventProps.eventSelectData.eliminateStatus = obj?.eliminateStatus;
-      hisEventProps.apiParams.eventState = obj?.eliminateStatus;
+      hisEventProps.eventSelectData.eliminateStatus =
+        activeAsset?.thirdClass === 'G0001' ? obj?.eliminateStatus : obj?.confirmed;
+      hisEventProps.apiParams.eventState =
+        activeAsset?.thirdClass === 'G0001' ? obj?.eliminateStatus : obj?.confirmed;
 
       hisEventProps.eventSelectData.thirdClass = obj?.thirdClass;
       hisEventProps.apiParams.assetType = obj?.thirdClass;
@@ -154,6 +160,7 @@ const SideCzgzCom = (props) => {
         activeTab: { ...sideCodeModal.asset.gzgz },
         tabs: { ...(sideCodeModal.asset || {}) },
         activeAsset: currency?.activeAsset || {},
+        menuCode: props.menuCode,
       },
       SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
     );

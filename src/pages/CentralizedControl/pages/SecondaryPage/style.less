@@ -304,14 +304,13 @@
         }
         > div {
           width: 50%;
-          &:nth-child(even) {
-            display: flex;
-            justify-content: flex-end;
+          &:nth-child(3) {
+            border-right: solid 1px #cccccc20;
           }
         }
         &_name {
           display: inline-block !important;
-          width: 70%;
+          width: 65% !important;
           overflow: hidden;
           color: white;
           font-weight: 600;
@@ -320,8 +319,7 @@
           text-overflow: ellipsis;
         }
         &_status {
-          width: max-content !important;
-          max-width: 50%;
+          width: 35% !important;
           height: 16px;
           margin-top: 2px;
           padding: 0 2px;

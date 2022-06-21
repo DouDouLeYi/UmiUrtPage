@@ -188,7 +188,7 @@ class CenterMonitor extends TRTabsBaseComponent {
                 onClick={this.childAssetChange.bind(this, slide)}
               >
                 {slide?.listInfo?.map((l) => {
-                  if (l?.label === 'status')
+                  if (l?.label === 'statusDesc')
                     return (
                       <div
                         className={styles.cbl_slide_status}

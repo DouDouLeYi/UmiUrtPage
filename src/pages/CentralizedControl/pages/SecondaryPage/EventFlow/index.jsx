@@ -426,6 +426,8 @@ export default class EventFlow extends React.Component {
   // 处理数据
   setRecombination = (_s = {}, listObj, renderObj) => {
     let { eventSelectData } = this.state;
+    const checkEliminateStatus = _s?.thirdClass === 'G0001' ? 'eliminateStatus' : 'confirmed';
+
     let _isAll = eventSelectData?.eliminateStatus === STATIC_CODE.STATIC_ALL;
     let id = _s?.id;
     let _time = moment(_s?.createTime).format('YYYY-MM-DD'),
@@ -435,11 +437,14 @@ export default class EventFlow extends React.Component {
       // 已存在改日期
       let _newMapList = renderObj[_time][_time];
       let isExistence = _newMapList.has(id);
-      if ((!isExistence && _s?.eliminateStatus === eventSelectData?.eliminateStatus) || _isAll) {
+      if (
+        (!isExistence && _s[checkEliminateStatus] === eventSelectData?.eliminateStatus) ||
+        _isAll
+      ) {
         // 如果没有 并且状态相同就加
         _newMapList.set(id, _timeSlide);
       } else if (
-        (isExistence && _s?.eliminateStatus !== eventSelectData?.eliminateStatus) ||
+        (isExistence && _s[checkEliminateStatus] !== eventSelectData?.eliminateStatus) ||
         _isAll
       ) {
         // 如果有 并且状态不相同就减
@@ -451,7 +456,7 @@ export default class EventFlow extends React.Component {
     } else {
       // 不存在该日期
       let _m = new window.Map();
-      if (_s?.eliminateStatus === eventSelectData?.eliminateStatus || _isAll) {
+      if (_s[checkEliminateStatus] === eventSelectData?.eliminateStatus || _isAll) {
         // 如果没有 并且状态相同就加
         renderObj[_time] = {
           time: _time,
