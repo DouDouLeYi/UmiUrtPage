@@ -25,6 +25,10 @@
           display: none;
         }
       }
+
+      .filterBlock {
+        display: none;
+      }
     }
 
     .header {
@@ -92,10 +96,25 @@
     }
 
     .filterBlockTreeFilter {
+      display: flex;
+      flex-direction: column;
       height: calc(100% - 212px - 80px - 68px);
+
       .filterCriteria {
-        // height: 100%;
+        flex: 1;
+        align-items: flex-start;
+        height: 100%;
         overflow-y: auto;
+
+        :global {
+          .ant-tree .ant-tree-node-content-wrapper:hover {
+            background-color: transparent;
+          }
+
+          .ant-tree-checkbox-inner {
+            border-radius: 3px;
+          }
+        }
       }
     }
 
@@ -111,13 +130,30 @@
       height: 80px;
       margin: 0 !important;
       padding: 24px 0 !important;
+      border-bottom: none;
     }
   }
 
   .right {
     flex: 1;
     margin-left: 24px;
+    padding: 24px;
     background: #222629;
     border-radius: 5px;
+  }
+}
+
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.useTemplateTable {
+  :global {
+    .ant-table-tbody > tr.ant-table-row-selected > td {
+      background: none !important;
+    }
   }
 }

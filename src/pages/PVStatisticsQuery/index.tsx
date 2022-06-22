@@ -48,6 +48,8 @@ function index(props: any) {
     });
   };
 
+  const onSearch = () => {};
+
   useEffect(() => {
     onFetch();
   }, []);
@@ -59,6 +61,7 @@ function index(props: any) {
   return (
     <div className={styles.container}>
       <FilterSilder
+        onSearch={onSearch}
         filterObj={state.filterObj}
         treeData={state.treeData}
         onChangeFilter={onChangeFilter}

@@ -2,11 +2,23 @@ import cls from 'classnames';
 import { useHeader } from '.';
 import filterheaderIcon from '@/assets/img/pVStatisticsQuery/filterheaderIcon.png';
 import deviceTitleIcon from '@/assets/img/pVStatisticsQuery/deviceTitleIcon.png';
-import { Radio, DatePicker, Tree, Button } from 'antd';
+import { Radio, DatePicker, Tree, Button, Input, message } from 'antd';
 import { useStaticState } from '#/utils/trHooks';
 import type { Moment } from 'moment';
+import {
+  CaretDownOutlined,
+  FileAddOutlined,
+  FileTextOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
+import addComponent from '../Model';
+import useTemplateModalTitle from '@/assets/img/pVStatisticsQuery/useTemplateModalTitle.png';
+import saveTemplateModalTitleIcon from '@/assets/img/pVStatisticsQuery/saveTemplateModalTitleIcon.png';
+import { debounce } from 'lodash';
 import styles from '../index.less';
-import { DownOutlined, FileAddOutlined, FileTextOutlined } from '@ant-design/icons';
+import { useCallback } from 'react';
+import { HttpCode } from '#/utils/contacts';
+import { saveTemplateTableData } from '@/services/pVStatisticsQuery';
 
 const { RangePicker } = DatePicker;
 const AnyRangePicker = RangePicker as any;
@@ -15,10 +27,11 @@ interface FilterSilderProps {
   filterObj: Record<string, any>;
   onChangeFilter: (val: any) => void;
   treeData: any[];
+  onSearch: () => void;
 }
 
 export default function FilterSilder(props: FilterSilderProps) {
-  const { filterObj, onChangeFilter, treeData } = props;
+  const { filterObj, onChangeFilter, treeData, onSearch = () => {} } = props;
   const { fold, Header } = useHeader();
   const staticData = useStaticState({
     totalObjList: [
@@ -37,6 +50,42 @@ export default function FilterSilder(props: FilterSilderProps) {
       { label: '时', value: 'hours' },
     ],
   });
+  const showUseTemplateModal = async () => {
+    const res: any = await addComponent.show({
+      title: (
+        <div>
+          <img src={useTemplateModalTitle} width={30} height={30} alt="" />
+          <span style={{ marginLeft: 10 }}>使用模板</span>
+        </div>
+      ),
+      type: 'useTemplate',
+    });
+    // console.log(res);
+    if (res.index === 1) {
+      const data = await saveTemplateTableData({ selectedRowKeys: res.data });
+      if (data?.statusCode === HttpCode.SUCCESS) {
+        message.success(data.message || '保存成功');
+      } else {
+        message.error(data.message || '保存失败');
+      }
+    }
+  };
+
+  const showSaveTemplateModal = async () => {
+    const res: any = await addComponent.show({
+      title: (
+        <div>
+          <img src={saveTemplateModalTitleIcon} width={30} height={30} alt="" />
+          <span style={{ marginLeft: 10 }}>保存模板</span>
+        </div>
+      ),
+      type: 'saveTemplate',
+    });
+    // console.log(res);
+    if (res.index === 1) {
+      message.success('保存模板成功');
+    }
+  };
 
   const onSelect = (selectedKeys: any) => {};
 
@@ -46,6 +95,8 @@ export default function FilterSilder(props: FilterSilderProps) {
       endTime: dates?.[1],
     });
   };
+
+  const onSerchDebounce = useCallback(debounce(onSearch), []);
 
   return (
     <div
@@ -120,26 +171,62 @@ export default function FilterSilder(props: FilterSilderProps) {
         </div>
         <div className={styles.filterCriteria}>
           <Tree
-            showLine
-            switcherIcon={<DownOutlined />}
+            blockNode
+            switcherIcon={<CaretDownOutlined />}
             defaultExpandedKeys={['0-0-0']}
             onSelect={onSelect}
             treeData={treeData}
+            titleRender={(nodeData) => {
+              return (
+                <div>
+                  <span>{nodeData.title}</span>
+                  <div style={{ marginLeft: -20, marginTop: 5 }}>
+                    <Input placeholder="请输入关键字" suffix={<SearchOutlined />} />
+                    <div>
+                      <Radio.Group
+                        buttonStyle="solid"
+                        style={{ borderRadius: 5, overflow: 'hidden', marginTop: 15 }}
+                      >
+                        <Radio.Button key={'馈线'} value={'馈线'}>
+                          馈线
+                        </Radio.Button>
+                        <Radio.Button key={'型号'} value={'型号'}>
+                          型号
+                        </Radio.Button>
+                        <Radio.Button key={'标杆'} value={'标杆'}>
+                          标杆
+                        </Radio.Button>
+                      </Radio.Group>
+                    </div>
+                    <div>
+                      <Tree
+                        blockNode
+                        height={300}
+                        switcherIcon={<CaretDownOutlined />}
+                        defaultExpandedKeys={['0-0-0']}
+                        treeData={treeData}
+                        checkable
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            }}
           />
         </div>
       </div>
       <div className={cls(styles.filterBlock, styles.filterBlockFooter)}>
         <div style={{ marginLeft: -15 }}>
-          <Button type="link" icon={<FileTextOutlined />}>
+          <Button type="link" onClick={() => showUseTemplateModal()} icon={<FileTextOutlined />}>
             使用模板
           </Button>
-          <Button type="link" icon={<FileAddOutlined />}>
+          <Button type="link" onClick={() => showSaveTemplateModal()} icon={<FileAddOutlined />}>
             保存模板
           </Button>
         </div>
         <div>
           <Button>重置</Button>
-          <Button type="primary" style={{ marginLeft: 10 }}>
+          <Button type="primary" onClick={onSerchDebounce} style={{ marginLeft: 10 }}>
             查询
           </Button>
         </div>

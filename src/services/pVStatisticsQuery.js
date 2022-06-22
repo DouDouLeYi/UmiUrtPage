@@ -7,60 +7,121 @@ export async function pVStatisticsQuery(params) {
   // });
   return new Promise((resolve) => {
     setTimeout(() => {
+      const dig = (path = '0', level = 1) => {
+        const list = [];
+        for (let i = 0; i < 20; i += 1) {
+          const key = `${path}-${i}`;
+          const treeNode = {
+            title: key,
+            key,
+            selectable: false,
+          };
+
+          if (level > 0) {
+            treeNode.children = dig(key, level - 1);
+          }
+
+          list.push(treeNode);
+        }
+        return list;
+      };
+
+      const treeData = dig();
       resolve({
         message: '请求正常',
-        dataList: [
-          {
-            title: 'parent 1',
-            key: '0-0',
-            children: [
-              {
-                title: 'parent 1-0',
-                key: '0-0-0',
-                children: [
-                  {
-                    title: 'leaf',
-                    key: '0-0-0-0',
-                  },
-                  {
-                    title: 'leaf',
-                    key: '0-0-0-1',
-                  },
-                  {
-                    title: 'leaf',
-                    key: '0-0-0-2',
-                  },
-                ],
-              },
-              {
-                title: 'parent 1-1',
-                key: '0-0-1',
-                children: [
-                  {
-                    title: 'leaf',
-                    key: '0-0-1-0',
-                  },
-                ],
-              },
-              {
-                title: 'parent 1-2',
-                key: '0-0-2',
-                children: [
-                  {
-                    title: 'leaf',
-                    key: '0-0-2-0',
-                  },
-                  {
-                    title: 'leaf',
-                    key: '0-0-2-1',
-                  },
-                ],
-              },
-            ],
-          },
-        ],
+        dataList: treeData,
         statusCode: '1000',
       });
     }, 2000);
+  });
+}
+
+export async function getTableData(params) {
+  // return request('/new-control/actualTimeData/getDeptActualTimeData', {
+  //     method: 'POST',
+  //     data: params,
+  // });
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const dig = (path = '0', level = 1) => {
+        const list = [];
+        for (let i = 0; i < 120; i += 1) {
+          const key = `${path}-${i}`;
+          const dataListItem = {
+            title: key,
+            key,
+          };
+
+          list.push(dataListItem);
+        }
+        return list;
+      };
+
+      const dataList = dig();
+      resolve({
+        message: '请求正常',
+        dataList: dataList,
+        statusCode: '1000',
+      });
+    }, 2000);
+  });
+}
+
+export async function getTemplateTableData(params) {
+  // return request('/new-control/actualTimeData/getDeptActualTimeData', {
+  //     method: 'POST',
+  //     data: params,
+  // });
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const dig = (path = '0', level = 1) => {
+        const list = [];
+        for (let i = 0; i < 120; i += 1) {
+          const key1 = `${path}-${i}`;
+          const key2 = `${path}-${i}`;
+          const key3 = `${path}-${i}`;
+          const dataListItem = {
+            name: key1,
+            age: key2,
+            address: key3,
+            key: i,
+          };
+
+          list.push(dataListItem);
+        }
+        return list;
+      };
+
+      const dataList = dig();
+      resolve({
+        message: '请求正常',
+        dataList: dataList,
+        statusCode: '1000',
+      });
+    }, 2000);
+  });
+}
+
+export async function saveTemplateTableData(params) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        message: '保存成功',
+        result: 'OK',
+        statusCode: '1000',
+      });
+    }, 3000);
+  });
+}
+
+export async function deleteTemplateTableData(params) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        message: '删除成功',
+        result: 'OK',
+        statusCode: '1000',
+      });
+    }, 3000);
   });
 }
