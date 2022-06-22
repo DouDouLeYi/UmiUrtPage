@@ -58,7 +58,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
         ) : (
           <div className={styles.fuzeren_title}>
             <Avatar size="large" icon={<UserOutlined />} />
-            <div style={{ fontSize: '24px', marginLeft: '15px' }}>{clickInfo?.title}</div>
+            <div style={{ fontSize: '18px', marginLeft: '15px' }}>{clickInfo?.title}</div>
             <div className={styles.title_word}>{userInfo?.region || ''}</div>
             <div className={styles.title_word}>{userInfo?.position || ''}</div>
             <div className={styles.title_word}>{userInfo?.tel}</div>

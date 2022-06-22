@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactEcharts from 'echarts-for-react';
 import type { echartsDataType } from '../../TaskCard/helper';
-import { getOption } from './helper';
+import { getOption, getdemoOption } from './helper';
 import styles from './index.less';
 
 interface detailChartType {
