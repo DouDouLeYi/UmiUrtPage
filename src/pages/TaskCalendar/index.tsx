@@ -12,6 +12,7 @@ import moment from 'moment';
 import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
 import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 import { getHeaderSearchObj } from './SearchHeader/helper';
+import useRem from './useRem';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
@@ -36,6 +37,8 @@ const TaskCalendar: React.FunctionComponent = () => {
   useEffect(() => {
     onInitFetchData();
   }, []);
+
+  useRem(1920);
 
   async function onInitFetchData() {
     const allRes: any = await getCalenderData(onHandleFilter());

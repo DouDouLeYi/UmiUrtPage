@@ -90,8 +90,6 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
               style={{ height: '40px', minWidth: '108px' }}
               onChange={(values) => _handleSelectChange(values, a.selectKey, options)}
               size="large"
-              maxTagTextLength={4}
-              maxTagCount={2}
               data-select-key={a.selectKey}
               {...a}
             />

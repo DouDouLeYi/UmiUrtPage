@@ -151,7 +151,7 @@ export async function getConfigInitData() {
                 typeDesc: '普通',
               },
               {
-                taskType: 'FH_PT_TASK',
+                taskType: 'FH_XJ_TASK',
                 typeDesc: '巡检',
               },
             ],
