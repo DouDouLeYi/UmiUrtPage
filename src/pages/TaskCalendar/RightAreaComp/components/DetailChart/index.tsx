@@ -11,7 +11,8 @@ const DetailChart: React.FC<detailChartType> = ({ echartData }) => {
   return (
     <div className={styles.echart}>
       <ReactEcharts
-        option={getOption(echartData)}
+        // option={getOption(echartData)}
+        option={getdemoOption()}
         style={{
           height: '100%',
         }}
