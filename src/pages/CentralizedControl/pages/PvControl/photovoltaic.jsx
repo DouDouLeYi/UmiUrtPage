@@ -89,8 +89,11 @@ class Photovoltaic extends React.Component {
     }, 500);
   };
 
-  subscribeReconnectFun = () => {
+  subscribeReconnectFun = (obj = {}) => {
     this.currentPage = 1;
+    this.setState({
+      deptNumList: obj?.deptShowNumList || [],
+    });
   };
 
   setDeptObj = (bool = false) => {
