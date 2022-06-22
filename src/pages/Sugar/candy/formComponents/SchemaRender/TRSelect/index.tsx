@@ -6,7 +6,6 @@ import { getSelectOptionsApi } from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
-import type { valueType } from 'antd/lib/statistic/utils';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 const { Option } = Select;
 import { config } from '@/pages/Sugar/helper';
@@ -33,6 +32,7 @@ interface responseType {
   otherParams: Object;
   disKey?: Record<string, any>;
   getGlobal: boolean;
+  staticOption?: Record<string, any>[];
 }
 
 interface propsType {
@@ -42,7 +42,14 @@ interface propsType {
 export const SelectComp: React.FC<TRSelectType> = (props) => {
   const {
     options = [],
-    response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {}, getGlobal: false },
+    response = {
+      dicUrl: '',
+      dicMethod: 'GET',
+      otherParams: {},
+      disKey: {},
+      getGlobal: false,
+      staticOption: [],
+    },
     optionsField = { cValue: 'value', cLabel: 'label' },
     otherAttribute = {},
     value,
@@ -52,10 +59,12 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     optionsProps,
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
   const isView = props.formContext === 'preview';
   useEffect(() => {
     getSelectData();
   }, []);
+
   const getSelectData = () => {
     if (response.getGlobal) {
       getGlobalData();
@@ -73,19 +82,29 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
   };
 
   const onFetchStation = async () => {
+    setLoading(true);
     const res = await getSelectOptionsApi(response.dicUrl, response.dicMethod, {
       ...response.otherParams,
     });
+    setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setSelectData(res?.[response?.disKey?.key] || res?.list);
+      setSelectData([
+        ...(response?.staticOption ?? []),
+        ...(res?.[response?.disKey?.key] ?? res?.list ?? []),
+      ]);
     } else {
       Message.error(res?.message ?? '系统异常');
       setSelectData([]);
     }
   };
 
-  const _handleChange = (value: valueType) => {
+  const _handleChange = (value, option) => {
     onChange?.(value);
+    if (otherAttribute?.disDesc?.id) {
+      props.form.setFieldsValue({
+        [otherAttribute.disDesc.id]: option.label,
+      });
+    }
   };
   return (
     <div className={isView ? styles.dis_select : null}>
@@ -101,6 +120,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
             (option?.label as string)?.toLowerCase()?.indexOf?.(input?.toLowerCase() ?? '') >= 0
           );
         }}
+        loading={loading}
       >
         {selectData.map((item) => {
           return (

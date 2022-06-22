@@ -1,11 +1,12 @@
 import React from 'react';
-import { Input } from 'antd';
+import { Input, Button } from 'antd';
 import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/pages/Sugar/helper';
 import { CaretDownOutlined } from '@ant-design/icons';
+import emitter from '#/utils/events.js';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -14,47 +15,71 @@ interface ImodalData {
 
 const TRInput = (props: Iprops) => {
   const [suffixIcon, setSuffixIcon] = React.useState<any>(null);
+  const [__, setReFresh] = React.useState(0);
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
+
   const { otherAttribute = {}, label, otherParams } = props;
   React.useEffect(() => {
     if (otherAttribute?.suffixObj) {
-      setSuffixIcon(otherAttribute.suffixObj.icon);
-      switch (otherAttribute?.suffixObj.icon) {
-        case 'CaretDownOutlined':
-          setSuffixIcon(<CaretDownOutlined style={otherAttribute?.suffixObj?.styles ?? ''} />);
-          break;
-        default:
-          break;
-      }
+      _showSuffixIcon();
     }
   }, [props]);
+  React.useEffect(() => {
+    emitter.addListener('delayGetAssetData', delayGetAssetData);
+    return () => {
+      emitter.removeListener('delayGetAssetData', delayGetAssetData);
+    };
+  });
+  const _showSuffixIcon = () => {
+    switch (otherAttribute?.suffixObj.icon) {
+      case 'CaretDownOutlined':
+        setSuffixIcon(<CaretDownOutlined style={otherAttribute?.suffixObj?.styles ?? ''} />);
+        break;
+      case 'button':
+        if (otherParams?.rightButton?.showValue && props.form.getFieldValue(props.id)) {
+          setSuffixIcon(
+            <Button
+              type="primary"
+              size="small"
+              onClick={_handleEdit}
+              {...(otherAttribute?.suffixObj?.styles ?? {})}
+            >
+              {otherParams?.rightButton?.text ?? '编辑'}
+            </Button>,
+          );
+        }
+        break;
+      default:
+        break;
+    }
+  };
   const onShowModal = async () => {
-    if (otherParams?.showModal === undefined) return;
+    if (otherParams?.showModal?.modalProps === undefined) return;
     //@ts-ignore
-    const res: ImodalData = await modalRender.show(otherParams.showModal);
+    const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);
     if (res.index === 1) {
-      if (otherParams?.compile) {
+      if (otherParams?.showModal?.resolve) {
         let setData = {};
         setData = Object.assign(
           {},
           setData,
-          otherParams?.compile?.callBackIds?.reduce((prev, curr) => {
+          otherParams?.showModal?.resolve?.callBackIds?.reduce((prev, curr) => {
             prev[curr.clabel] = res.data.data[curr.cvalue];
             return prev;
           }, {}) ?? {},
         );
-        switch (otherParams.compile.publicArray) {
+        switch (otherParams.showModal?.resolve.publicArray) {
           case 'assetList':
             setData = Object.assign(
               {},
               setData,
-              otherParams?.compile?.publicEscapeArray?.reduce((prev, curr) => {
+              otherParams?.showModal?.resolve?.publicEscapeArray?.reduce((prev, curr) => {
                 prev[curr.clabel] =
                   onAssetList(
-                    config?.tianrunObj?.[otherParams?.compile?.publicArray ?? ''] ?? [],
-                    res.data.data[otherParams?.compile?.publicKey ?? ''] ?? '',
+                    config?.tianrunObj?.[otherParams?.showModal?.resolve?.publicArray ?? ''] ?? [],
+                    res.data.data[otherParams?.showModal?.resolve?.publicKey ?? ''] ?? '',
                   )?.[curr.cvalue] ?? '';
                 return prev;
               }, {}) ?? {},
@@ -62,6 +87,14 @@ const TRInput = (props: Iprops) => {
             break;
         }
         props.form.setFieldsValue(setData);
+        // 编译后继续处理的函数
+        if (otherParams?.showModal?.resolve?.followUpFunc) {
+          emitter.emit(
+            'delayGetAssetData',
+            otherParams.showModal.resolve.followUpFunc?.emitId ?? '',
+            setData,
+          );
+        }
       } else {
         props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
       }
@@ -74,6 +107,40 @@ const TRInput = (props: Iprops) => {
       const o_ = onAssetList(o.children, value);
       if (o_) return o_;
     }
+  };
+  const delayGetAssetData = async (emitId, data) => {
+    if (props?.otherAttribute?.delayGetAssetDataModal?.emitId === emitId) {
+      const responseParams = {
+        deptNum: '',
+        tableId: 27,
+        formId: 87,
+        selectType: 'readonly',
+        class_num: data.deviceType,
+        total: 0,
+        size: 2000,
+        currentPage: 1,
+        filterParam: { class_num: data.deviceType },
+        extendParam: {},
+      };
+      props?.otherAttribute?.delayGetAssetDataModal?.modal?.column?.forEach((item) => {
+        if (item.id === 'ledgerField') {
+          item.response.otherParams = responseParams;
+        }
+      });
+      //@ts-ignore
+      const res: ImodalData = await modalRender.show(
+        props?.otherAttribute?.delayGetAssetDataModal?.modal ?? {},
+      );
+      props.form.setFieldsValue(res.data);
+      _showSuffixIcon();
+      setReFresh((v) => v + 1);
+    }
+  };
+  const _handleEdit = () => {
+    const deviceType = props.form.getFieldValue(
+      props?.otherParams?.rightButton?.formId ?? props.id,
+    );
+    delayGetAssetData(props?.otherAttribute?.delayGetAssetDataModal?.emitId, { deviceType });
   };
 
   return (

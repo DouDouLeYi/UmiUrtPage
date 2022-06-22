@@ -132,6 +132,7 @@ export async function getSelectOptionsApi(url, method, params) {
   return request(url, {
     method: method,
     data: params,
+    ttl: 60000, // 1分钟缓存
   });
 }
 
@@ -229,9 +230,15 @@ export async function iconDianWang() {
     return resolve(res?.data ?? {});
   });
 }
-export async function findClassAtt(data) {
+
+/**
+ * 设备分类 ---  属性、属性值接口
+ * @returns
+ */
+// {"deptNum":"","tableId":27,"formId":87,"selectType":"readonly","class_num":"G0001","total":0,"size":5,"currentPage":1,"filterParam":{"class_num":"G0001"},"extendParam":{}}
+export async function initlistAsset(data) {
   return new Promise(async (resolve) => {
-    let res = await cacheRequest('/eam-ledger/classAttribute/findClassAtt', {
+    let res = await cacheRequest('/eam-ledger/init/initlistAsset', {
       method: 'POST',
       ttl: 1200000,
       data,

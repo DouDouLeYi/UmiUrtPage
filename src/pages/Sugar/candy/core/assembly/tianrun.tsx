@@ -2,7 +2,7 @@ import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
-import { commonAttr, justifyContentOptions } from './helper';
+import { commonAttr } from './helper';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default [
@@ -107,7 +107,6 @@ export default [
       cname: '返回按钮',
     },
   },
-
   {
     name: '列表组',
     icon: 'icon-list',
