@@ -2,15 +2,15 @@
 
 /***** 日历样式 *****/
 .calendarWrap {
-  flex: 1;
-  height: 553px;
-  margin-bottom: 16px;
-  padding: 8px 24px 13px 24px;
+  flex: 1 1 420px;
+  // height: 5.53rem;
+  margin-bottom: 0.16rem;
+  padding: 0.08rem 0.24rem 13px 0.24rem;
   &:extend(.wrap-flex-column);
   .headerWrap {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 37px;
+    margin-bottom: 0.37rem;
     .date_left {
       [class~='ant-select-lg'] {
         width: 108px;
@@ -88,10 +88,10 @@
         [class='ant-picker-content'] {
           thead th {
             height: auto;
-            padding: 0 0 8px 4px;
+            padding: 0 0 0.08rem 0.04rem;
             font-weight: 400;
-            font-size: 12px;
-            line-height: 22px;
+            font-size: 0.12rem;
+            line-height: ß;
             text-align: left;
           }
 
@@ -108,17 +108,17 @@
               position: relative;
               display: flex;
               flex-direction: column;
-              width: 52px;
-              height: 68px;
+              width: 0.52rem;
+              height: 0.68rem;
               padding: 0;
               border-top: 1px solid #4e5154;
               // 日期显示style
               [class='ant-picker-calendar-date-value'] {
-                height: 28px;
-                margin-top: 3px;
+                height: 0.28rem;
+                margin-top: 0.03rem;
                 font-weight: 500;
-                font-size: 20px;
-                line-height: 28px;
+                font-size: 0.2rem;
+                line-height: 0.28rem;
                 text-align: left;
               }
               // 内容区域style
@@ -127,26 +127,26 @@
                 flex: 1;
                 width: 100%;
                 height: 100%;
-                margin-bottom: 12px;
+                margin-bottom: 0.12rem;
                 overflow: hidden;
                 .events_month {
                   display: flex;
                   flex-wrap: wrap;
                   align-content: flex-start;
-                  padding: 0 10px 0 0;
+                  padding: 0 0.1rem 0 0;
                   .events_month_item {
-                    width: 6px;
-                    height: 6px;
-                    margin: 0 3px 3px 0;
+                    width: 0.06rem;
+                    height: 0.06rem;
+                    margin: 0 0.03rem 0.03rem 0;
                     border-radius: 50%;
                     &:nth-child(5n) {
                       margin: 0;
                     }
                   }
                   .textOver {
-                    top: 18px;
-                    right: 10px;
-                    font-size: 18px;
+                    top: 0.18rem;
+                    right: 0.1rem;
+                    font-size: 0.18rem;
                     line-height: 0px;
                   }
                 }
@@ -187,41 +187,41 @@
           position: relative;
           display: flex;
           flex-direction: column;
-          width: 125px;
-          height: 101px;
+          width: 1.25rem;
+          height: 1.01rem;
           padding: 0;
           border-top: 1px solid #4e5154;
           [class='ant-picker-calendar-date-value'] {
-            height: 28px;
-            margin-top: 3px;
+            height: 0.28rem;
+            margin-top: 0.03rem;
             color: #fff;
             font-weight: 500;
-            font-size: 20px;
-            line-height: 28px;
+            font-size: 0.2rem;
+            line-height: 0.28rem;
             text-align: left;
           }
           [class='ant-picker-calendar-date-content'] {
             flex: 1;
-            margin-bottom: 6px;
+            margin-bottom: 0.06rem;
             overflow: hidden;
             .events_year {
               display: flex;
               flex-wrap: wrap;
               align-content: flex-start;
-              padding: 3px 8px 6px 0;
+              padding: 0.03rem 0.08rem 0.06rem 0;
               .events_year_item {
-                width: 6px;
-                height: 6px;
-                margin: 0 2.5px 3px 0;
+                width: 0.06rem;
+                height: 0.06rem;
+                margin: 0 0.025rem 0.03rem 0;
                 border-radius: 50%;
                 &:nth-child(14n) {
                   margin-right: 0;
                 }
               }
               .textOver {
-                top: 20px;
-                right: 8px;
-                font-size: 20px;
+                top: 0.2rem;
+                right: 0.08rem;
+                font-size: 0.2rem;
               }
             }
           }
@@ -258,7 +258,7 @@
   .footer {
     display: flex;
     justify-content: center;
-    height: 14px;
+    height: 0.14rem;
     .typeItem {
       &:last-child {
         margin-right: 0;
@@ -266,14 +266,14 @@
 
       display: flex;
       align-items: center;
-      margin-right: 17px;
+      margin-right: 0.17rem;
       color: #a7a8a9;
       font-weight: 400;
-      font-size: 10px;
+      font-size: 0.1rem;
       .circle {
-        width: 8px;
-        height: 8px;
-        margin-right: 4px;
+        width: 0.08rem;
+        height: 0.08rem;
+        margin-right: 0.04rem;
         border-radius: 50%;
         &[data-circle-key='undone'] {
           border: 1px solid #a7a8a9;

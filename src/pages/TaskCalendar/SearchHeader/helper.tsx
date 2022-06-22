@@ -18,6 +18,8 @@ export const SELECT_TYPE_LIST = [
     labelKey: 'name',
     dropdownMatchSelectWidth: false,
     showSearch: false,
+    maxTagTextLength: 7,
+    maxTagCount: 1,
   },
   {
     selectKey: 'farmList',
@@ -26,6 +28,8 @@ export const SELECT_TYPE_LIST = [
     labelKey: 'farmNumDesc',
     dropdownMatchSelectWidth: false,
     showSearch: true,
+    maxTagTextLength: 7,
+    maxTagCount: 1,
   },
   {
     selectKey: 'userList',
@@ -34,6 +38,8 @@ export const SELECT_TYPE_LIST = [
     labelKey: 'userName',
     dropdownMatchSelectWidth: false,
     showSearch: true,
+    maxTagTextLength: 7,
+    maxTagCount: 2,
   },
   {
     selectKey: 'taskTypeList',
@@ -42,6 +48,8 @@ export const SELECT_TYPE_LIST = [
     labelKey: 'typeDesc',
     dropdownMatchSelectWidth: true,
     showSearch: false,
+    maxTagTextLength: 7,
+    maxTagCount: 3,
   },
   {
     selectKey: 'taskStatusList',
@@ -50,6 +58,8 @@ export const SELECT_TYPE_LIST = [
     labelKey: 'name',
     dropdownMatchSelectWidth: true,
     showSearch: false,
+    maxTagTextLength: 7,
+    maxTagCount: 2,
   },
 ];
 
