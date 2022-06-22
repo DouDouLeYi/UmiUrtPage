@@ -1,4 +1,5 @@
 import moment from 'moment';
+import _ from 'lodash';
 import * as echarts from 'echarts';
 export const getOption = (echartData) => {
   const xAxisData: string[] = [];
@@ -16,9 +17,33 @@ export const getOption = (echartData) => {
     },
   };
   const option = {
-    color: ['#FD4F43', '#FA752B', '#18A0FB', '#30D485'],
     legend: {
-      data: ['故障', '缺陷', '普通', '巡检'],
+      data: [
+        {
+          name: '故障',
+          itemStyle: {
+            color: '#FD4F43',
+          },
+        },
+        {
+          name: '缺陷',
+          itemStyle: {
+            color: '#FA752B',
+          },
+        },
+        {
+          name: '普通',
+          itemStyle: {
+            color: '#18A0FB',
+          },
+        },
+        {
+          name: '巡检',
+          itemStyle: {
+            color: '#30D485',
+          },
+        },
+      ],
       bottom: 0,
       itemWidth: 15,
       itemHeight: 8,
@@ -49,9 +74,6 @@ export const getOption = (echartData) => {
       trigger: 'item',
       backgroundColor: '#222629',
       borderWidth: 0,
-      // formatter: (parmars: any) => {
-      //   return null;
-      // },
     },
     xAxis: {
       data: xAxisData,
@@ -59,7 +81,6 @@ export const getOption = (echartData) => {
       splitArea: { show: false },
     },
     yAxis: {
-      // min: 0,
       max: 50,
       splitLine: {
         show: true,
@@ -107,110 +128,122 @@ export const getOption = (echartData) => {
   };
   return option;
 };
-const echartsData = [
-  {
-    date: '05/24',
-    guzhang: [
-      {
-        id: '1',
-        type: 'guzhang',
-        stationName: '天津鞍钢分布式光伏',
-        task: '安全检查',
-        fuzeren: '李四',
-      },
-      {
-        id: '2',
-        type: 'guzhang',
-        stationName: '天津鞍钢分布式光伏',
-        task: '安全检查',
-        fuzeren: '李四',
-      },
-      {
-        id: '3',
-        type: 'guzhang',
-        stationName: '天津鞍钢分布式光伏',
-        task: '月度巡检',
-        fuzeren: '李四',
-      },
-      {
-        id: '4',
-        type: 'guzhang',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-    ],
-    quexian: [
-      {
-        id: '5',
-        type: 'quexian',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-      {
-        id: '6',
-        type: 'quexian',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-      {
-        id: '7',
-        type: 'quexian',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-    ],
-    putong: [
-      {
-        id: '8',
-        type: 'putong',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-      {
-        id: '9',
-        type: 'putong',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-      {
-        id: '10',
-        type: 'putong',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-    ],
-    xunjian: [
-      {
-        id: '11',
-        type: 'xunjian',
-        stationName: '天津中石化分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-      {
-        id: '12',
-        type: 'xunjian',
-        stationName: '天津鞍钢分布式光伏',
-        task: '组串1201热斑',
-        fuzeren: '李四',
-      },
-    ],
-  },
-];
+const echartsData = {
+  guzhangTotalNum: 4,
+  quexianTotalNum: 3,
+  putongTotalNum: 3,
+  xunjianTotalNum: 2,
+  list: [
+    {
+      date: '05/24',
+      guzhang: [
+        {
+          id: '1',
+          type: 'guzhang',
+          stationName: '天津鞍钢分布式光伏',
+          task: '安全检查',
+          fuzeren: '李四',
+        },
+        {
+          id: '2',
+          type: 'guzhang',
+          stationName: '天津鞍钢分布式光伏',
+          task: '安全检查',
+          fuzeren: '李四',
+        },
+        {
+          id: '3',
+          type: 'guzhang',
+          stationName: '天津鞍钢分布式光伏',
+          task: '月度巡检',
+          fuzeren: '李四',
+        },
+        {
+          id: '4',
+          type: 'guzhang',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+      ],
+      quexian: [
+        {
+          id: '5',
+          type: 'quexian',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+        {
+          id: '6',
+          type: 'quexian',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+        {
+          id: '7',
+          type: 'quexian',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+      ],
+      putong: [
+        {
+          id: '8',
+          type: 'putong',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+        {
+          id: '9',
+          type: 'putong',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+        {
+          id: '10',
+          type: 'putong',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+      ],
+      xunjian: [
+        {
+          id: '11',
+          type: 'xunjian',
+          stationName: '天津中石化分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+        {
+          id: '12',
+          type: 'xunjian',
+          stationName: '天津鞍钢分布式光伏',
+          task: '组串1201热斑',
+          fuzeren: '李四',
+        },
+      ],
+    },
+  ],
+};
+const types = {
+  guzhang: '#FD4F43',
+  quexian: '#FA752B',
+  putong: '#18A0FB',
+  xunjian: '#30D485',
+};
 export const getdemoOption = () => {
   const data: {
     name: string;
     value: number[];
     itemStyle: object;
+    oneTask: any;
   }[] = [];
-  const dataCount = 10;
   const startValue = 0;
   const xAxisData: string[] = [];
   for (let i = 30; i > 0; i--) {
@@ -220,28 +253,50 @@ export const getdemoOption = () => {
         .format('MM/DD'),
     );
   }
-  const types = [
-    { name: 'guzhang', color: '#FD4F43' },
-    { name: 'quexian', color: '#FA752B' },
-    { name: 'putong', color: '#18A0FB' },
-    { name: 'xunjian', color: '#30D485' },
-  ];
   // Generate mock data
-  xAxisData.forEach(function (category, index) {
+  xAxisData.forEach(function (date, index) {
     let baseValue = startValue;
-    for (let i = 0; i < 3; i++) {
-      const typeItem = types[Math.round(Math.random() * (types.length - 1))];
-      data.push({
-        name: typeItem.name,
-        value: [index, baseValue, baseValue + 1],
-        itemStyle: {
-          normal: {
-            color: typeItem.color,
+    echartsData.list.forEach((item, index) => {
+      if (item.date === date) {
+        const guzhangNum = item.guzhang.length;
+        const quexianNum = item.quexian.length;
+        const putongNum = item.putong.length;
+        const xunjianNum = item.xunjian.length;
+        const sortList = [
+          {
+            key: 'guzhang',
+            num: guzhangNum,
           },
-        },
-      });
-      baseValue += 1;
-    }
+          {
+            key: 'quexian',
+            num: quexianNum,
+          },
+          {
+            key: 'putong',
+            num: putongNum,
+          },
+          {
+            key: 'xunjian',
+            num: xunjianNum,
+          },
+        ];
+        _.sortBy(sortList, ['num']).forEach((oneTypeTask) => {
+          item[oneTypeTask.key].forEach((oneTask) => {
+            data.push({
+              name: oneTypeTask.key,
+              value: [index, baseValue, baseValue + 1],
+              oneTask,
+              itemStyle: {
+                normal: {
+                  color: types[oneTypeTask.key],
+                },
+              },
+            });
+            baseValue += 1;
+          });
+        });
+      }
+    });
   });
   function renderItem(params, api) {
     const xAxisDataIndex = api.value(0); //获取x轴类目的index
@@ -272,6 +327,59 @@ export const getdemoOption = () => {
     );
   }
   return {
+    legend: {
+      data: [
+        {
+          name: '故障',
+          itemStyle: {
+            color: '#FD4F43',
+          },
+        },
+        {
+          name: '缺陷',
+          itemStyle: {
+            color: '#FA752B',
+          },
+        },
+        {
+          name: '普通',
+          itemStyle: {
+            color: '#18A0FB',
+          },
+        },
+        {
+          name: '巡检',
+          itemStyle: {
+            color: '#30D485',
+          },
+        },
+      ],
+      bottom: 0,
+      itemWidth: 15,
+      itemHeight: 8,
+      formatter: function (name) {
+        switch (name) {
+          case '故障':
+            return `${name} : ${echartsData?.guzhangTotalNum ?? 0}`;
+          case '缺陷':
+            return `${name} : ${echartsData?.quexianTotalNum ?? 0}`;
+          case '普通':
+            return `${name} : ${echartsData?.putongTotalNum ?? 0}`;
+          case '巡检':
+            return `${name} : ${echartsData?.xunjianTotalNum ?? 0}`;
+        }
+      },
+      textStyle: {
+        color: '#D8D8D8',
+      },
+    },
+    grid: {
+      left: 0,
+      right: 0,
+      top: 10,
+      bottom: 50,
+      containLabel: true,
+    },
     xAxis: {
       data: xAxisData,
     },
@@ -286,6 +394,14 @@ export const getdemoOption = () => {
           type: 'solid',
         },
       },
+    },
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: '#222629',
+      borderWidth: 0,
+      // formatter: (parmars: any) => {
+      //   return null;
+      // },
     },
     series: [
       {
@@ -303,23 +419,3 @@ export const getdemoOption = () => {
     ],
   };
 };
-
-// const categoryIndex = api.value(0);
-// const start = api.coord([categoryIndex, api.value(1)]);
-// const end = api.coord([categoryIndex, api.value(2)]);
-// const width = api.size([0, 1])[0] * 0.6;
-
-// const rectShape = echarts.graphic.clipRectByRect(
-//   {
-//     x: start[0] - width / 2,
-//     y: end[1],
-//     width: width,
-//     height: start[1] - end[1],
-//   },
-//   {
-//     x: params.coordSys.x,
-//     y: params.coordSys.y,
-//     width: params.coordSys.width,
-//     height: params.coordSys.height,
-//   },
-// );
