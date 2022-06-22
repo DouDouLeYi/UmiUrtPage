@@ -93,7 +93,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       }
       this.initData(true);
       this.childComRef?.current?.subscribeReconnectFun &&
-        this.childComRef?.current?.subscribeReconnectFun();
+        this.childComRef?.current?.subscribeReconnectFun(res);
     });
   }
 

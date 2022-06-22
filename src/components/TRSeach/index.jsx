@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import styles from './index.less';
 import _ from 'lodash';
 import moment from 'moment';
@@ -19,6 +19,7 @@ const TRSearch = forwardRef((props = {}, ref) => {
     errorMes: '',
     inpVal: '',
   });
+  let thisInpRef = useRef({});
 
   useImperativeHandle(ref, () => {
     return {};
@@ -55,37 +56,6 @@ const TRSearch = forwardRef((props = {}, ref) => {
     }, 500);
   };
 
-  useMount(() => {
-    const searchInput = document.getElementById('searchInput');
-    searchInput.addEventListener('blur', blurFun);
-    searchInput?.focus();
-    if (props.isFocus) {
-      onFocus();
-    }
-  });
-
-  useUnmount(() => {
-    isSearch = false;
-  });
-
-  const onChange = (e = {}) => {
-    setState({
-      inpVal: e.target.value || '',
-    });
-  };
-
-  const onMouseEnter = (slide = {}) => {
-    setState({
-      hoverSearchRecords: slide,
-    });
-  };
-
-  const onMouseLeave = () => {
-    setState({
-      hoverSearchRecords: {},
-    });
-  };
-
   const searchData = async (record = '') => {
     if (!record) return;
     if (record?.length === 0) return;
@@ -107,7 +77,47 @@ const TRSearch = forwardRef((props = {}, ref) => {
     }
   };
 
+  const keydownFun = (e) => {
+    if (e?.keyCode === 13) {
+      searchData(thisInpRef?.current?.val || '');
+    }
+  };
+
+  useMount(() => {
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('blur', blurFun);
+    searchInput.addEventListener('keydown', keydownFun);
+    searchInput?.focus();
+    if (props.isFocus) {
+      onFocus();
+    }
+  });
+
+  useUnmount(() => {
+    isSearch = false;
+  });
+
+  const onChange = (e = {}) => {
+    thisInpRef.current.val = e.target.value || '';
+    setState({
+      inpVal: e.target.value || '',
+    });
+  };
+
+  const onMouseEnter = (slide = {}) => {
+    setState({
+      hoverSearchRecords: slide,
+    });
+  };
+
+  const onMouseLeave = () => {
+    setState({
+      hoverSearchRecords: {},
+    });
+  };
+
   const searchRecordsClick = (slide = {}) => {
+    thisInpRef.current.val = slide?.record || '';
     setState({
       inpVal: slide?.record || '',
       activeSearchRecords: slide,
