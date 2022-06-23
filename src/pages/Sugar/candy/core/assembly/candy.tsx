@@ -135,11 +135,9 @@ const customObj = {
   },
 };
 const delayGetAssetData = {
-  initialValue: {
-    canvasTable: [],
-  },
+  initialValue: {},
   staticParams: {
-    modalWidth: '400px',
+    modalWidth: '600px',
     emitId: 'delay-getAsset-data-9527',
     callBackOk: true,
   },
@@ -379,18 +377,18 @@ export default [
               id: 'ledgerField_desc',
               span: 12,
               otherAttribute: {
-                placeholder: '-',
+                placeholder: '请选择设备属性',
                 rules: [{ required: true, message: '请选择设备属性' }],
                 emitId: 'radio_link_emitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
                 readOnly: true,
                 noColon: true,
-                bordered: false,
+                // bordered: false,
                 delayGetAssetDataModal: {
                   modal: delayGetAssetData,
                   emitId: 'delay-getAsset-data-9527',
-                  resetFieldKeys: ['ledgerField', 'ledgerField_desc'],
+                  assignKeys: ['ledgerField', 'ledgerField_desc'],
                 },
                 suffixObj: {
                   icon: 'button',

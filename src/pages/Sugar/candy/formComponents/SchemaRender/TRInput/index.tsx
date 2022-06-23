@@ -7,6 +7,7 @@ import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/pages/Sugar/helper';
 import { CaretDownOutlined } from '@ant-design/icons';
 import emitter from '#/utils/events.js';
+import _ from 'lodash';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -127,13 +128,23 @@ const TRInput = (props: Iprops) => {
           item.response.otherParams = responseParams;
         }
       });
-      if (props?.otherAttribute?.delayGetAssetDataModal?.resetFieldKeys?.length) {
-        props.form.resetFields(props?.otherAttribute?.delayGetAssetDataModal?.resetFieldKeys ?? []);
-      }
+      const { initialValue = {}, staticParams = {}, otherParams = {}, column = [] } =
+        props?.otherAttribute?.delayGetAssetDataModal?.modal ?? {};
+      const initialValueModal = {
+        ...initialValue,
+        ...(_.pickBy(
+          props.form.getFieldsValue(
+            props?.otherAttribute?.delayGetAssetDataModal?.assignKeys ?? {},
+          ),
+        ) ?? {}),
+      };
       //@ts-ignore
-      const res: ImodalData = await modalRender.show(
-        props?.otherAttribute?.delayGetAssetDataModal?.modal ?? {},
-      );
+      const res: ImodalData = await modalRender.show({
+        initialValue: initialValueModal,
+        staticParams,
+        otherParams,
+        column,
+      });
       props.form.setFieldsValue(res.data);
       _showSuffixIcon();
       setReFresh((v) => v + 1);
