@@ -93,7 +93,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       }
       this.initData(true);
       this.childComRef?.current?.subscribeReconnectFun &&
-        this.childComRef?.current?.subscribeReconnectFun(res);
+        this.childComRef?.current?.subscribeReconnectFun();
     });
   }
 
@@ -260,6 +260,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
         TOTAL_CODE[menuCode],
       );
     }
+    this.childComRef?.current?.subscribeReconnectFun &&
+      this.childComRef?.current?.subscribeReconnectFun(deptRes);
     await this.setOptionChoice(true);
     this.setState({
       ...deptRes,
