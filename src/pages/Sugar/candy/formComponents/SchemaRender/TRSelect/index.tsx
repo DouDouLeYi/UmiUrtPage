@@ -94,7 +94,8 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       ]);
     } else {
       Message.error(res?.message ?? '系统异常');
-      setSelectData([]);
+      //@ts-ignore
+      setSelectData(response?.staticOption ?? []);
     }
   };
 
