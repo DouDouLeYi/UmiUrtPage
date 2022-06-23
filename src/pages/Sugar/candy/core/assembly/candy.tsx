@@ -170,6 +170,7 @@ const delayGetAssetData = {
         disDesc: {
           id: 'ledgerField_desc',
         },
+        overload: true, // 加载过度
       },
       optionsProps: {
         label: 'attribute_name',
@@ -391,10 +392,9 @@ export default [
                   assignKeys: ['ledgerField', 'ledgerField_desc'],
                 },
                 suffixObj: {
-                  icon: 'button',
+                  icon: 'FormOutlined',
                   styles: {
-                    type: 'primary',
-                    size: 'small',
+                    color: '#1890ff',
                   },
                 },
               },

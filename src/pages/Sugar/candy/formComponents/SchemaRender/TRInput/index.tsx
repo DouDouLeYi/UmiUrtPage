@@ -1,11 +1,11 @@
 import React from 'react';
-import { Input, Button } from 'antd';
+import { Input } from 'antd';
 import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import TRLabel from '../TRLabel';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { config } from '@/pages/Sugar/helper';
-import { CaretDownOutlined } from '@ant-design/icons';
+import { CaretDownOutlined, FormOutlined } from '#/utils/antdIcons';
 import emitter from '#/utils/events.js';
 import _ from 'lodash';
 
@@ -38,17 +38,10 @@ const TRInput = (props: Iprops) => {
       case 'CaretDownOutlined':
         setSuffixIcon(<CaretDownOutlined style={otherAttribute?.suffixObj?.styles ?? ''} />);
         break;
-      case 'button':
+      case 'FormOutlined':
         if (otherParams?.rightButton?.showValue && props.form.getFieldValue(props.id)) {
           setSuffixIcon(
-            <Button
-              type="primary"
-              size="small"
-              onClick={_handleEdit}
-              {...(otherAttribute?.suffixObj?.styles ?? {})}
-            >
-              {otherParams?.rightButton?.text ?? '编辑'}
-            </Button>,
+            <FormOutlined style={otherAttribute?.suffixObj?.styles ?? ''} onClick={_handleEdit} />,
           );
         }
         break;

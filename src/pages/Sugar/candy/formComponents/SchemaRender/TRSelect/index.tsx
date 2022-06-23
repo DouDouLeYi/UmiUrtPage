@@ -107,6 +107,17 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       });
     }
   };
+  if (loading && (otherAttribute?.overload ?? false)) {
+    return (
+      <Select
+        {..._.omit(otherAttribute, ['rules'])}
+        placeholder={placeholder || `请选择${label}`}
+        size={'small'}
+        loading={loading}
+        value={undefined}
+      />
+    );
+  }
   return (
     <div className={isView ? styles.dis_select : null}>
       <Select
