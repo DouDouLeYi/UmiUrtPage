@@ -1,12 +1,13 @@
-import { FilterSilder } from './components';
+import { FilterSilder, useHeader } from './components';
 import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
 import { useEffect } from 'react';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState } from '#/utils/trHooks';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
-import DataStatistics from './DataStatistics'
-import HistoricalData from './HistoricalData'
+import DataStatistics from './DataStatistics';
+import HistoricalData from './HistoricalData';
+import cls from 'classnames';
 import styles from './index.less';
 
 function index(props: any) {
@@ -21,6 +22,7 @@ function index(props: any) {
       endTime: moment().add(1, 'hours'),
     },
   });
+  const { fold, Header } = useHeader();
 
   const onFetch = async () => {
     setState({
@@ -50,7 +52,7 @@ function index(props: any) {
     });
   };
 
-  const onSearch = () => { };
+  const onSearch = () => {};
 
   useEffect(() => {
     onFetch();
@@ -67,10 +69,17 @@ function index(props: any) {
         filterObj={state.filterObj}
         treeData={state.treeData}
         onChangeFilter={onChangeFilter}
+        path={props.route?.path}
+        fold={fold}
+        Header={Header}
       />
-      <div className={styles.right}>
-        {props.route?.path === '/pvStatisticsQuery/dataStatistics' && <DataStatistics filterObj={state.filterObj} />}
-        {props.route?.path === '/pvStatisticsQuery/historicalData' && <HistoricalData filterObj={state.filterObj} />}
+      <div className={cls(styles.right, fold && styles.fold)}>
+        {props.route?.path === '/pvStatisticsQuery/dataStatistics' && (
+          <DataStatistics filterObj={state.filterObj} />
+        )}
+        {props.route?.path === '/pvStatisticsQuery/historicalData' && (
+          <HistoricalData filterObj={state.filterObj} />
+        )}
       </div>
     </div>
   );

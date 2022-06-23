@@ -1,55 +1,41 @@
 import cls from 'classnames';
-import { useHeader } from '.';
 import filterheaderIcon from '@/assets/img/pVStatisticsQuery/filterheaderIcon.png';
+import filterheaderSelectedIcon from '@/assets/img/pVStatisticsQuery/filterheaderSelectedIcon.png';
 import deviceTitleIcon from '@/assets/img/pVStatisticsQuery/deviceTitleIcon.png';
-import { Radio, DatePicker, Tree, Button, Input, message } from 'antd';
-import { useStaticState } from '#/utils/trHooks';
-import type { Moment } from 'moment';
+import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
+import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleSelectedIcon.png';
+import { Radio, Tree, Button, Input, message, Tooltip, Divider, Typography } from 'antd';
 import {
   CaretDownOutlined,
   FileAddOutlined,
   FileTextOutlined,
   SearchOutlined,
-} from '@ant-design/icons';
-import addComponent from '../Model';
+} from '#/utils/antdIcons';
+import addComponent from '../../Model';
 import useTemplateModalTitle from '@/assets/img/pVStatisticsQuery/useTemplateModalTitle.png';
 import saveTemplateModalTitleIcon from '@/assets/img/pVStatisticsQuery/saveTemplateModalTitleIcon.png';
 import { debounce } from 'lodash';
-import styles from '../index.less';
+import type { ReactNode } from 'react';
 import { useCallback } from 'react';
 import { HttpCode } from '#/utils/contacts';
+import DataFilter from './DataFilter';
+import HistoricalFilter from './HistoricalFilter';
 import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
-
-const { RangePicker } = DatePicker;
-const AnyRangePicker = RangePicker as any;
+import styles from '../../index.less';
 
 interface FilterSilderProps {
   filterObj: Record<string, any>;
   onChangeFilter: (val: any) => void;
   treeData: any[];
   onSearch: () => void;
+  path: string;
+  fold: boolean;
+  Header: ReactNode;
 }
 
 export default function FilterSilder(props: FilterSilderProps) {
-  const { filterObj, onChangeFilter, treeData, onSearch = () => { } } = props;
-  const { fold, Header } = useHeader();
-  const staticData = useStaticState({
-    totalObjList: [
-      { label: '集团', value: '集团' },
-      { label: '区域', value: '区域' },
-      { label: '电场', value: '电场' },
-      { label: '期', value: '期' },
-      { label: '馈线', value: '馈线' },
-      { label: '设备', value: '设备' },
-    ],
-    totalTimeList: [
-      { label: '统计时间', value: 'totalTime' },
-      { label: '年', value: 'year' },
-      { label: '月', value: 'month' },
-      { label: '日', value: 'day' },
-      { label: '时', value: 'hours' },
-    ],
-  });
+  const { fold, Header, path, filterObj, onChangeFilter, treeData, onSearch = () => {} } = props;
+
   const showUseTemplateModal = async () => {
     const res: any = await addComponent.show({
       title: (
@@ -80,12 +66,12 @@ export default function FilterSilder(props: FilterSilderProps) {
         </div>
       ),
       type: 'saveTemplate',
-      width: 408
+      width: 408,
     });
     // console.log(res);
     if (res.index === 1) {
-      if (!res.data) return message.warning('请填写模板名称')
-      const data = await saveTemplate({ templateName: res.data })
+      if (!res.data) return message.warning('请填写模板名称');
+      const data = await saveTemplate({ templateName: res.data });
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success(data.message || '保存模板成功');
       } else {
@@ -94,14 +80,7 @@ export default function FilterSilder(props: FilterSilderProps) {
     }
   };
 
-  const onSelect = (selectedKeys: any) => { };
-
-  const onTimeChange = (dates: Moment[]) => {
-    onChangeFilter({
-      startTime: dates?.[0],
-      endTime: dates?.[1],
-    });
-  };
+  const onSelect = (selectedKeys: any) => {};
 
   const onSerchDebounce = useCallback(debounce(onSearch), []);
 
@@ -113,65 +92,19 @@ export default function FilterSilder(props: FilterSilderProps) {
       })}
     >
       {Header}
-      <div className={cls(styles.filterBlock, styles.filterBlockTotalFilter)}>
-        <div className={styles.title}>
-          <img src={filterheaderIcon} className={styles.img} />
-          <div>汇总选项</div>
-        </div>
-        <div className={styles.filterCriteria}>
-          <div>汇总对象</div>
-          <Radio.Group
-            value={filterObj.totalObj}
-            buttonStyle="solid"
-            onChange={(e) => onChangeFilter({ totalObj: e.target.value })}
-            style={{ borderRadius: 5, overflow: 'hidden' }}
-          >
-            {staticData.totalObjList.map((item: any) => {
-              return (
-                <Radio.Button key={item.value} value={item.value}>
-                  {item.label}
-                </Radio.Button>
-              );
-            })}
-          </Radio.Group>
-        </div>
-        <div className={styles.filterCriteria}>
-          <div>汇总时间</div>
-          <Radio.Group
-            value={filterObj.totalTimeType}
-            buttonStyle="solid"
-            onChange={(e) => onChangeFilter({ totalTimeType: e.target.value })}
-            style={{ borderRadius: 5, overflow: 'hidden' }}
-          >
-            {staticData.totalTimeList.map((item: any) => {
-              return (
-                <Radio.Button key={item.value} value={item.value}>
-                  {item.label}
-                </Radio.Button>
-              );
-            })}
-          </Radio.Group>
-        </div>
-        <div className={styles.filterCriteria}>
-          {filterObj.totalTimeType === 'totalTime' && (
-            <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} showTime />
-          )}
-          {filterObj.totalTimeType === 'year' && (
-            <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-          )}
-          {filterObj.totalTimeType === 'month' && (
-            <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-          )}
-          {filterObj.totalTimeType === 'day' && (
-            <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-          )}
-          {filterObj.totalTimeType === 'hours' && (
-            <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-          )}
-        </div>
-      </div>
-
-      <div className={cls(styles.filterBlock, styles.filterBlockTreeFilter)}>
+      {path === '/pvStatisticsQuery/dataStatistics' && (
+        <DataFilter filterObj={filterObj} onChangeFilter={onChangeFilter} />
+      )}
+      {path === '/pvStatisticsQuery/historicalData' && (
+        <HistoricalFilter filterObj={filterObj} onChangeFilter={onChangeFilter} />
+      )}
+      <div
+        className={cls(
+          styles.filterBlock,
+          styles.filterBlockTreeFilter,
+          path === '/pvStatisticsQuery/historicalData' && styles.filterBlockTreeFilterByHis,
+        )}
+      >
         <div className={styles.title}>
           <img src={deviceTitleIcon} className={styles.img} />
           <div>设备及测点</div>
@@ -236,6 +169,94 @@ export default function FilterSilder(props: FilterSilderProps) {
           <Button type="primary" onClick={onSerchDebounce} style={{ marginLeft: 10 }}>
             查询
           </Button>
+        </div>
+      </div>
+
+      <div
+        className={cls({
+          [styles.foldShow]: true,
+          [styles.hide]: !fold,
+        })}
+      >
+        <div
+          className={cls({
+            [styles.item]: true,
+            [styles.selected]: filterObj.totalObj || filterObj.totalTimeType,
+          })}
+        >
+          {(filterObj.totalObj || filterObj.totalTimeType) && (
+            <>
+              <Tooltip
+                overlayClassName={styles.tooltipOverlayClassName}
+                title={
+                  <div className={styles.tooltipContainer}>
+                    <Typography.Title level={5}>汇总选项</Typography.Title>
+                    <p className={cls(styles.justifyBetween, styles.font14)}>
+                      <span>汇总对象： </span>
+                      <span>集团</span>
+                    </p>
+                    <p className={cls(styles.justifyBetween, styles.font14)}>
+                      <span>汇总时间： </span>
+                      <span>统计</span>
+                    </p>
+                    <p className={cls(styles.font14)}>2020.01.01 10:00 - 2020.01.01 13:00</p>
+                  </div>
+                }
+                placement="right"
+              >
+                <img src={filterheaderSelectedIcon} className={styles.img} />
+                <div>已选择</div>
+              </Tooltip>
+            </>
+          )}
+          {!filterObj.totalObj && !filterObj.totalTimeType && (
+            <>
+              <img src={filterheaderIcon} className={styles.img} />
+              <div>未选择</div>
+            </>
+          )}
+        </div>
+        <div
+          className={cls({
+            [styles.item]: true,
+            [styles.selected]: filterObj.deviceFilter,
+          })}
+        >
+          {filterObj.deviceFilter && (
+            <>
+              <Tooltip
+                overlayClassName={styles.tooltipOverlayClassName}
+                title={
+                  <div className={styles.tooltipContainer}>
+                    <Typography.Title level={5}>风机</Typography.Title>
+                    <div className={cls(styles.justifyBetween, styles.font14)}>
+                      <span>测点： </span>
+                      <div>
+                        <p>F16-风速 / F16-发电时间</p>
+                        <p>F17-风速 / F17-发电时间</p>
+                      </div>
+                    </div>
+                    <Divider />
+                    <Typography.Title level={5}>逆变器</Typography.Title>
+                    <p className={cls(styles.justifyBetween, styles.font14)}>
+                      <span>测点： </span>
+                      <span>#1-环境温度</span>
+                    </p>
+                  </div>
+                }
+                placement="right"
+              >
+                <img src={deviceTitleSelectedIcon} className={styles.img} />
+                <div>已选择</div>
+              </Tooltip>
+            </>
+          )}
+          {!filterObj.deviceFilter && (
+            <>
+              <img src={deviceTitleUnSelectedIcon} className={styles.img} />
+              <div>未选择</div>
+            </>
+          )}
         </div>
       </div>
     </div>

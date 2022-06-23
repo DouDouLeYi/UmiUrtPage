@@ -17,9 +17,9 @@ export async function pVStatisticsQuery(params) {
             selectable: false,
           };
 
-          if (level > 0) {
-            treeNode.children = dig(key, level - 1);
-          }
+          // if (level > 0) {
+          //   treeNode.children = dig(key, level - 1);
+          // }
 
           list.push(treeNode);
         }
@@ -46,10 +46,21 @@ export async function getTableData(params) {
       const dig = (path = '0', level = 1) => {
         const list = [];
         for (let i = 0; i < 120; i += 1) {
-          const key = `${path}-${i}`;
+          const key1 = `${path}-${i}`;
+          const key2 = `${path}-${i}`;
+          const key3 = `${path}-${i}`;
           const dataListItem = {
-            title: key,
-            key,
+            name: key1,
+            age1: key2,
+            address1: key3,
+            address2: key3,
+            address3: key3,
+            address4: key3,
+            address5: key3,
+            address6: key3,
+            address7: key3,
+            address8: key3,
+            key: i,
           };
 
           list.push(dataListItem);
