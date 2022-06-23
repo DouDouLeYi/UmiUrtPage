@@ -390,6 +390,7 @@ export default [
                 delayGetAssetDataModal: {
                   modal: delayGetAssetData,
                   emitId: 'delay-getAsset-data-9527',
+                  resetFieldKeys: ['ledgerField', 'ledgerField_desc'],
                 },
                 suffixObj: {
                   icon: 'button',

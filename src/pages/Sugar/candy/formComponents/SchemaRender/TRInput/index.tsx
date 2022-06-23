@@ -115,11 +115,11 @@ const TRInput = (props: Iprops) => {
         tableId: 27,
         formId: 87,
         selectType: 'readonly',
-        class_num: data.deviceType,
+        class_num: data.properties,
         total: 0,
         size: 2000,
         currentPage: 1,
-        filterParam: { class_num: data.deviceType },
+        filterParam: { class_num: data.properties },
         extendParam: {},
       };
       props?.otherAttribute?.delayGetAssetDataModal?.modal?.column?.forEach((item) => {
@@ -127,6 +127,9 @@ const TRInput = (props: Iprops) => {
           item.response.otherParams = responseParams;
         }
       });
+      if (props?.otherAttribute?.delayGetAssetDataModal?.resetFieldKeys?.length) {
+        props.form.resetFields(props?.otherAttribute?.delayGetAssetDataModal?.resetFieldKeys ?? []);
+      }
       //@ts-ignore
       const res: ImodalData = await modalRender.show(
         props?.otherAttribute?.delayGetAssetDataModal?.modal ?? {},
@@ -137,10 +140,10 @@ const TRInput = (props: Iprops) => {
     }
   };
   const _handleEdit = () => {
-    const deviceType = props.form.getFieldValue(
+    const properties = props.form.getFieldValue(
       props?.otherParams?.rightButton?.formId ?? props.id,
     );
-    delayGetAssetData(props?.otherAttribute?.delayGetAssetDataModal?.emitId, { deviceType });
+    delayGetAssetData(props?.otherAttribute?.delayGetAssetDataModal?.emitId, { properties });
   };
 
   return (
