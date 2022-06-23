@@ -88,6 +88,22 @@ export async function getConfigInitData() {
                 id: '004',
                 name: '负荷侧苏浙沪区域 ',
               },
+              {
+                id: '005',
+                name: '成都区域',
+              },
+              {
+                id: '006',
+                name: '测试区域 ',
+              },
+              {
+                id: '007',
+                name: '测试广东区域 ',
+              },
+              {
+                id: '008',
+                name: '测试台湾省区域 ',
+              },
             ],
             farmList: [
               {
