@@ -6,11 +6,11 @@ import DetailChart from '../DetailChart';
 import { HttpCode } from '#/utils/contacts';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import { getRegionTaskApi } from '../../../service';
-import type { cardType, echartsDataType } from '../../TaskCard/helper';
+import type { cardType } from '../../TaskCard/helper';
 import styles from '../../TaskCard/index.less';
 
 const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
-  const [echartData, setEchartData] = useState<Record<string, echartsDataType>>({});
+  const [echartData, setEchartData] = useState<Record<string, any[]>>({});
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
 

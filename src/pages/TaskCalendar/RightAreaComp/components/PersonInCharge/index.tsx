@@ -8,10 +8,10 @@ import { CloseOutlined } from '#/utils/antdIcons';
 import { HttpCode } from '#/utils/contacts';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import { getPersonInChargeApi } from '../../../service';
-import type { cardType, echartsDataType } from '../../TaskCard/helper';
+import type { cardType } from '../../TaskCard/helper';
 import styles from '../../TaskCard/index.less';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
-  const [echartData, setEchartData] = useState<Record<string, echartsDataType>>({});
+  const [echartData, setEchartData] = useState<Record<string, any[]>>({});
   const [userInfo, setUserInfo] = useState<{
     region: string;
     position: string;

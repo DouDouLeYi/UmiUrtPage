@@ -4,8 +4,3 @@ export interface cardType {
   clickInfo: clickInfoType;
   setClickInfo: Function;
 }
-
-export interface echartsDataType {
-  list: number[];
-  total: number;
-}
