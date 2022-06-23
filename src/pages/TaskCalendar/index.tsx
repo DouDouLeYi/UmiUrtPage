@@ -12,7 +12,7 @@ import moment from 'moment';
 import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
 import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 import { getHeaderSearchObj } from './SearchHeader/helper';
-import useRem from './useRem';
+import useRem from '@/hooks/useRem';
 
 const TaskCalendar: React.FunctionComponent = () => {
   const [state, setState] = useSetState({
