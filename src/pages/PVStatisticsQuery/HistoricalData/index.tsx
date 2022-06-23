@@ -1,8 +1,7 @@
-import Index from '../index';
 import styles from '../index.less';
 
-function index() {
-  return <Index>aaas</Index>;
+function index(props) {
+  return <div>aaas</div>;
 }
 
 export default index;

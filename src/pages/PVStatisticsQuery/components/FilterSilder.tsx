@@ -18,7 +18,7 @@ import { debounce } from 'lodash';
 import styles from '../index.less';
 import { useCallback } from 'react';
 import { HttpCode } from '#/utils/contacts';
-import { saveTemplateTableData } from '@/services/pVStatisticsQuery';
+import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 
 const { RangePicker } = DatePicker;
 const AnyRangePicker = RangePicker as any;
@@ -31,7 +31,7 @@ interface FilterSilderProps {
 }
 
 export default function FilterSilder(props: FilterSilderProps) {
-  const { filterObj, onChangeFilter, treeData, onSearch = () => {} } = props;
+  const { filterObj, onChangeFilter, treeData, onSearch = () => { } } = props;
   const { fold, Header } = useHeader();
   const staticData = useStaticState({
     totalObjList: [
@@ -53,7 +53,7 @@ export default function FilterSilder(props: FilterSilderProps) {
   const showUseTemplateModal = async () => {
     const res: any = await addComponent.show({
       title: (
-        <div>
+        <div className={styles.modalTitle}>
           <img src={useTemplateModalTitle} width={30} height={30} alt="" />
           <span style={{ marginLeft: 10 }}>使用模板</span>
         </div>
@@ -62,11 +62,11 @@ export default function FilterSilder(props: FilterSilderProps) {
     });
     // console.log(res);
     if (res.index === 1) {
-      const data = await saveTemplateTableData({ selectedRowKeys: res.data });
+      const data = await useTemplate({ selectedRowKeys: res.data });
       if (data?.statusCode === HttpCode.SUCCESS) {
-        message.success(data.message || '保存成功');
+        message.success(data.message || '使用模板成功');
       } else {
-        message.error(data.message || '保存失败');
+        message.error(data.message || '使用模板失败');
       }
     }
   };
@@ -74,20 +74,27 @@ export default function FilterSilder(props: FilterSilderProps) {
   const showSaveTemplateModal = async () => {
     const res: any = await addComponent.show({
       title: (
-        <div>
+        <div className={styles.modalTitle}>
           <img src={saveTemplateModalTitleIcon} width={30} height={30} alt="" />
           <span style={{ marginLeft: 10 }}>保存模板</span>
         </div>
       ),
       type: 'saveTemplate',
+      width: 408
     });
     // console.log(res);
     if (res.index === 1) {
-      message.success('保存模板成功');
+      if (!res.data) return message.warning('请填写模板名称')
+      const data = await saveTemplate({ templateName: res.data })
+      if (data?.statusCode === HttpCode.SUCCESS) {
+        message.success(data.message || '保存模板成功');
+      } else {
+        message.error(data.message || '保存模板失败');
+      }
     }
   };
 
-  const onSelect = (selectedKeys: any) => {};
+  const onSelect = (selectedKeys: any) => { };
 
   const onTimeChange = (dates: Moment[]) => {
     onChangeFilter({
@@ -199,14 +206,14 @@ export default function FilterSilder(props: FilterSilderProps) {
                       </Radio.Group>
                     </div>
                     <div>
-                      <Tree
+                      {/* <Tree
                         blockNode
                         height={300}
                         switcherIcon={<CaretDownOutlined />}
                         defaultExpandedKeys={['0-0-0']}
                         treeData={treeData}
                         checkable
-                      />
+                      /> */}
                     </div>
                   </div>
                 </div>

@@ -5,6 +5,8 @@ import { HttpCode } from '#/utils/contacts';
 import { useTRState } from '#/utils/trHooks';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
+import DataStatistics from './DataStatistics'
+import HistoricalData from './HistoricalData'
 import styles from './index.less';
 
 function index(props: any) {
@@ -48,7 +50,7 @@ function index(props: any) {
     });
   };
 
-  const onSearch = () => {};
+  const onSearch = () => { };
 
   useEffect(() => {
     onFetch();
@@ -66,7 +68,10 @@ function index(props: any) {
         treeData={state.treeData}
         onChangeFilter={onChangeFilter}
       />
-      <div className={styles.right}>{props.children}</div>
+      <div className={styles.right}>
+        {props.route?.path === '/pvStatisticsQuery/dataStatistics' && <DataStatistics filterObj={state.filterObj} />}
+        {props.route?.path === '/pvStatisticsQuery/historicalData' && <HistoricalData filterObj={state.filterObj} />}
+      </div>
     </div>
   );
 }

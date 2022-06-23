@@ -98,12 +98,12 @@ export default [
       {
         path: '/pvStatisticsQuery/dataStatistics',
         title: '数据统计查询',
-        component: '@/pages/PVStatisticsQuery/DataStatistics',
+        component: '@/pages/PVStatisticsQuery',
       },
       {
         path: '/pvStatisticsQuery/historicalData',
         title: '历史数据查询',
-        component: '@/pages/PVStatisticsQuery/HistoricalData',
+        component: '@/pages/PVStatisticsQuery',
       },
 
       { path: '/404', component: './404' },

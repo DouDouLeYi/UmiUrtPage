@@ -1,5 +1,4 @@
 import { Button, Table } from 'antd';
-import Index from '../index';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
 import styles from './index.less';
 import { useEffect } from 'react';
@@ -7,7 +6,7 @@ import { useTRState } from '#/utils/trHooks';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 
-function index() {
+function index(props) {
   const [state, setState] = useTRState({
     loading: false,
     dataList: [],
@@ -69,7 +68,6 @@ function index() {
   }, []);
 
   return (
-    <Index>
       <Table
         // size='small'
         loading={state.loading}
@@ -78,7 +76,6 @@ function index() {
         columns={columns}
         dataSource={state.dataSource}
       />
-    </Index>
   );
 }
 

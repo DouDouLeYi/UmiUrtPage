@@ -67,7 +67,7 @@ export async function getTableData(params) {
   });
 }
 
-export async function getTemplateTableData(params) {
+export async function getTemplate(params) {
   // return request('/new-control/actualTimeData/getDeptActualTimeData', {
   //     method: 'POST',
   //     data: params,
@@ -102,7 +102,7 @@ export async function getTemplateTableData(params) {
   });
 }
 
-export async function saveTemplateTableData(params) {
+export async function saveTemplate(params) {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve({
@@ -114,11 +114,23 @@ export async function saveTemplateTableData(params) {
   });
 }
 
-export async function deleteTemplateTableData(params) {
+export async function deleteTemplate(params) {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve({
         message: '删除成功',
+        result: 'OK',
+        statusCode: '1000',
+      });
+    }, 3000);
+  });
+}
+
+export async function useTemplate(params) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        message: '使用成功',
         result: 'OK',
         statusCode: '1000',
       });
