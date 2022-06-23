@@ -529,114 +529,155 @@ export async function delTaskApi(id) {
   });
 }
 
+const echartsData = [
+  {
+    id: '1',
+    type: 'guzhang',
+    stationName: '天津鞍钢分布式光伏',
+    task: '安全检查',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '2',
+    type: 'guzhang',
+    stationName: '天津鞍钢分布式光伏',
+    task: '安全检查',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '3',
+    type: 'guzhang',
+    stationName: '天津鞍钢分布式光伏',
+    task: '月度巡检',
+    fuzeren: '李四',
+    date: '06/17',
+  },
+  {
+    id: '4',
+    type: 'guzhang',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/18',
+  },
+
+  {
+    id: '5',
+    type: 'quexian',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '6',
+    type: 'quexian',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '7',
+    type: 'quexian',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/06',
+  },
+
+  {
+    id: '8',
+    type: 'putong',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '9',
+    type: 'putong',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/05',
+  },
+  {
+    id: '10',
+    type: 'putong',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/17',
+  },
+
+  {
+    id: '11',
+    type: 'xunjian',
+    stationName: '天津中石化分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/17',
+  },
+  {
+    id: '12',
+    type: 'xunjian',
+    stationName: '天津鞍钢分布式光伏',
+    task: '组串1201热斑',
+    fuzeren: '李四',
+    date: '06/17',
+  },
+];
+
 export async function getRegionTaskApi(parmars) {
   return new Promise((resolve) => {
     setTimeout(() => {
       return resolve({
         statusCode: '1000',
+        data: _.groupBy(echartsData, (o) => o.type),
+        message: '请求成功',
+      });
+    }, 500);
+  });
+}
+export async function getStationTaskApi(parmars) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      return resolve({
+        statusCode: '1000',
         data: {
-          guzhang: [
+          city: '北京',
+          echartsData: _.groupBy(echartsData, (o) => o.type),
+          weather: [
             {
-              id: '1',
-              type: 'guzhang',
-              stationName: '天津鞍钢分布式光伏',
-              task: '安全检查',
-              fuzeren: '李四',
-              date: '06/05',
+              date: '06/07',
+              weatherImg: 'xxxx',
             },
             {
-              id: '2',
-              type: 'guzhang',
-              stationName: '天津鞍钢分布式光伏',
-              task: '安全检查',
-              fuzeren: '李四',
-              date: '06/05',
+              date: '06/08',
+              weatherImg: 'xxxx',
             },
             {
-              id: '3',
-              type: 'guzhang',
-              stationName: '天津鞍钢分布式光伏',
-              task: '月度巡检',
-              fuzeren: '李四',
-              date: '06/17',
+              date: '06/09',
+              weatherImg: 'xxxx',
             },
             {
-              id: '4',
-              type: 'guzhang',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/18',
-            },
-          ],
-          quexian: [
-            {
-              id: '5',
-              type: 'quexian',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/05',
+              date: '06/10',
+              weatherImg: 'xxxx',
             },
             {
-              id: '6',
-              type: 'quexian',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/05',
+              date: '06/11',
+              weatherImg: 'xxxx',
             },
             {
-              id: '7',
-              type: 'quexian',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/06',
-            },
-          ],
-          putong: [
-            {
-              id: '8',
-              type: 'putong',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/05',
+              date: '06/12',
+              weatherImg: 'xxxx',
             },
             {
-              id: '9',
-              type: 'putong',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/05',
-            },
-            {
-              id: '10',
-              type: 'putong',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/17',
-            },
-          ],
-          xunjian: [
-            {
-              id: '11',
-              type: 'xunjian',
-              stationName: '天津中石化分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/17',
-            },
-            {
-              id: '12',
-              type: 'xunjian',
-              stationName: '天津鞍钢分布式光伏',
-              task: '组串1201热斑',
-              fuzeren: '李四',
-              date: '06/17',
+              date: '06/13',
+              weatherImg: 'xxxx',
             },
           ],
         },
@@ -645,7 +686,6 @@ export async function getRegionTaskApi(parmars) {
     }, 500);
   });
 }
-
 export async function getPersonInChargeApi(parmars) {
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -653,118 +693,14 @@ export async function getPersonInChargeApi(parmars) {
         statusCode: '1000',
         data: {
           userInfo: {
+            avatar: '头像地址',
             region: '负荷侧京津区域',
             position: '区域经理',
             tel: '1360000000',
             lastLoginCity: '北京',
             lastLoginTime: '2022/06/21 08:00',
           },
-          echartsData: {
-            guzhang: [
-              {
-                id: '1',
-                type: 'guzhang',
-                stationName: '天津鞍钢分布式光伏',
-                task: '安全检查',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '2',
-                type: 'guzhang',
-                stationName: '天津鞍钢分布式光伏',
-                task: '安全检查',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '3',
-                type: 'guzhang',
-                stationName: '天津鞍钢分布式光伏',
-                task: '月度巡检',
-                fuzeren: '李四',
-                date: '06/17',
-              },
-              {
-                id: '4',
-                type: 'guzhang',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/18',
-              },
-            ],
-            quexian: [
-              {
-                id: '5',
-                type: 'quexian',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '6',
-                type: 'quexian',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '7',
-                type: 'quexian',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/06',
-              },
-            ],
-            putong: [
-              {
-                id: '8',
-                type: 'putong',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '9',
-                type: 'putong',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/05',
-              },
-              {
-                id: '10',
-                type: 'putong',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/17',
-              },
-            ],
-            xunjian: [
-              {
-                id: '11',
-                type: 'xunjian',
-                stationName: '天津中石化分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/17',
-              },
-              {
-                id: '12',
-                type: 'xunjian',
-                stationName: '天津鞍钢分布式光伏',
-                task: '组串1201热斑',
-                fuzeren: '李四',
-                date: '06/17',
-              },
-            ],
-          },
+          echartsData: _.groupBy(echartsData, (o) => o.type),
         },
         message: '请求成功',
       });

@@ -30,7 +30,14 @@ interface rowType {
   itemStyle: object;
   oneTask: any;
 }
-
+const xAxisData: string[] = [];
+for (let i = 30; i > 0; i--) {
+  xAxisData.push(
+    moment()
+      .subtract(i - 1, 'days')
+      .format('MM/DD'),
+  );
+}
 export const getOption = (echartsData) => {
   let totalList: any[] = [];
   for (const key in echartsData) {
@@ -40,14 +47,6 @@ export const getOption = (echartsData) => {
   const dateGoup = _.groupBy(totalList, (o) => o.date);
   const data: rowType[] = [];
   const startValue = 0;
-  const xAxisData: string[] = [];
-  for (let i = 30; i > 0; i--) {
-    xAxisData.push(
-      moment()
-        .subtract(i - 1, 'days')
-        .format('MM/DD'),
-    );
-  }
   for (const date in dateGoup) {
     const taskList = dateGoup[date];
     let baseValue = startValue;

@@ -5,12 +5,13 @@ import { CloseOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import TRDefault from '#/components/TRTheme/TRDefault';
-import { getRegionTaskApi } from '../../../service';
+import { getStationTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
 import styles from '../../TaskCard/index.less';
 
 const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [echartData, setEchartData] = useState<Record<string, any[]>>({});
+  // const [weather, setWeather] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
 
@@ -19,9 +20,10 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }, [clickInfo]);
   const getRegionTask = async () => {
     setLoading(true);
-    const res = await getRegionTaskApi();
+    const res = await getStationTaskApi();
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setEchartData(res?.data ?? {});
+      setEchartData(res?.data?.echartsData ?? {});
+      // setWeather(res?.data?.weather ?? []);
     } else {
       setErrMsg(res?.message || '请求失败');
     }
@@ -42,6 +44,13 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       <>
         <div className={styles.weather}>
           <div className={styles.region}>北京</div>
+          {/* <div className={styles.right_area}>
+            {weather.map((item) => (
+              <div key={item.date}>
+                <div style={{ color: '#959799' }}>{item.date}</div>
+              </div>
+            ))}
+          </div> */}
         </div>
         <DetailChart echartData={echartData} />
       </>
