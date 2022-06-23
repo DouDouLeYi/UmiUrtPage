@@ -78,18 +78,22 @@ class Photovoltaic extends React.Component {
 
   onResize = () => {
     if (this.resizeTime) return;
+    const { deptObj = {} } = this.state;
     this.resizeTime = setTimeout(() => {
       const { clientWidth, clientHeight } = this.photovoltaicListRef?.current || {};
       this.setState({
         size: { width: clientWidth, height: clientHeight },
       });
-      cache.clearAll();
+      Object.keys(deptObj)?.forEach((d, i) => {
+        cache.clear(i);
+      });
       clearTimeout(this.resizeTime);
       this.resizeTime = null;
     }, 500);
   };
 
   subscribeReconnectFun = (obj = {}) => {
+    if (!Object.keys(obj)?.length) return;
     this.currentPage = 1;
     this.setState({
       deptNumList: obj?.deptShowNumList || [],
@@ -124,6 +128,10 @@ class Photovoltaic extends React.Component {
 
   photovoltaicGetData = async () => {
     let deptObj = await this.setDeptObj();
+    // TODO
+    Object.keys(deptObj)?.forEach((d, i) => {
+      cache.clear(i);
+    });
     this.setState({
       assetObj: currency?.assetObj || {},
       deptObj,
@@ -296,7 +304,6 @@ class Photovoltaic extends React.Component {
       res = {};
 
     this.currentPage = pageSize;
-    this.props.setChoice && this.props.setChoice(false);
     // 加载更多数据
     if (activeParts?.code === 'E02L1') {
       res = await currency.getDeptZuChuanData({
@@ -324,10 +331,11 @@ class Photovoltaic extends React.Component {
     this.setState(
       {
         isScrollLoading: false,
+        isChoice: true,
         deptNumList: [].concat([...deptNumList], res?.deptShowNumList || []),
       },
       () => {
-        cache.clearAll();
+        cache.clear(deptNumList?.length - 1, 0);
         this.props.setChoice && this.props.setChoice(true);
       },
     );
@@ -475,7 +483,9 @@ class Photovoltaic extends React.Component {
                             handelTab={this.handleTab.bind(this)}
                             isShowFloat={true}
                             singelShow={selectAsset}
-                            popupContainer={document.getElementById('photovoltaicList')}
+                            popupContainer={document.getElementById(
+                              'centralizedControlPhotovoltaic',
+                            )}
                           />
                         </Fragment>
                       );
@@ -499,7 +509,7 @@ class Photovoltaic extends React.Component {
               handelTab={this.handleTab.bind(this)}
               isShowFloat={true}
               singelShow={selectAsset}
-              popupContainer={document.getElementById('photovoltaicList')}
+              popupContainer={document.getElementById('centralizedControlPhotovoltaic')}
             />
           </Fragment>
         );
@@ -623,9 +633,11 @@ class Photovoltaic extends React.Component {
             onScroll={(obj) => {
               if (this.currentPage >= Math.ceil(sizeCount / this.size) || isScrollLoading) return;
               if (obj?.scrollTop + obj?.clientHeight >= obj?.scrollHeight) {
+                this.props.setChoice && this.props.setChoice(false);
                 this.setState(
                   {
                     isScrollLoading: true,
+                    isChoice: false,
                   },
                   () => {
                     this.loadMoreRows();
@@ -642,7 +654,7 @@ class Photovoltaic extends React.Component {
   render() {
     const { size = {} } = this.state;
     return (
-      <div className={styles.photovoltaic}>
+      <div className={styles.photovoltaic} id={'centralizedControlPhotovoltaic'}>
         {this.renderStatus()}
         <div
           ref={this.photovoltaicListRef}

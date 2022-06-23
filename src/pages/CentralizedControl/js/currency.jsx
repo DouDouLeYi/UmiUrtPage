@@ -134,6 +134,8 @@ class Currency {
     }
     this.filterCriteriaObj = {
       stateList: rest?.stateList || [],
+      menuCode: rest?.menuCode || '',
+      thirdClassList: rest?.thirdClassList || [],
     };
     let res = await getMatrixData({ ...rest }),
       deptList = [],
@@ -150,7 +152,7 @@ class Currency {
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
 
-  setInitData = (res = {}, keyList = [], isMqtt = false) => {
+  setInitData = (res = {}, keyList = [], isMqtt = false, statusList = []) => {
     let deptList = [];
     res?.dataList?.forEach((d) => {
       const { deptDataList = [], deptTotalValue = [], ...rest } = d;
@@ -162,8 +164,13 @@ class Currency {
       deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
       deptDataList?.forEach((s) => {
         const { deviceData = {}, ...assetRest } = s;
-        const { assetNum = '', jiDianXianLu = '', jiDianXianLuDesc = '', eventInfo = [] } =
-          deviceData || {};
+        const {
+          assetNum = '',
+          jiDianXianLu = '',
+          jiDianXianLuDesc = '',
+          eventInfo = [],
+          manageStatus = '',
+        } = deviceData || {};
         // 求所有事件↓↓↓↓↓↓↓↓↓↓
         let eventObj = {};
         Object.values(this.controlBoothObj || {})?.forEach((con) => {
@@ -207,7 +214,8 @@ class Currency {
             deptName: d?.deptName || '',
             deptNum: d?.deptNum || '',
           }; // isActive: 0 未选中    1 正常    2 选中
-        if (!obj?.includes(assetNum)) obj.push(assetNum || '');
+        if (!obj?.includes(assetNum) && (!statusList?.length || statusList?.includes(manageStatus)))
+          obj.push(assetNum || '');
         // 计算总值↓↓↓↓↓↓↓↓↓↓
         let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
         keyList?.forEach((k) => {
@@ -458,8 +466,55 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       break;
     case 'assetMessage': // 其他状态信息
       res?.forEach(async (n) => {
-        const { assetNum = '', deptNum = '', label = '', value = '' } = n || {};
+        const { assetNum = '', deptNum = '', label = '', value = '', thirdClass = '' } = n || {};
         const msgAssetObj = this.assetObj[assetNum];
+        // 推送的状态并且是我当前选中的类型
+
+        if (
+          label === 'manageStatus' &&
+          this.filterCriteriaObj?.thirdClassList?.includes(thirdClass)
+        ) {
+          // console.log(msgAssetObj, n, 2)
+          // 如果没改找到该设备并且是我选中的状态就请求接口
+          if (
+            !msgAssetObj &&
+            (this.filterCriteriaObj?.stateList?.includes(value) ||
+              !this.filterCriteriaObj?.stateList?.length)
+          ) {
+            let res = await getMatrixData({
+              deptNumList: [deptNum],
+              menuCode: this.filterCriteriaObj?.menuCode || '',
+              modularCode: 'assetMatrix',
+              thirdClassList: [...(this.filterCriteriaObj?.thirdClassList || [])],
+              size: 1,
+              currentPage: 1,
+            });
+            if (res?.statusCode === HttpCode.SUCCESS) {
+              this.setInitData(
+                res,
+                deptJDXLCountKeys,
+                false,
+                this.filterCriteriaObj?.stateList || [],
+              );
+            }
+            // 请求接口
+          } else if (msgAssetObj) {
+            // 如果推送的状态不是我选中的状态，那就从新筛选一遍
+            if (
+              this.filterCriteriaObj?.stateList?.length &&
+              !this.filterCriteriaObj?.stateList?.includes(value)
+            ) {
+              this.deptObj[deptNum].children = this.deptObj[deptNum]?.children?.filter(
+                (dc) => dc !== assetNum,
+              );
+            } else if (this.filterCriteriaObj.stateList?.includes(value)) {
+              if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
+              // 如果是我选中的状态并且children里不存在就添加
+              this.deptObj[deptNum].children.push(assetNum);
+              this.assetObj[assetNum].statusDesc = n?.description || '';
+            }
+          }
+        }
         if (assetNum && msgAssetObj) {
           if (
             msgAssetObj?.jiDianXianLu &&
@@ -471,30 +526,6 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
             this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum +=
               Number(value || 0) /
               this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
-          }
-          if (label === 'manageStatus') {
-            if (!msgAssetObj) {
-              // console.log(n, 1)
-              let res = await getMatrixData({});
-              if (res?.statusCode === HttpCode.SUCCESS) {
-                this.setInitData(res, deptJDXLCountKeys);
-              }
-              // 请求接口
-            } else {
-              if (
-                this.filterCriteriaObj?.stateList?.length &&
-                !this.filterCriteriaObj?.stateList?.includes(value)
-              ) {
-                this.deptObj[deptNum].children = this.deptObj[deptNum].children?.filter(
-                  (dc) => dc !== assetNum,
-                );
-              } else if (this.filterCriteriaObj.stateList?.includes(value)) {
-                // console.log(this.deptObj[deptNum].children, assetNum)
-                if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
-                this.deptObj[deptNum].children.push(assetNum);
-              }
-            }
-            this.assetObj[assetNum].statusDesc = n?.description || '';
           }
           this.assetObj[assetNum][label] = value || '';
         } else if (deptNum && this.deptObj[deptNum]) {
@@ -542,6 +573,7 @@ Currency.prototype.destroy = function () {
   this.activeControlInfo = {}; // 选中的控制台数据
   this.defaultActiveControlInfo = {};
   this.jiDianXianLu = [];
+  this.filterCriteriaObj = {}; // 筛选条件
 
   clearTimeout(this.times);
   this.times = null;

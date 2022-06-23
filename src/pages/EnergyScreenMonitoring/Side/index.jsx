@@ -106,7 +106,7 @@ const RightSidebar = forwardRef(
           if (checkDeptList.includes(_d?.deptNum)) {
             _.map(_d?.dataList || [], (_l) => {
               const { alertClassify = '', id = '', confirmed } = _l,
-                classifyList = ['异常', '事故'],
+                classifyList = ['故障'],
                 isConfirmed = Number(confirmed);
               if (!isConfirmed && classifyList.includes(alertClassify)) {
                 obj[id] = { ..._l };

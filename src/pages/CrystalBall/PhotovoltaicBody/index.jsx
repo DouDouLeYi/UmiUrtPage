@@ -362,7 +362,7 @@ class PhotovoltaicBody extends React.Component {
                     node.fillColor = ELECTRICITY_COLOR[ELECTRICITY_COLOR.length - 1];
                   } else {
                     node.fillColor =
-                      ELECTRICITY_COLOR[Math.floor(electricCurrent / 100)] ?? ELECTRICITY_COLOR[0];
+                      ELECTRICITY_COLOR[Math.floor(electricCurrent / 2)] ?? ELECTRICITY_COLOR[0];
                   }
                   break;
                 case 'fault':
@@ -707,7 +707,7 @@ class PhotovoltaicBody extends React.Component {
     const { newBgImgInfo } = this.state;
     const { menuDefault = '', localtionImg = '' } = this.props.data;
     const sendParams = {
-      deptId: menuDefault,
+      deptNum: menuDefault,
       width: this._lastNode.width,
       height: this._lastNode.height,
       x: this._lastNode.x,

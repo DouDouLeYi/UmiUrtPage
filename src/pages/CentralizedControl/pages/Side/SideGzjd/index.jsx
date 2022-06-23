@@ -101,7 +101,7 @@ const SideGzgz = forwardRef((props = {}) => {
       deptNums: [...Object.keys(selectDeptObj || {})],
       menuCode: menuCode || '',
     });
-    if (response.statusCode === HttpCode.SUCCESS) {
+    if (response?.statusCode === HttpCode.SUCCESS) {
       state.planObj = response?.data || {};
     }
     state.spinLoading = false;

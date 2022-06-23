@@ -132,6 +132,8 @@ export default class Pdf_bar_column extends Component {
       <div style={{ height: '100%', position: 'relative', width: '100%' }}>
         <ReactEcharts
           option={this.getOption()}
+          notMerge={true}
+          lazyUpdate={true}
           style={{
             height: '100%',
           }}

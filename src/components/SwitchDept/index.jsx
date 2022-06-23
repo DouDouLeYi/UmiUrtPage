@@ -231,7 +231,7 @@ const SwitchDept = forwardRef((props, ref) => {
                 deptList.filter((_d) => _d?.deptNum !== 'all'),
               );
             }
-            upDataPage(deptInfo, _deptList);
+            upDataPage(deptInfo, deptList);
           } else {
             const _deptInfo = Object.values(projectData)[0];
             let _deptAll = { ...deptAll, disPlay: '' };

@@ -54,6 +54,7 @@ export default function ToolTipHoc(WarpComComponent, styles) {
           <Tooltip
             title={titleRender()} //浮窗展示内容 未选中状态不允许展示弹窗
             color={color} //背景色
+            mouseEnterDelay={0.3}
             overlayClassName={style.overtooltip} //类名显示
             getPopupContainer={(triggerNode) =>
               popupContainer ? popupContainer : triggerNode.parentNode
