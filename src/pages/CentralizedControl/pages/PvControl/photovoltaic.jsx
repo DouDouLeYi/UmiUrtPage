@@ -130,15 +130,20 @@ class Photovoltaic extends React.Component {
     const { deptObj = {}, deptNumList = [] } = this.state;
     let newDeptObj = await this.setDeptObj();
 
-    Object.keys(newDeptObj)?.forEach((k) => {
-      if (_.isEqual(newDeptObj[k]?.children, deptObj[k]?.children)) {
-        cache.clear(deptNumList?.indexOf(k));
-      }
-    });
     this.setState({
       assetObj: currency?.assetObj || {},
       deptObj: newDeptObj,
     });
+    if (this.vlistTime) return;
+    this.vlistTime = setTimeout(() => {
+      Object.keys(newDeptObj)?.forEach((k) => {
+        if (newDeptObj[k]?.children?.length !== deptObj[k]?.children?.length) {
+          cache.clear(deptNumList?.indexOf(k));
+        }
+      });
+      clearTimeout(this.vlistTime);
+      this.vlistTime = null;
+    }, 1000);
   };
 
   onInit = () => {

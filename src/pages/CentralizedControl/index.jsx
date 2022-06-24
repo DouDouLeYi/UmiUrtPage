@@ -61,9 +61,20 @@ class CentralizedControl extends TCentralizedControlBasePage {
     );
     this._onInit(
       async () => {
-        this.getAlertList();
-        await this.initData();
-        this.monitorMqttChange();
+        const { selectDeptObj = {} } = this.state;
+        let hisDeptNum = this.props.history?.location?.query?.qid || '',
+          newSelectDeptObj = _.cloneDeep(selectDeptObj);
+        if (hisDeptNum) newSelectDeptObj = { [hisDeptNum]: selectDeptObj[hisDeptNum] || {} };
+        this.setState(
+          {
+            selectDeptObj: newSelectDeptObj,
+          },
+          async () => {
+            this.getAlertList();
+            await this.initData();
+            this.monitorMqttChange();
+          },
+        );
       },
       {
         optionPageInfo: {

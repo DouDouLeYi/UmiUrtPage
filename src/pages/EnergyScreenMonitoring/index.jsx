@@ -71,6 +71,8 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   componentDidMount() {
+    let hisDeptNum = this.props.history?.location?.query?.qid || '';
+    if (hisDeptNum) this.handleOptionPageType({ type: 'MatrixView', deptNum: hisDeptNum });
     mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
