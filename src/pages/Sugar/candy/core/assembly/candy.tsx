@@ -381,7 +381,7 @@ export default [
               span: 12,
               otherAttribute: {
                 placeholder: '请选择设备属性',
-                rules: [{ required: true, message: '请选择关联组件' }],
+                rules: [{ required: true, message: '请选择设备属性' }],
                 emitId: 'radio_link_emitid',
                 hiddenValue: 1,
                 hiddeName: 'device',

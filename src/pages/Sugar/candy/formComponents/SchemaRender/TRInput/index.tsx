@@ -8,6 +8,7 @@ import { config } from '@/pages/Sugar/helper';
 import { CaretDownOutlined, FormOutlined } from '#/utils/antdIcons';
 import emitter from '#/utils/events.js';
 import _ from 'lodash';
+import message from '#/components/Message';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -110,7 +111,8 @@ const TRInput = (props: Iprops) => {
   };
   const delayGetAssetData = async (emitId, data) => {
     if (props?.otherParams?.delayGetAssetDataModal?.emitId === emitId) {
-      if (!data.properties) return props.form.validateFields([props.id]);
+      if (!data.properties) return message.error('请选择关联组件');
+      //  return props.form.validateFields([props.id]);
       const responseParams = {
         deptNum: '',
         tableId: 27,

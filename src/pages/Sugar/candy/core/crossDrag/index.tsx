@@ -18,9 +18,7 @@ import {
   _getInformation,
   _getUnitValueList,
 } from './helper';
-import Message from '#/components/Message';
 import { history } from 'umi';
-import tMessage from '#/components/Message/index.jsx';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import message from '#/components/Message';
 
@@ -65,7 +63,7 @@ async function resolveDrop(
   let obj = {};
   const cItem = config.globalData[id];
   if (cItem) {
-    return Message.warning('只能存在一个切换选择器');
+    return message.warning('只能存在一个切换选择器');
   }
   if (attributeList.length > 0) {
     // @ts-ignore
@@ -170,7 +168,7 @@ export const containerDragResolve = () => {
           resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
         } else {
           if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
-            return tMessage.error('改组件不能作为组合组件使用');
+            return message.error('改组件不能作为组合组件使用');
           //@ts-ignore
           if (deepClone(currentDrag)?.pens) {
             resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
