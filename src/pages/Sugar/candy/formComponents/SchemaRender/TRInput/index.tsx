@@ -49,23 +49,14 @@ const TRInput = (props: Iprops) => {
         break;
     }
   };
-  // 出发表单验证
-  const _validateFields = () => {
-    const properties = props.form.getFieldValue(
-      props?.otherParams?.rightButton?.formId ?? props.id,
-    );
-    if (properties) {
-      delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
-    } else {
-      props.form.validateFields([props.id]);
-    }
-  };
   const onShowModal = async () => {
     if (otherParams.delayGetAssetDataModal) {
-      _validateFields();
+      const properties = props.form.getFieldValue(
+        props?.otherParams?.rightButton?.formId ?? props.id,
+      );
+      delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
     }
     if (otherParams?.showModal?.modalProps === undefined) return;
-    // if()
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);
     if (res.index === 1) {
@@ -119,6 +110,7 @@ const TRInput = (props: Iprops) => {
   };
   const delayGetAssetData = async (emitId, data) => {
     if (props?.otherParams?.delayGetAssetDataModal?.emitId === emitId) {
+      if (!data.properties) return props.form.validateFields([props.id]);
       const responseParams = {
         deptNum: '',
         tableId: 27,
