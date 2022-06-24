@@ -1,12 +1,12 @@
 import { Button, Table, Typography } from 'antd';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
-import styles from '../index.less';
-import { useEffect } from 'react';
+import { useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useTRState } from '#/utils/trHooks';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
+import styles from '../index.less';
 
-function index(props) {
+const DataStatistics = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
     loading: false,
     dataList: [],
@@ -69,11 +69,11 @@ function index(props) {
     },
   ];
 
-  const onFetch = async () => {
+  const onFetch = async (params = {}) => {
     setState({
       loading: true,
     });
-    const ret = await getTableData();
+    const ret = await getTableData(params);
     if (ret?.statusCode === HttpCode.SUCCESS) {
       setState({
         loading: false,
@@ -94,11 +94,26 @@ function index(props) {
       <Button
         type="link"
         className={styles.exportButton}
-        icon={<img style={{ marginRight: 8 }} src={exportIcon} width={12} height={12} />}
+        icon={
+          <img
+            style={{ marginRight: 8, verticalAlign: 'baseline' }}
+            src={exportIcon}
+            width={12}
+            height={12}
+          />
+        }
       >
         导出
       </Button>
     </div>
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      onFetch,
+    }),
+    [],
   );
 
   useEffect(() => {
@@ -113,7 +128,7 @@ function index(props) {
         className={styles.datatable}
         columns={columns}
         dataSource={state.dataList}
-        pagination={{ pageSize: 12 }}
+        pagination={{ pageSize: 11 }}
         scroll={{ x: 'max-content' }}
         summary={(pageData) => {
           let totalBorrow = 0;
@@ -159,6 +174,6 @@ function index(props) {
       />
     </>
   );
-}
+});
 
-export default index;
+export default DataStatistics;

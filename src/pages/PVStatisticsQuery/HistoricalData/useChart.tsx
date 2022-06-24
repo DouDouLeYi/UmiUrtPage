@@ -1,0 +1,44 @@
+import { Table } from 'antd';
+import { useEffect } from 'react';
+import { useTRState } from '#/utils/trHooks';
+import { getTableData } from '@/services/pVStatisticsQuery';
+import { HttpCode } from '#/utils/contacts';
+import styles from './index.less';
+
+export default function useChart() {
+  const [state, setState] = useTRState({
+    loading: false,
+    dataList: [],
+    errorMessage: '',
+  });
+
+  const onFetch = async (params = {}) => {
+    setState({
+      loading: true,
+    });
+    const ret = await getTableData(params);
+    if (ret?.statusCode === HttpCode.SUCCESS) {
+      setState({
+        loading: false,
+        dataList: ret.dataList,
+        errorMessage: '',
+      });
+    } else {
+      setState({
+        loading: false,
+        errorMessage: ret?.message ?? '获取数据失败',
+      });
+    }
+  };
+
+  useEffect(() => {
+    onFetch();
+  }, []);
+
+  const UseChart = () => <>UseChart</>;
+
+  return {
+    UseChart,
+    onFetch,
+  };
+}

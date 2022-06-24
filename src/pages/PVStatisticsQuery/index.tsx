@@ -1,6 +1,6 @@
 import { FilterSilder, useHeader } from './components';
 import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState } from '#/utils/trHooks';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
@@ -23,12 +23,17 @@ function index(props: any) {
     },
   });
   const { fold, Header } = useHeader();
+  const dataStatistics = useRef<any>(null);
 
   const onFetch = async () => {
     setState({
       loading: true,
     });
-    const ret = await pVStatisticsQuery(state.filterObj);
+    const ret = await pVStatisticsQuery({
+      ...state.filterObj,
+      startTime: moment(state.filterObj.startTime).format('YYYY-MM-DD HH:mm:ss'),
+      endTime: moment(state.filterObj.endTime).format('YYYY-MM-DD HH:mm:ss'),
+    });
     if (ret?.statusCode === HttpCode.SUCCESS) {
       setState({
         loading: false,
@@ -52,7 +57,20 @@ function index(props: any) {
     });
   };
 
-  const onSearch = () => {};
+  const onSearch = (filterObj: any) => {
+    dataStatistics.current?.onFetch(filterObj);
+  };
+
+  const onReset = () => {
+    const resetData = {
+      totalObj: '集团',
+      totalTimeType: 'totalTime',
+      startTime: moment(),
+      endTime: moment().add(1, 'hours'),
+    };
+    onChangeFilter(resetData);
+    dataStatistics.current?.onFetch(resetData);
+  };
 
   useEffect(() => {
     onFetch();
@@ -66,6 +84,7 @@ function index(props: any) {
     <div className={styles.container}>
       <FilterSilder
         onSearch={onSearch}
+        onReset={onReset}
         filterObj={state.filterObj}
         treeData={state.treeData}
         onChangeFilter={onChangeFilter}
@@ -75,7 +94,7 @@ function index(props: any) {
       />
       <div className={cls(styles.right, fold && styles.fold)}>
         {props.route?.path === '/pvStatisticsQuery/dataStatistics' && (
-          <DataStatistics filterObj={state.filterObj} />
+          <DataStatistics ref={dataStatistics} />
         )}
         {props.route?.path === '/pvStatisticsQuery/historicalData' && (
           <HistoricalData filterObj={state.filterObj} />

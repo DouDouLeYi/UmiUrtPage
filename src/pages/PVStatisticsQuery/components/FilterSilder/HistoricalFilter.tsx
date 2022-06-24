@@ -6,7 +6,7 @@ import type { Moment } from 'moment';
 import styles from '../../index.less';
 
 const { RangePicker } = DatePicker;
-const AnyRangePicker = RangePicker as any;
+const AnyDatePicker: any = DatePicker;
 
 export default function HistoricalFilter(props) {
   const { filterObj, onChangeFilter } = props;
@@ -49,7 +49,7 @@ export default function HistoricalFilter(props) {
         </Radio.Group>
       </div>
       <div className={styles.filterCriteria}>
-        <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} showTime />
+        <AnyDatePicker onChange={onTimeChange} style={{ width: '100%' }} showTime />
       </div>
     </div>
   );

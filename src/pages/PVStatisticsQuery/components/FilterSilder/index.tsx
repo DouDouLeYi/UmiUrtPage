@@ -11,12 +11,12 @@ import {
   FileTextOutlined,
   SearchOutlined,
 } from '#/utils/antdIcons';
-import addComponent from '../../Model';
+import addComponent from '../Model';
 import useTemplateModalTitle from '@/assets/img/pVStatisticsQuery/useTemplateModalTitle.png';
 import saveTemplateModalTitleIcon from '@/assets/img/pVStatisticsQuery/saveTemplateModalTitleIcon.png';
 import { debounce } from 'lodash';
 import type { ReactNode } from 'react';
-import { useCallback } from 'react';
+import { useMemo } from 'react';
 import { HttpCode } from '#/utils/contacts';
 import DataFilter from './DataFilter';
 import HistoricalFilter from './HistoricalFilter';
@@ -27,14 +27,24 @@ interface FilterSilderProps {
   filterObj: Record<string, any>;
   onChangeFilter: (val: any) => void;
   treeData: any[];
-  onSearch: () => void;
+  onSearch: (filterObj: any) => void;
+  onReset: () => void;
   path: string;
   fold: boolean;
   Header: ReactNode;
 }
 
 export default function FilterSilder(props: FilterSilderProps) {
-  const { fold, Header, path, filterObj, onChangeFilter, treeData, onSearch = () => {} } = props;
+  const {
+    fold,
+    Header,
+    path,
+    filterObj,
+    onChangeFilter,
+    treeData,
+    onSearch = () => {},
+    onReset = () => {},
+  } = props;
 
   const showUseTemplateModal = async () => {
     const res: any = await addComponent.show({
@@ -48,7 +58,9 @@ export default function FilterSilder(props: FilterSilderProps) {
     });
     // console.log(res);
     if (res.index === 1) {
+      const close = message.loading('使用中...');
       const data = await useTemplate({ selectedRowKeys: res.data });
+      close();
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success(data.message || '使用模板成功');
       } else {
@@ -82,7 +94,9 @@ export default function FilterSilder(props: FilterSilderProps) {
 
   const onSelect = (selectedKeys: any) => {};
 
-  const onSerchDebounce = useCallback(debounce(onSearch), []);
+  const onSerchDebounce = useMemo(() => debounce(onSearch), []);
+
+  const onResetDebounce = useMemo(() => debounce(onReset), []);
 
   return (
     <div
@@ -165,8 +179,12 @@ export default function FilterSilder(props: FilterSilderProps) {
           </Button>
         </div>
         <div>
-          <Button>重置</Button>
-          <Button type="primary" onClick={onSerchDebounce} style={{ marginLeft: 10 }}>
+          <Button onClick={() => onResetDebounce()}>重置</Button>
+          <Button
+            type="primary"
+            onClick={() => onSerchDebounce(filterObj)}
+            style={{ marginLeft: 10 }}
+          >
             查询
           </Button>
         </div>

@@ -4,9 +4,11 @@ import { Radio, DatePicker } from 'antd';
 import { useStaticState } from '#/utils/trHooks';
 import type { Moment } from 'moment';
 import styles from '../../index.less';
+import moment from 'moment';
 
 const { RangePicker } = DatePicker;
-const AnyRangePicker = RangePicker as any;
+const AnyDatePicker: any = DatePicker;
+const AnyRangePicker: any = RangePicker;
 
 export default function DataFilter(props) {
   const { filterObj, onChangeFilter } = props;
@@ -28,11 +30,18 @@ export default function DataFilter(props) {
     ],
   });
 
-  const onTimeChange = (dates: Moment[]) => {
-    onChangeFilter({
-      startTime: dates?.[0],
-      endTime: dates?.[1],
-    });
+  const onTimeChange = (dates: Moment[] | Moment) => {
+    if (Array.isArray(dates)) {
+      onChangeFilter({
+        startTime: dates?.[0],
+        endTime: dates?.[1],
+      });
+    } else {
+      onChangeFilter({
+        startTime: dates,
+        endTime: moment(dates).add(1, filterObj.totalTimeType),
+      });
+    }
   };
 
   return (
@@ -75,21 +84,15 @@ export default function DataFilter(props) {
           })}
         </Radio.Group>
       </div>
-      <div className={styles.filterCriteria}>
+      <div className={cls(styles.filterCriteria, styles.filterCriteriaTime)}>
         {filterObj.totalTimeType === 'totalTime' && (
           <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} showTime />
         )}
-        {filterObj.totalTimeType === 'year' && (
-          <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-        )}
-        {filterObj.totalTimeType === 'month' && (
-          <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
-        )}
-        {filterObj.totalTimeType === 'day' && (
-          <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
+        {['year', 'month', 'day'].includes(filterObj.totalTimeType) && (
+          <AnyDatePicker onChange={onTimeChange} picker={filterObj.totalTimeType} />
         )}
         {filterObj.totalTimeType === 'hours' && (
-          <AnyRangePicker onChange={onTimeChange} style={{ width: '100%' }} />
+          <AnyDatePicker onChange={onTimeChange} picker={'time'} />
         )}
       </div>
     </div>
