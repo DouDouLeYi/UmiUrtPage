@@ -450,12 +450,13 @@ const resolveCandyDrop = async (
     }
     let text = item.data.text;
     if (item?.data?.staticParams?.markerText) {
-      text =
+      text = `${
         obj?.[
           item.data?.staticParams?.markerText?.valueObj?.[
             obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
           ].label ?? ''
-        ] ?? item?.data.text;
+        ] ?? item?.data.text
+      } - ${obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? ''}`;
     }
     const trPen = deepClone({
       ..._.omit(item.data),

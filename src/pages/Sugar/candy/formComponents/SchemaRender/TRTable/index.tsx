@@ -17,8 +17,9 @@ import { ImgComp as TRImg } from '../TRImg';
 import { TreeSelectComp as TRTreeSelect } from '../TRTreeSelect';
 import TRButton from '../TRButton';
 import BaseComponent from '../BaseComponent';
-import { config } from '@/pages/Sugar/helper';
+import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
+import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
@@ -40,7 +41,6 @@ interface RecordType {
     code: string;
     otherAttribute: object;
     name: string;
-    optionsProps: object;
     options: any[];
   };
   rowIndex: number;
@@ -82,10 +82,25 @@ const TRTable = (props: PropsType) => {
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
-    const deepPens = deepClone(pens)?.filter(
+    let deepPens: AssemblyItemProps[] = [];
+    if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(config.operationType)) {
       //@ts-ignore
-      (item) => (!(item?.noPrimitives ?? false) && item?.data?.isLedger) ?? false,
-    );
+      deepPens = deepClone(pens)?.filter(
+        //@ts-ignore
+        (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
+      );
+    } else {
+      const actionPens = config.getTopology()?.store?.active ?? [];
+      //@ts-ignore
+      deepPens = deepClone(pens)?.filter((item) => {
+        return (
+          //@ts-ignore
+          ((!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false) &&
+          //@ts-ignore
+          (actionPens?.[0] ?? {})?.data?.relId === item?.data?.rid
+        );
+      });
+    }
     setDataList(deepPens);
     switch (response.staticParams.handleFunction) {
       case 'description':

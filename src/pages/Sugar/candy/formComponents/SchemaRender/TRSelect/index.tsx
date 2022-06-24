@@ -7,9 +7,10 @@ import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
-const { Option } = Select;
 import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
+
+const Option = Select.Option;
 
 interface TRSelectType extends Iprops {
   options?: optionsType[];
@@ -19,8 +20,8 @@ interface TRSelectType extends Iprops {
   onChange?: Function;
   size?: SizeType;
   placeholder?: string;
-  optionsProps?: propsType;
   id: string;
+  callbackResetFields: Function;
 }
 interface optionsType {
   value: string;
@@ -33,11 +34,7 @@ interface responseType {
   disKey?: Record<string, any>;
   getGlobal: boolean;
   staticOption?: Record<string, any>[];
-}
-
-interface propsType {
-  label: string;
-  value: string;
+  echoResetFields: Record<string, any>;
 }
 export const SelectComp: React.FC<TRSelectType> = (props) => {
   const {
@@ -49,6 +46,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       disKey: {},
       getGlobal: false,
       staticOption: [],
+      echoResetFields: {},
     },
     optionsField = { cValue: 'value', cLabel: 'label' },
     otherAttribute = {},
@@ -56,7 +54,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     onChange,
     placeholder,
     label = '',
-    optionsProps,
   } = props;
   const [selectData, setSelectData] = useState<optionsType[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -83,20 +80,34 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
 
   const onFetchStation = async () => {
     setLoading(true);
+    let dataLsit: Record<string, any>[] = [];
     const res = await getSelectOptionsApi(response.dicUrl, response.dicMethod, {
       ...response.otherParams,
     });
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setSelectData([
+      dataLsit = [
         ...(response?.staticOption ?? []),
         ...(res?.[response?.disKey?.key] ?? res?.list ?? []),
-      ]);
+      ];
+      //@ts-ignore
+      setSelectData(dataLsit);
     } else {
       Message.error(res?.message ?? '系统异常');
+      dataLsit = response?.staticOption ?? [];
       //@ts-ignore
-      setSelectData(response?.staticOption ?? []);
+      setSelectData(dataLsit);
     }
+    // if (response?.echoResetFields?.formIds && !_.isEmpty(dataLsit)) {
+    //   const findData = dataLsit.find(
+    //     (item) =>
+    //       item[optionsField.cValue] ===
+    //       props.form.getFieldValue(response?.echoResetFields?.formIds),
+    //   );
+    //   if (!findData) {
+    //     props.form.resetFields(response?.echoResetFields?.resetFields ?? []);
+    //   }
+    // }
   };
 
   const _handleChange = (value, option) => {
@@ -107,6 +118,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       });
     }
   };
+
   if (loading && (otherAttribute?.overload ?? false)) {
     return (
       <Select
@@ -118,6 +130,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       />
     );
   }
+
   return (
     <div className={isView ? styles.dis_select : null}>
       <Select
@@ -135,13 +148,14 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         loading={loading}
       >
         {selectData.map((item) => {
+          // value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
           return (
             <Option
-              value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-              key={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
-              label={optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+              value={item[optionsField?.cValue ?? 'value']}
+              key={item[optionsField?.cValue ?? 'value']}
+              label={item[optionsField?.cLabel ?? 'label']}
             >
-              {optionsProps?.label ? item[optionsProps.label] : item[optionsField.cLabel]}
+              {item[optionsField?.cLabel ?? 'label']}
             </Option>
           );
         })}
@@ -151,7 +165,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
 };
 
 // form 表单包裹组件
-const TRSelect = (props: Iprops) => {
+const TRSelect = (props: TRSelectType) => {
   return (
     <BaseComponent {...props}>
       <SelectComp {...props} />

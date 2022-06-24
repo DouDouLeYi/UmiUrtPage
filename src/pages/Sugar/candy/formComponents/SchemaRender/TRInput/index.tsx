@@ -49,8 +49,16 @@ const TRInput = (props: Iprops) => {
         break;
     }
   };
+  // 出发表单验证
+  const _validateFields = () => {
+    props.form.validateFields([props.id]);
+  };
   const onShowModal = async () => {
+    if (otherParams.delayGetAssetDataModal) {
+      _validateFields();
+    }
     if (otherParams?.showModal?.modalProps === undefined) return;
+    // if()
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);
     if (res.index === 1) {
@@ -103,7 +111,7 @@ const TRInput = (props: Iprops) => {
     }
   };
   const delayGetAssetData = async (emitId, data) => {
-    if (props?.otherAttribute?.delayGetAssetDataModal?.emitId === emitId) {
+    if (props?.otherParams?.delayGetAssetDataModal?.emitId === emitId) {
       const responseParams = {
         deptNum: '',
         tableId: 27,
@@ -116,19 +124,17 @@ const TRInput = (props: Iprops) => {
         filterParam: { class_num: data.properties },
         extendParam: {},
       };
-      props?.otherAttribute?.delayGetAssetDataModal?.modal?.column?.forEach((item) => {
+      props?.otherParams?.delayGetAssetDataModal?.modal?.column?.forEach((item) => {
         if (item.id === 'ledgerField') {
           item.response.otherParams = responseParams;
         }
       });
       const { initialValue = {}, staticParams = {}, otherParams = {}, column = [] } =
-        props?.otherAttribute?.delayGetAssetDataModal?.modal ?? {};
+        props?.otherParams?.delayGetAssetDataModal?.modal ?? {};
       const initialValueModal = {
         ...initialValue,
         ...(_.pickBy(
-          props.form.getFieldsValue(
-            props?.otherAttribute?.delayGetAssetDataModal?.assignKeys ?? {},
-          ),
+          props.form.getFieldsValue(props?.otherParams?.delayGetAssetDataModal?.assignKeys ?? {}),
         ) ?? {}),
       };
       //@ts-ignore
@@ -147,7 +153,7 @@ const TRInput = (props: Iprops) => {
     const properties = props.form.getFieldValue(
       props?.otherParams?.rightButton?.formId ?? props.id,
     );
-    delayGetAssetData(props?.otherAttribute?.delayGetAssetDataModal?.emitId, { properties });
+    delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
   };
 
   return (

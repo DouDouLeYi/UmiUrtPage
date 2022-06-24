@@ -162,7 +162,6 @@ const delayGetAssetData = {
       id: 'ledgerField',
       span: 24,
       otherAttribute: {
-        placeholder: '-',
         rules: [{ required: true, message: '请选择设备属性' }],
         noColon: true,
         emitId: 'delay-getAsset-data-9527',
@@ -172,9 +171,9 @@ const delayGetAssetData = {
         },
         overload: true, // 加载过度
       },
-      optionsProps: {
-        label: 'attribute_name',
-        value: 'attribute',
+      optionsField: {
+        cLabel: 'attribute_name',
+        cValue: 'attribute',
       },
       response: {
         dicUrl: '/eam-ledger/init/initlistAsset',
@@ -235,6 +234,10 @@ const delayGetAssetData = {
             attribute_name: '出质保日期',
           },
         ],
+        echoResetFields: {
+          formIds: 'ledgerField',
+          resetFields: ['ledgerField', 'ledgerField_desc'],
+        },
       },
       defaultValue: true,
     },
@@ -255,14 +258,12 @@ export default [
             width: 160,
             height: 30,
           },
-          noPrimitives: true,
+          isTekstkesto: true, // 是否文本框
           name: '文本框',
           initialValue: {
             device: 1,
-            ledgerField: '', // 台账字段 （预留） 属性
-            ledgerField_desc: '', // 台账字段 （预留） 属性值
-            // attribute: 'description', // 台账字段 （预留） 属性
-            // ledgerField_desc: '设备名称', // 台账字段 （预留） 属性值
+            // ledgerField: '', // 台账字段 （预留） 属性
+            // ledgerField_desc: '', // 台账字段 （预留） 属性值
           },
           staticParams: {
             markerText: {
@@ -275,6 +276,7 @@ export default [
                   label: 'linkedDevice',
                 },
               },
+              rightLbel: 'ledgerField_desc',
             },
           },
           attributeList: [
@@ -379,18 +381,13 @@ export default [
               span: 12,
               otherAttribute: {
                 placeholder: '请选择设备属性',
-                rules: [{ required: true, message: '请选择设备属性' }],
+                rules: [{ required: true, message: '请选择关联组件' }],
                 emitId: 'radio_link_emitid',
                 hiddenValue: 1,
                 hiddeName: 'device',
                 readOnly: true,
                 noColon: true,
                 // bordered: false,
-                delayGetAssetDataModal: {
-                  modal: delayGetAssetData,
-                  emitId: 'delay-getAsset-data-9527',
-                  assignKeys: ['ledgerField', 'ledgerField_desc'],
-                },
                 suffixObj: {
                   icon: 'FormOutlined',
                   styles: {
@@ -399,6 +396,11 @@ export default [
                 },
               },
               otherParams: {
+                delayGetAssetDataModal: {
+                  modal: delayGetAssetData,
+                  emitId: 'delay-getAsset-data-9527',
+                  assignKeys: ['ledgerField', 'ledgerField_desc'],
+                },
                 rightButton: {
                   showValue: true,
                   formId: 'properties',

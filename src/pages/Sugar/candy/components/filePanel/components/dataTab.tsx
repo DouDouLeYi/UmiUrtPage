@@ -74,12 +74,13 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
       let text = activePen?.text ?? '';
       if (activePen?.staticParams?.markerText) {
-        text =
+        text = `${
           res.data?.[
             activePen?.staticParams?.markerText?.valueObj?.[
-              res.data?.[activePen?.staticParams?.markerText?.label ?? ''] ?? ''
+              res.data?.[activePen.staticParams?.markerText?.label ?? ''] ?? ''
             ].label ?? ''
-          ] ?? activePen.text;
+          ] ?? activePen.text
+        } - ${res.data?.[activePen.staticParams?.markerText?.rightLbel] ?? ''}`;
       }
       props.config.getTopology()?.setValue({
         id: activePen.id,
