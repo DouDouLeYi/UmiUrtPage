@@ -191,7 +191,15 @@ class ModSingel extends Component {
         break;
       default:
         return (
-          <div className={styles.listCenter_slide_name}>
+          <div
+            className={styles.listCenter_slide_name}
+            style={{
+              color:
+                obj?.label === 'assetName'
+                  ? `${STATUS_ENUM[val?.manageStatus || '']?.color || ''}`
+                  : '',
+            }}
+          >
             {obj?.label ? isEmpty(val[obj?.label] || '') : ''}
             {obj?.unitName ? <span>{obj?.unitName}</span> : null}
           </div>

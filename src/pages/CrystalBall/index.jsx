@@ -231,7 +231,7 @@ export default class CrystalBall extends controlMainBasePage {
         menuCode: 'PVMonitor',
       });
       let loadCureResponse = await getListLoadCurvesg({
-        deptNumList: [this.state.selectDept?.deptNum],
+        deptNumList: [menuDefault],
         modularCode: 'loadCurve',
         menuCode: this.props.menuCode || '',
       });
