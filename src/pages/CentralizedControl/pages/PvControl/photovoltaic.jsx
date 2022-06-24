@@ -127,14 +127,17 @@ class Photovoltaic extends React.Component {
   };
 
   photovoltaicGetData = async () => {
-    let deptObj = await this.setDeptObj();
-    // TODO
-    Object.keys(deptObj)?.forEach((d, i) => {
-      cache.clear(i);
+    const { deptObj = {}, deptNumList = [] } = this.state;
+    let newDeptObj = await this.setDeptObj();
+
+    Object.keys(newDeptObj)?.forEach((k) => {
+      if (_.isEqual(newDeptObj[k]?.children, deptObj[k]?.children)) {
+        cache.clear(deptNumList?.indexOf(k));
+      }
     });
     this.setState({
       assetObj: currency?.assetObj || {},
-      deptObj,
+      deptObj: newDeptObj,
     });
   };
 
