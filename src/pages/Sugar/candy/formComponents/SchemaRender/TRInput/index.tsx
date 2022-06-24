@@ -51,7 +51,14 @@ const TRInput = (props: Iprops) => {
   };
   // 出发表单验证
   const _validateFields = () => {
-    props.form.validateFields([props.id]);
+    const properties = props.form.getFieldValue(
+      props?.otherParams?.rightButton?.formId ?? props.id,
+    );
+    if (properties) {
+      delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
+    } else {
+      props.form.validateFields([props.id]);
+    }
   };
   const onShowModal = async () => {
     if (otherParams.delayGetAssetDataModal) {
