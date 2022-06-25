@@ -179,6 +179,7 @@ export default class CrystalBall extends controlMainBasePage {
       });
     } else {
       CrystalBallData?.forEach((s) => {
+        if (s?.smaClass === 'E02L1' && !E02L1Count) ECount += 1;
         if (s?.smaClass === equipment) {
           if (dataStatusCountBody[s?.status]) dataStatusCountBody[s?.status] += 1;
           else dataStatusCountBody[s?.status] = 1;
