@@ -107,6 +107,17 @@ const customObj = {
           width: 100,
         },
         {
+          type: 'text',
+          name: '关联组件rid',
+          label: '关联组件rid',
+          code: 'relId',
+          id: 'relId',
+          otherAttribute: {
+            hidden: true,
+          },
+          width: 100,
+        },
+        {
           name: '操作',
           code: 'active',
           type: 'button',
@@ -331,12 +342,6 @@ export default [
                 readOnly: true,
                 hiddeName: 'device',
                 noColon: true,
-                // suffixObj: {
-                //   icon: 'CaretDownOutlined',
-                //   styles: {
-                //     color: '#ACB1C1',
-                //   },
-                // },
               },
               otherParams: {
                 showModal: {
@@ -450,8 +455,17 @@ export default [
               otherAttribute: {
                 hidden: true,
               },
-              otherParams: {},
-              defaultValue: true,
+            },
+            {
+              type: 'text',
+              name: '自带固定id',
+              label: '自带固定id',
+              code: 'sid',
+              id: 'sid',
+              otherAttribute: {
+                hidden: true,
+              },
+              width: 100,
             },
           ],
         },

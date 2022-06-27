@@ -92,7 +92,7 @@ export class UserConfig {
     drawingLineName: 'line',
     autoAnchor: true,
     fromArrow: '',
-    toArrow: 'triangleSolid',
+    toArrow: '',
   };
   public previewCanvasOptions: Options = {
     color: '#808080',

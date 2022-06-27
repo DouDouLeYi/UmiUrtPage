@@ -456,6 +456,9 @@ const resolveCandyDrop = async (
         ] ?? item?.data.text
       } - ${obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? ''}`;
     }
+    if (['UNIT'].includes(config?.operationType ?? '')) {
+      Object.assign(obj, { sid: s8() });
+    }
     const trPen = deepClone({
       ..._.omit(item.data),
       width: width * config.currentScale,

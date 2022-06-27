@@ -27,6 +27,7 @@ import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
+import Alert from '#/components/Alert';
 import { Popconfirm, Spin, Tooltip, Popover } from 'antd';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
@@ -93,6 +94,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     });
     // @ts-ignore
     const blob = toTRPng(config.topology); //toPng
+    // pLoading.dismiss();
     // return;
     const file = dataURLtoFile(blob, `${data?.memberName ?? '组件'}.png`);
     const formData = new window.FormData();
@@ -209,7 +211,10 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   const onCreateOrUpdateMember = async (parentId, member, type: 'add' | 'edit') => {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
-      return message.info(`该${MEMBER_TITLE?.[props.operationType] ?? '组件'}已处于编辑状态`);
+      const res = await Alert.show(
+        `当前${MEMBER_TITLE?.[props.operationType] ?? '组件'}将不被保存，继续执行此操作？`,
+      );
+      if (res.index === 0) return;
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     config.topology?.clear();
@@ -235,7 +240,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     return (
       <div className="image_popover">
         <div className="image_content">
-          <img className="image_content_img" src={imageUrlPrefix(member.fileId)} />
+          <img
+            className="image_content_img"
+            draggable="false"
+            src={imageUrlPrefix(member.fileId)}
+          />
         </div>
         <div className="image_content_name">{member.memberName}</div>
       </div>
@@ -362,6 +371,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                               {...(isEdit ? {} : dragEventResolve(member))}
                             >
                               <img
+                                draggable="false"
                                 className={styles.custom_tabPane_group_list_item_container_img_url}
                                 src={imageUrlPrefix(member.fileId)}
                               />
@@ -453,21 +463,21 @@ export default React.memo(PrimitivesOrUnitBasisBoard);
 function toTRPng(topology: Topology) {
   const rect = topology.getRect(topology.store.data.pens);
   const oldRect = deepClone(rect);
-  const p = formatPadding(0);
+  const p = formatPadding(10);
   // @ts-ignore
-  rect.x -= p[3];
+  oldRect.x -= p[3];
   // @ts-ignore
-  rect.y -= p[0];
+  oldRect.y -= p[0];
   // @ts-ignore
-  rect.width += p[3] + p[1];
+  oldRect.width += p[3] + p[1];
   // @ts-ignore
-  rect.height += p[0] + p[2];
-  calcExy(rect);
+  oldRect.height += p[0] + p[2];
+  // calcExy(oldRect);
   const canvas = document.createElement('canvas');
   // @ts-ignore
-  canvas.width = rect.width;
+  canvas.width = oldRect.width;
   // @ts-ignore
-  canvas.height = rect.height;
+  canvas.height = oldRect.height;
   const ctx = canvas.getContext('2d');
   // @ts-ignore
   ctx.textBaseline = 'middle'; // 默认垂直居中

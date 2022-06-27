@@ -258,7 +258,50 @@ export const drawPanel = [
   // },
 ];
 // -------------------- 单元、图元 -----------------
+const modulePositionData = [
+  {
+    title: '圆角 (0-1)',
+    type: 'inputNumber',
+    span: 12,
+    id: 'borderRadius',
+  },
+  {
+    title: '旋转 (°)',
+    type: 'inputNumber',
+    span: 12,
+    id: 'rotate',
+  },
+  {
+    title: '内边距-左',
+    type: 'inputNumber',
+    span: 12,
+    id: 'paddingLeft',
+  },
+  {
+    title: '内边距-右',
+    type: 'inputNumber',
+    span: 12,
+    id: 'paddingRight',
+  },
+  {
+    title: '内边距-上',
+    type: 'inputNumber',
+    span: 12,
+    id: 'paddingTop',
+  },
+  {
+    title: '内边距-下',
+    type: 'inputNumber',
+    span: 12,
+    id: 'paddingBottom',
+  },
+];
 export const modulePanel = [
+  {
+    title: '位置大小',
+    data: modulePositionData,
+    tips: ' 内边距：输入数字表示像素；输入%表示百分比 ',
+  },
   {
     title: '图片',
     data: iconData,
