@@ -191,12 +191,16 @@ const Side = () => {
 
   const renderSideHeader = (slide = {}) => {
     const { optionPageInfo = {} } = contextValue;
+    const newActiveProject =
+      projectList?.length > 1
+        ? { name: '风电', key: 'fd' }
+        : { name: projectList[0] || '', key: projectList[0] === '风电' ? 'fd' : 'gf' };
     return (
       <div className={styles.container_slide_header}>
         <div className={styles.csh_left}>
           <span>{slide?.title || ''}</span>
           {slide?.key === 'glqx' && projectList?.length > 1 ? (
-            <ProjectType projectChange={projectChange} activeProject={state.activeProject} />
+            <ProjectType projectChange={projectChange} activeProject={newActiveProject} />
           ) : null}
           {slide?.isAmap &&
           tDeptType === 'StationMonitor' &&
