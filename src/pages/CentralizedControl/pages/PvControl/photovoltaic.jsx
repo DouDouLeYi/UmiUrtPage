@@ -30,7 +30,7 @@ class Photovoltaic extends React.Component {
   resizeTime = null;
   constructor(props) {
     super(props);
-    const { menuCode = '', selectDeptObj = {}, sizeCount = 0 } = this.props;
+    const { menuCode = '', selectDeptObj = {}, sizeCount = 0, deptShowNumList = [] } = this.props;
     this.isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
     const partsData =
       Object.values(
@@ -50,7 +50,7 @@ class Photovoltaic extends React.Component {
       selectAsset: '',
       isChoice: props?.isChoice,
       isScrollLoading: false,
-      deptNumList: [...Object.keys(deptObj || {})],
+      deptNumList: [...(deptShowNumList || [])],
     };
     this._photovoltaicGetData = this.photovoltaicGetData.bind(this);
     this._onResize = this.onResize.bind(this);
