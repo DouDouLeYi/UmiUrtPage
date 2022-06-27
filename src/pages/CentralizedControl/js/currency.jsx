@@ -472,7 +472,8 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
 
         if (
           label === 'manageStatus' &&
-          this.filterCriteriaObj?.thirdClassList?.includes(thirdClass)
+          this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
+          this.filterCriteriaObj?.thirdClassList[0] !== 'E02I1'
         ) {
           // console.log(msgAssetObj, n, 2)
           // 如果没改找到该设备并且是我选中的状态就请求接口
@@ -528,6 +529,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
           }
           this.assetObj[assetNum][label] = value || '';
+          this.assetObj[assetNum].statusDesc = n?.description || '';
         } else if (deptNum && this.deptObj[deptNum]) {
           if (!this.deptObj[deptNum].deptTotalObj[label]) return;
           // 场站
