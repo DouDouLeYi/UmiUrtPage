@@ -253,27 +253,35 @@ export default class AlertModal extends Component {
           updateTime: '确认时间',
         },
       ];
-      this.cache.clearAll();
       res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
-      this.setState({
-        listLoading: false,
-        firstLoading: false,
-        alertList,
-        selectedRowKeys: {},
-        checkAll: false,
-        indeterminate: false,
-        total: res?.total || 0,
-      });
+      this.setState(
+        {
+          listLoading: false,
+          firstLoading: false,
+          alertList,
+          selectedRowKeys: {},
+          checkAll: false,
+          indeterminate: false,
+          total: res?.total || 0,
+        },
+        () => {
+          this.cache.clearAll();
+        },
+      );
     } else {
-      this.setState({
-        listLoading: false,
-        firstLoading: false,
-        selectedRowKeys: {},
-        checkAll: false,
-        indeterminate: false,
-        listMessage: res?.message || '请求接口失败',
-      });
-      this.cache.clearAll();
+      this.setState(
+        {
+          listLoading: false,
+          firstLoading: false,
+          selectedRowKeys: {},
+          checkAll: false,
+          indeterminate: false,
+          listMessage: res?.message || '请求接口失败',
+        },
+        () => {
+          this.cache.clearAll();
+        },
+      );
     }
     this._onResize();
   };

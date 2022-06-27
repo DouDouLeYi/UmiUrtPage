@@ -540,7 +540,7 @@ class Photovoltaic extends React.Component {
               src={deptInfo?.isOpen ? ImageRes.warning_sq : ImageRes.warning_zk}
             />
             {deptInfo?.isOpen ? '收起' : '展开'} (
-            {deptInfo?.children?.length || deptInfo?.column?.length || 0})
+            {deptInfo?.column?.length || deptInfo?.children?.length || 0})
           </span>
           {deptTotalList?.length ? (
             <div className={styles.pht_total}>
