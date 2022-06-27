@@ -67,7 +67,6 @@ class Echarts extends React.Component {
   loadCureData = {};
   loadCureTabs = {};
   loadCureTabsMqtt = false;
-  loadCureDataMqtt = false;
   prefix = 'echarts';
   MQTTList = [];
   projectDeptCount = {}; // 按照类型分场的个数
@@ -366,8 +365,7 @@ class Echarts extends React.Component {
             value: Number(r?.value || 0),
           };
       });
-      if (this.loadCureDataMqtt) return;
-      this.loadCureDataMqtt = true;
+      if (this.loadCureDataTimer) return;
       this.loadCureDataTimer = setTimeout(() => {
         Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
           this.averageList?.forEach((al) => {
@@ -383,7 +381,6 @@ class Echarts extends React.Component {
         });
 
         this.setOption(this.loadCureData[deptN] || {});
-        this.loadCureDataMqtt = false;
         clearTimeout(this.loadCureDataTimer);
         this.loadCureDataTimer = null;
       }, 60000);
