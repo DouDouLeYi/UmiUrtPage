@@ -529,7 +529,9 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
           }
           this.assetObj[assetNum][label] = value || '';
-          this.assetObj[assetNum].statusDesc = n?.description || '';
+          if (label === 'manageStatus') {
+            this.assetObj[assetNum].statusDesc = n?.description || '';
+          }
         } else if (deptNum && this.deptObj[deptNum]) {
           if (!this.deptObj[deptNum].deptTotalObj[label]) return;
           // 场站
