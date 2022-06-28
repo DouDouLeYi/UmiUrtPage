@@ -96,7 +96,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'http://at.alicdn.com/t/font_2395018_nng9x1qhat.css',
+      href: 'https://at.alicdn.com/t/font_2395018_nng9x1qhat.css',
     },
   ],
   runtimePublicPath: true,
