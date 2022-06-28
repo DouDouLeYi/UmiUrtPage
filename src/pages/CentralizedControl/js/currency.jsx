@@ -422,17 +422,17 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
         if (assetNum && this.assetObj[assetNum]) {
           Object.values(this.controlBoothObj)?.forEach((c) => {
             if (workType === 'limitRun' && c?.label === workType) {
-              if (this.eventObj[id] && isEliminateStatus) {
+              if (this.eventObj[id] && isEliminateStatus && Number(actived)) {
                 this.controlBoothObj[c?.id].count -= 1;
-              } else if (!this.eventObj[id] && !isEliminateStatus) {
+              } else if (!this.eventObj[id] && !isEliminateStatus && Number(actived)) {
                 this.controlBoothObj[c?.id].count += 1;
               }
             }
             if (c?.label === thirdClass && this.controlBoothObj[c?.parentId]?.label === workType) {
-              if (this.eventObj[id] && isEliminateStatus) {
+              if (this.eventObj[id] && isEliminateStatus && Number(actived)) {
                 this.controlBoothObj[c?.id].count -= 1;
                 this.controlBoothObj[c?.parentId].count -= 1;
-              } else if (!this.eventObj[id] && !isEliminateStatus) {
+              } else if (!this.eventObj[id] && !isEliminateStatus && Number(actived)) {
                 this.controlBoothObj[c?.id].count += 1;
                 this.controlBoothObj[c?.parentId].count += 1;
               }

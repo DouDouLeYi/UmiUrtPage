@@ -71,6 +71,8 @@ class Echarts extends React.Component {
   MQTTList = [];
   projectDeptCount = {}; // 按照类型分场的个数
   averageList = ['Dept_wind_speed', 'Dept_wind_speed_5m', 'Dept_Radiation', 'Dept_Radiation_5m'];
+  mqttConnectDataTime = null;
+  getApiDataTime = null;
   constructor(props) {
     super(props);
     this.state = {
@@ -112,6 +114,7 @@ class Echarts extends React.Component {
     this.monitorMqttChange();
 
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      this.mqttConnectDataTime = new Date() * 1;
       const { selectDeptObj = {}, apiParams = {} } = this.props || {};
       const { activeAsset = {}, menuCode = '' } = this.state || {};
       let params = {
@@ -201,6 +204,7 @@ class Echarts extends React.Component {
             });
           });
         });
+        if (this.mqttConnectDataTime < this.getApiDataTime) return;
         this.loadCureData = loadCureData;
 
         this.setState(
@@ -451,6 +455,7 @@ class Echarts extends React.Component {
   };
 
   getLoadCures = async () => {
+    this.getApiDataTime = new Date() * 1;
     const { apiParams = {} } = this.props || {};
     const { activeAsset = {}, menuCode = '' } = this.state || {};
     let params = {

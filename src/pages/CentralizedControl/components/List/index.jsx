@@ -43,6 +43,8 @@ class List extends React.Component {
   mqttObj = {};
   mqttTimer = null;
   isMqtt = false;
+  getApiDataTime = null;
+  mqttConnectDataTime = null;
 
   constructor(props) {
     super(props);
@@ -84,6 +86,7 @@ class List extends React.Component {
     }
     this.monitorMqttChange();
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      this.mqttConnectDataTime = new Date() * 1;
       const { apiParams = {}, selectDeptObj = {} } = this.props;
       const { activeAsset = {}, menuCode = '' } = this.state;
       const params = {
@@ -113,6 +116,7 @@ class List extends React.Component {
           });
           objd[d?.deptNum] = { ...o };
         });
+        if (this.mqttConnectDataTime < this.getApiDataTime) return;
         this.setState({
           data: objd,
         });
@@ -268,6 +272,7 @@ class List extends React.Component {
   };
 
   init = async (deptNumList) => {
+    this.getApiDataTime = new Date() * 1;
     const { apiParams = {} } = this.props;
     const { activeAsset = {}, activeParts = {}, menuCode = '' } = this.state;
     this.setState({
