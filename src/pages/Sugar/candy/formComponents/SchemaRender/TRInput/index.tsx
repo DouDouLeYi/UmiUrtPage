@@ -57,6 +57,12 @@ const TRInput = (props: Iprops) => {
       );
       delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
     }
+    if (otherParams?.parentModal) {
+      //@ts-ignore
+      const res: ImodalData = await modalRender.show(otherParams.parentModal.modalProps);
+      if (res.index === 0) return;
+      props.form.setFieldsValue({ pid: res.data.data.sid });
+    }
     if (otherParams?.showModal?.modalProps === undefined) return;
     //@ts-ignore
     const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);

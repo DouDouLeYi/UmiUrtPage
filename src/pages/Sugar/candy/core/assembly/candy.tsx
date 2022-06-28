@@ -25,7 +25,7 @@ const customObj = {
       response: {
         dicUrl: '/bff-eam/combination/allMemberList',
         dicMethod: 'POST',
-        dicTopology: true,
+        dicTopology: 'getPrimitives',
         otherParams: {
           memberType: 'PRIMITIVES',
         },
@@ -457,7 +457,7 @@ export default [
               },
             },
             {
-              type: 'text',
+              type: 'input',
               name: '自带固定id',
               label: '自带固定id',
               code: 'sid',
@@ -465,7 +465,6 @@ export default [
               otherAttribute: {
                 hidden: true,
               },
-              width: 100,
             },
           ],
         },

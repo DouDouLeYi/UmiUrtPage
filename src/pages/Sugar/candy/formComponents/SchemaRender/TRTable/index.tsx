@@ -76,8 +76,50 @@ const TRTable = (props: PropsType) => {
     getSelectData();
   }, []);
   const getSelectData = () => {
-    if (response?.dicTopology) {
-      onGetPens();
+    switch (response?.dicTopology) {
+      case 'selectParent':
+        _onSelectParent();
+        break;
+      case 'getPrimitives':
+        onGetPens();
+        break;
+      case true:
+        onGetPens();
+        break;
+      default:
+        break;
+    }
+  };
+  const _onSelectParent = () => {
+    const pens = config.getTopology()?.data()?.pens || [];
+    const activePen = config.getTopology()?.store?.active || [];
+    const activePenIds = activePen.map((pen) => pen.id);
+    const filterPens = pens.filter((pen) => {
+      return !activePenIds.includes(pen.id);
+    });
+    let deepPens: AssemblyItemProps[] = [];
+    if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
+      //@ts-ignore
+      deepPens = deepClone(filterPens)?.filter(
+        //@ts-ignore
+        (item) => !(item?.isTekstkesto ?? false) ?? false,
+      );
+    } else {
+      //@ts-ignore
+      deepPens = deepClone(filterPens)?.filter((item) => {
+        return (
+          //@ts-ignore
+          (!(item?.isTekstkesto ?? false) ?? false) &&
+          //@ts-ignore
+          item?.data?.sid
+        );
+      });
+    }
+    setDataList(deepPens);
+    switch (response.staticParams.handleFunction) {
+      case 'description':
+        description(deepPens || []);
+        break;
     }
   };
   const onGetPens = () => {
@@ -90,14 +132,14 @@ const TRTable = (props: PropsType) => {
         (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
       );
     } else {
-      const actionPens = config.getTopology()?.store?.active ?? [];
+      const activePen = config.getTopology()?.store?.active ?? [];
       //@ts-ignore
       deepPens = deepClone(pens)?.filter((item) => {
         return (
           //@ts-ignore
           ((!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false) &&
           //@ts-ignore
-          (actionPens?.[0] ?? {})?.data?.relId === item?.data?.rid
+          (activePen?.[0] ?? {})?.data?.relId === item?.data?.rid
         );
       });
     }

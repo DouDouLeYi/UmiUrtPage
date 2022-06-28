@@ -229,5 +229,183 @@ export const primitivesLayout = {
       id: 'rid',
       defaultValue: true,
     },
+    {
+      type: 'input',
+      label: '自带固定id',
+      id: 'sid',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '父级id',
+      id: 'pid',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
+      defaultValue: true,
+    },
   ],
+};
+
+// 父级id
+export const parentComponent = {
+  type: 'input',
+  label: '父级id',
+  id: 'pid',
+  otherAttribute: {
+    size: 'small',
+    noColon: true,
+    readOnly: true,
+  },
+  otherParams: {
+    parentModal: {
+      emitId: 'select-parent-3412',
+      modalProps: {
+        column: [
+          {
+            type: 'trCanvas',
+            id: 'trCanvas',
+            label: '',
+            span: 6,
+            pens: [],
+            canvasOptions: {},
+            otherAttribute: {
+              emitId: 'select-parent-3412',
+            },
+          },
+          {
+            type: 'table',
+            id: 'canvasTable',
+            label: '',
+            span: 18,
+            operation: 'partition',
+            hideAction: true,
+            response: {
+              dicTopology: 'selectParent',
+              otherParams: {
+                memberType: 'PRIMITIVES',
+              },
+              staticParams: {
+                handleFunction: 'description',
+              },
+            },
+            otherAttribute: {
+              emitId: 'select-parent-3412',
+              globalHide: true,
+              reviseSpan: true, // 特殊处理
+              changePens: true, // 是否开启切换画笔
+            },
+            otherTableAttribute: {
+              hideOperationCol: true,
+              hideAction: true,
+            },
+            columns: [
+              {
+                type: 'text',
+                label: '位置编码',
+                id: 'locationCode',
+                name: '位置编码',
+                code: 'locationCode',
+                defaultValue: true,
+                otherAttribute: {},
+                width: 100,
+              },
+              {
+                type: 'text',
+                typeFake: 'switch',
+                formContext: 'preview',
+                label: '是否建立设备台账',
+                id: 'isLedger',
+                name: '是否建立设备台账',
+                code: 'isLedger',
+                defaultValue: true,
+                otherAttribute: {},
+                width: 100,
+              },
+              {
+                name: '设备名称',
+                code: 'deviceName',
+                type: 'text',
+                label: '设备名称',
+                otherAttribute: {},
+                id: 'deviceName',
+                width: 100,
+              },
+              {
+                type: 'text',
+                name: '设备分类',
+                label: '设备分类',
+                code: 'deviceType',
+                id: 'deviceType',
+                otherAttribute: {
+                  hidden: true,
+                },
+                width: 100,
+              },
+              {
+                type: 'text',
+                name: '设备分类',
+                label: '设备分类',
+                code: 'deviceType_desc',
+                id: 'deviceType_desc',
+                otherAttribute: {},
+                width: 100,
+              },
+              {
+                type: 'text',
+                name: '关联组件rid',
+                label: '关联组件rid',
+                code: 'relId',
+                id: 'relId',
+                otherAttribute: {
+                  hidden: true,
+                },
+                width: 100,
+              },
+              {
+                type: 'text',
+                name: '关联组件rid',
+                label: '关联组件rid',
+                code: 'relId',
+                id: 'relId',
+                otherAttribute: {
+                  hidden: true,
+                },
+                width: 100,
+              },
+              {
+                name: '操作',
+                code: 'active',
+                type: 'button',
+                label: '操作',
+                otherAttribute: {
+                  callBackOk: true,
+                },
+                id: 'active',
+                defaultValue: true,
+                width: 100,
+              },
+            ],
+          },
+        ],
+        initialValue: {
+          canvasTable: [],
+        },
+        staticParams: {
+          modalWidth: '1000px',
+          emitId: 'select-parent-3412',
+          isFooter: false,
+          callBackOk: true,
+        },
+        otherParams: {
+          title: '选择组件',
+        },
+      },
+    },
+  },
 };

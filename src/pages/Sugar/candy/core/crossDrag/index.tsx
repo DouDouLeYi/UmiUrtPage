@@ -21,6 +21,7 @@ import {
 import { history } from 'umi';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import message from '#/components/Message';
+import { parentComponent } from '@/pages/Sugar/candy/core/assembly/helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -404,6 +405,12 @@ const resolveCandyDrop = async (
         }
         return p;
       });
+      if (['UNIT'].includes(config?.operationType ?? '')) {
+        // @ts-ignore
+        pen.attributeList = [...pen.attributeList, parentComponent];
+        // @ts-ignore
+        pen.data = { ...pen.data, sid: s8() };
+      }
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
         column: pen.attributeList,
@@ -411,7 +418,7 @@ const resolveCandyDrop = async (
         // @ts-ignore
         staticParams: pen.staticParams,
         // @ts-ignore
-        data: pen.data || {},
+        data: pen.data,
         otherParams: {
           title: '组件',
           isTitleNode: true,
