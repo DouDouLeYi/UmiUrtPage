@@ -1,0 +1,143 @@
+@slider_width: 54px;
+@slider_button_width: 50px;
+
+.slider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 420px;
+  height: 100%;
+  margin-right: 24px;
+  overflow: hidden;
+  background: #222629;
+  border-radius: 5px;
+  transition: all 0.1s;
+}
+
+.slider_fold {
+  width: @slider_width;
+  padding: 0 2px;
+}
+
+.flex_row {
+  display: flex;
+  flex-direction: row;
+}
+.flex_j_c {
+  .flex_row();
+
+  align-items: center;
+  justify-content: center;
+}
+.menu_button {
+  width: @slider_button_width;
+  height: @slider_button_width;
+  .flex_j_c();
+}
+.line {
+  height: 1px;
+  margin: 0 8px;
+  background: #fff6;
+}
+.menu_item {
+  .flex_j_c();
+
+  flex-direction: column;
+  margin-top: 8px;
+  img {
+    width: 20px;
+    height: 20px;
+  }
+  div {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+}
+
+.header {
+  .flex_row();
+
+  align-items: center;
+  &_title {
+    flex: 1;
+    margin-left: 10px;
+    font-size: 16px;
+  }
+}
+
+.cell {
+  .flex_row();
+
+  align-items: center;
+  margin: 5px 0;
+  padding: 0 10px;
+  font-size: 14px;
+  &_icon_title {
+    .flex_row();
+
+    align-items: center;
+    margin-top: 10px;
+    font-size: 16px;
+    img {
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+    }
+  }
+  &_title {
+    flex: 1;
+  }
+  &_right {
+    .flex_row();
+
+    overflow: hidden;
+    border-radius: 5px;
+    &_button {
+      padding: 4px 8px;
+      color: #ced0d3;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      &_click {
+        color: white;
+        background: rgba(24, 160, 251, 0.5);
+      }
+    }
+  }
+}
+
+.timer_picker {
+  .flex_row();
+
+  justify-content: flex-end;
+  margin-top: 10px;
+  padding: 0 10px;
+}
+
+.tree {
+  flex: 1;
+  background: #0d1a26;
+}
+
+.footer {
+  .flex_row();
+
+  align-items: center;
+  height: 50px;
+  padding: 0 10px;
+  color: rgba(24, 160, 251, 1);
+  font-size: 14px;
+  &_title_button {
+    .flex_row();
+
+    align-items: center;
+    margin-right: 10px;
+    cursor: pointer;
+    &_icon {
+      margin-right: 4px;
+      font-size: 12px;
+    }
+  }
+}
