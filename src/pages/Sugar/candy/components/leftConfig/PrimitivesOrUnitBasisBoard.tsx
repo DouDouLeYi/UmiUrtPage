@@ -27,7 +27,7 @@ import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
-import Alert from '#/components/Alert';
+// import Alert from '#/components/Alert';
 import { Popconfirm, Spin, Tooltip, Popover } from 'antd';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
@@ -116,6 +116,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       // @ts-ignore
       onFetchMemberList(fileTempData?.parentId);
       saveFileTempData(undefined);
+      emitter.emit('TRQuitStuitState', undefined);
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
       config.topology?.clear();
       config.topology?.render(Infinity);
@@ -172,6 +173,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
         config.topology?.delete(config.topology?.store?.data?.pens || [], true);
         config.topology?.clear();
         saveFileTempData(undefined);
+        emitter.emit('TRQuitStuitState', undefined);
       }
       if (parentId) {
         onFetchMemberList(parentId, undefined);
@@ -203,6 +205,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
             ...{ [parentId]: devicesInFolder },
           },
         });
+        emitter.emit('TRQuitStuitState', fileTempData?.devicesInFolder ?? {});
       }
     } else {
       setState({ isLoading: false });
@@ -211,10 +214,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   const onCreateOrUpdateMember = async (parentId, member, type: 'add' | 'edit') => {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
-      const res = await Alert.show(
-        `当前${MEMBER_TITLE?.[props.operationType] ?? '组件'}将不被保存，继续执行此操作？`,
-      );
-      if (res.index === 0) return;
+      // const res = await Alert.show(
+      //   `当前${MEMBER_TITLE?.[props.operationType] ?? '组件'}将不被保存，继续执行此操作？`,
+      // );
+      // if (res.index === 0) return;
+      return message.info(`此${MEMBER_TITLE?.[props.operationType] ?? '组件'}正在编辑状态！`);
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     config.topology?.clear();
@@ -226,6 +230,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     }, 200);
     staticState.parentId = parentId;
     saveFileTempData({
+      code,
+      parentId,
+      memberObj: type === 'edit' ? member : undefined,
+    });
+    emitter.emit('TRQuitStuitState', {
       code,
       parentId,
       memberObj: type === 'edit' ? member : undefined,

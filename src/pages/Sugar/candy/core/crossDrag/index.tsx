@@ -448,13 +448,14 @@ const resolveCandyDrop = async (
     }
     let text = item.data.text;
     if (item?.data?.staticParams?.markerText) {
-      text = `${
+      const leftText =
         obj?.[
           item.data?.staticParams?.markerText?.valueObj?.[
             obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
           ].label ?? ''
-        ] ?? item?.data.text
-      } - ${obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? ''}`;
+        ] ?? item?.data.text;
+      const rightText = obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? '';
+      text = rightText ? `${leftText} - ${rightText}` : leftText;
     }
     if (['UNIT'].includes(config?.operationType ?? '')) {
       Object.assign(obj, { sid: s8() });

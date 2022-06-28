@@ -74,13 +74,14 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
       let text = activePen?.text ?? '';
       if (activePen?.staticParams?.markerText) {
-        text = `${
+        const leftText =
           res.data?.[
             activePen?.staticParams?.markerText?.valueObj?.[
               res.data?.[activePen.staticParams?.markerText?.label ?? ''] ?? ''
             ].label ?? ''
-          ] ?? activePen.text
-        } - ${res.data?.[activePen.staticParams?.markerText?.rightLbel] ?? ''}`;
+          ] ?? activePen.text;
+        const rightText = res.data?.[activePen.staticParams?.markerText?.rightLbel] ?? '';
+        text = rightText ? `${leftText} - ${rightText}` : leftText;
       }
       props.config.getTopology()?.setValue({
         id: activePen.id,
