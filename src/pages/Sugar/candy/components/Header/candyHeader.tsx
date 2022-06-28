@@ -4,11 +4,12 @@ import { getCanvas } from '@/pages/Sugar/candy/utils';
 import type { UserConfig } from '@/pages/Sugar/config';
 import { operation, operationType, arrowTypes, lineNames } from './helper';
 import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import { fileTempData } from '@/pages/Sugar/helper';
+import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import classnames from 'classnames';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
 import { Dropdown } from 'antd';
+import Alert from '#/components/Alert';
 
 interface IHeaderProps {
   HeaderHeight: string | number;
@@ -23,6 +24,7 @@ export default function CandyHeader(props: IHeaderProps) {
   const [endArrow, setEndArrow] = useState('');
   const [drawingLine, setDrawingLine] = useState('');
   const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   useEffect(() => {
     const topology = getCanvas();
@@ -32,7 +34,9 @@ export default function CandyHeader(props: IHeaderProps) {
     setEndArrow(option?.toArrow || '');
     setDrawingLine(option?.drawingLineName || '');
     window.addEventListener('keyup', onKeyUpHandle);
+    emitter.addListener('TRQuitStuitState', onQuitStuitState);
     return () => {
+      emitter.removeListener('TRQuitStuitState', onQuitStuitState);
       topology?.off('hasPens', hasPens);
       window.removeEventListener('keyup', onKeyUpHandle);
     };
@@ -45,6 +49,9 @@ export default function CandyHeader(props: IHeaderProps) {
   const hasPens = () => {
     const topology = getCanvas();
     setIsHasPen(topology?.hasView() || false);
+    if (!topology?.hasView()) {
+      setIsEditing(false);
+    }
   };
 
   // 保存
@@ -52,6 +59,22 @@ export default function CandyHeader(props: IHeaderProps) {
     if (fileTempData === undefined) return message.info('请选择需要添加的文件夹');
     if (!isHasPen) return message.info('内容不能为空');
     emitter.emit('TRMemberSave');
+  };
+  const onQuitStuitState = (data) => {
+    if (data?.parentId) {
+      setIsEditing(true);
+    } else {
+      setIsEditing(false);
+    }
+  };
+  // 退出编辑
+  const quitEditing = async () => {
+    const res = await Alert.show(`当前工作将不被保存，继续执行此操作？`);
+    if (res.index === 0) return;
+    config.topology?.delete(config.topology?.store?.data?.pens || [], true);
+    config.topology?.clear();
+    saveFileTempData(undefined);
+    setIsEditing(false);
   };
   const arrowMenu = (type: string, title: string, array: string[]) => {
     return (
@@ -102,6 +125,11 @@ export default function CandyHeader(props: IHeaderProps) {
         >
           保存
         </a>
+        {isEditing ? (
+          <a style={{ color: '#000000' }} className={styles.header_left_text} onClick={quitEditing}>
+            退出编辑
+          </a>
+        ) : null}
       </div>
       <div className={styles.header_right}>
         <div
