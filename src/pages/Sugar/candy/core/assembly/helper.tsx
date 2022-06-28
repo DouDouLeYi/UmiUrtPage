@@ -255,7 +255,7 @@ export const primitivesLayout = {
 // 父级id
 export const parentComponent = {
   type: 'input',
-  label: '父级id',
+  label: '父级组件',
   id: 'pid',
   otherAttribute: {
     size: 'small',
