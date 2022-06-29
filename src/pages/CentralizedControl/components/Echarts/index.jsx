@@ -370,24 +370,27 @@ class Echarts extends React.Component {
           };
       });
       if (this.loadCureDataTimer) return;
-      this.loadCureDataTimer = setTimeout(() => {
-        Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
-          this.averageList?.forEach((al) => {
-            if (this.loadCureData[pc][al]) {
-              const _listKeyList = Object.keys(this.loadCureData[pc][al]?.listObj || {});
-              this.loadCureData[pc][al].listObj[_listKeyList[_listKeyList?.length - 1]].value =
-                Math.floor(
-                  (this.loadCureData[pc][al]?.listObj[_listKeyList[_listKeyList?.length - 1]]
-                    .value / this.projectDeptCount[pc] || 1) * 100,
-                ) / 100;
-            }
+      this.loadCureDataTimer = setTimeout(
+        () => {
+          Object.keys(this.projectDeptCount || {})?.forEach((pc) => {
+            this.averageList?.forEach((al) => {
+              if (this.loadCureData[pc][al]) {
+                const _listKeyList = Object.keys(this.loadCureData[pc][al]?.listObj || {});
+                this.loadCureData[pc][al].listObj[_listKeyList[_listKeyList?.length - 1]].value =
+                  Math.floor(
+                    (this.loadCureData[pc][al]?.listObj[_listKeyList[_listKeyList?.length - 1]]
+                      .value / this.projectDeptCount[pc] || 1) * 100,
+                  ) / 100;
+              }
+            });
           });
-        });
 
-        this.setOption(this.loadCureData[deptN] || {});
-        clearTimeout(this.loadCureDataTimer);
-        this.loadCureDataTimer = null;
-      }, 60000);
+          this.setOption(this.loadCureData[deptN] || {});
+          clearTimeout(this.loadCureDataTimer);
+          this.loadCureDataTimer = null;
+        },
+        deptList?.length > 1 ? 60000 : 15000,
+      );
     }
   };
 
