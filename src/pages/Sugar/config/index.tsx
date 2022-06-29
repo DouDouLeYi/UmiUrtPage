@@ -87,7 +87,7 @@ export class UserConfig {
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
     // disableScale: true, //	禁止画布缩放
-    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
+    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`, //旋转控制点的鼠标样式
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
@@ -153,6 +153,7 @@ export class UserConfig {
     operationType = OPERATION_TYPE.DIAGRAM,
     initTopologyOpts: Options,
   ) {
+    console.log(`${(window as any).publicPath ?? '/'}rotate.cur`);
     this.operationType = operationType;
     if (!this.topology) {
       this.topology = new Topology(ref, {

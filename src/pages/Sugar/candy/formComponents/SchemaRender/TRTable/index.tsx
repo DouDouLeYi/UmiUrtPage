@@ -346,7 +346,7 @@ const TRTable = (props: PropsType) => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {
                                 emitter.emit(
                                   'TRCanvas_highlight',
-                                  form.getFieldValue(props.id)?.[rowIndex],
+                                  dataList?.[rowIndex] || [],
                                   props?.otherAttribute?.emitId || '',
                                 );
                               }

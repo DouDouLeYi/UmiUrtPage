@@ -9,6 +9,7 @@ import { CaretDownOutlined, FormOutlined } from '#/utils/antdIcons';
 import emitter from '#/utils/events.js';
 import _ from 'lodash';
 import message from '#/components/Message';
+import { deepClone } from '@topology/core';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -58,8 +59,25 @@ const TRInput = (props: Iprops) => {
       delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
     }
     if (otherParams?.parentModal) {
+      const pens = config.getTopology()?.data()?.pens || [];
+      const activePen = config.getTopology()?.store?.active || [];
+      const activePenIds = activePen.map((pen) => pen.id);
+      const filterPens = pens.filter((pen) => {
+        return !activePenIds.includes(pen.id);
+      });
+      const deepPens = deepClone(filterPens)?.filter(
+        //@ts-ignore
+        (item) => !(item?.isTekstkesto ?? false) ?? false,
+      );
+      const modalProps = otherParams.parentModal.modalProps;
+      modalProps.column = modalProps.column.map((item) => {
+        if (item.id === 'trCanvas') {
+          item.pens = [...deepPens];
+        }
+        return item;
+      });
       //@ts-ignore
-      const res: ImodalData = await modalRender.show(otherParams.parentModal.modalProps);
+      const res: ImodalData = await modalRender.show(modalProps);
       if (res.index === 0) return;
       props.form.setFieldsValue({ pid: res.data.data.sid, pDeviceName: res.data.data.deviceName });
     }

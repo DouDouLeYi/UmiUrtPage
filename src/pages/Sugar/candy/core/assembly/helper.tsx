@@ -204,7 +204,7 @@ export const parentComponent = [
                 emitId: 'select-parent-3412',
                 globalHide: true,
                 reviseSpan: true, // 特殊处理
-                changePens: true, // 是否开启切换画笔
+                TRCanvas_highlight: true, // 是否开启切换画笔
               },
               otherTableAttribute: {
                 hideOperationCol: true,

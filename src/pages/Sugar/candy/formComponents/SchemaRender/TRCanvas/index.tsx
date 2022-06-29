@@ -10,17 +10,18 @@ import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { Menu, Dropdown } from 'antd';
 import { UserConfig, highlightPen } from './helper';
-import type { Options, Pen } from '@topology/core';
+import type { Options } from '@topology/core';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
 import { useDebounceFn } from 'ahooks';
+import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
 const config = new UserConfig();
 
 interface ITRCanvasProps {
   otherAttribute: any;
   onChange: Function;
-  pens: Pen[];
+  pens: AssemblyItemProps[];
   canvasOptions: Options;
 }
 
@@ -48,9 +49,10 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
     if (props?.otherAttribute?.emitId === emitId) {
       const topology = config.getTopology();
       topology?.delete([highlightPen(undefined)]);
-      props.pens.forEach((pen) => {
-        if (record.pid === pen.id) {
-          topology?.addPen(highlightPen(pen));
+      const pens = topology?.data()?.pens;
+      pens?.forEach((pen) => {
+        if (record?.id === pen?.id) {
+          topology?.addPen(highlightPen(pen as AssemblyItemProps));
         }
       });
       topology?.render(Infinity);
@@ -90,7 +92,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
 
   useEffect(() => {
     if (cRef.current) {
-      config.onInitTopology(cRef.current as HTMLElement, props?.canvasOptions || {}, props.pens);
+      config.onInitTopology(
+        cRef.current as HTMLElement,
+        props?.canvasOptions ?? {},
+        props?.pens ?? [],
+      );
     } else {
       config.onDestroyTopology();
     }
