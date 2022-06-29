@@ -79,6 +79,11 @@ const SysAssems = [
     ],
   },
   {
+    name: '国家电网图元规范',
+    code: 'dianwangtuyuan',
+    list: [],
+  },
+  {
     name: '电气工程常用字母和字符',
     code: 'dianqi',
     list: [],
@@ -89,7 +94,7 @@ const SysAssems = [
     list: [],
   },
   {
-    name: '流程图',
+    name: '基础形状',
     code: 'process',
     expand: true,
     list: [

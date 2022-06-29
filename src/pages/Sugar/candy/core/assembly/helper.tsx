@@ -154,6 +154,181 @@ export const justifyContentOptions = [
   },
 ];
 
+// 父级id
+export const parentComponent = [
+  {
+    type: 'input',
+    label: '父级组件',
+    id: 'pDeviceName',
+    span: 8,
+    otherAttribute: {
+      size: 'small',
+      noColon: true,
+      readOnly: true,
+      hidden: true,
+      unitShow: true,
+    },
+    otherParams: {
+      parentModal: {
+        emitId: 'select-parent-3412',
+        modalProps: {
+          column: [
+            {
+              type: 'trCanvas',
+              id: 'trCanvas',
+              label: '',
+              span: 6,
+              pens: [],
+              canvasOptions: {},
+              otherAttribute: {
+                emitId: 'select-parent-3412',
+              },
+            },
+            {
+              type: 'table',
+              id: 'canvasTable',
+              label: '',
+              span: 18,
+              operation: 'partition',
+              hideAction: true,
+              response: {
+                dicTopology: 'selectParent',
+                otherParams: {
+                  memberType: 'PRIMITIVES',
+                },
+                staticParams: {
+                  handleFunction: 'description',
+                },
+              },
+              otherAttribute: {
+                emitId: 'select-parent-3412',
+                globalHide: true,
+                reviseSpan: true, // 特殊处理
+                TRCanvas_highlight: true, // 是否开启切换画笔
+              },
+              otherTableAttribute: {
+                hideOperationCol: true,
+                hideAction: true,
+              },
+              columns: [
+                {
+                  type: 'text',
+                  label: '位置编码',
+                  id: 'locationCode',
+                  name: '位置编码',
+                  code: 'locationCode',
+                  defaultValue: true,
+                  otherAttribute: {},
+                  width: 100,
+                },
+                {
+                  type: 'text',
+                  typeFake: 'switch',
+                  formContext: 'preview',
+                  label: '是否建立设备台账',
+                  id: 'isLedger',
+                  name: '是否建立设备台账',
+                  code: 'isLedger',
+                  defaultValue: true,
+                  otherAttribute: {},
+                  width: 100,
+                },
+                {
+                  name: '设备名称',
+                  code: 'deviceName',
+                  type: 'text',
+                  label: '设备名称',
+                  otherAttribute: {},
+                  id: 'deviceName',
+                  width: 100,
+                },
+                {
+                  type: 'text',
+                  name: '设备分类',
+                  label: '设备分类',
+                  code: 'deviceType',
+                  id: 'deviceType',
+                  otherAttribute: {
+                    hidden: true,
+                  },
+                  width: 100,
+                },
+                {
+                  type: 'text',
+                  name: '设备分类',
+                  label: '设备分类',
+                  code: 'deviceType_desc',
+                  id: 'deviceType_desc',
+                  otherAttribute: {},
+                  width: 100,
+                },
+                {
+                  type: 'text',
+                  name: '关联组件rid',
+                  label: '关联组件rid',
+                  code: 'relId',
+                  id: 'relId',
+                  otherAttribute: {
+                    hidden: true,
+                  },
+                  width: 100,
+                },
+                {
+                  type: 'text',
+                  name: '关联组件rid',
+                  label: '关联组件rid',
+                  code: 'relId',
+                  id: 'relId',
+                  otherAttribute: {
+                    hidden: true,
+                  },
+                  width: 100,
+                },
+                {
+                  name: '操作',
+                  code: 'active',
+                  type: 'button',
+                  label: '操作',
+                  otherAttribute: {
+                    callBackOk: true,
+                  },
+                  id: 'active',
+                  defaultValue: true,
+                  width: 100,
+                },
+              ],
+            },
+          ],
+          initialValue: {
+            canvasTable: [],
+          },
+          staticParams: {
+            modalWidth: '1000px',
+            emitId: 'select-parent-3412',
+            isFooter: false,
+            callBackOk: true,
+          },
+          otherParams: {
+            title: '选择组件',
+          },
+        },
+      },
+    },
+  },
+  {
+    type: 'input',
+    label: '父级组件',
+    id: 'pid',
+    span: 8,
+    otherAttribute: {
+      size: 'small',
+      noColon: true,
+      readOnly: true,
+      hidden: true,
+    },
+  },
+];
+
 // 图元布局
 export const primitivesLayout = {
   attributeList: [
@@ -161,6 +336,7 @@ export const primitivesLayout = {
       id: 'deviceName',
       type: 'input',
       label: '设备名称',
+      span: 8,
       otherAttribute: {
         noColon: true,
         rules: [
@@ -175,21 +351,9 @@ export const primitivesLayout = {
       defaultValue: true,
     },
     {
-      id: 'isLedger',
-      type: 'switch',
-      label: '是否建立设备台账',
-      otherAttribute: {
-        linkageChecked: true,
-        valuePropName: 'checked',
-        emitId: 'linkage_device_type',
-        noColon: true,
-        linkageValidateFields: ['deviceType'],
-      },
-      defaultValue: true,
-    },
-    {
       type: 'input',
       label: '位置编码',
+      span: 8,
       otherAttribute: {
         rules: [
           { required: false, message: '请输入位置编码' },
@@ -201,9 +365,25 @@ export const primitivesLayout = {
       id: 'locationCode',
       defaultValue: true,
     },
+    ...parentComponent,
+    {
+      id: 'isLedger',
+      type: 'switch',
+      label: '是否建立设备台账',
+      span: 8,
+      otherAttribute: {
+        linkageChecked: true,
+        valuePropName: 'checked',
+        emitId: 'linkage_device_type',
+        noColon: true,
+        linkageValidateFields: ['deviceType'],
+      },
+      defaultValue: true,
+    },
     {
       type: 'treeSelect',
       label: '设备分类',
+      span: 8,
       otherAttribute: {
         selectable: false,
         rules: [{ required: false, message: '请选择设备分类' }],
@@ -227,6 +407,26 @@ export const primitivesLayout = {
         hidden: true,
       },
       id: 'rid',
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '自带固定id',
+      id: 'sid',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '父级id',
+      id: 'pid',
+      otherAttribute: {
+        noColon: true,
+        hidden: true,
+      },
       defaultValue: true,
     },
   ],

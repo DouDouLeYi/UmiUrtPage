@@ -17,8 +17,9 @@ import { ImgComp as TRImg } from '../TRImg';
 import { TreeSelectComp as TRTreeSelect } from '../TRTreeSelect';
 import TRButton from '../TRButton';
 import BaseComponent from '../BaseComponent';
-import { config } from '@/pages/Sugar/helper';
+import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
+import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
 interface ITRTableProps {
   hideAction?: boolean; //是否隐藏操作，默认显示
@@ -40,7 +41,6 @@ interface RecordType {
     code: string;
     otherAttribute: object;
     name: string;
-    optionsProps: object;
     options: any[];
   };
   rowIndex: number;
@@ -76,16 +76,73 @@ const TRTable = (props: PropsType) => {
     getSelectData();
   }, []);
   const getSelectData = () => {
-    if (response?.dicTopology) {
-      onGetPens();
+    switch (response?.dicTopology) {
+      case 'selectParent':
+        _onSelectParent();
+        break;
+      case 'getPrimitives':
+        onGetPens();
+        break;
+      case true:
+        onGetPens();
+        break;
+      default:
+        break;
+    }
+  };
+  const _onSelectParent = () => {
+    const pens = config.getTopology()?.data()?.pens || [];
+    const activePen = config.getTopology()?.store?.active || [];
+    const activePenIds = activePen.map((pen) => pen.id);
+    const filterPens = pens.filter((pen) => {
+      return !activePenIds.includes(pen.id);
+    });
+    let deepPens: AssemblyItemProps[] = [];
+    if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
+      //@ts-ignore
+      deepPens = deepClone(filterPens)?.filter(
+        //@ts-ignore
+        (item) => !(item?.isTekstkesto ?? false) ?? false,
+      );
+    } else {
+      //@ts-ignore
+      deepPens = deepClone(filterPens)?.filter((item) => {
+        return (
+          //@ts-ignore
+          (!(item?.isTekstkesto ?? false) ?? false) &&
+          //@ts-ignore
+          item?.data?.sid
+        );
+      });
+    }
+    setDataList(deepPens);
+    switch (response.staticParams.handleFunction) {
+      case 'description':
+        description(deepPens || []);
+        break;
     }
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
-    const deepPens = deepClone(pens)?.filter(
+    let deepPens: AssemblyItemProps[] = [];
+    if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(config.operationType)) {
       //@ts-ignore
-      (item) => (!(item?.noPrimitives ?? false) && item?.data?.isLedger) ?? false,
-    );
+      deepPens = deepClone(pens)?.filter(
+        //@ts-ignore
+        (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
+      );
+    } else {
+      const activePen = config.getTopology()?.store?.active ?? [];
+      //@ts-ignore
+      deepPens = deepClone(pens)?.filter((item) => {
+        return (
+          //@ts-ignore
+          ((!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false) &&
+          //@ts-ignore
+          (activePen?.[0] ?? {})?.data?.relId === item?.data?.rid
+        );
+      });
+    }
     setDataList(deepPens);
     switch (response.staticParams.handleFunction) {
       case 'description':
@@ -96,13 +153,14 @@ const TRTable = (props: PropsType) => {
   const description = (list) => {
     const pensList = list.reduce((pre, pen) => {
       pre.push({
-        locationCode: pen.data.locationCode,
-        isLedger: pen.data.isLedger,
-        deviceName: pen.data.deviceName,
-        deviceType: pen.data.deviceType,
-        relId: pen.data.rid,
+        locationCode: pen?.data?.locationCode ?? '',
+        isLedger: pen?.data?.isLedger ?? false,
+        deviceName: pen?.data?.deviceName ?? '',
+        deviceType: pen?.data?.deviceType ?? '',
+        relId: pen?.data?.rid ?? '',
         deviceType_desc:
-          onAssetList(config?.tianrunObj?.assetList ?? [], pen.data.deviceType)?.title ?? '',
+          onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.deviceType ?? '')?.title ??
+          '',
         active: '选中关联',
       });
       return pre;
@@ -288,7 +346,7 @@ const TRTable = (props: PropsType) => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {
                                 emitter.emit(
                                   'TRCanvas_highlight',
-                                  form.getFieldValue(props.id)?.[rowIndex],
+                                  dataList?.[rowIndex] || [],
                                   props?.otherAttribute?.emitId || '',
                                 );
                               }

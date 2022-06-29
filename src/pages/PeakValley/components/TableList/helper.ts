@@ -7,7 +7,6 @@ export interface RecordType {
     name: string;
     align: string;
     editing: boolean;
-    optionsProps?: object;
     options?: any[];
   };
   rowIndex: number;

@@ -92,6 +92,12 @@ export default defineConfig({
       charset: 'utf-8',
       href: 'https://at.alicdn.com/t/font_3353895_dbvgnkns4k7.css',
     },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_2395018_nng9x1qhat.css',
+    },
   ],
   runtimePublicPath: true,
   // chunks:['vendors', 'umi',],

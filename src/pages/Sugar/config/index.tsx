@@ -24,6 +24,8 @@ import {
   DeviceInformation,
   UnitValue,
 } from '../candy/registerComp';
+import emitter from '#/utils/events';
+import { fileTempData } from '@/pages/Sugar/helper';
 
 // 设置部分
 export interface InitConfig {
@@ -85,14 +87,14 @@ export class UserConfig {
     textColor: '#e3e3e3',
     activeColor: '#e3e3e3',
     // disableScale: true, //	禁止画布缩放
-    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`,
+    rotateCursor: `${(window as any).publicPath ?? '/'}rotate.cur`, //旋转控制点的鼠标样式
     rule: true,
     background: '#222629',
     ruleColor: '#fff',
     drawingLineName: 'line',
     autoAnchor: true,
     fromArrow: '',
-    toArrow: 'triangleSolid',
+    toArrow: '',
   };
   public previewCanvasOptions: Options = {
     color: '#808080',
@@ -151,6 +153,7 @@ export class UserConfig {
     operationType = OPERATION_TYPE.DIAGRAM,
     initTopologyOpts: Options,
   ) {
+    console.log(`${(window as any).publicPath ?? '/'}rotate.cur`);
     this.operationType = operationType;
     if (!this.topology) {
       this.topology = new Topology(ref, {
@@ -345,6 +348,7 @@ export class UserConfig {
     this.addTimer = setTimeout(() => {
       if (this.addTimer) {
         this.topology?.emit('hasPens', 1);
+        emitter.emit('TRQuitStuitState');
       }
       this.addTimer = null;
     }, 300);
