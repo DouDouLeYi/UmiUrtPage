@@ -153,13 +153,14 @@ const TRTable = (props: PropsType) => {
   const description = (list) => {
     const pensList = list.reduce((pre, pen) => {
       pre.push({
-        locationCode: pen.data.locationCode,
-        isLedger: pen.data.isLedger,
-        deviceName: pen.data.deviceName,
-        deviceType: pen.data.deviceType,
-        relId: pen.data.rid,
+        locationCode: pen?.data?.locationCode ?? '',
+        isLedger: pen?.data?.isLedger ?? false,
+        deviceName: pen?.data?.deviceName ?? '',
+        deviceType: pen?.data?.deviceType ?? '',
+        relId: pen?.data?.rid ?? '',
         deviceType_desc:
-          onAssetList(config?.tianrunObj?.assetList ?? [], pen.data.deviceType)?.title ?? '',
+          onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.deviceType ?? '')?.title ??
+          '',
         active: '选中关联',
       });
       return pre;

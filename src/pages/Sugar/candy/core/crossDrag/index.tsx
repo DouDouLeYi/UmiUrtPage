@@ -391,7 +391,12 @@ const resolveCandyDrop = async (
   config.getTopology()?.inactive(); // 清空高亮画笔
   if (item.pens) {
     //@ts-ignore
-    const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+    const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]')).filter(
+      (pen) => pen.name !== 'line',
+    );
+    const deepLinePens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]')).filter(
+      (pen) => pen.name === 'line',
+    );
     if (deepPens?.length === 1 && deepPens[0].data.name !== '文本框') {
       const pen = deepClone(deepPens[0]);
       pen?.attributeList?.map((p) => {
@@ -433,9 +438,9 @@ const resolveCandyDrop = async (
       if (res?.index === 0) return;
       const trPen = deepClone([{ ...pen, data: res.data }]);
       // @ts-ignore
-      movePen(trPen, x, y);
+      movePens([...trPen, ...deepLinePens], x, y);
     } else {
-      movePen(deepPens, x, y);
+      movePens(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
@@ -490,7 +495,7 @@ const resolveCandyDrop = async (
     canvas?.addPen(trPen);
   }
 };
-function movePen(pens: AssemblyItemProps[], x: number, y: number) {
+function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量

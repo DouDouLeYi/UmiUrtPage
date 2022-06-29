@@ -51,7 +51,7 @@ const TRInput = (props: Iprops) => {
     }
   };
   const onShowModal = async () => {
-    if (otherParams.delayGetAssetDataModal) {
+    if (otherParams?.delayGetAssetDataModal) {
       const properties = props.form.getFieldValue(
         props?.otherParams?.rightButton?.formId ?? props.id,
       );
