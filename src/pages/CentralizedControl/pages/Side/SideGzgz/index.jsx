@@ -184,6 +184,16 @@ const SideCzgzCom = (props) => {
           ?.sort((a, b) => b?.createTime - a?.createTime)
           ?.map((d) => {
             if (d?.workType !== state.activeEventType) return;
+            const tempTime = moment.duration(moment().diff(moment(d?.createTime)));
+            const tempDays = tempTime.days(),
+              tempHours = tempTime.hours(),
+              tempMinutes = tempTime.minutes(),
+              tempStr = `${tempDays ? tempDays : ''}${tempDays ? '天' : ''}${
+                tempHours ? tempHours : ''
+              }${tempHours ? '小时' : ''}${tempMinutes ? tempMinutes : ''}${
+                tempMinutes ? '分' : ''
+              }`;
+
             return (
               <div
                 key={d?.id}
@@ -192,9 +202,7 @@ const SideCzgzCom = (props) => {
               >
                 <div className={styles.cls_top}>
                   <div>{d?.description || ''}</div>
-                  <div className={styles[GRADE_ENUM[d?.alertType].style]}>
-                    {GRADE_ENUM[d?.alertType]?.text || ''}
-                  </div>
+                  <div>用时:{tempStr}</div>
                 </div>
                 <div className={styles.lastItem}>
                   {isTRDate(Number(d?.createTime))
