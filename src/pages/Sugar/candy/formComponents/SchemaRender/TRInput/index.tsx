@@ -61,7 +61,7 @@ const TRInput = (props: Iprops) => {
       //@ts-ignore
       const res: ImodalData = await modalRender.show(otherParams.parentModal.modalProps);
       if (res.index === 0) return;
-      props.form.setFieldsValue({ pid: res.data.data.sid });
+      props.form.setFieldsValue({ pid: res.data.data.sid, pDeviceName: res.data.data.deviceName });
     }
     if (otherParams?.showModal?.modalProps === undefined) return;
     //@ts-ignore

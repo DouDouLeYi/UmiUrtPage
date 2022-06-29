@@ -24,6 +24,8 @@ import {
   DeviceInformation,
   UnitValue,
 } from '../candy/registerComp';
+import emitter from '#/utils/events';
+import { fileTempData } from '@/pages/Sugar/helper';
 
 // 设置部分
 export interface InitConfig {
@@ -345,6 +347,7 @@ export class UserConfig {
     this.addTimer = setTimeout(() => {
       if (this.addTimer) {
         this.topology?.emit('hasPens', 1);
+        emitter.emit('TRQuitStuitState');
       }
       this.addTimer = null;
     }, 300);

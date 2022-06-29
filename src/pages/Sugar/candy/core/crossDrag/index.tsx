@@ -21,7 +21,6 @@ import {
 import { history } from 'umi';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import message from '#/components/Message';
-import { parentComponent } from '@/pages/Sugar/candy/core/assembly/helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -407,7 +406,14 @@ const resolveCandyDrop = async (
       });
       if (['UNIT'].includes(config?.operationType ?? '')) {
         // @ts-ignore
-        pen.attributeList = [...pen.attributeList, parentComponent];
+        pen.attributeList = pen.attributeList.map((item) => {
+          // @ts-ignore
+          if (item?.otherAttribute?.unitShow) {
+            // @ts-ignore
+            item.otherAttribute.hidden = false;
+          }
+          return item;
+        });
         // @ts-ignore
         pen.data = { ...pen.data, sid: s8() };
       }

@@ -94,7 +94,7 @@ const SysAssems = [
     list: [],
   },
   {
-    name: '流程图',
+    name: '基础形状',
     code: 'process',
     expand: true,
     list: [

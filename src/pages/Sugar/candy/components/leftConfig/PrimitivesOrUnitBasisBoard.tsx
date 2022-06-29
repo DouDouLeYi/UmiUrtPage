@@ -116,7 +116,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       // @ts-ignore
       onFetchMemberList(fileTempData?.parentId);
       saveFileTempData(undefined);
-      emitter.emit('TRQuitStuitState', undefined);
+      emitter.emit('TRQuitStuitState');
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
       config.topology?.clear();
       config.topology?.render(Infinity);
@@ -173,7 +173,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
         config.topology?.delete(config.topology?.store?.data?.pens || [], true);
         config.topology?.clear();
         saveFileTempData(undefined);
-        emitter.emit('TRQuitStuitState', undefined);
+        emitter.emit('TRQuitStuitState');
       }
       if (parentId) {
         onFetchMemberList(parentId, undefined);
@@ -205,7 +205,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
             ...{ [parentId]: devicesInFolder },
           },
         });
-        emitter.emit('TRQuitStuitState', fileTempData?.devicesInFolder ?? {});
+        emitter.emit('TRQuitStuitState');
       }
     } else {
       setState({ isLoading: false });
@@ -234,11 +234,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       parentId,
       memberObj: type === 'edit' ? member : undefined,
     });
-    emitter.emit('TRQuitStuitState', {
-      code,
-      parentId,
-      memberObj: type === 'edit' ? member : undefined,
-    });
+    emitter.emit('TRQuitStuitState');
     if (type === 'add') {
       props?.onChangeActiveKey();
       onFetchMemberList(member.id, { expandObj: { [member.id]: true } });
