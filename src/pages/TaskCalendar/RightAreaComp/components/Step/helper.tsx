@@ -1,33 +1,31 @@
+import type { Moment } from 'moment';
+
 export const STEP_LIST = [
   {
     name: '任务创建',
     taskKey: 'TASK_CREATION',
-    timeKey: 'creatTime',
   },
   {
-    name: '接受任务',
+    name: '接收任务',
     taskKey: 'TASK_RECEPTION',
-    timeKey: 'receiveTime',
   },
   {
-    name: '到达现场',
+    name: '开始工作',
     taskKey: 'ARRIVE_ON_SITE',
-    timeKey: 'arriveSiteTime',
   },
   {
-    name: '任务完成',
+    name: '完成工作',
     taskKey: 'TASK_COMPLETED',
-    timeKey: 'finishTime',
   },
 ];
 
 export const INFO_LIST = [
   {
-    infoKey: 'taskDes',
+    infoKey: 'taskDesc',
     name: '任务描述',
   },
   {
-    infoKey: 'treatmentMeasure',
+    infoKey: 'handlerWay',
     name: '处理措施',
   },
   {
@@ -37,8 +35,12 @@ export const INFO_LIST = [
 ];
 
 export interface taskDetailType {
-  taskFlowTime: Record<string, string>;
-  taskDes: string;
-  treatmentMeasure: string;
+  data: {
+    userName: string;
+    time: Moment;
+    taskApproval: string;
+  }[];
+  taskDesc: string;
+  handlerWay: string;
   partner: string;
 }

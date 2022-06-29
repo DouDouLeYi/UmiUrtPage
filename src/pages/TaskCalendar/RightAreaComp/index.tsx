@@ -225,7 +225,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               className={`${styles.table_list} dark view_table`}
               dataSource={list}
               pagination={false}
-              useOuterBorder={true}
               useVirtual={true}
               style={{ overflow: 'auto' }}
               components={{

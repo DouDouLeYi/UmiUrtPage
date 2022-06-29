@@ -10,6 +10,7 @@ import type { taskDetailType } from './helper';
 import { getTaskDetailApi } from '../../../service';
 import styles from './index.less';
 import style from '../../TaskCard/index.less';
+import moment from 'moment';
 const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [taskDetail, setTaskDetail] = useState<taskDetailType>();
   const [loading, setLoading] = useState<boolean>(false);
@@ -26,6 +27,13 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       setErrMsg(res?.message || '请求失败');
     }
     setLoading(false);
+  };
+  const renderTime = (time) => {
+    if (time) {
+      return moment(time).format('MM/DD HH:mm');
+    } else {
+      return '-';
+    }
   };
   const renderContent = () => {
     if (loading) {
@@ -54,8 +62,14 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                     <div className={styles.step_title_name}>{item.name}</div>
                   </div>
                   <div className={styles.step_time}>
-                    {clickInfo?.row?.fuzeren ?? '-'}&nbsp;
-                    {taskDetail?.taskFlowTime[item.timeKey] ?? '-'}
+                    {(taskDetail?.data ?? []).length > 0 &&
+                      (taskDetail?.data.filter((node) => node.taskApproval === item.name)[0]
+                        ?.userName ??
+                        '-')}
+                    &nbsp;
+                    {renderTime(
+                      taskDetail?.data?.filter((node) => node.taskApproval === item.name)[0]?.time,
+                    )}
                   </div>
                 </div>
               </Fragment>
