@@ -9,7 +9,7 @@ import {
 import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { Menu, Dropdown } from 'antd';
-import { UserConfig, highlightPen } from './helper';
+import { UserConfig } from './helper';
 import type { Options } from '@topology/core';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
@@ -48,11 +48,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   const callback = (record: any, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
       const topology = config.getTopology();
-      topology?.delete([highlightPen(undefined)]);
+      topology?.delete([config.highlightPen(undefined)]);
       const pens = topology?.data()?.pens;
       pens?.forEach((pen) => {
         if (record?.id === pen?.id) {
-          topology?.addPen(highlightPen(pen as AssemblyItemProps));
+          topology?.addPen(config.highlightPen(pen as AssemblyItemProps));
         }
       });
       topology?.render(Infinity);

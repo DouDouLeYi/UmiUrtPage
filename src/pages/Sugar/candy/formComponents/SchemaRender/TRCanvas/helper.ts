@@ -95,62 +95,36 @@ export class UserConfig {
     const scale = this.topology?.store.data.scale ?? 1;
     this.topology?.scale(scale + 0.1);
   }
-}
-
-export const highlightPen = (pen: AssemblyItemProps | undefined) => {
-  const tx = pen?.x || 0 - 20;
-  const ty = pen?.y || 0 - 20;
-  const tw = pen?.width || 0 + 40;
-  const th = pen?.height || 0 + 40;
-  return {
-    color: '#1890ff',
-    text: '',
-    rect: {
+  highlightPen(pen: AssemblyItemProps | undefined) {
+    const scale = this.topology?.data()?.scale ?? 1;
+    const tx = (pen?.x ?? 0) - 25 * scale;
+    const ty = (pen?.y ?? 0) - 25 * scale;
+    const tw = (pen?.width ?? 0) + 50 * scale;
+    const th = (pen?.height ?? 0) + 50 * scale;
+    return {
+      color: '#1890ff',
+      text: '',
+      rect: {
+        width: tw,
+        height: th,
+      },
+      id: 'trCanvasId',
+      // background: '#1890ff3b',
+      // lineDash: [5, 5],
+      paddingLeft: 10,
+      paddingRight: 10,
+      paddingTop: 10,
+      paddingBottom: 10,
+      name: 'square',
       width: tw,
       height: th,
-    },
-    anchors: [
-      {
-        id: '0',
-        penId: 'trCanvasId',
-        x: 0.5,
-        y: 0,
-      },
-      {
-        id: '1',
-        penId: 'trCanvasId',
-        x: 1,
-        y: 0.5,
-      },
-      {
-        id: '2',
-        penId: 'trCanvasId',
-        x: 0.5,
-        y: 1,
-      },
-      {
-        id: '3',
-        penId: 'trCanvasId',
-        x: 0,
-        y: 0.5,
-      },
-    ],
-    id: 'trCanvasId',
-    // background: '#1890ff3b',
-    // lineDash: [5, 5],
-    paddingLeft: 10,
-    paddingRight: 10,
-    paddingTop: 10,
-    paddingBottom: 10,
-    name: 'square',
-    width: tw,
-    height: th,
-    x: tx,
-    y: ty,
-    data: {},
-    lineWidth: 1,
-    fontSize: 12,
-    lineHeight: 1.5,
-    rotate: 0,
-  };
-};
+      x: tx,
+      y: ty,
+      data: {},
+      lineWidth: 1,
+      fontSize: 12,
+      lineHeight: 1.5,
+      rotate: 0,
+    };
+  }
+}
