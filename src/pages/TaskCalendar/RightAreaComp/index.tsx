@@ -34,7 +34,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [moreLoading, setMoreLoading] = useState<boolean>(false);
   const [pageLoading, setPageLoading] = useState<boolean>(false);
-  const [freshPage, setFreshPage] = useState<Object>({});
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
   const moreLoadingRef = useRef<boolean>();
@@ -47,16 +46,12 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     getTaskList();
   }, [pageInfo.pageNum]);
 
-  useEffect(() => {
-    handelFreshPage();
-  }, [freshPage]);
-
   const clickTable = (row: object, clomn: string, title: string) => {
     setClickInfo({ row, clomn, title });
   };
   const handelFreshPage = async () => {
-    if (pageInfoRef.current?.pageNum === 1) return;
     setPageLoading(true);
+    setClickInfo(null);
     const res: any = await getTaskListApi({ ...filterObj, pageNum: 1, pageSize: 30 });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...(res?.data?.list ?? [])]);
@@ -81,7 +76,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setMoreLoading(false);
   };
   const handelDel = (id: string) => {
-    DelTask.show(id, setFreshPage);
+    DelTask.show(id, handelFreshPage);
   };
   const onScrollEvent = (e) => {
     const node = document.getElementsByClassName('view_table')[0];
@@ -180,7 +175,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return {
           ...item,
           render: (value, record) => {
-            if (record.status === '任务创建') {
+            if (record.status === '待触发') {
               return (
                 <div className={`${styles.oneCell} ${styles.isClickCell}`}>
                   <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>

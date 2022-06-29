@@ -11,9 +11,9 @@ import styles from './index.less';
 interface delModalProps {
   onPress: () => void;
   id: string;
-  setFreshPage: Function;
+  handelFreshPage: Function;
 }
-const DelTask: React.FC<delModalProps> = ({ onPress, id, setFreshPage }) => {
+const DelTask: React.FC<delModalProps> = ({ onPress, id, handelFreshPage }) => {
   const [visible, setVisible] = useState(false); // modal
   const [delReason, setdelReason] = useState<string>();
   const [delLoding, setDelLoding] = useState<boolean>(false);
@@ -38,7 +38,7 @@ const DelTask: React.FC<delModalProps> = ({ onPress, id, setFreshPage }) => {
       const res = await delTaskApi({ id, delReason });
       if (res?.statusCode === HttpCode.SUCCESS) {
         _onCancel();
-        setFreshPage({});
+        handelFreshPage();
       } else {
         message.error(res.message || '删除失败');
       }
@@ -95,7 +95,7 @@ const DelTask: React.FC<delModalProps> = ({ onPress, id, setFreshPage }) => {
 
 class DelTaskModal {
   __key__ = '';
-  show = (id: string, setFreshPage: Function) => {
+  show = (id: string, handelFreshPage: Function) => {
     if (this.__key__ !== '') {
       return;
     }
@@ -105,7 +105,7 @@ class DelTaskModal {
       content: (
         <DelTask
           id={id}
-          setFreshPage={setFreshPage}
+          handelFreshPage={handelFreshPage}
           onPress={() => {
             TRNotification.remove(this.__key__);
             this.__key__ = '';
