@@ -20,13 +20,7 @@ export class UserConfig {
   public current: HTMLElement | null = null;
   public translate: { x: number; y: number; locked?: number } = { x: 0, y: 0 };
   public canvasOptions: Options = {
-    color: '#808080',
-    hoverColor: '#808080',
-    textColor: '#808080',
-    activeColor: '#808080',
     background: '#fff',
-    disableScale: true, //	禁止画布缩放
-    disableTranslate: true, // 禁止画布移动
   };
   public topologyData: Record<string | number, any> = { locked: 1 };
   public pens: AssemblyItemProps[] = [];
@@ -109,15 +103,41 @@ export const highlightPen = (pen: AssemblyItemProps | undefined) => {
   const tw = pen?.width || 0 + 40;
   const th = pen?.height || 0 + 40;
   return {
+    color: '#1890ff',
     text: '',
     rect: {
       width: tw,
       height: th,
     },
+    anchors: [
+      {
+        id: '0',
+        penId: 'trCanvasId',
+        x: 0.5,
+        y: 0,
+      },
+      {
+        id: '1',
+        penId: 'trCanvasId',
+        x: 1,
+        y: 0.5,
+      },
+      {
+        id: '2',
+        penId: 'trCanvasId',
+        x: 0.5,
+        y: 1,
+      },
+      {
+        id: '3',
+        penId: 'trCanvasId',
+        x: 0,
+        y: 0.5,
+      },
+    ],
     id: 'trCanvasId',
-    color: '#ff0000',
-    background: '#fb00003b',
-    lineDash: [5, 5],
+    // background: '#1890ff3b',
+    // lineDash: [5, 5],
     paddingLeft: 10,
     paddingRight: 10,
     paddingTop: 10,
