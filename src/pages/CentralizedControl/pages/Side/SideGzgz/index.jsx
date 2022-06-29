@@ -141,8 +141,10 @@ const SideCzgzCom = (props) => {
       hisEventProps.apiParams.eventType = obj?.workType;
       hisEventProps.eventSelectData.workType = obj?.workType;
     } else {
-      hisEventProps.eventSelectData.eliminateStatus = STATIC_CODE.STATIC_ELIMINATE;
-      hisEventProps.apiParams.eventState = STATIC_CODE.STATIC_ELIMINATE;
+      hisEventProps.eventSelectData.eliminateStatus =
+        activeAsset?.thirdClass === 'G0001' ? STATIC_CODE.STATIC_ELIMINATE : '1';
+      hisEventProps.apiParams.eventState =
+        activeAsset?.thirdClass === 'G0001' ? STATIC_CODE.STATIC_ELIMINATE : '1';
 
       hisEventProps.eventSelectData.thirdClass = activeAsset?.thirdClass;
       hisEventProps.apiParams.assetType = activeAsset?.thirdClass;
@@ -163,7 +165,9 @@ const SideCzgzCom = (props) => {
         activeAsset: currency?.activeAsset || {},
         menuCode: props.menuCode,
       },
-      SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
+      currency?.activeAsset?.thirdClass === 'G0001'
+        ? SecondPagesCodeStyleModal?.StationMonitor?.Com
+        : SecondPagesCodeStyleModal[props.menuCode]?.Com || null,
     );
   };
 
