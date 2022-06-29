@@ -2,6 +2,7 @@ import React from 'react';
 import cls from 'classnames';
 import styles from './index.less';
 import { Button, DatePicker, Space } from 'antd';
+import templateAlert from '@/pages/PVStatisticsQuery/FilterSlider/TemplateAlert';
 import { useTRState } from '#/utils/trHooks';
 import {
   MenuFoldOutlined,
@@ -40,6 +41,9 @@ export default function FilterSlider(props) {
       });
     }
   };
+  const onClickTemplate = async (code) => {
+    const res = await templateAlert.show({ type: code });
+  };
   const renderContent = () => {
     if (!state.collapsed) {
       const array = reinforce?.array.filter((n) => n.isCollapsed) ?? [];
@@ -51,8 +55,8 @@ export default function FilterSlider(props) {
           <div className={styles.line} />
           {array.map((n, index) => {
             return (
-              <div className={styles.menu_item}>
-                <img key={`side${index}`} src={n.icon} />
+              <div key={`side${index}`} className={styles.menu_item}>
+                <img src={n.icon} />
                 <div>已选择</div>
               </div>
             );
@@ -141,22 +145,36 @@ export default function FilterSlider(props) {
       })}
     >
       {renderContent()}
-      <div className={styles.line} style={{ marginRight: '15px', marginTop: '15px' }} />
-      <div className={styles.footer}>
-        <div className={styles.footer_title_button}>
-          <FileTextOutlined className={styles.footer_title_button_icon} />
-          <span>使用模板</span>
+      {state.collapsed ? (
+        <div className={styles.line} style={{ marginRight: '15px', marginTop: '15px' }} />
+      ) : null}
+      {state.collapsed ? (
+        <div className={styles.footer}>
+          <div
+            className={styles.footer_title_button}
+            onClick={() => {
+              onClickTemplate('USE');
+            }}
+          >
+            <FileTextOutlined className={styles.footer_title_button_icon} />
+            <span>使用模板</span>
+          </div>
+          <div
+            className={styles.footer_title_button}
+            onClick={() => {
+              onClickTemplate('SAVE');
+            }}
+          >
+            <FileAddOutlined className={styles.footer_title_button_icon} />
+            <span>保存模板</span>
+          </div>
+          <div style={{ flex: 1 }} />
+          <Space>
+            <Button>重置</Button>
+            <Button type={'primary'}>查询</Button>
+          </Space>
         </div>
-        <div className={styles.footer_title_button}>
-          <FileAddOutlined className={styles.footer_title_button_icon} />
-          <span>保存模板</span>
-        </div>
-        <div style={{ flex: 1 }} />
-        <Space>
-          <Button>重置</Button>
-          <Button type={'primary'}>查询</Button>
-        </Space>
-      </div>
+      ) : null}
     </div>
   );
 }
