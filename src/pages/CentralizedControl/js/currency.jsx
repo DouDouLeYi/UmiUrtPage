@@ -66,6 +66,12 @@ class Currency {
         this.assetObj = {};
       }
     }
+
+    this.filterCriteriaObj = {
+      stateList: rest?.states || [],
+      menuCode: rest?.menuCode || '',
+      thirdClassList: [rest?.thirdClassList],
+    };
     let res = await getPVString({ ...rest }),
       deptList = [],
       sizeCount = 0;
@@ -473,9 +479,8 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
         if (
           label === 'manageStatus' &&
           this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
-          this.filterCriteriaObj?.thirdClassList[0] !== 'E02I1'
+          this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
         ) {
-          // console.log(msgAssetObj, n, 2)
           // 如果没改找到该设备并且是我选中的状态就请求接口
           if (
             !msgAssetObj &&
