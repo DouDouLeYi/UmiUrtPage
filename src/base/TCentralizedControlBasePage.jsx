@@ -64,10 +64,13 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
           if (!selectDeptObj[d?.deptNum]) selectDeptObj[d?.deptNum] = { ...(d || {}) };
         });
 
+        let hisDeptNum = this.props.history?.location?.query?.qid || '',
+          newSelectDeptObj = _.cloneDeep(selectDeptObj);
+        if (hisDeptNum) newSelectDeptObj = { [hisDeptNum]: selectDeptObj[hisDeptNum] || {} };
         this.setState(
           {
             deptList: _deptList,
-            selectDeptObj,
+            selectDeptObj: hisDeptNum ? newSelectDeptObj : selectDeptObj,
             deptSelectType,
             optionPageInfo: obj?.optionPageInfo || {},
           },
