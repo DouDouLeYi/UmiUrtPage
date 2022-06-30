@@ -130,14 +130,14 @@ class Voice {
     this.source.onended = (event) => {
       this.setStatus('end');
       // 语音播放结束
-      if (event.type === 'ended') {
-        this.stopSound();
-        this.speakList.delete(this.speakSlide?.text);
-        this.speakSlide = {};
-        if (this.speakList.size) {
-          this.ready([...this.speakList.values()][0]);
-        }
+      // if (event.type === 'ended') {
+      this.stopSound();
+      this.speakList.delete(this.speakSlide?.text);
+      this.speakSlide = {};
+      if (this.speakList.size) {
+        this.ready([...this.speakList.values()][0]);
       }
+      // }
     };
     this.source.start(0); // Play immediately.
     if (this.audioContext.state === 'suspended') {
