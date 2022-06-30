@@ -28,7 +28,7 @@ const TaskTypeTable = (props: Iprops) => {
     const _tableData = [];
     filterObj.regionList.forEach((areaItem) => {
       const _faultData = _.groupBy(_areaData[areaItem], 'type');
-      const obj = { area: _.keyBy(areaData, 'id')?.[areaItem].name };
+      const obj = { area: _.keyBy(areaData, 'regionId')?.[areaItem]?.regionName };
       filterObj.taskTypeList.forEach((type) => {
         obj[type] = _faultData[type]?.length || 0;
       });

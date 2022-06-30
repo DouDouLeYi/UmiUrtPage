@@ -14,8 +14,8 @@ export const SELECT_TYPE_LIST = [
   {
     selectKey: 'regionList',
     selectName: '全部区域',
-    valueKey: 'id',
-    labelKey: 'name',
+    valueKey: 'regionId',
+    labelKey: 'regionName',
     dropdownMatchSelectWidth: false,
     showSearch: false,
     maxTagTextLength: 7,
@@ -24,8 +24,8 @@ export const SELECT_TYPE_LIST = [
   {
     selectKey: 'farmList',
     selectName: '全部场站',
-    valueKey: 'farmNum',
-    labelKey: 'farmNumDesc',
+    valueKey: 'deptId',
+    labelKey: 'farmNumName',
     dropdownMatchSelectWidth: false,
     showSearch: true,
     maxTagTextLength: 7,
@@ -35,7 +35,7 @@ export const SELECT_TYPE_LIST = [
     selectKey: 'userList',
     selectName: '全部人员',
     valueKey: 'userId',
-    labelKey: 'userName',
+    labelKey: 'username',
     dropdownMatchSelectWidth: false,
     showSearch: true,
     maxTagTextLength: 7,
@@ -63,10 +63,51 @@ export const SELECT_TYPE_LIST = [
   },
 ];
 
+export const OTHER_OBJ = {
+  taskTypeList: [
+    {
+      taskType: 'FH_QX_TASK',
+      typeDesc: '缺陷',
+    },
+    {
+      taskType: 'FH_GZ_TASK',
+      typeDesc: '故障',
+    },
+    {
+      taskType: 'FH_PT_TASK',
+      typeDesc: '普通',
+    },
+    {
+      taskType: 'FH_XJ_TASK',
+      typeDesc: '巡检',
+    },
+  ],
+  taskStatusList: [
+    {
+      code: '0',
+      name: '待触发',
+    },
+    {
+      code: '1',
+      name: '待处理',
+    },
+    {
+      code: '2',
+      name: '处理中',
+    },
+    {
+      code: '3',
+      name: '已完成',
+    },
+  ],
+};
+
 export const getHeaderSearchObj = (initData: object) => {
   const initObj = {};
   SELECT_TYPE_LIST.forEach((item) => {
-    initObj[item.selectKey] = initData[item.selectKey].map((i) => i[item.valueKey]);
+    initObj[item.selectKey] = initData[item.selectKey]
+      ? initData[item.selectKey].map((i) => i[item.valueKey])
+      : OTHER_OBJ[item.selectKey].map((i) => i[item.valueKey]);
   });
   return initObj;
 };

@@ -15,6 +15,7 @@ import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
+import { connect } from 'umi';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
   taskTableList = {
@@ -249,4 +250,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   }
   return <section className={styles.rightwrap}>{_renderComp()}</section>;
 };
-export default RightAreaComp;
+// @ts-ignore
+export default connect(({ global }) => ({
+  menuCode: global?.configure?.menuCode,
+}))(RightAreaComp);

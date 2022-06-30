@@ -11,10 +11,16 @@ import message from '#/components/Message';
 import moment from 'moment';
 import LeftAreaComp from '@/pages/TaskCalendar/LeftAreaComp';
 import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
-import { getHeaderSearchObj } from './SearchHeader/helper';
+import { getHeaderSearchObj, OTHER_OBJ } from './SearchHeader/helper';
 import useRem from '@/hooks/useRem';
+import { connect } from 'umi';
+interface IProps {
+  menuCode: string;
+}
 
-const TaskCalendar: React.FunctionComponent = () => {
+const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
+  const { menuCode } = props;
+
   const [state, setState] = useSetState({
     initLoading: true,
     isLoading: false,
@@ -41,11 +47,15 @@ const TaskCalendar: React.FunctionComponent = () => {
   useRem(1920);
 
   async function onInitFetchData() {
-    const allRes: any = await getCalenderData(onHandleFilter());
+    const allRes: any = await getCalenderData({ ...onHandleFilter(), menuCode });
     if (allRes?.statusCode === HttpCode.SUCCESS) {
       setState({
         errMes: '',
         ...allRes.data,
+        initData: {
+          ...allRes.data?.initData,
+          ...OTHER_OBJ,
+        },
         filterObj: {
           ...state.filterObj,
           ...getHeaderSearchObj(allRes?.data?.initData || {}),
@@ -71,8 +81,15 @@ const TaskCalendar: React.FunctionComponent = () => {
 
   const onHandleFilter = () => {
     const params = { ...state.filterObj };
-    params.startTime = params.startTime.valueOf();
-    params.endTime = params.endTime.valueOf();
+    Object.assign(params, {
+      time: moment(params.startTime).format('YYYY-MM-DD'),
+      taskStatus: params.taskTypeList,
+      taskType: params.taskStatusList,
+      timeType: params.dateType,
+      regionId: params.regionList,
+      farmId: params.farmList,
+      userId: params.userList,
+    });
     return params;
   };
   async function onFetchData() {
@@ -127,4 +144,6 @@ const TaskCalendar: React.FunctionComponent = () => {
   );
 };
 
-export default TaskCalendar;
+export default connect(({ global }) => ({
+  menuCode: global?.configure?.menuCode,
+}))(TaskCalendar);
