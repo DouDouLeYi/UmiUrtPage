@@ -116,7 +116,7 @@ class Voice {
     this.audioStop();
   }
 
-  playSound() {
+  async playSound() {
     this.setStatus('play');
     // source is global so we can call .stop() later.
     this.audioStop();
@@ -141,7 +141,8 @@ class Voice {
     };
     this.source.start(0); // Play immediately.
     if (this.audioContext.state === 'suspended') {
-      alert.warning('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
+      let res = await alert.warning('由于浏览器限制无法自动播放语音，请确认继续播放 ');
+      this.audioContext.resume();
     }
   }
 }
@@ -263,6 +264,12 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
       if (errJson?.err_no === '502') {
         // token验证失败 TOKEN_CHECK
         _that.getVoiceToken(true);
+      }
+      this.stopSound();
+      this.speakList.delete(this.speakSlide?.text);
+      this.speakSlide = {};
+      if (this.speakList.size) {
+        this.ready([...this.speakList.values()][0]);
       }
     },
   );
