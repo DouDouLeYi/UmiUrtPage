@@ -185,6 +185,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
         data: faultData.reverse(),
         positionType: ['bottom', 'bottom'],
         duration: 1000,
+        ...this.state,
+        ...this.props,
       },
       FaultModal,
     );
