@@ -4,13 +4,14 @@
   flex: 1;
   flex-direction: column;
   width: 0;
-  padding: 25px 25px 0 25px;
+  padding-bottom: 25px;
   &:extend(.wrap-flex-column);
   .header {
     display: flex;
     justify-content: space-between;
     width: 100%;
     margin-bottom: 30px;
+    padding: 25px 25px 0 25px;
     .words {
       color: white;
       font-weight: 500;
@@ -24,8 +25,9 @@
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    width: 100%;
+    width: calc(100% - 50px);
     height: 0;
+    margin: 0 25px;
     overflow-y: hidden;
     border: 1px solid #4e5154;
     border-radius: 5px;
