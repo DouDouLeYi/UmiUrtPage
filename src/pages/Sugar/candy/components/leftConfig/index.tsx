@@ -48,8 +48,13 @@ function Index(props: ILeftConfigProps) {
         { code: OPERATION_TYPE.UNIT, label: '我的单元', isEdit: true, frontPage: true },
       ],
       [OPERATION_TYPE.DIAGRAM]: [
-        { code: 'basis', label: '系统组件', frontPage: true },
-        { code: OPERATION_TYPE.UNIT, label: '我的单元' },
+        { code: OPERATION_TYPE.UNIT, label: '我的单元', isForm: true, frontPage: true },
+        {
+          code: OPERATION_TYPE.PRIMITIVES,
+          label: '我的图元',
+          hasBasis: false,
+        },
+        { code: 'basis', label: '系统组件' },
       ],
     },
   });

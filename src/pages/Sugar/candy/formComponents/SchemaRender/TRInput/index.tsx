@@ -81,49 +81,56 @@ const TRInput = (props: Iprops) => {
       if (res.index === 0) return;
       props.form.setFieldsValue({ pid: res.data.data.sid, pDeviceName: res.data.data.deviceName });
     }
-    if (otherParams?.showModal?.modalProps === undefined) return;
-    //@ts-ignore
-    const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);
-    if (res.index === 1) {
-      if (otherParams?.showModal?.resolve) {
-        let setData = {};
-        setData = Object.assign(
-          {},
-          setData,
-          otherParams?.showModal?.resolve?.callBackIds?.reduce((prev, curr) => {
-            prev[curr.clabel] = res.data.data[curr.cvalue];
-            return prev;
-          }, {}) ?? {},
-        );
-        switch (otherParams.showModal?.resolve.publicArray) {
-          case 'assetList':
-            setData = Object.assign(
-              {},
-              setData,
-              otherParams?.showModal?.resolve?.publicEscapeArray?.reduce((prev, curr) => {
-                prev[curr.clabel] =
-                  onAssetList(
-                    config?.tianrunObj?.[otherParams?.showModal?.resolve?.publicArray ?? ''] ?? [],
-                    res.data.data[otherParams?.showModal?.resolve?.publicKey ?? ''] ?? '',
-                  )?.[curr.cvalue] ?? '';
-                return prev;
-              }, {}) ?? {},
-            );
-            break;
-        }
-        props.form.setFieldsValue(setData);
-        // 编译后继续处理的函数
-        if (otherParams?.showModal?.resolve?.followUpFunc) {
-          emitter.emit(
-            'delayGetAssetData',
-            otherParams.showModal.resolve.followUpFunc?.emitId ?? '',
+    if (otherParams?.showModal?.modalProps) {
+      //@ts-ignore
+      const res: ImodalData = await modalRender.show(otherParams.showModal.modalProps);
+      if (res.index === 1) {
+        if (otherParams?.showModal?.resolve) {
+          let setData = {};
+          setData = Object.assign(
+            {},
             setData,
+            otherParams?.showModal?.resolve?.callBackIds?.reduce((prev, curr) => {
+              prev[curr.clabel] = res.data.data[curr.cvalue];
+              return prev;
+            }, {}) ?? {},
           );
+          switch (otherParams.showModal?.resolve.publicArray) {
+            case 'assetList':
+              setData = Object.assign(
+                {},
+                setData,
+                otherParams?.showModal?.resolve?.publicEscapeArray?.reduce((prev, curr) => {
+                  prev[curr.clabel] =
+                    onAssetList(
+                      config?.tianrunObj?.[otherParams?.showModal?.resolve?.publicArray ?? ''] ??
+                        [],
+                      res.data.data[otherParams?.showModal?.resolve?.publicKey ?? ''] ?? '',
+                    )?.[curr.cvalue] ?? '';
+                  return prev;
+                }, {}) ?? {},
+              );
+              break;
+          }
+          props.form.setFieldsValue(setData);
+          // 编译后继续处理的函数
+          if (otherParams?.showModal?.resolve?.followUpFunc) {
+            emitter.emit(
+              'delayGetAssetData',
+              otherParams.showModal.resolve.followUpFunc?.emitId ?? '',
+              setData,
+            );
+          }
+        } else {
+          props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
         }
-      } else {
-        props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
+        // res.data.deviceType
       }
-      // res.data.deviceType
+    }
+    if (otherParams?.selectTagName) {
+      //@ts-ignore
+      const res: ImodalData = await modalRender.show(otherParams.selectTagName.modalProps);
+      // console.log(res);
     }
   };
   const onAssetList = (list, value) => {

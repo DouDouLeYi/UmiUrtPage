@@ -111,6 +111,15 @@ export default function (props: PropsWithChildren<PanelProps>) {
             formData={activePen.data}
             formContext={'preview'}
           />
+          <Input.TextArea
+            id={'use-click-away-button'}
+            className={styles.textarea}
+            value={dataStr}
+            onChange={(event) => {
+              setDataStr(event.target.value);
+            }}
+          />
+          F
         </div>
       );
     }

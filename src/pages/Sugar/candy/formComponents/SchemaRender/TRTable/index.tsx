@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import React, { useState, useEffect } from 'react';
 // @ts-ignore
-import { AntdBaseTable } from '@/base/TBaseTable.tsx';
+import { AntdBaseTable } from '@/base/TBaseTable';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
 import { Form, Input, Select } from 'antd';
@@ -22,6 +22,7 @@ import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
 interface ITRTableProps {
+  pens: any[];
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
   copyProperties: string[]; //复制的属性
@@ -83,6 +84,9 @@ const TRTable = (props: PropsType) => {
       case 'getPrimitives':
         onGetPens();
         break;
+      case 'drapUnit':
+        _onDrapUnit();
+        break;
       case true:
         onGetPens();
         break;
@@ -90,6 +94,12 @@ const TRTable = (props: PropsType) => {
         break;
     }
   };
+  // 拖拽单元
+  const _onDrapUnit = () => {
+    setDataList(props?.otherTableAttribute?.pens ?? []);
+    _handleFunction(response.staticParams.handleFunction, props?.otherTableAttribute?.pens ?? []);
+  };
+  // 选择父级组件
   const _onSelectParent = () => {
     const pens = config.getTopology()?.data()?.pens || [];
     const activePen = config.getTopology()?.store?.active || [];
@@ -116,11 +126,7 @@ const TRTable = (props: PropsType) => {
       });
     }
     setDataList(deepPens);
-    switch (response.staticParams.handleFunction) {
-      case 'description':
-        description(deepPens || []);
-        break;
-    }
+    _handleFunction(response.staticParams.handleFunction, deepPens);
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
@@ -144,11 +150,37 @@ const TRTable = (props: PropsType) => {
       });
     }
     setDataList(deepPens);
-    switch (response.staticParams.handleFunction) {
+    _handleFunction(response.staticParams.handleFunction, deepPens);
+  };
+  const _handleFunction = (type, pens) => {
+    switch (type) {
       case 'description':
-        description(deepPens || []);
+        description(pens || []);
+        break;
+      case 'drapUnitList':
+        _onDrapUnitList(pens || []);
         break;
     }
+  };
+  const _onDrapUnitList = (pens) => {
+    const pensList = pens.reduce((pre, pen) => {
+      pre.push({
+        locationCode: pen?.data?.locationCode ?? '',
+        isLedger: pen?.data?.isLedger ?? false,
+        deviceName: pen?.data?.deviceName ?? '',
+        deviceType: pen?.data?.deviceType ?? '',
+        relId: pen?.data?.rid ?? '',
+        deviceType_desc:
+          onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.deviceType ?? '')?.title ??
+          '',
+        tagName: '关联设备',
+      });
+      return pre;
+    }, []);
+    const obj = {
+      [props.id]: pensList,
+    };
+    setTebleState(obj);
   };
   const description = (list) => {
     const pensList = list.reduce((pre, pen) => {

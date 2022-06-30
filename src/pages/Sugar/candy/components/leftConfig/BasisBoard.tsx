@@ -23,12 +23,12 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwangtuyuan', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
       [OPERATION_TYPE.DIAGRAM]: [
-        'tianrun',
+        // 'tianrun',
         'basis',
-        'dianwangtuyuan',
-        'dianqi',
-        'dianwang',
-        'process',
+        // 'dianwangtuyuan',
+        // 'dianqi',
+        // 'dianwang',
+        // 'process',
       ], //'basis'
     },
   });
@@ -142,7 +142,6 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
-
   return (
     <div className={styles.ly_left_render}>
       <BasisPanel assetList={assetList} expandObj={expandObj} onExpandClick={onExpandClick} />

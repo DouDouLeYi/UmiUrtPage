@@ -13,6 +13,7 @@ import {
   TRImg,
   TRButton,
   TRText,
+  TRTabs,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -33,6 +34,7 @@ export const Assembly_FILIATION = {
   img: TRImg,
   button: TRButton,
   text: TRText,
+  tabs: TRTabs,
   // 自定义组件
 };
 

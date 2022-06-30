@@ -153,7 +153,6 @@ export class UserConfig {
     operationType = OPERATION_TYPE.DIAGRAM,
     initTopologyOpts: Options,
   ) {
-    console.log(`${(window as any).publicPath ?? '/'}rotate.cur`);
     this.operationType = operationType;
     if (!this.topology) {
       this.topology = new Topology(ref, {

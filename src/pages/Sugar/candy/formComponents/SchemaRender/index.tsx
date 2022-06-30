@@ -12,3 +12,4 @@ export { default as TRDivider } from './TRDivider';
 export { default as TRImg } from './TRImg';
 export { default as TRButton } from './TRButton';
 export { default as TRText } from './TRText';
+export { default as TRTabs } from './TRTabs';

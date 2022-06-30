@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Iprops } from '../../helper';
 import { Button } from 'antd';
 import emitter from '#/utils/events.js';

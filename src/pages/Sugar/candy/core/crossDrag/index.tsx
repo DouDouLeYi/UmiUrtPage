@@ -440,7 +440,11 @@ const resolveCandyDrop = async (
       // @ts-ignore
       movePens([...trPen, ...deepLinePens], x, y);
     } else {
-      movePens(deepPens, x, y);
+      const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
+      // const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
+      const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+      // console.log(res);
+      // movePens(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
@@ -523,3 +527,323 @@ function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
+
+// 处理拖拽单元
+function _onDragUnit(pens) {
+  return {
+    column: [
+      {
+        type: 'trCanvas',
+        id: 'unitCanvas',
+        label: '',
+        span: 6,
+        pens: pens,
+        canvasOptions: {},
+        otherAttribute: {
+          emitId: 'drap-unit-18746',
+        },
+      },
+      {
+        type: 'tabs',
+        id: 'drapUnitTabs',
+        label: '',
+        span: 18,
+        initKey: 'DEVICE_INFORMATION',
+        tabs: drapunitTabs(pens),
+        otherAttribute: {
+          reviseSpan: true, // span特殊处理
+          emitId: 'drap-unit-18746',
+        },
+      },
+    ],
+    initialValue: {
+      canvasTable: [],
+    },
+    staticParams: {
+      modalWidth: '1200px',
+      emitId: 'drap-unit-18746',
+      // isFooter: false,
+      callBackOk: true,
+    },
+    otherParams: {
+      title: '单元配置',
+      isTitleNode: true,
+    },
+  };
+}
+
+const drapunitTabs = (pens) => [
+  {
+    tab: '设备信息',
+    key: 'DEVICE_INFORMATION',
+    formComponent: {
+      columns: [
+        {
+          type: 'table',
+          id: 'device_information',
+          label: '',
+          span: 24,
+          operation: 'partition',
+          hideAction: true,
+          response: {
+            dicTopology: 'drapUnit',
+            otherParams: {
+              memberType: 'PRIMITIVES',
+            },
+            staticParams: {
+              handleFunction: 'drapUnitList',
+            },
+          },
+          otherAttribute: {
+            emitId: 'drap-unit-18746',
+            globalHide: true,
+            reviseSpan: true, // span特殊处理
+            TRCanvas_highlight: true, // 是否开启切换画笔
+          },
+          otherTableAttribute: {
+            hideOperationCol: true,
+            hideAction: true,
+            pens: pens,
+          },
+          columns: [
+            {
+              type: 'text',
+              label: '位置编码',
+              id: 'locationCode',
+              name: '位置编码',
+              code: 'locationCode',
+              defaultValue: true,
+              otherAttribute: {},
+              width: 100,
+            },
+            {
+              type: 'text',
+              typeFake: 'switch',
+              formContext: 'preview',
+              label: '是否建立设备台账',
+              id: 'isLedger',
+              name: '是否建立设备台账',
+              code: 'isLedger',
+              defaultValue: true,
+              otherAttribute: {},
+              width: 100,
+            },
+            {
+              name: '设备名称',
+              code: 'deviceName',
+              type: 'text',
+              label: '设备名称',
+              otherAttribute: {},
+              id: 'deviceName',
+              width: 100,
+            },
+            {
+              type: 'text',
+              name: '设备分类',
+              label: '设备分类',
+              code: 'deviceType',
+              id: 'deviceType',
+              otherAttribute: {
+                hidden: true,
+              },
+              width: 100,
+            },
+            {
+              type: 'text',
+              name: '设备分类',
+              label: '设备分类',
+              code: 'deviceType_desc',
+              id: 'deviceType_desc',
+              otherAttribute: {},
+              width: 100,
+            },
+            {
+              type: 'text',
+              name: '关联组件rid',
+              label: '关联组件rid',
+              code: 'relId',
+              id: 'relId',
+              otherAttribute: {
+                hidden: true,
+              },
+              width: 100,
+            },
+            {
+              type: 'text',
+              name: '关联组件rid',
+              label: '关联组件rid',
+              code: 'relId',
+              id: 'relId',
+              otherAttribute: {
+                hidden: true,
+              },
+              width: 100,
+            },
+            {
+              id: 'tagName_desc',
+              code: 'tagName_desc',
+              type: 'input',
+              name: '操作',
+              label: '操作',
+              otherAttribute: {
+                hidden: true,
+              },
+            },
+            {
+              id: 'tagName',
+              code: 'tagName',
+              type: 'input',
+              name: '操作',
+              label: '操作',
+              otherAttribute: {
+                placeholder: '关联设备',
+                emitId: 'drap-unit-18746',
+                readOnly: true,
+                noColon: true,
+                bordered: false,
+                suffixObj: {
+                  icon: 'FormOutlined',
+                  styles: {
+                    color: '#1890ff',
+                  },
+                },
+              },
+              otherParams: {
+                selectTagName: {
+                  modalProps: selectTagName,
+                  emitId: 'drap-unit-18746',
+                  assignKeys: ['ledgerField', 'ledgerField_desc'],
+                },
+                rightButton: {
+                  showValue: true,
+                  formId: 'properties',
+                  text: '编辑',
+                },
+              },
+              defaultValue: true,
+              width: 100,
+            },
+          ],
+        },
+      ],
+      initialValue: {
+        device_information: [],
+      },
+      staticParams: {
+        modalWidth: '1000px',
+        emitId: 'drap-unit-18746',
+        callBackOk: true,
+      },
+      otherParams: {
+        title: '单元配置',
+      },
+      span: 24,
+    },
+  },
+  {
+    tab: 'IOT关联',
+    key: 'IOT_ASOCIO',
+    formComponent: {
+      columns: [
+        {
+          type: 'table',
+          id: 'IOT_asocio',
+          label: '',
+          span: 24,
+          operation: 'partition',
+          hideAction: true,
+          response: {
+            dicTopology: 'drapUnit',
+            otherParams: {
+              memberType: 'PRIMITIVES',
+            },
+            staticParams: {
+              handleFunction: 'drapUnitList',
+            },
+          },
+          otherAttribute: {
+            emitId: 'drap-unit-18746',
+            globalHide: true,
+            reviseSpan: true, // 特殊处理
+            TRCanvas_highlight: true, // 是否开启切换画笔
+          },
+          otherTableAttribute: {
+            hideOperationCol: true,
+            hideAction: true,
+            pens: pens,
+          },
+          columns: [
+            {
+              type: 'text',
+              label: '位置编码',
+              id: 'locationCode',
+              name: '位置编码',
+              code: 'locationCode',
+              defaultValue: true,
+              otherAttribute: {},
+              width: 100,
+            },
+          ],
+        },
+      ],
+      span: 24,
+    },
+  },
+];
+
+const selectTagName = {
+  initialValue: {},
+  staticParams: {
+    modalWidth: '600px',
+    emitId: 'drap-unit-18746',
+    callBackOk: true,
+  },
+  otherParams: {
+    title: '选择设备属性',
+  },
+  column: [
+    {
+      type: 'input',
+      label: '设备属性值',
+      id: 'ledgerField_desc',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '设备属性',
+      id: 'ledgerField',
+      span: 24,
+      otherAttribute: {
+        rules: [{ required: true, message: '请选择设备属性' }],
+        noColon: true,
+        emitId: 'drap-unit-18746',
+        showSearch: true,
+        disDesc: {
+          id: 'ledgerField_desc',
+        },
+        overload: true, // 加载过度
+      },
+      optionsField: {
+        cLabel: 'attribute_name',
+        cValue: 'attribute',
+      },
+      response: {
+        dicUrl: '/eam-ledger/init/initlistAsset',
+        dicMethod: 'POST',
+        disKey: { key: 'dataList' },
+        otherParams: {},
+        staticOption: [],
+        echoResetFields: {
+          formIds: 'ledgerField',
+          resetFields: ['ledgerField', 'ledgerField_desc'],
+        },
+      },
+      defaultValue: true,
+    },
+  ],
+};
