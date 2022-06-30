@@ -8,6 +8,7 @@ import styles from './index.less';
 export default function useChart() {
   const [state, setState] = useTRState({
     loading: false,
+    loaded: false,
     dataList: [],
     errorMessage: '',
   });
@@ -32,7 +33,9 @@ export default function useChart() {
   };
 
   useEffect(() => {
-    onFetch();
+    onFetch().finally(() => {
+      setState({ loaded: true });
+    });
   }, []);
 
   const UseChart = () => <>UseChart</>;

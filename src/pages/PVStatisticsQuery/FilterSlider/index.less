@@ -1,5 +1,9 @@
-@slider_width: 54px;
-@slider_button_width: 50px;
+@import url('../var.less');
+
+.text_over_hide {
+  overflow: hidden;
+  white-space: nowrap;
+}
 
 .slider {
   position: relative;
@@ -8,7 +12,8 @@
   flex-shrink: 0;
   width: 420px;
   height: 100%;
-  margin-right: 24px;
+  margin-right: @slider_margin_right;
+  padding: 0 24px;
   overflow: hidden;
   background: #222629;
   border-radius: 5px;
@@ -16,43 +21,55 @@
 }
 
 .slider_fold {
-  width: @slider_width;
-  padding: 0 2px;
+  width: @slider_fold_width;
+  padding: 0;
 }
 
 .flex_row {
   display: flex;
   flex-direction: row;
 }
+
 .flex_j_c {
   .flex_row();
 
   align-items: center;
   justify-content: center;
 }
+
 .menu_button {
-  width: @slider_button_width;
-  height: @slider_button_width;
+  // width: @slider_button_width;
+  height: @slider_header_height;
+  cursor: pointer;
   .flex_j_c();
 }
+
 .line {
   height: 1px;
-  margin: 0 8px;
-  background: #fff6;
+  margin: 10px 0;
+  background: rgba(255, 255, 255, 0.1);
 }
+
 .menu_item {
   .flex_j_c();
 
   flex-direction: column;
-  margin-top: 8px;
+  margin-bottom: 24px;
+
   img {
     width: 20px;
     height: 20px;
   }
+
   div {
     margin-top: 5px;
-    font-size: 13px;
+    color: #6c717a;
+    font-size: 12px;
     line-height: 20px;
+
+    &.selected {
+      color: #18a0fb;
+    }
   }
 }
 
@@ -60,10 +77,12 @@
   .flex_row();
 
   align-items: center;
+  height: @slider_header_height;
+
   &_title {
     flex: 1;
-    margin-left: 10px;
     font-size: 16px;
+    .text_over_hide();
   }
 }
 
@@ -72,34 +91,41 @@
 
   align-items: center;
   margin: 5px 0;
-  padding: 0 10px;
   font-size: 14px;
+
   &_icon_title {
     .flex_row();
+    .text_over_hide();
 
     align-items: center;
-    margin-top: 10px;
     font-size: 16px;
+
     img {
       width: 18px;
       height: 18px;
       margin-right: 8px;
     }
   }
+
   &_title {
     flex: 1;
+    .text_over_hide();
   }
+
   &_right {
     .flex_row();
+    .text_over_hide();
 
     overflow: hidden;
     border-radius: 5px;
+
     &_button {
       padding: 4px 8px;
       color: #ced0d3;
       font-size: 12px;
       background: rgba(255, 255, 255, 0.1);
       cursor: pointer;
+
       &_click {
         color: white;
         background: rgba(24, 160, 251, 0.5);
@@ -112,12 +138,13 @@
   .flex_row();
 
   justify-content: flex-end;
-  margin-top: 10px;
-  padding: 0 10px;
+  width: 100%;
 }
 
 .tree {
   flex: 1;
+  margin-top: 10px;
+  margin-bottom: 5px;
   background: #0d1a26;
 }
 
@@ -125,19 +152,25 @@
   .flex_row();
 
   align-items: center;
-  height: 50px;
-  padding: 0 10px;
+  // height: 50px;
+  padding: 24px 0;
   color: rgba(24, 160, 251, 1);
   font-size: 14px;
+
   &_title_button {
     .flex_row();
 
     align-items: center;
-    margin-right: 10px;
+    margin-right: 15px;
     cursor: pointer;
+
     &_icon {
       margin-right: 4px;
       font-size: 12px;
+    }
+
+    > span {
+      .text_over_hide();
     }
   }
 }

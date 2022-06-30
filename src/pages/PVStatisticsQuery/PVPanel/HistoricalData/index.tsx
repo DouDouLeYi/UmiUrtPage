@@ -3,15 +3,16 @@ import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
 import { useTRState } from '#/utils/trHooks';
 import useTable from './useTable';
 import cls from 'classnames';
-import styles from './index.less';
 import useChart from './useChart';
+import { forwardRef, useImperativeHandle } from 'react';
+import styles from './index.less';
 
-function index(props) {
+const HistoricalData = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
     type: 'list',
   });
-  const { UseTable } = useTable();
-  const { UseChart } = useChart();
+  const { UseTable, onFetch: onFetchTable } = useTable();
+  const { UseChart, onFetch: onFetchChart } = useChart();
   const options = [
     { label: '曲线', value: 'quxian' },
     { label: '列表', value: 'list' },
@@ -56,6 +57,20 @@ function index(props) {
     </div>
   );
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      onFetch: async () => {
+        if (state.type === 'quxian') {
+          await onFetchChart();
+        } else {
+          await onFetchTable();
+        }
+      },
+    }),
+    [],
+  );
+
   return (
     <>
       <Header />
@@ -63,6 +78,6 @@ function index(props) {
       {state.type === 'list' && <UseTable />}
     </>
   );
-}
+});
 
-export default index;
+export default HistoricalData;

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import cls from 'classnames';
 import styles from './index.less';
-import { Button, DatePicker, Space } from 'antd';
+import { Button, DatePicker, Space, message } from 'antd';
 import templateAlert from '@/pages/PVStatisticsQuery/FilterSlider/TemplateAlert';
 import { useTRState } from '#/utils/trHooks';
 import {
@@ -11,30 +11,37 @@ import {
   FileAddOutlined,
 } from '#/utils/antdIcons';
 import moment from 'moment';
+import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
+import { HttpCode } from '#/utils/contacts';
+import { uniqueId } from 'lodash';
 
 export default function FilterSlider(props) {
-  const { reinforce = {}, filterObj } = props;
+  const {
+    reinforce = {},
+    filterObj,
+    onChangeFilter,
+    onSerchDebounce,
+    onResetDebounce,
+    onChangeCollapse,
+  } = props;
   const [state, setState] = useTRState({
     collapsed: true,
-    filterObj: { ...filterObj },
   });
   const onChangeCollapsed = () => {
-    setState({ collapsed: !state.collapsed });
+    const collapsed = !state.collapsed;
+    setState({ collapsed });
+    onChangeCollapse(collapsed);
   };
   const onChangeRadio = (value, sourceTag, type) => {
-    setState({
-      filterObj: { ...state.filterObj, [sourceTag]: value },
-    });
+    onChangeFilter({ ...filterObj, [sourceTag]: value });
   };
   const onTimeChange = (dates) => {
     if (Array.isArray(dates)) {
-      setState({
-        filterObj: { ...state.filterObj, startTime: dates?.[0], endTime: dates?.[1] },
-      });
+      onChangeFilter({ ...filterObj, startTime: dates?.[0], endTime: dates?.[1] });
     } else {
-      setState({
+      onChangeFilter({
         filterObj: {
-          ...state.filterObj,
+          ...filterObj,
           startTime: dates,
           endTime: moment(dates).add(1, filterObj.totalTimeType),
         },
@@ -43,6 +50,27 @@ export default function FilterSlider(props) {
   };
   const onClickTemplate = async (code) => {
     const res = await templateAlert.show({ type: code });
+    if (code === 'USE' && res.index === 1) {
+      const close = message.loading('使用中...');
+      const data = await useTemplate({ selectedRowKeys: res.data });
+      close();
+      if (data?.statusCode === HttpCode.SUCCESS) {
+        message.success(data.message || '使用模板成功');
+      } else {
+        message.error(data.message || '使用模板失败');
+      }
+    }
+    if (code === 'SAVE' && res.index === 1) {
+      if (!res.data) return message.warning('请填写模板名称');
+      const close = message.loading('使用中...');
+      const data = await saveTemplate({ templateName: res.data });
+      close();
+      if (data?.statusCode === HttpCode.SUCCESS) {
+        message.success(data.message || '保存模板成功');
+      } else {
+        message.error(data.message || '保存模板失败');
+      }
+    }
   };
   const renderContent = () => {
     if (!state.collapsed) {
@@ -52,12 +80,12 @@ export default function FilterSlider(props) {
           <div className={styles.menu_button} onClick={onChangeCollapsed}>
             <MenuUnfoldOutlined style={{ fontSize: '17px' }} />
           </div>
-          <div className={styles.line} />
+          <div className={styles.line} style={{ marginBottom: 27 }} />
           {array.map((n, index) => {
             return (
               <div key={`side${index}`} className={styles.menu_item}>
-                <img src={n.icon} />
-                <div>已选择</div>
+                <img src={n.s_icon} />
+                <div className={styles.selected}>已选择</div>
               </div>
             );
           })}
@@ -72,16 +100,10 @@ export default function FilterSlider(props) {
             <MenuFoldOutlined style={{ fontSize: '17px' }} />
           </div>
         </div>
-        <div className={styles.line} style={{ marginRight: '15px' }} />
+        <div className={styles.line} style={{ marginTop: 0 }} />
         {reinforce?.array?.map((m, index) => {
           if (m.type === 'line') {
-            return (
-              <div
-                key={`line${index}`}
-                className={styles.line}
-                style={{ marginTop: '15px', marginRight: '15px' }}
-              />
-            );
+            return <div key={`line${index}`} className={styles.line} />;
           }
           if (m.type === 'title') {
             return (
@@ -94,7 +116,7 @@ export default function FilterSlider(props) {
             );
           }
           if (['select', 'dataPicker'].includes(m.type)) {
-            const currentValue = state.filterObj[m.sourceTag] ?? '';
+            const currentValue = filterObj[m.sourceTag] ?? '';
             return (
               <React.Fragment key={m.sourceTag}>
                 <div className={styles.cell}>
@@ -120,9 +142,9 @@ export default function FilterSlider(props) {
                 </div>
                 {m.type === 'dataPicker' ? (
                   <TrDatePicker
-                    startTime={state.filterObj.startTime}
-                    endTime={state.filterObj.endTime}
-                    type={state.filterObj.dataType}
+                    startTime={filterObj.startTime}
+                    endTime={filterObj.endTime}
+                    type={filterObj.dataType}
                     onTimeChange={onTimeChange}
                   />
                 ) : null}
@@ -130,13 +152,14 @@ export default function FilterSlider(props) {
             );
           }
           if (m.type === 'tree') {
-            return <div className={styles.tree} />;
+            return <div className={styles.tree} key={uniqueId()} />;
           }
           return null;
         })}
       </React.Fragment>
     );
   };
+
   return (
     <div
       className={cls({
@@ -146,34 +169,36 @@ export default function FilterSlider(props) {
     >
       {renderContent()}
       {state.collapsed ? (
-        <div className={styles.line} style={{ marginRight: '15px', marginTop: '15px' }} />
-      ) : null}
-      {state.collapsed ? (
-        <div className={styles.footer}>
-          <div
-            className={styles.footer_title_button}
-            onClick={() => {
-              onClickTemplate('USE');
-            }}
-          >
-            <FileTextOutlined className={styles.footer_title_button_icon} />
-            <span>使用模板</span>
+        <>
+          <div className={styles.line} style={{ marginBottom: 0 }} />
+          <div className={styles.footer}>
+            <div
+              className={styles.footer_title_button}
+              onClick={() => {
+                onClickTemplate('USE');
+              }}
+            >
+              <FileTextOutlined className={styles.footer_title_button_icon} />
+              <span>使用模板</span>
+            </div>
+            <div
+              className={styles.footer_title_button}
+              onClick={() => {
+                onClickTemplate('SAVE');
+              }}
+            >
+              <FileAddOutlined className={styles.footer_title_button_icon} />
+              <span>保存模板</span>
+            </div>
+            <div style={{ flex: 1 }} />
+            <Space>
+              <Button onClick={onResetDebounce}>重置</Button>
+              <Button type={'primary'} onClick={onSerchDebounce}>
+                查询
+              </Button>
+            </Space>
           </div>
-          <div
-            className={styles.footer_title_button}
-            onClick={() => {
-              onClickTemplate('SAVE');
-            }}
-          >
-            <FileAddOutlined className={styles.footer_title_button_icon} />
-            <span>保存模板</span>
-          </div>
-          <div style={{ flex: 1 }} />
-          <Space>
-            <Button>重置</Button>
-            <Button type={'primary'}>查询</Button>
-          </Space>
-        </div>
+        </>
       ) : null}
     </div>
   );
@@ -207,5 +232,9 @@ function TrDatePicker({ type, onTimeChange, startTime, endTime }) {
       />
     );
   };
-  return <div className={styles.timer_picker}>{onRenderPicker()}</div>;
+  return (
+    <div className={styles.cell}>
+      <div className={styles.timer_picker}>{onRenderPicker()}</div>
+    </div>
+  );
 }

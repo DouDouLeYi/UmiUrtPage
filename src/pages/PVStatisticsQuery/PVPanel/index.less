@@ -1,4 +1,134 @@
+@import url('../var.less');
+
 .container {
-  flex: 1;
+  padding: 24px;
   background: #222629;
+  border-radius: 5px;
+  .unfold();
+}
+
+.fold {
+  width: calc(100% - @slider_fold_width - @slider_margin_right);
+}
+
+.unfold {
+  width: calc(100% - @slider_width - @slider_margin_right);
+}
+
+.datatable {
+  :global {
+    .ant-table-title {
+      padding: 16px 0 !important;
+    }
+
+    .ant-table-container {
+      overflow: hidden;
+      border-radius: 5px !important;
+    }
+
+    .ant-table-thead > tr > th {
+      background: rgba(255, 255, 255, 0.1) !important;
+      border: none !important;
+    }
+
+    .ant-table-tbody > tr.ant-table-row:hover {
+      // outline: 1px solid #18A0FB !important;
+      box-sizing: content-box;
+    }
+
+    .ant-table-tbody > tr.ant-table-row:hover > td {
+      background: rgba(43, 166, 255, 0.2) !important;
+    }
+
+    .ant-table-tbody > tr.ant-table-row:nth-child(odd) > td {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .ant-table {
+      background: transparent !important;
+    }
+
+    .ant-table-tbody > tr > td {
+      border: none !important;
+    }
+  }
+
+  .summaryRow {
+    background: rgba(255, 255, 255, 0.1) !important;
+
+    :global {
+      .ant-table-cell {
+        border-bottom: none !important;
+      }
+    }
+  }
+}
+
+.rightHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+
+  :global {
+    .ant-radio-button-wrapper {
+      display: inline-flex;
+      justify-content: center;
+      width: 158px;
+    }
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .exportButton {
+    display: flex;
+    align-items: center;
+  }
+
+  .tabs {
+    // overflow: hidden;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    border: 1px solid #9da0a6;
+    border-radius: 5px;
+
+    .tabItem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 158px;
+      height: 100%;
+      text-align: center;
+      cursor: pointer;
+
+      &:first-child {
+        &.checked {
+          margin-left: -1px;
+          overflow: hidden;
+          border-top-left-radius: 5px;
+          border-bottom-left-radius: 5px;
+        }
+      }
+
+      &:last-child {
+        &.checked {
+          margin-right: -1px;
+          overflow: hidden;
+          border-top-right-radius: 5px;
+          border-bottom-right-radius: 5px;
+        }
+      }
+
+      &.checked {
+        // border: none !important;
+        // outline: 1px solid #18A0FB;
+        height: 36px;
+        color: #fff;
+        background: #18a0fb;
+      }
+    }
+  }
 }

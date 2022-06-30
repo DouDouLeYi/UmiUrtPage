@@ -8,6 +8,7 @@ import styles from './index.less';
 export default function useTable() {
   const [state, setState] = useTRState({
     loading: false,
+    loaded: false,
     dataList: [],
     errorMessage: '',
     type: 'list',
@@ -89,12 +90,14 @@ export default function useTable() {
   };
 
   useEffect(() => {
-    onFetch();
+    onFetch().finally(() => {
+      setState({ loaded: true });
+    });
   }, []);
 
   const UseTable = () => (
     <Table
-      loading={state.loading}
+      loading={!state.loaded && state.loading}
       className={styles.datatable}
       columns={columns}
       dataSource={state.dataList}

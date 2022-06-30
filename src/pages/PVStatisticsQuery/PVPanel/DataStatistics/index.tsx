@@ -9,6 +9,7 @@ import styles from '../index.less';
 const DataStatistics = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
     loading: false,
+    loaded: false,
     dataList: [],
     errorMessage: '',
   });
@@ -117,14 +118,16 @@ const DataStatistics = forwardRef((props, ref) => {
   );
 
   useEffect(() => {
-    onFetch();
+    onFetch().finally(() => {
+      setState({ loaded: true });
+    });
   }, []);
 
   return (
     <>
       {tableHeader}
       <Table
-        loading={state.loading}
+        loading={!state.loaded && state.loading}
         className={styles.datatable}
         columns={columns}
         dataSource={state.dataList}

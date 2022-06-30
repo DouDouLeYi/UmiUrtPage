@@ -1,22 +1,26 @@
 import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState, useStaticState } from '#/utils/trHooks';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
-import styles from './index.less';
 import { connect } from 'dva';
 import filterheaderIcon from '@/assets/img/pVStatisticsQuery/filterheaderIcon.png';
 import filterheaderSelectedIcon from '@/assets/img/pVStatisticsQuery/filterheaderSelectedIcon.png';
 import deviceTitleIcon from '@/assets/img/pVStatisticsQuery/deviceTitleIcon.png';
-import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
+// import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
 import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleSelectedIcon.png';
+import { Spin, ConfigProvider } from 'antd';
+import { debounce } from 'lodash';
+import zhCN from 'antd/es/locale/zh_CN';
+import styles from './index.less';
 
 function PVStatisticsQuery(props) {
   const { menuCode } = props;
   if (!menuCode) return;
+  const pVPanel = useRef(null);
   const staticState = useStaticState({
     initFilterData: {
       PVDataStatisticsQuery: {
@@ -25,7 +29,11 @@ function PVStatisticsQuery(props) {
         startTime: moment(),
         endTime: moment().add(1, 'hours'),
       },
-      PVHistoricalDataQuery: {},
+      PVHistoricalDataQuery: {
+        dataType: 'totalTime',
+        tartTime: moment(),
+        endTime: moment().add(1, 'hours'),
+      },
     },
     initFilterObj: {
       PVDataStatisticsQuery: {
@@ -41,7 +49,7 @@ function PVStatisticsQuery(props) {
           {
             text: '汇总对象',
             type: 'select',
-            sourceTag: 'summary',
+            sourceTag: 'summary', // 对象映射属性
             options: [
               { title: '集团', value: 'jituan' },
               { title: '区域', value: 'quyu' },
@@ -80,20 +88,43 @@ function PVStatisticsQuery(props) {
       },
       PVHistoricalDataQuery: {
         title: '筛选器',
-        array: [],
+        array: [
+          {
+            text: '时间',
+            type: 'dataPicker',
+            sourceTag: 'dataType',
+            options: [
+              { title: '1小时', value: 'totalTime' },
+              { title: '3小时', value: 'year' },
+              { title: '1天', value: 'month' },
+              { title: '3天', value: 'day' },
+            ],
+          },
+          {
+            type: 'line',
+          },
+          {
+            text: '设备及测点',
+            type: 'title',
+            icon: deviceTitleIcon,
+            s_icon: deviceTitleSelectedIcon,
+            isCollapsed: true,
+          },
+          {
+            type: 'tree',
+          },
+        ],
       },
     },
   });
   const [state, setState] = useTRState({
     treeData: [],
     loading: false,
+    unfold: true,
+    queryLoading: false,
     errorMessage: '',
     filterObj: staticState.initFilterData[menuCode] ?? {},
   });
-  useEffect(() => {
-    onFetchData();
-  }, []);
-
   const onFetchData = async () => {
     setState({
       loading: true,
@@ -112,28 +143,82 @@ function PVStatisticsQuery(props) {
     } else {
       setState({
         loading: false,
-        errorMessage: ret?.message ?? '获取数据失败',
+        errorMessage: ret?.message || '获取数据失败',
       });
     }
   };
-  const onChangeFilter = (filterObj) => {
+  const onChangeFilter = async (filterObj) => {
     setState({
       filterObj: {
         ...state.filterObj,
         ...filterObj,
       },
     });
+    startQueryLoading();
+    await pVPanel.current?.onSearch(filterObj);
+    endQueryLoading();
   };
+
+  const startQueryLoading = () => {
+    setState({
+      queryLoading: true,
+    });
+  };
+
+  const endQueryLoading = () => {
+    setState({
+      queryLoading: false,
+    });
+  };
+
+  const onSearch = async () => {
+    startQueryLoading();
+    await pVPanel.current?.onSearch(state.filterObj);
+    endQueryLoading();
+  };
+
+  const onReset = async () => {
+    const resetData = staticState.initFilterData[menuCode] ?? {};
+    startQueryLoading();
+    await pVPanel.current?.onSearch(resetData);
+    endQueryLoading();
+    setState({
+      filterObj: resetData,
+    });
+  };
+
+  const onChangeCollapse = (unfold) => {
+    setState({ unfold });
+  };
+
+  const onSerchDebounce = useMemo(() => debounce(onSearch), []);
+
+  const onResetDebounce = useMemo(() => debounce(onReset), []);
+
+  useEffect(() => {
+    onFetchData();
+  }, []);
+
   if (state.loading) return <LoadingRender />;
   if (state.errorMessage) return <ErrorRender message={state.errorMessage} />;
   return (
-    <div className={styles.container}>
-      <FilterSlider
-        filterObj={state.filterObj}
-        reinforce={staticState.initFilterObj[menuCode] ?? {}}
-      />
-      <PVPanel />
-    </div>
+    <ConfigProvider locale={zhCN}>
+      <Spin spinning={state.queryLoading}>
+        <div className={styles.container}>
+          <FilterSlider
+            filterObj={state.filterObj}
+            onChangeFilter={onChangeFilter}
+            reinforce={staticState.initFilterObj[menuCode] ?? {}}
+            startQueryLoading={startQueryLoading}
+            endQueryLoading={endQueryLoading}
+            onSerchDebounce={onSerchDebounce}
+            onResetDebounce={onResetDebounce}
+            onChangeCollapse={onChangeCollapse}
+          />
+          <PVPanel menuCode={menuCode} unfold={state.unfold} ref={pVPanel} />
+        </div>
+      </Spin>
+    </ConfigProvider>
   );
 }
 
