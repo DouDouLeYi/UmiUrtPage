@@ -119,6 +119,7 @@ class Voice {
   playSound() {
     this.setStatus('play');
     // source is global so we can call .stop() later.
+    this.audioStop();
     this.source = this.audioContext.createBufferSource();
     this.source.buffer = this.audioBuffer;
     this.source.loop = false;
@@ -130,6 +131,7 @@ class Voice {
       this.setStatus('end');
       // 语音播放结束
       if (event.type === 'ended') {
+        this.stopSound();
         this.speakList.delete(this.speakSlide?.text);
         this.speakSlide = {};
         if (this.speakList.size) {
@@ -137,9 +139,9 @@ class Voice {
         }
       }
     };
-    this.source.start(); // Play immediately.
-    if (this.audioBuffer.state === 'suspended') {
-      alert.show('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
+    this.source.start(0); // Play immediately.
+    if (this.audioContext.state === 'suspended') {
+      alert.warning('由于浏览器限制无法自动播放语音，请将网站声音设置为 `允许` ');
     }
   }
 }
@@ -178,7 +180,7 @@ Voice.prototype.start = function () {
 Voice.prototype.audioStop = function () {
   if (this.source) {
     try {
-      this.source.stop(0);
+      this.source.stop();
     } catch (e) {}
   }
 };
@@ -244,11 +246,9 @@ Voice.prototype.base64ToBuffer = function (basecode) {
 
 // 音频播放
 Voice.prototype.audioPlay = function (arrayBuffer) {
-  const base64String = this.bufferToBase64(arrayBuffer);
-  const audioFromString = this.base64ToBuffer(base64String);
   const _that = this;
   this.audioContext.decodeAudioData(
-    audioFromString,
+    arrayBuffer,
     function (buffer) {
       // audioBuffer is global to reuse the decoded audio later.
       _that.audioBuffer = buffer;
