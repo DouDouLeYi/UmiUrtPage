@@ -1,9 +1,18 @@
 import TRNotification from '#/utils/notification';
-// import defaultCloseIcon from '@/assets/img/control/close.png';
 import saveTemplateModalTitleIcon from '@/assets/img/pVStatisticsQuery/saveTemplateModalTitleIcon.png';
 import assetHeader from '@/assets/img/crystalBall/assetHeader.png';
 import { useTRState, useStaticState } from '#/utils/trHooks';
-import { Modal, Input, Space, Table, message, Popconfirm, Form, ConfigProvider } from 'antd';
+import {
+  Modal,
+  Input,
+  Space,
+  message,
+  Popconfirm,
+  Form,
+  ConfigProvider,
+  Spin,
+  Typography,
+} from 'antd';
 import React, { useState, useEffect, useImperativeHandle, forwardRef, useRef } from 'react';
 import { DeleteOutlined } from '#/utils/antdIcons';
 import { getTemplate, deleteTemplate } from '@/services/pVStatisticsQuery';
@@ -19,12 +28,13 @@ const UseTemModalContent = forwardRef((props, ref) => {
     dataList: [],
     errorMessage: '',
     selectedRowKeys: [],
+    selectedRows: [],
   });
 
   const rowSelection = {
     onChange: (selectedRowKeys, selectedRows) => {
       // console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
-      setState({ selectedRowKeys });
+      setState({ selectedRowKeys, selectedRows });
     },
   };
 
@@ -63,8 +73,9 @@ const UseTemModalContent = forwardRef((props, ref) => {
     ref,
     () => ({
       selectedRowKeys: state.selectedRowKeys,
+      selectedRows: state.selectedRows,
     }),
-    [state.selectedRowKeys],
+    [state.selectedRowKeys, state.selectedRows],
   );
 
   useEffect(() => {
@@ -72,59 +83,76 @@ const UseTemModalContent = forwardRef((props, ref) => {
   }, []);
 
   return (
-    <VirtualTable
-      loading={state.loading}
-      // scroll={{ y: 300 }}
-      scroll={{
-        y: 300,
-        x: 600,
-      }}
-      rowSelection={{
-        type: 'radio',
-        ...rowSelection,
-      }}
-      style={{ borderRadius: 5, overflow: 'hidden', paddingBottom: 24 }}
-      pagination={false}
-      className={styles.useTemplateTable}
-      dataSource={state.dataList}
-      columns={[
-        {
-          title: '名称',
-          dataIndex: 'name',
-          key: 'name',
-        },
-        {
-          title: '汇总选项',
-          dataIndex: 'age',
-          key: 'age',
-        },
-        {
-          title: '测点',
-          dataIndex: 'address',
-          key: 'address',
-        },
-        {
-          title: '操作',
-          key: 'action',
-          width: 70,
-          align: 'center',
-          render: (_, record) => (
-            <Space size="middle">
-              <Popconfirm
-                disabled={state.deleteLoading}
-                title="确定删除?"
-                onConfirm={onDelete}
-                okButtonProps={{ loading: state.deleteLoading }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <DeleteOutlined disabled={state.deleteLoading} />
-              </Popconfirm>
-            </Space>
-          ),
-        },
-      ]}
-    />
+    <Spin spinning={state.loading}>
+      <VirtualTable
+        rowSelection={{
+          type: 'radio',
+          ...rowSelection,
+        }}
+        style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
+        pagination={false}
+        className={styles.useTemplateTable}
+        dataSource={state.dataList}
+        columns={[
+          {
+            title: '名称',
+            code: 'name',
+            key: 'name',
+            render(text) {
+              return (
+                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                  {text}
+                </Typography.Text>
+              );
+            },
+          },
+          {
+            title: '汇总选项',
+            code: 'age',
+            key: 'age',
+            render(text) {
+              return (
+                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                  {text}
+                </Typography.Text>
+              );
+            },
+          },
+          {
+            title: '测点',
+            code: 'address',
+            key: 'address',
+            render(text) {
+              return (
+                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                  {text}
+                </Typography.Text>
+              );
+            },
+          },
+          {
+            title: '操作',
+            key: 'action',
+            width: 70,
+            align: 'center',
+            render: (_, record) => (
+              <Space size="middle">
+                <Popconfirm
+                  disabled={state.deleteLoading}
+                  title="确定删除?"
+                  onConfirm={onDelete}
+                  okButtonProps={{ loading: state.deleteLoading }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <DeleteOutlined disabled={state.deleteLoading} />
+                </Popconfirm>
+              </Space>
+            ),
+          },
+        ]}
+      />
+    </Spin>
   );
 });
 
@@ -183,18 +211,14 @@ function TemplateComponent({ type, onClose }) {
 
   const currentItem = staticState[type] ?? {};
   const handleSubmit = async () => {
-    // if (type === 'SAVE') {
-    //   let res = await form.validateFields();
-    // }
-
-    let data = {};
     if (type === 'USE') {
-      data = useTamplate.current?.selectedRowKeys;
-      if (!data?.length) return message.warning('请选择模板');
+      const selectedRowKeys = useTamplate.current?.selectedRowKeys;
+      const selectedRows = useTamplate.current?.selectedRows;
+      if (!selectedRowKeys?.length) return message.warning('请选择模板');
       setState({
         visible: false,
       });
-      onClose({ index: 1, data });
+      onClose({ index: 1, data: { selectedRowKeys, selectedRows } });
     }
     if (type === 'SAVE') {
       if (saveTemplate.current?.form) {

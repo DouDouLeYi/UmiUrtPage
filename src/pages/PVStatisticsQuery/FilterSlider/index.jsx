@@ -52,10 +52,15 @@ export default function FilterSlider(props) {
     const res = await templateAlert.show({ type: code });
     if (code === 'USE' && res.index === 1) {
       const close = message.loading('使用中...');
-      const data = await useTemplate({ selectedRowKeys: res.data });
+      const { selectedRowKeys, selectedRows } = res.data;
+      const data = await useTemplate({ selectedRowKeys });
       close();
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success(data.message || '使用模板成功');
+        // 根据模板设置filterObj
+        onChangeFilter({
+          ...selectedRows?.[0],
+        });
       } else {
         message.error(data.message || '使用模板失败');
       }
@@ -120,7 +125,17 @@ export default function FilterSlider(props) {
             return (
               <React.Fragment key={m.sourceTag}>
                 <div className={styles.cell}>
-                  <div className={styles.cell_title}>{m.text}</div>
+                  <div className={styles.cell_title}>
+                    {m.icon && (
+                      <img
+                        style={{ marginRight: 7, verticalAlign: 'baseline' }}
+                        src={m.icon}
+                        width={m.width || 14}
+                        height={m.height || 14}
+                      />
+                    )}
+                    <span>{m.text}</span>
+                  </div>
                   <div className={styles.cell_right}>
                     {m?.options?.map((n) => {
                       return (

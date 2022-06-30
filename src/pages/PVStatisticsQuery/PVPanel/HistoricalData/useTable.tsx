@@ -84,7 +84,7 @@ export default function useTable() {
     } else {
       setState({
         loading: false,
-        errorMessage: ret?.message ?? '获取数据失败',
+        errorMessage: ret?.message || '获取数据失败',
       });
     }
   };

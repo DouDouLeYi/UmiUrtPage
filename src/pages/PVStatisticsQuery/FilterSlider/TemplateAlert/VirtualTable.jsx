@@ -1,110 +1,28 @@
-import { Table } from 'antd';
-import classNames from 'classnames';
-import ResizeObserver from 'rc-resize-observer';
-import { useEffect, useRef, useState } from 'react';
-import { VariableSizeGrid as Grid } from 'react-window';
-import styles from './index.less';
+import { useTablePipeline, features } from 'ali-react-table';
+import { AntdBaseTable } from '@/base/TBaseTable.tsx';
+import { Radio } from 'antd';
+import cls from 'classnames';
 
-const VirtualTable = (props) => {
-  const { columns, scroll } = props;
-  const [tableWidth, setTableWidth] = useState(0);
-  const widthColumnCount = columns.filter(({ width }) => !width).length;
-  const mergedColumns = columns.map((column) => {
-    if (column.width) {
-      return column;
-    }
-
-    return { ...column, width: Math.floor(tableWidth / widthColumnCount) };
-  });
-  const gridRef = useRef(null);
-  const [connectObject] = useState(() => {
-    const obj = {};
-    Object.defineProperty(obj, 'scrollLeft', {
-      get: () => {
-        if (gridRef.current) {
-          return gridRef.current?.state?.scrollLeft;
-        }
-
-        return null;
-      },
-      set: (scrollLeft) => {
-        if (gridRef.current) {
-          gridRef.current.scrollTo({
-            scrollLeft,
-          });
-        }
-      },
-    });
-    return obj;
-  });
-
-  const resetVirtualGrid = () => {
-    gridRef.current?.resetAfterIndices({
-      columnIndex: 0,
-      shouldForceUpdate: true,
-    });
-  };
-
-  useEffect(() => resetVirtualGrid, [tableWidth]);
-
-  const renderVirtualList = (rawData, { scrollbarSize, ref, onScroll }) => {
-    ref.current = connectObject;
-    const totalHeight = rawData.length * 54;
-    return (
-      <Grid
-        ref={gridRef}
-        className="virtual-grid"
-        columnCount={mergedColumns.length}
-        columnWidth={(index) => {
-          const { width } = mergedColumns[index];
-          return totalHeight > scroll.y && index === mergedColumns.length - 1
-            ? width - scrollbarSize - 1
-            : width;
-        }}
-        height={scroll.y}
-        rowCount={rawData.length}
-        rowHeight={() => 54}
-        width={tableWidth}
-        onScroll={({ scrollLeft }) => {
-          onScroll({
-            scrollLeft,
-          });
-        }}
-      >
-        {({ columnIndex, rowIndex, style }) => {
-          const rowContent = rawData[rowIndex][mergedColumns[columnIndex].dataIndex];
-          return (
-            <div
-              className={classNames(styles.virtual_table_cell, {
-                'virtual-table-cell-last': columnIndex === mergedColumns.length - 1,
-              })}
-              style={style}
-            >
-              {rowContent || mergedColumns[columnIndex]?.render?.(_, rawData)}
-            </div>
-          );
-        }}
-      </Grid>
+export default function VirtualTable(props) {
+  const { dataSource, columns, rowSelection, className, style } = props;
+  const pipeline = useTablePipeline({ components: { Radio } })
+    .input({ dataSource, columns })
+    .primaryKey('id')
+    .use(
+      features.singleSelect({
+        highlightRowWhenSelected: true,
+        checkboxPlacement: 'start',
+        clickArea: 'row',
+        onChange: rowSelection.onChange,
+      }),
     );
-  };
 
   return (
-    <ResizeObserver
-      onResize={({ width }) => {
-        width && setTableWidth(width);
-      }}
-    >
-      <Table
-        {...props}
-        columns={mergedColumns}
-        pagination={false}
-        className={classNames(props.className, styles.virtual_table)}
-        components={{
-          body: renderVirtualList,
-        }}
-      />
-    </ResizeObserver>
+    <AntdBaseTable
+      {...props}
+      style={style}
+      className={cls(className, 'dark')}
+      {...pipeline.getProps()}
+    />
   );
-};
-
-export default VirtualTable;
+}

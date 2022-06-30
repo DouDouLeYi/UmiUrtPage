@@ -32,9 +32,25 @@
 }
 
 .useTemplateTable {
+  border-radius: 5px;
+
   :global {
     .ant-table-tbody > tr.ant-table-row-selected > td {
       background: transparent !important;
+    }
+
+    .even td {
+      background: #222629 !important;
+    }
+
+    .odd td {
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .art-table-cell,
+    .art-table-header-cell {
+      border-right: none !important;
+      border-bottom: none !important;
     }
   }
 }

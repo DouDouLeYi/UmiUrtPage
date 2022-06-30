@@ -12,6 +12,7 @@ import filterheaderSelectedIcon from '@/assets/img/pVStatisticsQuery/filterheade
 import deviceTitleIcon from '@/assets/img/pVStatisticsQuery/deviceTitleIcon.png';
 // import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
 import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleSelectedIcon.png';
+import time from '@/assets/img/pVStatisticsQuery/time.png';
 import { Spin, ConfigProvider } from 'antd';
 import { debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
@@ -93,6 +94,7 @@ function PVStatisticsQuery(props) {
             text: '时间',
             type: 'dataPicker',
             sourceTag: 'dataType',
+            icon: time,
             options: [
               { title: '1小时', value: 'totalTime' },
               { title: '3小时', value: 'year' },

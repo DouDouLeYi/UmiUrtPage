@@ -27,7 +27,7 @@ export default function useChart() {
     } else {
       setState({
         loading: false,
-        errorMessage: ret?.message ?? '获取数据失败',
+        errorMessage: ret?.message || '获取数据失败',
       });
     }
   };
