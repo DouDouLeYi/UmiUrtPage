@@ -16,23 +16,23 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
   const { clickInfo, setClickInfo } = props;
 
   const COMP_OBJ = {
-    rateName: {
-      key: 'rateName',
+    regionName: {
+      key: 'regionName',
       name: '区域',
       comp: () => <Region clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
-    intervalTime: {
-      key: 'intervalTime',
+    farmName: {
+      key: 'farmName',
       name: '场站',
       comp: () => <StationComp clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
-    electricityPrice: {
-      key: 'electricityPrice',
+    taskName: {
+      key: 'taskName',
       name: '任务',
       comp: () => <Step clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
-    fuzeren: {
-      key: 'fuzeren',
+    completeUserName: {
+      key: 'completeUserName',
       name: '负责人',
       comp: () => <PersonInCharge clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },

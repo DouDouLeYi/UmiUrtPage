@@ -1,7 +1,8 @@
 export interface Iprops {
   taskTableList: {
     list: any[];
-    pageNum: number;
+    currentPage: number;
+    page: number;
     total: number;
   };
   filterObj: Object;
@@ -33,8 +34,8 @@ export interface clickInfoType {
   title: string;
 }
 export interface pageInfoType {
-  pageNum: number;
-  pageSize: number;
+  currentPage: number;
+  size: number;
   total: number;
 }
 export const TYPE_COLOR: {
@@ -72,29 +73,29 @@ export const COLUMNS_DATA: {
 }[] = [
   {
     name: '日期',
-    code: 'date',
+    code: 'taskStartTime',
     align: 'center',
   },
   {
     name: '区域',
-    code: 'rateName',
+    code: 'regionName',
     align: 'center',
     width: 200,
   },
   {
     name: '场站',
-    code: 'intervalTime',
+    code: 'farmName',
     align: 'center',
     width: 200,
   },
   {
     name: '任务',
-    code: 'electricityPrice',
+    code: 'taskName',
     align: 'center',
   },
   {
     name: '类型',
-    code: 'type',
+    code: 'taskTypeName',
     align: 'center',
     width: 70,
   },
@@ -106,7 +107,7 @@ export const COLUMNS_DATA: {
   },
   {
     name: '负责人',
-    code: 'fuzeren',
+    code: 'completeUserName',
     align: 'center',
     width: 70,
   },

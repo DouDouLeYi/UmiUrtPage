@@ -20,7 +20,7 @@ const TaskCalendar: React.FunctionComponent = () => {
     isLoading: false,
     errMes: '',
     taskList: [],
-    taskTableList: [],
+    taskTableList: {},
     initData: {},
     filterObj: {
       startTime: moment().startOf('day'),

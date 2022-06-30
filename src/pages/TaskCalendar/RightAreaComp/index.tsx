@@ -19,15 +19,16 @@ import styles from './index.less';
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
   taskTableList = {
     list: [],
-    pageNum: 1,
+    currentPage: 1,
+    page: 1,
     total: 0,
   },
   filterObj,
 }) => {
   const [list, setList] = useState<any[]>(taskTableList.list);
   const [pageInfo, setPageInfo] = useState<pageInfoType>({
-    pageNum: taskTableList.pageNum,
-    pageSize: 30,
+    currentPage: taskTableList.currentPage,
+    size: 30,
     total: taskTableList.total,
   });
   const [errMsg, setErrMsg] = useState<string>();
@@ -44,7 +45,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
 
   useEffect(() => {
     getTaskList();
-  }, [pageInfo.pageNum]);
+  }, [pageInfo.currentPage]);
 
   const clickTable = (row: object, clomn: string, title: string) => {
     setClickInfo({ row, clomn, title });
@@ -52,12 +53,12 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const handelFreshPage = async () => {
     setPageLoading(true);
     setClickInfo(null);
-    const res: any = await getTaskListApi({ ...filterObj, pageNum: 1, pageSize: 30 });
+    const res: any = await getTaskListApi({ ...filterObj, currentPage: 1, size: 30 });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...(res?.data?.list ?? [])]);
       setPageInfo({
-        pageNum: 1,
-        pageSize: 30,
+        currentPage: 1,
+        size: 30,
         total: res?.data.total ?? 0,
       });
     } else {
@@ -67,9 +68,9 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setPageLoading(false);
   };
   const getTaskList = async () => {
-    if (pageInfoRef.current?.pageNum === 1) return;
+    if (pageInfoRef.current?.currentPage === 1) return;
     setMoreLoading(true);
-    const res: any = await getTaskListApi({ ...filterObj, ...pageInfo });
+    const res: any = await getTaskListApi({ ...filterObj, ..._.omit(pageInfo, ['total']) });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
     }
@@ -84,15 +85,15 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
       if (Math.ceil(node.scrollTop) + node.clientHeight === node.scrollHeight) {
         if (
           // @ts-ignore
-          pageInfoRef.current?.pageNum >=
+          pageInfoRef.current?.currentPage >=
           // @ts-ignore
-          Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.pageSize)
+          Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.size)
         )
           return;
         if (moreLoadingRef.current) return;
         setPageInfo({
-          pageNum: (pageInfoRef.current?.pageNum ?? 1) + 1,
-          pageSize: pageInfoRef.current?.pageSize ?? 30,
+          currentPage: (pageInfoRef.current?.currentPage ?? 1) + 1,
+          size: pageInfoRef.current?.size ?? 30,
           total: pageInfoRef.current?.total || 0,
         });
       }
@@ -100,10 +101,10 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
-      case 'rateName':
-      case 'intervalTime':
-      case 'fuzeren':
-      case 'electricityPrice':
+      case 'regionName':
+      case 'farmName':
+      case 'completeUserName':
+      case 'taskName':
         return {
           ...item,
           render: (value, record) => (
@@ -131,7 +132,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
             </div>
           ),
         };
-      case 'type':
+      case 'taskTypeName':
         return {
           ...item,
           render: (value, record) => {
@@ -158,7 +159,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return {
           ...item,
           render: (value, record) => {
-            if (record.overDate) {
+            if (record.late) {
               return (
                 <div className={styles.oneCell}>
                   <div style={{ paddingLeft: '20px' }}>
