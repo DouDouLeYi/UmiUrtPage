@@ -14,6 +14,7 @@ import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 import { getHeaderSearchObj, OTHER_OBJ } from './SearchHeader/helper';
 import useRem from '@/hooks/useRem';
 import { connect } from 'umi';
+import { onHandleFilter } from './helper';
 interface IProps {
   menuCode: string;
 }
@@ -47,7 +48,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
   useRem(1920);
 
   async function onInitFetchData() {
-    const allRes: any = await getCalenderData({ ...onHandleFilter(), menuCode });
+    const allRes: any = await getCalenderData({ ...onHandleFilter(state.filterObj), menuCode });
     if (allRes?.statusCode === HttpCode.SUCCESS) {
       setState({
         errMes: '',
@@ -79,22 +80,9 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
     onFetchData();
   }, [state.filterObj]);
 
-  const onHandleFilter = () => {
-    const params = { ...state.filterObj };
-    Object.assign(params, {
-      time: moment(params.startTime).format('YYYY-MM-DD'),
-      taskStatus: params.taskTypeList,
-      taskType: params.taskStatusList,
-      timeType: params.dateType,
-      regionId: params.regionList,
-      farmId: params.farmList,
-      userId: params.userList,
-    });
-    return params;
-  };
   async function onFetchData() {
     setState({ isLoading: true });
-    const res: any = await getTaskData(onHandleFilter());
+    const res: any = await getTaskData(onHandleFilter(state.filterObj));
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({
         isLoading: false,
