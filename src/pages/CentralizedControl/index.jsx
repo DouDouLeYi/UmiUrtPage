@@ -10,7 +10,7 @@ import AlertModal from '@/pages/CentralizedControl/components/AlertModal';
 import TCentralizedControlBasePage from '@/base/TCentralizedControlBasePage';
 import { connect } from 'dva';
 import { Spin } from 'antd';
-import { voice } from '@/utils/voice';
+import { voice } from '@/utils/NewVoice';
 import { HttpCode } from '#/utils/contacts';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { currency } from '@/pages/CentralizedControl/js/currency';
@@ -138,7 +138,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
         currency.monitorMqtt(res, topic);
         let voiceArr = [];
         res?.forEach((n) => {
-          if (!n?.popup || n?.workType === 'limitRun') return;
+          if (Number(n?.popup ?? 0) === 0 || n?.workType === 'limitRun') return;
           obj[n.id] = { ...n };
           voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '' });
         });
@@ -163,10 +163,9 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   voiceStr = (n) => {
-    const isNot = n.eliminateStatus === DEPT_CODE_ENUM.notEliminated;
-    return `${moment(isNot ? n?.createTime || '' : n?.updateTime || '').format(
-      'YYYY-MM-DD HH:mm:ss',
-    )} ${n?.assetName || ''}：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
+    return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')} ${
+      n?.assetName || ''
+    }：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
   };
 
   voiceCallBack = async (cur = {}) => {
