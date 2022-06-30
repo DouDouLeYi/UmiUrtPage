@@ -5,11 +5,10 @@ import PropTypes from 'prop-types';
 import Modal from '@/components/ModalHoc';
 import voice_icon from '@/assets/voice.png';
 import voice_icon_mute from '@/assets/voice_mute.png';
-import { voice } from '@/utils/voice';
-import { DEPT_CODE_ENUM } from '@/pages/CentralizedControl/helper';
+import { voice } from '@/utils/NewVoice';
+import AlertModal from '@/pages/CentralizedControl/components/AlertModal';
 import { CloseOutlined, LeftOutlined, RightOutlined } from '#/utils/antdIcons';
 import { ImageRes } from '@/assets/img/control';
-import { controlCodeHocModal } from '@/pages/CentralizedControl/pages/MicroPage/ControlBooth/helper';
 
 const pageType = {
     add: 'add',
@@ -57,26 +56,14 @@ class FaultModal extends Component {
   showModal = (curObj) => {
     Modal.show(
       {
-        title: '事件',
+        title: '告警',
         closeIcon: ImageRes.close,
         controlActiveData: {},
-        eventSelectData: {
-          assetNum: '',
-          thirdClass: 'all',
-          eliminateStatus: curObj?.eventState || 'all',
-          workType: curObj?.eventType || 'all',
-        },
-        apiParams: {
-          eventState: curObj?.eventState || 'all',
-          eventType: curObj?.eventType || 'all',
-          assetType: 'all',
-          deptNum: this.state.deptNum || '',
-          modularCode: 'CommonJobTrackingTwoPagesEvent',
-        },
-        ...controlCodeHocModal.EventEn,
+        type: 'realTime',
         clear: true,
+        ...this.props,
       },
-      controlCodeHocModal.EventEn.children.Comps,
+      AlertModal,
     );
     this.props.changeFaultModal();
   };
@@ -126,11 +113,7 @@ class FaultModal extends Component {
               <div className={style.type}>
                 {(curObj && typeList[curObj.deviceType]) || curObj?.alertClassify || ''}
               </div>
-              {moment(
-                curObj.eventState === DEPT_CODE_ENUM.notEliminated
-                  ? curObj.createTime || []
-                  : curObj?.updateTime || [],
-              ).format('YYYY.MM.DD HH:mm:ss')}
+              {moment(curObj?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')}
             </div>
             <div className={style.content}>
               {curObj.assetName || ''}

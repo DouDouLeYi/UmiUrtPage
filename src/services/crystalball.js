@@ -73,7 +73,7 @@ export async function uploadBackgroudImage(formData) {
 }
 /* 保存上传（更改）的背景图片 */
 export async function saveBackgroudImage(imgInfo) {
-  return request('/pvmonitoring/t-wind-local/saveBackgroundImage', {
+  return request('/pvmonitor/windlocal/saveBackgroundImage', {
     method: 'POST',
     data: imgInfo,
   });
