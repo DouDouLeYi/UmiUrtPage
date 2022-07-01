@@ -17,6 +17,7 @@ import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
 import styles from './index.less';
 import { connect } from 'umi';
+import { useDeepCompareEffect, useUpdateEffect } from 'ahooks';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
   taskTableList = {
@@ -27,7 +28,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   },
   filterObj,
 }) => {
-  const [list, setList] = useState<any[]>(taskTableList.list);
+  const [list, setList] = useState<any[]>([]);
   const [pageInfo, setPageInfo] = useState<pageInfoType>({
     currentPage: taskTableList.currentPage,
     size: 30,
@@ -48,6 +49,11 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   useEffect(() => {
     getTaskList();
   }, [pageInfo.currentPage]);
+
+  useDeepCompareEffect(() => {
+    setList(taskTableList.list);
+    setClickInfo(null);
+  }, [filterObj]);
 
   const clickTable = (row: object, clomn: string, title: string) => {
     setClickInfo({ row, clomn, title });

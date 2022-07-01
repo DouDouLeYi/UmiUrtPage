@@ -93,142 +93,12 @@ export async function getConfigInitData(menuCode) {
         initData: { ...res?.initData, userList: personRes.userList },
       },
     });
-
-    // setTimeout(() => {
-    //   return resolve({
-    //     statusCode: '1000',
-    //     data: {
-    //       initData: {
-    //         regionList: [
-    //           {
-    //             id: '001',
-    //             name: '负荷侧辽宁区域',
-    //           },
-    //           {
-    //             id: '002',
-    //             name: '负荷侧京津冀区域 ',
-    //           },
-    //           {
-    //             id: '003',
-    //             name: '负荷侧山东区域 ',
-    //           },
-    //           {
-    //             id: '004',
-    //             name: '负荷侧苏浙沪区域 ',
-    //           },
-    //           {
-    //             id: '005',
-    //             name: '成都区域',
-    //           },
-    //           {
-    //             id: '006',
-    //             name: '测试区域 ',
-    //           },
-    //           {
-    //             id: '007',
-    //             name: '测试广东区域 ',
-    //           },
-    //           {
-    //             id: '008',
-    //             name: '测试台湾省区域 ',
-    //           },
-    //         ],
-    //         farmList: [
-    //           {
-    //             farmNum: '001001',
-    //             farmNumDesc: '锦州东方国际集装箱分布式光伏',
-    //             reigonId: '001',
-    //           },
-    //           {
-    //             farmNum: '001002',
-    //             farmNumDesc: '锦州汉拿电机分布式光伏 ',
-    //             reigonId: '002',
-    //           },
-    //           {
-    //             farmNum: '001003',
-    //             farmNumDesc: '锦州汉拿电机分布式光伏',
-    //             reigonId: '003',
-    //           },
-    //           {
-    //             farmNum: '001004',
-    //             farmNumDesc: '锦州汉拿电机分布式光伏',
-    //             reigonId: '004',
-    //           },
-    //         ],
-    //         userList: [
-    //           {
-    //             userId: '100',
-    //             userName: '张三',
-    //             phoneNum: '18280689542',
-    //             farmNum: '001001',
-    //           },
-    //           {
-    //             userId: '200',
-    //             userName: '李四',
-    //             phoneNum: '18289689542',
-    //             farmNum: '001002',
-    //           },
-    //           {
-    //             userId: '300',
-    //             userName: '张智浩',
-    //             phoneNum: '18280679542',
-    //             farmNum: '001003',
-    //           },
-    //           {
-    //             userId: '400',
-    //             userName: '彭秋林',
-    //             phoneNum: '18280689542',
-    //             farmNum: '001004',
-    //           },
-    //         ],
-    //         taskTypeList: [
-    //           {
-    //             taskType: 'FH_QX_TASK',
-    //             typeDesc: '缺陷',
-    //           },
-    //           {
-    //             taskType: 'FH_GZ_TASK',
-    //             typeDesc: '故障',
-    //           },
-    //           {
-    //             taskType: 'FH_PT_TASK',
-    //             typeDesc: '普通',
-    //           },
-    //           {
-    //             taskType: 'FH_XJ_TASK',
-    //             typeDesc: '巡检',
-    //           },
-    //         ],
-    //         taskStatusList: [
-    //           {
-    //             code: '0',
-    //             name: '待触发',
-    //           },
-    //           {
-    //             code: '1',
-    //             name: '待处理',
-    //           },
-    //           {
-    //             code: '2',
-    //             name: '处理中',
-    //           },
-    //           {
-    //             code: '3',
-    //             name: '已完成',
-    //           },
-    //         ],
-    //       },
-    //     },
-    //     result: 'OK',
-    //     message: '请求正常',
-    //   });
-    // }, 1000);
   });
 }
 
 export async function getTaskList(params) {
-  return new Promise((resolve) => {
-    // const res = await request('/energystorage/remoteControl/list/asset', {
+  return new Promise(async (resolve) => {
+    // const res = await request('/task-calendar/taskCalendar/calendar', {
     //   method: 'POST',
     //   data: params,
     // });
@@ -237,7 +107,7 @@ export async function getTaskList(params) {
     //     ...res,
     //   });
     // }
-    // return  resolve({...res})
+    // return resolve({ ...res });
 
     const list = {
       month: [
