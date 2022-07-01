@@ -8,8 +8,8 @@ export const onHandleFilter = (filterObj) => {
   Object.assign(params, {
     startTime: filterObj.startTime.valueOf(),
     endTime: filterObj.endTime.valueOf(),
-    taskStatus: filterObj.taskTypeList,
-    taskType: filterObj.taskStatusList,
+    taskType: filterObj.taskTypeList,
+    taskStatus: filterObj.taskStatusList,
     timeType: DATE_NUM[filterObj.dateType],
     regionId: filterObj.regionList,
     farmId: filterObj.farmList,
