@@ -145,6 +145,7 @@ class Photovoltaic extends React.Component {
         assetObj: currency?.assetObj || {},
         deptObj: showDeptObj,
         deptNumList: newDeptNumList,
+        selectAsset: currency?.activeAsset?.assetNum || '',
       },
       () => {
         if (this.vlistTime) return;
@@ -291,10 +292,12 @@ class Photovoltaic extends React.Component {
       );
     }
     cache.clearAll();
+    let deptObj = await this.setDeptObj(true);
     this.handleTab();
     this.setState({
       isChoice: true,
       contentLoading: false,
+      deptObj,
       deptNumList: res?.deptShowNumList || [],
       sizeCount: res?.sizeCount || 0,
     });
