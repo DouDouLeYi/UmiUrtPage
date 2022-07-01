@@ -70,9 +70,14 @@ export async function getTableData(params) {
 
       const dataList = dig();
       resolve({
-        message: '请求正常',
         dataList: dataList,
+        current: params.current || 1,
+        message: '请求正常',
+        page: 1,
+        result: 'OK',
+        size: params.pageSize || 12,
         statusCode: '1000',
+        total: 120,
       });
     }, 2000);
   });

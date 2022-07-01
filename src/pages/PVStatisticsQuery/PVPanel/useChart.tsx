@@ -1,11 +1,10 @@
-import { Table } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTRState } from '#/utils/trHooks';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import styles from './index.less';
 
-export default function useChart() {
+export default function useChart({ menuCode }) {
   const [state, setState] = useTRState({
     loading: false,
     loaded: false,
@@ -17,7 +16,7 @@ export default function useChart() {
     setState({
       loading: true,
     });
-    const ret = await getTableData(params);
+    const ret = await getTableData({ menuCode, ...params });
     if (ret?.statusCode === HttpCode.SUCCESS) {
       setState({
         loading: false,

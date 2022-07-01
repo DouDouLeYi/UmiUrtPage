@@ -21,7 +21,6 @@ import styles from './index.less';
 function PVStatisticsQuery(props) {
   const { menuCode } = props;
   if (!menuCode) return;
-  const pVPanel = useRef(null);
   const staticState = useStaticState({
     initFilterData: {
       PVDataStatisticsQuery: {
@@ -118,6 +117,13 @@ function PVStatisticsQuery(props) {
         ],
       },
     },
+    options: {
+      PVDataStatisticsQuery: [{ label: '数据列表', value: 'list' }],
+      PVHistoricalDataQuery: [
+        { label: '曲线', value: 'quxian' },
+        { label: '列表', value: 'list' },
+      ],
+    },
   });
   const [state, setState] = useTRState({
     treeData: [],
@@ -156,9 +162,6 @@ function PVStatisticsQuery(props) {
         ...filterObj,
       },
     });
-    startQueryLoading();
-    await pVPanel.current?.onSearch(filterObj);
-    endQueryLoading();
   };
 
   const startQueryLoading = () => {
@@ -174,16 +177,13 @@ function PVStatisticsQuery(props) {
   };
 
   const onSearch = async () => {
-    startQueryLoading();
-    await pVPanel.current?.onSearch(state.filterObj);
-    endQueryLoading();
+    setState({
+      filterObj: { ...state.filterObj },
+    });
   };
 
   const onReset = async () => {
     const resetData = staticState.initFilterData[menuCode] ?? {};
-    startQueryLoading();
-    await pVPanel.current?.onSearch(resetData);
-    endQueryLoading();
     setState({
       filterObj: resetData,
     });
@@ -211,13 +211,18 @@ function PVStatisticsQuery(props) {
             filterObj={state.filterObj}
             onChangeFilter={onChangeFilter}
             reinforce={staticState.initFilterObj[menuCode] ?? {}}
-            startQueryLoading={startQueryLoading}
-            endQueryLoading={endQueryLoading}
             onSerchDebounce={onSerchDebounce}
             onResetDebounce={onResetDebounce}
             onChangeCollapse={onChangeCollapse}
           />
-          <PVPanel menuCode={menuCode} unfold={state.unfold} ref={pVPanel} />
+          <PVPanel
+            menuCode={menuCode}
+            filterObj={state.filterObj}
+            unfold={state.unfold}
+            startQueryLoading={startQueryLoading}
+            endQueryLoading={endQueryLoading}
+            options={staticState.options[menuCode]}
+          />
         </div>
       </Spin>
     </ConfigProvider>
