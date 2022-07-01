@@ -7,7 +7,6 @@ import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
-import { config } from '@/pages/Sugar/helper';
 import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
 
 const { NODE_ENV } = process.env;

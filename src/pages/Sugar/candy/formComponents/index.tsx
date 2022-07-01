@@ -80,6 +80,7 @@ const FormComponents = React.forwardRef(
             otherData={formRef.current ? formRef.current[n.id] : {}}
             onChangeOtherData={onChangeOtherData}
             form={form}
+            formRef={formRef}
           />
         );
       }

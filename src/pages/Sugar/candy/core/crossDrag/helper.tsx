@@ -268,3 +268,116 @@ export const _getUnitValueList = (values, x: number, y: number, pdata: AssemblyI
   }
   return [...finalList];
 };
+export const selectTagName = {
+  initialValue: {},
+  staticParams: {
+    modalWidth: '600px',
+    emitId: 'drap-unit-18746',
+    callBackOk: true,
+  },
+  otherParams: {
+    title: '选择关联设备',
+    isTitleNode: true,
+  },
+  column: [
+    {
+      type: 'input',
+      label: '设备关联设备值',
+      id: 'tagName_desc',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '关联设备',
+      id: 'tagName',
+      span: 24,
+      otherAttribute: {
+        placeholder: '关联设备',
+        noColon: true,
+        emitId: 'drap-unit-18746',
+        showSearch: true,
+        disDesc: {
+          id: 'tagName_desc',
+        },
+        overload: true, // 加载过度
+      },
+      optionsField: {
+        cLabel: 'assetname',
+        cValue: 'assetnum',
+      },
+      response: {
+        getGlobal: true,
+        dicUrl: 'tagName',
+        otherParams: {},
+        staticOption: [],
+        echoResetFields: {
+          formIds: 'tagName',
+          resetFields: ['tagName', 'tagName_desc'],
+        },
+      },
+      defaultValue: true,
+    },
+  ],
+};
+
+export const selectDeviceId = {
+  initialValue: {},
+  staticParams: {
+    modalWidth: '600px',
+    emitId: 'drap-unit-18746',
+    callBackOk: true,
+  },
+  otherParams: {
+    title: 'IOT',
+    isTitleNode: true,
+  },
+  column: [
+    {
+      type: 'input',
+      label: '测点',
+      id: 'deviceId_desc',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '测点',
+      id: 'deviceId',
+      span: 24,
+      otherAttribute: {
+        rules: [{ required: true, message: '请选择测点' }],
+        noColon: true,
+        emitId: 'drap-unit-18746',
+        showSearch: true,
+        disDesc: {
+          id: 'deviceId_desc',
+        },
+        overload: true, // 加载过度
+      },
+      optionsField: {
+        cLabel: 'tagDesc',
+        cValue: 'tag',
+      },
+      response: {
+        getGlobal: true,
+        dicUrl: 'deviceId',
+        otherParams: {},
+        staticOption: [],
+        echoResetFields: {
+          formIds: 'deviceId',
+          resetFields: ['deviceId', 'deviceId_desc'],
+        },
+      },
+      defaultValue: true,
+    },
+  ],
+};

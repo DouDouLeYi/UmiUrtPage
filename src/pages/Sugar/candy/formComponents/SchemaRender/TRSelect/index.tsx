@@ -98,16 +98,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       //@ts-ignore
       setSelectData(dataLsit);
     }
-    // if (response?.echoResetFields?.formIds && !_.isEmpty(dataLsit)) {
-    //   const findData = dataLsit.find(
-    //     (item) =>
-    //       item[optionsField.cValue] ===
-    //       props.form.getFieldValue(response?.echoResetFields?.formIds),
-    //   );
-    //   if (!findData) {
-    //     props.form.resetFields(response?.echoResetFields?.resetFields ?? []);
-    //   }
-    // }
   };
 
   const _handleChange = (value, option) => {

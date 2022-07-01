@@ -11,15 +11,16 @@ import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { config, fileTempData } from '@/pages/Sugar/helper';
+import { config, fileTempData, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import {
   calculatePoint,
   _getDeviceStatusPenlist,
   _getInformation,
   _getUnitValueList,
+  selectTagName,
+  selectDeviceId,
 } from './helper';
 import { history } from 'umi';
-import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
@@ -162,7 +163,11 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         //@ts-ignore
         if ([OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(currentDrag.memberType)) {
-          resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
+            resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          } else {
+            resolveUnitDrop(currentDrag, e, offsetX, offsetY);
+          }
           //@ts-ignore
         } else if ([OPERATION_TYPE.DIAGRAM].includes(currentDrag.memberType)) {
           resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
@@ -440,11 +445,7 @@ const resolveCandyDrop = async (
       // @ts-ignore
       movePens([...trPen, ...deepLinePens], x, y);
     } else {
-      const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
-      // const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
-      const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
-      // console.log(res);
-      // movePens(deepPens, x, y);
+      movePens(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
@@ -498,6 +499,31 @@ const resolveCandyDrop = async (
     //@ts-ignore
     canvas?.addPen(trPen);
   }
+};
+const resolveUnitDrop = async (
+  item,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dbclick: boolean = false,
+) => {
+  const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+  const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
+  const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
+  // @ts-ignore
+  const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+  const ss = unitPens.map((item, index) => {
+    return {
+      ...item,
+      attributeList: _onDragUnit('actionPen').column,
+      otherParams: _onDragUnit('actionPen').otherParams,
+      staticParams: _onDragUnit('actionPen').staticParams,
+      data: { ...item.data, ...res.data.device_information[index], ...res.data.IOT_asocio[index] },
+    };
+  });
+  // @ts-ignore
+  movePens([...ss, ...hidePens], x, y);
 };
 function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
@@ -592,6 +618,44 @@ const drapunitTabs = (pens) => [
             },
             staticParams: {
               handleFunction: 'drapUnitList',
+              compileList: [
+                {
+                  label: 'locationCode',
+                  value: 'locationCode',
+                },
+                {
+                  label: 'isLedger',
+                  value: 'isLedger',
+                  defaultValue: false,
+                },
+                {
+                  label: 'deviceName',
+                  value: 'deviceName',
+                },
+                {
+                  label: 'deviceType',
+                  value: 'deviceType',
+                },
+                {
+                  label: 'rid',
+                  value: 'rid',
+                },
+                {
+                  label: 'deviceType_desc',
+                  value: 'deviceType',
+                  type: 'onAssetList',
+                },
+                {
+                  label: 'tagName',
+                  value: '',
+                  defaultValue: '',
+                },
+                {
+                  label: 'tagName_desc',
+                  value: '',
+                  defaultValue: '',
+                },
+              ],
             },
           },
           otherAttribute: {
@@ -680,8 +744,8 @@ const drapunitTabs = (pens) => [
               width: 100,
             },
             {
-              id: 'tagName_desc',
-              code: 'tagName_desc',
+              id: 'tagName',
+              code: 'tagName',
               type: 'input',
               name: '操作',
               label: '操作',
@@ -690,8 +754,8 @@ const drapunitTabs = (pens) => [
               },
             },
             {
-              id: 'tagName',
-              code: 'tagName',
+              id: 'tagName_desc',
+              code: 'tagName_desc',
               type: 'input',
               name: '操作',
               label: '操作',
@@ -709,10 +773,11 @@ const drapunitTabs = (pens) => [
                 },
               },
               otherParams: {
-                selectTagName: {
-                  modalProps: selectTagName,
+                onClickType: 'selectTagName',
+                modalProps: {
+                  modal: selectTagName,
                   emitId: 'drap-unit-18746',
-                  assignKeys: ['ledgerField', 'ledgerField_desc'],
+                  assignKeys: ['tagName', 'tagName_desc'],
                 },
                 rightButton: {
                   showValue: true,
@@ -759,6 +824,24 @@ const drapunitTabs = (pens) => [
             },
             staticParams: {
               handleFunction: 'drapUnitList',
+              compileList: [
+                {
+                  label: 'tagName',
+                  value: '',
+                },
+                {
+                  label: 'tagName_desc',
+                  value: '',
+                },
+                {
+                  label: 'deviceId',
+                  value: '',
+                },
+                {
+                  label: 'deviceId_desc',
+                  value: '',
+                },
+              ],
             },
           },
           otherAttribute: {
@@ -775,12 +858,94 @@ const drapunitTabs = (pens) => [
           columns: [
             {
               type: 'text',
-              label: '位置编码',
-              id: 'locationCode',
-              name: '位置编码',
-              code: 'locationCode',
+              label: '设备',
+              id: 'tagName',
+              name: '设备',
+              code: 'tagName',
               defaultValue: true,
-              otherAttribute: {},
+              otherAttribute: { hidden: true },
+              width: 100,
+            },
+            {
+              id: 'tagName_desc',
+              code: 'tagName_desc',
+              type: 'input',
+              name: '设备',
+              label: '设备',
+              otherAttribute: {
+                placeholder: '请选择设备',
+                rules: [{ required: true, message: '请选择设备' }],
+                emitId: 'drap-unit-18746',
+                readOnly: true,
+                noColon: true,
+                // bordered: false,
+                suffixObj: {
+                  icon: 'FormOutlined',
+                  styles: {
+                    color: '#1890ff',
+                  },
+                },
+              },
+              otherParams: {
+                onClickType: 'selectTagName',
+                modalProps: {
+                  modal: selectTagName,
+                  emitId: 'drap-unit-18746',
+                  assignKeys: ['tagName', 'tagName_desc'],
+                },
+                rightButton: {
+                  showValue: true,
+                  formId: 'properties',
+                  text: '编辑',
+                },
+              },
+              defaultValue: true,
+              width: 100,
+            },
+            {
+              type: 'text',
+              label: '测点',
+              name: '测点',
+              id: 'deviceId',
+              code: 'deviceId',
+              defaultValue: true,
+              otherAttribute: { hidden: true },
+              width: 100,
+            },
+            {
+              id: 'deviceId_desc',
+              code: 'deviceId_desc',
+              type: 'input',
+              name: '测点',
+              label: '测点',
+              otherAttribute: {
+                placeholder: '请选择测点',
+                rules: [{ required: true, message: '请选择测点' }],
+                emitId: 'drap-unit-18746',
+                readOnly: true,
+                noColon: true,
+                // bordered: false,
+                suffixObj: {
+                  icon: 'FormOutlined',
+                  styles: {
+                    color: '#1890ff',
+                  },
+                },
+              },
+              otherParams: {
+                onClickType: 'selectDeviceId',
+                modalProps: {
+                  modal: selectDeviceId,
+                  emitId: 'drap-unit-18746',
+                  assignKeys: ['deviceId', 'deviceId_desc'],
+                },
+                rightButton: {
+                  showValue: true,
+                  formId: 'properties',
+                  text: '编辑',
+                },
+              },
+              defaultValue: true,
               width: 100,
             },
           ],
@@ -790,60 +955,3 @@ const drapunitTabs = (pens) => [
     },
   },
 ];
-
-const selectTagName = {
-  initialValue: {},
-  staticParams: {
-    modalWidth: '600px',
-    emitId: 'drap-unit-18746',
-    callBackOk: true,
-  },
-  otherParams: {
-    title: '选择设备属性',
-  },
-  column: [
-    {
-      type: 'input',
-      label: '设备属性值',
-      id: 'ledgerField_desc',
-      span: 24,
-      otherAttribute: {
-        hidden: true,
-      },
-      otherParams: {},
-      defaultValue: true,
-    },
-    {
-      type: 'select',
-      label: '设备属性',
-      id: 'ledgerField',
-      span: 24,
-      otherAttribute: {
-        rules: [{ required: true, message: '请选择设备属性' }],
-        noColon: true,
-        emitId: 'drap-unit-18746',
-        showSearch: true,
-        disDesc: {
-          id: 'ledgerField_desc',
-        },
-        overload: true, // 加载过度
-      },
-      optionsField: {
-        cLabel: 'attribute_name',
-        cValue: 'attribute',
-      },
-      response: {
-        dicUrl: '/eam-ledger/init/initlistAsset',
-        dicMethod: 'POST',
-        disKey: { key: 'dataList' },
-        otherParams: {},
-        staticOption: [],
-        echoResetFields: {
-          formIds: 'ledgerField',
-          resetFields: ['ledgerField', 'ledgerField_desc'],
-        },
-      },
-      defaultValue: true,
-    },
-  ],
-};

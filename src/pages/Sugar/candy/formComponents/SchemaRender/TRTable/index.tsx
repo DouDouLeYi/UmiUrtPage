@@ -21,8 +21,10 @@ import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
+import TRInput from './components/TRInput';
+
 interface ITRTableProps {
-  pens: any[];
+  pens: any[] | string;
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
   copyProperties: string[]; //复制的属性
@@ -96,8 +98,14 @@ const TRTable = (props: PropsType) => {
   };
   // 拖拽单元
   const _onDrapUnit = () => {
-    setDataList(props?.otherTableAttribute?.pens ?? []);
-    _handleFunction(response.staticParams.handleFunction, props?.otherTableAttribute?.pens ?? []);
+    let pens: any = [];
+    if (props?.otherTableAttribute?.pens === 'actionPen') {
+      pens = config.getTopology()?.store?.active ?? [];
+    } else {
+      pens = props?.otherTableAttribute?.pens ?? [];
+    }
+    setDataList(pens);
+    _handleFunction(response.staticParams.handleFunction, pens);
   };
   // 选择父级组件
   const _onSelectParent = () => {
@@ -163,19 +171,26 @@ const TRTable = (props: PropsType) => {
     }
   };
   const _onDrapUnitList = (pens) => {
+    const compileList = props?.response?.staticParams?.compileList ?? [];
     const pensList = pens.reduce((pre, pen) => {
-      pre.push({
-        locationCode: pen?.data?.locationCode ?? '',
-        isLedger: pen?.data?.isLedger ?? false,
-        deviceName: pen?.data?.deviceName ?? '',
-        deviceType: pen?.data?.deviceType ?? '',
-        relId: pen?.data?.rid ?? '',
-        deviceType_desc:
-          onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.deviceType ?? '')?.title ??
-          '',
-        tagName: '关联设备',
-      });
-      return pre;
+      return [
+        ...pre,
+        compileList.reduce((s, v) => {
+          switch (v.type) {
+            case 'onAssetList':
+              return {
+                ...s,
+                ...{
+                  [v.label]:
+                    onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.[v.value] ?? '')
+                      ?.title ?? '',
+                },
+              };
+            default:
+              return { ...s, ...{ [v.label]: pen?.data?.[v.value] ?? v.defaultValue ?? '' } };
+          }
+        }, {}),
+      ];
     }, []);
     const obj = {
       [props.id]: pensList,
@@ -227,8 +242,8 @@ const TRTable = (props: PropsType) => {
       setVisibility(flag);
     }
   };
-  const _renderComp = (column: RecordType['column'], key) => {
-    const { type, otherAttribute = {}, name = '' } = column;
+  const _renderComp = (column: RecordType['column'], key, field) => {
+    const { type, name = '' } = column;
     switch (type) {
       case 'color':
         // @ts-ignore
@@ -252,10 +267,15 @@ const TRTable = (props: PropsType) => {
         });
         // @ts-ignore
         return <TRButton {...obj} />;
+      case 'input':
+        return (
+          <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
+        );
       default:
-        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
+        return <Input size={'small'} placeholder={`请输入${name}`} />;
     }
   };
+
   const onRenderComponent = (
     record: RecordType,
     allData: FormListFieldData[],
@@ -290,7 +310,7 @@ const TRTable = (props: PropsType) => {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column, record.row.key)}
+            {_renderComp(column, record.row.key, field)}
           </Form.Item>
         </div>
       );
@@ -362,6 +382,7 @@ const TRTable = (props: PropsType) => {
                     useVirtual={true}
                     style={{ height: 200, overflow: 'auto' }}
                     components={{
+                      // @ts-ignore
                       Cell: (record: PropsWithChildren<RecordType>) => {
                         return (
                           <td {...(record?.tdProps || {})}>
@@ -373,6 +394,7 @@ const TRTable = (props: PropsType) => {
                       Row: ({ rowIndex, trProps }) => {
                         return (
                           <tr
+                            // @ts-ignore
                             {...trProps}
                             onMouseEnter={() => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {

@@ -127,11 +127,6 @@ const TRInput = (props: Iprops) => {
         // res.data.deviceType
       }
     }
-    if (otherParams?.selectTagName) {
-      //@ts-ignore
-      const res: ImodalData = await modalRender.show(otherParams.selectTagName.modalProps);
-      // console.log(res);
-    }
   };
   const onAssetList = (list, value) => {
     for (const o of list || []) {

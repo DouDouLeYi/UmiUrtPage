@@ -7,7 +7,7 @@ const TRText = (props: Iprops) => {
   if (props.typeFake === 'switch') {
     valueStr = value ? '是' : '否';
   }
-  return <div style={{ lineHeight: '20px' }}>{valueStr ?? '-'}</div>;
+  return <div style={{ lineHeight: '20px' }}>{valueStr || '-'}</div>;
 };
 
 export default TRText;

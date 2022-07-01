@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Tabs } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Tabs, Col } from 'antd';
 import styles from './index.less';
 import type { Iprops } from '../../helper';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
-import FormComponents from '../../index';
-import BaseComponent from '../BaseComponent';
-
+import { Assembly_FILIATION } from '@/pages/Sugar/candy/formComponents/helper';
 const { TabPane } = Tabs;
 
-interface IColorProps extends Iprops {
+interface ITabsProps extends Iprops {
+  staticParams: {};
   onChange?: Function;
   value?: string;
   size?: SizeType;
   initKey?: string;
   tabs: TabsProps[];
+  formRef: React.ReactNode;
+  popupClassName: any;
 }
 interface TabsProps {
   tab: string;
@@ -28,9 +29,12 @@ interface TabsProps {
   };
 }
 
-const TRTabs = (props: IColorProps) => {
+const TRTabs = (props: ITabsProps) => {
+  const { id, otherAttribute = {}, span, type = '', formContext, form, staticParams = {} } = props;
   const [activeKey, setActiveKey] = useState('');
   const [tabs, setTabs] = useState<TabsProps[]>([]);
+
+  if (props.formContext === 'preview') return null;
 
   useEffect(() => {
     setTabs(props.tabs);
@@ -40,24 +44,57 @@ const TRTabs = (props: IColorProps) => {
   const onActiveChange = (key: string) => {
     setActiveKey(key);
   };
+  const _onRenderSchema = (n) => {
+    const ItemComponent = Assembly_FILIATION[n.type];
+    // 传入属性参数等
+    if (ItemComponent) {
+      return (
+        <ItemComponent
+          span={props.span}
+          {...n}
+          {...staticParams}
+          formContext={formContext}
+          // @ts-ignore
+          otherData={props.formRef.current ? props.formRef.current[n.id] : {}}
+          form={form}
+        />
+      );
+    }
+    return '';
+  };
   return (
-    <BaseComponent {...props}>
-      <Tabs onChange={onActiveChange} activeKey={activeKey}>
+    <Col
+      key={id}
+      className={styles.form_cell}
+      span={
+        otherAttribute.reviseSpan
+          ? span ?? 24
+          : formContext === 'preview' || ['table', 'tabs'].includes(type)
+          ? 24
+          : span ?? 12
+      }
+      style={{
+        paddingRight: '10px',
+        paddingLeft: '10px',
+      }}
+    >
+      <Tabs
+        onChange={onActiveChange}
+        activeKey={activeKey}
+        type="card"
+        className={styles.popupClassName}
+      >
         {tabs.map((n) => (
           <TabPane tab={n.tab} key={n.key}>
             <div className={styles.tabsWraps}>
-              <FormComponents
-                column={n?.formComponent?.columns ?? []}
-                span={n?.formComponent?.span ?? 24}
-                formData={n?.formComponent?.initialValue ?? {}}
-                staticParams={n?.formComponent?.staticParams ?? {}}
-                formContext={'edit'}
-              />
+              {n?.formComponent?.columns?.map((m) => {
+                return _onRenderSchema(m);
+              })}
             </div>
           </TabPane>
         ))}
       </Tabs>
-    </BaseComponent>
+    </Col>
   );
 };
 
