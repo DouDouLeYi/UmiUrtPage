@@ -127,23 +127,39 @@ class Photovoltaic extends React.Component {
   };
 
   photovoltaicGetData = async () => {
-    const { deptObj = {}, deptNumList = [] } = this.state;
-    let newDeptObj = await this.setDeptObj();
-
-    this.setState({
-      assetObj: currency?.assetObj || {},
-      deptObj: newDeptObj,
+    const { deptObj = {}, deptNumList = [], contentLoading } = this.state;
+    if (contentLoading) return;
+    let newDeptObj = await this.setDeptObj(),
+      showDeptObj = {},
+      newDeptNumList = [...deptNumList];
+    Object.values(newDeptObj)?.forEach((nos) => {
+      if (nos?.children?.length) {
+        showDeptObj[nos?.deptNum] = { ...nos };
+        if (!newDeptNumList?.includes(nos?.deptNum)) newDeptNumList.push(nos?.deptNum);
+      } else {
+        newDeptNumList = newDeptNumList?.filter((s) => s !== nos?.deptNum);
+      }
     });
-    if (this.vlistTime) return;
-    this.vlistTime = setTimeout(() => {
-      Object.keys(newDeptObj)?.forEach((k) => {
-        if (newDeptObj[k]?.children?.length !== deptObj[k]?.children?.length) {
-          cache.clear(deptNumList?.indexOf(k));
-        }
-      });
-      clearTimeout(this.vlistTime);
-      this.vlistTime = null;
-    }, 1000);
+    this.setState(
+      {
+        assetObj: currency?.assetObj || {},
+        deptObj: showDeptObj,
+        deptNumList: newDeptNumList,
+      },
+      () => {
+        if (this.vlistTime) return;
+        this.vlistTime = setTimeout(() => {
+          // console.log(deptNumList, newDeptObj)
+          Object.keys(newDeptObj)?.forEach((k) => {
+            if (newDeptObj[k]?.children?.length !== deptObj[k]?.children?.length) {
+              cache.clear(deptNumList?.indexOf(k));
+            }
+          });
+          clearTimeout(this.vlistTime);
+          this.vlistTime = null;
+        }, 500);
+      },
+    );
   };
 
   onInit = () => {
@@ -162,6 +178,7 @@ class Photovoltaic extends React.Component {
       {
         contentLoading: true,
         isChoice: false,
+        deptNumList: [],
         activeParts: { code: obj?.assetType || '', statusObj: {} },
       },
       () => {
@@ -231,6 +248,7 @@ class Photovoltaic extends React.Component {
       {
         contentLoading: true,
         isChoice: false,
+        deptNumList: [],
         activeParts: { code: partsObj?.assetType || '', statusObj: { ...obj } },
       },
       () => {
@@ -598,7 +616,9 @@ class Photovoltaic extends React.Component {
                   )
                 ) : null}
               </div>
-              {index === deptNumList?.length - 1 && deptNumList?.length !== sizeCount ? (
+              {index === deptNumList?.length - 1 &&
+              deptNumList?.length !== sizeCount &&
+              Object.keys(activeParts?.statusObj || {})?.length > 1 ? (
                 <div className={styles.pds_list_loading}>
                   <Spin />
                 </div>
