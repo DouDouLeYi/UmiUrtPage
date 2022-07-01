@@ -310,7 +310,7 @@ class List extends React.Component {
             } else {
               objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
             }
-            objd.all[s?.label].value = Number(objd?.all[s?.label]?.value.toFixed(2));
+            objd.all[s?.label].value = Number(objd?.all[s?.label]?.value || 0);
           }
         });
         objd[d?.deptNum] = { ...o };
