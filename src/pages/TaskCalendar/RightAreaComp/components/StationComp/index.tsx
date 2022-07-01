@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Spin } from 'antd';
+import { Spin, Empty } from 'antd';
 import DetailChart from '../DetailChart';
 import { CloseOutlined } from '#/utils/antdIcons';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import TRDefault from '#/components/TRTheme/TRDefault';
 import { getStationTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
 import styles from '../../TaskCard/index.less';
@@ -38,7 +37,11 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} />;
+      return (
+        <div className={styles.empty}>
+          <Empty description={errMsg} />
+        </div>
+      );
     }
     return (
       <>

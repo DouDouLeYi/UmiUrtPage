@@ -30,16 +30,17 @@
     height: 0;
     margin: 0 25px;
     overflow-y: hidden;
-    border: 1px solid #4e5154;
-    border-radius: 5px;
     .viewTable {
-      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
       width: 100%;
-      height: 0;
+      max-height: 100%;
+      border: 1px solid #4e5154;
+      border-radius: 5px;
       .table_list {
-        height: fit-content;
-        max-height: 100%;
-        overflow: overlay;
+        flex: 1;
+        min-height: 270px;
+        // max-height: 100%;
         background: #222629;
         border-radius: 5px;
         .isClickCell {
@@ -121,13 +122,13 @@
           }
         }
       }
-    }
-    .noData {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 29px;
+      .more_loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 29px;
+      }
     }
   }
   .page_loading {

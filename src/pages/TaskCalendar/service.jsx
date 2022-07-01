@@ -363,37 +363,17 @@ export async function getTaskListApi(params) {
   });
 }
 
-export async function delTaskApi(id) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        result: 'OK',
-        message: '删除成功',
-      });
-    }, 500);
+export async function delTaskApi(parmars) {
+  return request(`/task-calendar/taskCalendar/delete`, {
+    method: 'POST',
+    data: parmars,
   });
 }
 
 export async function getRegionTaskApi(parmars) {
-  const echartsData = [
-    {
-      id: '1',
-      taskType: 'guzhang',
-      farmName: '天津鞍钢分布式光伏',
-      taskName: '安全检查',
-      completePerson: '李四',
-      taskTime: 1641982619000,
-    },
-  ];
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        data: _.groupBy(echartsData, (o) => o.taskTime),
-        message: '请求成功',
-      });
-    }, 500);
+  return request(`/task-calendar/taskCalendar/regionInfo`, {
+    method: 'POST',
+    data: parmars,
   });
 }
 export async function getStationTaskApi(parmars) {

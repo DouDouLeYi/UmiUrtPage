@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Spin } from 'antd';
+import { Spin, Empty } from 'antd';
 import { CloseOutlined } from '#/utils/antdIcons';
 import DetailChart from '../DetailChart';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import TRDefault from '#/components/TRTheme/TRDefault';
 import { getRegionTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
+import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
 
 const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
@@ -22,7 +22,8 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     const res = await getRegionTaskApi({ regionId: clickInfo.row.regionId });
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setEchartData(res?.data ?? {});
+      const data = _.groupBy(res?.data ?? {}, (o) => o.taskTime);
+      setEchartData(data);
     } else {
       setErrMsg(res?.message || '请求失败');
     }
@@ -37,7 +38,11 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} />;
+      return (
+        <div className={styles.empty}>
+          <Empty description={errMsg} />
+        </div>
+      );
     }
     return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };

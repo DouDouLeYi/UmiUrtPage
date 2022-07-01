@@ -14,10 +14,11 @@ import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import { onHandleFilter } from '../helper';
 import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, pageInfoType } from './helper';
+import { OTHER_OBJ } from '../SearchHeader/helper';
 import _ from 'lodash';
 import styles from './index.less';
-import { connect } from 'umi';
-import { useDeepCompareEffect, useUpdateEffect } from 'ahooks';
+import { useDeepCompareEffect } from 'ahooks';
+import moment from 'moment';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
   taskTableList = {
@@ -52,6 +53,9 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
 
   useDeepCompareEffect(() => {
     setList(taskTableList.list);
+  }, [taskTableList.list]);
+
+  useDeepCompareEffect(() => {
     setClickInfo(null);
   }, [filterObj]);
 
@@ -114,6 +118,15 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
+      case 'taskStartTime':
+        return {
+          ...item,
+          render: (value, record) => {
+            return `${value ? moment(value).format('MM/DD') : '--'}  - ${
+              record.taskEndTime ? moment(record.taskEndTime).format('MM/DD') : '--'
+            }`;
+          },
+        };
       case 'regionName':
       case 'farmName':
       case 'completeUserName':
@@ -145,22 +158,22 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
             </div>
           ),
         };
-      case 'taskTypeName':
+      case 'taskType':
         return {
           ...item,
           render: (value, record) => {
-            return TYPE_COLOR.map((item) => {
-              if (item.type === value) {
+            return TYPE_COLOR.map((v) => {
+              if (v.taskType === value) {
                 return (
                   <div className={styles.oneCell}>
                     <div
                       className={styles.tag}
                       style={{
-                        backgroundColor: item.bgColor,
-                        color: item.color,
+                        backgroundColor: v.bgColor,
+                        color: v.color,
                       }}
                     >
-                      {value}
+                      {v.type}
                     </div>
                   </div>
                 );
@@ -172,24 +185,31 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return {
           ...item,
           render: (value, record) => {
+            let str = '';
+            OTHER_OBJ.taskStatusList.forEach((item) => {
+              if (item.code === value) {
+                str = item.name;
+                return;
+              }
+            });
             if (record.late) {
               return (
                 <div className={styles.oneCell}>
                   <div style={{ paddingLeft: '20px' }}>
-                    <span>{value}</span>
+                    <span>{str}</span>
                     <ExclamationCircleFilled style={{ color: '#FD4F43', marginLeft: '10px' }} />
                   </div>
                 </div>
               );
             }
-            return <span>{value}</span>;
+            return <span>{str}</span>;
           },
         };
       case 'operationDel':
         return {
           ...item,
           render: (value, record) => {
-            if (record.status === '待触发') {
+            if (record.status === '0') {
               return (
                 <div className={`${styles.oneCell} ${styles.isClickCell}`}>
                   <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
@@ -242,13 +262,12 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
                 },
               }}
             />
+            {moreLoading ? (
+              <div className={styles.more_loading}>
+                <Spin size="small" />
+              </div>
+            ) : null}
           </div>
-
-          {moreLoading ? (
-            <div className={styles.noData}>
-              <Spin size="small" />
-            </div>
-          ) : null}
         </div>
         {clickInfo?.row?.id ? (
           <TaskCard
@@ -264,6 +283,4 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   return <section className={styles.rightwrap}>{_renderComp()}</section>;
 };
 // @ts-ignore
-export default connect(({ global }) => ({
-  menuCode: global?.configure?.menuCode,
-}))(RightAreaComp);
+export default RightAreaComp;
