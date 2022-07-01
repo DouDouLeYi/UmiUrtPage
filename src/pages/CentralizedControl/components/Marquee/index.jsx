@@ -11,19 +11,21 @@ import { ThemeContext } from '@/pages/CentralizedControl/helper';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 
 const Marquee = forwardRef((props = {}, ref) => {
-  const { time = 3000, modal, modalInfo = {}, dataEnum = [], alertObj = {} } = props;
+  const { time = 3000, modal, modalInfo = {}, dataEnum = [], alertObj = {}, alertIds = [] } = props;
   const contextValue = React.useContext(ThemeContext);
   const { selectDeptObj = {} } = contextValue;
   const [state, setState] = useSetState({
     showIndex: 0,
     data: { ...(alertObj || {}) },
+    dataIds: [...(alertIds || [])],
   });
 
   // mqtt更新
   const mqttMessage = (res = {}) => {
     if (!res?.length) return;
-    const { data } = state;
-    let _dataObj = { ...data };
+    const { data = {}, dataIds = [] } = state;
+    let _dataObj = { ...data },
+      _dataIds = [...dataIds];
     _.map(res || [], (_d) => {
       const { confirmed, id = '', deptNum = '', workType = '' } = _d;
       if (workType === 'limitRun') return;
@@ -31,13 +33,16 @@ const Marquee = forwardRef((props = {}, ref) => {
       if (selectDeptObj[deptNum]) {
         if (data[id] && isConfirmed) {
           delete _dataObj[id];
+          _dataIds = _dataIds?.filter((ids) => ids !== id);
         } else if (!isConfirmed) {
           _dataObj[id] = { ..._d };
+          _dataIds.unshift(id);
         }
       }
     });
     setState({
       data: { ...(_dataObj || {}) },
+      dataIds: [...(_dataIds || [])],
     });
   };
 
@@ -49,7 +54,7 @@ const Marquee = forwardRef((props = {}, ref) => {
 
   // 计时轮播
   useInterval(() => {
-    if (state.showIndex >= Object.keys(state?.data || {})?.length - 1) {
+    if (state.showIndex >= state?.dataIds?.length - 1) {
       setState({
         showIndex: 0,
       });
@@ -161,17 +166,16 @@ const Marquee = forwardRef((props = {}, ref) => {
   };
 
   const renderAlertInner = () => {
-    const { data, showIndex } = state;
-    let aniDom = null,
-      dataList = Object.values(data || {});
-    if (dataList?.length) {
-      aniDom = renderQueueAnim([...dataList][showIndex]);
+    const { data = {}, dataIds = [], showIndex = 0 } = state;
+    let aniDom = null;
+    if (dataIds?.length) {
+      aniDom = renderQueueAnim(data[dataIds[showIndex]]);
     }
 
     return (
       <div className={styles.marquee_alert}>
-        <div className={styles.marquee_alert_num}>告警 {dataList?.length || 0}</div>
-        {dataList?.length ? renderLiseSlide(aniDom) : null}
+        <div className={styles.marquee_alert_num}>告警 {dataIds?.length || 0}</div>
+        {dataIds?.length ? renderLiseSlide(aniDom) : null}
       </div>
     );
   };

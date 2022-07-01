@@ -42,6 +42,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   constructor(props) {
     super(props);
     this.state.alertObj = {};
+    this.state.alertIds = [];
     this.state.alertLoading = {};
     this.state.comLoading = true;
     this.state.isShowChart = true;
@@ -83,12 +84,15 @@ class CentralizedControl extends TCentralizedControlBasePage {
       };
       let res = await getDeptHeaderAlertData(params);
       if (res?.statusCode === HttpCode.SUCCESS) {
-        let alertObj = {};
+        let alertObj = {},
+          alertIds = [];
         _.forEach(res?.alertInfoBodyList || {}, (s) => {
           alertObj[s?.id] = { ...(s || {}) };
+          alertIds.push(s?.id);
         });
         this.setState({
           alertObj,
+          alertIds,
         });
       }
       this.initData(true);
@@ -279,12 +283,15 @@ class CentralizedControl extends TCentralizedControlBasePage {
     };
     let res = await getDeptHeaderAlertData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      let alertObj = {};
+      let alertObj = {},
+        alertIds = [];
       _.forEach(res?.alertInfoBodyList || {}, (s) => {
         alertObj[s?.id] = { ...(s || {}) };
+        alertIds.push(s?.id);
       });
       this.setState({
         alertObj,
+        alertIds,
         alertLoading: false,
       });
     } else {
@@ -318,7 +325,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   renderHeader = () => {
-    const { alertLoading, alertObj = {} } = this.state;
+    const { alertLoading, alertObj = {}, alertIds = [] } = this.state;
     return (
       <div className={styles.centralizedControl_left_header}>
         {this.renderContent()}
@@ -329,6 +336,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
             dataEnum={ALERT_SHOW_ENUM}
             ref={this.marqueeRef}
             alertObj={alertObj}
+            alertIds={alertIds}
           />
         ) : (
           <div className={styles.alertSpin}>
