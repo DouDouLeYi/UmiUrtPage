@@ -1,4 +1,4 @@
-export function useDataStatisticsColumns() {
+export function getDataStatisticsColumns() {
   return [
     {
       title: '序号',
@@ -57,7 +57,7 @@ export function useDataStatisticsColumns() {
   ];
 }
 
-export function useHistoricalDataColumns() {
+export function getHistoricalDataColumns() {
   return [
     {
       title: '序号',

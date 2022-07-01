@@ -221,7 +221,7 @@ function PVStatisticsQuery(props) {
             unfold={state.unfold}
             startQueryLoading={startQueryLoading}
             endQueryLoading={endQueryLoading}
-            options={staticState.options[menuCode]}
+            options={staticState.options?.[menuCode]}
           />
         </div>
       </Spin>

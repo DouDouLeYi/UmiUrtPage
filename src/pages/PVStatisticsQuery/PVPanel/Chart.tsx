@@ -3,9 +3,10 @@ import { useTRState } from '#/utils/trHooks';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import ReactEcharts from 'echarts-for-react';
+import Placeholder from './Placeholder';
 import styles from './index.less';
 
-export default function useChart({ menuCode }) {
+export default function Chart({ menuCode, startQueryLoading, endQueryLoading, filterObj }) {
   const [state, setState] = useTRState({
     loading: false,
     loaded: false,
@@ -17,7 +18,9 @@ export default function useChart({ menuCode }) {
     setState({
       loading: true,
     });
+    startQueryLoading?.();
     const ret = await getTableData({ menuCode, ...params });
+    endQueryLoading?.();
     if (ret?.statusCode === HttpCode.SUCCESS) {
       setState({
         loading: false,
@@ -130,15 +133,15 @@ export default function useChart({ menuCode }) {
     });
   }, []);
 
-  const UseChart = () => (
+  useEffect(() => {
+    onFetch();
+  }, [filterObj]);
+
+  if (isEmptyData()) return <Placeholder />;
+
+  return (
     <div className={styles.chart}>
       <ReactEcharts style={{ height: 800 }} className={styles.reactEcharts} option={getOptions()} />
     </div>
   );
-
-  return {
-    UseChart,
-    onFetch,
-    isEmptyData,
-  };
 }
