@@ -38,19 +38,29 @@ for (let i = 30; i > 0; i--) {
       .format('MM/DD'),
   );
 }
-export const getOption = (echartsData) => {
+
+const FORMATTER_TYPE = {
+  regionName: {
+    key: '区域名称',
+  },
+  farmName: {
+    key: '场站名称',
+  },
+};
+
+export const getOption = (echartsData, type) => {
   let totalList: any[] = [];
   for (const key in echartsData) {
     const element = echartsData[key];
     totalList = [...totalList, ...element];
   }
-  const dateGoup = _.groupBy(totalList, (o) => o.date);
+  const dateGoup = _.groupBy(totalList, (o) => moment(o.taskTime).format('MM/DD'));
   const data: rowType[] = [];
   const startValue = 0;
   for (const date in dateGoup) {
     const taskList = dateGoup[date];
     let baseValue = startValue;
-    const typeOfDate = _.groupBy(taskList, (v) => v.type);
+    const typeOfDate = _.groupBy(taskList, (v) => v.taskType);
     const sortList: { key: string; num: number }[] = [];
     for (const key in typeOfDate) {
       sortList.push({
@@ -133,9 +143,9 @@ export const getOption = (echartsData) => {
       formatter: (parmars: any) => {
         const text: string = `<div style="padding:5px; border-radius: 5px;
         background-color: #222629;font-size: 12px;">
-        <div style="margin-bottom:7px;display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">场站名称</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask.stationName}</div></div>
-        <div style="margin-bottom:7px;display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">任务</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask.task}</div></div>
-        <div style="display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">负责人</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask.fuzeren}</div></div>
+        <div style="margin-bottom:7px;display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">${FORMATTER_TYPE[type].key}</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask[type]}</div></div>
+        <div style="margin-bottom:7px;display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">任务</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask.taskName}</div></div>
+        <div style="display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">负责人</div> <div style="width:70%;padding-left:5px;color:white">${parmars.data.oneTask.completePerson}</div></div>
       </div>`;
         return text;
       },

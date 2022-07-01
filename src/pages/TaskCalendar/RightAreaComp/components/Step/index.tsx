@@ -20,7 +20,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }, [clickInfo]);
   const getTaskDetail = async () => {
     setLoading(true);
-    const res = await getTaskDetailApi();
+    const res = await getTaskDetailApi({ taskId: clickInfo.row.id });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setTaskDetail(res?.data ?? {});
     } else {

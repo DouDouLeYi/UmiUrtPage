@@ -466,88 +466,27 @@ export async function getTaskList(params) {
 }
 
 export async function getTaskListApi(params) {
-  const list = [
-    {
-      id: '1',
-      taskStartTime: '05/01-05/10',
-      regionName: '负荷侧京津区域',
-      farmName: '四川省成都市锦江区金石路2号新希望养猪场分布式光伏',
-      taskName: '月度巡检',
-      taskTypeName: '缺陷',
-      status: '待触发',
-      completeUserName: '张三',
-      late: false,
-    },
-    {
-      id: '2',
-      taskStartTime: '05/01-05/10',
-      regionName: '负荷侧京津区域',
-      farmName: '新希望养猪场分布式光伏',
-      taskName: '月度巡检',
-      taskTypeName: '普通',
-      status: '待处理',
-      completeUserName: '张三',
-      late: true,
-    },
-    {
-      id: '3',
-      taskStartTime: '05/01-05/10',
-      regionName: '负荷侧京津区域',
-      farmName: '新希望养猪场分布式光伏',
-      taskName: '月度巡检',
-      taskTypeName: '故障',
-      status: '处理中',
-      completeUserName: '张三',
-      late: true,
-    },
-    {
-      id: '4',
-      taskStartTime: '05/01-05/10',
-      regionName: '负荷侧京津区域',
-      farmName: '新希望养猪场分布式光伏',
-      taskName: '月度巡检',
-      taskTypeName: '巡检',
-      status: '已完成',
-      completeUserName: '张三',
-      late: false,
-    },
-  ];
-  for (let index = 0; index < 60; index++) {
-    list.push({
-      id: `${5 + index}`,
-      taskStartTime: '05/01-05/10',
-      regionName: '负荷侧京津区域',
-      farmName: '新希望养猪场分布式光伏',
-      taskName: '月度巡检',
-      taskTypeName: '故障',
-      status: '处理中',
-      completeUserName: '张三',
-      late: true,
+  return new Promise(async (resolve) => {
+    const res = await request(`/task-calendar/taskCalendar/list`, {
+      method: 'POST',
+      data: params,
     });
-  }
-  return new Promise((resolve) => {
-    const res = {
-      statusCode: '1000',
-      data: _.slice(list, (params.currentPage - 1) * params.size, params.currentPage * params.size),
-      current: params.currentPage,
-      page: Math.ceil(64 / 30),
-      total: 64,
-      result: 'OK',
-      message: '请求正常',
-    };
-    setTimeout(() => {
+    if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({
-        statusCode: '1000',
-        data: {
-          list: res.data,
-          currentPage: res.current,
-          page: res.page,
-          total: 64,
-        },
-        result: 'OK',
-        message: '请求正常',
+        ...res,
       });
-    }, 1000);
+    }
+    return resolve({
+      statusCode: res.statusCode,
+      data: {
+        list: res.data || [],
+        currentPage: res.current,
+        page: res.page,
+        total: res.total,
+      },
+      result: res.result,
+      message: res.message,
+    });
   });
 }
 
@@ -563,167 +502,45 @@ export async function delTaskApi(id) {
   });
 }
 
-const echartsData = [
-  {
-    id: '1',
-    type: 'guzhang',
-    stationName: '天津鞍钢分布式光伏',
-    task: '安全检查',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '2',
-    type: 'guzhang',
-    stationName: '天津鞍钢分布式光伏',
-    task: '安全检查',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '3',
-    type: 'guzhang',
-    stationName: '天津鞍钢分布式光伏',
-    task: '月度巡检',
-    fuzeren: '李四',
-    date: '06/17',
-  },
-  {
-    id: '4',
-    type: 'guzhang',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/18',
-  },
-
-  {
-    id: '5',
-    type: 'quexian',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '6',
-    type: 'quexian',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '7',
-    type: 'quexian',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/06',
-  },
-
-  {
-    id: '8',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '9',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '10',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/17',
-  },
-
-  {
-    id: '11',
-    type: 'xunjian',
-    stationName: '天津中石化分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/17',
-  },
-  {
-    id: '12',
-    type: 'xunjian',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/17',
-  },
-  {
-    id: '13',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '14',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '15',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '16',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-  {
-    id: '17',
-    type: 'putong',
-    stationName: '天津鞍钢分布式光伏',
-    task: '组串1201热斑',
-    fuzeren: '李四',
-    date: '06/05',
-  },
-];
-
 export async function getRegionTaskApi(parmars) {
+  const echartsData = [
+    {
+      id: '1',
+      taskType: 'guzhang',
+      farmName: '天津鞍钢分布式光伏',
+      taskName: '安全检查',
+      completePerson: '李四',
+      taskTime: 1641982619000,
+    },
+  ];
   return new Promise((resolve) => {
     setTimeout(() => {
       return resolve({
         statusCode: '1000',
-        data: _.groupBy(echartsData, (o) => o.type),
+        data: _.groupBy(echartsData, (o) => o.taskTime),
         message: '请求成功',
       });
     }, 500);
   });
 }
 export async function getStationTaskApi(parmars) {
+  const echartsData = [
+    {
+      id: '1',
+      taskType: 'guzhang',
+      regionName: '天津鞍钢分布式光伏',
+      taskName: '安全检查',
+      completePerson: '李四',
+      taskTime: 1641982619000,
+    },
+  ];
   return new Promise((resolve) => {
     setTimeout(() => {
       return resolve({
         statusCode: '1000',
         data: {
           city: '北京',
-          echartsData: _.groupBy(echartsData, (o) => o.type),
+          echartsData: _.groupBy(echartsData, (o) => o.taskTime),
           weather: [
             {
               date: '06/07',
@@ -761,6 +578,16 @@ export async function getStationTaskApi(parmars) {
   });
 }
 export async function getPersonInChargeApi(parmars) {
+  const echartsData = [
+    {
+      id: '1',
+      taskType: 'guzhang',
+      farmName: '天津鞍钢分布式光伏',
+      taskName: '安全检查',
+      completePerson: '李四',
+      taskTime: 1641982619000,
+    },
+  ];
   return new Promise((resolve) => {
     setTimeout(() => {
       return resolve({
@@ -768,13 +595,13 @@ export async function getPersonInChargeApi(parmars) {
         data: {
           userInfo: {
             avatar: '头像地址',
-            region: '负荷侧京津区域',
+            regionName: '负荷侧京津区域',
             position: '区域经理',
-            tel: '1360000000',
+            phoneNum: '1360000000',
             lastLoginCity: '北京',
             lastLoginTime: '2022/06/21 08:00',
           },
-          echartsData: _.groupBy(echartsData, (o) => o.type),
+          echartsData: _.groupBy(echartsData, (o) => o.taskType),
         },
         message: '请求成功',
       });

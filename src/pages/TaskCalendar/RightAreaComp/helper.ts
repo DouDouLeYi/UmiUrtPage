@@ -5,7 +5,7 @@ export interface Iprops {
     page: number;
     total: number;
   };
-  filterObj: Object;
+  filterObj: any;
 }
 
 export interface taskInfoType {
@@ -29,7 +29,18 @@ export interface RecordType {
   tdProps?: object;
 }
 export interface clickInfoType {
-  row: object;
+  row: {
+    completeUserName: string;
+    farmId: number;
+    farmName: string;
+    id: number;
+    late: boolean;
+    regionId: string;
+    regionName: string;
+    status: string;
+    statusDesc: string;
+    userId: string;
+  };
   clomn: string;
   title: string;
 }

@@ -11,6 +11,7 @@ import { HttpCode } from '#/utils/contacts';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import { getTaskListApi } from '../service.jsx';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
+import { onHandleFilter } from '../helper';
 import type { RecordType, clickInfoType } from './helper';
 import type { Iprops, pageInfoType } from './helper';
 import _ from 'lodash';
@@ -54,7 +55,11 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const handelFreshPage = async () => {
     setPageLoading(true);
     setClickInfo(null);
-    const res: any = await getTaskListApi({ ...filterObj, currentPage: 1, size: 30 });
+    const res: any = await getTaskListApi({
+      ...onHandleFilter(filterObj),
+      currentPage: 1,
+      size: 30,
+    });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...(res?.data?.list ?? [])]);
       setPageInfo({
@@ -69,8 +74,9 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setPageLoading(false);
   };
   const getTaskList = async () => {
-    if (pageInfoRef.current?.currentPage === 1) return;
+    if (pageInfoRef.current?.currentPage === (1 || undefined)) return;
     setMoreLoading(true);
+    setClickInfo(null);
     const res: any = await getTaskListApi({ ...filterObj, ..._.omit(pageInfo, ['total']) });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
@@ -214,7 +220,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           </div>
         </div>
         <div className={styles.viewTableContainer}>
-          <div className={styles.viewTable} id="table_container">
+          <div className={styles.viewTable}>
             <AntdBaseTable
               columns={tableColumns}
               primaryKey={'id '}
@@ -231,6 +237,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               }}
             />
           </div>
+
           {moreLoading ? (
             <div className={styles.noData}>
               <Spin size="small" />

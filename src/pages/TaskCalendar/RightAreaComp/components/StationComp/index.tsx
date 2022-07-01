@@ -20,7 +20,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }, [clickInfo]);
   const getRegionTask = async () => {
     setLoading(true);
-    const res = await getStationTaskApi();
+    const res = await getStationTaskApi({ farmId: clickInfo.row.farmId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setEchartData(res?.data?.echartsData ?? {});
       // setWeather(res?.data?.weather ?? []);
@@ -52,7 +52,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
             ))}
           </div> */}
         </div>
-        <DetailChart echartData={echartData} />
+        <DetailChart echartData={echartData} formatterType={'regionName'} />
       </>
     );
   };

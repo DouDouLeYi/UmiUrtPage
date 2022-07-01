@@ -35,7 +35,7 @@ const DelTask: React.FC<delModalProps> = ({ onPress, id, handelFreshPage }) => {
   const _onOk = async () => {
     if (delReason) {
       setDelLoding(true);
-      const res = await delTaskApi({ id, delReason });
+      const res = await delTaskApi({ id, remark: delReason });
       if (res?.statusCode === HttpCode.SUCCESS) {
         _onCancel();
         handelFreshPage();

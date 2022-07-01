@@ -13,9 +13,9 @@ import styles from '../../TaskCard/index.less';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [echartData, setEchartData] = useState<Record<string, any[]>>({});
   const [userInfo, setUserInfo] = useState<{
-    region: string;
+    regionName: string;
     position: string;
-    tel: string;
+    phoneNum: string;
     lastLoginCity: string;
     lastLoginTime: string;
   }>();
@@ -28,7 +28,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
 
   const getPersonInCharge = async () => {
     setLoading(true);
-    const res = await getPersonInChargeApi();
+    const res = await getPersonInChargeApi({ userId: clickInfo.row.userId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setUserInfo(res?.data?.userInfo ?? {});
       setEchartData(res?.data?.echartsData ?? {});
@@ -48,7 +48,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     if (errMsg) {
       return <TRDefault message={errMsg} />;
     }
-    return <DetailChart echartData={echartData} />;
+    return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };
   return (
     <>
@@ -59,9 +59,9 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
           <div className={styles.fuzeren_title}>
             <Avatar size="large" icon={<UserOutlined />} />
             <div style={{ fontSize: '0.18rem', marginLeft: '15px' }}>{clickInfo?.title}</div>
-            <div className={styles.title_word}>{userInfo?.region || ''}</div>
+            <div className={styles.title_word}>{userInfo?.regionName || ''}</div>
             <div className={styles.title_word}>{userInfo?.position || ''}</div>
-            <div className={styles.title_word}>{userInfo?.tel}</div>
+            <div className={styles.title_word}>{userInfo?.phoneNum}</div>
             <div className={styles.last_login}>
               上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
             </div>

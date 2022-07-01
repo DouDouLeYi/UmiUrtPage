@@ -19,7 +19,7 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }, [clickInfo]);
   const getRegionTask = async () => {
     setLoading(true);
-    const res = await getRegionTaskApi({});
+    const res = await getRegionTaskApi({ regionId: clickInfo.row.regionId });
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setEchartData(res?.data ?? {});
@@ -39,7 +39,7 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     if (errMsg) {
       return <TRDefault message={errMsg} />;
     }
-    return <DetailChart echartData={echartData} />;
+    return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };
   return (
     <>
