@@ -49,9 +49,9 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         let newPersonList: any[] = [];
         if (newStationList.length) {
           newPersonList = getNewListByKey(
-            newStationList.map((item) => item.farmNum),
+            newStationList.map((item) => item.deptId),
             initData.userList,
-            'farmNum',
+            'deptId',
           );
         }
         setState({
@@ -70,7 +70,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         setState({
           ...initData,
           farmList: options,
-          userList: getNewListByKey(values, initData.userList, 'farmNum'),
+          userList: getNewListByKey(values, initData.userList, 'deptId'),
         });
       }
     }
