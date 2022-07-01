@@ -472,12 +472,35 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       break;
     case 'assetMessage': // 其他状态信息
       res?.forEach(async (n) => {
-        const { assetNum = '', deptNum = '', label = '', value = '', thirdClass = '' } = n || {};
+        const { assetNum = '', deptNum = '', label = '', value = '' } = n || {};
         const msgAssetObj = this.assetObj[assetNum];
         // 推送的状态并且是我当前选中的类型
-
+        if (assetNum && msgAssetObj) {
+          if (
+            msgAssetObj?.jiDianXianLu &&
+            this.jiDianXianLu?.filter((j) => j?.label === label)?.length
+          ) {
+            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum -=
+              msgAssetObj[label] /
+              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
+            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum +=
+              Number(value || 0) /
+              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
+          }
+          this.assetObj[assetNum][label] = value || '';
+        } else if (deptNum && this.deptObj[deptNum]) {
+          if (!this.deptObj[deptNum].deptTotalObj[label]) return;
+          // 场站
+          this.deptObj[deptNum].deptTotalObj[label].val = value || '';
+        }
+      });
+      break;
+    case 'manageStatus':
+      res?.forEach(async (n) => {
+        const { assetNum = '', deptNum = '', value = '', thirdClass = '', description = '' } =
+          n || {};
+        const msgAssetObj = this.assetObj[assetNum];
         if (
-          label === 'manageStatus' &&
           this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
           this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
         ) {
@@ -517,30 +540,9 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
               // 如果是我选中的状态并且children里不存在就添加
               this.deptObj[deptNum].children.push(assetNum);
-              this.assetObj[assetNum].statusDesc = n?.description || '';
+              this.assetObj[assetNum].statusDesc = description || '';
             }
           }
-        }
-        if (assetNum && msgAssetObj) {
-          if (
-            msgAssetObj?.jiDianXianLu &&
-            this.jiDianXianLu?.filter((j) => j?.label === label)?.length
-          ) {
-            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum -=
-              msgAssetObj[label] /
-              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
-            this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].theSum[label].sum +=
-              Number(value || 0) /
-              this.deptObj[msgAssetObj?.deptNum].line[msgAssetObj?.jiDianXianLu].children?.length;
-          }
-          this.assetObj[assetNum][label] = value || '';
-          if (label === 'manageStatus') {
-            this.assetObj[assetNum].statusDesc = n?.description || '';
-          }
-        } else if (deptNum && this.deptObj[deptNum]) {
-          if (!this.deptObj[deptNum].deptTotalObj[label]) return;
-          // 场站
-          this.deptObj[deptNum].deptTotalObj[label].val = value || '';
         }
       });
       break;
