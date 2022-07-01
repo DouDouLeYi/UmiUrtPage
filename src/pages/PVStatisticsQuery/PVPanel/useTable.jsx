@@ -45,6 +45,10 @@ export default function useTable({ menuCode }) {
     onFetch({ current: page, pageSize });
   };
 
+  const isEmptyData = () => {
+    return !state.loading && state.dataList.length === 0;
+  };
+
   useEffect(() => {
     onFetch().finally(() => {
       setState({ loaded: true });
@@ -114,5 +118,6 @@ export default function useTable({ menuCode }) {
   return {
     UseTable,
     onFetch,
+    isEmptyData,
   };
 }

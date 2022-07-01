@@ -6,16 +6,17 @@ import { Button } from 'antd';
 import useTable from './useTable';
 import useChart from './useChart';
 import { useDataStatisticsColumns, useHistoricalDataColumns } from './helper';
+import Placeholder from './Placeholder';
 import styles from './index.less';
 
 const PVPanel = ({ menuCode, unfold, filterObj, options, startQueryLoading, endQueryLoading }) => {
   const [state, setState] = useTRState({
-    type: 'list',
+    type: 'quxian',
   });
   const dataStatisticsColumns = useDataStatisticsColumns();
   const historicalDataColumns = useHistoricalDataColumns();
-  const { UseTable, onFetch: onFetchTable } = useTable({ menuCode });
-  const { UseChart, onFetch: onFetchChart } = useChart({ menuCode });
+  const { UseTable, onFetch: onFetchTable, isEmptyData: isEmptyDataTable } = useTable({ menuCode });
+  const { UseChart, onFetch: onFetchChart, isEmptyData: isEmptyDataChart } = useChart({ menuCode });
   const mapping = {
     PVDataStatisticsQuery: <UseTable columns={dataStatisticsColumns} summary />,
     PVHistoricalDataQuery:
@@ -39,11 +40,6 @@ const PVPanel = ({ menuCode, unfold, filterObj, options, startQueryLoading, endQ
     }
     endQueryLoading?.();
   };
-
-  useEffect(() => {
-    // 重新请求
-    onSearch();
-  }, [filterObj]);
 
   const ExportButton = () => (
     <Button
@@ -94,10 +90,19 @@ const PVPanel = ({ menuCode, unfold, filterObj, options, startQueryLoading, endQ
     );
   };
 
+  const isEmptyData = () => {
+    if (state.type === 'list') return isEmptyDataTable();
+    return isEmptyDataChart();
+  };
+
+  useEffect(() => {
+    onSearch();
+  }, [filterObj]);
+
   return (
     <div className={cls(styles.container, unfold ? styles.unfold : styles.fold)}>
       <Header />
-      {mapping[menuCode]}
+      {isEmptyData() ? <Placeholder /> : mapping[menuCode]}
     </div>
   );
 };
