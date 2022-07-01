@@ -26,7 +26,6 @@ class Currency {
     this.mqttConect = false;
     this.times = null;
     this.errorMessage = '';
-    this.isMQTT = false;
     this.deptObj = {}; // 场集合
     this.assetObj = {}; // 设备集合
     this.eventObj = {}; // 事件集合
@@ -497,8 +496,14 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       break;
     case 'manageStatus':
       res?.forEach(async (n) => {
-        const { assetNum = '', deptNum = '', value = '', thirdClass = '', description = '' } =
-          n || {};
+        const {
+          assetNum = '',
+          deptNum = '',
+          value = '',
+          thirdClass = '',
+          description = '',
+          label = '',
+        } = n || {};
         const msgAssetObj = this.assetObj[assetNum];
         if (
           this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
@@ -533,6 +538,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               this.filterCriteriaObj?.stateList?.length &&
               !this.filterCriteriaObj?.stateList?.includes(value)
             ) {
+              if (this.activeAsset?.assetNum === assetNum) this.setActiveAsset();
               this.deptObj[deptNum].children = this.deptObj[deptNum]?.children?.filter(
                 (dc) => dc !== assetNum,
               );
@@ -541,6 +547,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               // 如果是我选中的状态并且children里不存在就添加
               this.deptObj[deptNum].children.push(assetNum);
               this.assetObj[assetNum].statusDesc = description || '';
+              this.assetObj[assetNum][label] = value || '';
             }
           }
         }
@@ -559,11 +566,9 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
   }
-  if (this.isMQTT) return;
-  this.isMQTT = true;
+  if (this.times) return;
   this.times = setTimeout(() => {
     this.upData();
-    this.isMQTT = false;
     clearTimeout(this.times);
     this.times = null;
   }, 500);
@@ -573,7 +578,6 @@ Currency.prototype.destroy = function () {
   this.spinLoading = true;
   this.mqttConect = false;
   this.errorMessage = '';
-  this.isMQTT = false;
   this.deptObj = {}; // 场集合
   this.assetObj = {}; // 设备集合
   this.eventObj = {}; // 事件集合
