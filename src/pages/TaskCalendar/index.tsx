@@ -48,7 +48,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
   useRem(1920);
 
   async function onInitFetchData() {
-    const allRes: any = await getCalenderData({ ...onHandleFilter(state.filterObj), menuCode });
+    const allRes: any = await getCalenderData({ ...state.filterObj, menuCode });
     if (allRes?.statusCode === HttpCode.SUCCESS) {
       setState({
         errMes: '',

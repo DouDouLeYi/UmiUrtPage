@@ -2,6 +2,7 @@ import request from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import { getHeaderSearchObj } from '@/pages/TaskCalendar/SearchHeader/helper.tsx';
+import { onHandleFilter } from './helper';
 //  聚合接口
 export async function getCalenderData(params) {
   return new Promise(async (resolve) => {
@@ -11,7 +12,9 @@ export async function getCalenderData(params) {
         ...res,
       });
     }
-    const taskRes = await getTaskData({ ...getHeaderSearchObj(res.data.initData), ...params });
+    const taskRes = await getTaskData(
+      onHandleFilter({ ...params, ...getHeaderSearchObj(res.data.initData) }),
+    );
     if (taskRes?.statusCode !== HttpCode.SUCCESS) {
       return resolve({
         ...taskRes,

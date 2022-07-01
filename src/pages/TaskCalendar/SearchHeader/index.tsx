@@ -70,7 +70,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         setState({
           ...initData,
           farmList: options,
-          userList: getNewListByKey(values, initData.userList, 'deptId'),
+          userList: getNewListByKey(values, initData.userList, 'farmId'),
         });
       }
     }

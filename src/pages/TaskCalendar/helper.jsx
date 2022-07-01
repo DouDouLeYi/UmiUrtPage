@@ -1,15 +1,19 @@
-import moment from 'moment';
+const DATE_NUM = {
+  month: '1',
+  year: '0',
+};
 
 export const onHandleFilter = (filterObj) => {
   const params = {};
   Object.assign(params, {
-    time: moment(params.startTime).format('YYYY-MM-DD'),
-    taskStatus: params.taskTypeList,
-    taskType: params.taskStatusList,
-    timeType: params.dateType,
-    regionId: params.regionList,
-    farmId: params.farmList,
-    userId: params.userList,
+    startTime: filterObj.startTime.valueOf(),
+    endTime: filterObj.endTime.valueOf(),
+    taskStatus: filterObj.taskTypeList,
+    taskType: filterObj.taskStatusList,
+    timeType: DATE_NUM[filterObj.dateType],
+    regionId: filterObj.regionList,
+    farmId: filterObj.farmList,
+    userId: filterObj.userList,
   });
   return params;
 };
