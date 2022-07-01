@@ -65,11 +65,12 @@ class FaultModal extends Component {
       },
       AlertModal,
     );
+    voice.destory();
     this.props.changeFaultModal();
   };
   changeFaultModal = (e) => {
     e.stopPropagation();
-    voice.onChangeMute();
+    voice.destory();
     this.props.changeFaultModal();
   };
 

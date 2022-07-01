@@ -52,7 +52,6 @@ class Voice {
     this.resetAudio();
     this.clearCallBack();
     this.speakList.clear();
-    this.token = null;
     this.timer && clearInterval(this.timer);
   }
 
@@ -92,9 +91,10 @@ class Voice {
   }
 
   // 播放语音
-  add(list = []) {
+  async add(list = []) {
     if (list && list?.length === 0) return;
-    if (!this.speakList.size) {
+    await this.getVoiceToken(true);
+    if (!this.speakList?.size) {
       this.ready({ ...list[0] });
       this.callBack && this.callBack(this.speakSlide);
     }
@@ -265,11 +265,11 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
         // token验证失败 TOKEN_CHECK
         _that.getVoiceToken(true);
       }
-      this.stopSound();
-      this.speakList.delete(this.speakSlide?.text);
-      this.speakSlide = {};
-      if (this.speakList.size) {
-        this.ready([...this.speakList.values()][0]);
+      _that.stopSound();
+      _that.speakList.delete(_that.speakSlide?.text);
+      _that.speakSlide = {};
+      if (_that.speakList.size) {
+        _that.ready([..._that.speakList.values()][0]);
       }
     },
   );
