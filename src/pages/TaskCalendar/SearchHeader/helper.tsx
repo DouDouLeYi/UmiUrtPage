@@ -84,19 +84,19 @@ export const OTHER_OBJ = {
   ],
   taskStatusList: [
     {
-      code: '0',
+      code: '4',
       name: '待触发',
     },
     {
-      code: '1',
+      code: '0',
       name: '待处理',
     },
     {
-      code: '2',
+      code: '1',
       name: '处理中',
     },
     {
-      code: '3',
+      code: '2',
       name: '已完成',
     },
   ],

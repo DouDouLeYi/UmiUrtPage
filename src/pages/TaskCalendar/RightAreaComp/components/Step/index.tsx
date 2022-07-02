@@ -59,7 +59,9 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                 {index > 0 && <div className={styles.step_line} />}
                 <div
                   className={styles.step_item}
-                  data-task-point={clickInfo?.row?.status === item.taskKey}
+                  data-task-point={
+                    _.findIndex(taskDetail?.data ?? [], (o) => o.taskApproval === item.name) !== -1
+                  }
                 >
                   <div className={styles.step_title}>
                     <div className={styles.step_title_number}>{index + 1}</div>

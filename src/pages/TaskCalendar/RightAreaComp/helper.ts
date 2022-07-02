@@ -124,7 +124,7 @@ export const COLUMNS_DATA: {
   },
   {
     name: '负责人',
-    code: 'completeUserName',
+    code: 'operatorName',
     align: 'center',
     width: 70,
   },

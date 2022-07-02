@@ -133,7 +133,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         };
       case 'regionName':
       case 'farmName':
-      case 'completeUserName':
+      case 'operatorName':
       case 'taskName':
         return {
           ...item,
@@ -213,7 +213,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return {
           ...item,
           render: (value, record) => {
-            if (record.status === '0') {
+            if (record.status === ('0' || '4')) {
               if (hasbuttonPermissions(buttonPermissions, 'LoadSourcesCalendarDelete')) {
                 return (
                   <div className={`${styles.oneCell} ${styles.isClickCell}`}>
@@ -268,6 +268,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               dataSource={list}
               pagination={false}
               useVirtual={true}
+              emptyCellHeight={300}
               style={{ overflow: 'auto' }}
               components={{
                 Row: ({ row, rowIndex, trProps }) => {

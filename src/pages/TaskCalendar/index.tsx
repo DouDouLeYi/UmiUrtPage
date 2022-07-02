@@ -90,6 +90,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
     } else {
       setState({
         isLoading: false,
+        taskTableList: {},
       });
       message.error(res?.message || '数据获取异常');
     }
