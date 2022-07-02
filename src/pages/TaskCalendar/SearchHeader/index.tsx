@@ -1,6 +1,12 @@
 import { Form, message } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { BUTTON_LIST, getHeaderSearchObj, getNewListByKey, SELECT_TYPE_LIST } from './helper';
+import {
+  BUTTON_LIST,
+  getHeaderSearchObj,
+  getNewListByKey,
+  SELECT_TYPE_LIST,
+  uniqUser,
+} from './helper';
 import _ from 'lodash';
 import styles from './index.less';
 import MulSelect from './MulSelect';
@@ -78,7 +84,9 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
   function _renderFormItem() {
     if (!_.isEmpty(state)) {
       const formItemList = SELECT_TYPE_LIST.map((a) => {
-        const options = state[a.selectKey].map((item) => ({
+        const dataList =
+          a.selectKey === 'userList' ? uniqUser(state[a.selectKey]) : state[a.selectKey];
+        const options = dataList.map((item) => ({
           ...item,
           label: item[a.labelKey],
           value: item[a.valueKey],

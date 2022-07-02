@@ -18,9 +18,9 @@ const TaskTypeTable = (props: Iprops) => {
     // 总数据集合
     _.forEach(taskList, (item) => {
       // @ts-ignore
-      if (item?.dataList && item.dataList.length) {
+      if (item?.data && item.data.length) {
         // @ts-ignore
-        _taskList = _.concat(_taskList, item.dataList);
+        _taskList = _.concat(_taskList, item.data);
       }
     });
     // 以区域为key的数据集合

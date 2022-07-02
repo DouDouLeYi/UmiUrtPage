@@ -2,7 +2,7 @@ import request from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import { getHeaderSearchObj } from '@/pages/TaskCalendar/SearchHeader/helper.tsx';
-import { onHandleFilter } from './helper';
+import { onHandleFilter, DATE_STRING } from './helper';
 //  聚合接口
 export async function getCalenderData(params) {
   return new Promise(async (resolve) => {
@@ -100,241 +100,25 @@ export async function getConfigInitData(menuCode) {
 }
 
 export async function getTaskList(params) {
+  const timeString = DATE_STRING(params.timeType);
   return new Promise(async (resolve) => {
-    // const res = await request('/task-calendar/taskCalendar/calendar', {
-    //   method: 'POST',
-    //   data: params,
-    // });
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    //   return resolve({
-    //     ...res,
-    //   });
-    // }
-    // return resolve({ ...res });
-
-    const list = {
-      month: [
-        {
-          date: '2022-05-30',
-          dataList: [
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-          ],
-        },
-        {
-          date: '2022-06-14',
-          dataList: [
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-          ],
-        },
-        {
-          date: '2022-06-10',
-          dataList: [
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-          ],
-        },
-        {
-          date: '2022-06-23',
-          dataList: [
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-          ],
-        },
-      ],
-      year: [
-        {
-          date: '2022-06',
-          dataList: [
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '002' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '1', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '002' },
-            { type: 'FH_GZ_TASK', status: '1', area: '001' },
-            { type: 'FH_PT_TASK', status: '1', area: '004' },
-            { type: 'FH_GZ_TASK', status: '0', area: '003' },
-            { type: 'FH_PT_TASK', status: '0', area: '003' },
-          ],
-        },
-      ],
-    };
-
-    setTimeout(() => {
+    const res = await request('/task-calendar/taskCalendar/calendar', {
+      method: 'POST',
+      data: { ...params, timeType: timeString },
+    });
+    if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve({
-        statusCode: HttpCode.SUCCESS,
-        data: {
-          taskList: list[params.dateType],
-        },
-        result: 'OK',
-        message: '请求正常',
+        ...res,
       });
-    }, 1000);
+    }
+    return resolve({
+      statusCode: HttpCode.SUCCESS,
+      data: {
+        taskList: res[timeString],
+      },
+      result: 'OK',
+      message: '请求正常',
+    });
   });
 }
 
