@@ -1,7 +1,7 @@
-import { useDebounceFn } from 'ahooks';
+import { useDebounceFn, useDeepCompareEffect } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import type { IDate } from './helper';
 import { MAX_NUMBER } from './helper';
 import { STATUS_OBJ } from './helper';
@@ -26,12 +26,18 @@ interface IAppProps {
 
 const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   const { taskList, onSelectChange, filterObj } = props;
+  const [stateTaskList, setState] = useState([]);
+
+  useDeepCompareEffect(() => {
+    setState(taskList);
+  }, [taskList]);
+
   function _handleChangeType(type: string) {
     // 切换时请求
     onPanelChange.run(filterObj.startTime, type, true);
   }
   const getListData = (value: moment.Moment, formatStr: string) => {
-    const _taskList = _.keyBy(taskList, 'date');
+    const _taskList = _.keyBy(stateTaskList, 'date');
     return _taskList[String(moment(value).format(formatStr))]?.data || [];
   };
   const _cellRender = (value: moment.Moment) => {
@@ -113,6 +119,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
                     mt.month(Number(newValueT));
                   }
                   onChange(mt);
+                  setState([]);
                   onPanelChange.run(mt, filterObj.dateType, true);
                 }}
                 size="large"

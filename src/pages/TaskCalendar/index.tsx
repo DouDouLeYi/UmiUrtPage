@@ -14,7 +14,6 @@ import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 import { getHeaderSearchObj, OTHER_OBJ } from './SearchHeader/helper';
 import useRem from '@/hooks/useRem';
 import { connect } from 'umi';
-import { onHandleFilter } from './helper';
 interface IProps {
   menuCode: string;
 }
@@ -82,7 +81,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
 
   async function onFetchData() {
     setState({ isLoading: true });
-    const res: any = await getTaskData(onHandleFilter(state.filterObj));
+    const res: any = await getTaskData(state.filterObj);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({
         isLoading: false,
