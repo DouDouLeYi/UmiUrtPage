@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Spin, Empty } from 'antd';
+import { Spin } from 'antd';
 import DetailChart from '../DetailChart';
+import ReactDOM from 'react-dom';
 import { CloseOutlined } from '#/utils/antdIcons';
+import TRDefault from '#/components/TRTheme/TRDefault';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import { getStationTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
+import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
 
 const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
@@ -18,10 +21,15 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     getRegionTask();
   }, [clickInfo]);
   const getRegionTask = async () => {
-    setLoading(true);
+    ReactDOM.unstable_batchedUpdates(() => {
+      setLoading(true);
+      setEchartData({});
+      setErrMsg(undefined);
+    });
     const res = await getStationTaskApi({ farmId: clickInfo.row.farmId });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setEchartData(res?.data?.echartsData ?? {});
+      const data = _.groupBy(res?.data ?? [], (o) => o.taskType);
+      setEchartData(data);
       // setWeather(res?.data?.weather ?? []);
     } else {
       setErrMsg(res?.message || '请求失败');
@@ -37,11 +45,10 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return (
-        <div className={styles.empty}>
-          <Empty description={errMsg} />
-        </div>
-      );
+      return <TRDefault message={errMsg} type="error sm" />;
+    }
+    if (_.isEmpty(echartData) && !loading) {
+      return <TRDefault message={'暂无数据'} type="empty" />;
     }
     return (
       <>

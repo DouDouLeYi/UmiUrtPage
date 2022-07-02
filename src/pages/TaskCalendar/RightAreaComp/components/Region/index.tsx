@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Spin, Empty } from 'antd';
+import React, { useState } from 'react';
+import { useDeepCompareEffect } from 'ahooks';
+import { Spin } from 'antd';
 import { CloseOutlined } from '#/utils/antdIcons';
 import DetailChart from '../DetailChart';
+import ReactDOM from 'react-dom';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
+import TRDefault from '#/components/TRTheme/TRDefault';
 import { getRegionTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
 import _ from 'lodash';
@@ -14,21 +17,25 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
 
-  useEffect(() => {
+  useDeepCompareEffect(() => {
     getRegionTask();
-  }, [clickInfo]);
+  }, [clickInfo.row]);
+
   const getRegionTask = async () => {
-    setLoading(true);
+    ReactDOM.unstable_batchedUpdates(() => {
+      setLoading(true);
+      setEchartData({});
+      setErrMsg(undefined);
+    });
     const res = await getRegionTaskApi({ regionId: clickInfo.row.regionId });
     setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      const data = _.groupBy(res?.data ?? {}, (o) => o.taskTime);
+      const data = _.groupBy(res?.data ?? [], (o) => o.taskType);
       setEchartData(data);
     } else {
       setErrMsg(res?.message || '请求失败');
     }
   };
-
   const renderContent = () => {
     if (loading) {
       return (
@@ -38,11 +45,10 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return (
-        <div className={styles.empty}>
-          <Empty description={errMsg} />
-        </div>
-      );
+      return <TRDefault message={errMsg} type="error sm" />;
+    }
+    if (_.isEmpty(echartData) && !loading) {
+      return <TRDefault message={'暂无数据'} type="empty" />;
     }
     return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };

@@ -377,120 +377,21 @@ export async function getRegionTaskApi(parmars) {
   });
 }
 export async function getStationTaskApi(parmars) {
-  const echartsData = [
-    {
-      id: '1',
-      taskType: 'guzhang',
-      regionName: '天津鞍钢分布式光伏',
-      taskName: '安全检查',
-      completePerson: '李四',
-      taskTime: 1641982619000,
-    },
-  ];
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        data: {
-          city: '北京',
-          echartsData: _.groupBy(echartsData, (o) => o.taskTime),
-          weather: [
-            {
-              date: '06/07',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/08',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/09',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/10',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/11',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/12',
-              weatherImg: 'xxxx',
-            },
-            {
-              date: '06/13',
-              weatherImg: 'xxxx',
-            },
-          ],
-        },
-        message: '请求成功',
-      });
-    }, 500);
+  return request(`/task-calendar/taskCalendar/farmInfo`, {
+    method: 'POST',
+    data: parmars,
   });
 }
 export async function getPersonInChargeApi(parmars) {
-  const echartsData = [
-    {
-      id: '1',
-      taskType: 'guzhang',
-      farmName: '天津鞍钢分布式光伏',
-      taskName: '安全检查',
-      completePerson: '李四',
-      taskTime: 1641982619000,
-    },
-  ];
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        data: {
-          userInfo: {
-            avatar: '头像地址',
-            regionName: '负荷侧京津区域',
-            position: '区域经理',
-            phoneNum: '1360000000',
-            lastLoginCity: '北京',
-            lastLoginTime: '2022/06/21 08:00',
-          },
-          echartsData: _.groupBy(echartsData, (o) => o.taskType),
-        },
-        message: '请求成功',
-      });
-    }, 500);
+  return request(`/task-calendar/taskCalendar/userInfo`, {
+    method: 'POST',
+    data: parmars,
   });
 }
 
 export async function getTaskDetailApi(parmars) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      return resolve({
-        statusCode: '1000',
-        data: {
-          data: [
-            {
-              userName: '李鑫',
-              time: 1641982619000,
-              taskApproval: '待触发',
-            },
-            {
-              userName: '李鑫',
-              time: 1641982650000,
-              taskApproval: '待处理',
-            },
-            {
-              userName: '李鑫',
-              time: 1649319466000,
-              taskApproval: '处理中',
-            },
-          ],
-          taskDesc: '建议XXX',
-          handlerWay: 'XXXXX',
-          partner: '李四',
-        },
-        message: '请求成功',
-      });
-    }, 500);
+  return request(`/task-calendar/taskCalendar/taskInfo`, {
+    method: 'POST',
+    data: parmars,
   });
 }

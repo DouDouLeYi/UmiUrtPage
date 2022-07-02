@@ -1,15 +1,18 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Spin, Popover } from 'antd';
+import { connect } from 'umi';
+import { Spin, Popover, Button } from 'antd';
+import { useDeepCompareEffect } from 'ahooks';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
+import TRDefault from '#/components/TRTheme/TRDefault';
 // @ts-ignore
 import { PlusCircleOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
 import TaskCard from './TaskCard';
 import DelTask from './components/DelTask';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import TRDefault from '#/components/TRTheme/TRDefault';
 import { getTaskListApi } from '../service.jsx';
+import { hasbuttonPermissions } from '@/utils/buttonPermissions';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import { onHandleFilter } from '../helper';
 import type { RecordType, clickInfoType } from './helper';
@@ -17,7 +20,6 @@ import type { Iprops, pageInfoType } from './helper';
 import { OTHER_OBJ } from '../SearchHeader/helper';
 import _ from 'lodash';
 import styles from './index.less';
-import { useDeepCompareEffect } from 'ahooks';
 import moment from 'moment';
 
 const RightAreaComp: React.FunctionComponent<Iprops> = ({
@@ -28,6 +30,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     total: 0,
   },
   filterObj,
+  buttonPermissions,
 }) => {
   const [list, setList] = useState<any[]>([]);
   const [pageInfo, setPageInfo] = useState<pageInfoType>({
@@ -59,8 +62,9 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setClickInfo(null);
   }, [filterObj]);
 
-  const clickTable = (row: object, clomn: string, title: string) => {
-    setClickInfo({ row, clomn, title });
+  const clickTable = (row: clickInfoType['row'], clomn: string, title: string) => {
+    const newData = _.cloneDeep({ row, clomn, title });
+    setClickInfo(newData);
   };
   const handelFreshPage = async () => {
     setPageLoading(true);
@@ -210,11 +214,20 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           ...item,
           render: (value, record) => {
             if (record.status === '0') {
+              if (hasbuttonPermissions(buttonPermissions, 'LoadSourcesCalendarDelete')) {
+                return (
+                  <div className={`${styles.oneCell} ${styles.isClickCell}`}>
+                    <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
+                      删除
+                    </span>
+                  </div>
+                );
+              }
               return (
                 <div className={`${styles.oneCell} ${styles.isClickCell}`}>
-                  <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
+                  <Button type="text" disabled>
                     删除
-                  </span>
+                  </Button>
                 </div>
               );
             }
@@ -249,7 +262,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           <div className={styles.viewTable}>
             <AntdBaseTable
               columns={tableColumns}
-              primaryKey={'id '}
+              primaryKey={'id'}
               defaultColumnWidth={100}
               className={`${styles.table_list} dark view_table`}
               dataSource={list}
@@ -283,4 +296,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   return <section className={styles.rightwrap}>{_renderComp()}</section>;
 };
 // @ts-ignore
-export default RightAreaComp;
+export default connect(({ global }) => ({
+  buttonPermissions: global?.configure?.buttonPermissions || [],
+}))(RightAreaComp);

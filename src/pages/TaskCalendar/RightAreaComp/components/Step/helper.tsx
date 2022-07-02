@@ -2,20 +2,20 @@ import type { Moment } from 'moment';
 
 export const STEP_LIST = [
   {
-    name: '待触发',
-    taskKey: 'TASK_CREATION',
+    name: '任务创建',
+    taskKey: '0',
   },
   {
-    name: '待处理',
-    taskKey: 'TASK_RECEPTION',
+    name: '接收任务',
+    taskKey: '1',
   },
   {
-    name: '处理中',
-    taskKey: 'ARRIVE_ON_SITE',
+    name: '开始工作',
+    taskKey: '2',
   },
   {
-    name: '已完成',
-    taskKey: 'TASK_COMPLETED',
+    name: '工作完成',
+    taskKey: '3',
   },
 ];
 

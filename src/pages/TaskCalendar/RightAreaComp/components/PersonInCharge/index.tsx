@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Spin, Skeleton } from 'antd';
+import ReactDOM from 'react-dom';
 import DetailChart from '../DetailChart';
 import { Avatar } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
 import { CloseOutlined } from '#/utils/antdIcons';
+import TRDefault from '#/components/TRTheme/TRDefault';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
-import TRDefault from '#/components/TRTheme/TRDefault';
 import { getPersonInChargeApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
+import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [echartData, setEchartData] = useState<Record<string, any[]>>({});
@@ -27,11 +29,16 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }, [clickInfo]);
 
   const getPersonInCharge = async () => {
-    setLoading(true);
+    ReactDOM.unstable_batchedUpdates(() => {
+      setLoading(true);
+      setEchartData({});
+      setErrMsg(undefined);
+    });
     const res = await getPersonInChargeApi({ userId: clickInfo.row.userId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setUserInfo(res?.data?.userInfo ?? {});
-      setEchartData(res?.data?.echartsData ?? {});
+      const data = _.groupBy(res?.data.echartsData ?? [], (o) => o.taskType);
+      setEchartData(data ?? []);
     } else {
       setErrMsg(res?.message || '请求失败');
     }
@@ -46,7 +53,10 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} />;
+      return <TRDefault message={errMsg} type="error sm" />;
+    }
+    if (_.isEmpty(echartData) && !loading) {
+      return <TRDefault message={'暂无数据'} type="empty" />;
     }
     return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };

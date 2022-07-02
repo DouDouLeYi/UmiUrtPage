@@ -6,6 +6,7 @@ export interface Iprops {
     total: number;
   };
   filterObj: any;
+  buttonPermissions: any[];
 }
 
 export interface taskInfoType {

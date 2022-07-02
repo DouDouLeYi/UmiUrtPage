@@ -10,6 +10,7 @@ import type { taskDetailType } from './helper';
 import { getTaskDetailApi } from '../../../service';
 import styles from './index.less';
 import style from '../../TaskCard/index.less';
+import _ from 'lodash';
 import moment from 'moment';
 const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [taskDetail, setTaskDetail] = useState<taskDetailType>();
@@ -44,7 +45,10 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} />;
+      return <TRDefault message={errMsg} type="error" />;
+    }
+    if (_.isEmpty(taskDetail) && !loading) {
+      return <TRDefault message={'暂无数据'} type="empty" />;
     }
     return (
       <section className={styles.stepWrap}>
@@ -55,7 +59,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                 {index > 0 && <div className={styles.step_line} />}
                 <div
                   className={styles.step_item}
-                  data-task-point={clickInfo?.row?.status === item.name}
+                  data-task-point={clickInfo?.row?.status === item.taskKey}
                 >
                   <div className={styles.step_title}>
                     <div className={styles.step_title_number}>{index + 1}</div>

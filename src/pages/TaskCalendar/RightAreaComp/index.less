@@ -79,22 +79,9 @@
           .art-table-cell {
             height: 30px;
             padding: 0;
-            border-left: 1px solid #4e5154;
-          }
-          .art-table-row:first-child {
-            .art-table-cell {
-              border-bottom: none !important;
-            }
-          }
-          .art-table-row:nth-child(2) {
-            .art-table-cell {
-              border-top: 1px solid #4e5154;
-            }
-          }
-          .art-table-row {
-            .art-table-cell:first-child {
-              border-left: none;
-            }
+            border: 1px solid #4e5154;
+            border-right: none;
+            border-bottom: none;
           }
           .art-table-cell,
           .art-table-row,
@@ -105,6 +92,7 @@
             .art-table-header {
               .art-table-header-cell {
                 box-sizing: border-box;
+                border-bottom: none;
                 border-left: 1px solid #4e5154 !important;
               }
               .art-table-header-cell:first-child {
@@ -128,6 +116,7 @@
         justify-content: center;
         width: 100%;
         height: 29px;
+        border-top: 1px solid #4e5154;
       }
     }
   }
