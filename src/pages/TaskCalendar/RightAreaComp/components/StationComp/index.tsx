@@ -45,10 +45,18 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} type="error sm" />;
+      return (
+        <div className={styles.empty}>
+          <TRDefault message={errMsg} type="error" />
+        </div>
+      );
     }
     if (_.isEmpty(echartData) && !loading) {
-      return <TRDefault message={'暂无数据'} type="empty" />;
+      return (
+        <div className={styles.empty}>
+          <TRDefault message={'暂无数据'} type="sm" />
+        </div>
+      );
     }
     return (
       <>

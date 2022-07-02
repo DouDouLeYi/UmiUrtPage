@@ -46,10 +46,18 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       );
     }
     if (errMsg) {
-      return <TRDefault message={errMsg} type="error" />;
+      return (
+        <div className={style.empty}>
+          <TRDefault message={errMsg} type="error" />
+        </div>
+      );
     }
     if (_.isEmpty(taskDetail) && !loading) {
-      return <TRDefault message={'暂无数据'} type="empty" />;
+      return (
+        <div className={style.empty}>
+          <TRDefault message={'暂无数据'} type="sm" />
+        </div>
+      );
     }
     return (
       <section className={styles.stepWrap}>
