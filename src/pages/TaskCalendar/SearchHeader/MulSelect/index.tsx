@@ -166,10 +166,10 @@ function MulSelect(props: IProps) {
                           <Checkbox value={c.value} key={c.value}>
                             <div className={styles.label}>
                               {c.label}
-                              {c.phoneNum && (
+                              {c.phoneNumber && (
                                 <span className={styles.phone}>
                                   <img src={ImageRes.icon_phone} />
-                                  {c.phoneNum}
+                                  {c.phoneNumber}
                                 </span>
                               )}
                             </div>

@@ -119,7 +119,7 @@ export const getHeaderSearchObj = (initData: object) => {
 export const uniqUser = (data: any) => {
   return _.uniqWith(
     _.map(data, (item) => {
-      return { userId: item.userId, username: item.username };
+      return _.omit(item, ['farmId']);
     }),
     _.isEqual,
   );
