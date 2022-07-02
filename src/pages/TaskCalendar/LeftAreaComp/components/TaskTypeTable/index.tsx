@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import styles from './index.less';
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { TASK_TYPE_TABLE_COL } from './helper';
@@ -13,7 +13,7 @@ interface Iprops {
 const TaskTypeTable = (props: Iprops) => {
   const { taskList, filterObj, areaData } = props;
 
-  const _dealTaskList = () => {
+  const _dealTaskList = useMemo(() => {
     let _taskList = [];
     // 总数据集合
     _.forEach(taskList, (item) => {
@@ -35,7 +35,7 @@ const TaskTypeTable = (props: Iprops) => {
       _tableData.push(obj);
     });
     return _tableData;
-  };
+  }, [taskList]);
 
   const renderComp = () => {
     if (_.isEmpty(taskList)) {
@@ -47,17 +47,22 @@ const TaskTypeTable = (props: Iprops) => {
         className={['compact', 'dark', 'bordered'].join(' ')}
         defaultColumnWidth={63}
         columns={TASK_TYPE_TABLE_COL(filterObj.taskTypeList) || []}
-        dataSource={_dealTaskList() || []}
+        dataSource={_dealTaskList || []}
         useVirtual={true}
         data-table-taskTable
-        useOuterBorder={true}
       />
     );
   };
   return (
     <section className={styles.taskTypeWrap}>
       <p className={styles.title}>任务类型</p>
-      <div className={styles.taskTypeTable}>{renderComp()}</div>
+      <div
+        className={`${styles.taskTypeTable} ${
+          _.isEmpty(taskList) ? styles.taskTypeTable__noBored : ''
+        }`}
+      >
+        {renderComp()}
+      </div>
     </section>
   );
 };
