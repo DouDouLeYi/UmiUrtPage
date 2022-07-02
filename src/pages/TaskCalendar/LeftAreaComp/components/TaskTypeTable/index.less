@@ -14,7 +14,12 @@
     line-height: 0.25rem;
   }
   .taskTypeTable {
+    &__noBored {
+      border: none;
+    }
+
     overflow-y: auto;
+    border: 1px solid #4e5154;
     border-radius: 5px;
     [class~='art-table-wrapper'] {
       border-radius: 5px !important;
@@ -69,6 +74,9 @@
       [class^='tr_default_desc'] {
         margin-left: 0;
       }
+    }
+    &::-webkit-scrollbar {
+      background: transparent;
     }
   }
 }
