@@ -169,8 +169,7 @@
               color: #fff;
             }
           }
-          [class='ant-picker-cell'],
-          [class='ant-picker-cell ant-picker-cell-end'] {
+          [class~='ant-picker-cell']:not([class~='ant-picker-cell-in-view']) {
             [class='ant-picker-calendar-date-content'] {
               .events_month {
                 opacity: 0.5;
