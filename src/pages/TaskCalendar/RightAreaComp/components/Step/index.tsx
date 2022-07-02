@@ -36,7 +36,12 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       return '-';
     }
   };
-
+  const isGrey = (name) => {
+    return (
+      Array.isArray(taskDetail?.data) &&
+      taskDetail?.data[taskDetail?.data.length - 1].taskApproval === name
+    );
+  };
   const renderContent = () => {
     if (loading) {
       return (
@@ -66,12 +71,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
             return (
               <Fragment key={item.name}>
                 {index > 0 && <div className={styles.step_line} />}
-                <div
-                  className={styles.step_item}
-                  data-task-point={`${!(
-                    _.findIndex(taskDetail?.data ?? [], (o) => o.taskApproval === item.name) >= -1
-                  )}`}
-                >
+                <div className={styles.step_item} data-task-point={`${isGrey(item.name)}`}>
                   <div className={styles.step_title}>
                     <div className={styles.step_title_number}>{index + 1}</div>
                     <div className={styles.step_title_name}>{item.name}</div>

@@ -122,12 +122,12 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
-      case 'taskStartTime':
+      case 'createAtTime':
         return {
           ...item,
           render: (value, record) => {
-            return `${value ? moment(value).format('MM/DD') : '--'}  - ${
-              record.taskEndTime ? moment(record.taskEndTime).format('MM/DD') : '--'
+            return `${value ? moment(value).format('MM/DD') : '--'} ${
+              record.completeTime ? `- ${moment(record.completeTime).format('MM/DD')}` : ''
             }`;
           },
         };
