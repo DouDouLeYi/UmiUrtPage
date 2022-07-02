@@ -3,6 +3,14 @@ const DATE_NUM = {
   year: '0',
 };
 
+export const DATE_STRING = (type) => {
+  const typeObj = {
+    1: 'month',
+    0: 'year',
+  };
+  return typeObj[type];
+};
+
 export const onHandleFilter = (filterObj) => {
   const params = {};
   Object.assign(params, {

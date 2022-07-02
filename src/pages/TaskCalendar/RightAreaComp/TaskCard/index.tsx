@@ -6,6 +6,7 @@ import Region from '../components/Region';
 import Step from '../components/Step';
 import type { clickInfoType } from '../helper';
 import styles from './index.less';
+import { Spin } from 'antd';
 
 interface IAppProps {
   clickInfo: clickInfoType;

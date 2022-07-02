@@ -32,7 +32,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   }
   const getListData = (value: moment.Moment, formatStr: string) => {
     const _taskList = _.keyBy(taskList, 'date');
-    return _taskList[String(moment(value).format(formatStr))]?.dataList || [];
+    return _taskList[String(moment(value).format(formatStr))]?.data || [];
   };
   const _cellRender = (value: moment.Moment) => {
     let listData: any = [];

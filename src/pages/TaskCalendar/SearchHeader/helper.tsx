@@ -109,7 +109,20 @@ export const getHeaderSearchObj = (initData: object) => {
       ? initData[item.selectKey].map((i) => i[item.valueKey])
       : OTHER_OBJ[item.selectKey].map((i) => i[item.valueKey]);
   });
+  // 多个场站下同一人员去重
+  if (!_.isEmpty(initData.userList)) {
+    initObj.userList = uniqUser(initData.userList).map((i) => i.userId);
+  }
   return initObj;
+};
+
+export const uniqUser = (data: any) => {
+  return _.uniqWith(
+    _.map(data, (item) => {
+      return { userId: item.userId, username: item.username };
+    }),
+    _.isEqual,
+  );
 };
 
 export const getNewListByKey = (currentValues: any[], options: any[], key: string) => {
