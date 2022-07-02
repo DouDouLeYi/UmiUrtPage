@@ -83,6 +83,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   const onPanelChange = useDebounceFn(
     (value: moment.Moment, mode = filterObj.dateType, isMonth = false) => {
       const obj: { startTime?: moment.Moment; endTime?: moment.Moment } = {};
+      let isSameDay = filterObj.startTime.isSame(value, mode === 'year' ? 'month' : 'day');
       if (!filterObj.startTime.isSame(filterObj.endTime, 'day') && value.toArray()[2] === 1) {
         isSameDay = false;
       }
