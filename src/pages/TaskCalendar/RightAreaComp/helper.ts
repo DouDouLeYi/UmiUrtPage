@@ -40,7 +40,7 @@ export interface clickInfoType {
     regionName: string;
     status: string;
     statusDesc: string;
-    userId: string;
+    operatorId: string;
   };
   clomn: string;
   title: string;

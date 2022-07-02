@@ -36,6 +36,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       return '-';
     }
   };
+
   const renderContent = () => {
     if (loading) {
       return (
@@ -55,13 +56,13 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
         <div className={styles.step}>
           {STEP_LIST.map((item, index) => {
             return (
-              <Fragment key={item.taskKey}>
+              <Fragment key={item.name}>
                 {index > 0 && <div className={styles.step_line} />}
                 <div
                   className={styles.step_item}
-                  data-task-point={
-                    _.findIndex(taskDetail?.data ?? [], (o) => o.taskApproval === item.name) !== -1
-                  }
+                  data-task-point={`${!(
+                    _.findIndex(taskDetail?.data ?? [], (o) => o.taskApproval === item.name) >= -1
+                  )}`}
                 >
                   <div className={styles.step_title}>
                     <div className={styles.step_title_number}>{index + 1}</div>
@@ -87,7 +88,11 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
             return (
               <div className={styles.info_item} key={item.infoKey}>
                 <div className={styles.info_title}>{item.name}</div>
-                <div className={styles.info_desc}>{taskDetail?.[item.infoKey] || '-'}</div>
+                <div className={styles.info_desc}>
+                  {item.infoKey === 'partner'
+                    ? taskDetail?.[item.infoKey].join(' ') || '-'
+                    : taskDetail?.[item.infoKey] || '-'}
+                </div>
               </div>
             );
           })}

@@ -3,19 +3,15 @@ import type { Moment } from 'moment';
 export const STEP_LIST = [
   {
     name: '任务创建',
-    taskKey: '0',
   },
   {
     name: '接收任务',
-    taskKey: '1',
   },
   {
     name: '开始工作',
-    taskKey: '2',
   },
   {
-    name: '工作完成',
-    taskKey: '3',
+    name: '完成工作',
   },
 ];
 
@@ -42,5 +38,5 @@ export interface taskDetailType {
   }[];
   taskDesc: string;
   handlerWay: string;
-  partner: string;
+  partner: string[];
 }

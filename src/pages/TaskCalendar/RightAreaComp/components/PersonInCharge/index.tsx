@@ -23,7 +23,6 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   }>();
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
-
   useEffect(() => {
     getPersonInCharge();
   }, [clickInfo]);
@@ -34,7 +33,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       setEchartData({});
       setErrMsg(undefined);
     });
-    const res = await getPersonInChargeApi({ userId: clickInfo.row.userId });
+    const res = await getPersonInChargeApi({ userId: clickInfo.row.operatorId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setUserInfo(res?.data?.userInfo ?? {});
       const data = _.groupBy(res?.data.echartsData ?? [], (o) => o.taskType);

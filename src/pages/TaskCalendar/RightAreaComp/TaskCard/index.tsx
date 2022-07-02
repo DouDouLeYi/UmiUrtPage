@@ -6,7 +6,6 @@ import Region from '../components/Region';
 import Step from '../components/Step';
 import type { clickInfoType } from '../helper';
 import styles from './index.less';
-import { Spin } from 'antd';
 
 interface IAppProps {
   clickInfo: clickInfoType;
@@ -32,8 +31,8 @@ const TaskCard: React.FunctionComponent<IAppProps> = (props) => {
       name: '任务',
       comp: () => <Step clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
-    completeUserName: {
-      key: 'completeUserName',
+    operatorName: {
+      key: 'operatorName',
       name: '负责人',
       comp: () => <PersonInCharge clickInfo={clickInfo} setClickInfo={setClickInfo} />,
     },
