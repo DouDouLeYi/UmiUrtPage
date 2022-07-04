@@ -31,6 +31,11 @@
     margin: 0 25px;
     overflow-y: hidden;
     .viewTable {
+      [class~='art-table-wrapper'] {
+        &::-webkit-scrollbar {
+          background: transparent !important;
+        }
+      }
       display: flex;
       flex-direction: column;
       width: 100%;
