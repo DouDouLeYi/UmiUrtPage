@@ -48,6 +48,7 @@ export interface clickInfoType {
 export interface pageInfoType {
   currentPage: number;
   size: number;
+  page: number;
   total: number;
 }
 export const TYPE_COLOR: {

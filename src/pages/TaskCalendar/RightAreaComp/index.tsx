@@ -33,11 +33,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   buttonPermissions,
 }) => {
   const [list, setList] = useState<any[]>([]);
-  const [pageInfo, setPageInfo] = useState<pageInfoType>({
-    currentPage: taskTableList.currentPage,
-    size: 30,
-    total: taskTableList.total,
-  });
+  const [pageInfo, setPageInfo] = useState<pageInfoType>();
   const [errMsg, setErrMsg] = useState<string>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [moreLoading, setMoreLoading] = useState<boolean>(false);
@@ -52,10 +48,16 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
 
   useEffect(() => {
     getTaskList();
-  }, [pageInfo.currentPage]);
+  }, [pageInfo?.currentPage]);
 
   useDeepCompareEffect(() => {
     setList(taskTableList.list);
+    setPageInfo({
+      currentPage: taskTableList.currentPage,
+      size: 100,
+      page: taskTableList.page,
+      total: taskTableList.total,
+    });
   }, [taskTableList.list]);
 
   useUpdateEffect(() => {
@@ -79,6 +81,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
       setPageInfo({
         currentPage: 1,
         size: 100,
+        page: res?.data.page ?? 1,
         total: res?.data.total ?? 0,
       });
     } else {
@@ -91,7 +94,10 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     if (pageInfoRef.current?.currentPage === (1 || undefined)) return;
     setMoreLoading(true);
     setClickInfo(null);
-    const res: any = await getTaskListApi({ ...filterObj, ..._.omit(pageInfo, ['total']) });
+    const res: any = await getTaskListApi({
+      ...onHandleFilter(filterObj),
+      ..._.omit(pageInfo, ['total', 'page']),
+    });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...list, ...(res?.data?.list ?? [])]);
     }
@@ -108,13 +114,14 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
           // @ts-ignore
           pageInfoRef.current?.currentPage >=
           // @ts-ignore
-          Math.ceil(pageInfoRef.current?.total / pageInfoRef.current?.size)
+          pageInfoRef.current?.page
         )
           return;
         if (moreLoadingRef.current) return;
         setPageInfo({
           currentPage: (pageInfoRef.current?.currentPage ?? 1) + 1,
           size: pageInfoRef.current?.size ?? 100,
+          page: pageInfoRef.current?.page ?? 1,
           total: pageInfoRef.current?.total || 0,
         });
       }
