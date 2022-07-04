@@ -101,7 +101,7 @@ export const FOOTER_TYPE_LIST = [
 export const FOOTER_TYPE_OBJ = _.keyBy(FOOTER_TYPE_LIST, 'key');
 
 export const STATUS_OBJ = {
-  COMPLETED: '1',
+  COMPLETED: '2',
   UNDONE: '0',
 };
 
