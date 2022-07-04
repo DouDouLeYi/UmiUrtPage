@@ -83,6 +83,7 @@ const TRTabs = (props: ITabsProps) => {
         activeKey={activeKey}
         type="card"
         className={styles.popupClassName}
+        size="small"
       >
         {tabs.map((n) => (
           <TabPane tab={n.tab} key={n.key}>

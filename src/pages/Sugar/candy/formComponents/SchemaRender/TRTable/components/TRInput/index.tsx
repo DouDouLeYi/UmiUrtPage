@@ -13,19 +13,23 @@ const TRInput = (props) => {
   useEffect(() => {}, []);
   const onShowModal = () => {
     switch (otherParams?.onClickType) {
-      case 'selectTagName':
-      case 'selectDeviceId':
-        _onSelectTagName();
+      case 'selectLocation':
+        _onSelectLocation();
         break;
       default:
         break;
     }
   };
-  const _onSelectTagName = async () => {
+  const _onSelectLocation = async () => {
     const initialValue = {
       ...(otherParams?.modalProps?.modal?.initialValue ?? {}),
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };
+    otherParams.modalProps.modal.column.forEach((v) => {
+      if (v.id === 'location') {
+        v.otherAttribute.deviceType = initialValue?.deviceType ?? '';
+      }
+    });
     //@ts-ignore
     const res: ImodalData = await modalRender.show({
       ...otherParams.modalProps.modal,

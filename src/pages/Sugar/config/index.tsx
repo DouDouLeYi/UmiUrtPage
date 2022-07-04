@@ -121,6 +121,7 @@ export class UserConfig {
     tagName: [], // 点位列表
     assetList: [], // 设备分类
     isDraw: false, // 是否绘制
+    assetByThirdclass: {}, // 关联设备信息
   };
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };

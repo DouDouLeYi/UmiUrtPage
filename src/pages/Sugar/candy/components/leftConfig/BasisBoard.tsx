@@ -97,6 +97,18 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
                             }),
                           };
                         }
+                        if (p.id === 'deviceId') {
+                          return {
+                            ...p,
+                            type: _.isEmpty(config.tianrunObj.deviceId) ? 'input' : 'select',
+                          };
+                        }
+                        if (p.id === 'tagName') {
+                          return {
+                            ...p,
+                            type: _.isEmpty(config.tianrunObj.tagName) ? 'input' : 'select',
+                          };
+                        }
                         return p;
                       }),
                     },

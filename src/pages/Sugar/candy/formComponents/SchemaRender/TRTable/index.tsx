@@ -182,12 +182,15 @@ const TRTable = (props: PropsType) => {
                 ...s,
                 ...{
                   [v.label]:
-                    onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.[v.value] ?? '')
-                      ?.title ?? '',
+                    onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.[v?.value] ?? '')
+                      ?.title ?? undefined,
                 },
               };
             default:
-              return { ...s, ...{ [v.label]: pen?.data?.[v.value] ?? v.defaultValue ?? '' } };
+              return {
+                ...s,
+                ...{ [v.label]: pen?.data?.[v.value] ?? v?.defaultValue ?? undefined },
+              };
           }
         }, {}),
       ];
@@ -267,7 +270,7 @@ const TRTable = (props: PropsType) => {
         });
         // @ts-ignore
         return <TRButton {...obj} />;
-      case 'input':
+      case 'trInput':
         return (
           <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
         );

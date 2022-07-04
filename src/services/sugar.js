@@ -246,3 +246,13 @@ export async function initlistAsset(data) {
     return resolve(res?.data ?? {});
   });
 }
+/**
+ *  查询设备
+ * @returns
+ */
+export async function getAssetByThirdclass(data) {
+  return request(`/bff-eam/mAsset/getAssetByThirdclass`, {
+    method: 'POST',
+    data,
+  });
+}

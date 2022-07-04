@@ -9,8 +9,10 @@ import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { _onDragUnit } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 interface TrPen extends Pen {
+  isUnit?: boolean;
   data?: any;
   cType?: string;
   attributeList?: any[];
@@ -46,6 +48,19 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
   const onDataClick = async () => {
+    if (activePen?.isUnit) {
+      // @ts-ignore
+      const res: any = await modalRender.show(_onDragUnit([activePen]));
+      props.config.getTopology()?.setValue({
+        id: activePen.id,
+        // @ts-ignore
+        data: { ...activePen.data, ...res.data.device_information[0], ...res.data.IOT_asocio[0] },
+        //  @ts-ignore
+      });
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+      return;
+    }
     let title = activePen?.name;
     if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
       title = '组件';
@@ -97,7 +112,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];
-    if (attributeList.length > 0) {
+    if (attributeList.length > 0 || (activePen.isUnit ?? false)) {
       return (
         <div style={{ marginRight: '18px', marginLeft: '5px' }}>
           <div className={styles.data_button}>
@@ -111,15 +126,17 @@ export default function (props: PropsWithChildren<PanelProps>) {
             formData={activePen.data}
             formContext={'preview'}
           />
-          <Input.TextArea
-            id={'use-click-away-button'}
-            className={styles.textarea}
-            value={dataStr}
-            onChange={(event) => {
-              setDataStr(event.target.value);
-            }}
-          />
-          F
+          {activePen?.isUnit ? (
+            <Input.TextArea
+              id={'use-click-away-button'}
+              disabled={activePen.isUnit ?? false}
+              className={styles.textarea}
+              value={dataStr}
+              onChange={(event) => {
+                setDataStr(event.target.value);
+              }}
+            />
+          ) : null}
         </div>
       );
     }

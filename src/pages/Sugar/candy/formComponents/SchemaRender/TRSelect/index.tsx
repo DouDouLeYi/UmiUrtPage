@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Select } from 'antd';
 import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
-import { getSelectOptionsApi } from '@/services/sugar';
+import { getSelectOptionsApi, getAssetByThirdclass } from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
+import { history } from 'umi';
 
 const Option = Select.Option;
 
@@ -32,7 +33,7 @@ interface responseType {
   dicMethod: 'POST' | 'GET';
   otherParams: Object;
   disKey?: Record<string, any>;
-  getGlobal: boolean;
+  getGlobal: boolean | string;
   staticOption?: Record<string, any>[];
   echoResetFields: Record<string, any>;
 }
@@ -63,8 +64,17 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
   }, []);
 
   const getSelectData = () => {
-    if (response.getGlobal) {
-      getGlobalData();
+    if (response?.getGlobal) {
+      switch (response.getGlobal) {
+        case 'getAssetByThirdclass':
+          _onGetAssetByThirdclass();
+          break;
+        case true:
+          getGlobalData();
+          break;
+        default:
+          break;
+      }
     } else {
       if (response?.dicUrl?.length > 0) {
         onFetchStation();
@@ -73,7 +83,33 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       }
     }
   };
-
+  const _onGetAssetByThirdclass = async () => {
+    const deviceType = props?.otherAttribute?.deviceType ?? '';
+    const params = {
+      //@ts-ignore
+      farm_num: history?.location?.state?.deptNum ?? '',
+      device_type: [deviceType],
+    };
+    if (!_.isEmpty(config.tianrunObj.assetByThirdclass?.[deviceType])) {
+      setLoading(true);
+      setSelectData(config.tianrunObj.assetByThirdclass?.[deviceType]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const res = await getAssetByThirdclass(params);
+    setLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setSelectData(res?.dataList ?? []);
+      const obj = {
+        ...config.tianrunObj.assetByThirdclass,
+        [deviceType]: res?.dataList ?? [],
+      };
+      config.setTianrunObj({ assetByThirdclass: obj });
+    } else {
+      setSelectData([]);
+    }
+  };
   const getGlobalData = () => {
     setSelectData(config.tianrunObj[response.dicUrl] || []);
   };
