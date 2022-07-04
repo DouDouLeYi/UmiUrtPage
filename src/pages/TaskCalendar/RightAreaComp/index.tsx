@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { connect } from 'umi';
 import { Spin, Popover, Button } from 'antd';
-import { useDeepCompareEffect } from 'ahooks';
+import { useDeepCompareEffect, useUpdateEffect } from 'ahooks';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
 import TRDefault from '#/components/TRTheme/TRDefault';
@@ -58,7 +58,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setList(taskTableList.list);
   }, [taskTableList.list]);
 
-  useDeepCompareEffect(() => {
+  useUpdateEffect(() => {
     setClickInfo(null);
   }, [filterObj]);
 
