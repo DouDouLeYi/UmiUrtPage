@@ -20,6 +20,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     phoneNum: string;
     lastLoginCity: string;
     lastLoginTime: string;
+    avatar: string;
   }>();
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
@@ -36,7 +37,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     const res = await getPersonInChargeApi({ userId: clickInfo.row.operatorId });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setUserInfo(res?.data?.userInfo ?? {});
-      const data = _.groupBy(res?.data.echartsData ?? [], (o) => o.taskType);
+      const data = _.groupBy(res?.data?.echartsData ?? [], (o) => o.taskType);
       setEchartData(data ?? []);
     } else {
       setErrMsg(res?.message || '请求失败');
@@ -70,7 +71,11 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
           <Skeleton avatar paragraph={{ rows: 0 }} />
         ) : (
           <div className={styles.fuzeren_title}>
-            <Avatar size="large" icon={<UserOutlined />} />
+            {userInfo?.avatar ? (
+              <Avatar size="large" src={userInfo?.avatar} />
+            ) : (
+              <Avatar size="large" icon={<UserOutlined />} />
+            )}
             <div style={{ fontSize: '0.18rem', marginLeft: '15px' }}>{clickInfo?.title}</div>
             <div className={styles.title_word}>{userInfo?.regionName || ''}</div>
             <div className={styles.title_word}>{userInfo?.position || ''}</div>

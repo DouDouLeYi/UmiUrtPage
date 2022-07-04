@@ -37,10 +37,9 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
   };
   const isGrey = (name) => {
-    return (
-      Array.isArray(taskDetail?.data) &&
-      taskDetail?.data[taskDetail?.data.length - 1].taskApproval === name
-    );
+    if (taskDetail?.data.length && taskDetail?.data.length > 0) {
+      return taskDetail?.data[taskDetail?.data.length - 1].taskApproval === name;
+    }
   };
   const renderContent = () => {
     if (loading) {

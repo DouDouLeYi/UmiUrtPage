@@ -32,7 +32,7 @@ export async function getTaskData(params) {
   return new Promise(async (resolve) => {
     const [taskRes = {}, tableRes = {}] = await Promise.all([
       getTaskList(onHandleFilterCalendar(params)),
-      getTaskListApi({ size: 30, currentPage: 1, ...onHandleFilter(params) }),
+      getTaskListApi({ size: 100, currentPage: 1, ...onHandleFilter(params) }),
     ]);
     if (taskRes?.statusCode !== HttpCode.SUCCESS) {
       return resolve({

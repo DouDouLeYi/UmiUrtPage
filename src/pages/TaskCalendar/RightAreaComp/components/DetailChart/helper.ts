@@ -142,7 +142,7 @@ export const getOption = (echartsData, type) => {
       borderWidth: 0,
       formatter: (parmars: any) => {
         const text: string = `<div style="padding:5px; border-radius: 5px;
-        background-color: #222629;font-size: 12px;width:250px;">
+        background-color: #222629;font-size: 12px;min-width:250px;">
         <div style="margin-bottom:7px;display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">${
           FORMATTER_TYPE[type].key
         }</div> <div style="width:70%;padding-left:5px;color:white">${

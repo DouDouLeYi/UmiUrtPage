@@ -72,13 +72,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     const res: any = await getTaskListApi({
       ...onHandleFilter(filterObj),
       currentPage: 1,
-      size: 30,
+      size: 100,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
       setList([...(res?.data?.list ?? [])]);
       setPageInfo({
         currentPage: 1,
-        size: 30,
+        size: 100,
         total: res?.data.total ?? 0,
       });
     } else {
@@ -114,7 +114,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         if (moreLoadingRef.current) return;
         setPageInfo({
           currentPage: (pageInfoRef.current?.currentPage ?? 1) + 1,
-          size: pageInfoRef.current?.size ?? 30,
+          size: pageInfoRef.current?.size ?? 100,
           total: pageInfoRef.current?.total || 0,
         });
       }
@@ -253,10 +253,10 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
       <>
         <div className={styles.header}>
           <div className={styles.words}>任务列表</div>
-          <div className={styles.add}>
+          {/* <div className={styles.add}>
             <PlusCircleOutlined />
             <span style={{ marginLeft: '10px', fontSize: '14px' }}>新建</span>
-          </div>
+          </div> */}
         </div>
         <div className={styles.viewTableContainer}>
           <div className={styles.viewTable}>
