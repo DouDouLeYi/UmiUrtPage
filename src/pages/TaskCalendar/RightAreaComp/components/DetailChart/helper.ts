@@ -76,7 +76,7 @@ export const getOption = (echartsData, type) => {
           oneTask,
           itemStyle: {
             normal: {
-              color: TYPES[oneTypeTask.key].color,
+              color: TYPES[oneTypeTask.key]?.color || '',
             },
           },
         });
