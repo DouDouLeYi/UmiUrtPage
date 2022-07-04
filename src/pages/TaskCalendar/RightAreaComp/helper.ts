@@ -97,18 +97,19 @@ export const COLUMNS_DATA: {
     name: '区域',
     code: 'regionName',
     align: 'center',
-    width: 200,
+    width: 180,
   },
   {
     name: '场站',
     code: 'farmName',
     align: 'center',
-    width: 200,
+    width: 180,
   },
   {
     name: '任务',
     code: 'taskName',
     align: 'center',
+    width: 140,
   },
   {
     name: '类型',
