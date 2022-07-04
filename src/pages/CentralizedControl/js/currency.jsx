@@ -26,6 +26,8 @@ class Currency {
     this.mqttConect = false;
     this.times = null;
     this.errorMessage = '';
+    this.manageStatusObj = {};
+    this.statusCountObj = {};
     this.deptObj = {}; // 场集合
     this.assetObj = {}; // 设备集合
     this.eventObj = {}; // 事件集合
@@ -495,75 +497,97 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
     case 'manageStatus':
-      res?.forEach(async (n) => {
-        const {
-          assetNum = '',
-          deptNum = '',
-          value = '',
-          thirdClass = '',
-          description = '',
-          label = '',
-        } = n || {};
-        const msgAssetObj = this.assetObj[assetNum];
-        if (
-          this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
-          this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
-        ) {
-          // 如果没改找到该设备并且是我选中的状态就请求接口
+      res?.forEach((n) => {
+        this.manageStatusObj[n?.assetNum] = { ...n };
+      });
+      if (this.manageStatusTime) return;
+      this.manageStatusTime = setTimeout(() => {
+        Object.values(this.manageStatusObj || {})?.forEach(async (n) => {
+          const {
+            assetNum = '',
+            deptNum = '',
+            value = '',
+            thirdClass = '',
+            description = '',
+            label = '',
+          } = n || {};
+          const msgAssetObj = this.assetObj[assetNum];
           if (
-            !msgAssetObj &&
-            (this.filterCriteriaObj?.stateList?.includes(value) ||
-              !this.filterCriteriaObj?.stateList?.length)
+            this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
+            this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
           ) {
-            let res = await getMatrixData({
-              deptNumList: [deptNum],
-              menuCode: this.filterCriteriaObj?.menuCode || '',
-              modularCode: 'assetMatrix',
-              thirdClassList: [...(this.filterCriteriaObj?.thirdClassList || [])],
-              size: 1,
-              currentPage: 1,
-            });
-            if (res?.statusCode === HttpCode.SUCCESS) {
-              this.setInitData(
-                res,
-                deptJDXLCountKeys,
-                false,
-                this.filterCriteriaObj?.stateList || [],
-              );
-            }
-            // 请求接口
-          } else if (msgAssetObj) {
-            // 如果推送的状态不是我选中的状态，那就从新筛选一遍
+            // 如果没改找到该设备并且是我选中的状态就请求接口
             if (
-              this.filterCriteriaObj?.stateList?.length &&
-              !this.filterCriteriaObj?.stateList?.includes(value)
+              !msgAssetObj &&
+              (this.filterCriteriaObj?.stateList?.includes(value) ||
+                !this.filterCriteriaObj?.stateList?.length)
             ) {
-              if (this.activeAsset?.assetNum === assetNum) this.setActiveAsset();
-              this.deptObj[deptNum].children = this.deptObj[deptNum]?.children?.filter(
-                (dc) => dc !== assetNum,
-              );
-            } else if (this.filterCriteriaObj.stateList?.includes(value)) {
-              if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
-              // 如果是我选中的状态并且children里不存在就添加
-              this.deptObj[deptNum].children.push(assetNum);
-              this.assetObj[assetNum].statusDesc = description || '';
-              this.assetObj[assetNum][label] = value || '';
+              let res = await getMatrixData({
+                deptNumList: [deptNum],
+                menuCode: this.filterCriteriaObj?.menuCode || '',
+                modularCode: 'assetMatrix',
+                thirdClassList: [...(this.filterCriteriaObj?.thirdClassList || [])],
+                size: 1,
+                currentPage: 1,
+              });
+              if (res?.statusCode === HttpCode.SUCCESS) {
+                this.setInitData(
+                  res,
+                  deptJDXLCountKeys,
+                  false,
+                  this.filterCriteriaObj?.stateList || [],
+                );
+              }
+              // 请求接口
+            } else if (msgAssetObj) {
+              // 如果推送的状态不是我选中的状态，那就从新筛选一遍
+              if (
+                this.filterCriteriaObj?.stateList?.length &&
+                !this.filterCriteriaObj?.stateList?.includes(value)
+              ) {
+                if (this.activeAsset?.assetNum === assetNum) this.setActiveAsset();
+                this.deptObj[deptNum].children = this.deptObj[deptNum]?.children?.filter(
+                  (dc) => dc !== assetNum,
+                );
+              } else if (this.filterCriteriaObj.stateList?.includes(value)) {
+                if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
+                // 如果是我选中的状态并且children里不存在就添加
+                this.deptObj[deptNum].children.push(assetNum);
+                this.assetObj[assetNum].statusDesc = description || '';
+                this.assetObj[assetNum][label] = value || '';
+              }
             }
           }
-        }
-      });
+        });
+        this.manageStatusObj = {};
+        clearTimeout(this.manageStatusTime);
+        this.manageStatusTime = null;
+      }, 1000);
       break;
     case 'statusCount': // 状态
+      this.statusCountObj = {};
       res?.forEach((n) => {
-        if (!this.statusObj[n?.deptNum]) return;
-        n?.dataList?.forEach((d) => {
-          if (!this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode]) return;
-          this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count -=
-            this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count || 0;
-          this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);
-          this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count = d?.count || 0;
-        });
+        this.statusCountObj[n?.deptNum] = { ...n };
       });
+      if (this.statusCountTime) return;
+      this.statusCountTime = setTimeout(() => {
+        Object.values(this.statusCountObj || {})?.forEach((n) => {
+          if (!this.statusObj[n?.deptNum]) return;
+          n?.dataList?.forEach((d) => {
+            if (!this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode]) return;
+            this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count -=
+              this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count || 0;
+            this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count += Number(
+              d?.count || 0,
+            );
+            this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count =
+              d?.count || 0;
+          });
+        });
+        this.statusCountObj = {};
+        clearTimeout(this.statusCountTime);
+        this.statusCountTime = null;
+      }, 1000);
       break;
   }
   if (this.times) return;
