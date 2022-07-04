@@ -6,7 +6,7 @@ import { HttpCode } from '#/utils/contacts';
 import Placeholder from './Placeholder';
 import styles from './index.less';
 
-export default function useTable(props) {
+export default function (props) {
   const { columns, summary, menuCode, startQueryLoading, endQueryLoading, filterObj } = props;
 
   const [state, setState] = useTRState({
@@ -43,11 +43,11 @@ export default function useTable(props) {
     }
   };
 
-  const onChange = (page, pageSize) => {
+  const onChange = async (page, pageSize) => {
+    await onFetch({ current: page, pageSize });
     setState({
       pagination: { ...state.pagination, current: page, pageSize },
     });
-    onFetch({ current: page, pageSize });
   };
 
   const isEmptyData = () => {

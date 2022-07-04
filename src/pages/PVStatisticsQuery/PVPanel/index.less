@@ -1,6 +1,8 @@
 @import url('../var.less');
 
 .container {
+  display: flex;
+  flex-direction: column;
   padding: 24px;
   background: #222629;
   border-radius: 5px;
@@ -16,9 +18,6 @@
 }
 
 .datatable {
-  max-height: calc(100% - 80px);
-  overflow-y: auto;
-
   :global {
     .ant-table-title {
       padding: 16px 0 !important;
@@ -151,7 +150,8 @@
   }
 }
 
-// .chart {
-//   .reactEcharts {
-//   }
-// }
+.chart {
+  flex: 1;
+  // .reactEcharts {
+  // }
+}
