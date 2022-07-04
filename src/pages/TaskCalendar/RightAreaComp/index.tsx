@@ -91,7 +91,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setPageLoading(false);
   };
   const getTaskList = async () => {
-    if (pageInfoRef.current?.currentPage === (1 || undefined)) return;
+    if ((pageInfoRef.current?.currentPage ?? 1) === (1 || undefined)) return;
     setMoreLoading(true);
     setClickInfo(null);
     const res: any = await getTaskListApi({
