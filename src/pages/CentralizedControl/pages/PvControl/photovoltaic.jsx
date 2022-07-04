@@ -28,6 +28,17 @@ class Photovoltaic extends React.Component {
   currentPage = 1;
   photovoltaicListRef = React.createRef();
   resizeTime = null;
+  JDXLKeyList = [
+    { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
+    { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
+    {
+      label: 'Production_day',
+      name: '总日发电量',
+      unitName: '万kWh',
+      divisor: 10000,
+      toFixed: 10000,
+    },
+  ];
   constructor(props) {
     super(props);
     const { menuCode = '', selectDeptObj = {}, sizeCount = 0, deptShowNumList = [] } = this.props;
@@ -207,17 +218,7 @@ class Photovoltaic extends React.Component {
           modularCode: 'assetMatrix',
         },
         false,
-        [
-          { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
-          { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
-          {
-            label: 'Production_day',
-            name: '总日发电量',
-            unitName: '万kWh',
-            divisor: 10000,
-            toFixed: 10000,
-          },
-        ],
+        this.JDXLKeyList,
       );
     }
     this.handleTab();
@@ -278,17 +279,7 @@ class Photovoltaic extends React.Component {
           modularCode: 'assetMatrix',
         },
         false,
-        [
-          { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
-          { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
-          {
-            label: 'Production_day',
-            name: '总日发电量',
-            unitName: '万kWh',
-            divisor: 10000,
-            toFixed: 10000,
-          },
-        ],
+        this.JDXLKeyList,
       );
     }
     cache.clearAll();
@@ -345,16 +336,20 @@ class Photovoltaic extends React.Component {
         merge: true,
       });
     } else {
-      res = await currency?.getDeptList({
-        deptNumList: Object.keys(selectDeptObj),
-        stateList: [...Object.values(activeParts?.statusObj || {})],
-        thirdClassList: [activeParts?.code],
-        menuCode,
-        size: this.size,
-        currentPage: pageSize,
-        modularCode: 'assetMatrix',
-        merge: true,
-      });
+      res = await currency?.getDeptList(
+        {
+          deptNumList: Object.keys(selectDeptObj),
+          stateList: [...Object.values(activeParts?.statusObj || {})],
+          thirdClassList: [activeParts?.code],
+          menuCode,
+          size: this.size,
+          currentPage: pageSize,
+          modularCode: 'assetMatrix',
+          merge: true,
+        },
+        false,
+        this.JDXLKeyList,
+      );
     }
 
     this.setState(
