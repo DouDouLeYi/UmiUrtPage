@@ -198,7 +198,7 @@ class List extends React.Component {
           if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
 
           calculationModal?.forEach((c) => {
-            if (c?.divisor === ms) {
+            if (c?.divisor === ms && dataObj[m][ms]) {
               dataObj[m][ms][c?.key] = Math.ceil(
                 ((dataObj[m][ms]?.value || 0) / (dataObj[m][c?.coverDivisor]?.value || 0)) * 10,
               );
