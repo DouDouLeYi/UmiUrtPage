@@ -73,6 +73,8 @@
     overflow-y: auto;
     &_item {
       display: flex;
+      align-items: center;
+      margin-bottom: 15px;
       font-weight: 400;
       font-size: 14px;
       &:last-child {
@@ -80,10 +82,12 @@
       }
     }
     &_title {
-      margin: 0 61px 20px 0;
+      width: 56px;
       color: #a7a8a9;
     }
     &_desc {
+      flex: 1;
+      margin-left: 40px;
       color: #d3d4d4;
     }
   }

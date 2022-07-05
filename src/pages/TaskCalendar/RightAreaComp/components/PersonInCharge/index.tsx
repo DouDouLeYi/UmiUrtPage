@@ -10,6 +10,7 @@ import TRDefault from '#/components/TRTheme/TRDefault';
 import { HttpCode } from '#/utils/contacts';
 import { getPersonInChargeApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
+import { serverUrl } from '@/utils/getServerUrl';
 import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
@@ -71,13 +72,22 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
           <Skeleton avatar paragraph={{ rows: 0 }} />
         ) : (
           <div className={styles.fuzeren_title}>
-            {userInfo?.avatar ? (
-              <Avatar size="large" src={userInfo?.avatar} />
-            ) : (
-              <Avatar size="large" icon={<UserOutlined />} />
-            )}
+            <img
+              width={28}
+              height={28}
+              style={{ borderRadius: '50%' }}
+              src={`${serverUrl}/annex//annex/downLoadFile/${
+                userInfo?.avatar ? userInfo?.avatar : `5f16b1ff5aa98f0001c92333`
+              }`}
+            />
             <div style={{ fontSize: '0.18rem', marginLeft: '15px' }}>{clickInfo?.title}</div>
-            <div className={styles.title_word}>{userInfo?.regionName || ''}</div>
+            <div className={styles.title_region}>
+              {userInfo?.regionName?.split(',').map((item, index) => (
+                <span key={item} className={index > 0 && styles.title_region_one}>
+                  {item || ''}
+                </span>
+              ))}
+            </div>
             <div className={styles.title_word}>{userInfo?.position || ''}</div>
             <div className={styles.title_word}>{userInfo?.phoneNum}</div>
             <div className={styles.last_login}>
