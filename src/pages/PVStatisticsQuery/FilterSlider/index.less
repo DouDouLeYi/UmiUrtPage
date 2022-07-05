@@ -14,6 +14,7 @@
   height: 100%;
   margin-right: @slider_margin_right;
   padding: 0 24px;
+  padding-bottom: @slider_footer_height;
   overflow: hidden;
   background: #222629;
   border-radius: 5px;
@@ -54,7 +55,7 @@
   .flex_j_c();
 
   flex-direction: column;
-  margin-bottom: 24px;
+  margin-bottom: 48px;
 
   img {
     width: 20px;
@@ -153,9 +154,12 @@
 .footer {
   .flex_row();
 
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  left: 24px;
   align-items: center;
-  // height: 50px;
-  padding: 24px 0;
+  height: @slider_footer_height;
   color: rgba(24, 160, 251, 1);
   font-size: 14px;
 

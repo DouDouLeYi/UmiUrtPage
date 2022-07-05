@@ -10,9 +10,12 @@ import { connect } from 'dva';
 import filterheaderIcon from '@/assets/img/pVStatisticsQuery/filterheaderIcon.png';
 import filterheaderSelectedIcon from '@/assets/img/pVStatisticsQuery/filterheaderSelectedIcon.png';
 import deviceTitleIcon from '@/assets/img/pVStatisticsQuery/deviceTitleIcon.png';
-// import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
+import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleUnSelectedIcon.png';
 import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleSelectedIcon.png';
 import time from '@/assets/img/pVStatisticsQuery/time.png';
+import timeSelected from '@/assets/img/pVStatisticsQuery/timeSelected.png';
+import shujuleixing from '@/assets/img/pVStatisticsQuery/shujuleixing.png';
+import shujuleixingSelected from '@/assets/img/pVStatisticsQuery/shujuleixingSelected.png';
 import { Spin, ConfigProvider } from 'antd';
 import { debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
@@ -30,8 +33,9 @@ function PVStatisticsQuery(props) {
         endTime: moment().add(1, 'hours'),
       },
       PVHistoricalDataQuery: {
-        dataType: 'totalTime',
-        tartTime: moment(),
+        dataType: 'realTime',
+        dateType: 'totalTime',
+        startTime: moment(),
         endTime: moment().add(1, 'hours'),
       },
     },
@@ -90,10 +94,28 @@ function PVStatisticsQuery(props) {
         title: '筛选器',
         array: [
           {
+            text: '数据类型',
+            type: 'select',
+            sourceTag: 'dataType',
+            icon: shujuleixing,
+            s_icon: shujuleixingSelected,
+            isCollapsed: true,
+            options: [
+              { title: '实时', value: 'realTime' },
+              { title: '1分钟', value: '1Minute' },
+              { title: '10分钟', value: '10Minute' },
+            ],
+          },
+          {
+            type: 'line',
+          },
+          {
             text: '时间',
             type: 'dataPicker',
-            sourceTag: 'dataType',
+            sourceTag: 'dateType',
             icon: time,
+            s_icon: timeSelected,
+            isCollapsed: true,
             options: [
               { title: '1小时', value: 'totalTime' },
               { title: '3小时', value: 'year' },
@@ -109,6 +131,7 @@ function PVStatisticsQuery(props) {
             type: 'title',
             icon: deviceTitleIcon,
             s_icon: deviceTitleSelectedIcon,
+            un_s_icon: deviceTitleUnSelectedIcon,
             isCollapsed: true,
           },
           {

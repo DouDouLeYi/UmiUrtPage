@@ -85,12 +85,11 @@ export default function FilterSlider(props) {
           <div className={styles.menu_button} onClick={onChangeCollapsed}>
             <MenuUnfoldOutlined style={{ fontSize: '17px' }} />
           </div>
-          <div className={styles.line} style={{ marginBottom: 27 }} />
+          <div className={styles.line} style={{ marginBottom: 38 }} />
           {array.map((n, index) => {
             return (
               <div key={`side${index}`} className={styles.menu_item}>
                 <img src={n.s_icon} />
-                <div className={styles.selected}>已选择</div>
               </div>
             );
           })}
@@ -221,29 +220,13 @@ export default function FilterSlider(props) {
 
 function TrDatePicker({ type, onTimeChange, startTime, endTime }) {
   const onRenderPicker = () => {
-    if (type === 'hours') {
-      return (
-        <DatePicker.TimePicker
-          value={startTime}
-          onChange={onTimeChange}
-          showNow={false}
-          picker={'time'}
-          format={'HH'}
-          allowClear={false}
-        />
-      );
-    }
-    if (['year', 'month', 'day'].includes(type)) {
-      return (
-        <DatePicker value={startTime} onChange={onTimeChange} picker={type} allowClear={false} />
-      );
-    }
     return (
       <DatePicker.RangePicker
         value={[startTime, endTime]}
         onChange={onTimeChange}
-        format={'YYYY-MM-DD'}
+        format={'YYYY-MM-DD HH:mm:ss'}
         allowClear={false}
+        showTime
       />
     );
   };

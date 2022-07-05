@@ -49,10 +49,6 @@ export default function Chart({ menuCode, startQueryLoading, endQueryLoading, fi
     });
   }, []);
 
-  useEffect(() => {
-    onFetch();
-  }, [filterObj]);
-
   if (isEmptyData()) return <Placeholder />;
 
   const option = getOptions();

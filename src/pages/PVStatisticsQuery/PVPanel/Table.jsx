@@ -60,10 +60,6 @@ export default function (props) {
     });
   }, []);
 
-  useEffect(() => {
-    onFetch();
-  }, [filterObj]);
-
   if (isEmptyData()) return <Placeholder />;
 
   return (
