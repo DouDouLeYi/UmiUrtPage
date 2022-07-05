@@ -7,6 +7,7 @@ export interface Iprops {
   };
   filterObj: any;
   buttonPermissions: any[];
+  callBackFresh: () => void;
 }
 
 export interface taskInfoType {

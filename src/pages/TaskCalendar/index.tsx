@@ -119,7 +119,13 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
             filterObj={state.filterObj}
             initData={state.initData}
           />
-          <RightAreaComp taskTableList={state.taskTableList} filterObj={state.filterObj} />
+          <RightAreaComp
+            taskTableList={state.taskTableList}
+            filterObj={state.filterObj}
+            callBackFresh={() => {
+              onFetchData();
+            }}
+          />
         </section>
       </React.Fragment>
     );
