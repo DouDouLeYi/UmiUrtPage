@@ -53,7 +53,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
         <div className={styles[`events_${filterObj.dateType}`]}>
           {listData.map((item, i) => {
             let bgStyle = {};
-            if (item.status && item.status === STATUS_OBJ.UNDONE) {
+            if (item.status && item.status !== STATUS_OBJ.COMPLETED) {
               bgStyle = { border: `0.8px solid ${FOOTER_TYPE_OBJ[item.type]?.backGround}` };
             } else {
               bgStyle = { background: FOOTER_TYPE_OBJ[item.type]?.backGround };

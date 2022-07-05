@@ -1,6 +1,5 @@
 import React, { Fragment } from 'react';
 import { Select, Checkbox, Input, Empty, Tag } from 'antd';
-import { CaretDownOutlined } from '#/utils/antdIcons';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/control/index';
 import { useSetState, useUpdateEffect } from 'ahooks';
@@ -89,7 +88,7 @@ function MulSelect(props: IProps) {
       mode="multiple"
       maxTagCount={2}
       dropdownClassName={styles.dropdown}
-      suffixIcon={<CaretDownOutlined />}
+      // suffixIcon={<CaretDownOutlined />}
       dropdownRender={() => {
         return (
           <section data-dropdown-render={selectKey}>
@@ -188,7 +187,15 @@ function MulSelect(props: IProps) {
         );
       }}
       showArrow
-      {..._.omit(props, ['onChange', 'selectName', 'selectKey', 'labelKey', 'valueKey'])}
+      {..._.omit(props, [
+        'onChange',
+        'selectName',
+        'selectKey',
+        'labelKey',
+        'valueKey',
+        'showSearch',
+      ])}
+      showSearch={false}
       value={all}
       data-all={value.length === options.length}
       // tagRender={tagRender}
