@@ -1,3 +1,4 @@
+import moment from 'moment';
 import { FOOTER_TYPE_OBJ } from '../FullCalendar/helper';
 
 export const TASK_TYPE_TABLE_COL = (type) => {
@@ -12,4 +13,21 @@ export const TASK_TYPE_TABLE_COL = (type) => {
     });
   }
   return [_col, ..._colList];
+};
+
+export const getTaskListByFilter = (filterObj, originData) => {
+  const { startTime, endTime, dateType } = filterObj;
+  if (dateType === 'month') {
+    if (startTime.isSame(endTime, 'day')) {
+      return originData.filter((item) => {
+        return item.date && item.date === startTime.format('YYYY-MM-DD');
+      });
+    } else {
+      return originData;
+    }
+  } else {
+    return originData.filter((item) => {
+      return item.date && item.date === startTime.format('YYYY-MM');
+    });
+  }
 };

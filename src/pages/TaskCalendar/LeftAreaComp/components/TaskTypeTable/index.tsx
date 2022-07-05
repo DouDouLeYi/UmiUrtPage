@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import styles from './index.less';
 import { AntdBaseTable } from '@/base/TBaseTable';
-import { TASK_TYPE_TABLE_COL } from './helper';
+import { TASK_TYPE_TABLE_COL, getTaskListByFilter } from './helper';
 import _ from 'lodash';
 import TRDefault from '#/components/TRTheme/TRDefault';
 
@@ -13,10 +13,15 @@ interface Iprops {
 const TaskTypeTable = (props: Iprops) => {
   const { taskList, filterObj, areaData } = props;
 
+  const taskListByFilter = () => {
+    return getTaskListByFilter(filterObj, taskList);
+  };
+
   const _dealTaskList = useMemo(() => {
     let _taskList = [];
+    const filterTaskList = taskListByFilter();
     // 总数据集合
-    _.forEach(taskList, (item) => {
+    _.forEach(filterTaskList, (item) => {
       // @ts-ignore
       if (item?.data && item.data.length) {
         // @ts-ignore
@@ -45,7 +50,7 @@ const TaskTypeTable = (props: Iprops) => {
   }, [taskList]);
 
   const renderComp = () => {
-    if (_.isEmpty(taskList)) {
+    if (_.isEmpty(taskListByFilter())) {
       return <TRDefault message="暂无数据" type="sm" />;
     }
     return (
@@ -65,7 +70,7 @@ const TaskTypeTable = (props: Iprops) => {
       <p className={styles.title}>任务类型</p>
       <div
         className={`${styles.taskTypeTable} ${
-          _.isEmpty(taskList) ? styles.taskTypeTable__noBored : ''
+          _.isEmpty(taskListByFilter()) ? styles.taskTypeTable__noBored : ''
         }`}
       >
         {renderComp()}

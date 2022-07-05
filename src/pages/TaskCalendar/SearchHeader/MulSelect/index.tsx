@@ -89,7 +89,7 @@ function MulSelect(props: IProps) {
       mode="multiple"
       maxTagCount={2}
       dropdownClassName={styles.dropdown}
-      suffixIcon={<CaretDownOutlined />}
+      // suffixIcon={<CaretDownOutlined />}
       dropdownRender={() => {
         return (
           <section data-dropdown-render={selectKey}>
