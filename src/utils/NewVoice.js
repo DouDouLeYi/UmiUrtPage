@@ -93,7 +93,7 @@ class Voice {
   // 播放语音
   async add(list = []) {
     if (list && list?.length === 0) return;
-    await this.getVoiceToken(true);
+    await this.getVoiceToken();
     if (!this.speakList?.size) {
       this.ready({ ...list[0] });
       this.callBack && this.callBack(this.speakSlide);
@@ -258,13 +258,7 @@ Voice.prototype.audioPlay = function (arrayBuffer) {
     function (e) {
       // eslint-disable-next-line no-console
       console.log('播放错误', e);
-      const enc = new TextDecoder('utf-8');
-      const uint8_msg = new Uint8Array(arrayBuffer);
-      const errJson = enc.decode(uint8_msg);
-      if (errJson?.err_no === '502') {
-        // token验证失败 TOKEN_CHECK
-        _that.getVoiceToken(true);
-      }
+      _that.getVoiceToken(true);
       _that.stopSound();
       _that.speakList.delete(_that.speakSlide?.text);
       _that.speakSlide = {};
