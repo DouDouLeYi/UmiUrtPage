@@ -8,25 +8,20 @@ import styles from './index.less';
 
 export default function (props) {
   const { columns, summary, menuCode, startQueryLoading, endQueryLoading, filterObj } = props;
-
   const [state, setState] = useTRState({
-    loading: false,
-    loaded: false,
+    isFistLoading: true,
     dataList: [],
     errorMessage: '',
-    pagination: { pageSize: 12 },
+    pagination: { pageSize: 10 },
   });
 
   const onFetch = async (params = {}) => {
-    setState({
-      loading: true,
-    });
     startQueryLoading?.();
     const ret = await getTableData({ menuCode, ...params });
     endQueryLoading?.();
     if (ret?.statusCode === HttpCode.SUCCESS) {
       setState({
-        loading: false,
+        isFistLoading: false,
         dataList: ret.dataList,
         pagination: {
           total: ret.total,
@@ -37,7 +32,7 @@ export default function (props) {
       });
     } else {
       setState({
-        loading: false,
+        isFistLoading: false,
         errorMessage: ret?.message || '获取数据失败',
       });
     }
@@ -55,66 +50,63 @@ export default function (props) {
   };
 
   useEffect(() => {
-    onFetch().finally(() => {
-      setState({ loaded: true });
-    });
-  }, []);
-
+    onFetch();
+  }, [filterObj]);
+  if (state.isFistLoading) return null;
   if (isEmptyData()) return <Placeholder />;
 
   return (
-    <Table
-      {...props}
-      // loading={/* !state.loaded &&  */ state.loading}
-      className={styles.datatable}
-      columns={columns}
-      dataSource={state.dataList}
-      pagination={{ ...state.pagination, onChange }}
-      scroll={{ x: 'max-content' }}
-      summary={
-        summary &&
-        ((pageData) => {
-          let totalBorrow = 0;
-          let totalRepayment = 0;
+    <div>
+      <Table
+        className={styles.datatable}
+        columns={columns}
+        dataSource={state.dataList}
+        pagination={{ ...state.pagination, onChange }}
+        scroll={{ x: 'max-content', y: 240 }}
+        summary={
+          summary &&
+          ((pageData) => {
+            let totalBorrow = 0;
+            let totalRepayment = 0;
 
-          pageData.forEach(({ borrow, repayment }) => {
-            totalBorrow += borrow;
-            totalRepayment += repayment;
-          });
-
-          return (
-            <>
-              <Table.Summary.Row className={styles.summaryRow}>
-                <Table.Summary.Cell index={0}>合计</Table.Summary.Cell>
-                <Table.Summary.Cell index={1}>
-                  <Typography.Text>集团 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={2}>
-                  <Typography.Text>区域 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={3}>
-                  <Typography.Text>电场 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={4}>
-                  <Typography.Text>馈线 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={5}>
-                  <Typography.Text>设备 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={6}>
-                  <Typography.Text>型号 (1)</Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={7}>
-                  <Typography.Text>2020.11.10 00:00:00 - 2020.11.10 10:00:00 </Typography.Text>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={8}>
-                  <Typography.Text>平均值 (5.3)</Typography.Text>
-                </Table.Summary.Cell>
-              </Table.Summary.Row>
-            </>
-          );
-        })
-      }
-    />
+            pageData.forEach(({ borrow, repayment }) => {
+              totalBorrow += borrow;
+              totalRepayment += repayment;
+            });
+            return (
+              <>
+                <Table.Summary.Row className={styles.summaryRow}>
+                  <Table.Summary.Cell index={0}>合计</Table.Summary.Cell>
+                  <Table.Summary.Cell index={1}>
+                    <Typography.Text>集团 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2}>
+                    <Typography.Text>区域 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={3}>
+                    <Typography.Text>电场 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={4}>
+                    <Typography.Text>馈线 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={5}>
+                    <Typography.Text>设备 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={6}>
+                    <Typography.Text>型号 (1)</Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={7}>
+                    <Typography.Text>2020.11.10 00:00:00 - 2020.11.10 10:00:00 </Typography.Text>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={8}>
+                    <Typography.Text>平均值 (5.3)</Typography.Text>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </>
+            );
+          })
+        }
+      />
+    </div>
   );
 }

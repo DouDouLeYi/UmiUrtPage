@@ -11,11 +11,11 @@ import styles from './index.less';
 const PVPanel = (props) => {
   const { menuCode, unfold, options } = props;
   const [state, setState] = useTRState({
-    type: options?.[0]?.value,
+    currentTab: options?.[0],
   });
 
   const getComponent = () => {
-    if (state.type === 'list') {
+    if (state.currentTab.value === 'list') {
       return (
         <Table
           {...props}
@@ -27,14 +27,14 @@ const PVPanel = (props) => {
           summary={menuCode === 'PVDataStatisticsQuery'}
         />
       );
-    } else if (state.type === 'quxian') {
+    } else if (state.currentTab.value === 'curve') {
       return <Chart {...props} />;
     }
     return null;
   };
 
-  const onChange = (type) => {
-    setState({ type });
+  const onChange = (item) => {
+    setState({ currentTab: item });
   };
 
   const ExportButton = () => (
@@ -65,25 +65,20 @@ const PVPanel = (props) => {
                   key={item.value}
                   className={cls({
                     [styles.tabItem]: true,
-                    [styles.checked]: item.value === state.type,
+                    [styles.checked]: item.value === state?.currentTab?.value,
                   })}
-                  onClick={() => onChange(item.value)}
+                  onClick={() => onChange(item)}
                 >
                   {item.label}
                 </div>
               );
             })}
           </span>
-          <ExportButton />
+          {state?.currentTab?.isExport ? <ExportButton /> : null}
         </div>
       );
     }
-    return (
-      <div className={styles.rightHeader}>
-        <span className={styles.title}>数据列表</span>
-        <ExportButton />
-      </div>
-    );
+    return null;
   };
 
   return (

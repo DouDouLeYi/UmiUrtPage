@@ -145,8 +145,8 @@ function PVStatisticsQuery(props) {
     options: {
       PVDataStatisticsQuery: [{ label: '数据列表', value: 'list' }],
       PVHistoricalDataQuery: [
-        { label: '曲线', value: 'quxian' },
-        { label: '列表', value: 'list' },
+        { label: '曲线', value: 'curve' },
+        { label: '列表', value: 'list', isExport: true },
       ],
     },
   });
@@ -203,7 +203,7 @@ function PVStatisticsQuery(props) {
 
   const onSearch = async () => {
     setState({
-      filterObj: { ...state.filterObj },
+      filterObj: { ...state.filterObj, flag: !(state.filterObj.flag ?? true) },
     });
   };
 
