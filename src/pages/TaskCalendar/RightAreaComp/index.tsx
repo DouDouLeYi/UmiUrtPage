@@ -31,6 +31,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   },
   filterObj,
   buttonPermissions,
+  callBackFresh,
 }) => {
   const [list, setList] = useState<any[]>([]);
   const [pageInfo, setPageInfo] = useState<pageInfoType>();
@@ -69,26 +70,8 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     setClickInfo(newData);
   };
   const handelFreshPage = async () => {
-    setPageLoading(true);
     setClickInfo(null);
-    const res: any = await getTaskListApi({
-      ...onHandleFilter(filterObj),
-      currentPage: 1,
-      size: 100,
-    });
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      setList([...(res?.data?.list ?? [])]);
-      setPageInfo({
-        currentPage: 1,
-        size: 100,
-        page: res?.data.page ?? 1,
-        total: res?.data.total ?? 0,
-      });
-    } else {
-      setList([]);
-      setErrMsg(res?.message || '请求失败');
-    }
-    setPageLoading(false);
+    callBackFresh && callBackFresh();
   };
   const getTaskList = async () => {
     if ((pageInfoRef.current?.currentPage ?? 1) === (1 || undefined)) return;
