@@ -41,10 +41,10 @@ const TaskTypeTable = (props: Iprops) => {
     });
     return _tableData.filter((item) => {
       return (
-        item.FH_QX_TASK !== 0 ||
-        item.FH_GZ_TASK !== 0 ||
-        item.FH_PT_TASK !== 0 ||
-        item.FH_XJ_TASK !== 0
+        (item.FH_QX_TASK ?? 0 !== 0) ||
+        (item.FH_GZ_TASK ?? 0 !== 0) ||
+        (item.FH_PT_TASK ?? 0 !== 0) ||
+        (item.FH_XJ_TASK ?? 0 !== 0)
       );
     });
   }, [taskList]);
