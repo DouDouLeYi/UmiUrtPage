@@ -1,4 +1,5 @@
 import React, { Fragment, useEffect, useState } from 'react';
+import { unstable_batchedUpdates } from 'react-dom';
 import { Spin } from 'antd';
 import { INFO_LIST, STEP_LIST } from './helper';
 import { CloseOutlined } from '#/utils/antdIcons';
@@ -13,22 +14,25 @@ import style from '../../TaskCard/index.less';
 import _ from 'lodash';
 import moment from 'moment';
 const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
-  const [taskDetail, setTaskDetail] = useState<taskDetailType>();
+  const [taskDetail, setTaskDetail] = useState<taskDetailType | null>();
   const [loading, setLoading] = useState<boolean>(false);
-  const [errMsg, setErrMsg] = useState<string>();
+  const [errMsg, setErrMsg] = useState<string | undefined>();
   useEffect(() => {
     getTaskDetail();
   }, [clickInfo]);
   const getTaskDetail = async () => {
-    setLoading(true);
-    setTaskDetail({});
+    unstable_batchedUpdates(() => {
+      setLoading(true);
+      setErrMsg(undefined);
+    });
     const res = await getTaskDetailApi({ taskId: clickInfo.row.id });
+    setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setTaskDetail(res?.data ?? {});
     } else {
       setErrMsg(res?.message || '请求失败');
+      setTaskDetail(null);
     }
-    setLoading(false);
   };
   const renderTime = (time) => {
     if (time) {

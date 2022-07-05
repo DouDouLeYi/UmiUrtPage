@@ -35,10 +35,8 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
 }) => {
   const [list, setList] = useState<any[]>([]);
   const [pageInfo, setPageInfo] = useState<pageInfoType>();
-  const [errMsg, setErrMsg] = useState<string>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [moreLoading, setMoreLoading] = useState<boolean>(false);
-  const [pageLoading, setPageLoading] = useState<boolean>(false);
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
   const moreLoadingRef = useRef<boolean>();
@@ -228,16 +226,6 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     }
   });
   function _renderComp() {
-    if (pageLoading) {
-      return (
-        <div className={styles.page_loading}>
-          <Spin />
-        </div>
-      );
-    }
-    if (errMsg) {
-      return <TRDefault message={errMsg} />;
-    }
     return (
       <>
         <div className={styles.header}>
