@@ -10,6 +10,7 @@ export const TASK_TYPE_TABLE_COL = (type) => {
       return {
         code: item,
         name: FOOTER_TYPE_OBJ[item].title,
+        align: 'center',
       };
     });
   }
