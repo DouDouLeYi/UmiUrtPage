@@ -78,8 +78,8 @@ function Index(props: ILeftConfigProps) {
       ]);
       props.config.setTianrunObj({
         assetList: res?.treeList ?? [],
-        deviceId: res1?.data ?? [],
-        tagName: res2?.data ?? [],
+        tagName: res1?.data ?? [],
+        deviceId: res2?.data ?? [],
         isDraw: true,
       });
     }
