@@ -126,11 +126,10 @@ export const uniqUser = (data: any) => {
 };
 
 export const getNewListByKey = (currentValues: any[], options: any[], key: string) => {
-  const newKeyByObj = _.keyBy(options, key);
   const newOptions: any[] = [];
-  currentValues.forEach((item) => {
-    if (newKeyByObj[item]) {
-      newOptions.push(newKeyByObj[item]);
+  options.forEach((item) => {
+    if (currentValues.includes(item[key])) {
+      newOptions.push(item);
     }
   });
   return newOptions;

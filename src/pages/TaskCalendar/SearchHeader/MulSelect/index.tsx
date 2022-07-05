@@ -27,6 +27,8 @@ function MulSelect(props: IProps) {
     options: props.options,
   });
 
+  const emptyStyle = _.isEmpty(options) ? styles.emptyStyle : '';
+
   useUpdateEffect(() => {
     if (!_.isEqual(state.options, props.options)) {
       setState({ searchText: '' });
@@ -87,7 +89,7 @@ function MulSelect(props: IProps) {
       key={selectKey}
       mode="multiple"
       maxTagCount={2}
-      dropdownClassName={styles.dropdown}
+      dropdownClassName={`${styles.dropdown} ${emptyStyle}`}
       // suffixIcon={<CaretDownOutlined />}
       dropdownRender={() => {
         return (
@@ -181,8 +183,7 @@ function MulSelect(props: IProps) {
                   <Empty description="暂无数据" />
                 )}
               </Fragment>
-            )) ||
-              ''}
+            )) || <Empty description="暂无数据" />}
           </section>
         );
       }}

@@ -12,6 +12,9 @@
       & > [class='ant-empty-image'] {
         margin-top: 8px;
       }
+      [class='ant-empty-description'] {
+        color: rgba(255, 255, 255, 0.3);
+      }
     }
   }
   [data-dropdown-render='userList'] {
@@ -53,6 +56,15 @@
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
+      }
+    }
+  }
+  &.emptyStyle {
+    max-width: 108px;
+    [class='ant-empty'] {
+      line-height: 0.5;
+      & [class='ant-empty-img-default'] {
+        width: 100% !important;
       }
     }
   }
