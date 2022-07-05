@@ -63,7 +63,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         setState({
           ...initData,
           farmList: newStationList,
-          userList: newPersonList,
+          userList: [],
         });
       }
     } else if (selectKey === 'farmList') {
