@@ -29,7 +29,10 @@ export const getTaskListByFilter = (filterObj, originData) => {
         });
       } else {
         return originData.filter(
-          (item) => item.date && item.date === startTime.format('YYYY-MM') && !_.isEmpty(item.data),
+          (item) =>
+            item.date &&
+            moment(item.date).format('YYYY-MM') === startTime.format('YYYY-MM') &&
+            !_.isEmpty(item.data),
         );
       }
     } else {
