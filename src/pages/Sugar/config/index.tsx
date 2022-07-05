@@ -25,7 +25,6 @@ import {
   UnitValue,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
-import { fileTempData } from '@/pages/Sugar/helper';
 
 // 设置部分
 export interface InitConfig {
@@ -122,6 +121,7 @@ export class UserConfig {
     assetList: [], // 设备分类
     isDraw: false, // 是否绘制
     assetByThirdclass: {}, // 关联设备信息
+    listDataInfoLine: [], // 设备点位信息
   };
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };

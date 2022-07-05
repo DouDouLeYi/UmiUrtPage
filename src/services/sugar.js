@@ -256,3 +256,14 @@ export async function getAssetByThirdclass(data) {
     data,
   });
 }
+
+/**
+ *  查询设备
+ * @returns
+ */
+export async function listDataInfoLine(data) {
+  return request(`/datainfo/t-datainfo-asset-line/listDataInfoLine`, {
+    method: 'POST',
+    data,
+  });
+}

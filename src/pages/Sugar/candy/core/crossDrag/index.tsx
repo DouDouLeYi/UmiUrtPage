@@ -520,8 +520,8 @@ const resolveUnitDrop = async (
       isUnit: true,
       data: {
         ...item.data,
-        ...(res.data.device_information?.[index] ?? {}),
-        ...(res.data.IOT_asocio?.[index] ?? {}),
+        ...(res.data?.device_information?.[index] ?? {}),
+        ...(res.data?.IOT_asocio?.[index] ?? {}),
       },
     };
   });

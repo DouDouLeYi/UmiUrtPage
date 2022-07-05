@@ -301,7 +301,7 @@ export function _onDragUnit(pens = []) {
       IOT_asocio: [],
     },
     staticParams: {
-      modalWidth: '1200px',
+      modalWidth: '1000px',
       emitId: 'drap-unit-18746',
       // isFooter: false,
       callBackOk: true,
@@ -309,6 +309,7 @@ export function _onDragUnit(pens = []) {
     otherParams: {
       title: '单元配置',
       isTitleNode: true,
+      errorMessage: '请完善IOT关联信息!',
     },
   };
 }
@@ -570,11 +571,11 @@ const drapunitTabs = (pens = []) => [
           },
           columns: [
             {
-              type: _.isEmpty(config.tianrunObj.tagName) ? 'input' : 'select',
+              type: _.isEmpty(config.tianrunObj.deviceId) ? 'input' : 'select',
               label: '设备',
               name: '设备',
-              id: 'tagName',
-              code: 'tagName',
+              id: 'deviceId',
+              code: 'deviceId',
               defaultValue: true,
               otherAttribute: {
                 placeholder: '关联设备',
@@ -590,16 +591,16 @@ const drapunitTabs = (pens = []) => [
               },
               response: {
                 getGlobal: true,
-                dicUrl: 'tagName',
+                dicUrl: 'deviceId',
               },
               width: 100,
             },
             {
-              type: _.isEmpty(config.tianrunObj.deviceId) ? 'input' : 'select',
+              type: _.isEmpty(config.tianrunObj.tagName) ? 'input' : 'select',
               label: '测点',
               name: '测点',
-              id: 'deviceId',
-              code: 'deviceId',
+              id: 'tagName',
+              code: 'tagName',
               defaultValue: true,
               otherAttribute: {
                 rules: [{ required: true, message: '请选择测点' }],
@@ -614,7 +615,7 @@ const drapunitTabs = (pens = []) => [
               },
               response: {
                 getGlobal: true,
-                dicUrl: 'deviceId',
+                dicUrl: 'tagName',
               },
               width: 100,
             },

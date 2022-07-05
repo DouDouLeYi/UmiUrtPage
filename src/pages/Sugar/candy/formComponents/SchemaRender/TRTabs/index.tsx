@@ -86,7 +86,7 @@ const TRTabs = (props: ITabsProps) => {
         size="small"
       >
         {tabs.map((n) => (
-          <TabPane tab={n.tab} key={n.key}>
+          <TabPane tab={n.tab} key={n.key} forceRender>
             <div className={styles.tabsWraps}>
               {n?.formComponent?.columns?.map((m) => {
                 return _onRenderSchema(m);

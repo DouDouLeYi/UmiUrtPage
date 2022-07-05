@@ -7,7 +7,12 @@ import React from 'react';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import styles from '@/pages/Sugar/candy/components/index.less';
-import { listCategories, listTagType, getDeviceInfoByStationDeptNums } from '@/services/sugar.js';
+import {
+  listCategories,
+  listTagType,
+  getDeviceInfoByStationDeptNums,
+  listDataInfoLine,
+} from '@/services/sugar.js';
 import { Tabs, Spin } from 'antd';
 import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';
@@ -76,15 +81,17 @@ function Index(props: ILeftConfigProps) {
         isDraw: true,
       });
     } else if ([OPERATION_TYPE.DIAGRAM].includes(operationType)) {
-      const [res, res1, res2] = await Promise.all([
+      const [res, res1, res2, res3] = await Promise.all([
         listCategories({ tableId: 18 }),
         listTagType(),
         getDeviceInfoByStationDeptNums({ deptNums: [props?.state?.deptNum || ''] }),
+        listDataInfoLine({ deptNum: props?.state?.deptNum || '' }),
       ]);
       props.config.setTianrunObj({
         assetList: res?.treeList ?? [],
-        deviceId: res1?.data ?? [],
-        tagName: res2?.data ?? [],
+        tagName: res1?.data ?? [],
+        deviceId: res2?.data ?? [],
+        listDataInfoLine: res3?.data ?? [], // 设备点位信息
         isDraw: true,
       });
     }

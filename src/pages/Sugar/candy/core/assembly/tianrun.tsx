@@ -1124,7 +1124,6 @@ export default [
     data: {
       disableInput: true,
       lineWidth: 0,
-      innerText: '75',
       iconColor: '#808080',
       rect: {
         width: 34,
@@ -1134,46 +1133,25 @@ export default [
       initialValue: {
         defaultValue: '0',
       },
+      handelType: {
+        100: { icon: String.fromCharCode(+`0xe601`), iconFamily: 'schemaform' },
+        null: { icon: null, iconFamily: 'schemaform' },
+      },
       attributeList: [
         ...commonAttr,
         {
-          name: '默认值',
-          code: 'defaultValue',
-          type: 'input',
-          label: '默认值',
+          name: '完成进度',
+          label: '完成进度',
+          code: 'value',
+          id: 'value',
+          type: 'inputNumber',
           otherAttribute: {
-            rules: [{ required: true, message: '请输入默认值' }],
+            rules: [{ required: true, message: '请输入完成进度' }],
+            min: 0,
+            max: 100,
           },
-          id: 'defaultValue',
           defaultValue: true,
         },
-      ],
-    },
-  },
-  {
-    name: '环形进度条-finish',
-    icon: 'icon-finish',
-    type: 'icon',
-    iconFamily: 'schemaform',
-    isNotComponent: true,
-    memberType: OPERATION_TYPE.DIAGRAM,
-    data: {
-      disableInput: true,
-      lineWidth: 0,
-      innerText: '75',
-      iconColor: '#808080',
-      iconFamily: 'schemaform',
-      icon: String.fromCharCode(+`0xe601`),
-      rect: {
-        width: 34,
-        height: 34,
-      },
-      name: 'processfinish',
-      initialValue: {
-        defaultValue: '0',
-      },
-      attributeList: [
-        ...commonAttr,
         {
           name: '默认值',
           code: 'defaultValue',
