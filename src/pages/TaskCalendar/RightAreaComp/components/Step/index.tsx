@@ -42,8 +42,10 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
   };
   const isGrey = (name) => {
-    if (taskDetail?.data.length && taskDetail?.data.length > 0) {
+    if (taskDetail?.data && taskDetail?.data.length > 1) {
       return taskDetail?.data[taskDetail?.data.length - 1].taskApproval === name;
+    } else {
+      return 'no_data';
     }
   };
   const renderContent = () => {
@@ -80,16 +82,19 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                     <div className={styles.step_title_number}>{index + 1}</div>
                     <div className={styles.step_title_name}>{item.name}</div>
                   </div>
-                  <div className={styles.step_time}>
-                    {(taskDetail?.data ?? []).length > 0 &&
-                      (taskDetail?.data.filter((node) => node.taskApproval === item.name)[0]
-                        ?.userName ??
-                        '-')}
-                    &nbsp;
-                    {renderTime(
-                      taskDetail?.data?.filter((node) => node.taskApproval === item.name)[0]?.time,
-                    )}
-                  </div>
+                  {(taskDetail?.data ?? []).length > 0 && (
+                    <div className={styles.step_time}>
+                      {(taskDetail?.data ?? []).length > 0 &&
+                        (taskDetail?.data.filter((node) => node.taskApproval === item.name)[0]
+                          ?.userName ??
+                          '-')}
+                      &nbsp;
+                      {renderTime(
+                        taskDetail?.data?.filter((node) => node.taskApproval === item.name)[0]
+                          ?.time,
+                      )}
+                    </div>
+                  )}
                 </div>
               </Fragment>
             );
@@ -102,7 +107,7 @@ const Step: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
                 <div className={styles.info_title}>{item.name}</div>
                 <div className={styles.info_desc}>
                   {item.infoKey === 'partner'
-                    ? taskDetail?.[item.infoKey].join(' ') || '-'
+                    ? (taskDetail?.[item.infoKey] ?? []).join(' ') || '-'
                     : taskDetail?.[item.infoKey] || '-'}
                 </div>
               </div>

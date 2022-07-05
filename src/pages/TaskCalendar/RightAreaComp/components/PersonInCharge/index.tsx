@@ -63,7 +63,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     if (_.isEmpty(echartData) && !loading) {
       return <TRDefault message={'暂无数据'} type="sm" />;
     }
-    return <DetailChart echartData={echartData} formatterType={'farmName'} />;
+    return <DetailChart echartData={echartData} formatterType={'farmName'} showPerson={false} />;
   };
   return (
     <>
@@ -89,10 +89,10 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
               ))}
             </div>
             <div className={styles.title_word}>{userInfo?.position || ''}</div>
-            <div className={styles.title_word}>{userInfo?.phoneNum}</div>
-            <div className={styles.last_login}>
+            <div className={styles.title_tel}>{userInfo?.phoneNum}</div>
+            {/* <div className={styles.last_login}>
               上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
-            </div>
+            </div> */}
           </div>
         )}
         <CloseOutlined

@@ -16,20 +16,28 @@
       margin-top: 12px;
       border: 1px solid #18a0fb;
     }
+
+    .common {
+      color: #a7a8a9;
+      .step_title_number {
+        background: transparent;
+        border: 1px solid #a7a8a9;
+      }
+      .step_time {
+        display: none;
+      }
+    }
+    .step_item[data-task-point='no_data'] {
+      .common();
+    }
     // 状态未达点状态style
-    [data-task-point='true'] {
+    [data-task-point='true'],
+    [data-task-point='no_data'] {
       & ~ .step_line {
         border-color: #4e5154;
       }
       & ~ .step_item {
-        color: #a7a8a9;
-        .step_title_number {
-          background: transparent;
-          border: 1px solid #a7a8a9;
-        }
-        .step_time {
-          display: none;
-        }
+        .common();
       }
     }
     .step_item {

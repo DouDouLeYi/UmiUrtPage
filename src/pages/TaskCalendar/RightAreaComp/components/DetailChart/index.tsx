@@ -6,8 +6,13 @@ import styles from './index.less';
 interface detailChartType {
   echartData: Record<string, any[]>;
   formatterType: string;
+  showPerson?: boolean;
 }
-const DetailChart: React.FC<detailChartType> = ({ echartData, formatterType }) => {
+const DetailChart: React.FC<detailChartType> = ({
+  echartData,
+  formatterType,
+  showPerson = true,
+}) => {
   const [currentData, setCurrentData] = useState(echartData);
   const [isShowOne, setIsShowOne] = useState<boolean>(false);
 
@@ -36,7 +41,7 @@ const DetailChart: React.FC<detailChartType> = ({ echartData, formatterType }) =
     <>
       <div className={styles.echart}>
         <ReactEcharts
-          option={getOption(isShowOne ? currentData : echartData, formatterType)}
+          option={getOption(isShowOne ? currentData : echartData, formatterType, showPerson)}
           style={{
             height: '100%',
           }}
