@@ -34,7 +34,9 @@ function PVStatisticsQuery(props) {
       },
       PVHistoricalDataQuery: {
         dataType: 'realTime',
+        dataTypeDesc: '实时',
         dateType: 'totalTime',
+        dateTypeDesc: '1小时',
         startTime: moment(),
         endTime: moment().add(1, 'hours'),
       },
@@ -48,7 +50,7 @@ function PVStatisticsQuery(props) {
             type: 'title',
             icon: filterheaderIcon,
             s_icon: filterheaderSelectedIcon,
-            isCollapsed: true,
+            showCollapsed: true,
           },
           {
             text: '汇总对象',
@@ -83,7 +85,7 @@ function PVStatisticsQuery(props) {
             type: 'title',
             icon: deviceTitleIcon,
             s_icon: deviceTitleSelectedIcon,
-            isCollapsed: true,
+            showCollapsed: true,
           },
           {
             type: 'tree',
@@ -99,7 +101,7 @@ function PVStatisticsQuery(props) {
             sourceTag: 'dataType',
             icon: shujuleixing,
             s_icon: shujuleixingSelected,
-            isCollapsed: true,
+            showCollapsed: true,
             options: [
               { title: '实时', value: 'realTime' },
               { title: '1分钟', value: '1Minute' },
@@ -115,7 +117,7 @@ function PVStatisticsQuery(props) {
             sourceTag: 'dateType',
             icon: time,
             s_icon: timeSelected,
-            isCollapsed: true,
+            showCollapsed: true,
             options: [
               { title: '1小时', value: 'totalTime' },
               { title: '3小时', value: 'year' },
@@ -132,7 +134,7 @@ function PVStatisticsQuery(props) {
             icon: deviceTitleIcon,
             s_icon: deviceTitleSelectedIcon,
             un_s_icon: deviceTitleUnSelectedIcon,
-            isCollapsed: true,
+            showCollapsed: true,
           },
           {
             type: 'tree',

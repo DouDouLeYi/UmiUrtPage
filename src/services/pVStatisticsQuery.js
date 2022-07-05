@@ -118,6 +118,35 @@ export async function getTemplate(params) {
   });
 }
 
+export async function getTreeData(params) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const dig = (path = '0', level = 1, len = 10) => {
+        const list = [];
+        for (let i = 0; i < len; i += 1) {
+          const key = `${path}-${i}`;
+          const treeNode = {
+            title: key,
+            key,
+          };
+          if (level > 0) {
+            treeNode.children = dig(key, level - 1, 1);
+          }
+          list.push(treeNode);
+        }
+        return list;
+      };
+
+      const treeData = dig();
+      resolve({
+        message: '请求正常',
+        dataList: treeData,
+        statusCode: '1000',
+      });
+    }, 2000);
+  });
+}
+
 export async function saveTemplate(params) {
   return new Promise((resolve) => {
     setTimeout(() => {

@@ -51,7 +51,7 @@ export default function Chart({ menuCode, startQueryLoading, endQueryLoading, fi
 
   if (isEmptyData()) return <Placeholder />;
 
-  const option = getOptions();
+  const option = getOptions(size?.height);
 
   return (
     <div className={styles.chart} ref={chartContainer}>

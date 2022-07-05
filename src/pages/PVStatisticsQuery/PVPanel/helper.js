@@ -98,15 +98,8 @@ export function getHistoricalDataColumns() {
   ];
 }
 
-export function getOptions() {
+export function getOptions(height) {
   return {
-    title: {
-      text:
-        '2021.12.01 17:45   F16-风速：2000.36 m/s F16-发电时间：2300 h F17-风速：2000.36 m/s F17-发电时间：2300 h',
-      textStyle: {
-        fontSize: 12,
-      },
-    },
     grid: {
       containLabel: true,
       left: 0,
@@ -114,9 +107,9 @@ export function getOptions() {
       top: '10%',
       bottom: '5%',
     },
-    // legend: {
-    //   top: 'bottom',
-    // },
+    legend: {
+      top: 'bottom',
+    },
     splitLine: {
       show: true,
       interval: 'auto',
@@ -161,6 +154,7 @@ export function getOptions() {
         throttle: 300,
         filterMode: 'empty',
         height: 20,
+        top: height ? height - 24 : 'bottom',
       },
     ],
     yAxis: [
@@ -199,7 +193,7 @@ export function getOptions() {
     ],
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(0,0,0,0.1)',
+      backgroundColor: 'rgba(0,0,0,0.4)',
       confine: true,
       axisPointer: {
         type: 'line',

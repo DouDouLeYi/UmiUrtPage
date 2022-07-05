@@ -18,6 +18,9 @@
 }
 
 .datatable {
+  height: 100%;
+  overflow-y: auto;
+
   :global {
     .ant-table-title {
       padding: 16px 0 !important;
@@ -90,6 +93,8 @@
   }
 
   .tabs {
+    position: relative;
+    z-index: 10;
     // overflow: hidden;
     display: flex;
     align-items: center;
@@ -152,6 +157,11 @@
 
 .chart {
   flex: 1;
+  overflow-y: scroll;
   // .reactEcharts {
+  // }
+
+  // .title {
+
   // }
 }

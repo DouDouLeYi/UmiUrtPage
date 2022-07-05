@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import cls from 'classnames';
 import styles from './index.less';
-import { Button, DatePicker, Space, message } from 'antd';
+import { Button, DatePicker, Space, message, Tooltip } from 'antd';
 import templateAlert from '@/pages/PVStatisticsQuery/FilterSlider/TemplateAlert';
 import { useTRState } from '#/utils/trHooks';
 import {
@@ -14,6 +14,7 @@ import moment from 'moment';
 import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import { uniqueId } from 'lodash';
+import Tree from './Tree';
 
 export default function FilterSlider(props) {
   const {
@@ -32,10 +33,11 @@ export default function FilterSlider(props) {
     setState({ collapsed });
     onChangeCollapse(collapsed);
   };
-  const onChangeRadio = (value, sourceTag, type) => {
-    onChangeFilter({ ...filterObj, [sourceTag]: value });
+  const onChangeRadio = (value, title, sourceTag, type) => {
+    onChangeFilter({ ...filterObj, [sourceTag]: value, [`${sourceTag}Desc`]: title });
   };
   const onTimeChange = (dates) => {
+    // TODO: 匹配选项 看是否选择为 1小时 3小时...
     if (Array.isArray(dates)) {
       onChangeFilter({ ...filterObj, startTime: dates?.[0], endTime: dates?.[1] });
     } else {
@@ -79,7 +81,7 @@ export default function FilterSlider(props) {
   };
   const renderContent = () => {
     if (!state.collapsed) {
-      const array = reinforce?.array.filter((n) => n.isCollapsed) ?? [];
+      const array = reinforce?.array.filter((n) => n.showCollapsed) ?? [];
       return (
         <React.Fragment>
           <div className={styles.menu_button} onClick={onChangeCollapsed}>
@@ -89,7 +91,25 @@ export default function FilterSlider(props) {
           {array.map((n, index) => {
             return (
               <div key={`side${index}`} className={styles.menu_item}>
-                <img src={n.s_icon} />
+                <Tooltip
+                  getPopupContainer={(triggerNode) =>
+                    triggerNode.parentElement?.parentElement?.parentElement
+                  }
+                  placement="right"
+                  title={
+                    <div className={styles.tooltipTitle}>
+                      <div className={styles.item}>
+                        <div className={styles.title}>
+                          <img src={n.icon} />
+                          <span>{n.text}</span>
+                        </div>
+                        <div className={styles.value}>{filterObj[`${n.sourceTag}Desc`] || '-'}</div>
+                      </div>
+                    </div>
+                  }
+                >
+                  <img src={n.s_icon} />
+                </Tooltip>
               </div>
             );
           })}
@@ -145,7 +165,7 @@ export default function FilterSlider(props) {
                           })}
                           key={n.value}
                           onClick={() => {
-                            onChangeRadio(n.value, m.sourceTag, n.type);
+                            onChangeRadio(n.value, n.title, m.sourceTag, n.type);
                           }}
                         >
                           {n.title}
@@ -166,7 +186,11 @@ export default function FilterSlider(props) {
             );
           }
           if (m.type === 'tree') {
-            return <div className={styles.tree} key={uniqueId()} />;
+            return (
+              <div className={styles.tree} key={uniqueId()}>
+                <Tree {...props} />
+              </div>
+            );
           }
           return null;
         })}

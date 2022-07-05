@@ -82,77 +82,82 @@ const UseTemModalContent = forwardRef((props, ref) => {
     onFetch();
   }, []);
 
+  if (state.loading)
+    return (
+      <div className={styles.loading}>
+        <Spin />
+      </div>
+    );
+
   return (
-    <Spin spinning={state.loading}>
-      <VirtualTable
-        rowSelection={{
-          type: 'radio',
-          ...rowSelection,
-        }}
-        style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
-        pagination={false}
-        className={styles.useTemplateTable}
-        dataSource={state.dataList}
-        columns={[
-          {
-            title: '名称',
-            code: 'name',
-            key: 'name',
-            render(text) {
-              return (
-                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                  {text}
-                </Typography.Text>
-              );
-            },
+    <VirtualTable
+      rowSelection={{
+        type: 'radio',
+        ...rowSelection,
+      }}
+      style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
+      pagination={false}
+      className={styles.useTemplateTable}
+      dataSource={state.dataList}
+      columns={[
+        {
+          title: '名称',
+          code: 'name',
+          key: 'name',
+          render(text) {
+            return (
+              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                {text}
+              </Typography.Text>
+            );
           },
-          {
-            title: '汇总选项',
-            code: 'age',
-            key: 'age',
-            render(text) {
-              return (
-                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                  {text}
-                </Typography.Text>
-              );
-            },
+        },
+        {
+          title: '汇总选项',
+          code: 'age',
+          key: 'age',
+          render(text) {
+            return (
+              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                {text}
+              </Typography.Text>
+            );
           },
-          {
-            title: '测点',
-            code: 'address',
-            key: 'address',
-            render(text) {
-              return (
-                <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                  {text}
-                </Typography.Text>
-              );
-            },
+        },
+        {
+          title: '测点',
+          code: 'address',
+          key: 'address',
+          render(text) {
+            return (
+              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
+                {text}
+              </Typography.Text>
+            );
           },
-          {
-            title: '操作',
-            key: 'action',
-            width: 70,
-            align: 'center',
-            render: (_, record) => (
-              <Space size="middle">
-                <Popconfirm
-                  disabled={state.deleteLoading}
-                  title="确定删除?"
-                  onConfirm={onDelete}
-                  okButtonProps={{ loading: state.deleteLoading }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <DeleteOutlined disabled={state.deleteLoading} />
-                </Popconfirm>
-              </Space>
-            ),
-          },
-        ]}
-      />
-    </Spin>
+        },
+        {
+          title: '操作',
+          key: 'action',
+          width: 70,
+          align: 'center',
+          render: (_, record) => (
+            <Space size="middle">
+              <Popconfirm
+                disabled={state.deleteLoading}
+                title="确定删除?"
+                onConfirm={onDelete}
+                okButtonProps={{ loading: state.deleteLoading }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <DeleteOutlined disabled={state.deleteLoading} />
+              </Popconfirm>
+            </Space>
+          ),
+        },
+      ]}
+    />
   );
 });
 

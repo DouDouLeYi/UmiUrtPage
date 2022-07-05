@@ -58,8 +58,8 @@
   margin-bottom: 48px;
 
   img {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   div {
@@ -104,6 +104,7 @@
     img {
       width: 18px;
       height: 18px;
+      margin-top: 3px;
       margin-right: 8px;
     }
   }
@@ -148,7 +149,6 @@
   flex: 1;
   margin-top: 10px;
   margin-bottom: 5px;
-  background: #0d1a26;
 }
 
 .footer {
@@ -177,6 +177,27 @@
 
     > span {
       .text_over_hide();
+    }
+  }
+}
+
+.tooltipTitle {
+  width: 240px;
+  .item {
+    .flex_row();
+
+    align-items: center;
+    justify-content: space-between;
+
+    .title {
+      display: flex;
+      align-items: center;
+
+      img {
+        width: 16px;
+        height: 16px;
+        margin-right: 6px;
+      }
     }
   }
 }
