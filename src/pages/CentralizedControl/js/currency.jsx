@@ -31,6 +31,7 @@ class Currency {
     this.deptObj = {}; // 场集合
     this.assetObj = {}; // 设备集合
     this.eventObj = {}; // 事件集合
+    this.showEventObj = {}; // 事件集合
     this.statusObj = { all: {} }; // 设备状态集合
     this.controlBoothData = []; // 控制台数据
     this.controlBoothObj = {}; // 控制台数据
@@ -60,7 +61,7 @@ class Currency {
       this.spinLoading = true;
       this.mqttConect = true;
       this.errorMessage = '';
-      this.eventObj = {};
+      this.showEventObj = {};
       if (!isMqtt) {
         this.deptObj = {};
         this.activeAsset = null;
@@ -131,7 +132,7 @@ class Currency {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
       this.mqttConect = true;
-      this.eventObj = {};
+      this.showEventObj = {};
       if (!isMqtt) {
         this.activeAsset = null;
         this.deptObj = {};
@@ -208,7 +209,7 @@ class Currency {
           } else {
             eventObj[e?.workType] = [e?.id];
           }
-          this.eventObj[e?.id] = { ...e };
+          this.showEventObj[e?.id] = { ...e };
         });
         // 求所有事件↑↑↑↑↑↑↑↑↑↑
         if (assetNum)
@@ -267,6 +268,7 @@ class Currency {
       }
       // 算场↑↑↑↑↑↑↑↑↑↑
     });
+    this.eventObj = { ...this.showEventObj };
     return {
       deptList,
     };
@@ -533,7 +535,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               if (res?.statusCode === HttpCode.SUCCESS) {
                 this.setInitData(
                   res,
-                  deptJDXLCountKeys,
+                  this.jiDianXianLu,
                   false,
                   this.filterCriteriaObj?.stateList || [],
                 );
@@ -605,6 +607,7 @@ Currency.prototype.destroy = function () {
   this.deptObj = {}; // 场集合
   this.assetObj = {}; // 设备集合
   this.eventObj = {}; // 事件集合
+  this.showEventObj = {}; // 事件集合
   this.statusObj = { all: {} }; // 设备状态集合
   this.controlBoothData = []; // 控制台数据
   this.controlBoothObj = {}; // 控制台数据
