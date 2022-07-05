@@ -220,25 +220,27 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         return {
           ...item,
           render: (value, record) => {
-            if (record.status === ('0' || '4')) {
-              if (hasbuttonPermissions(buttonPermissions, 'LoadSourcesCalendarDelete')) {
+            switch (record.status) {
+              case '0':
+                if (hasbuttonPermissions(buttonPermissions, 'LoadSourcesCalendarDelete')) {
+                  return (
+                    <div className={`${styles.oneCell} ${styles.isClickCell}`}>
+                      <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
+                        删除
+                      </span>
+                    </div>
+                  );
+                }
                 return (
                   <div className={`${styles.oneCell} ${styles.isClickCell}`}>
-                    <span style={{ color: '#18A0FB' }} onClick={() => handelDel(record.id)}>
+                    <Button type="text" disabled>
                       删除
-                    </span>
+                    </Button>
                   </div>
                 );
-              }
-              return (
-                <div className={`${styles.oneCell} ${styles.isClickCell}`}>
-                  <Button type="text" disabled>
-                    删除
-                  </Button>
-                </div>
-              );
+              default:
+                return null;
             }
-            return null;
           },
         };
       default:

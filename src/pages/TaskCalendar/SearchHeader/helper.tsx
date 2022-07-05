@@ -93,7 +93,7 @@ export const OTHER_OBJ = {
     },
     {
       code: '1',
-      name: '处理中',
+      name: '进行中',
     },
     {
       code: '2',
