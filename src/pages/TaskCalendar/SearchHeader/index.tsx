@@ -41,23 +41,23 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
 
   const _handleSelectChange = (values: any[], selectKey: string, options: []) => {
     // 切换区域 或 场站 或 人员 变化时，清空其他下拉框的值  设置下拉内容 options
-    if (selectKey === 'areaList') {
+    if (selectKey === 'regionList') {
       form.setFieldsValue({
         farmList: [],
         userList: [],
       });
-      if (values.length === initData.areaList.length) {
+      if (values.length === initData.regionList.length) {
         // 全选
         setState({ ...initData });
       } else {
         // 区域下人员 场站
-        const newStationList = getNewListByKey(values, initData.farmList, 'reigonId');
+        const newStationList = getNewListByKey(values, initData.farmList, 'regionId');
         let newPersonList: any[] = [];
         if (newStationList.length) {
           newPersonList = getNewListByKey(
             newStationList.map((item) => item.deptId),
             initData.userList,
-            'deptId',
+            'farmId',
           );
         }
         setState({
