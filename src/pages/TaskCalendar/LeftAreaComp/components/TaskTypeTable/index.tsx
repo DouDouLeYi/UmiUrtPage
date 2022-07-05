@@ -13,13 +13,13 @@ interface Iprops {
 const TaskTypeTable = (props: Iprops) => {
   const { taskList, filterObj, areaData } = props;
 
-  const taskListByFilter = () => {
+  const taskListByFilter = useMemo(() => {
     return getTaskListByFilter(filterObj, taskList);
-  };
+  }, [taskList]);
 
   const _dealTaskList = useMemo(() => {
     let _taskList = [];
-    const filterTaskList = taskListByFilter();
+    const filterTaskList = taskListByFilter;
     // 总数据集合
     _.forEach(filterTaskList, (item) => {
       // @ts-ignore
@@ -50,7 +50,7 @@ const TaskTypeTable = (props: Iprops) => {
   }, [taskList]);
 
   const renderComp = () => {
-    if (_.isEmpty(taskListByFilter())) {
+    if (_.isEmpty(taskListByFilter)) {
       return <TRDefault message="暂无数据" type="sm" />;
     }
     return (
@@ -70,7 +70,7 @@ const TaskTypeTable = (props: Iprops) => {
       <p className={styles.title}>任务类型</p>
       <div
         className={`${styles.taskTypeTable} ${
-          _.isEmpty(taskListByFilter()) ? styles.taskTypeTable__noBored : ''
+          _.isEmpty(taskListByFilter) ? styles.taskTypeTable__noBored : ''
         }`}
       >
         {renderComp()}
