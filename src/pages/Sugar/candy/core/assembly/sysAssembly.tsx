@@ -99,6 +99,18 @@ const SysAssems = [
     expand: true,
     list: [
       {
+        name: 'beeline',
+        icon: 'icon-line',
+        data: {
+          text: '',
+          rect: {
+            width: 200,
+            height: 60,
+          },
+          name: 'beeline',
+        },
+      },
+      {
         name: 'square',
         icon: 'icon-rect',
         data: {
