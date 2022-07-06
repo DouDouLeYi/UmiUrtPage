@@ -1,4 +1,6 @@
 @import '../variables.less';
+@firstColPadding: 0.16rem;
+
 .rightwrap {
   display: flex;
   flex: 1;
@@ -34,6 +36,26 @@
       [class~='art-table-wrapper'] {
         &::-webkit-scrollbar {
           background: transparent !important;
+        }
+        [class='art-table'] {
+          & > [class~='art-table-header'] {
+            thead {
+              tr > th {
+                &:first-child {
+                  padding-left: @firstColPadding;
+                }
+              }
+            }
+          }
+          & > [class~='art-table-body'] {
+            tbody {
+              tr > td {
+                &:first-child {
+                  padding-left: @firstColPadding;
+                }
+              }
+            }
+          }
         }
       }
 
