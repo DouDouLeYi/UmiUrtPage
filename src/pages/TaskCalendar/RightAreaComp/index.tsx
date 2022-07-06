@@ -4,7 +4,6 @@ import { Spin, Popover, Button } from 'antd';
 import { useDeepCompareEffect, useUpdateEffect } from 'ahooks';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable.tsx';
-import TRDefault from '#/components/TRTheme/TRDefault';
 // @ts-ignore
 import { PlusCircleOutlined, ExclamationCircleFilled } from '#/utils/antdIcons';
 import TaskCard from './TaskCard';
@@ -37,6 +36,11 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   const [pageInfo, setPageInfo] = useState<pageInfoType>();
   const [clickInfo, setClickInfo] = useState<clickInfoType | null>(null);
   const [moreLoading, setMoreLoading] = useState<boolean>(false);
+  const [isShowPop, setIsShowPop] = useState<{
+    isShow: boolean;
+    id: string;
+    columnName: string;
+  } | null>();
   const pageInfoRef = useRef<pageInfoType>();
   pageInfoRef.current = pageInfo;
   const moreLoadingRef = useRef<boolean>();
@@ -108,6 +112,17 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
       }
     }
   };
+  const showPopover = (e, id, columnName) => {
+    if (e.target.scrollWidth > e.target.clientWidth) {
+      setIsShowPop({ isShow: true, id, columnName });
+    } else {
+      setIsShowPop(null);
+    }
+  };
+  const handleVisibleChange = (newVisible: boolean) => {
+    // @ts-ignore
+    setIsShowPop({ ...isShowPop, isShow: newVisible });
+  };
   const tableColumns: RecordType['column'][] = COLUMNS_DATA.map((item) => {
     switch (item.code) {
       case 'createAtTime':
@@ -121,8 +136,49 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
         };
       case 'regionName':
       case 'farmName':
-      case 'operatorName':
       case 'taskName':
+        return {
+          ...item,
+          render: (value, record) => {
+            return (
+              <div
+                className={`${styles.oneCell} ${styles.isClickCell} ${
+                  record.id === clickInfo?.row?.id &&
+                  clickInfo?.clomn === item.code &&
+                  styles.oneCellClixck
+                }`}
+                onClick={() => clickTable(record, item.code, value)}
+              >
+                <Popover
+                  content={value}
+                  color="#222629"
+                  visible={
+                    isShowPop?.isShow &&
+                    isShowPop?.id === record.id &&
+                    item.code === isShowPop?.columnName
+                  }
+                  onVisibleChange={handleVisibleChange}
+                  overlayInnerStyle={{ borderRadius: '5px' }}
+                >
+                  <div
+                    style={{
+                      color: '#18A0FB',
+                      textAlign: 'center',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                    onMouseEnter={(e) => showPopover(e, record.id, item.code)}
+                    onMouseLeave={() => setIsShowPop(null)}
+                  >
+                    {value}
+                  </div>
+                </Popover>
+              </div>
+            );
+          },
+        };
+      case 'operatorName':
         return {
           ...item,
           render: (value, record) => (
@@ -134,19 +190,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
               }`}
               onClick={() => clickTable(record, item.code, value)}
             >
-              <Popover content={value} color="#222629" overlayInnerStyle={{ borderRadius: '5px' }}>
-                <div
-                  style={{
-                    color: '#18A0FB',
-                    textAlign: 'center',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {value}
-                </div>
-              </Popover>
+              <span
+                style={{
+                  color: '#18A0FB',
+                }}
+              >
+                {value}
+              </span>
             </div>
           ),
         };
@@ -189,7 +239,13 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
                 <div className={styles.oneCell}>
                   <div style={{ paddingLeft: '20px' }}>
                     <span>{str}</span>
-                    <ExclamationCircleFilled style={{ color: '#FD4F43', marginLeft: '10px' }} />
+                    <Popover
+                      content={'已超期'}
+                      color="#222629"
+                      overlayInnerStyle={{ borderRadius: '5px' }}
+                    >
+                      <ExclamationCircleFilled style={{ color: '#FD4F43', marginLeft: '10px' }} />
+                    </Popover>
                   </div>
                 </div>
               );
