@@ -38,20 +38,31 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   }
   const getListData = (value: moment.Moment, formatStr: string) => {
     const _taskList = _.keyBy(stateTaskList, 'date');
-    return _taskList[String(moment(value).format(formatStr))]?.data || [];
+    const currentList = _.cloneDeep(_taskList[String(moment(value).format(formatStr))]?.data || []);
+    let hasMore = false;
+    if (currentList.length > MAX_NUMBER[filterObj.dateType]) {
+      currentList.splice(MAX_NUMBER[filterObj.dateType]);
+      hasMore = true;
+    }
+    return {
+      list: currentList,
+      hasMore,
+    };
   };
+
   const _cellRender = (value: moment.Moment) => {
-    let listData: any = [];
+    let listData: object = {};
+    if (_.isEmpty(stateTaskList)) return;
     if (filterObj.dateType === 'month') {
       listData = getListData(value, 'YYYY-MM-DD');
     } else {
       listData = getListData(value, 'YYYY-MM');
     }
 
-    if (listData.length) {
+    if (listData.list.length) {
       return (
         <div className={styles[`events_${filterObj.dateType}`]}>
-          {listData.map((item, i) => {
+          {listData.list.map((item, i) => {
             let bgStyle = {};
             if (item.status && item.status !== STATUS_OBJ.COMPLETED) {
               bgStyle = { border: `0.8px solid ${FOOTER_TYPE_OBJ[item.type]?.backGround}` };
@@ -69,7 +80,7 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
           <span
             className={styles.textOver}
             style={{
-              display: listData.length > MAX_NUMBER[filterObj.dateType] ? 'inline-block' : 'none',
+              display: listData.hasMore ? 'inline-block' : 'none',
             }}
           >
             ...
