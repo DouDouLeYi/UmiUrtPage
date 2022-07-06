@@ -28,10 +28,10 @@ class Currency {
     this.errorMessage = '';
     this.manageStatusObj = {};
     this.statusCountObj = {};
+    this.mqttDeptNumList = [];
+    this.newControlBoothObj = {}; // 控制台数据
     this.deptObj = {}; // 场集合
-    this.newDeptObj = {};
     this.assetObj = {}; // 设备集合
-    this.newAssetObj = {}; // 设备集合
     this.eventObj = {}; // 事件集合
     this.showEventObj = {}; // 事件集合
     this.statusObj = { all: {} }; // 设备状态集合
@@ -64,10 +64,11 @@ class Currency {
       this.mqttConect = true;
       this.errorMessage = '';
       this.showEventObj = {};
-      if (isMqtt) {
-        this.newDeptObj = {};
-        this.activeAsset = null;
-        this.newAssetObj = {};
+      this.activeAsset = null;
+      this.mqttDeptNumList = [];
+      if (!isMqtt) {
+        this.deptObj = {};
+        this.assetObj = {};
       }
     }
 
@@ -103,7 +104,7 @@ class Currency {
           });
         }
         const { dataList = [], ...rest } = d;
-        this.newDeptObj[d?.deptNum] = {
+        this.deptObj[d?.deptNum] = {
           ...rest,
           childObj: { column: column },
           children,
@@ -112,15 +113,27 @@ class Currency {
           column,
         };
         if (dataList?.length)
-          this.setZuChuanData(dataList, this.newDeptObj[d?.deptNum]?.childObj, children);
+          this.setZuChuanData(dataList, this.deptObj[d?.deptNum]?.childObj, children);
       });
     } else {
       this.errorMessage = '请求数据失败';
     }
+    await this.setMqttContentData(isMqtt, deptList);
     this.spinLoading = false;
-    this.deptObj = _.cloneDeep(this.newDeptObj);
     this.upData();
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
+  };
+
+  setMqttContentData = (isMqtt, deptList = []) => {
+    if (isMqtt) {
+      this.mqttDeptNumList = [].concat(this.mqttDeptNumList, deptList);
+      Object.keys(this.deptObj || {})?.forEach((dk) => {
+        if (!this.mqttDeptNumList?.includes(dk)) delete this.deptObj[dk];
+      });
+      Object.values(this.assetObj || {})?.forEach((sa) => {
+        if (!this.mqttDeptNumList?.includes(sa?.deptNum)) delete this.assetObj[sa?.assetNum];
+      });
+    }
   };
 
   /**
@@ -136,10 +149,11 @@ class Currency {
       this.spinLoading = true;
       this.mqttConect = true;
       this.showEventObj = {};
-      if (isMqtt) {
-        this.activeAsset = null;
-        this.newDeptObj = {};
-        this.newAssetObj = {};
+      this.activeAsset = null;
+      this.mqttDeptNumList = [];
+      if (!isMqtt) {
+        this.deptObj = {};
+        this.assetObj = {};
       }
       this.errorMessage = '';
     }
@@ -158,6 +172,7 @@ class Currency {
     } else {
       this.errorMessage = '请求数据失败';
     }
+    await this.setMqttContentData(isMqtt, deptList);
     this.spinLoading = false;
     this.upData();
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
@@ -170,7 +185,7 @@ class Currency {
       if (!deptDataList?.length) return;
       deptList.push(d?.deptNum || '');
       let obj = [],
-        line = { ...(isMqtt ? {} : this.newDeptObj[d?.deptNum]?.line || {}) },
+        line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
         deptTotalObj = {};
       deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
       deptDataList?.forEach((s) => {
@@ -216,7 +231,7 @@ class Currency {
         });
         // 求所有事件↑↑↑↑↑↑↑↑↑↑
         if (assetNum)
-          this.newAssetObj[assetNum] = {
+          this.assetObj[assetNum] = {
             ...assetRest,
             ...(deviceData || {}),
             eventObj,
@@ -257,11 +272,11 @@ class Currency {
         // 算集电线路↑↑↑↑↑↑↑↑↑↑
       });
       // 算场↓↓↓↓↓↓↓↓↓↓
-      if (this.newDeptObj[d?.deptNum]) {
-        this.newDeptObj[d?.deptNum].children = [...obj];
-        this.newDeptObj[d?.deptNum].line = { ...line };
+      if (this.deptObj[d?.deptNum]) {
+        this.deptObj[d?.deptNum].children = [...obj];
+        this.deptObj[d?.deptNum].line = { ...line };
       } else {
-        this.newDeptObj[d?.deptNum] = {
+        this.deptObj[d?.deptNum] = {
           ...rest,
           deptTotalObj,
           children: [...obj],
@@ -272,8 +287,6 @@ class Currency {
       // 算场↑↑↑↑↑↑↑↑↑↑
     });
     this.eventObj = { ...this.showEventObj };
-    this.deptObj = _.cloneDeep(this.newDeptObj);
-    this.assetObj = _.cloneDeep(this.newAssetObj);
     return {
       deptList,
     };
@@ -320,7 +333,7 @@ class Currency {
       );
     }
 
-    this.controlBoothObj[obj?.id] = {
+    this.newControlBoothObj[obj?.id] = {
       ...obj,
       count: Number(count),
     };
@@ -329,19 +342,20 @@ class Currency {
     });
   };
   getDeptMenuTree = async (params = {}) => {
-    this.controlBoothObj = {}; // 控制台数据
+    this.newControlBoothObj = {}; // 控制台数据
     this.defaultActiveControlInfo = {};
-    // this.activeControlInfo = {}; // 选中的控制台数据
+    this.activeControlInfo = {}; // 选中的控制台数据
     let res = await getDeptMenuTreeData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       this.controlBoothData = res?.dataList || [];
-      this.controlBoothObj.fault = { count: 0 };
+      this.newControlBoothObj.fault = { count: 0 };
       res?.dataList?.forEach((d) => {
         this.setEventTreeObj(d);
       });
     } else {
       message.error(res?.message || '请求控制台数据失败');
     }
+    this.controlBoothObj = { ...(this.newControlBoothObj || {}) }; // 控制台数据
   };
 
   /**
@@ -610,9 +624,9 @@ Currency.prototype.destroy = function () {
   this.mqttConect = false;
   this.errorMessage = '';
   this.deptObj = {}; // 场集合
-  this.newDeptObj = {};
+  this.mqttDeptNumList = [];
+  this.newControlBoothObj = {}; // 控制台数据
   this.assetObj = {}; // 设备集合
-  this.newAssetObj = {};
   this.eventObj = {}; // 事件集合
   this.showEventObj = {}; // 事件集合
   this.statusObj = { all: {} }; // 设备状态集合

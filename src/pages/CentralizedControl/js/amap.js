@@ -66,7 +66,9 @@ export function _renderMarkerLabel(curData = {}, eObj = {}, option = {}) {
 ${eventSort
   .map((e) => {
     const eventSlide = (asset?.eventObj && asset?.eventObj[e]) || null,
-      activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
+      activeEvent = !curData
+        ? true
+        : (option?.showEvent && option?.showEvent[`${e}${curData?.thirdClass || ''}`]) || null;
     if (!eventSlide?.length || !activeEvent) return '';
     return `<div key=${e} style='background: ${MARKER_LABEL_ICON[e]?.bg}' class=${
       styles.mcl_slide
@@ -102,7 +104,8 @@ ${
 <div class=${styles.mci_top_event}>
 ${Object.keys(MARKER_INFO_EVENT_LIST || {})
   .map((e) => {
-    const activeEvent = (option?.showEvent && option?.showEvent[e]) || null;
+    const activeEvent =
+      (option?.showEvent && option?.showEvent[`${e}${asset?.thirdClass || ''}`]) || null;
     if (!asset?.eventObj[e]?.length || !activeEvent) return '';
     return `<div class=${styles.mte_slide} key=${e}>
 <div class=${styles.mte_slide_type}><span class=${styles.mst_event} style="background: ${
@@ -159,6 +162,7 @@ export function _renderPolymerizationContent(context, option = {}) {
     if (!curData?.isActive) isOpacityCount += 1;
 
     _.map(eventKeys, (e) => {
+      if (!option?.showEvent?.[`${e}${curData?.thirdClass}`]) return;
       if (eventCount[e]) {
         eventCount[e] = [].concat(eventCount[e], curData?.eventObj[e] || []);
       } else {

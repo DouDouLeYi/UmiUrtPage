@@ -63,7 +63,7 @@ class AMapPage extends React.Component {
     emitter.on('overViewMapData', this._getOverViewData);
     this.timer = setTimeout(async () => {
       await this.getDeptDatas();
-      this.VisualMapRef?.current?.upDataPolymerization(this.state.subComponents.polymerization);
+      // this.VisualMapRef?.current?.upDataPolymerization(this.state.subComponents.polymerization);
     });
   }
 
@@ -119,12 +119,16 @@ class AMapPage extends React.Component {
           isLimitRun
         ) {
           markersAttribute.option.showEvent[
-            currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value
+            `${currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value}${
+              !isLimitRun ? currency?.activeControlInfo[c?.key]?.value || '' : ''
+            }`
           ] = {
             ...c,
           };
           polymerization.option.showEvent[
-            currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value
+            `${currency?.activeControlInfo[isLimitRun ? c?.key : c?.parentId]?.value}${
+              !isLimitRun ? currency?.activeControlInfo[c?.key]?.value || '' : ''
+            }`
           ] = {
             ...c,
           };

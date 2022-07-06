@@ -165,14 +165,9 @@ const ControlBooth = (props) => {
   });
 
   const getDeptDataControlBooth = () => {
-    let controlBoothObj = _.cloneDeep(state?.controlBoothObj);
-    Object.keys(currency?.controlBoothObj || {})?.forEach((k) => {
-      const obj = currency?.controlBoothObj[k] || {};
-      controlBoothObj[k].count = obj?.count || 0;
-    });
-    if (JSON.stringify(controlBoothObj) === JSON.stringify(state?.controlBoothObj)) return;
+    if (_.isEqual(currency?.controlBoothObj, state?.controlBoothObj)) return;
     setState({
-      controlBoothObj,
+      controlBoothObj: { ...(currency?.controlBoothObj || {}) },
     });
   };
 
@@ -231,7 +226,7 @@ const ControlBooth = (props) => {
       if (currency?.activeControlInfo[id]) {
         currency.setActiveControlInfo({ key: id }, true);
       } else {
-        if (checkOp) {
+        if (checkOp === 'single') {
           Object.values(currency?.activeControlInfo || {})?.forEach((a) => {
             if (a?.parentId === parentId) currency.setActiveControlInfo({ key: a?.key }, true);
           });
@@ -264,9 +259,22 @@ const ControlBooth = (props) => {
       Object.values(controlBoothObj || {})?.forEach((c) => {
         if (deptMenuTreeBodyList?.length && c?.parentId === obj?.id) {
           // 点击的有子集的时候，恢复子集的默认值
-          if (obj?.defaultClick) controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
-          else controlBoothObj[c?.id].defaultClick = false;
-          currency.setActiveControlInfo({ key: c?.id }, true);
+          if (obj?.defaultClick) {
+            controlBoothObj[c?.id] = currency?.controlBoothObj[c?.id] || {};
+            currency.setActiveControlInfo({
+              key: c?.id || 0,
+              value: c?.label || '',
+              unitName: c?.unitName || '',
+              parentId: c?.parentId || 0,
+              leftIcon: c?.leftIcon || '',
+              defaultValue: c?.defaultValue || 0,
+              deptMenuTreeBodyList: c?.deptMenuTreeBodyList || [],
+              groupCode: c?.groupCode || '',
+            });
+          } else {
+            controlBoothObj[c?.id].defaultClick = false;
+            currency.setActiveControlInfo({ key: c?.id }, true);
+          }
         } else if (
           !deptMenuTreeBodyList?.length &&
           checkOp === 'single' &&
