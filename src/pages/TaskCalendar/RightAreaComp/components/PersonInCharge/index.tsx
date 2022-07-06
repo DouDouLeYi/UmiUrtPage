@@ -10,7 +10,7 @@ import TRDefault from '#/components/TRTheme/TRDefault';
 import { HttpCode } from '#/utils/contacts';
 import { getPersonInChargeApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
-import { serverUrl } from '@/utils/getServerUrl';
+import { serverUrl } from '@/utils/utils';
 import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
