@@ -1,5 +1,5 @@
 import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';

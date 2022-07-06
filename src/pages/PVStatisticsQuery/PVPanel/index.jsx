@@ -6,6 +6,7 @@ import { Button } from 'antd';
 import Table from './Table';
 import Chart from './Chart';
 import { getDataStatisticsColumns, getHistoricalDataColumns } from './helper';
+import Tabs from '../components/Tabs';
 import styles from './index.less';
 
 const PVPanel = (props) => {
@@ -58,22 +59,12 @@ const PVPanel = (props) => {
     if (options.length > 1) {
       return (
         <div className={styles.rightHeader}>
-          <span className={styles.tabs}>
-            {options.map((item) => {
-              return (
-                <div
-                  key={item.value}
-                  className={cls({
-                    [styles.tabItem]: true,
-                    [styles.checked]: item.value === state?.currentTab?.value,
-                  })}
-                  onClick={() => onChange(item)}
-                >
-                  {item.label}
-                </div>
-              );
-            })}
-          </span>
+          <Tabs
+            options={options}
+            style={{ width: 315 }}
+            currentTab={state.currentTab}
+            onChange={onChange}
+          />
           {state?.currentTab?.isExport ? <ExportButton /> : null}
         </div>
       );

@@ -1,6 +1,5 @@
 import React from 'react';
 import cls from 'classnames';
-import styles from './index.less';
 import { Button, DatePicker, Space, message, Tooltip } from 'antd';
 import templateAlert from '@/pages/PVStatisticsQuery/FilterSlider/TemplateAlert';
 import { useTRState } from '#/utils/trHooks';
@@ -15,6 +14,7 @@ import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import { uniqueId } from 'lodash';
 import Tree from './Tree';
+import styles from './index.less';
 
 export default function FilterSlider(props) {
   const {
@@ -186,11 +186,7 @@ export default function FilterSlider(props) {
             );
           }
           if (m.type === 'tree') {
-            return (
-              <div className={styles.tree} key={uniqueId()}>
-                <Tree {...props} />
-              </div>
-            );
+            return <Tree {...props} key={uniqueId()} />;
           }
           return null;
         })}

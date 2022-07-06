@@ -147,6 +147,35 @@ export async function getTreeData(params) {
   });
 }
 
+export async function getDevices(params) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        message: '请求正常',
+        dataList: [
+          {
+            title: '风机',
+            code: 'fan',
+          },
+          {
+            title: '逆变器',
+            code: 'nibianqi',
+          },
+          {
+            title: '汇流箱',
+            code: 'huiliuxiang',
+          },
+          {
+            title: '汇流箱认可理解他考入了今天看了人家连空调接口人推荐了困扰今天利润表',
+            code: 'sdsfsgf',
+          },
+        ],
+        statusCode: '1000',
+      });
+    }, 2000);
+  });
+}
+
 export async function saveTemplate(params) {
   return new Promise((resolve) => {
     setTimeout(() => {
