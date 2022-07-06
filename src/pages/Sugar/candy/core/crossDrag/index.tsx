@@ -162,7 +162,9 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         //@ts-ignore
         if ([OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(currentDrag.memberType)) {
-          if (['PRIMITIVES', 'UNIT'].includes(config?.operationType ?? '') && !fileTempData?.code) {
+          if (
+            [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(config?.operationType ?? '')
+          ) {
             resolveCandyDrop(currentDrag, e, offsetX, offsetY);
           } else {
             resolveUnitDrop(currentDrag, e, offsetX, offsetY);
