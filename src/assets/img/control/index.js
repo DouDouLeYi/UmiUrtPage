@@ -41,6 +41,7 @@ import all_in_onemachine from './all_in_onemachine.png';
 import jf_logo from './jf_logo.png';
 import energy_search from './energy_search.png';
 import icon_solid_select from './icon_solid_select.png';
+import icon_phone from './icon-phone.png';
 
 export const ImageRes = {
   more_right, // 右箭头
@@ -86,4 +87,5 @@ export const ImageRes = {
   jf_logo, // 公司logo
   energy_search, // 公司logo
   icon_solid_select, //向下三角
+  icon_phone, //手机图标
 };

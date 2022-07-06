@@ -95,6 +95,11 @@ export default [
         title: '封装单元',
         component: '@/pages/Sugar/candyPackage',
       },
+      {
+        path: '/TaskCalendar',
+        component: '@/pages/TaskCalendar',
+        title: '任务日历',
+      }, // 任务日历
 
       { path: '/404', component: './404' },
     ],
