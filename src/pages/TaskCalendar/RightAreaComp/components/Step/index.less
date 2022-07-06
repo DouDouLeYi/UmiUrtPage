@@ -27,16 +27,11 @@
         display: none;
       }
     }
-    .step_item[data-task-point='no_data'] {
-      .common();
-    }
-    // 状态未达点状态style
-    [data-task-point='true'],
-    [data-task-point='no_data'] {
-      & ~ .step_line {
+    [data-task-point='false'] {
+      &.step_line {
         border-color: #4e5154;
       }
-      & ~ .step_item {
+      &.step_item {
         .common();
       }
     }
