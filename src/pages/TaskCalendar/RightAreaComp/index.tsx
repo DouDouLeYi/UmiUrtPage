@@ -11,7 +11,7 @@ import DelTask from './components/DelTask';
 // @ts-ignore
 import { HttpCode } from '#/utils/contacts';
 import { getTaskListApi } from '../service.jsx';
-import { hasbuttonPermissions } from '@/utils/buttonPermissions';
+import { hasbuttonPermissions } from '@/utils/utils';
 import { TYPE_COLOR, COLUMNS_DATA } from './helper';
 import { onHandleFilter } from '../helper';
 import type { RecordType, clickInfoType } from './helper';

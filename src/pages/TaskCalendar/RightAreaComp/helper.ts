@@ -93,7 +93,7 @@ export const COLUMNS_DATA: {
   {
     name: '日期',
     code: 'createAtTime',
-    align: 'center',
+    align: 'left',
   },
   {
     name: '区域',
