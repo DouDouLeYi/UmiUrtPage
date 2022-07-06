@@ -65,9 +65,10 @@ class ModSingel extends Component {
   };
 
   _flotationRender = (slide) => {
-    let eventPerson = slide?.eventObj?.fault
-      ? currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]]
-      : {}; //处理人
+    let eventPerson = {};
+    if (slide?.eventObj?.fault?.length) {
+      eventPerson = currency?.eventObj[slide?.eventObj?.fault[slide?.eventObj?.fault?.length - 1]];
+    }
     if (!slide?.assetNum) return;
     return (
       <div className={styles.martFloat}>
