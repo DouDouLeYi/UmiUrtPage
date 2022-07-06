@@ -98,17 +98,20 @@ export function getHistoricalDataColumns() {
   ];
 }
 
-export function getOptions(height) {
+export function getOptions() {
   return {
     grid: {
       containLabel: true,
       left: 0,
       right: 0,
-      top: '10%',
-      bottom: '5%',
+      top: 10,
+      bottom: 90,
     },
     legend: {
-      top: 'bottom',
+      bottom: 10,
+      textStyle: {
+        color: '#A7A8A9',
+      },
     },
     splitLine: {
       show: true,
@@ -154,7 +157,7 @@ export function getOptions(height) {
         throttle: 300,
         filterMode: 'empty',
         height: 20,
-        top: height ? height - 24 : 'bottom',
+        bottom: 50,
       },
     ],
     yAxis: [
@@ -193,7 +196,7 @@ export function getOptions(height) {
     ],
     tooltip: {
       trigger: 'axis',
-      backgroundColor: 'rgba(0,0,0,0.4)',
+      backgroundColor: 'rgba(0,0,0,0.8)',
       confine: true,
       axisPointer: {
         type: 'line',
@@ -205,6 +208,9 @@ export function getOptions(height) {
       },
       borderWidth: 0,
       padding: 10,
+      textStyle: {
+        color: '#CED0D3',
+      },
     },
     series: [
       {
@@ -218,7 +224,6 @@ export function getOptions(height) {
             borderWidth: 2.5,
           },
         },
-        smooth: true,
         type: 'line',
         showSymbol: false,
         name: '理论功率',
@@ -770,7 +775,6 @@ export function getOptions(height) {
             borderWidth: 2.5,
           },
         },
-        smooth: true,
         type: 'line',
         showSymbol: false,
         name: '实际功率',
@@ -1322,7 +1326,6 @@ export function getOptions(height) {
             borderWidth: 2.5,
           },
         },
-        smooth: true,
         type: 'line',
         showSymbol: false,
         name: '风速',
@@ -1874,7 +1877,6 @@ export function getOptions(height) {
             borderWidth: 2.5,
           },
         },
-        smooth: true,
         type: 'line',
         showSymbol: false,
         name: 'AGC',

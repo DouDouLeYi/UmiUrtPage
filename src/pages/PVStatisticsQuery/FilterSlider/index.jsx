@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import cls from 'classnames';
 import { Button, DatePicker, Space, message, Tooltip } from 'antd';
 import templateAlert from '@/pages/PVStatisticsQuery/FilterSlider/TemplateAlert';
@@ -33,7 +33,7 @@ export default function FilterSlider(props) {
     setState({ collapsed });
     onChangeCollapse(collapsed);
   };
-  const onChangeRadio = (value, title, sourceTag, type) => {
+  const onChangeRadio = (value, title, sourceTag) => {
     onChangeFilter({ ...filterObj, [sourceTag]: value, [`${sourceTag}Desc`]: title });
   };
   const onTimeChange = (dates) => {
@@ -79,45 +79,10 @@ export default function FilterSlider(props) {
       }
     }
   };
-  const renderContent = () => {
-    if (!state.collapsed) {
-      const array = reinforce?.array.filter((n) => n.showCollapsed) ?? [];
-      return (
-        <React.Fragment>
-          <div className={styles.menu_button} onClick={onChangeCollapsed}>
-            <MenuUnfoldOutlined style={{ fontSize: '17px' }} />
-          </div>
-          <div className={styles.line} style={{ marginBottom: 38 }} />
-          {array.map((n, index) => {
-            return (
-              <div key={`side${index}`} className={styles.menu_item}>
-                <Tooltip
-                  getPopupContainer={(triggerNode) =>
-                    triggerNode.parentElement?.parentElement?.parentElement
-                  }
-                  placement="right"
-                  title={
-                    <div className={styles.tooltipTitle}>
-                      <div className={styles.item}>
-                        <div className={styles.title}>
-                          <img src={n.icon} />
-                          <span>{n.text}</span>
-                        </div>
-                        <div className={styles.value}>{filterObj[`${n.sourceTag}Desc`] || '-'}</div>
-                      </div>
-                    </div>
-                  }
-                >
-                  <img src={n.s_icon} />
-                </Tooltip>
-              </div>
-            );
-          })}
-        </React.Fragment>
-      );
-    }
+
+  const renderByConfig = useMemo(() => {
     return (
-      <React.Fragment>
+      <>
         <div className={styles.header}>
           <div className={styles.header_title}>{reinforce.title ?? ''}</div>
           <div className={styles.menu_button} onClick={onChangeCollapsed}>
@@ -186,13 +151,67 @@ export default function FilterSlider(props) {
             );
           }
           if (m.type === 'tree') {
-            return <Tree {...props} key={uniqueId()} />;
+            return <Tree {...props} {...m} key={uniqueId()} />;
           }
           return null;
         })}
-      </React.Fragment>
+      </>
     );
-  };
+  }, []);
+
+  const renderContent = useMemo(() => {
+    const array = reinforce?.array.filter((n) => n.showCollapsed) ?? [];
+    return (
+      <>
+        <div
+          className={cls({
+            [styles.hide]: state.collapsed,
+            [styles.show]: !state.collapsed,
+          })}
+        >
+          <div className={styles.menu_button} onClick={onChangeCollapsed}>
+            <MenuUnfoldOutlined style={{ fontSize: '17px' }} />
+          </div>
+          <div className={styles.line} style={{ marginBottom: 38 }} />
+          {array.map((n, index) => {
+            return (
+              <div key={`side${index}`} className={styles.menu_item}>
+                <Tooltip
+                  getPopupContainer={(triggerNode) =>
+                    triggerNode.parentElement?.parentElement?.parentElement
+                  }
+                  placement="right"
+                  title={
+                    <div className={styles.tooltipTitle}>
+                      <div className={styles.item}>
+                        <div className={styles.title}>
+                          <img src={n.icon} />
+                          <span>{n.text}</span>
+                        </div>
+                        <div className={styles.value}>{filterObj[`${n.sourceTag}Desc`] || '-'}</div>
+                      </div>
+                    </div>
+                  }
+                >
+                  <img src={n.s_icon} />
+                </Tooltip>
+              </div>
+            );
+          })}
+        </div>
+
+        <div
+          style={{ height: '100%' }}
+          className={cls({
+            [styles.hide]: !state.collapsed,
+            [styles.show]: state.collapsed,
+          })}
+        >
+          {renderByConfig}
+        </div>
+      </>
+    );
+  }, [state.collapsed]);
 
   return (
     <div
@@ -201,7 +220,7 @@ export default function FilterSlider(props) {
         [styles.slider_fold]: !state.collapsed,
       })}
     >
-      {renderContent()}
+      {renderContent}
       {state.collapsed ? (
         <>
           <div className={styles.line} style={{ marginBottom: 0 }} />

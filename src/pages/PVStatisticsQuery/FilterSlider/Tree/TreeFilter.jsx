@@ -1,28 +1,43 @@
-import React from 'react';
+import React, { useRef, useMemo, useEffect } from 'react';
 import { SearchOutlined } from '#/utils/antdIcons';
 import { Tree, Input, Button, Spin } from 'antd';
 import cls from 'classnames';
 import { useTRState } from '#/utils/trHooks';
 import { getTreeData } from '@/services/pVStatisticsQuery';
-import { useEffect } from 'react';
 import { HttpCode } from '#/utils/contacts';
 import Tabs from '../../components/Tabs';
-import styles from './index.less';
 import { useSize } from 'ahooks';
-import { useRef } from 'react';
+import { debounce } from 'lodash';
+import styles from './index.less';
 
-export default function TreeFilter({ className, tabs, showOkBtn, onTreeFilterOk, menuCode }) {
+export default function TreeFilter({
+  onChangeFilter,
+  treeItemKey,
+  sourceTag,
+  className,
+  tabs,
+  showOkBtn,
+  onTreeFilterOk,
+  menuCode,
+}) {
   const [state, setState] = useTRState({
     loading: false,
     treeData: [],
     errorMessage: '',
-    expandedKeys: [],
+    checkedKeysValue: [],
     currentTab: tabs?.[0],
+    searchText: '',
   });
   const innerTree = useRef(null);
   const size = useSize(innerTree.current);
 
-  const onSearch = (value) => {};
+  const onSearch = useMemo(
+    () =>
+      debounce(() => {
+        onFetch({ searchText: state.searchText, currentTab: state.currentTab });
+      }),
+    [],
+  );
 
   const onOk = () => {
     onTreeFilterOk?.();
@@ -51,6 +66,14 @@ export default function TreeFilter({ className, tabs, showOkBtn, onTreeFilterOk,
     setState({
       currentTab: itemTab,
     });
+    onFetch({ currentTab: itemTab, searchText: state.searchText });
+  };
+
+  const onCheck = (checkedKeysValue) => {
+    setState({ checkedKeysValue });
+    const newData = { [sourceTag]: {} };
+    newData[sourceTag][treeItemKey] = checkedKeysValue;
+    onChangeFilter?.({ ...newData });
   };
 
   useEffect(() => {
@@ -61,9 +84,12 @@ export default function TreeFilter({ className, tabs, showOkBtn, onTreeFilterOk,
     <div className={cls(className, styles.treeFilter)}>
       <Input
         placeholder="请输入关键字"
-        onSearch={onSearch}
+        value={state.searchText}
+        onChange={(e) => {
+          setState({ searchText: e.target.value });
+        }}
         className={styles.search}
-        suffix={<SearchOutlined />}
+        suffix={<SearchOutlined style={{ cursor: 'pointer' }} onClick={onSearch} />}
       />
       {tabs?.length && (
         <Tabs
@@ -77,11 +103,26 @@ export default function TreeFilter({ className, tabs, showOkBtn, onTreeFilterOk,
         {state.loading ? (
           <Spin className={styles.loading} />
         ) : (
-          <Tree blockNode checkable height={size?.height} treeData={state.treeData} />
+          <Tree
+            checkable
+            blockNode
+            selectable={false}
+            height={size?.height}
+            treeData={state.treeData}
+            onCheck={onCheck}
+            // titleRender={nodeData => <Typography.Text
+            //   // style={{ width: isTreeFilterOk ? 100 : 290 }}
+            //   ellipsis={{ tooltip: nodeData.title }}
+            // >
+            //   {nodeData.title}
+            // </Typography.Text>}
+          />
         )}
       </div>
       <div className={styles.footer}>
-        <div className={styles.text}>已选2/共900</div>
+        <div className={styles.text}>
+          已选{state.checkedKeysValue?.length}/共{state.treeData?.length}
+        </div>
         {showOkBtn && (
           <Button ghost type="primary" onClick={onOk}>
             确定

@@ -196,3 +196,35 @@
     }
   }
 }
+
+.hide {
+  animation: slideOut 0.02s linear forwards;
+}
+
+.show {
+  animation: slideIn 0.1s linear both;
+}
+
+@keyframes slideIn {
+  from {
+    display: none;
+    height: 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    display: none;
+    height: 0;
+    transform: scaleX(0);
+  }
+}

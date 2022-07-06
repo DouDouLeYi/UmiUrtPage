@@ -11,7 +11,11 @@
     margin-bottom: 15px;
 
     .title {
+      display: flex;
       cursor: pointer;
+
+      // .icon {
+      // }
 
       .text {
         margin-left: 6px;
@@ -60,6 +64,10 @@
   padding: 15px 15px 40px;
   transition: all 0.1s;
 
+  &.isTreeFilterOk {
+    width: 50%;
+  }
+
   .search {
     width: 100%;
     margin-bottom: 13px;
@@ -74,12 +82,6 @@
     height: 100%;
     margin-bottom: 13px !important;
     margin-left: -10px !important;
-
-    :global {
-      .ant-tree-title {
-        white-space: nowrap;
-      }
-    }
   }
 
   .footer {

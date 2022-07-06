@@ -143,7 +143,7 @@ export async function getTreeData(params) {
         dataList: treeData,
         statusCode: '1000',
       });
-    }, 2000);
+    }, 800);
   });
 }
 
