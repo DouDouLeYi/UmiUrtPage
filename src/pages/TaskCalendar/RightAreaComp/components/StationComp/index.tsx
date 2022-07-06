@@ -27,6 +27,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       setErrMsg(undefined);
     });
     const res = await getStationTaskApi({ farmId: clickInfo.row.farmId });
+    setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       const data = _.groupBy(res?.data ?? [], (o) => o.taskType);
       setEchartData(data);
@@ -34,7 +35,6 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     } else {
       setErrMsg(res?.message || '请求失败');
     }
-    setLoading(false);
   };
   const renderContent = () => {
     if (loading) {
@@ -60,16 +60,16 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
     return (
       <>
-        <div className={styles.weather}>
+        {/* <div className={styles.weather}>
           <div className={styles.region}>北京</div>
-          {/* <div className={styles.right_area}>
+          <div className={styles.right_area}>
             {weather.map((item) => (
               <div key={item.date}>
                 <div style={{ color: '#959799' }}>{item.date}</div>
               </div>
             ))}
-          </div> */}
-        </div>
+          </div>
+        </div> */}
         <DetailChart echartData={echartData} formatterType={'regionName'} />
       </>
     );

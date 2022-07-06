@@ -36,6 +36,7 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       setErrMsg(undefined);
     });
     const res = await getPersonInChargeApi({ userId: clickInfo.row.operatorId });
+    setLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setUserInfo(res?.data?.userInfo ?? {});
       const data = _.groupBy(res?.data?.echartsData ?? [], (o) => o.taskType);
@@ -43,7 +44,6 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     } else {
       setErrMsg(res?.message || '请求失败');
     }
-    setLoading(false);
   };
   const renderContent = () => {
     if (loading) {
@@ -81,15 +81,23 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
               }`}
             />
             <div style={{ fontSize: '0.18rem', marginLeft: '15px' }}>{clickInfo?.title}</div>
-            <div className={styles.title_region}>
-              {userInfo?.regionName?.split(',').map((item, index) => (
-                <span key={item} className={index > 0 && styles.title_region_one}>
-                  {item || ''}
-                </span>
-              ))}
-            </div>
-            <div className={styles.title_word}>{userInfo?.position || ''}</div>
-            <div className={styles.title_tel}>{userInfo?.phoneNum}</div>
+            {userInfo?.regionName ? (
+              <div className={styles.title_region}>
+                {userInfo?.regionName?.split(',').map((item, index) => (
+                  <span key={item} className={index > 0 && styles.title_region_one}>
+                    {item || ''}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              ''
+            )}
+            {userInfo?.position ? (
+              <div className={styles.title_word}>{userInfo?.position || ''}</div>
+            ) : (
+              ''
+            )}
+            {userInfo?.phoneNum ? <div className={styles.title_tel}>{userInfo?.phoneNum}</div> : ''}
             {/* <div className={styles.last_login}>
               上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
             </div> */}

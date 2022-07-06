@@ -122,6 +122,9 @@ export const getOption = (echartsData, type, showPerson) => {
     },
     xAxis: {
       data: xAxisData,
+      axisTick: {
+        interval: 0,
+      },
     },
     yAxis: {
       min: 0,
@@ -156,7 +159,7 @@ export const getOption = (echartsData, type, showPerson) => {
             ? `<div style="display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">负责人</div> <div style="width:70%;padding-left:5px;color:white">${
                 parmars.data.oneTask.completePerson || '--'
               }</div></div>`
-            : ''
+            : `<div style="display:flex;align-items:center;"><div style="color:#A7A8A9;width:30%;text-align:left;">任务状态</div> <div style="width:70%;padding-left:5px;color:white">已完成</div></div>`
         }
       </div>`;
         return text;
