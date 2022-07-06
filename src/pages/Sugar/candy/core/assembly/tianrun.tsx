@@ -252,7 +252,7 @@ export default [
                 rules: [{ required: true, message: '数据必须' }],
               },
             },
-            ...commonAttr,
+            ...commonAttr(),
             {
               name: '默认值',
               code: 'defaultValue',
@@ -445,7 +445,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -627,7 +627,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -821,7 +821,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -993,7 +993,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -1038,7 +1038,7 @@ export default [
             hidden: true,
           },
         },
-        ...commonAttr,
+        ...commonAttr(),
         {
           name: '默认值',
           code: 'defaultValue',
@@ -1091,7 +1091,7 @@ export default [
         defaultValue: '0',
       },
       attributeList: [
-        ...commonAttr,
+        ...commonAttr(),
         {
           name: '默认值',
           code: 'defaultValue',
@@ -1138,7 +1138,7 @@ export default [
         null: { icon: null, iconFamily: 'schemaform' },
       },
       attributeList: [
-        ...commonAttr,
+        ...commonAttr(),
         {
           name: '完成进度',
           label: '完成进度',

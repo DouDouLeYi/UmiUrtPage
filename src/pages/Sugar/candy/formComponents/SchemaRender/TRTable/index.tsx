@@ -252,8 +252,17 @@ const TRTable = (props: PropsType) => {
         // @ts-ignore
         return <TRColor size="small" placeholder={`请选择${name}`} {...column} />;
       case 'select':
-        // @ts-ignore
-        return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
+        return (
+          // @ts-ignore
+          <TRSelect
+            size="small"
+            placeholder={`请选择${name}`}
+            {...column}
+            form={props.form}
+            field={field}
+            modalId={props.id}
+          />
+        );
       case 'text':
         // @ts-ignore
         return <TRText size="small" {...column} />;

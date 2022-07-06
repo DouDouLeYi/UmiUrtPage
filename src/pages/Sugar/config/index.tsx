@@ -160,8 +160,8 @@ export class UserConfig {
         ...(this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions),
         ...(initTopologyOpts ?? {}),
       });
+      this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
       if (this.context === 'edit') {
-        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
         this.topology.beforeRemovePens = async (pens: Pen[]) => {
           if (this.isImport) {
             return true;
@@ -202,8 +202,8 @@ export class UserConfig {
   onDestroyTopology() {
     this.topology?.clear();
     this.topology?.destroy();
+    this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     if (this.context === 'edit') {
-      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     }
     this.onClearTopology();
     this.topology = null;
@@ -315,6 +315,7 @@ export class UserConfig {
         this.onContextmenu();
         break;
       case 'click':
+        this.context === 'preview' && this.onLedger();
         this.onHasPens();
         this.onClick();
         break;
@@ -342,6 +343,13 @@ export class UserConfig {
       default:
         break;
     }
+  };
+  onLedger = () => {
+    // const pen = this.getTopology()?.store?.active?.[0] ?? {};
+    //@ts-ignore
+    // if (pen?.data?.isLedger) {
+    //   tAlert.show('删除组件会把相关分图内容删除,是否继续?');
+    // }
   };
   onHasPens = () => {
     clearTimeout(this.addTimer);

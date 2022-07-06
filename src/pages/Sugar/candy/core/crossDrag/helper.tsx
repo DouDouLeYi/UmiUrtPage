@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { config } from '@/pages/Sugar/helper';
+import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
 
 const titleConf = {
   text: '',
@@ -570,55 +571,10 @@ const drapunitTabs = (pens = []) => [
             pens: pens,
           },
           columns: [
-            {
-              type: _.isEmpty(config.tianrunObj.deviceId) ? 'input' : 'select',
-              label: '设备',
-              name: '设备',
-              id: 'deviceId',
-              code: 'deviceId',
-              defaultValue: true,
-              otherAttribute: {
-                placeholder: '关联设备',
-                rules: [{ required: true, message: '请选择关联设备' }],
-                noColon: true,
-                emitId: 'drap-unit-18746',
-                showSearch: true,
-                overload: true, // 加载过度
-              },
-              optionsField: {
-                cLabel: 'assetname',
-                cValue: 'assetnum',
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'deviceId',
-              },
-              width: 100,
-            },
-            {
-              type: _.isEmpty(config.tianrunObj.tagName) ? 'input' : 'select',
-              label: '测点',
-              name: '测点',
-              id: 'tagName',
-              code: 'tagName',
-              defaultValue: true,
-              otherAttribute: {
-                rules: [{ required: true, message: '请选择测点' }],
-                noColon: true,
-                emitId: 'drap-unit-18746',
-                showSearch: true,
-                overload: true, // 加载过度
-              },
-              optionsField: {
-                cLabel: 'tagDesc',
-                cValue: 'tag',
-              },
-              response: {
-                getGlobal: true,
-                dicUrl: 'tagName',
-              },
-              width: 100,
-            },
+            ...commonAttr(
+              { name: '设备', placeholder: '请选择设备' },
+              { name: '测点', placeholder: '请选择测点' },
+            ),
           ],
         },
       ],
