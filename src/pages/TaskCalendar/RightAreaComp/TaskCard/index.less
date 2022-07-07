@@ -64,16 +64,22 @@
       justify-content: space-between;
       width: 100%;
       height: 65px;
-      margin-bottom: 15px;
-      padding: 13px;
+      margin-bottom: 0.15rem;
+      padding: 0.06rem 0.25rem 0.03rem 0.14rem;
+      overflow-x: auto;
+      overflow-y: hidden;
       border: 1px solid #4e5154;
       border-radius: 5px;
+      &::-webkit-scrollbar {
+        height: 5px;
+      }
       .region {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 83px;
+        min-width: 83px;
         height: 38px;
+        margin-right: 0.5rem;
         color: white;
         font-size: 12px;
         background-color: rgba(167, 168, 169, 0.2);
@@ -84,9 +90,17 @@
         align-items: center;
         justify-content: space-between;
         &_item {
-          margin-right: 64px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-right: 0.64rem;
           &:last-child {
             margin-right: 0;
+          }
+          .temp {
+            color: #ced0d3;
+            font-weight: 400;
+            font-size: 0.12rem;
           }
         }
       }
