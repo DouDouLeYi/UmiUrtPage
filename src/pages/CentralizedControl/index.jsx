@@ -76,25 +76,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       },
     );
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
-      const { selectDeptObj } = this.state;
-      let params = {
-        deptNumList: Object.keys(selectDeptObj || {}),
-        currentPage: 1,
-        size: 1000000,
-      };
-      let res = await getDeptHeaderAlertData(params);
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        let alertObj = {},
-          alertIds = [];
-        _.forEach(res?.alertInfoBodyList || {}, (s) => {
-          alertObj[s?.id] = { ...(s || {}) };
-          alertIds.push(s?.id);
-        });
-        this.setState({
-          alertObj,
-          alertIds,
-        });
-      }
+      this.mqttConnectGetAlert();
       this.initData(true);
       this.childComRef?.current?.subscribeReconnectFun &&
         this.childComRef?.current?.subscribeReconnectFun();
@@ -110,6 +92,28 @@ class CentralizedControl extends TCentralizedControlBasePage {
     emitter.on('visualMapData', this._getMainVisualMapData);
     mqttCentre.end();
   }
+
+  mqttConnectGetAlert = async () => {
+    const { selectDeptObj } = this.state;
+    let params = {
+      deptNumList: Object.keys(selectDeptObj || {}),
+      currentPage: 1,
+      size: 1000000,
+    };
+    let res = await getDeptHeaderAlertData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      let alertObj = {},
+        alertIds = [];
+      _.forEach(res?.alertInfoBodyList || {}, (s) => {
+        alertObj[s?.id] = { ...(s || {}) };
+        alertIds.push(s?.id);
+      });
+      this.setState({
+        alertObj,
+        alertIds,
+      });
+    }
+  };
 
   monitorMqttChange = () => {
     clearMqtt({ list: this.MQTTList, prefix: this.prefix });

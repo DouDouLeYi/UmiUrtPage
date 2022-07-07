@@ -105,6 +105,7 @@ class Photovoltaic extends React.Component {
 
   subscribeReconnectFun = (obj = {}) => {
     if (!Object.keys(obj)?.length) return;
+    cache.clearAll();
     this.currentPage = 1;
     this.setState({
       deptNumList: obj?.deptShowNumList || [],
