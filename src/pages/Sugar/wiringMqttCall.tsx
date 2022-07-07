@@ -1,14 +1,15 @@
 import type { IPensSlideProps } from '@/pages/Sugar/helper';
 import { ICON_COLOR_ENUM, ICON_ENUM } from '@/pages/Sugar/helper';
+import _ from 'lodash';
 
 export default function (canvas, data, relationObj, type) {
   switch (type) {
     case 'render':
       data.forEach((item: IPensSlideProps) => {
-        const pen = canvas.findOne(relationObj[item.id]);
-        if (pen) {
+        const pens = canvas.find(relationObj[item.id] ?? []);
+        pens.forEach((pen) => {
           onHandlePen(canvas, pen, item);
-        }
+        });
       });
       break;
     case 'renderAll':
@@ -21,7 +22,11 @@ export default function (canvas, data, relationObj, type) {
       const pens = canvas?.store?.data?.pens ?? [];
       pens?.forEach((pen: IPensSlideProps) => {
         const relId = `${pen?.data?.deviceId ?? ''}${pen?.data?.tagName ?? ''}`;
-        relationObj[relId] = pen.id;
+        if (relationObj[relId]) {
+          relationObj[relId] = _.uniq([...relationObj[relId], pen.id]);
+        } else {
+          relationObj[relId] = [pen.id];
+        }
         onHandlePen(canvas, pen, dataObj[relId]);
       });
       break;
