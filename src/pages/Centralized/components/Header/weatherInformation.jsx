@@ -1,10 +1,10 @@
 import React, { useEffect, useState, Fragment, memo } from 'react';
-import weatherIcon from './weather/data';
 import { HttpCode } from '#/utils/contacts';
 import { useInterval } from 'ahooks';
 import { getBackstageWeather } from '@/services/weather';
 import styles from './style.less';
 import PropTypes from 'prop-types';
+import WeatherIcon from '#/components/WeatherIcon';
 
 function Weatherinformation({ stationInf = null, weatherInfo = null }) {
   const [weatherData, setWeatherData] = useState(null);
@@ -45,9 +45,9 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
       </div>
       {weatherData !== null ? (
         <div className={styles.weather_wrap}>
-          <img src={weatherIcon[`Icon${weatherData.cond_code}`]} />
-          <p>{weatherData.cond_txt}</p>
-          <span style={{ marginLeft: '6px' }}>{weatherData.tmp}°C</span>
+          <WeatherIcon style={{ fontSize: '16px' }} id={weatherData.cond_code} />
+          <span className={styles.cond_txt}>{weatherData.cond_txt}</span>
+          <span>{weatherData.tmp}°C</span>
           {/* <img src={ImageRes.more_right} /> */}
         </div>
       ) : null}
