@@ -52,7 +52,9 @@ export default function (props) {
   useEffect(() => {
     onFetch();
   }, [filterObj]);
+
   if (state.isFistLoading) return null;
+
   if (isEmptyData()) return <Placeholder />;
 
   return (

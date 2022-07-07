@@ -17,7 +17,7 @@ import timeSelected from '@/assets/img/pVStatisticsQuery/timeSelected.png';
 import shujuleixing from '@/assets/img/pVStatisticsQuery/shujuleixing.png';
 import shujuleixingSelected from '@/assets/img/pVStatisticsQuery/shujuleixingSelected.png';
 import { Spin, ConfigProvider } from 'antd';
-import { debounce } from 'lodash';
+import { cloneDeep, debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 
@@ -28,14 +28,14 @@ function PVStatisticsQuery(props) {
     initFilterData: {
       PVDataStatisticsQuery: {
         summary: 'jituan',
-        dataType: 'totalTime',
+        dateType: 'totalTime',
         startTime: moment(),
         endTime: moment().add(1, 'hours'),
       },
       PVHistoricalDataQuery: {
         dataType: 'realTime',
         dataTypeDesc: '实时',
-        dateType: 'totalTime',
+        dateType: '1hours',
         dateTypeDesc: '1小时',
         startTime: moment(),
         endTime: moment().add(1, 'hours'),
@@ -120,10 +120,10 @@ function PVStatisticsQuery(props) {
             s_icon: timeSelected,
             showCollapsed: true,
             options: [
-              { title: '1小时', value: 'totalTime' },
-              { title: '3小时', value: 'year' },
-              { title: '1天', value: 'month' },
-              { title: '3天', value: 'day' },
+              { title: '1小时', value: '1hours' },
+              { title: '3小时', value: '3hours' },
+              { title: '1天', value: '1day' },
+              { title: '3天', value: '3day' },
             ],
           },
           {
@@ -158,7 +158,7 @@ function PVStatisticsQuery(props) {
     unfold: true,
     queryLoading: false,
     errorMessage: '',
-    filterObj: staticState.initFilterData[menuCode] ?? {},
+    filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
   const onFetchData = async () => {
     setState({
@@ -203,26 +203,9 @@ function PVStatisticsQuery(props) {
     });
   };
 
-  const onSearch = async () => {
-    setState({
-      filterObj: { ...state.filterObj, flag: !(state.filterObj.flag ?? true) },
-    });
-  };
-
-  const onReset = async () => {
-    const resetData = staticState.initFilterData[menuCode] ?? {};
-    setState({
-      filterObj: resetData,
-    });
-  };
-
   const onChangeCollapse = (unfold) => {
     setState({ unfold });
   };
-
-  const onSerchDebounce = useMemo(() => debounce(onSearch), []);
-
-  const onResetDebounce = useMemo(() => debounce(onReset), []);
 
   useEffect(() => {
     onFetchData();
@@ -235,11 +218,10 @@ function PVStatisticsQuery(props) {
       <Spin spinning={state.queryLoading}>
         <div className={styles.container}>
           <FilterSlider
+            initFilterData={staticState.initFilterData[menuCode] ?? {}}
             filterObj={state.filterObj}
             onChangeFilter={onChangeFilter}
             reinforce={staticState.initFilterObj[menuCode] ?? {}}
-            onSerchDebounce={onSerchDebounce}
-            onResetDebounce={onResetDebounce}
             onChangeCollapse={onChangeCollapse}
           />
           <PVPanel

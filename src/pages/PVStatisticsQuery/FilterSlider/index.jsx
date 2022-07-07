@@ -12,21 +12,15 @@ import {
 import moment from 'moment';
 import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
-import { uniqueId } from 'lodash';
+import { isEmpty, debounce } from 'lodash';
 import Tree from './Tree';
 import styles from './index.less';
 
 export default function FilterSlider(props) {
-  const {
-    reinforce = {},
-    filterObj,
-    onChangeFilter,
-    onSerchDebounce,
-    onResetDebounce,
-    onChangeCollapse,
-  } = props;
+  const { reinforce = {}, filterObj, onChangeFilter, onChangeCollapse, initFilterData } = props;
   const [state, setState] = useTRState({
     collapsed: true,
+    filterObj: { ...filterObj },
   });
   const onChangeCollapsed = () => {
     const collapsed = !state.collapsed;
@@ -34,18 +28,22 @@ export default function FilterSlider(props) {
     onChangeCollapse(collapsed);
   };
   const onChangeRadio = (value, title, sourceTag) => {
-    onChangeFilter({ ...filterObj, [sourceTag]: value, [`${sourceTag}Desc`]: title });
+    setState({
+      filterObj: { ...state.filterObj, [sourceTag]: value, [`${sourceTag}Desc`]: title },
+    });
   };
   const onTimeChange = (dates) => {
     // TODO: 匹配选项 看是否选择为 1小时 3小时...
     if (Array.isArray(dates)) {
-      onChangeFilter({ ...filterObj, startTime: dates?.[0], endTime: dates?.[1] });
+      setState({
+        filterObj: { ...state.filterObj, startTime: dates?.[0], endTime: dates?.[1] },
+      });
     } else {
-      onChangeFilter({
+      setState({
         filterObj: {
-          ...filterObj,
+          ...state.filterObj,
           startTime: dates,
-          endTime: moment(dates).add(1, filterObj.totalTimeType),
+          endTime: moment(dates).add(1, state.filterObj.totalTimeType),
         },
       });
     }
@@ -60,7 +58,7 @@ export default function FilterSlider(props) {
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success(data.message || '使用模板成功');
         // 根据模板设置filterObj
-        onChangeFilter({
+        setFilterObj({
           ...selectedRows?.[0],
         });
       } else {
@@ -79,87 +77,89 @@ export default function FilterSlider(props) {
       }
     }
   };
+  const setFilterObj = async (filterObj) => {
+    setState({
+      filterObj: {
+        ...state.filterObj,
+        ...filterObj,
+      },
+    });
+  };
+  const onSearch = useMemo(
+    () =>
+      debounce(() => {
+        onChangeFilter(state.filterObj);
+      }),
+    [state.filterObj],
+  );
 
-  const renderByConfig = useMemo(() => {
-    return (
-      <>
-        <div className={styles.header}>
-          <div className={styles.header_title}>{reinforce.title ?? ''}</div>
-          <div className={styles.menu_button} onClick={onChangeCollapsed}>
-            <MenuFoldOutlined style={{ fontSize: '17px' }} />
+  const onReset = () => {
+    setState({ filterObj: initFilterData });
+  };
+
+  const renderTooltipContent = (n) => {
+    if (n.sourceTag === 'dataType') {
+      return (
+        <div className={styles.item}>
+          <div className={styles.title}>
+            <img src={n.icon} />
+            <span>{n.text}</span>
           </div>
+          <div className={styles.value}>{state.filterObj[`${n.sourceTag}Desc`] || '-'}</div>
         </div>
-        <div className={styles.line} style={{ marginTop: 0 }} />
-        {reinforce?.array?.map((m, index) => {
-          if (m.type === 'line') {
-            return <div key={`line${index}`} className={styles.line} />;
-          }
-          if (m.type === 'title') {
-            return (
-              <div key={m.title} className={styles.cell}>
-                <div className={styles.cell_icon_title}>
-                  <img src={m.icon} />
-                  <span>{m.text}</span>
-                </div>
+      );
+    }
+    if (n.sourceTag === 'dateType') {
+      return (
+        <>
+          <div className={styles.item}>
+            <div className={styles.title}>
+              <img src={n.icon} />
+              <span>{n.text}</span>
+            </div>
+            <div className={styles.value}>{state.filterObj[`${n.sourceTag}Desc`] || '-'}</div>
+          </div>
+          <div className={styles.item} style={{ marginTop: 5 }}>
+            <div />
+            <div className={styles.subTitle}>
+              {moment(state.filterObj.startTime).format('YYYY.MMDD HH:mm')} -{' '}
+              {moment(state.filterObj.endTime).format('YYYY.MMDD HH:mm')}
+            </div>
+          </div>
+        </>
+      );
+    }
+    if (n.sourceTag === 'deviceFilter') {
+      const keys = Object.keys(state.filterObj[n.sourceTag]);
+      return keys.map((key, index) => {
+        const item = state.filterObj?.[n.sourceTag]?.[key] || {};
+        return (
+          <>
+            <div className={styles.groupTitle}>{item.deviceName}</div>
+            <div
+              className={styles.item}
+              style={{
+                alignItems: item?.checkedNodes?.length > 1 ? 'flex-start' : 'center',
+                marginTop: 6,
+              }}
+            >
+              <div className={styles.title}>
+                <span>测点:</span>
               </div>
-            );
-          }
-          if (['select', 'dataPicker'].includes(m.type)) {
-            const currentValue = filterObj[m.sourceTag] ?? '';
-            return (
-              <React.Fragment key={m.sourceTag}>
-                <div className={styles.cell}>
-                  <div className={styles.cell_title}>
-                    {m.icon && (
-                      <img
-                        style={{ marginRight: 7, verticalAlign: 'baseline' }}
-                        src={m.icon}
-                        width={m.width || 14}
-                        height={m.height || 14}
-                      />
-                    )}
-                    <span>{m.text}</span>
-                  </div>
-                  <div className={styles.cell_right}>
-                    {m?.options?.map((n) => {
-                      return (
-                        <div
-                          className={cls({
-                            [styles.cell_right_button]: true,
-                            [styles.cell_right_button_click]: currentValue === n.value,
-                          })}
-                          key={n.value}
-                          onClick={() => {
-                            onChangeRadio(n.value, n.title, m.sourceTag, n.type);
-                          }}
-                        >
-                          {n.title}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-                {m.type === 'dataPicker' ? (
-                  <TrDatePicker
-                    startTime={filterObj.startTime}
-                    endTime={filterObj.endTime}
-                    type={filterObj.dataType}
-                    onTimeChange={onTimeChange}
-                  />
-                ) : null}
-              </React.Fragment>
-            );
-          }
-          if (m.type === 'tree') {
-            return <Tree {...props} {...m} key={uniqueId()} />;
-          }
-          return null;
-        })}
-      </>
-    );
-  }, []);
+              <div className={styles.value}>
+                {item?.checkedNodes?.map((item) => (
+                  <span>{item.title || '-'}</span>
+                ))}
+              </div>
+            </div>
+            {index !== keys.length - 1 && <div className={styles.line} />}
+          </>
+        );
+      });
+    }
+  };
 
-  const renderContent = useMemo(() => {
+  const renderContent = () => {
     const array = reinforce?.array.filter((n) => n.showCollapsed) ?? [];
     return (
       <>
@@ -173,28 +173,23 @@ export default function FilterSlider(props) {
             <MenuUnfoldOutlined style={{ fontSize: '17px' }} />
           </div>
           <div className={styles.line} style={{ marginBottom: 38 }} />
-          {array.map((n, index) => {
+          {array.map((n) => {
+            const hasVal = !isEmpty(filterObj[n.sourceTag]);
             return (
-              <div key={`side${index}`} className={styles.menu_item}>
-                <Tooltip
-                  getPopupContainer={(triggerNode) =>
-                    triggerNode.parentElement?.parentElement?.parentElement
-                  }
-                  placement="right"
-                  title={
-                    <div className={styles.tooltipTitle}>
-                      <div className={styles.item}>
-                        <div className={styles.title}>
-                          <img src={n.icon} />
-                          <span>{n.text}</span>
-                        </div>
-                        <div className={styles.value}>{filterObj[`${n.sourceTag}Desc`] || '-'}</div>
-                      </div>
-                    </div>
-                  }
-                >
-                  <img src={n.s_icon} />
-                </Tooltip>
+              <div key={n.sourceTag} className={styles.menu_item}>
+                {hasVal ? (
+                  <Tooltip
+                    getPopupContainer={(triggerNode) =>
+                      triggerNode.parentElement?.parentElement?.parentElement?.parentElement
+                    }
+                    placement="right"
+                    title={<div className={styles.tooltipTitle}>{renderTooltipContent(n)}</div>}
+                  >
+                    <img src={n.s_icon} />
+                  </Tooltip>
+                ) : (
+                  <img src={n.un_s_icon} />
+                )}
               </div>
             );
           })}
@@ -207,11 +202,90 @@ export default function FilterSlider(props) {
             [styles.show]: state.collapsed,
           })}
         >
-          {renderByConfig}
+          <div className={styles.header}>
+            <div className={styles.header_title}>{reinforce.title ?? ''}</div>
+            <div className={styles.menu_button} onClick={onChangeCollapsed}>
+              <MenuFoldOutlined style={{ fontSize: '17px' }} />
+            </div>
+          </div>
+          <div className={styles.line} style={{ marginTop: 0 }} />
+          {reinforce?.array?.map((m) => {
+            if (m.type === 'line') {
+              return <div key={m.sourceTag} className={styles.line} />;
+            }
+            if (m.type === 'title') {
+              return (
+                <div key={m.sourceTag} className={styles.cell}>
+                  <div className={styles.cell_icon_title}>
+                    <img src={m.icon} />
+                    <span>{m.text}</span>
+                  </div>
+                </div>
+              );
+            }
+            if (['select', 'dataPicker'].includes(m.type)) {
+              const currentValue = state.filterObj[m.sourceTag] ?? '';
+              return (
+                <React.Fragment key={m.sourceTag}>
+                  <div className={styles.cell}>
+                    <div className={styles.cell_title}>
+                      {m.icon && (
+                        <img
+                          style={{ marginRight: 7, verticalAlign: 'baseline' }}
+                          src={m.icon}
+                          width={m.width || 14}
+                          height={m.height || 14}
+                        />
+                      )}
+                      <span>{m.text}</span>
+                    </div>
+                    <div className={styles.cell_right}>
+                      {m?.options?.map((n) => {
+                        return (
+                          <div
+                            className={cls({
+                              [styles.cell_right_button]: true,
+                              [styles.cell_right_button_click]: currentValue === n.value,
+                            })}
+                            key={n.value}
+                            onClick={() => {
+                              onChangeRadio(n.value, n.title, m.sourceTag, n.type);
+                            }}
+                          >
+                            {n.title}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {m.type === 'dataPicker' ? (
+                    <TrDatePicker
+                      startTime={state.filterObj.startTime}
+                      endTime={state.filterObj.endTime}
+                      type={state.filterObj.dateType}
+                      onTimeChange={onTimeChange}
+                    />
+                  ) : null}
+                </React.Fragment>
+              );
+            }
+            if (m.type === 'tree') {
+              return (
+                <Tree
+                  {...props}
+                  {...m}
+                  filterObj={state.filterObj}
+                  setFilterObj={setFilterObj}
+                  key={m.sourceTag}
+                />
+              );
+            }
+            return null;
+          })}
         </div>
       </>
     );
-  }, [state.collapsed]);
+  };
 
   return (
     <div
@@ -220,7 +294,7 @@ export default function FilterSlider(props) {
         [styles.slider_fold]: !state.collapsed,
       })}
     >
-      {renderContent}
+      {renderContent()}
       {state.collapsed ? (
         <>
           <div className={styles.line} style={{ marginBottom: 0 }} />
@@ -245,8 +319,8 @@ export default function FilterSlider(props) {
             </div>
             <div style={{ flex: 1 }} />
             <Space>
-              <Button onClick={onResetDebounce}>重置</Button>
-              <Button type={'primary'} onClick={onSerchDebounce}>
+              <Button onClick={onReset}>重置</Button>
+              <Button type={'primary'} onClick={onSearch}>
                 查询
               </Button>
             </Space>
@@ -259,6 +333,23 @@ export default function FilterSlider(props) {
 
 function TrDatePicker({ type, onTimeChange, startTime, endTime }) {
   const onRenderPicker = () => {
+    if (type === 'hours') {
+      return (
+        <DatePicker.TimePicker
+          value={startTime}
+          onChange={onTimeChange}
+          showNow={false}
+          picker={'time'}
+          format={'HH'}
+          allowClear={false}
+        />
+      );
+    }
+    if (['year', 'month', 'day'].includes(type)) {
+      return (
+        <DatePicker value={startTime} onChange={onTimeChange} picker={type} allowClear={false} />
+      );
+    }
     return (
       <DatePicker.RangePicker
         value={[startTime, endTime]}

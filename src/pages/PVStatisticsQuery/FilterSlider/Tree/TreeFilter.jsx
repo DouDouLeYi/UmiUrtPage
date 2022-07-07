@@ -7,12 +7,15 @@ import { getTreeData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import Tabs from '../../components/Tabs';
 import { useSize } from 'ahooks';
-import { debounce } from 'lodash';
+import { debounce, merge } from 'lodash';
+import { cacheData } from './helper';
 import styles from './index.less';
 
 export default function TreeFilter({
-  onChangeFilter,
+  setFilterObj,
+  filterObj,
   treeItemKey,
+  deviceName,
   sourceTag,
   className,
   tabs,
@@ -22,15 +25,14 @@ export default function TreeFilter({
 }) {
   const [state, setState] = useTRState({
     loading: false,
-    treeData: [],
+    treeData: cacheData[treeItemKey] || [],
     errorMessage: '',
-    checkedKeysValue: [],
+    checkedKeysValue: filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue || [],
     currentTab: tabs?.[0],
     searchText: '',
   });
   const innerTree = useRef(null);
   const size = useSize(innerTree.current);
-
   const onSearch = useMemo(
     () =>
       debounce(() => {
@@ -54,6 +56,9 @@ export default function TreeFilter({
         treeData: ret.dataList,
         errorMessage: '',
       });
+      if (Object.keys(params).length === 0) {
+        cacheData[treeItemKey] = ret.dataList;
+      }
     } else {
       setState({
         loading: false,
@@ -69,14 +74,25 @@ export default function TreeFilter({
     onFetch({ currentTab: itemTab, searchText: state.searchText });
   };
 
-  const onCheck = (checkedKeysValue) => {
+  const onCheck = (checkedKeysValue, info) => {
     setState({ checkedKeysValue });
-    const newData = { [sourceTag]: {} };
-    newData[sourceTag][treeItemKey] = checkedKeysValue;
-    onChangeFilter?.({ ...newData });
+    const newFilterObj = { [sourceTag]: {} };
+    newFilterObj[sourceTag][treeItemKey] = {
+      deviceName,
+      checkedNodes: info.checkedNodes,
+      checkedKeysValue,
+    };
+    if (checkedKeysValue.length === 0) {
+      delete newFilterObj[sourceTag][treeItemKey];
+      delete filterObj?.[sourceTag]?.[treeItemKey];
+    }
+    setFilterObj?.(merge(filterObj, newFilterObj));
   };
 
   useEffect(() => {
+    if (state.treeData?.length) {
+      return;
+    }
     onFetch();
   }, []);
 
@@ -107,9 +123,10 @@ export default function TreeFilter({
             checkable
             blockNode
             selectable={false}
-            height={size?.height}
+            height={size?.height || 295}
             treeData={state.treeData}
             onCheck={onCheck}
+            checkedKeys={state.checkedKeysValue}
             // titleRender={nodeData => <Typography.Text
             //   // style={{ width: isTreeFilterOk ? 100 : 290 }}
             //   ellipsis={{ tooltip: nodeData.title }}

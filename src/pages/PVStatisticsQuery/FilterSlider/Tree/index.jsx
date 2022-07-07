@@ -7,9 +7,10 @@ import cls from 'classnames';
 import { CaretDownOutlined, CaretRightOutlined } from '#/utils/antdIcons';
 import { deepClone } from '@topology/core';
 import { Spin } from 'antd';
+import { memo } from 'react';
 import styles from './index.less';
 
-export default (props) => {
+export default memo((props) => {
   const { menuCode } = props;
   const [state, setState] = useTRState({
     loading: false,
@@ -54,6 +55,7 @@ export default (props) => {
     });
     setState({
       devices: devicesClone,
+      isTreeFilterOk: false,
     });
   };
 
@@ -73,6 +75,7 @@ export default (props) => {
               <div className={styles.itemTreeContainer}>
                 <TreeFilter
                   {...props}
+                  deviceName={item.title}
                   treeItemKey={item.code}
                   isTreeFilterOk={state.isTreeFilterOk}
                   // tabs={[
@@ -90,6 +93,7 @@ export default (props) => {
                 />
                 <TreeFilter
                   {...props}
+                  deviceName={item.title}
                   treeItemKey={item.code}
                   isTreeFilterOk={state.isTreeFilterOk}
                   className={cls({
@@ -114,4 +118,4 @@ export default (props) => {
   };
 
   return <div className={styles.treeContainer}>{renderTree()}</div>;
-};
+});

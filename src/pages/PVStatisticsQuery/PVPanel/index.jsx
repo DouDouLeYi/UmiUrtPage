@@ -20,6 +20,7 @@ const PVPanel = (props) => {
       return (
         <Table
           {...props}
+          key="list"
           columns={
             menuCode === 'PVDataStatisticsQuery'
               ? getDataStatisticsColumns()
@@ -29,7 +30,7 @@ const PVPanel = (props) => {
         />
       );
     } else if (state.currentTab.value === 'curve') {
-      return <Chart {...props} />;
+      return <Chart key="curve" {...props} />;
     }
     return null;
   };
