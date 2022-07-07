@@ -239,7 +239,7 @@ class Currency {
             isActive: 1,
             deptName: d?.deptName || '',
             deptNum: d?.deptNum || '',
-            manageStatus: isMqttPush ? this.assetObj[assetNum]?.manageStatus : d?.manageStatus,
+            manageStatus: isMqttPush ? this.assetObj[assetNum]?.manageStatus : manageStatus,
           }; // isActive: 0 未选中    1 正常    2 选中
         if (!obj?.includes(assetNum) && !isMqttPush) obj.push(assetNum || '');
         // 计算总值↓↓↓↓↓↓↓↓↓↓
