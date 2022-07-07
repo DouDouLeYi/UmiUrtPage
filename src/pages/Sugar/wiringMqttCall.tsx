@@ -6,9 +6,11 @@ export default function (canvas, data, relationObj, type) {
   switch (type) {
     case 'render':
       data.forEach((item: IPensSlideProps) => {
-        const pens = canvas.find(relationObj[item.id] ?? []);
-        pens.forEach((pen) => {
-          onHandlePen(canvas, pen, item);
+        (relationObj[item.id] ?? []).forEach((rid) => {
+          const pen = canvas.findOne(rid);
+          if (pen) {
+            onHandlePen(canvas, pen, item);
+          }
         });
       });
       break;
@@ -34,8 +36,14 @@ export default function (canvas, data, relationObj, type) {
 }
 function onHandlePen(canvas, pen, item = {}) {
   const params: any = {};
+
   if (pen.name === 'text' && pen?.data?.tagName) {
     params.text = pen.text.split('：')[0] + `：${item.value || 0}`;
+  } else if (pen.name === 'unitValue') {
+    params.data = {
+      ...(pen?.data ?? {}),
+      value: `${item.value || 0}`,
+    };
   } else {
     let currentValue = String(Number(item.value));
     if (pen?.data?.defaultValue) {
