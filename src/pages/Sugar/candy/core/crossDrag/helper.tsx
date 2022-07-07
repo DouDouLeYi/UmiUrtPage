@@ -2,6 +2,7 @@ import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { config } from '@/pages/Sugar/helper';
 import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
+import { s8 } from '@topology/core';
 
 const titleConf = {
   text: '',
@@ -308,7 +309,7 @@ export function _onDragUnit(pens = []) {
       callBackOk: true,
     },
     otherParams: {
-      title: '单元配置',
+      title: '编辑“Svg”组件',
       isTitleNode: true,
       errorMessage: '请完善IOT关联信息!',
     },
@@ -361,14 +362,6 @@ const drapunitTabs = (pens = []) => [
                   label: 'deviceType_desc',
                   value: 'deviceType',
                   type: 'onAssetList',
-                },
-                {
-                  label: 'tagName',
-                  value: 'tagName',
-                },
-                {
-                  label: 'tagName_desc',
-                  value: 'tagName_desc',
                 },
                 {
                   label: 'location_desc',
@@ -620,6 +613,7 @@ export const selectLocation = {
         overload: true, // 加载过度
         disDesc: {
           id: 'location_desc',
+          label: 'location_desc',
         },
       },
       optionsField: {
@@ -636,4 +630,47 @@ export const selectLocation = {
       defaultValue: true,
     },
   ],
+};
+
+export const _onCircleItem = (dragUnitPens) => {
+  return dragUnitPens.reduce((pre, acc) => {
+    if (acc.data.isLedger && acc.data.location) {
+      return [...pre, ...circleItem(acc)]; //circleItem(acc)
+    }
+    return [...pre, acc];
+  }, []);
+};
+const circleItem = (pen: any) => {
+  const penId = s8();
+  const circleId = s8();
+  return [
+    { ...pen, id: penId, data: { ...pen.data, did: circleId }, isLedger: true },
+    {
+      id: circleId,
+      isLedger: true,
+      x: pen.x,
+      y: pen.y + pen.height,
+      width: 34,
+      height: 34,
+      data: {
+        value: 0,
+        did: penId,
+      },
+      disabled: true,
+      lineWidth: 0,
+      iconColor: '#808080',
+      rect: {
+        width: 34,
+        height: 34,
+      },
+      name: 'processCircle',
+      initialValue: {
+        defaultValue: '0',
+      },
+      handelType: {
+        100: { icon: String.fromCharCode(+`0xe601`), iconFamily: 'schemaform' },
+        null: { icon: null, iconFamily: 'schemaform' },
+      },
+    },
+  ];
 };

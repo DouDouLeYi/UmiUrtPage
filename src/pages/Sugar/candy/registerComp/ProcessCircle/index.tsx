@@ -20,10 +20,11 @@ export default function ProcessCircle(ctx: CanvasRenderingContext2D, pen: Pen) {
 const drawUndone = (ctx: CanvasRenderingContext2D, pen: Pen) => {
   const { height = 34, width = 34, x, y, iconColor, data } = pen;
   const { value } = data;
+  const cirdeVlaue = value < 10 ? 10 : value;
   /*填充百分比*/
   ctx.font = `${(1 / 3) * height}px Microsoft YaHei`;
   ctx.fillStyle = iconColor;
-  if (value === 0) {
+  if (cirdeVlaue === 0) {
     ctx.fillStyle = 'gray';
   }
   ctx.textAlign = 'center';
@@ -45,9 +46,9 @@ const drawUndone = (ctx: CanvasRenderingContext2D, pen: Pen) => {
   /*开始的度数-从上一个结束的位置开始*/
   circleObj.startAngle = -0.5 * Math.PI;
   /*结束的度数*/
-  circleObj.endAngle = -(Math.PI * ((((value / 100) * 360) / 90) * 0.5 + 0.5));
+  circleObj.endAngle = -(Math.PI * ((((cirdeVlaue / 100) * 360) / 90) * 0.5 + 0.5));
   circleObj.color = iconColor;
-  if (value === 0) {
+  if (cirdeVlaue === 0) {
     circleObj.endAngle = -2.5 * Math.PI;
     circleObj.color = 'gray';
   }
@@ -128,54 +129,8 @@ function drawIcon(
   ctx.shadowOffsetY = 0;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  let ex = x + width / 2;
-  let ey = y + height / 2;
-  switch (pen?.iconAlign) {
-    case 'top':
-      ey = y;
-      ctx.textBaseline = 'top';
-      break;
-    case 'bottom':
-      ey = y + height;
-      ctx.textBaseline = 'bottom';
-      break;
-    case 'left':
-      ex = x;
-      break;
-    case 'right':
-      ex = x + width;
-      break;
-    case 'left-top':
-      ex = x;
-      ey = y;
-      ctx.textBaseline = 'top';
-      break;
-    case 'right-top':
-      ex = x + width;
-      ey = y;
-      ctx.textBaseline = 'top';
-      break;
-    case 'left-bottom':
-      ex = x;
-      ey = y + height;
-      ctx.textBaseline = 'bottom';
-      break;
-    case 'right-bottom':
-      ex = x + width;
-      ey = y + height;
-      ctx.textBaseline = 'bottom';
-      break;
-    case 'center': {
-      ex = x + width / 2;
-      ey = y + height / 2;
-      break;
-    }
-    default:
-      ex = x + width / 2;
-      ey = y + height / 2;
-      break;
-  }
-
+  const ex = x + pen.width / 2;
+  const ey = y + pen.height / 2;
   const fontWeight = pen?.iconWeight ?? 'normal';
   let fontSize: number = undefined;
   const fontFamily = currentData?.iconFamily ?? 'Microsoft';

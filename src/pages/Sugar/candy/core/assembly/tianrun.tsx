@@ -150,7 +150,7 @@ export default [
         height: 50,
         width: 200,
         isBorderBottom: true,
-        isValueLeft: true,
+        isValueLeft: false,
         isAlignLeft: false,
         headerTitle: '测量数据(CT变比：600/1)',
       },
@@ -1122,7 +1122,6 @@ export default [
     isNotComponent: true,
     memberType: OPERATION_TYPE.DIAGRAM,
     data: {
-      disableInput: true,
       lineWidth: 0,
       iconColor: '#808080',
       rect: {

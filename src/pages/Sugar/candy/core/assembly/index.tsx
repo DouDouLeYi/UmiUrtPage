@@ -24,6 +24,7 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  isLedger: boolean;
   sid: any; // 拖拽图元时候生产的固定id
   pens: any;
   memberType?: OPERATION_TYPE;

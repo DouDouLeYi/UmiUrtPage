@@ -18,6 +18,7 @@ import {
   _getInformation,
   _getUnitValueList,
   _onDragUnit,
+  _onCircleItem,
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
@@ -514,6 +515,7 @@ const resolveUnitDrop = async (
   const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
   // @ts-ignore
   const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+  if (res.index === 0) return;
   const dragUnitPens = unitPens.map((item, index) => {
     // @ts-ignore
     delete item.attributeList;
@@ -528,7 +530,7 @@ const resolveUnitDrop = async (
     };
   });
   // @ts-ignore
-  movePens([...dragUnitPens, ...hidePens], x, y);
+  movePens([..._onCircleItem(dragUnitPens), ...hidePens], x, y);
 };
 function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
@@ -544,9 +546,8 @@ function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
-
   const newPen = pens.map((o) => {
-    delete o.id;
+    if (!(o?.isLedger ?? false)) delete o.id;
     return {
       ...o,
       width: o.width * config.currentScale,

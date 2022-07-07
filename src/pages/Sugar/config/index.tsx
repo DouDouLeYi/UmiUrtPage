@@ -25,6 +25,7 @@ import {
   UnitValue,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
+import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 
 // 设置部分
 export interface InitConfig {
@@ -37,6 +38,7 @@ interface TrPen extends Pen {
   height?: number;
   width?: number;
   data?: { [key: string]: any };
+  isLedger?: boolean;
 }
 
 interface CacheProps {
@@ -123,6 +125,7 @@ export class UserConfig {
     assetByThirdclass: {}, // 关联设备信息
     listDataInfoLine: [], // 设备点位信息
   };
+  private ledgerPen: TrPen = {};
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };
   }
@@ -160,9 +163,9 @@ export class UserConfig {
         ...(this.context === 'edit' ? this.canvasOptions : this.previewCanvasOptions),
         ...(initTopologyOpts ?? {}),
       });
-      this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
       if (this.context === 'edit') {
-        this.topology.beforeRemovePens = async (pens: Pen[]) => {
+        this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
+        this.topology.beforeRemovePens = async (pens: TrPen[]) => {
           if (this.isImport) {
             return true;
           }
@@ -178,10 +181,19 @@ export class UserConfig {
               res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
             }
           }
-          if (res.index === 0) return false;
+          const ledgerPen = _.find(pens, (e) => e?.isLedger ?? false);
+          if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
+            this.ledgerPen = ledgerPen;
+            res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+          }
+          if (res.index === 0) {
+            this.ledgerPen = {};
+            return false;
+          }
           return true;
         };
       } else {
+        this.topology.on('*', (this.onPreviewHandlerTopology as unknown) as Handler);
         Object.keys(EMIT_TYPE).forEach((key) => {
           this.topology?.on(EMIT_TYPE[key], (data) => {
             this.onCustomizeHandler(EMIT_TYPE[key], data);
@@ -202,8 +214,10 @@ export class UserConfig {
   onDestroyTopology() {
     this.topology?.clear();
     this.topology?.destroy();
-    this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     if (this.context === 'edit') {
+      this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
+    } else {
+      this.topology?.off('*', (this.onPreviewHandlerTopology as unknown) as Handler);
     }
     this.onClearTopology();
     this.topology = null;
@@ -280,6 +294,24 @@ export class UserConfig {
         break;
     }
   };
+  onPreviewHandlerTopology = async (event: EventType, data: any) => {
+    switch (event) {
+      case 'click':
+        this.onLedger(data);
+        break;
+      default:
+        break;
+    }
+  };
+  onLedger = async (data) => {
+    const pen = data.pen;
+    console.log(LedgerDrawer);
+    //@ts-ignore
+    if (pen?.name === 'processCircle' && pen?.data?.did) {
+      const res = await LedgerDrawer.show();
+      console.log(res);
+    }
+  };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
@@ -315,7 +347,6 @@ export class UserConfig {
         this.onContextmenu();
         break;
       case 'click':
-        this.context === 'preview' && this.onLedger();
         this.onHasPens();
         this.onClick();
         break;
@@ -329,27 +360,29 @@ export class UserConfig {
         break;
       case 'delete':
         this.onHasPens();
-        let array = data
-          .filter((n) => (n.locked ?? 0) !== 0)
-          .map((m) => {
-            return { ...m, locked: 0 };
-          });
-        const dIds = data.map((m) => m.id);
+        const deepData = data.reduce((pre, acc) => {
+          if (acc?.name === 'processCircle' && acc?.data?.did) {
+            return [...pre, acc, this.topology?.findOne(acc.data.did)];
+          }
+          if (acc?.data?.isLedger && acc?.data?.did && acc?.data?.location) {
+            return [...pre, acc, this.topology?.findOne(acc.data.did)];
+          }
+          return [...pre, acc];
+        }, []);
+        // 将锁定的转为未锁定状态
+        // .filter((n) => (n.locked ?? 0) !== 0)
+        let array = deepClone(deepData).map((m) => {
+          return { ...m, locked: 0 };
+        });
+        const dIds = deepData.map((m) => m.id); // 要删除的组件的ids
         this.partitionData = _.omit(this.partitionData, dIds);
-        this.onDeleteGlobalItem(data.map((m) => m.id));
+        this.onDeleteGlobalItem(deepData.map((m) => m.id));
         this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;
       default:
         break;
     }
-  };
-  onLedger = () => {
-    // const pen = this.getTopology()?.store?.active?.[0] ?? {};
-    //@ts-ignore
-    // if (pen?.data?.isLedger) {
-    //   tAlert.show('删除组件会把相关分图内容删除,是否继续?');
-    // }
   };
   onHasPens = () => {
     clearTimeout(this.addTimer);

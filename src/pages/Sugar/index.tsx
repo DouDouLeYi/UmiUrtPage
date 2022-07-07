@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useMemo, useState, useRef, Suspense, lazy } from 'react';
-import { Container, RightConfig } from '@/pages/Sugar/candy';
+import { useContext, useEffect, useMemo, useState, Suspense, lazy } from 'react';
+import { Container, RightConfig, OtherDevices } from '@/pages/Sugar/candy';
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
 import SugarHoc from './SugarHoc';
@@ -7,21 +7,17 @@ import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
-import { Spin } from 'antd';
+import { Spin, Tabs } from 'antd';
 import emitter from '#/utils/events.js';
 const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 
-interface RefObject<T> {
-  readonly current: T | null;
-  readonly feachFolder: () => void;
-}
+const { TabPane } = Tabs;
 
 function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
-  const LeftConfigRef = useRef<RefObject<() => void>>();
   config.setContext('edit');
-  const [force, setForce] = useState(0);
+  const [__, setForce] = useState(0);
   useMemo(() => {
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
@@ -65,9 +61,6 @@ function IndexPage(props: IPageProps) {
   const handleLoading = (flag: boolean = false) => {
     setLoading(flag);
   };
-  const hanldeFolder = () => {
-    LeftConfigRef?.current?.feachFolder();
-  };
 
   return (
     <Spin spinning={loading}>
@@ -79,7 +72,6 @@ function IndexPage(props: IPageProps) {
           changePageState={changePageState}
           state={props.history.location.state}
           handleLoading={handleLoading}
-          hanldeFolder={hanldeFolder}
         />
         <div
           className={styles.container_diagram}
@@ -87,18 +79,25 @@ function IndexPage(props: IPageProps) {
         >
           <Suspense fallback={null}>
             <LeftConfig
-              // ref={LeftConfigRef}
               operationType={OPERATION_TYPE.DIAGRAM}
               state={props.history.location.state}
               config={config}
             />
           </Suspense>
+          {/* <Tabs defaultActiveKey="1">
+            <TabPane tab="Tab 1" key="1" forceRender> */}
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
             previewContainerStyle={{ width: '100%' }}
             editContainerStyle={{ width: `calc(100% - 500px)` }}
+            operationType={OPERATION_TYPE.DIAGRAM}
           />
+          {/* </TabPane>
+            <TabPane tab="Tab 2" key="2">
+              <OtherDevices />
+            </TabPane>
+          </Tabs> */}
           <RightConfig config={config} state={props.history.location.state} />
         </div>
       </div>
