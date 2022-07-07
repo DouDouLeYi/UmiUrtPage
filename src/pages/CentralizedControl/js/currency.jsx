@@ -239,6 +239,7 @@ class Currency {
             isActive: 1,
             deptName: d?.deptName || '',
             deptNum: d?.deptNum || '',
+            manageStatus: isMqttPush ? this.assetObj[assetNum]?.manageStatus : d?.manageStatus,
           }; // isActive: 0 未选中    1 正常    2 选中
         if (!obj?.includes(assetNum) && !isMqttPush) obj.push(assetNum || '');
         // 计算总值↓↓↓↓↓↓↓↓↓↓
@@ -431,35 +432,45 @@ Currency.prototype.upData = function () {
   emitter.emit('onDeptDatas');
 };
 
-Currency.prototype.mqttAssetMessageData = function (res = []) {
+Currency.prototype.mqttManageStatusData = function (res = []) {
   this.statusCountObj = {};
   res?.forEach((n) => {
-    this.statusCountObj[n?.deptNum] = { ...n };
+    if (this.statusCountObj[n?.deptNum]) {
+      this.statusCountObj[n?.deptNum][n?.thirdClass] = { ...n };
+    } else {
+      this.statusCountObj[n?.deptNum] = { [n?.thirdClass]: { ...n } };
+    }
   });
   if (this.statusCountTime) return;
   this.statusCountTime = setTimeout(() => {
-    Object.values(this.statusCountObj || {})?.forEach((n) => {
-      if (!this.statusObj[n?.deptNum]) return;
-      n?.dataList?.forEach((d) => {
-        if (!this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode]) return;
-        this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count -=
-          this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count || 0;
-        this.statusObj.all[n?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);
-        this.statusObj[n?.deptNum][n?.thirdClass].statusObj[d?.statusCode].count = d?.count || 0;
+    // console.log(res, this.statusCountObj, 'count')
+    Object.keys(this.statusCountObj || {})?.forEach((n) => {
+      Object.values(this.statusCountObj[n] || {})?.forEach((tn) => {
+        if (!this.statusObj[tn?.deptNum]) return;
+        tn?.dataList?.forEach((d) => {
+          if (!this.statusObj[tn?.deptNum]?.[tn?.thirdClass]?.statusObj?.[d?.statusCode]) return;
+          this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count -=
+            this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count || 0;
+          this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count += Number(
+            d?.count || 0,
+          );
+          this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count =
+            d?.count || 0;
+        });
       });
     });
     this.statusCountObj = {};
     clearTimeout(this.statusCountTime);
     this.statusCountTime = null;
-  }, 1000);
+  }, 500);
 };
-Currency.prototype.mqttManageStatusData = function (res = []) {
-  this.mqttAssetMessageData();
+Currency.prototype.mqttAssetMessageData = function (res = []) {
   res?.forEach((n) => {
     this.manageStatusObj[n?.assetNum] = { ...n };
   });
   if (this.manageStatusTime) return;
   this.manageStatusTime = setTimeout(() => {
+    // console.log(res, this.manageStatusObj, 'asset')
     Object.values(this.manageStatusObj || {})?.forEach(async (n) => {
       const {
         assetNum = '',
@@ -468,8 +479,16 @@ Currency.prototype.mqttManageStatusData = function (res = []) {
         thirdClass = '',
         description = '',
         label = '',
+        assetName = '',
       } = n || {};
       const msgAssetObj = this.assetObj[assetNum];
+      if (!msgAssetObj) {
+        this.assetObj[assetNum] = {
+          statusDesc: description || '',
+          assetName: assetName || '',
+          [label]: value || '',
+        };
+      }
       if (
         this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
         this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
@@ -503,7 +522,6 @@ Currency.prototype.mqttManageStatusData = function (res = []) {
               true,
             );
           }
-          // console.log(n)
           // 请求接口
         } else if (msgAssetObj) {
           // 如果推送的状态不是我选中的状态，那就从新筛选一遍
@@ -515,12 +533,15 @@ Currency.prototype.mqttManageStatusData = function (res = []) {
             this.deptObj[deptNum].children = this.deptObj[deptNum]?.children?.filter(
               (dc) => dc !== assetNum,
             );
-          } else if (this.filterCriteriaObj.stateList?.includes(value)) {
+          } else if (
+            !this.filterCriteriaObj?.stateList?.length ||
+            this.filterCriteriaObj.stateList?.includes(value)
+          ) {
+            this.assetObj[assetNum].statusDesc = description || '';
+            this.assetObj[assetNum][label] = value || '';
             if (this.deptObj[deptNum].children?.filter((dc) => dc === assetNum)?.length) return;
             // 如果是我选中的状态并且children里不存在就添加
             this.deptObj[deptNum].children.push(assetNum);
-            this.assetObj[assetNum].statusDesc = description || '';
-            this.assetObj[assetNum][label] = value || '';
           }
         }
       }
@@ -528,7 +549,7 @@ Currency.prototype.mqttManageStatusData = function (res = []) {
     this.manageStatusObj = {};
     clearTimeout(this.manageStatusTime);
     this.manageStatusTime = null;
-  }, 1000);
+  }, 500);
 };
 Currency.prototype.monitorMqtt = function (res = [], topic) {
   if (!this.mqttConect) return;
@@ -609,14 +630,13 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
           }
           this.assetObj[assetNum][label] = value || '';
         } else if (deptNum && this.deptObj[deptNum]) {
-          if (!this.deptObj[deptNum].deptTotalObj[label]) return;
+          if (!this.deptObj?.[deptNum]?.deptTotalObj?.[label]) return;
           // 场站
           this.deptObj[deptNum].deptTotalObj[label].val = value || '';
         }
       });
       break;
     case 'manageStatus':
-      // console.log(res)
       this.mqttManageStatusData(res?.pushStatusTotalList || []);
       this.mqttAssetMessageData(res?.pushMqttStatusList || []);
       break;
