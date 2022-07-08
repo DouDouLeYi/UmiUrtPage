@@ -3,6 +3,7 @@ import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import { Tooltip } from 'antd';
+import { getDvaApp } from 'umi';
 import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW } from '@/pages/helper';
@@ -82,7 +83,7 @@ const SwitchDept = forwardRef((props) => {
         cIds: state.cIds,
         selectFiltrate: state.selectFiltrate,
         searchParams: {
-          menuCode: menuCode,
+          menuCode: getDvaApp()?._store?.getState()?.global?.configure?.menuCode || '',
         },
         requestAddress: {
           data: '/energystorage/historyData/item/show',
