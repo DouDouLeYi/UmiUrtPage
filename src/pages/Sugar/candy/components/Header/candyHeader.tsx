@@ -35,16 +35,10 @@ export default function CandyHeader(props: IHeaderProps) {
     setDrawingLine(option?.drawingLineName || '');
     window.addEventListener('keyup', onKeyUpHandle);
     emitter.addListener('TRQuitStuitState', onQuitStuitState);
-    document.oncopy = () => false;
-    document.onpaste = () => false;
-    document.oncut = () => false;
     return () => {
       emitter.removeListener('TRQuitStuitState', onQuitStuitState);
       topology?.off('hasPens', hasPens);
       window.removeEventListener('keyup', onKeyUpHandle);
-      document.oncopy = () => true;
-      document.onpaste = () => true;
-      document.oncut = () => true;
     };
   }, [config.topology]);
   const onKeyUpHandle = (event) => {
