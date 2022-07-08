@@ -77,7 +77,7 @@ const SideCzgzCom = (props) => {
       headerObj = {};
     Object.values(currency?.eventObj || {})?.forEach((e) => {
       const { workType = '', assetNum = '', id = '' } = e;
-      if (assetNum === currency?.activeAsset?.assetNum) {
+      if (assetNum === currency?.activeAsset?.assetNum && workType !== 'limitRun') {
         dataObj[id] = { ...e };
         if (headerObj[workType]) headerObj[workType].count += 1;
         else headerObj[workType] = { count: 1 };

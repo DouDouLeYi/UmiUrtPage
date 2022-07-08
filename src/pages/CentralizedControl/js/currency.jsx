@@ -592,7 +592,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
             this.eventObj[id] = { ...n };
           }
           if (
-            this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            this.assetObj[assetNum]?.eventObj?.[workType]?.includes(id) &&
             isEliminateStatus &&
             Number(actived)
           ) {
@@ -600,11 +600,11 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
               workType
             ]?.filter((e) => e !== id);
           } else if (
-            !this.assetObj[assetNum].eventObj[workType]?.includes(id) &&
+            !this.assetObj[assetNum]?.eventObj?.[workType]?.includes(id) &&
             !isEliminateStatus &&
             Number(actived)
           ) {
-            this.assetObj[assetNum].eventObj[workType]
+            this.assetObj[assetNum]?.eventObj?.[workType]
               ? this.assetObj[assetNum].eventObj[workType].push(id)
               : (this.assetObj[assetNum].eventObj[workType] = [id]);
           }
@@ -637,6 +637,7 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
     case 'manageStatus':
+      // console.log(JSON.stringify(res))
       this.mqttManageStatusData(res?.pushStatusTotalList || []);
       this.mqttAssetMessageData(res?.pushMqttStatusList || []);
       break;
