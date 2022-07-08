@@ -13,9 +13,13 @@ export function trackEvent(category, action, other, fen) {
 }
 
 export function CentralizedTrackEvent(event) {
+  // eslint-disable-next-line no-console
+  console.log(CLIENT_ENV, IS_PRODUCTION);
   if (!IS_PRODUCTION) return;
   if (CLIENT_ENV !== 'release') return;
   const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode || '';
+  // eslint-disable-next-line no-console
+  console.log('测试log');
   trackEvent(
     '点击',
     `${menuCode === 'CenterMonitor' ? '集中监控' : '风电监控'}${event}`,
