@@ -11,6 +11,7 @@ import hocModal from '@/components/ModalHoc';
 import SearchPage from '@/components/SearchPage/cindex';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import { CentralizedTrackEvent } from '@/utils/analysis';
 
 const SwitchDept = forwardRef((props) => {
   const {
@@ -55,6 +56,7 @@ const SwitchDept = forwardRef((props) => {
 
   const openSearch = () => {
     if (!isChoice) return;
+    CentralizedTrackEvent(`场站筛选切换`);
     // 搜索弹框
     hocModal.show(
       {
