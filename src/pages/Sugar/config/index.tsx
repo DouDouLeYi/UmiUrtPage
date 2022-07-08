@@ -304,13 +304,11 @@ export class UserConfig {
     }
   };
   onLedger = async (data) => {
-    const pen = data.pen;
-    console.log(LedgerDrawer);
+    // const pen = data.pen;
     //@ts-ignore
-    if (pen?.name === 'processCircle' && pen?.data?.did) {
-      const res = await LedgerDrawer.show();
-      console.log(res);
-    }
+    // if (pen?.name === 'processCircle' && pen?.data?.did) {
+    //   const res = await LedgerDrawer.show();
+    // }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {

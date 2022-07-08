@@ -1,18 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { Drawer } from 'antd';
+import React, { useState, useEffect, useRef } from 'react';
+import { Drawer, ConfigProvider } from 'antd';
 import TRNotification from '#/utils/notification';
 import Empty from '#/components/Empty/index';
 import { ImageRes } from '@/assets/img/control/index';
+import styles from './index.less';
+import FormComponents from '@/pages/Sugar/candy/formComponents';
+import zhCN from 'antd/es/locale/zh_CN';
+import type { PropsWithChildren } from 'react';
+import { column } from './helper';
 
 interface LedgerProps {
-  onPress: Function;
   onOk?: Function;
   isShow?: boolean;
+  // column: any[];
+  span?: number;
+  initialValue: object;
+  staticParams: Record<string, any>;
+}
+interface LedgerModalProps {
+  onPress: Function;
 }
 
-const LedgerDrawer: React.FC<LedgerProps> = (props) => {
+const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
+  props: PropsWithChildren<LedgerProps & LedgerModalProps>,
+) => {
   const { onPress } = props;
   const [visible, setVisible] = useState(false);
+  const formRef = useRef();
   useEffect(() => {
     setVisible(true);
   }, []);
@@ -20,7 +34,6 @@ const LedgerDrawer: React.FC<LedgerProps> = (props) => {
     setVisible(false);
     onPress({ index: 0 });
   };
-
   return (
     <Drawer
       placement={'right'}
@@ -28,15 +41,27 @@ const LedgerDrawer: React.FC<LedgerProps> = (props) => {
       closable={false}
       onClose={onClose}
       visible={visible}
+      width={1000}
     >
-      <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
+      <div className={styles.container}>
+        <ConfigProvider locale={zhCN}>
+          <FormComponents
+            ref={formRef}
+            column={column}
+            span={24}
+            formData={props.initialValue}
+            staticParams={props.staticParams}
+            formContext={'edit'}
+          />
+        </ConfigProvider>
+      </div>
     </Drawer>
   );
 };
 
 class LedgerModal {
   __key__ = '';
-  show = (params = {}) => {
+  show = (params: LedgerProps = { initialValue: {}, staticParams: {} }) => {
     return new Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
