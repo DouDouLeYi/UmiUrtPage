@@ -1,5 +1,5 @@
 import { getDvaApp } from 'umi';
-const { NODE_ENV, TERMINAL_ENV, CLIENT_ENV } = process.env;
+const { NODE_ENV } = process.env;
 const IS_PRODUCTION = NODE_ENV === 'production';
 
 /**
@@ -18,8 +18,6 @@ export function CentralizedTrackEvent(event) {
   if (!IS_PRODUCTION) return;
   if (CLIENT_ENV !== 'release') return;
   const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode || '';
-  // eslint-disable-next-line no-console
-  console.log('测试log');
   trackEvent(
     '点击',
     `${menuCode === 'CenterMonitor' ? '集中监控' : '风电监控'}${event}`,
