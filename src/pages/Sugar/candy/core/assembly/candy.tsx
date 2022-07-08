@@ -179,6 +179,7 @@ const delayGetAssetData = {
         showSearch: true,
         disDesc: {
           id: 'ledgerField_desc',
+          label: 'attribute_name',
         },
         overload: true, // 加载过度
       },

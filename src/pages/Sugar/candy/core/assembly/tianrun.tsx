@@ -205,6 +205,7 @@ export default [
           id: 'isBorderBottom',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
@@ -213,6 +214,7 @@ export default [
           id: 'isAlignLeft',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
@@ -221,6 +223,7 @@ export default [
           id: 'isValueLeft',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {

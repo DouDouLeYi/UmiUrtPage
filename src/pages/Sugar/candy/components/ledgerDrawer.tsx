@@ -7,7 +7,6 @@ import { ImageRes } from '@/assets/img/control/index';
 interface LedgerProps {
   onPress: Function;
   onOk?: Function;
-  message: string;
   isShow?: boolean;
 }
 
@@ -23,7 +22,13 @@ const LedgerDrawer: React.FC<LedgerProps> = (props) => {
   };
 
   return (
-    <Drawer placement={'right'} closable={false} onClose={onClose} visible={visible}>
+    <Drawer
+      placement={'right'}
+      destroyOnClose={true}
+      closable={false}
+      onClose={onClose}
+      visible={visible}
+    >
       <Empty isLight={true} isBorder={false} icon={ImageRes.work_empty} description="暂无数据" />
     </Drawer>
   );
@@ -31,7 +36,7 @@ const LedgerDrawer: React.FC<LedgerProps> = (props) => {
 
 class LedgerModal {
   __key__ = '';
-  show = (params) => {
+  show = (params = {}) => {
     return new Promise((resolve) => {
       if (this.__key__ !== '') {
         return;

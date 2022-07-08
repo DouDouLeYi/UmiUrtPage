@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState, Suspense, lazy } from 'react';
-import { Container, RightConfig, OtherDevices } from '@/pages/Sugar/candy';
+import { Container, RightConfig } from '@/pages/Sugar/candy'; //OtherDevices
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
 import SugarHoc from './SugarHoc';
@@ -7,11 +7,11 @@ import Header from './candy/components/Header';
 import type { IPageProps } from './helper';
 import { previewData, savePreviewData, PAGE_TYPE, OPERATION_TYPE } from './helper';
 export const HeaderHeight = '40px';
-import { Spin, Tabs } from 'antd';
+import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
 const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 
-const { TabPane } = Tabs;
+// const { TabPane } = Tabs;
 
 function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
@@ -84,8 +84,8 @@ function IndexPage(props: IPageProps) {
               config={config}
             />
           </Suspense>
-          {/* <Tabs defaultActiveKey="1">
-            <TabPane tab="Tab 1" key="1" forceRender> */}
+          {/* <Tabs defaultActiveKey="1" centered className={styles.suagerTabs} size={'small'}> */}
+          {/* <TabPane tab="Tab 1" key="1" forceRender className={styles.suagerTabPane}> */}
           <Container
             config={config}
             context={PAGE_TYPE.EDIT}
