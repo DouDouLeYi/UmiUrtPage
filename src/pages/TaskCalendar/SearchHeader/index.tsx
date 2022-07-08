@@ -39,18 +39,24 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
     }
   }, []);
 
+  const distinctUser = (userList: any[]) => {
+    const userIdList = userList?.map((item) => item.userId) || [];
+    // 去重多个人员同一场站
+    return _.unionWith(userIdList, _.isEqual);
+  };
+
   const _handleSelectChange = (values: any[], selectKey: string, options: []) => {
     // 切换区域 或 场站 或 人员 变化时，清空其他下拉框的值  设置下拉内容 options
     if (selectKey === 'regionList') {
-      form.setFieldsValue({
-        farmList: [],
-        userList: [],
-      });
       if (values.length === initData.regionList.length) {
-        // 全选
+        // 全选 场站 人员默认全部选中
         setState({ ...initData });
+        form.setFieldsValue({
+          farmList: initData?.farmList?.map((item) => item.deptId) || [],
+          userList: distinctUser(initData?.userList),
+        });
       } else {
-        // 区域下人员 场站
+        // 区域下人员 场站  默认全部选中
         const newStationList = getNewListByKey(values, initData.farmList, 'regionId');
         let newPersonList: any[] = [];
         if (newStationList.length) {
@@ -63,20 +69,30 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         setState({
           ...initData,
           farmList: newStationList,
-          userList: [],
+          userList: newPersonList,
+        });
+        form.setFieldsValue({
+          farmList: newStationList?.map((item) => item.deptId) || [],
+          userList: distinctUser(newPersonList),
         });
       }
     } else if (selectKey === 'farmList') {
-      form.setFieldsValue({ userList: [] });
       if (values.length === initData.farmList.length) {
         // 全选
         setState({ ...initData });
+        form.setFieldsValue({
+          userList: distinctUser(initData?.userList),
+        });
       } else {
+        const newPersonList: any[] = getNewListByKey(values, initData.userList, 'farmId');
         // 场站下人员
         setState({
           ...initData,
           farmList: options,
-          userList: getNewListByKey(values, initData.userList, 'farmId'),
+          userList: newPersonList,
+        });
+        form.setFieldsValue({
+          userList: distinctUser(newPersonList),
         });
       }
     }

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import styles from './index.less';
 import { AntdBaseTable } from '@/base/TBaseTable';
-import { TASK_TYPE_TABLE_COL, getTaskListByFilter } from './helper';
+import { TASK_TYPE_TABLE_COL, getTaskListByFilter, distinctArr } from './helper';
 import _ from 'lodash';
 import TRDefault from '#/components/TRTheme/TRDefault';
 
@@ -28,6 +28,8 @@ const TaskTypeTable = (props: Iprops) => {
         _taskList = _.concat(_taskList, item.data);
       }
     });
+    // 数据去重 同一任务横跨多天
+    _taskList = distinctArr(_taskList, 'taskId');
     // 以区域为key的数据集合
     const _areaData = _.groupBy(_taskList, 'area');
     const _tableData = [];
