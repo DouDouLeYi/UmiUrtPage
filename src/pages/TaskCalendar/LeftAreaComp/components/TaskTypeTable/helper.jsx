@@ -43,3 +43,22 @@ export const getTaskListByFilter = (filterObj, originData) => {
     }
   }
 };
+
+/**
+ * @description 数组去重
+ * @export
+ * @param {*} arr
+ * @returns {*}
+ */
+export function distinctArr(arr, mapKey) {
+  const newArray = [];
+  const newMap = new Map();
+  if (!arr.length) return [];
+  for (let i = 0, len = arr.length; i < len; i++) {
+    if (!newMap.has(arr[i][mapKey])) {
+      newMap.set(arr[i][mapKey], 1);
+      newArray.push(arr[i]);
+    }
+  }
+  return newArray;
+}
