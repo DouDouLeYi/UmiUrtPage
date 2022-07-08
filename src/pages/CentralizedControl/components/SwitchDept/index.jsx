@@ -3,7 +3,6 @@ import _ from 'lodash';
 import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import { Tooltip } from 'antd';
-import { getDvaApp } from 'umi';
 import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW } from '@/pages/helper';
@@ -11,6 +10,7 @@ import hocModal from '@/components/ModalHoc';
 import SearchPage from '@/components/SearchPage/cindex';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
+import { CentralizedTrackEvent } from '@/utils/analysis';
 
 const SwitchDept = forwardRef((props) => {
   const {
@@ -55,6 +55,7 @@ const SwitchDept = forwardRef((props) => {
 
   const openSearch = () => {
     if (!isChoice) return;
+    CentralizedTrackEvent(`场站筛选切换`);
     // 搜索弹框
     hocModal.show(
       {
@@ -81,7 +82,7 @@ const SwitchDept = forwardRef((props) => {
         cIds: state.cIds,
         selectFiltrate: state.selectFiltrate,
         searchParams: {
-          menuCode: getDvaApp()?._store?.getState()?.global?.configure?.menuCode || '',
+          menuCode: menuCode,
         },
         requestAddress: {
           data: '/energystorage/historyData/item/show',

@@ -9,6 +9,7 @@ import { WEIGHT_ENUM } from '@/pages/helper';
 import { useSetState, useInterval } from 'ahooks';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
+import { CentralizedTrackEvent } from '@/utils/analysis';
 
 const Marquee = forwardRef((props = {}, ref) => {
   const { time = 3000, modal, modalInfo = {}, dataEnum = [], alertObj = {}, alertIds = [] } = props;
@@ -73,7 +74,7 @@ const Marquee = forwardRef((props = {}, ref) => {
       message.error('二级页面没有赋值');
       return;
     }
-
+    CentralizedTrackEvent(`告警弹窗`);
     // 告警弹框
     hocModal.show(
       {
