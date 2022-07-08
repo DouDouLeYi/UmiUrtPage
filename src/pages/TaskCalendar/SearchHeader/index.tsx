@@ -39,6 +39,12 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
     }
   }, []);
 
+  const distinctUser = (userList: any[]) => {
+    const userIdList = userList?.map((item) => item.userId) || [];
+    // 去重多个人员同一场站
+    return _.unionWith(userIdList, _.isEqual);
+  };
+
   const _handleSelectChange = (values: any[], selectKey: string, options: []) => {
     // 切换区域 或 场站 或 人员 变化时，清空其他下拉框的值  设置下拉内容 options
     if (selectKey === 'regionList') {
@@ -47,7 +53,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         setState({ ...initData });
         form.setFieldsValue({
           farmList: initData?.farmList?.map((item) => item.deptId) || [],
-          userList: initData?.userList?.map((item) => item.userId) || [],
+          userList: distinctUser(initData?.userList),
         });
       } else {
         // 区域下人员 场站  默认全部选中
@@ -67,7 +73,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         });
         form.setFieldsValue({
           farmList: newStationList?.map((item) => item.deptId) || [],
-          userList: newPersonList?.map((item) => item.userId) || [],
+          userList: distinctUser(newPersonList),
         });
       }
     } else if (selectKey === 'farmList') {
@@ -87,7 +93,7 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
           userList: newPersonList,
         });
         form.setFieldsValue({
-          userList: newPersonList?.map((item) => item.userId) || [],
+          userList: distinctUser(newPersonList),
         });
       }
     }
