@@ -77,12 +77,11 @@ const SearchHeader: React.FunctionComponent<IAppProps> = (props) => {
         });
       }
     } else if (selectKey === 'farmList') {
-      form.setFieldsValue({ userList: [] });
       if (values.length === initData.farmList.length) {
         // 全选
         setState({ ...initData });
         form.setFieldsValue({
-          userList: initData?.userList?.map((item) => item.userId) || [],
+          userList: distinctUser(initData?.userList),
         });
       } else {
         const newPersonList: any[] = getNewListByKey(values, initData.userList, 'farmId');
