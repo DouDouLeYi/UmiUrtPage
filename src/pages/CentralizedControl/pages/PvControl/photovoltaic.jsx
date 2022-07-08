@@ -617,7 +617,7 @@ class Photovoltaic extends React.Component {
               </div>
               {index === deptNumList?.length - 1 &&
               deptNumList?.length !== sizeCount &&
-              Object.keys(activeParts?.statusObj || {})?.length > 1 ? (
+              sizeCount > 6 ? (
                 <div className={styles.pds_list_loading}>
                   <Spin />
                 </div>
