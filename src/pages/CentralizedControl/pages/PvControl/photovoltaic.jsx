@@ -14,7 +14,7 @@ import AutoSizer from 'react-virtualized/dist/commonjs/AutoSizer';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
-import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
+import WeatherInformation from '@/pages/CentralizedControl/components/Weather/weatherInformation';
 import { OnHistory } from '#/utils/interactive';
 import { Spin } from 'antd';
 

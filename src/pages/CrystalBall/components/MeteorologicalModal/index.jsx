@@ -8,7 +8,8 @@ import PropTypes from 'prop-types';
 import qixiang from '@/assets/img/crystalBall/qixiang.png';
 import shidu from '@/assets/img/crystalBall/shidu.png';
 import fj from '@/assets/img/crystalBall/fj.png';
-import { ICON, T_ICON } from './weatherIcon';
+import { T_ICON } from './weatherIcon';
+import WeatherIcon from '#/components/WeatherIcon';
 
 class PreviewComponent extends Component {
   static defaultProps = {
@@ -69,7 +70,14 @@ class PreviewComponent extends Component {
                 <div className={styles.weather}>
                   {data?.data?.temperature ? data?.data?.temperature + '°' : '-'}
                   {data?.data?.weatherPath ? (
-                    <img alt="" src={ICON[data?.data?.weatherPath]} />
+                    <WeatherIcon
+                      style={{
+                        fontSize: '64px',
+                        marginBottom: '-11px',
+                        marginLeft: '18px',
+                      }}
+                      id={data?.data?.weatherPath?.split('.')[0]}
+                    />
                   ) : (
                     ''
                   )}
