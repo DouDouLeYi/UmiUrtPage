@@ -7,7 +7,7 @@ import { getTreeData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import Tabs from '../../components/Tabs';
 import { useSize } from 'ahooks';
-import { debounce, merge } from 'lodash';
+import { cloneDeep, debounce, merge } from 'lodash';
 import { cacheData } from './helper';
 import styles from './index.less';
 
@@ -27,7 +27,7 @@ export default function TreeFilter({
     loading: false,
     treeData: cacheData[treeItemKey] || [],
     errorMessage: '',
-    checkedKeysValue: filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue || [],
+    checkedKeysValue: /* filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue ||  */ [],
     currentTab: tabs?.[0],
     searchText: '',
   });
@@ -75,7 +75,7 @@ export default function TreeFilter({
   };
 
   const onCheck = (checkedKeysValue, info) => {
-    setState({ checkedKeysValue });
+    // setState({ checkedKeysValue });
     const newFilterObj = { [sourceTag]: {} };
     newFilterObj[sourceTag][treeItemKey] = {
       deviceName,
@@ -86,7 +86,7 @@ export default function TreeFilter({
       delete newFilterObj[sourceTag][treeItemKey];
       delete filterObj?.[sourceTag]?.[treeItemKey];
     }
-    setFilterObj?.(merge(filterObj, newFilterObj));
+    setFilterObj?.(merge(cloneDeep(filterObj), newFilterObj));
   };
 
   useEffect(() => {
@@ -95,6 +95,12 @@ export default function TreeFilter({
     }
     onFetch();
   }, []);
+
+  useEffect(() => {
+    setState({
+      checkedKeysValue: filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue || [],
+    });
+  }, [JSON.stringify(filterObj)]);
 
   return (
     <div className={cls(className, styles.treeFilter)}>

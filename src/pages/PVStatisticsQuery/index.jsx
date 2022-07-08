@@ -1,5 +1,5 @@
 import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
@@ -31,6 +31,7 @@ function PVStatisticsQuery(props) {
         dateType: 'totalTime',
         startTime: moment(),
         endTime: moment().add(1, 'hours'),
+        deviceFilter: {},
       },
       PVHistoricalDataQuery: {
         dataType: 'realTime',
@@ -51,12 +52,14 @@ function PVStatisticsQuery(props) {
             type: 'title',
             icon: filterheaderIcon,
             s_icon: filterheaderSelectedIcon,
-            showCollapsed: true,
           },
           {
             text: '汇总对象',
             type: 'select',
             sourceTag: 'summary', // 对象映射属性
+            showCollapsed: true,
+            icon: filterheaderIcon,
+            s_icon: filterheaderSelectedIcon,
             options: [
               { title: '集团', value: 'jituan' },
               { title: '区域', value: 'quyu' },
@@ -69,7 +72,7 @@ function PVStatisticsQuery(props) {
           {
             text: '汇总时间',
             type: 'dataPicker',
-            sourceTag: 'dataType',
+            sourceTag: 'dateType',
             options: [
               { title: '统计时间', value: 'totalTime' },
               { title: '年', value: 'year' },
@@ -85,11 +88,13 @@ function PVStatisticsQuery(props) {
             text: '设备及测点',
             type: 'title',
             icon: deviceTitleIcon,
-            s_icon: deviceTitleSelectedIcon,
-            showCollapsed: true,
           },
           {
             type: 'tree',
+            showCollapsed: true,
+            sourceTag: 'deviceFilter',
+            s_icon: deviceTitleSelectedIcon,
+            un_s_icon: deviceTitleUnSelectedIcon,
           },
         ],
       },

@@ -12,7 +12,7 @@ import {
 import moment from 'moment';
 import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
-import { isEmpty, debounce } from 'lodash';
+import { isEmpty, debounce, cloneDeep } from 'lodash';
 import Tree from './Tree';
 import styles from './index.less';
 
@@ -94,21 +94,10 @@ export default function FilterSlider(props) {
   );
 
   const onReset = () => {
-    setState({ filterObj: initFilterData });
+    setState({ filterObj: cloneDeep(initFilterData) });
   };
 
   const renderTooltipContent = (n) => {
-    if (n.sourceTag === 'dataType') {
-      return (
-        <div className={styles.item}>
-          <div className={styles.title}>
-            <img src={n.icon} />
-            <span>{n.text}</span>
-          </div>
-          <div className={styles.value}>{state.filterObj[`${n.sourceTag}Desc`] || '-'}</div>
-        </div>
-      );
-    }
     if (n.sourceTag === 'dateType') {
       return (
         <>
@@ -157,6 +146,15 @@ export default function FilterSlider(props) {
         );
       });
     }
+    return (
+      <div className={styles.item}>
+        <div className={styles.title}>
+          <img src={n.icon} />
+          <span>{n.text}</span>
+        </div>
+        <div className={styles.value}>{state.filterObj[`${n.sourceTag}Desc`] || '-'}</div>
+      </div>
+    );
   };
 
   const renderContent = () => {
@@ -174,7 +172,7 @@ export default function FilterSlider(props) {
           </div>
           <div className={styles.line} style={{ marginBottom: 38 }} />
           {array.map((n) => {
-            const hasVal = !isEmpty(filterObj[n.sourceTag]);
+            const hasVal = !isEmpty(state.filterObj?.[n.sourceTag]);
             return (
               <div key={n.sourceTag} className={styles.menu_item}>
                 {hasVal ? (
