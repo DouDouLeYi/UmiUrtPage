@@ -90,7 +90,7 @@ export async function listBusinessValues(params) {
 
 // 场站信息
 export async function getMatrixData(params) {
-  const { lastTime, ...rest } = params;
+  const { lastTime, createTime, ...rest } = params;
   let res = await request(`/common-monitor/common/listAssetBusinessDatas`, {
     method: 'POST',
     data: { ...rest },
@@ -125,7 +125,7 @@ export async function getPVWorkProgress(params) {
 }
 // 光伏组串
 export async function getPVString(params) {
-  const { lastTime, ...rest } = params;
+  const { lastTime, createTime, ...rest } = params;
   let res = await request(`/center-monitor/centralizedMonitoring/deviceList/assetInfo`, {
     method: 'POST',
     data: { ...rest },

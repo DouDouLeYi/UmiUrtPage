@@ -59,7 +59,7 @@ class Currency {
   };
   getDeptZuChuanData = async (params = {}, isMqtt = false) => {
     const { merge, ...rest } = params;
-    this.apiCreateTime = params?.createTime;
+    if (params?.createTime) this.apiCreateTime = params?.createTime;
     if (!merge) {
       this.spinLoading = true;
       this.mqttConect = true;
@@ -79,7 +79,7 @@ class Currency {
       thirdClassList: [rest?.thirdClassList],
     };
     let res = await getPVString({ ...rest });
-    if (this.apiCreateTime < (res?.lastTime || '')) return {};
+    if (this.apiCreateTime > res?.lastTime) return {};
     let deptList = [],
       sizeCount = 0;
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -145,7 +145,7 @@ class Currency {
    */
   getDeptList = async (params = {}, isMqtt = false, keyList = deptJDXLCountKeys) => {
     const { merge = false, ...rest } = params;
-    this.apiCreateTime = params?.createTime;
+    if (params?.createTime) this.apiCreateTime = params?.createTime;
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
@@ -165,7 +165,7 @@ class Currency {
       thirdClassList: rest?.thirdClassList || [],
     };
     let res = await getMatrixData({ ...rest });
-    if (this.apiCreateTime < (res?.lastTime || '')) return {};
+    if (this.apiCreateTime > res?.lastTime) return;
     let deptList = [],
       sizeCount = 0;
     if (res?.statusCode === HttpCode.SUCCESS) {
