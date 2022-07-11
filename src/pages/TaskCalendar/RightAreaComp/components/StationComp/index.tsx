@@ -65,7 +65,9 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     return (
       <>
         <div className={styles.weather}>
-          <div className={styles.region} style={{visibility: cityName? 'visible': 'hidden'}}>{cityName || '--'}</div>
+          <div className={styles.region} style={{ visibility: cityName ? 'visible' : 'hidden' }}>
+            {cityName || '--'}
+          </div>
           <div className={styles.right_area}>
             {weather.map((item) => (
               <div key={item.time} className={styles.right_area_item}>
