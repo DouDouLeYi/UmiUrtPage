@@ -14,7 +14,7 @@ function Weatherinformation({ stationInf = null, weatherInfo = null }) {
     const res = await getBackstageWeather({ nums }); //天气信息请求
     // const warningData = await getWarning({ location, key })//警告信息请求
     if (res && res.statusCode === HttpCode.SUCCESS) {
-      setWeatherData(res.weatherInfoList[0].now);
+      setWeatherData(res.weatherInfoList[0]?.now || null);
     }
   };
 

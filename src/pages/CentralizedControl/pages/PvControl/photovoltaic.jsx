@@ -41,14 +41,9 @@ class Photovoltaic extends React.Component {
   ];
   constructor(props) {
     super(props);
-    const { menuCode = '', selectDeptObj = {}, sizeCount = 0, deptShowNumList = [] } = this.props;
+    const { menuCode = '', sizeCount = 0, deptShowNumList = [] } = this.props;
     this.isAll = selectDeptMenuCodeModal.checkbox?.includes(menuCode);
-    const partsData =
-      Object.values(
-        this.isAll
-          ? currency.statusObj?.all || {}
-          : currency.statusObj[Object.keys(selectDeptObj)[0] || ''] || {},
-      )?.sort((a, b) => a?.sort - b?.sort) || [];
+    const partsData = this.setPartsData();
     let deptObj = this.setDeptObj();
     this.state = {
       activeParts: { code: partsData[0]?.assetType || '', statusObj: {} },
@@ -86,6 +81,17 @@ class Photovoltaic extends React.Component {
     this.resizeTime = null;
     emitter.off('onDeptDatas', this._photovoltaicGetData);
   }
+
+  setPartsData = () => {
+    const { selectDeptObj = {} } = this.props;
+    let arr =
+      Object.values(
+        this.isAll
+          ? currency.statusObj?.all || {}
+          : currency.statusObj[Object.keys(selectDeptObj)[0] || ''] || {},
+      )?.sort((a, b) => a?.sort - b?.sort) || [];
+    return arr;
+  };
 
   onResize = () => {
     if (this.resizeTime) return;
@@ -144,6 +150,8 @@ class Photovoltaic extends React.Component {
     let newDeptObj = await this.setDeptObj(),
       showDeptObj = {},
       newDeptNumList = [...deptNumList];
+
+    const partsData = this.setPartsData();
     Object.values(newDeptObj)?.forEach((nos) => {
       if (nos?.children?.length) {
         showDeptObj[nos?.deptNum] = { ...nos };
@@ -158,6 +166,7 @@ class Photovoltaic extends React.Component {
         deptObj: showDeptObj,
         deptNumList: newDeptNumList,
         selectAsset: currency?.activeAsset?.assetNum || '',
+        partsData,
       },
       () => {
         if (this.vlistTime) return;

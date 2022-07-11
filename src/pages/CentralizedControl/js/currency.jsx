@@ -27,7 +27,6 @@ class Currency {
     this.times = null;
     this.errorMessage = '';
     this.manageStatusObj = {};
-    this.statusCountObj = {};
     this.mqttDeptNumList = [];
     this.newControlBoothObj = {}; // 控制台数据
     this.deptObj = {}; // 场集合
@@ -433,36 +432,15 @@ Currency.prototype.upData = function () {
 };
 
 Currency.prototype.mqttManageStatusData = function (res = []) {
-  this.statusCountObj = {};
-  res?.forEach((n) => {
-    if (this.statusCountObj[n?.deptNum]) {
-      this.statusCountObj[n?.deptNum][n?.thirdClass] = { ...n };
-    } else {
-      this.statusCountObj[n?.deptNum] = { [n?.thirdClass]: { ...n } };
-    }
-  });
-  if (this.statusCountTime) return;
-  this.statusCountTime = setTimeout(() => {
-    // console.log(res, this.statusCountObj, 'count')
-    Object.keys(this.statusCountObj || {})?.forEach((n) => {
-      Object.values(this.statusCountObj[n] || {})?.forEach((tn) => {
-        if (!this.statusObj[tn?.deptNum]) return;
-        tn?.dataList?.forEach((d) => {
-          if (!this.statusObj[tn?.deptNum]?.[tn?.thirdClass]?.statusObj?.[d?.statusCode]) return;
-          this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count -=
-            this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count || 0;
-          this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count += Number(
-            d?.count || 0,
-          );
-          this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count =
-            d?.count || 0;
-        });
-      });
+  res?.forEach((tn) => {
+    tn?.dataList?.forEach((d) => {
+      // if (!this.statusObj[tn?.deptNum]?.[tn?.thirdClass]?.statusObj?.[d?.statusCode]) return;
+      this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count -=
+        this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count || 0;
+      this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);
+      this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count = d?.count || 0;
     });
-    this.statusCountObj = {};
-    clearTimeout(this.statusCountTime);
-    this.statusCountTime = null;
-  }, 500);
+  });
 };
 Currency.prototype.mqttAssetMessageData = function (res = []) {
   res?.forEach((n) => {
@@ -470,7 +448,6 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
   });
   if (this.manageStatusTime) return;
   this.manageStatusTime = setTimeout(() => {
-    // console.log(res, this.manageStatusObj, 'asset')
     Object.values(this.manageStatusObj || {})?.forEach(async (n) => {
       const {
         assetNum = '',
@@ -637,7 +614,6 @@ Currency.prototype.monitorMqtt = function (res = [], topic) {
       });
       break;
     case 'manageStatus':
-      // console.log(JSON.stringify(res))
       this.mqttManageStatusData(res?.pushStatusTotalList || []);
       this.mqttAssetMessageData(res?.pushMqttStatusList || []);
       break;
