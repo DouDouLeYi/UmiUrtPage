@@ -10,12 +10,15 @@ import { getStationTaskApi } from '../../../service';
 import type { cardType } from '../../TaskCard/helper';
 import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
+import moment from 'moment';
+import WeatherIcon from '#/components/WeatherIcon';
 
 const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [echartData, setEchartData] = useState<Record<string, any[]>>({});
-  // const [weather, setWeather] = useState<any[]>([]);
+  const [weather, setWeather] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [errMsg, setErrMsg] = useState<string>();
+  const [cityName, setCityName] = useState<string>('');
 
   useEffect(() => {
     getRegionTask();
@@ -31,7 +34,8 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     if (res?.statusCode === HttpCode.SUCCESS) {
       const data = _.groupBy(res?.data ?? [], (o) => o.taskType);
       setEchartData(data);
-      // setWeather(res?.data?.weather ?? []);
+      setWeather(res?.weatherList ?? []);
+      setCityName(res?.cityName ?? '');
     } else {
       setErrMsg(res?.message || '请求失败');
     }
@@ -60,16 +64,24 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
     }
     return (
       <>
-        {/* <div className={styles.weather}>
-          <div className={styles.region}>北京</div>
+        <div className={styles.weather}>
+          <div className={styles.region} style={{ visibility: cityName ? 'visible' : 'hidden' }}>
+            {cityName || '--'}
+          </div>
           <div className={styles.right_area}>
             {weather.map((item) => (
-              <div key={item.date}>
-                <div style={{ color: '#959799' }}>{item.date}</div>
+              <div key={item.time} className={styles.right_area_item}>
+                <div style={{ color: '#959799', fontSize: '0.14rem' }}>
+                  {item?.time && moment(item?.time).format('MM/DD')}
+                </div>
+                <WeatherIcon id={item?.icon || ''} style={{ fontSize: '0.2rem' }} />
+                <div className={styles.temp}>
+                  {item?.tempMin}&#8451;/{item?.tempMax}&#8451;
+                </div>
               </div>
             ))}
           </div>
-        </div> */}
+        </div>
         <DetailChart echartData={echartData} formatterType={'regionName'} />
       </>
     );
