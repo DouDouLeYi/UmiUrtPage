@@ -59,6 +59,7 @@ class Currency {
   };
   getDeptZuChuanData = async (params = {}, isMqtt = false) => {
     const { merge, ...rest } = params;
+    this.apiCreateTime = params?.createTime;
     if (!merge) {
       this.spinLoading = true;
       this.mqttConect = true;
@@ -77,10 +78,10 @@ class Currency {
       menuCode: rest?.menuCode || '',
       thirdClassList: [rest?.thirdClassList],
     };
-    let res = await getPVString({ ...rest }),
-      deptList = [],
+    let res = await getPVString({ ...rest });
+    if (this.apiCreateTime < (res?.lastTime || '')) return {};
+    let deptList = [],
       sizeCount = 0;
-
     if (res?.statusCode === HttpCode.SUCCESS) {
       sizeCount = res?.total || 0;
       res?.dataList?.forEach((d) => {
@@ -144,6 +145,7 @@ class Currency {
    */
   getDeptList = async (params = {}, isMqtt = false, keyList = deptJDXLCountKeys) => {
     const { merge = false, ...rest } = params;
+    this.apiCreateTime = params?.createTime;
     if (!merge) {
       this.jiDianXianLu = keyList;
       this.spinLoading = true;
@@ -162,8 +164,9 @@ class Currency {
       menuCode: rest?.menuCode || '',
       thirdClassList: rest?.thirdClassList || [],
     };
-    let res = await getMatrixData({ ...rest }),
-      deptList = [],
+    let res = await getMatrixData({ ...rest });
+    if (this.apiCreateTime < (res?.lastTime || '')) return {};
+    let deptList = [],
       sizeCount = 0;
     if (res?.statusCode === HttpCode.SUCCESS) {
       sizeCount = res?.total || 0;

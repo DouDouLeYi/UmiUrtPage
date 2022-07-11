@@ -28,6 +28,7 @@ class Photovoltaic extends React.Component {
   currentPage = 1;
   photovoltaicListRef = React.createRef();
   resizeTime = null;
+  createTime = new Date() * 1;
   JDXLKeyList = [
     { label: 'P', name: '总有功功率', unitName: 'MW', divisor: 1000, toFixed: 100 },
     { label: 'Q', name: '总无功功率', unitName: 'MVar', divisor: 1000, toFixed: 100 },
@@ -200,6 +201,7 @@ class Photovoltaic extends React.Component {
     const { menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, isChoice } = this.state;
     if (!isChoice || obj?.assetType === activeParts?.code) return;
+    this.createTime = new Date() * 1;
     this.props.setChoice && this.props.setChoice(false);
     currency.setActiveAsset();
     this.currentPage = 1;
@@ -223,6 +225,7 @@ class Photovoltaic extends React.Component {
         menuCode,
         size: this.size,
         currentPage: 1,
+        createTime: this.createTime,
       });
     } else {
       res = await currency?.getDeptList(
@@ -233,6 +236,7 @@ class Photovoltaic extends React.Component {
           size: this.size,
           currentPage: 1,
           modularCode: 'assetMatrix',
+          createTime: this.createTime,
         },
         false,
         this.JDXLKeyList,
@@ -256,6 +260,7 @@ class Photovoltaic extends React.Component {
     const { menuCode = '', selectDeptObj = {} } = this.props;
     const { activeParts = {}, isChoice } = this.state;
     if (!isChoice) return;
+    this.createTime = new Date() * 1;
     this.props.setChoice && this.props.setChoice(false);
     const obj =
       partsObj?.assetType === activeParts?.code ? { ...this.state.activeParts?.statusObj } : {};
@@ -283,6 +288,7 @@ class Photovoltaic extends React.Component {
         menuCode,
         size: this.size,
         currentPage: 1,
+        createTime: this.createTime,
       });
     } else {
       res = await currency?.getDeptList(
@@ -294,6 +300,7 @@ class Photovoltaic extends React.Component {
           size: this.size,
           currentPage: 1,
           modularCode: 'assetMatrix',
+          createTime: this.createTime,
         },
         false,
         this.JDXLKeyList,

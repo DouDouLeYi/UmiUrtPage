@@ -90,10 +90,15 @@ export async function listBusinessValues(params) {
 
 // 场站信息
 export async function getMatrixData(params) {
-  return request(`/common-monitor/common/listAssetBusinessDatas`, {
+  const { lastTime, ...rest } = params;
+  let res = await request(`/common-monitor/common/listAssetBusinessDatas`, {
     method: 'POST',
-    data: params,
+    data: { ...rest },
   });
+  return {
+    ...res,
+    lastTime,
+  };
 }
 
 // 设备状态
@@ -120,10 +125,15 @@ export async function getPVWorkProgress(params) {
 }
 // 光伏组串
 export async function getPVString(params) {
-  return request(`/center-monitor/centralizedMonitoring/deviceList/assetInfo`, {
+  const { lastTime, ...rest } = params;
+  let res = await request(`/center-monitor/centralizedMonitoring/deviceList/assetInfo`, {
     method: 'POST',
-    data: params,
+    data: { ...rest },
   });
+  return {
+    ...res,
+    lastTime,
+  };
 }
 // 光伏二级页设备数据
 export async function getPVDeviceList(params) {

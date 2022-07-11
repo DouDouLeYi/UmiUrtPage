@@ -39,6 +39,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
   prefix = 'main';
   faultObj = {};
   voiceArr = [];
+  lastTime = new Date() * 1;
+  createTime = new Date() * 1;
   constructor(props) {
     super(props);
     this.state.alertObj = {};
@@ -76,10 +78,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
       },
     );
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
+      this.lastTime = new Date() * 1;
       this.mqttConnectGetAlert();
       this.initData(true);
-      this.childComRef?.current?.subscribeReconnectFun &&
-        this.childComRef?.current?.subscribeReconnectFun();
+      // this.childComRef?.current?.subscribeReconnectFun &&
+      //   this.childComRef?.current?.subscribeReconnectFun();
     });
   }
 
@@ -246,6 +249,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
           menuCode,
           size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
           currentPage: 1,
+          lastTime: this.lastTime,
+          createTime: this.createTime,
         },
         bool,
       );
@@ -264,6 +269,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
           size: menuCode !== DEPT_CODE_ENUM.StationMonitor ? 3 : 1,
           currentPage: 1,
           modularCode: 'assetMatrix',
+          lastTime: this.lastTime,
+          createTime: this.createTime,
         },
         bool,
         TOTAL_CODE[menuCode],
