@@ -273,7 +273,7 @@ class Currency {
         // 算集电线路↑↑↑↑↑↑↑↑↑↑
       });
       // 算场↓↓↓↓↓↓↓↓↓↓
-      if (this.deptObj[d?.deptNum]) {
+      if (this.mqttDeptNumList?.includes(d?.deptNum)) {
         this.deptObj[d?.deptNum].children = [...obj];
         this.deptObj[d?.deptNum].line = { ...line };
       } else {

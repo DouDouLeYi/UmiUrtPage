@@ -113,9 +113,16 @@ class Photovoltaic extends React.Component {
     if (!Object.keys(obj)?.length) return;
     cache.clearAll();
     this.currentPage = 1;
-    this.setState({
-      deptNumList: obj?.deptShowNumList || [],
-    });
+    this.setState(
+      {
+        deptNumList: obj?.deptShowNumList || [],
+      },
+      () => {
+        if (this.currentPage < Math.ceil(this.state.sizeCount / this.size)) {
+          this.loadMoreRows();
+        }
+      },
+    );
   };
 
   setDeptObj = (bool = false) => {
@@ -596,7 +603,7 @@ class Photovoltaic extends React.Component {
         activeParts = {},
         selectAsset = '',
         deptNumList = [],
-        sizeCount = 0,
+        isScrollLoading,
       } = this.state,
       { selectDeptObj = {} } = this.props,
       deptInfo = deptObj[deptNumList[index]] || {};
@@ -624,9 +631,7 @@ class Photovoltaic extends React.Component {
                   )
                 ) : null}
               </div>
-              {index === deptNumList?.length - 1 &&
-              deptNumList?.length !== sizeCount &&
-              sizeCount > 6 ? (
+              {index === deptNumList?.length - 1 && isScrollLoading ? (
                 <div className={styles.pds_list_loading}>
                   <Spin />
                 </div>
@@ -676,6 +681,7 @@ class Photovoltaic extends React.Component {
                     isChoice: false,
                   },
                   () => {
+                    cache.clear(deptNumList?.length - 1, 0);
                     this.loadMoreRows();
                   },
                 );
