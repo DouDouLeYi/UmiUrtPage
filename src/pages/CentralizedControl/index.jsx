@@ -79,6 +79,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     );
     mqttCentre.subscribeReconnect(`${this.prefix}Reconnect`, async () => {
       this.lastTime = new Date() * 1;
+      this.createTime = new Date() * 1;
       this.mqttConnectGetAlert();
       this.initData(true);
       // this.childComRef?.current?.subscribeReconnectFun &&
