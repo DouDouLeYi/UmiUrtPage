@@ -34,6 +34,7 @@ class Currency {
     this.eventObj = {}; // 事件集合
     this.showEventObj = {}; // 事件集合
     this.statusObj = { all: {} }; // 设备状态集合
+    this.mqttStatusObj = { all: {} };
     this.controlBoothData = []; // 控制台数据
     this.controlBoothObj = {}; // 控制台数据
     this.activeAsset = null; // 选中的设备
@@ -177,13 +178,13 @@ class Currency {
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
 
-  setInitData = (res = {}, keyList = [], isMqtt = false, statusList = [], isMqttPush = false) => {
+  setInitData = (res = {}, keyList = [], isMqtt = false, statusList = []) => {
     let deptList = [];
     res?.dataList?.forEach((d) => {
       const { deptDataList = [], deptTotalValue = [], ...rest } = d;
       if (!deptDataList?.length) return;
       deptList.push(d?.deptNum || '');
-      let obj = isMqttPush ? [...(this.deptObj?.[d?.deptNum]?.children || [])] : [],
+      let obj = [],
         line = { ...(isMqtt ? {} : this.deptObj[d?.deptNum]?.line || {}) },
         deptTotalObj = {};
       deptTotalValue?.forEach((dt) => (deptTotalObj[dt?.label] = { ...dt }));
@@ -238,9 +239,10 @@ class Currency {
             isActive: 1,
             deptName: d?.deptName || '',
             deptNum: d?.deptNum || '',
-            manageStatus: isMqttPush ? this.assetObj[assetNum]?.manageStatus : manageStatus,
+            manageStatus: manageStatus,
           }; // isActive: 0 未选中    1 正常    2 选中
-        if (!obj?.includes(assetNum) && !isMqttPush) obj.push(assetNum || '');
+        if (!obj?.includes(assetNum) && (!statusList?.length || statusList?.includes(manageStatus)))
+          obj.push(assetNum || '');
         // 计算总值↓↓↓↓↓↓↓↓↓↓
         let theSum = { ...(line[jiDianXianLu]?.theSum || {}) };
         keyList?.forEach((k) => {
@@ -363,11 +365,11 @@ class Currency {
    * @returns {Promise<void>}
    */
   getDeviceStatus = async (params = {}) => {
-    this.statusObj = { all: {} }; // 设备状态集合
+    this.mqttStatusObj = { all: {} }; // 设备状态集合
     let res = await getDeviceStatusInfo(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       res?.dataList?.forEach((d) => {
-        this.statusObj[d?.deptNum] = {};
+        this.mqttStatusObj[d?.deptNum] = {};
         d?.deptData?.forEach((s) => {
           let statusObj = {},
             count = 0;
@@ -375,21 +377,28 @@ class Currency {
             statusObj[t?.manageStatus] = { ...t };
             count += t?.count || 0;
           });
-          this.statusObj[d?.deptNum][s?.assetType] = {
+          this.mqttStatusObj[d?.deptNum][s?.assetType] = {
             ...s,
             statusObj: _.cloneDeep(statusObj),
             count,
           };
-          if (!this.statusObj.all[s?.assetType])
-            this.statusObj.all[s?.assetType] = { ...s, statusObj: _.cloneDeep(statusObj), count };
+          if (!this.mqttStatusObj.all[s?.assetType])
+            this.mqttStatusObj.all[s?.assetType] = {
+              ...s,
+              statusObj: _.cloneDeep(statusObj),
+              count,
+            };
           else {
             s?.stateData?.forEach((t) => {
-              this.statusObj.all[s?.assetType].statusObj[t?.manageStatus].count += t?.count || 0;
-              this.statusObj.all[s?.assetType].count += t?.count || 0;
+              this.mqttStatusObj.all[s?.assetType].statusObj[t?.manageStatus].count +=
+                t?.count || 0;
+              this.mqttStatusObj.all[s?.assetType].count += t?.count || 0;
             });
           }
         });
       });
+      this.statusObj = _.cloneDeep(this.mqttStatusObj);
+      this.mqttStatusObj = {};
     } else {
       message.error(res?.message || '请求设备状态数据失败');
     }
@@ -434,7 +443,7 @@ Currency.prototype.upData = function () {
 Currency.prototype.mqttManageStatusData = function (res = []) {
   res?.forEach((tn) => {
     tn?.dataList?.forEach((d) => {
-      // if (!this.statusObj[tn?.deptNum]?.[tn?.thirdClass]?.statusObj?.[d?.statusCode]) return;
+      if (!this.statusObj[tn?.deptNum]?.[tn?.thirdClass]?.statusObj?.[d?.statusCode]) return;
       this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count -=
         this.statusObj[tn?.deptNum][tn?.thirdClass].statusObj[d?.statusCode].count || 0;
       this.statusObj.all[tn?.thirdClass].statusObj[d?.statusCode].count += Number(d?.count || 0);
@@ -456,16 +465,8 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
         thirdClass = '',
         description = '',
         label = '',
-        assetName = '',
       } = n || {};
       const msgAssetObj = this.assetObj[assetNum];
-      if (!msgAssetObj) {
-        this.assetObj[assetNum] = {
-          statusDesc: description || '',
-          assetName: assetName || '',
-          [label]: value || '',
-        };
-      }
       if (
         this.filterCriteriaObj?.thirdClassList?.includes(thirdClass) &&
         this.filterCriteriaObj?.thirdClassList[0] !== 'E02L1'
@@ -496,7 +497,6 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
               this.jiDianXianLu,
               false,
               this.filterCriteriaObj?.stateList || [],
-              true,
             );
           }
           // 请求接口
@@ -637,6 +637,7 @@ Currency.prototype.destroy = function () {
   this.eventObj = {}; // 事件集合
   this.showEventObj = {}; // 事件集合
   this.statusObj = { all: {} }; // 设备状态集合
+  this.mqttStatusObj = { all: {} };
   this.controlBoothData = []; // 控制台数据
   this.controlBoothObj = {}; // 控制台数据
   this.activeAsset = null; // 选中的设备
