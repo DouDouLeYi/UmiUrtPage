@@ -119,7 +119,7 @@ class Photovoltaic extends React.Component {
         deptNumList: obj?.deptShowNumList || [],
       },
       () => {
-        if (this.currentPage < Math.ceil(this.state.sizeCount / this.size)) {
+        if (this.currentPage < Math.ceil(obj?.sizeCount / this.size)) {
           this.loadMoreRows();
         }
       },

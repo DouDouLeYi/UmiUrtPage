@@ -26,6 +26,7 @@ class Currency {
     this.mqttConect = false;
     this.times = null;
     this.errorMessage = '';
+    this.mqttManageStatusObj = { pushMqttStatusList: {}, pushStatusTotalList: {} };
     this.manageStatusObj = {};
     this.mqttDeptNumList = [];
     this.newControlBoothObj = {}; // 控制台数据
@@ -121,6 +122,8 @@ class Currency {
     }
     await this.setMqttContentData(isMqtt, deptList);
     this.spinLoading = false;
+    this.mqttConect = false;
+    this.mqttManageStatusObj = { pushMqttStatusList: {}, pushStatusTotalList: {} };
     this.upData();
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
@@ -171,12 +174,15 @@ class Currency {
     if (res?.statusCode === HttpCode.SUCCESS) {
       sizeCount = res?.total || 0;
       let dataObj = this.setInitData(res, keyList, isMqtt);
+      this.setInitDataUpdateMqttContentData();
       deptList = dataObj?.deptList || [];
     } else {
       this.errorMessage = '请求数据失败';
     }
     await this.setMqttContentData(isMqtt, deptList);
     this.spinLoading = false;
+    this.mqttConect = false;
+    this.mqttManageStatusObj = { pushMqttStatusList: {}, pushStatusTotalList: {} };
     this.upData();
     return { comLoading: this.spinLoading, deptShowNumList: deptList, sizeCount };
   };
@@ -294,6 +300,39 @@ class Currency {
     return {
       deptList,
     };
+  };
+
+  // 使用 接口请求中 保存的mqtt数据， 修改 请求接口后的数据
+  setInitDataUpdateMqttContentData = () => {
+    Object.keys(this.mqttManageStatusObj?.pushMqttStatusList || {})?.forEach((a) => {
+      const slideAsset = this.mqttManageStatusObj?.pushMqttStatusList[a] || {};
+      if (this.assetObj[a]) {
+        this.assetObj[a].description = slideAsset?.description || '';
+        this.assetObj[a][slideAsset?.label] = slideAsset?.value || '';
+        if (this.filterCriteriaObj?.thirdClassList?.includes(slideAsset?.thirdClass)) {
+          if (
+            this.filterCriteriaObj?.stateList?.length &&
+            this.filterCriteriaObj?.stateList?.includes(slideAsset?.value)
+          ) {
+            if (!this.deptObj?.[slideAsset?.deptNum]?.children?.includes(a))
+              this.deptObj?.[slideAsset?.deptNum]?.children?.push(a);
+          } else if (
+            this.filterCriteriaObj?.stateList?.length &&
+            !this.filterCriteriaObj?.stateList?.includes(slideAsset?.value)
+          ) {
+            this.deptObj[slideAsset?.deptNum].children = this.deptObj?.[
+              slideAsset?.deptNum
+            ]?.children?.filter((c) =>
+              this.filterCriteriaObj?.stateList?.includes(this.assetObj[c]?.manageStatus),
+            );
+          }
+        }
+      }
+    });
+    Object.keys(this.mqttManageStatusObj?.pushStatusTotalList || {})?.forEach((d) => {
+      const slideDept = this.mqttManageStatusObj?.pushStatusTotalList[d] || {};
+      this.mqttManageStatusData(Object.values(slideDept));
+    });
   };
 
   setEventTreeObj = (obj = {}) => {
@@ -480,6 +519,7 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
           (this.filterCriteriaObj?.stateList?.includes(value) ||
             !this.filterCriteriaObj?.stateList?.length)
         ) {
+          this.mqttConect = true;
           let res = await getMatrixData({
             deptNumList: [deptNum],
             menuCode: this.filterCriteriaObj?.menuCode || '',
@@ -501,7 +541,10 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
               false,
               this.filterCriteriaObj?.stateList || [],
             );
+            this.setInitDataUpdateMqttContentData();
           }
+          this.mqttConect = false;
+          this.mqttManageStatusObj = { pushMqttStatusList: {}, pushStatusTotalList: {} };
           // 请求接口
         } else if (msgAssetObj) {
           // 如果推送的状态不是我选中的状态，那就从新筛选一遍
@@ -532,7 +575,24 @@ Currency.prototype.mqttAssetMessageData = function (res = []) {
   }, 500);
 };
 Currency.prototype.monitorMqtt = function (res = [], topic) {
-  if (!this.mqttConect) return;
+  if (this.mqttConect) {
+    if (topic === 'manageStatus') {
+      Object.keys(res)?.forEach((r) => {
+        res[r]?.forEach((s) => {
+          if (r === 'pushMqttStatusList') {
+            this.mqttManageStatusObj[r][s?.assetNum] = { ...s };
+          } else {
+            if (this.mqttManageStatusObj[r][s?.deptNum]) {
+              this.mqttManageStatusObj[r][s?.deptNum][s?.thirdClass] = { ...s };
+            } else {
+              this.mqttManageStatusObj[r][s?.deptNum] = { [s?.thirdClass]: { ...s } };
+            }
+          }
+        });
+      });
+    }
+    return;
+  }
   // 更新数据
   switch (topic) {
     case 'alertMessage': // 事件信息
@@ -633,6 +693,7 @@ Currency.prototype.destroy = function () {
   this.spinLoading = true;
   this.mqttConect = false;
   this.errorMessage = '';
+  this.mqttManageStatusObj = { pushMqttStatusList: {}, pushStatusTotalList: {} };
   this.deptObj = {}; // 场集合
   this.mqttDeptNumList = [];
   this.newControlBoothObj = {}; // 控制台数据

@@ -202,9 +202,20 @@ const MatrixPage = forwardRef((props = {}, ref) => {
 
   const matrixSetData = () => {
     initEventCount();
+    let newAssetObj = {};
+    if (!state.activeEventObj?.key) {
+      newAssetObj = _.cloneDeep(currency?.assetObj || {});
+    } else {
+      Object.keys(currency?.assetObj || {})?.forEach((a) => {
+        if (currency?.assetObj[a]?.eventObj[state.activeEventObj?.key]?.length) {
+          newAssetObj[a] = { ...(currency?.assetObj[a] || {}) };
+        }
+      });
+    }
+
     setState({
       statusObj: currency?.statusObj[deptN] || {},
-      assetObj: currency?.assetObj || {},
+      assetObj: newAssetObj,
       deptObj: currency?.deptObj[deptN] || {},
     });
   };
@@ -275,16 +286,22 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   };
 
   const onEventChange = (obj = {}) => {
-    let assetObj = {};
-    Object.values(currency.assetObj)?.forEach((val) => {
-      if (val?.eventObj[obj?.key]) {
-        assetObj[val?.assetNum] = { ...val };
-      }
-    });
+    let assetObj = {},
+      isActiveEvent = obj?.key === state.activeEventObj?.key;
+    if (isActiveEvent) {
+      assetObj = _.cloneDeep(currency?.assetObj || {});
+    } else {
+      Object.values(currency.assetObj)?.forEach((val) => {
+        if (val?.eventObj[obj?.key]) {
+          assetObj[val?.assetNum] = { ...val };
+        }
+      });
+    }
+    boxRef.current.assetObj = _.cloneDeep(assetObj);
     setState({
       assetObj,
       activeStatus: {},
-      activeEventObj: obj?.key === state.activeEventObj?.key ? {} : { ...obj },
+      activeEventObj: isActiveEvent ? {} : { ...obj },
     });
   };
 
@@ -457,6 +474,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
           const lineSlide = state?.deptObj?.line[d];
           let isChild = [];
           lineSlide?.children?.forEach((c) => {
+            if (!assetObj[c]) return;
             if (
               (!activeStatus?.manageStatus && !activeEventObj?.key) ||
               assetObj[c]?.manageStatus === activeStatus?.manageStatus ||
