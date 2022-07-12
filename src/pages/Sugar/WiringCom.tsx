@@ -20,6 +20,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
   const staticData = useStaticState({
     dataList: [],
+    relationObj: {},
   });
   config.setContext('preview');
   const [__, setForce] = useState(0);
@@ -32,7 +33,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   // 修改pens属性
   const renderIcon = (data: object[] = []) => {
     staticData.dataList = _.uniqBy([].concat(data, staticData.dataList), 'id');
-    wiringMqttCall(config?.topology, data, 'render');
+    wiringMqttCall(config?.topology, data, staticData.relationObj, 'render');
   };
 
   // 创建canvas
@@ -59,7 +60,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
 
   useEffect(() => {
     config.onChangePart = () => {
-      wiringMqttCall(config?.topology, staticData.dataList, 'renderAll');
+      wiringMqttCall(config?.topology, staticData.dataList, staticData.relationObj, 'renderAll');
     };
     createCanvas(props?.response || {});
   }, []);
