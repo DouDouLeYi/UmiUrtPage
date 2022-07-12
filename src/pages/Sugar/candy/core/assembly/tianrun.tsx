@@ -150,7 +150,7 @@ export default [
         height: 50,
         width: 200,
         isBorderBottom: true,
-        isValueLeft: true,
+        isValueLeft: false,
         isAlignLeft: false,
         headerTitle: '测量数据(CT变比：600/1)',
       },
@@ -205,6 +205,7 @@ export default [
           id: 'isBorderBottom',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
@@ -213,6 +214,7 @@ export default [
           id: 'isAlignLeft',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
@@ -221,6 +223,7 @@ export default [
           id: 'isValueLeft',
           otherAttribute: {
             valuePropName: 'checked',
+            hidden: true,
           },
         },
         {
@@ -252,7 +255,7 @@ export default [
                 rules: [{ required: true, message: '数据必须' }],
               },
             },
-            ...commonAttr,
+            ...commonAttr(),
             {
               name: '默认值',
               code: 'defaultValue',
@@ -445,7 +448,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -627,7 +630,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -821,7 +824,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -993,7 +996,7 @@ export default [
               id: 'defaultValue',
               defaultValue: true,
             },
-            ...commonAttr,
+            ...commonAttr(),
           ],
         },
       ],
@@ -1038,7 +1041,7 @@ export default [
             hidden: true,
           },
         },
-        ...commonAttr,
+        ...commonAttr(),
         {
           name: '默认值',
           code: 'defaultValue',
@@ -1091,7 +1094,7 @@ export default [
         defaultValue: '0',
       },
       attributeList: [
-        ...commonAttr,
+        ...commonAttr(),
         {
           name: '默认值',
           code: 'defaultValue',
@@ -1110,80 +1113,6 @@ export default [
           otherAttribute: {
             hidden: true,
           },
-        },
-      ],
-    },
-  },
-  {
-    name: '环形进度条',
-    icon: 'icon-huanxingjindutiao',
-    type: 'canvas',
-    iconFamily: 'schemaform',
-    isNotComponent: true,
-    memberType: OPERATION_TYPE.DIAGRAM,
-    data: {
-      disableInput: true,
-      lineWidth: 0,
-      innerText: '75',
-      iconColor: '#808080',
-      rect: {
-        width: 34,
-        height: 34,
-      },
-      name: 'processCircle',
-      initialValue: {
-        defaultValue: '0',
-      },
-      attributeList: [
-        ...commonAttr,
-        {
-          name: '默认值',
-          code: 'defaultValue',
-          type: 'input',
-          label: '默认值',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入默认值' }],
-          },
-          id: 'defaultValue',
-          defaultValue: true,
-        },
-      ],
-    },
-  },
-  {
-    name: '环形进度条-finish',
-    icon: 'icon-finish',
-    type: 'icon',
-    iconFamily: 'schemaform',
-    isNotComponent: true,
-    memberType: OPERATION_TYPE.DIAGRAM,
-    data: {
-      disableInput: true,
-      lineWidth: 0,
-      innerText: '75',
-      iconColor: '#808080',
-      iconFamily: 'schemaform',
-      icon: String.fromCharCode(+`0xe601`),
-      rect: {
-        width: 34,
-        height: 34,
-      },
-      name: 'processfinish',
-      initialValue: {
-        defaultValue: '0',
-      },
-      attributeList: [
-        ...commonAttr,
-        {
-          name: '默认值',
-          code: 'defaultValue',
-          type: 'input',
-          label: '默认值',
-          otherAttribute: {
-            rules: [{ required: true, message: '请输入默认值' }],
-          },
-          id: 'defaultValue',
-          defaultValue: true,
         },
       ],
     },

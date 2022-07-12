@@ -214,10 +214,6 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   };
   const onCreateOrUpdateMember = async (parentId, member, type: 'add' | 'edit') => {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
-      // const res = await Alert.show(
-      //   `当前${MEMBER_TITLE?.[props.operationType] ?? '组件'}将不被保存，继续执行此操作？`,
-      // );
-      // if (res.index === 0) return;
       return message.info(`此${MEMBER_TITLE?.[props.operationType] ?? '组件'}正在编辑状态！`);
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);

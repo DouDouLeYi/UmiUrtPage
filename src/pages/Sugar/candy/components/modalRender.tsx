@@ -7,8 +7,8 @@ import alert from '#/components/Alert';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
-import { config } from '@/pages/Sugar/helper';
 import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
+import message from '#/components/Message';
 
 const { NODE_ENV } = process.env;
 
@@ -63,8 +63,15 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const onOk = async () => {
     // @ts-ignore
     const { validate, getFormData, getOtherFormData } = formRef.current;
-    const res = await validate();
-    if (res.errorFields) return;
+    try {
+      const res = await validate();
+      if (res.errorFields) return;
+    } catch (error) {
+      if (props.otherParams?.errorMessage) {
+        return message.error(props.otherParams?.errorMessage ?? '请完善信息');
+      }
+      throw error;
+    }
     setVisible(false);
     props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
   };

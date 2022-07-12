@@ -23,12 +23,12 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwangtuyuan', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
       [OPERATION_TYPE.DIAGRAM]: [
-        'tianrun',
+        // 'tianrun',
         'basis',
-        'dianwangtuyuan',
-        'dianqi',
-        'dianwang',
-        'process',
+        // 'dianwangtuyuan',
+        // 'dianqi',
+        // 'dianwang',
+        // 'process',
       ], //'basis'
     },
   });
@@ -64,85 +64,12 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
           };
         }
         return n;
-      })
-      .map((tab) => {
-        if (operationType === OPERATION_TYPE.DIAGRAM) {
-          if (tab.code === 'basis') {
-            return {
-              ...tab,
-              list: tab?.list?.map((t) => {
-                if (t?.data?.attributeList?.length) {
-                  return {
-                    ...t,
-                    data: {
-                      ...t.data,
-                      attributeList: t.data.attributeList.map((p) => {
-                        if (p.type === 'table' && p?.columns?.length) {
-                          return {
-                            ...p,
-                            columns: p.columns.map((q) => {
-                              if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
-                                return {
-                                  ...q,
-                                  type: 'select',
-                                };
-                              }
-                              if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
-                                return {
-                                  ...q,
-                                  type: 'select',
-                                };
-                              }
-                              return q;
-                            }),
-                          };
-                        }
-                        return p;
-                      }),
-                    },
-                  };
-                }
-                return t;
-              }),
-            };
-          }
-          if (tab.code === 'tianrun') {
-            return {
-              ...tab,
-              list: tab?.list?.map((t) => {
-                return {
-                  ...t,
-                  data: {
-                    ...t.data,
-                    attributeList: t.data.attributeList.map((q) => {
-                      if (q.id === 'deviceId' && config?.tianrunObj?.deviceId?.length) {
-                        return {
-                          ...q,
-                          type: 'select',
-                        };
-                      }
-                      if (q.id === 'tagName' && config?.tianrunObj?.tagName?.length) {
-                        return {
-                          ...q,
-                          type: 'select',
-                        };
-                      }
-                      return q;
-                    }),
-                  },
-                };
-              }),
-            };
-          }
-        }
-        return tab;
       });
     setAssetList(array);
   };
   const onExpandClick = (name: string, isOpen: boolean) => {
     setExpandObj({ ...expandObj, [name]: !(isOpen ?? true) });
   };
-
   return (
     <div className={styles.ly_left_render}>
       <BasisPanel assetList={assetList} expandObj={expandObj} onExpandClick={onExpandClick} />

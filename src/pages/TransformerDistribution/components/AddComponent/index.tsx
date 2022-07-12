@@ -57,10 +57,10 @@ const AddComponent = ({ onPress, action, details }) => {
     >
       <Form form={form} {...layout}>
         <Form.Item
-          label="部门编码"
+          label="场站编码"
           name="deptNum"
           initialValue={details?.deptNum || ''}
-          rules={[{ required: true, message: '请输入部门编码' }]}
+          rules={[{ required: true, message: '请输入场站编码' }]}
         >
           <Input disabled={action === 'edit'} />
         </Form.Item>

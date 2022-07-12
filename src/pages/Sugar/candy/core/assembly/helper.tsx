@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { s8 } from '@topology/core';
 
 interface toolsHelperProps {
   name: string[];
@@ -100,42 +101,80 @@ export const toolsHelper: toolsHelperProps = {
  * tabel 中 name & code  单独表单中 label & value
  * src/pages/Sugar/candy/components/index.tsx:有特殊处理
  */
-export const commonAttr = [
-  {
-    name: '设备编号',
-    label: '设备编号',
-    code: 'deviceId',
-    id: 'deviceId',
-    isDraw: true,
-    type: 'input',
-    otherAttribute: {
-      rules: [{ required: true, message: '设备编号必须' }],
-      size: 'small',
-      showSearch: true,
+export const commonAttr = (device: Record<string, any> = {}, tag: Record<string, any> = {}) => {
+  const emitId = `linkage-${s8()}`;
+  return [
+    {
+      name: device?.name ?? '设备编号',
+      label: device?.name ?? '设备编号',
+      code: 'deviceId',
+      id: 'deviceId',
+      isDraw: true,
+      type: 'select',
+      otherAttribute: {
+        // allowClear: true,
+        rules: [{ required: true, message: device?.placeholder ?? '请选择设备编号' }],
+        size: 'small',
+        showSearch: true,
+        disDesc: {
+          id: 'model',
+          label: 'model',
+        },
+        linkageSelect: {
+          emitId: emitId,
+          type: 'driving',
+          linkageKey: 'tagName',
+        },
+        // emitId: emitId,
+        // linkageChecked: true,
+        // linkageValidateFields: ['tagName'],
+      },
+      response: {
+        getGlobal: true,
+        dicUrl: 'listDataInfoLine',
+      },
+      optionsField: {
+        cLabel: 'deviceName',
+        cValue: 'deviceNum',
+      },
     },
-    response: {
-      getGlobal: true,
-      dicUrl: 'deviceId',
+    {
+      name: tag?.name ?? '点位名称',
+      label: tag?.name ?? '点位名称',
+      code: 'tagName',
+      id: 'tagName',
+      isDraw: true,
+      type: 'select',
+      otherAttribute: {
+        // allowClear: true,
+        rules: [{ required: true, message: tag?.placeholder ?? '请选择点位名称' }],
+        showSearch: true,
+        linkageSelect: {
+          emitId: emitId,
+          type: 'passive',
+        },
+        // emitId: emitId,
+        // linkageChecked: true,
+      },
+      optionsField: {
+        cLabel: 'labelName',
+        cValue: 'label',
+      },
+      response: {},
     },
-  },
-  {
-    name: '点位名称',
-    label: '点位名称',
-    code: 'tagName',
-    id: 'tagName',
-    isDraw: true,
-    type: 'input',
-    otherAttribute: {
-      rules: [{ required: true, message: '点位名称必须' }],
-      showSearch: true,
+    {
+      name: '模型',
+      label: '模型',
+      code: 'model',
+      id: 'model',
+      isDraw: true,
+      type: 'input',
+      otherAttribute: {
+        hidden: true,
+      },
     },
-    response: {
-      getGlobal: true,
-      dicUrl: 'tagName',
-    },
-  },
-];
-
+  ];
+};
 /**
  * 对齐方式list
  */

@@ -1,14 +1,17 @@
 import type { IPensSlideProps } from '@/pages/Sugar/helper';
 import { ICON_COLOR_ENUM, ICON_ENUM } from '@/pages/Sugar/helper';
+import _ from 'lodash';
 
-export default function (canvas, data, type) {
+export default function (canvas, data, relationObj, type) {
   switch (type) {
     case 'render':
       data.forEach((item: IPensSlideProps) => {
-        const pen = canvas.findOne(item.id);
-        if (pen) {
-          onHandlePen(canvas, pen, item);
-        }
+        (relationObj[item.id] ?? []).forEach((rid) => {
+          const pen = canvas.findOne(rid);
+          if (pen) {
+            onHandlePen(canvas, pen, item);
+          }
+        });
       });
       break;
     case 'renderAll':
@@ -20,15 +23,27 @@ export default function (canvas, data, type) {
       });
       const pens = canvas?.store?.data?.pens ?? [];
       pens?.forEach((pen: IPensSlideProps) => {
-        onHandlePen(canvas, pen, dataObj[pen.id]);
+        const relId = `${pen?.data?.deviceId ?? ''}${pen?.data?.tagName ?? ''}`;
+        if (relationObj[relId]) {
+          relationObj[relId] = _.uniq([...relationObj[relId], pen.id]);
+        } else {
+          relationObj[relId] = [pen.id];
+        }
+        onHandlePen(canvas, pen, dataObj[relId]);
       });
       break;
   }
 }
 function onHandlePen(canvas, pen, item = {}) {
   const params: any = {};
+
   if (pen.name === 'text' && pen?.data?.tagName) {
     params.text = pen.text.split('：')[0] + `：${item.value || 0}`;
+  } else if (pen.name === 'unitValue') {
+    params.data = {
+      ...(pen?.data ?? {}),
+      value: `${item.value || 0}`,
+    };
   } else {
     let currentValue = String(Number(item.value));
     if (pen?.data?.defaultValue) {

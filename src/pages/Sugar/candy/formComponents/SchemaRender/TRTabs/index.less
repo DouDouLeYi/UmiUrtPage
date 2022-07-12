@@ -1,0 +1,25 @@
+.popupClassName {
+  div[class='ant-tabs-nav'] {
+    &::before {
+      border-color: #fff;
+    }
+    div[class='ant-tabs-nav-wrap'] {
+      div[class='ant-tabs-nav-list'] {
+        div[class~='ant-tabs-tab-active'] {
+          color: #fff;
+          background-color: #1890ff;
+          [class='ant-tabs-tab-btn'] {
+            color: #fff;
+          }
+        }
+        div[class~='ant-tabs-tab'] {
+          margin-right: 10px;
+          margin-left: 0;
+          padding: 4px 12px;
+          font-size: 12px;
+          border-radius: 5px;
+        }
+      }
+    }
+  }
+}
