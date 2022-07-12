@@ -13,6 +13,7 @@ import type { cardType } from '../../TaskCard/helper';
 import { serverUrl } from '@/utils/utils';
 import _ from 'lodash';
 import styles from '../../TaskCard/index.less';
+import moment from 'moment';
 const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
   const [echartData, setEchartData] = useState<Record<string, any[]>>({});
   const [userInfo, setUserInfo] = useState<{
@@ -98,9 +99,11 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
               ''
             )}
             {userInfo?.phoneNum ? <div className={styles.title_tel}>{userInfo?.phoneNum}</div> : ''}
-            {/* <div className={styles.last_login}>
-              上次登陆：{userInfo?.lastLoginCity} {userInfo?.lastLoginTime}
-            </div> */}
+            <div className={styles.last_login}>
+              上次登陆：{userInfo?.lastLoginCity || '--'}{' '}
+              {userInfo?.lastLoginTime &&
+                moment(userInfo?.lastLoginTime).format('YYYY/MM/DD HH:mm')}
+            </div>
           </div>
         )}
         <CloseOutlined
