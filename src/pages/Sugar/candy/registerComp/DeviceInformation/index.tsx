@@ -21,7 +21,7 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     },
   } = pen;
   ctx.save();
-  const currentData = data?.[statusKey] ?? handelType?.[defaultValue];
+  const currentData = data?.[statusKey] ?? handelType?.[defaultValue] ?? handelType.null;
   if (hasStyles) {
     ctx.fillStyle = currentData?.background ?? 'transparent'; // 背景色
   } else {
@@ -83,7 +83,7 @@ function drawIcon(
   ctx.shadowOffsetY = 0;
   let ex = x + width / 2;
   let ey = y + height / 2;
-  switch (currentData.iconAlign) {
+  switch (currentData?.iconAlign) {
     case 'top':
       ey = y;
       ctx.textBaseline = 'top';
@@ -128,10 +128,10 @@ function drawIcon(
       break;
   }
 
-  const fontWeight = currentData.iconWeight;
+  const fontWeight = currentData?.iconWeight ?? 'normal';
   let fontSize: number = undefined;
-  const fontFamily = currentData.iconFamily;
-  if (currentData.iconSize > 0) {
+  const fontFamily = currentData?.iconFamily ?? 'Microsoft';
+  if (currentData?.iconSize > 0) {
     fontSize = currentData.iconSize;
   } else if (width > height) {
     fontSize = height;
@@ -144,8 +144,8 @@ function drawIcon(
     fontWeight,
     fontFamily,
   });
-  ctx.fillStyle = currentData.iconColor || currentData.textColor || '#808080';
-  if (currentData.iconRotate) {
+  ctx.fillStyle = currentData?.iconColor || currentData?.textColor || '#808080';
+  if (currentData?.iconRotate) {
     ctx.translate(x + width / 2, y + height / 2);
     ctx.rotate((currentData.iconRotate * Math.PI) / 180);
     ctx.translate(-(x + width / 2), -(y + height / 2));

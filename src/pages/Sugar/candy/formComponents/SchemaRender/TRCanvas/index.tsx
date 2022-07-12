@@ -15,13 +15,14 @@ import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
 import { useDebounceFn } from 'ahooks';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { config as sugarConfig } from '@/pages/Sugar/helper';
 
 const config = new UserConfig();
 
 interface ITRCanvasProps {
   otherAttribute: any;
   onChange: Function;
-  pens: AssemblyItemProps[];
+  pens: AssemblyItemProps[] | string;
   canvasOptions: Options;
 }
 
@@ -30,6 +31,9 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   const [visibility, setVisibility] = useState(false);
   const [pageProps, setPageProps] = useState<Iprops & ITRCanvasProps>(props);
   const [spanProps] = useState<number>(props?.span || 24);
+
+  if (props.formContext === 'preview') return null;
+
   const { run } = useDebounceFn(
     () => {
       config?.topology?.resize();
@@ -92,11 +96,13 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
 
   useEffect(() => {
     if (cRef.current) {
-      config.onInitTopology(
-        cRef.current as HTMLElement,
-        props?.canvasOptions ?? {},
-        props?.pens ?? [],
-      );
+      let pens: any = [];
+      if (props?.pens === 'actionPen') {
+        pens = sugarConfig.getTopology()?.store?.active ?? [];
+      } else {
+        pens = props?.pens ?? [];
+      }
+      config.onInitTopology(cRef.current as HTMLElement, props?.canvasOptions ?? {}, pens);
     } else {
       config.onDestroyTopology();
     }

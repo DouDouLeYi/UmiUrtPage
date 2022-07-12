@@ -11,22 +11,23 @@ import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
 import { deepClone, s8 } from '@topology/core';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { config, fileTempData } from '@/pages/Sugar/helper';
+import { config, fileTempData, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import {
   calculatePoint,
   _getDeviceStatusPenlist,
   _getInformation,
   _getUnitValueList,
+  _onDragUnit,
+  _onCircleItem,
 } from './helper';
 import { history } from 'umi';
-import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import message from '#/components/Message';
 
 let currentDrag: AssemblyItemProps | null = null;
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
-  data: object; // modal状态返回数据
+  data: Record<string, any>; // modal状态返回数据
 }
 
 async function resolveDrop(
@@ -162,7 +163,13 @@ export const containerDragResolve = () => {
       if (currentDrag) {
         //@ts-ignore
         if ([OPERATION_TYPE.UNIT, OPERATION_TYPE.PRIMITIVES].includes(currentDrag.memberType)) {
-          resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          if (
+            [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(config?.operationType ?? '')
+          ) {
+            resolveCandyDrop(currentDrag, e, offsetX, offsetY);
+          } else {
+            resolveUnitDrop(currentDrag, e, offsetX, offsetY);
+          }
           //@ts-ignore
         } else if ([OPERATION_TYPE.DIAGRAM].includes(currentDrag.memberType)) {
           resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
@@ -495,6 +502,36 @@ const resolveCandyDrop = async (
     canvas?.addPen(trPen);
   }
 };
+const resolveUnitDrop = async (
+  item,
+  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
+  x: number,
+  y: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _dbclick: boolean = false,
+) => {
+  const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+  const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
+  const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
+  // @ts-ignore
+  const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+  if (res.index === 0) return;
+  const dragUnitPens = unitPens.map((item, index) => {
+    // @ts-ignore
+    delete item.attributeList;
+    return {
+      ...item,
+      isUnit: true,
+      data: {
+        ...item.data,
+        ...(res.data?.device_information?.[index] ?? {}),
+        ...(res.data?.IOT_asocio?.[index] ?? {}),
+      },
+    };
+  });
+  // @ts-ignore
+  movePens([..._onCircleItem(dragUnitPens), ...hidePens], x, y);
+};
 function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   /**
@@ -509,9 +546,8 @@ function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
-
   const newPen = pens.map((o) => {
-    delete o.id;
+    if (!(o?.isLedger ?? false)) delete o.id;
     return {
       ...o,
       width: o.width * config.currentScale,

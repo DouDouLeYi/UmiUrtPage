@@ -2,18 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Select } from 'antd';
 import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
-import { getSelectOptionsApi } from '@/services/sugar';
+import { getSelectOptionsApi, getAssetByThirdclass } from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 import { config } from '@/pages/Sugar/helper';
 import styles from '../../index.less';
+import { history } from 'umi';
+import emitter from '#/utils/events.js';
 
 const Option = Select.Option;
 
 interface TRSelectType extends Iprops {
-  options?: optionsType[];
+  options?: Record<string, any>[];
   response?: responseType;
   optionsField?: { cValue: string; cLabel: string };
   value?: any;
@@ -22,17 +24,15 @@ interface TRSelectType extends Iprops {
   placeholder?: string;
   id: string;
   callbackResetFields: Function;
-}
-interface optionsType {
-  value: string;
-  label: string;
+  field: Record<string, any>;
+  modalId: string;
 }
 interface responseType {
   dicUrl: string;
   dicMethod: 'POST' | 'GET';
-  otherParams: Object;
+  otherParams: Record<string, any>;
   disKey?: Record<string, any>;
-  getGlobal: boolean;
+  getGlobal: boolean | string;
   staticOption?: Record<string, any>[];
   echoResetFields: Record<string, any>;
 }
@@ -54,29 +54,118 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     onChange,
     placeholder,
     label = '',
+    field,
+    modalId,
   } = props;
-  const [selectData, setSelectData] = useState<optionsType[]>([]);
+  const [selectData, setSelectData] = useState<Record<string, any>[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const isView = props.formContext === 'preview';
   useEffect(() => {
+    emitter.addListener('linkage-select-option', _onLinkageOption);
     getSelectData();
+    return () => {
+      emitter.removeListener('linkage-select-option', _onLinkageOption);
+    };
   }, []);
 
+  const _onLinkageOption = (emitId: string, option, propsField, isReset = true) => {
+    if (emitId !== otherAttribute?.linkageSelect?.emitId) return;
+    switch (otherAttribute?.linkageSelect?.type) {
+      case 'passive':
+        if (field && propsField && field?.key === propsField?.key) {
+          isReset &&
+            props.form.setFields([
+              {
+                name: [modalId, field.key, props.id],
+                value: undefined,
+              },
+            ]);
+          // @ts-ignore
+          setSelectData(option?.labels ?? []);
+        } else {
+          isReset && props.form.resetFields([props.id]);
+          // @ts-ignore
+          props.response.staticOption = option?.labels ?? [];
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
   const getSelectData = () => {
-    if (response.getGlobal) {
-      getGlobalData();
+    if (response?.getGlobal) {
+      switch (response.getGlobal) {
+        case 'getAssetByThirdclass':
+          _onGetAssetByThirdclass();
+          break;
+        case true:
+          getGlobalData();
+          break;
+        default:
+          break;
+      }
     } else {
       if (response?.dicUrl?.length > 0) {
         onFetchStation();
       } else {
-        setSelectData(options);
+        setSelectData([...options, ...(response?.staticOption ?? [])]);
       }
     }
   };
-
+  const _onSelectOption = () => {
+    const option = selectData.find((item) => {
+      return item[optionsField?.cValue ?? 'value'] === value;
+    });
+    switch (otherAttribute?.linkageSelect?.type) {
+      case 'driving':
+        !_.isEmpty(option) &&
+          emitter.emit(
+            'linkage-select-option',
+            otherAttribute?.linkageSelect?.emitId ?? '',
+            option,
+            field,
+            false,
+          );
+        break;
+      default:
+        break;
+    }
+  };
+  const _onGetAssetByThirdclass = async () => {
+    const deviceType = props?.otherAttribute?.deviceType ?? '';
+    const params = {
+      //@ts-ignore
+      farm_num: history?.location?.state?.deptNum ?? '',
+      device_type: [deviceType],
+    };
+    if (!_.isEmpty(config.tianrunObj.assetByThirdclass?.[deviceType])) {
+      setLoading(true);
+      setSelectData(config.tianrunObj.assetByThirdclass?.[deviceType]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const res = await getAssetByThirdclass(params);
+    setLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setSelectData(res?.dataList ?? []);
+      const obj = {
+        ...config.tianrunObj.assetByThirdclass,
+        [deviceType]: res?.dataList ?? [],
+      };
+      config.setTianrunObj({ assetByThirdclass: obj });
+    } else {
+      setSelectData([]);
+    }
+  };
   const getGlobalData = () => {
     setSelectData(config.tianrunObj[response.dicUrl] || []);
   };
+
+  useEffect(() => {
+    !_.isEmpty(selectData) && _onSelectOption();
+  }, [selectData]);
 
   const onFetchStation = async () => {
     setLoading(true);
@@ -98,24 +187,35 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       //@ts-ignore
       setSelectData(dataLsit);
     }
-    // if (response?.echoResetFields?.formIds && !_.isEmpty(dataLsit)) {
-    //   const findData = dataLsit.find(
-    //     (item) =>
-    //       item[optionsField.cValue] ===
-    //       props.form.getFieldValue(response?.echoResetFields?.formIds),
-    //   );
-    //   if (!findData) {
-    //     props.form.resetFields(response?.echoResetFields?.resetFields ?? []);
-    //   }
-    // }
   };
 
   const _handleChange = (value, option) => {
     onChange?.(value);
     if (otherAttribute?.disDesc?.id) {
-      props.form.setFieldsValue({
-        [otherAttribute.disDesc.id]: option.label,
-      });
+      if (field && modalId) {
+        props.form.setFields([
+          {
+            name: [modalId, field.key, otherAttribute?.disDesc?.id],
+            value: option?.[otherAttribute?.disDesc?.label ?? 'laebl'] ?? '',
+          },
+        ]);
+      } else {
+        props.form.setFieldsValue({
+          [otherAttribute.disDesc.id]: option?.[otherAttribute?.disDesc?.label ?? 'laebl'] ?? '',
+        });
+      }
+    }
+    switch (otherAttribute?.linkageSelect?.type) {
+      case 'driving':
+        emitter.emit(
+          'linkage-select-option',
+          otherAttribute?.linkageSelect?.emitId ?? '',
+          option,
+          field,
+        );
+        break;
+      default:
+        break;
     }
   };
 
@@ -148,9 +248,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         loading={loading}
       >
         {selectData.map((item) => {
-          // value={optionsProps?.value ? item[optionsProps.value] : item[optionsField.cValue]}
           return (
             <Option
+              {...item}
               value={item[optionsField?.cValue ?? 'value']}
               key={item[optionsField?.cValue ?? 'value']}
               label={item[optionsField?.cLabel ?? 'label']}

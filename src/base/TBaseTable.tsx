@@ -10,7 +10,7 @@ const StyledBaseTable = (styled(BaseTable)`
   --font-size: 12px;
   --row-height: 32px;
   --header-row-height: 36px;
-  --cell-padding: 16px;
+  --cell-padding: 0 5px;
   --lock-shadow: rgba(0, 0, 0, 0.2) 0 0 10px 0px;
   --border-color: rgba(209, 217, 233, 0.6);
   --color: rgba(0, 0, 0, 0.85);

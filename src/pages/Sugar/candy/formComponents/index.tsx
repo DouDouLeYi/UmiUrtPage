@@ -80,6 +80,7 @@ const FormComponents = React.forwardRef(
             otherData={formRef.current ? formRef.current[n.id] : {}}
             onChangeOtherData={onChangeOtherData}
             form={form}
+            formRef={formRef}
           />
         );
       }
@@ -89,7 +90,7 @@ const FormComponents = React.forwardRef(
       <React.Fragment>
         <Form name={'base'} form={form} layout={'vertical'}>
           <Row>
-            {props.column.map((n) => {
+            {props?.column?.map((n) => {
               return _onRenderSchema(n);
             })}
           </Row>

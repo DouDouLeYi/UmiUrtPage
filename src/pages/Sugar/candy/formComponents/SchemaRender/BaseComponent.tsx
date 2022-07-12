@@ -101,6 +101,7 @@ const BaseComponent = (props: Iprops) => {
       props?.form?.validateFields(['deviceName']);
     }
   }
+
   return (
     <Col
       key={id}
@@ -108,7 +109,7 @@ const BaseComponent = (props: Iprops) => {
       span={
         otherAttribute.reviseSpan
           ? span ?? 24
-          : formContext === 'preview' || ['table'].includes(type)
+          : formContext === 'preview' || ['table', 'tabs'].includes(type)
           ? 24
           : span ?? 12
       }
@@ -117,7 +118,7 @@ const BaseComponent = (props: Iprops) => {
         paddingLeft: '10px',
       }}
     >
-      {['table'].includes(type) ? (
+      {['table', 'tabs'].includes(type) ? (
         props?.children
       ) : (
         <Form.Item

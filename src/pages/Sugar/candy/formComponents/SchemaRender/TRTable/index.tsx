@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import React, { useState, useEffect } from 'react';
 // @ts-ignore
-import { AntdBaseTable } from '@/base/TBaseTable.tsx';
+import { AntdBaseTable } from '@/base/TBaseTable';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
 import { Form, Input, Select } from 'antd';
@@ -21,7 +21,10 @@ import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 
+import TRInput from './components/TRInput';
+
 interface ITRTableProps {
+  pens: any[] | string;
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
   copyProperties: string[]; //复制的属性
@@ -83,6 +86,9 @@ const TRTable = (props: PropsType) => {
       case 'getPrimitives':
         onGetPens();
         break;
+      case 'drapUnit':
+        _onDrapUnit();
+        break;
       case true:
         onGetPens();
         break;
@@ -90,6 +96,18 @@ const TRTable = (props: PropsType) => {
         break;
     }
   };
+  // 拖拽单元
+  const _onDrapUnit = () => {
+    let pens: any = [];
+    if (props?.otherTableAttribute?.pens === 'actionPen') {
+      pens = config.getTopology()?.store?.active ?? [];
+    } else {
+      pens = props?.otherTableAttribute?.pens ?? [];
+    }
+    setDataList(pens);
+    _handleFunction(response.staticParams.handleFunction, pens);
+  };
+  // 选择父级组件
   const _onSelectParent = () => {
     const pens = config.getTopology()?.data()?.pens || [];
     const activePen = config.getTopology()?.store?.active || [];
@@ -116,11 +134,7 @@ const TRTable = (props: PropsType) => {
       });
     }
     setDataList(deepPens);
-    switch (response.staticParams.handleFunction) {
-      case 'description':
-        description(deepPens || []);
-        break;
-    }
+    _handleFunction(response.staticParams.handleFunction, deepPens);
   };
   const onGetPens = () => {
     const pens = config.getTopology()?.data()?.pens || [];
@@ -144,11 +158,47 @@ const TRTable = (props: PropsType) => {
       });
     }
     setDataList(deepPens);
-    switch (response.staticParams.handleFunction) {
+    _handleFunction(response.staticParams.handleFunction, deepPens);
+  };
+  const _handleFunction = (type, pens) => {
+    switch (type) {
       case 'description':
-        description(deepPens || []);
+        description(pens || []);
+        break;
+      case 'drapUnitList':
+        _onDrapUnitList(pens || []);
         break;
     }
+  };
+  const _onDrapUnitList = (pens) => {
+    const compileList = props?.response?.staticParams?.compileList ?? [];
+    const pensList = pens.reduce((pre, pen) => {
+      return [
+        ...pre,
+        compileList.reduce((s, v) => {
+          switch (v.type) {
+            case 'onAssetList':
+              return {
+                ...s,
+                ...{
+                  [v.label]:
+                    onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.[v?.value] ?? '')
+                      ?.title ?? undefined,
+                },
+              };
+            default:
+              return {
+                ...s,
+                ...{ [v.label]: pen?.data?.[v.value] ?? v?.defaultValue ?? undefined },
+              };
+          }
+        }, {}),
+      ];
+    }, []);
+    const obj = {
+      [props.id]: pensList,
+    };
+    setTebleState(obj);
   };
   const description = (list) => {
     const pensList = list.reduce((pre, pen) => {
@@ -195,15 +245,24 @@ const TRTable = (props: PropsType) => {
       setVisibility(flag);
     }
   };
-  const _renderComp = (column: RecordType['column'], key) => {
-    const { type, otherAttribute = {}, name = '' } = column;
+  const _renderComp = (column: RecordType['column'], key, field) => {
+    const { type, name = '' } = column;
     switch (type) {
       case 'color':
         // @ts-ignore
         return <TRColor size="small" placeholder={`请选择${name}`} {...column} />;
       case 'select':
-        // @ts-ignore
-        return <TRSelect size="small" placeholder={`请选择${name}`} {...column} />;
+        return (
+          // @ts-ignore
+          <TRSelect
+            size="small"
+            placeholder={`请选择${name}`}
+            {...column}
+            form={props.form}
+            field={field}
+            modalId={props.id}
+          />
+        );
       case 'text':
         // @ts-ignore
         return <TRText size="small" {...column} />;
@@ -220,10 +279,15 @@ const TRTable = (props: PropsType) => {
         });
         // @ts-ignore
         return <TRButton {...obj} />;
+      case 'trInput':
+        return (
+          <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
+        );
       default:
-        return <Input size={'small'} placeholder={`请输入${name}`} {...otherAttribute} />;
+        return <Input size={'small'} placeholder={`请输入${name}`} />;
     }
   };
+
   const onRenderComponent = (
     record: RecordType,
     allData: FormListFieldData[],
@@ -258,7 +322,7 @@ const TRTable = (props: PropsType) => {
       return (
         <div className={styles.table_input}>
           <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column, record.row.key)}
+            {_renderComp(column, record.row.key, field)}
           </Form.Item>
         </div>
       );
@@ -330,6 +394,7 @@ const TRTable = (props: PropsType) => {
                     useVirtual={true}
                     style={{ height: 200, overflow: 'auto' }}
                     components={{
+                      // @ts-ignore
                       Cell: (record: PropsWithChildren<RecordType>) => {
                         return (
                           <td {...(record?.tdProps || {})}>
@@ -341,6 +406,7 @@ const TRTable = (props: PropsType) => {
                       Row: ({ rowIndex, trProps }) => {
                         return (
                           <tr
+                            // @ts-ignore
                             {...trProps}
                             onMouseEnter={() => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {

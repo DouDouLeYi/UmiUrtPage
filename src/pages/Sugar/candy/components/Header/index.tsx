@@ -36,7 +36,6 @@ interface IHeaderProps {
   pageState?: PAGE_TYPE;
   state: IState | null | undefined;
   handleLoading: Function;
-  hanldeFolder?: Function;
 }
 
 export default function Header(props: IHeaderProps) {
