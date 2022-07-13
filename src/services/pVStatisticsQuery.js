@@ -147,7 +147,11 @@ export async function getTreeData(params) {
   });
 }
 
-export async function getDevices(params) {
+// 设备分类
+export async function getDevices() {
+  // return request(`/dictionary/dictionaryValue/getListByCode/history_code`, {
+  //   method: 'GET',
+  // });
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve({
