@@ -232,7 +232,7 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['unit', 'deviceId', 'defaultValue'],
+            copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -421,7 +421,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -603,7 +603,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -797,7 +797,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -969,7 +969,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -1152,8 +1152,8 @@ export default [
             defaultValue: '0',
           },
         ],
-        colSpacing: 31,
-        rowSpacing: 23,
+        colSpacing: 1,
+        rowSpacing: 1,
         height: 30,
         width: 200,
         isBorderBottom: false,
@@ -1236,7 +1236,7 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['unit', 'deviceId', 'defaultValue'],
+            copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             ...commonAttr(),

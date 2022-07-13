@@ -11,7 +11,8 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     data: { isBorder, isBorderBottom, value, unit, tagName_desc },
   } = pen;
   const colonText = '：';
-  const fontSize = height * 0.45 > 15 ? 15 : height * 0.45;
+  const colonWidth = ctx.measureText(colonText).width;
+  const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
   ctx.save();
   if (isBorderBottom) {
     ctx.moveTo(x, y + height);
@@ -33,12 +34,12 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     fontStyle: pen?.fontStyle ?? 'normal',
   });
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = pen.textAlign ?? 'left';
+  ctx.textAlign = 'left';
   ctx.textBaseline = pen.textBaseline ?? 'middle';
   ctx.measureText(value).width;
   ctx.fillText(
     tagName_desc,
-    x + width / 2 - ctx.measureText(tagName_desc).width - ctx.measureText(colonText).width,
+    x + width / 2 - ctx.measureText(tagName_desc).width - colonWidth,
     y + height / 2,
   );
   ctx.restore();
@@ -51,7 +52,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     fontStyle: pen?.fontStyle ?? 'normal',
   });
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = pen.textAlign ?? 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = pen.textBaseline ?? 'middle';
   ctx.fillText(colonText, x + width / 2, y + height / 2);
   ctx.restore();
@@ -64,9 +65,9 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     fontStyle: pen?.fontStyle ?? 'normal',
   });
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = pen.textAlign ?? 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.fillText(value, x + width / 2 + ctx.measureText(colonText).width, y + height / 2);
+  ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
   ctx.restore();
   // -------------- 单位 -------------
   ctx.save();
@@ -77,13 +78,9 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     fontStyle: pen?.fontStyle ?? 'normal',
   });
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = pen.textAlign ?? 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.fillText(
-    unit,
-    x + width / 2 + ctx.measureText(colonText).width + ctx.measureText(value).width,
-    y + height / 2,
-  );
+  ctx.fillText(unit, x + width / 2 + colonWidth + ctx.measureText(value).width + 2, y + height / 2);
   ctx.restore();
 }
 function getFont({
