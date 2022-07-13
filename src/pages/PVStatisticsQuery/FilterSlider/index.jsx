@@ -158,7 +158,7 @@ export default function FilterSlider(props) {
   };
 
   const renderContent = () => {
-    const array = reinforce?.array.filter((n) => n.showCollapsed) ?? [];
+    const array = reinforce?.array?.filter((n) => n.showCollapsed) ?? [];
     return (
       <>
         <div

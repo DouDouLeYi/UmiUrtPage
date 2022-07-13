@@ -33,7 +33,7 @@ function PVStatisticsQuery(props) {
         endTime: moment().add(1, 'hours'),
         deviceFilter: {},
       },
-      PVHistoricalDataQuery: {
+      HistoryDataQuery: {
         dataType: 'realTime',
         dataTypeDesc: '实时',
         dateType: '1hours',
@@ -98,7 +98,7 @@ function PVStatisticsQuery(props) {
           },
         ],
       },
-      PVHistoricalDataQuery: {
+      HistoryDataQuery: {
         title: '筛选器',
         array: [
           {
@@ -151,7 +151,7 @@ function PVStatisticsQuery(props) {
     },
     options: {
       PVDataStatisticsQuery: [{ label: '数据列表', value: 'list' }],
-      PVHistoricalDataQuery: [
+      HistoryDataQuery: [
         { label: '曲线', value: 'curve' },
         { label: '列表', value: 'list', isExport: true },
       ],

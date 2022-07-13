@@ -101,7 +101,7 @@ export default [
         component: '@/pages/PVStatisticsQuery',
       },
       {
-        path: '/pvStatisticsQuery/historicalData',
+        path: '/pvStatisticsQuery/HistoryDataQuery',
         title: '历史数据查询',
         component: '@/pages/PVStatisticsQuery',
       },

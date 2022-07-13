@@ -16,7 +16,7 @@ const PVPanel = (props) => {
   });
 
   const getComponent = () => {
-    if (state.currentTab.value === 'list') {
+    if (state.currentTab?.value === 'list') {
       return (
         <Table
           {...props}
@@ -29,7 +29,7 @@ const PVPanel = (props) => {
           summary={menuCode === 'PVDataStatisticsQuery'}
         />
       );
-    } else if (state.currentTab.value === 'curve') {
+    } else if (state.currentTab?.value === 'curve') {
       return <Chart key="curve" {...props} />;
     }
     return null;
@@ -57,7 +57,7 @@ const PVPanel = (props) => {
   );
 
   const Header = () => {
-    if (options.length > 1) {
+    if (options?.length > 1) {
       return (
         <div className={styles.rightHeader}>
           <Tabs
