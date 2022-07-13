@@ -117,8 +117,17 @@ export const commonAttr = (device: Record<string, any> = {}, tag: Record<string,
         size: 'small',
         showSearch: true,
         disDesc: {
-          id: 'model',
-          label: 'model',
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'model',
+              label: 'model',
+            },
+            {
+              id: 'deviceId_desc',
+              label: 'deviceName',
+            },
+          ],
         },
         linkageSelect: {
           emitId: emitId,
@@ -139,6 +148,16 @@ export const commonAttr = (device: Record<string, any> = {}, tag: Record<string,
       },
     },
     {
+      name: '设备编号值',
+      label: '设备编号值',
+      code: 'deviceId_desc',
+      id: 'deviceId_desc',
+      type: 'input',
+      otherAttribute: {
+        hidden: true,
+      },
+    },
+    {
       name: tag?.name ?? '点位名称',
       label: tag?.name ?? '点位名称',
       code: 'tagName',
@@ -149,6 +168,10 @@ export const commonAttr = (device: Record<string, any> = {}, tag: Record<string,
         // allowClear: true,
         rules: [{ required: true, message: tag?.placeholder ?? '请选择点位名称' }],
         showSearch: true,
+        disDesc: {
+          id: 'tagName_desc',
+          label: 'labelName',
+        },
         linkageSelect: {
           emitId: emitId,
           type: 'passive',
@@ -161,6 +184,16 @@ export const commonAttr = (device: Record<string, any> = {}, tag: Record<string,
         cValue: 'label',
       },
       response: {},
+    },
+    {
+      name: '点位名称值',
+      label: '点位名称值',
+      code: 'tagName_desc',
+      id: 'tagName_desc',
+      type: 'input',
+      otherAttribute: {
+        hidden: true,
+      },
     },
     {
       name: '模型',

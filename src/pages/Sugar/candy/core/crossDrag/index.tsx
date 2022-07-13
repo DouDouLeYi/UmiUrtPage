@@ -19,6 +19,7 @@ import {
   _getUnitValueList,
   _onDragUnit,
   _onCircleItem,
+  _getTagUnit,
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
@@ -379,6 +380,8 @@ const _getPensAfterDrag = (res: object, x: number, y: number, data: AssemblyItem
       return _getInformation(res, x, y, data);
     case 'unitValueLsit':
       return _getUnitValueList(res, x, y, data);
+    case 'tagUnit':
+      return _getTagUnit(res, x, y, data);
     default:
       break;
   }

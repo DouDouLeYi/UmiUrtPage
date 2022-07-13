@@ -39,7 +39,7 @@ function onHandlePen(canvas, pen, item = {}) {
 
   if (pen.name === 'text' && pen?.data?.tagName) {
     params.text = pen.text.split('：')[0] + `：${item.value || 0}`;
-  } else if (pen.name === 'unitValue') {
+  } else if (['unitValue', 'tagUnit'].includes(pen.name)) {
     params.data = {
       ...(pen?.data ?? {}),
       value: `${item.value || 0}`,

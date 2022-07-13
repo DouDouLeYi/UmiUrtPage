@@ -232,7 +232,7 @@ export default [
           label: 'table数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['unit', 'deviceId', 'defaultValue'],
+            copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -386,7 +386,6 @@ export default [
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
           },
         },
         {
@@ -396,7 +395,6 @@ export default [
           otherAttribute: {
             valuePropName: 'checked',
             rules: [{ required: true, message: '字段必须' }],
-            hidden: true,
           },
         },
         {
@@ -423,7 +421,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -605,7 +603,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -799,7 +797,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -971,7 +969,7 @@ export default [
           label: '配置项数据:',
           span: 24,
           otherTableAttribute: {
-            copyProperties: ['rightText', 'deviceId', 'defaultValue'],
+            copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
             {
@@ -1113,6 +1111,167 @@ export default [
           otherAttribute: {
             hidden: true,
           },
+        },
+      ],
+    },
+  },
+  {
+    name: '点位单位',
+    icon: 'icon-list',
+    type: 'tagUnitList',
+    iconFamily: 'schemaform',
+    isNotComponent: true,
+    memberType: OPERATION_TYPE.DIAGRAM,
+    data: {
+      span: 6,
+      disableInput: true,
+      disableAnchor: true,
+      lineWidth: 0,
+      text: '',
+      rect: {
+        width: 100,
+        height: 30,
+      },
+      name: 'tagUnit',
+      cname: '点位单位',
+      batchaddPens: true,
+      filterAttrIdList: [
+        'stepId',
+        'headerTitle',
+        'colNum',
+        'rowSpacing',
+        'colSpacing',
+        'height',
+        'width',
+        'isBorderBottom',
+        'isBorder',
+      ],
+      initialValue: {
+        stepId: [
+          {
+            defaultValue: '0',
+          },
+        ],
+        colSpacing: 1,
+        rowSpacing: 1,
+        height: 30,
+        width: 200,
+        isBorderBottom: false,
+        isBorder: false,
+        headerTitle: '测量数据(CT变比：600/1)',
+      },
+      staticParams: {
+        modalWidth: '50%',
+      },
+      attributeList: [
+        {
+          type: 'input',
+          label: '行间距',
+          id: 'rowSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '行间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '列间距',
+          id: 'colSpacing',
+          otherAttribute: {
+            rules: [{ required: true, message: '列间距必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '长',
+          id: 'width',
+          otherAttribute: {
+            rules: [{ required: true, message: '长必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '宽',
+          id: 'height',
+          otherAttribute: {
+            rules: [{ required: true, message: '宽必须' }],
+          },
+        },
+        {
+          type: 'input',
+          label: '标题',
+          span: 12,
+          id: 'headerTitle',
+          otherAttribute: {
+            rules: [{ required: true, message: '标题必须' }],
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否存在下边框',
+          id: 'isBorderBottom',
+          otherAttribute: {
+            valuePropName: 'checked',
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+          },
+        },
+        {
+          type: 'switch',
+          label: '是否左对齐',
+          id: 'isAlignLeft',
+          otherAttribute: {
+            valuePropName: 'checked',
+            hidden: true,
+          },
+        },
+        {
+          type: 'table',
+          id: 'stepId',
+          label: 'table数据:',
+          span: 24,
+          otherTableAttribute: {
+            copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
+          },
+          columns: [
+            ...commonAttr(),
+            {
+              name: '数据',
+              label: '数据',
+              code: 'value',
+              id: 'value',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '数据必须' }],
+              },
+            },
+            {
+              name: '单位',
+              label: '单位',
+              code: 'unit',
+              id: 'unit',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '单位必须' }],
+              },
+            },
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
+          ],
         },
       ],
     },
