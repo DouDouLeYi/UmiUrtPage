@@ -347,6 +347,7 @@ class Photovoltaic extends React.Component {
     const { selectDeptObj = {}, menuCode = '' } = this.props;
     const { activeParts = {}, deptNumList = [] } = this.state;
     let pageSize = this.currentPage + 1,
+      newDeptNums = [...deptNumList],
       res = {};
 
     this.currentPage = pageSize;
@@ -378,14 +379,17 @@ class Photovoltaic extends React.Component {
       );
     }
 
+    res?.deptShowNumList?.forEach((deppN) => {
+      if (!newDeptNums?.includes(deppN)) newDeptNums.push(deppN);
+    });
     this.setState(
       {
         isScrollLoading: false,
         isChoice: true,
-        deptNumList: [].concat([...deptNumList], res?.deptShowNumList || []),
+        deptNumList: newDeptNums,
       },
       () => {
-        cache.clear(deptNumList?.length - 1, 0);
+        cache.clear(newDeptNums?.length - 1, 0);
         this.props.setChoice && this.props.setChoice(true);
       },
     );
