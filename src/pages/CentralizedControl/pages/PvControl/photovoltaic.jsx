@@ -114,12 +114,14 @@ class Photovoltaic extends React.Component {
     if (!Object.keys(obj)?.length) return;
     cache.clearAll();
     this.currentPage = 1;
+    let isLoadData = this.currentPage < Math.ceil(obj?.sizeCount / this.size);
     this.setState(
       {
         deptNumList: obj?.deptShowNumList || [],
+        isScrollLoading: isLoadData,
       },
       () => {
-        if (this.currentPage < Math.ceil(obj?.sizeCount / this.size)) {
+        if (isLoadData) {
           this.loadMoreRows();
         }
       },

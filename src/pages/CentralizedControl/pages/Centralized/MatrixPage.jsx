@@ -260,6 +260,7 @@ const MatrixPage = forwardRef((props = {}, ref) => {
   };
 
   const handleNum = (obj = {}) => {
+    if (obj?.key === 'limitRun') return;
     //  谈事件二级页
     hocModal.show(
       {
