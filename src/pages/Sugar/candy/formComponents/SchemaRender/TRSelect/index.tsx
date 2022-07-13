@@ -67,7 +67,6 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       emitter.removeListener('linkage-select-option', _onLinkageOption);
     };
   }, []);
-
   const _onLinkageOption = (emitId: string, option, propsField, isReset = true) => {
     if (emitId !== otherAttribute?.linkageSelect?.emitId) return;
     switch (otherAttribute?.linkageSelect?.type) {
@@ -83,16 +82,15 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
           // @ts-ignore
           setSelectData(option?.labels ?? []);
         } else {
-          isReset && props.form.resetFields([props.id]);
+          isReset && props.form.setFieldsValue({ [props.id]: undefined });
           // @ts-ignore
-          props.response.staticOption = option?.labels ?? [];
+          !_.isEmpty(option?.labels) && setSelectData(_.cloneDeep(option?.labels ?? []));
         }
         break;
       default:
         break;
     }
   };
-
   const getSelectData = () => {
     if (response?.getGlobal) {
       switch (response.getGlobal) {
@@ -191,7 +189,32 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
 
   const _handleChange = (value, option) => {
     onChange?.(value);
-    if (otherAttribute?.disDesc?.id) {
+    if (otherAttribute?.disDesc?.isArray) {
+      if (field && modalId) {
+        props.form.setFields(
+          otherAttribute?.disDesc?.disDescArray.reduce((pre, acc) => {
+            return [
+              ...pre,
+              {
+                name: [modalId, field.key, acc.id],
+                value: option?.[acc.label] ?? '',
+              },
+            ];
+          }, []),
+        );
+      } else {
+        props.form.setFields(
+          otherAttribute?.disDesc?.disDescArray.reduce((pre, acc) => {
+            return [
+              ...pre,
+              {
+                [acc.id]: option?.[acc.label] ?? '',
+              },
+            ];
+          }, []),
+        );
+      }
+    } else if (otherAttribute?.disDesc?.id) {
       if (field && modalId) {
         props.form.setFields([
           {
@@ -201,7 +224,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         ]);
       } else {
         props.form.setFieldsValue({
-          [otherAttribute.disDesc.id]: option?.[otherAttribute?.disDesc?.label ?? 'laebl'] ?? '',
+          [otherAttribute.disDesc.id]: option?.[otherAttribute?.disDesc?.label ?? 'label'] ?? '',
         });
       }
     }

@@ -24,6 +24,7 @@ import {
   DeviceInformation,
   UnitValue,
   Beeline,
+  TagUnit,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
@@ -257,6 +258,7 @@ export class UserConfig {
     this.topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
     this.topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
     this.topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
+    this.topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),

@@ -7,3 +7,4 @@ export { default as ProcessCircle } from './ProcessCircle';
 export { default as DeviceInformation } from './DeviceInformation';
 export { default as UnitValue } from './UnitValue';
 export { default as Beeline } from './Beeline';
+export { default as TagUnit } from './TagUnit';
