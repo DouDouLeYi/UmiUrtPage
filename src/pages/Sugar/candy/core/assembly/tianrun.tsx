@@ -1118,7 +1118,7 @@ export default [
   {
     name: '点位单位',
     icon: 'icon-list',
-    type: 'listItem',
+    type: 'tagUnitList',
     iconFamily: 'schemaform',
     isNotComponent: true,
     memberType: OPERATION_TYPE.DIAGRAM,
@@ -1239,16 +1239,7 @@ export default [
             copyProperties: ['unit', 'deviceId', 'defaultValue'],
           },
           columns: [
-            {
-              name: '单位',
-              label: '单位',
-              code: 'unit',
-              id: 'unit',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '单位必须' }],
-              },
-            },
+            ...commonAttr(),
             {
               name: '数据',
               label: '数据',
@@ -1259,7 +1250,16 @@ export default [
                 rules: [{ required: true, message: '数据必须' }],
               },
             },
-            ...commonAttr(),
+            {
+              name: '单位',
+              label: '单位',
+              code: 'unit',
+              id: 'unit',
+              type: 'input',
+              otherAttribute: {
+                rules: [{ required: true, message: '单位必须' }],
+              },
+            },
             {
               name: '默认值',
               code: 'defaultValue',
