@@ -305,7 +305,7 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
       if (values?.headerTitle) {
         Y =
           y +
-          rowNum * (values.height + values.rowSpacing * config.currentScale) +
+          rowNum * (values.height * config.currentScale + values.rowSpacing * config.currentScale) +
           50 * config.currentScale;
       }
       finalList.push({

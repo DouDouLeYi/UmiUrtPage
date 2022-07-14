@@ -81,7 +81,8 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
             ]);
           // @ts-ignore
           setSelectData(option?.labels ?? []);
-        } else {
+        }
+        if (!field && !propsField) {
           isReset && props.form.setFieldsValue({ [props.id]: undefined });
           // @ts-ignore
           !_.isEmpty(option?.labels) && setSelectData(_.cloneDeep(option?.labels ?? []));
