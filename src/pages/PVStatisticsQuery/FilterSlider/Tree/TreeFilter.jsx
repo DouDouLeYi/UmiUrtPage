@@ -101,6 +101,9 @@ const TreeFilter = forwardRef((props = {}, ref) => {
       delete filterObj?.[sourceTag]?.[treeItemKey];
     }
     setFilterObj?.(merge(cloneDeep(filterObj), newFilterObj));
+    setState({
+      expandedKeys: [].concat(state.expandedKeys, checkedKeysValue),
+    });
   };
 
   useEffect(() => {

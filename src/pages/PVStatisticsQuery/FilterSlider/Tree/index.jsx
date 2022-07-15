@@ -114,21 +114,31 @@ export default memo((props) => {
 
   const onTreeFilterOk = async (list = []) => {
     TreeFilterRef?.current?.setLoading(true);
-    let deptNum = [];
+    let deptNum = [],
+      model = [];
     list?.forEach((l) => {
       if (!deptNum?.includes(state.treeDataObj[l]?.stationDeptNum))
         deptNum.push(state.treeDataObj[l]?.stationDeptNum);
+      model.push(state.treeDataObj[l]?.model);
     });
     const ret = await getConfigInfo({
       deptNum,
-      model: [state.activeTreeItem?.value],
+      model,
     });
     if (ret?.statusCode === HttpCode.SUCCESS) {
       let dataObj = {},
-        newTreeData = [];
-      newTreeData = TileData(ret?.manageList || [], dataObj);
+        treeData = [];
+      treeData = ret?.data?.map((d) => {
+        const slide = {
+          ...d,
+          key: d?.id,
+          title: d?.name,
+        };
+        dataObj[d?.id] = { ...slide };
+        return slide;
+      });
       setState({
-        posTreeData: newTreeData || [],
+        posTreeData: treeData || [],
         posTreeDataObj: dataObj || {},
         posErrorMsg: '',
       });
