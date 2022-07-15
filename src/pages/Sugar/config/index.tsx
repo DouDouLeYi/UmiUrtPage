@@ -498,6 +498,13 @@ export class UserConfig {
   onCreatPartition(item: PartitionItemProps) {
     this.partitionData[item.id] = deepClone(item);
   }
+  onDeletePartition(ids: string[] = []) {
+    if (!ids.includes('main-select')) {
+      this.pensData = _.omit(this.pensData, ids ?? []);
+      this.partitionData = _.omit(this.partitionData, ids ?? []);
+    }
+    this.onHeaderForceUpdate();
+  }
   onCreatGlobalItem(data: { [key: string]: any }) {
     if (data?.id === 'main-select') {
       //特殊处理切换框

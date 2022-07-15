@@ -10,6 +10,7 @@ import { ACTIVE_LABEL, ACTIVE_TYPE, event_name } from '../helper';
 import { EMIT_LABEL, EMIT_TYPE } from '@/pages/Sugar/helper';
 import { config } from '@/pages/Sugar/helper';
 const { TextArea } = Input;
+import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 
 export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: Pen = props.config.getTopology()?.store?.active?.[0] ?? {};
@@ -27,7 +28,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, events: events });
   }, [events]);
-  const onDelete = (index) => {
+  const onDelete = (index, activeId) => {
+    config.onDeletePartition([activeId]);
     setEvents(events.filter((n, j) => j !== index));
   };
   const handleEvent = (value, key, index) => {
@@ -108,6 +110,7 @@ function EventComp(props: IEventComp) {
         );
       default:
         return (
+          // @ts-ignore
           <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
         );
     }
@@ -132,7 +135,7 @@ function EventComp(props: IEventComp) {
           事件
           <Popconfirm
             title="确定删除吗?"
-            onConfirm={() => onDelete(index)}
+            onConfirm={() => onDelete(index, activeId)}
             okText="确定"
             cancelText="取消"
           >
@@ -191,18 +194,24 @@ function EventComp(props: IEventComp) {
           </div>
           {otherContent()}
           {action === ACTIVE_TYPE.EMIT &&
+          // @ts-ignore
           [EMIT_TYPE.CALL_BACK, EMIT_TYPE.OPEN_MODAL].includes(value) ? (
             <div className={`${pStyles.cell_flex} ${pStyles.middle}`}>
               <Button
                 className={pStyles.button}
                 type={'primary'}
-                onClick={() => {
+                onClick={async () => {
                   if (activeId) {
                     if (value === EMIT_TYPE.OPEN_MODAL) {
+                      const res: any = await NewFolder.show({
+                        title: '分图名称',
+                        name: 'label',
+                      });
+                      if (res.index === 0) return;
                       config.onCreatPartition({
                         id: activeId,
                         value: activeId,
-                        label: `${activeId}-${penName}`,
+                        label: res?.data?.label ?? `${activeId}-${penName}`,
                         formType: 'btn',
                       });
                     }
