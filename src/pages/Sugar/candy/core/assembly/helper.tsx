@@ -225,6 +225,40 @@ export const justifyContentOptions = [
     value: 'space-between',
   },
 ];
+/**
+ * 选择边框
+ */
+export const borderLayoutOptions = [
+  {
+    label: '下边框',
+    value: 'bottomBordor',
+  },
+  {
+    label: '上边框',
+    value: 'topBordor',
+  },
+  {
+    label: '边框',
+    value: 'bordor',
+  },
+];
+/**
+ * 列表组布局options
+ */
+export const layoutOptions = [
+  {
+    label: '点位：数值 单位',
+    value: 'tag_:_value_unit',
+  },
+  {
+    label: '数值 单位',
+    value: 'value_unit',
+  },
+  {
+    label: '单位 数值',
+    value: 'unit_value',
+  },
+];
 
 // 父级id
 export const parentComponent = [

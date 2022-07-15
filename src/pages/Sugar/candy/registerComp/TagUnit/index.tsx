@@ -8,81 +8,161 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     width = 180,
     x,
     y,
-    data: { isBorder, isBorderBottom, value, unit, tagName_desc },
+    data: { borderLayout, value, unit, tagName_desc, justifyType, chooseLayout },
   } = pen;
-  const colonText = '：';
+  const colonText = ' : ';
   const colonWidth = ctx.measureText(colonText).width;
-  const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
+  // const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
+  // ------------------- 边框 ---------------------------
   ctx.save();
-  if (isBorderBottom) {
-    ctx.moveTo(x, y + height);
-    ctx.lineTo(x + width, y + height);
-    ctx.stroke();
+  switch (borderLayout) {
+    case 'bottomBordor':
+      ctx.moveTo(x, y + height);
+      ctx.lineTo(x + width, y + height);
+      ctx.stroke();
+      break;
+    case 'topBordor':
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + width, y);
+      ctx.stroke();
+      break;
+    case 'bordor':
+      ctx.fillStyle = pen?.background ?? 'transparent'; // 背景色
+      ctx.strokeRect(x, y, width, height); //绘制描边矩形
+      ctx.fillRect(x, y, width, height); //绘制填充矩形
+      break;
+    default:
+      break;
   }
-  if (isBorder) {
-    ctx.fillStyle = pen?.background ?? 'transparent'; // 背景色
-    ctx.strokeRect(x, y, width, height); //绘制描边矩形
-    ctx.fillRect(x, y, width, height); //绘制填充矩形
+  ctx.restore();
+  switch (chooseLayout) {
+    case 'tag_:_value_unit':
+      // -------------- 点位名称 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      ctx.textAlign = 'left';
+      // ctx.textBaseline = pen.textBaseline ?? 'middle';
+      switch (justifyType) {
+        case 'center':
+          ctx.fillText(
+            tagName_desc,
+            x + width / 2 - ctx.measureText(tagName_desc).width - colonWidth,
+            y + height / 2,
+          );
+          break;
+        case 'start':
+        case 'space-between':
+          ctx.fillText(tagName_desc, x, y + height / 2);
+          break;
+      }
+      ctx.restore();
+      // -------------- 冒号 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      ctx.textAlign = 'left';
+      switch (justifyType) {
+        case 'center':
+        case 'space-between':
+          ctx.fillText(colonText, x + width / 2 - colonWidth / 2, y + height / 2);
+          break;
+        case 'start':
+          ctx.fillText(colonText, x + ctx.measureText(tagName_desc).width, y + height / 2);
+          break;
+      }
+      ctx.restore();
+      // -------------- 数值 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      switch (justifyType) {
+        case 'center':
+          ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
+          break;
+        case 'start':
+          ctx.fillText(value, x + ctx.measureText(tagName_desc).width + colonWidth, y + height / 2);
+          break;
+        case 'space-between':
+          ctx.fillText(
+            value,
+            x + width - ctx.measureText(unit).width - ctx.measureText(value).width - 1,
+            y + height / 2,
+          );
+          break;
+      }
+      ctx.restore();
+      // -------------- 单位 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      switch (justifyType) {
+        case 'center':
+          ctx.fillText(
+            unit,
+            x + width / 2 + colonWidth + ctx.measureText(value).width + 1,
+            y + height / 2,
+          );
+          break;
+        case 'start':
+          ctx.fillText(
+            unit,
+            x + ctx.measureText(tagName_desc).width + colonWidth + ctx.measureText(value).width + 1,
+            y + height / 2,
+          );
+          break;
+        case 'space-between':
+          ctx.fillText(unit, x + width - ctx.measureText(unit).width, y + height / 2);
+          break;
+      }
+      ctx.restore();
+      break;
+    case 'value_unit':
+    case 'unit_value':
+      const valueText = chooseLayout === 'value_unit' ? value : unit;
+      const unitText = chooseLayout === 'value_unit' ? unit : value;
+      // -------------- 数值 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      switch (justifyType) {
+        case 'center':
+          ctx.fillText(
+            valueText,
+            x + width / 2 - colonWidth / 2 - ctx.measureText(valueText).width,
+            y + height / 2,
+          );
+          break;
+        case 'start':
+        case 'space-between':
+          ctx.fillText(valueText, x, y + height / 2);
+          break;
+      }
+      ctx.restore();
+      // -------------- 单位 -------------
+      ctx.save();
+      commonSettings(ctx, pen);
+      switch (justifyType) {
+        case 'center':
+          ctx.fillText(unitText, x + width / 2 + colonWidth / 2, y + height / 2);
+          break;
+        case 'start':
+          ctx.fillText(unitText, x + colonWidth + ctx.measureText(valueText).width, y + height / 2);
+          break;
+        case 'space-between':
+          ctx.fillText(unitText, x + width - ctx.measureText(unitText).width, y + height / 2);
+          break;
+      }
+      ctx.restore();
+      break;
   }
-  ctx.restore();
-  // -------------- 点位名称 -------------
-  ctx.save();
-  ctx.font = getFont({
-    fontSize: fontSize,
-    fontWeight: pen?.fontWeight ?? 'normal',
-    fontFamily: pen?.fontFamily ?? 'Microsoft',
-    fontStyle: pen?.fontStyle ?? 'normal',
-  });
-  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = 'left';
-  ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.measureText(value).width;
-  ctx.fillText(
-    tagName_desc,
-    x + width / 2 - ctx.measureText(tagName_desc).width - colonWidth,
-    y + height / 2,
-  );
-  ctx.restore();
-  // -------------- 冒号 -------------
-  ctx.save();
-  ctx.font = getFont({
-    fontSize: fontSize,
-    fontWeight: pen?.fontWeight ?? 'normal',
-    fontFamily: pen?.fontFamily ?? 'Microsoft',
-    fontStyle: pen?.fontStyle ?? 'normal',
-  });
-  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = 'left';
-  ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.fillText(colonText, x + width / 2, y + height / 2);
-  ctx.restore();
-  // -------------- 数值 -------------
-  ctx.save();
-  ctx.font = getFont({
-    fontSize: fontSize,
-    fontWeight: pen?.fontWeight ?? 'normal',
-    fontFamily: pen?.fontFamily ?? 'Microsoft',
-    fontStyle: pen?.fontStyle ?? 'normal',
-  });
-  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = 'left';
-  ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
-  ctx.restore();
-  // -------------- 单位 -------------
-  ctx.save();
-  ctx.font = getFont({
-    fontSize: fontSize,
-    fontWeight: pen?.fontWeight ?? 'normal',
-    fontFamily: pen?.fontFamily ?? 'Microsoft',
-    fontStyle: pen?.fontStyle ?? 'normal',
-  });
-  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
-  ctx.textAlign = 'left';
-  ctx.textBaseline = pen.textBaseline ?? 'middle';
-  ctx.fillText(unit, x + width / 2 + colonWidth + ctx.measureText(value).width + 2, y + height / 2);
-  ctx.restore();
 }
+function commonSettings(ctx: CanvasRenderingContext2D, pen: Pen) {
+  ctx.font = getFont({
+    fontSize: pen?.fontSize ?? 15,
+    fontWeight: pen?.fontWeight ?? 'normal',
+    fontFamily: pen?.fontFamily ?? 'Microsoft',
+    fontStyle: pen?.fontStyle ?? 'normal',
+  });
+  ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
+  ctx.textAlign = 'left';
+}
+
 function getFont({
   fontStyle = 'normal',
   textDecoration = 'normal',

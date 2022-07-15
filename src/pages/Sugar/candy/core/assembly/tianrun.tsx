@@ -2,7 +2,7 @@ import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
-import { commonAttr } from './helper';
+import { commonAttr, layoutOptions, borderLayoutOptions, justifyContentOptions } from './helper';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default [
@@ -372,7 +372,7 @@ export default [
         // {
         //   type: 'select',
         //   label: '内容对齐方式',
-        //   id: 'justifyContent',
+        //   id: 'justifyType',
         //   otherAttribute: {
         //     rules: [{ required: true, message: '内容对齐方式必须' }],
         //     disabled: true,
@@ -1143,8 +1143,9 @@ export default [
         'colSpacing',
         'height',
         'width',
-        'isBorderBottom',
-        'isBorder',
+        'borderLayout',
+        'chooseLayout',
+        'justifyType',
       ],
       initialValue: {
         stepId: [
@@ -1159,6 +1160,8 @@ export default [
         isBorderBottom: false,
         isBorder: false,
         headerTitle: '测量数据(CT变比：600/1)',
+        chooseLayout: 'tag_:_value_unit',
+        justifyType: 'center',
       },
       staticParams: {
         modalWidth: '50%',
@@ -1206,29 +1209,35 @@ export default [
           },
         },
         {
-          type: 'switch',
-          label: '是否存在下边框',
-          id: 'isBorderBottom',
+          type: 'select',
+          label: '选择边框',
+          id: 'borderLayout',
           otherAttribute: {
-            valuePropName: 'checked',
+            rules: [{ required: false, message: '选择边框' }],
+            disabled: true,
+            allowClear: true,
           },
+          options: borderLayoutOptions,
         },
         {
-          type: 'switch',
-          label: '是否边框',
-          id: 'isBorder',
+          type: 'select',
+          label: '选择布局',
+          id: 'chooseLayout',
           otherAttribute: {
-            valuePropName: 'checked',
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
           },
+          options: layoutOptions,
         },
         {
-          type: 'switch',
-          label: '是否左对齐',
-          id: 'isAlignLeft',
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyType',
           otherAttribute: {
-            valuePropName: 'checked',
-            hidden: true,
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
           },
+          options: justifyContentOptions,
         },
         {
           type: 'table',
