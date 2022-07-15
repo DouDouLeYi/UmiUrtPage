@@ -37,6 +37,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   ctx.restore();
   switch (chooseLayout) {
     case 'tag_:_value_unit':
+    case undefined:
       // -------------- 点位名称 -------------
       ctx.save();
       commonSettings(ctx, pen);
@@ -63,6 +64,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       switch (justifyType) {
         case 'center':
         case 'space-between':
+        case undefined:
           ctx.fillText(colonText, x + width / 2 - colonWidth / 2, y + height / 2);
           break;
         case 'start':
@@ -75,6 +77,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       commonSettings(ctx, pen);
       switch (justifyType) {
         case 'center':
+        case undefined:
           ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
           break;
         case 'start':
@@ -94,6 +97,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       commonSettings(ctx, pen);
       switch (justifyType) {
         case 'center':
+        case undefined:
           ctx.fillText(
             unit,
             x + width / 2 + colonWidth + ctx.measureText(value).width + 1,
@@ -130,6 +134,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
           break;
         case 'start':
         case 'space-between':
+        case undefined:
           ctx.fillText(valueText, x, y + height / 2);
           break;
       }
@@ -144,6 +149,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
         case 'start':
           ctx.fillText(unitText, x + colonWidth + ctx.measureText(valueText).width, y + height / 2);
           break;
+        case undefined:
         case 'space-between':
           ctx.fillText(unitText, x + width - ctx.measureText(unitText).width, y + height / 2);
           break;
