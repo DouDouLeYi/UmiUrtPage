@@ -20,6 +20,7 @@ export default function FilterSlider(props) {
   const { reinforce = {}, filterObj, onChangeFilter, onChangeCollapse, initFilterData } = props;
   const [state, setState] = useTRState({
     collapsed: true,
+    selectPriceDate: '',
     filterObj: { ...filterObj },
   });
   const onChangeCollapsed = () => {
@@ -27,23 +28,56 @@ export default function FilterSlider(props) {
     setState({ collapsed });
     onChangeCollapse(collapsed);
   };
-  const onChangeRadio = (value, title, sourceTag) => {
+  const onChangeRadio = (n, m) => {
     setState({
-      filterObj: { ...state.filterObj, [sourceTag]: value, [`${sourceTag}Desc`]: title },
+      filterObj: {
+        ...state.filterObj,
+        [m?.sourceTag]: n?.value || '1hours',
+        [`${m?.sourceTag}Desc`]: n?.title || '1小时',
+        startTime: moment().subtract(n?.label || 1, n?.code || 'hours'),
+        endTime: moment(),
+      },
+      selectPriceDate: '',
+    });
+  };
+  const disabledDate = (current) => {
+    const offsetDays = 2678400 * 1000;
+    if (state.selectPriceDate) {
+      let selectV = moment(state.selectPriceDate).valueOf();
+      return (
+        current > moment(new Date(selectV + offsetDays).getTime()).valueOf() ||
+        current < moment(new Date(selectV - offsetDays).getTime()).valueOf() ||
+        current > moment().endOf('day')
+      );
+    } else {
+      return current > moment().endOf('day');
+    }
+  };
+  const onCalendarChange = (a, b, c) => {
+    setState({
+      selectPriceDate: c?.range === 'start' ? a[0] : '',
     });
   };
   const onTimeChange = (dates) => {
     // TODO: 匹配选项 看是否选择为 1小时 3小时...
     if (Array.isArray(dates)) {
       setState({
-        filterObj: { ...state.filterObj, startTime: dates?.[0], endTime: dates?.[1] },
+        filterObj: {
+          ...state.filterObj,
+          startTime: dates?.[0],
+          endTime: dates?.[1],
+          dateType: 'custom',
+          dateTypeDesc: '自定义时间',
+        },
       });
     } else {
       setState({
         filterObj: {
           ...state.filterObj,
-          startTime: dates,
-          endTime: moment(dates).add(1, state.filterObj.totalTimeType),
+          startTime: moment(dates).subtract(1, state.filterObj.totalTimeType),
+          endTime: dates,
+          dateType: 'custom',
+          dateTypeDesc: '自定义时间',
         },
       });
     }
@@ -124,7 +158,9 @@ export default function FilterSlider(props) {
         const item = state.filterObj?.[n.sourceTag]?.[key] || {};
         return (
           <>
-            <div className={styles.groupTitle}>{item.deviceName}</div>
+            <div className={styles.groupTitle} key={index}>
+              {item.deviceName}
+            </div>
             <div
               className={styles.item}
               style={{
@@ -137,7 +173,7 @@ export default function FilterSlider(props) {
               </div>
               <div className={styles.value}>
                 {item?.checkedNodes?.map((item) => (
-                  <span>{item.title || '-'}</span>
+                  <span key={item?.title}>{item.title || '-'}</span>
                 ))}
               </div>
             </div>
@@ -207,13 +243,13 @@ export default function FilterSlider(props) {
             </div>
           </div>
           <div className={styles.line} style={{ marginTop: 0 }} />
-          {reinforce?.array?.map((m) => {
+          {reinforce?.array?.map((m, mi) => {
             if (m.type === 'line') {
-              return <div key={m.sourceTag} className={styles.line} />;
+              return <div key={mi} className={styles.line} />;
             }
             if (m.type === 'title') {
               return (
-                <div key={m.sourceTag} className={styles.cell}>
+                <div key={mi} className={styles.cell}>
                   <div className={styles.cell_icon_title}>
                     <img src={m.icon} />
                     <span>{m.text}</span>
@@ -247,7 +283,7 @@ export default function FilterSlider(props) {
                             })}
                             key={n.value}
                             onClick={() => {
-                              onChangeRadio(n.value, n.title, m.sourceTag, n.type);
+                              onChangeRadio(n, m);
                             }}
                           >
                             {n.title}
@@ -262,6 +298,8 @@ export default function FilterSlider(props) {
                       endTime={state.filterObj.endTime}
                       type={state.filterObj.dateType}
                       onTimeChange={onTimeChange}
+                      disabledDate={disabledDate}
+                      onCalendarChange={onCalendarChange}
                     />
                   ) : null}
                 </React.Fragment>
@@ -329,7 +367,15 @@ export default function FilterSlider(props) {
   );
 }
 
-function TrDatePicker({ type, onTimeChange, startTime, endTime }) {
+function TrDatePicker({
+  type,
+  onTimeChange,
+  startTime,
+  endTime,
+  disabledDate,
+  onOk,
+  onCalendarChange,
+}) {
   const onRenderPicker = () => {
     if (type === 'hours') {
       return (
@@ -352,9 +398,12 @@ function TrDatePicker({ type, onTimeChange, startTime, endTime }) {
       <DatePicker.RangePicker
         value={[startTime, endTime]}
         onChange={onTimeChange}
+        onCalendarChange={onCalendarChange}
         format={'YYYY-MM-DD HH:mm:ss'}
         allowClear={false}
         showTime
+        disabledDate={disabledDate}
+        onOk={onOk}
       />
     );
   };

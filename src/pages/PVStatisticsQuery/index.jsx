@@ -14,8 +14,6 @@ import deviceTitleUnSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitl
 import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleSelectedIcon.png';
 import time from '@/assets/img/pVStatisticsQuery/time.png';
 import timeSelected from '@/assets/img/pVStatisticsQuery/timeSelected.png';
-import shujuleixing from '@/assets/img/pVStatisticsQuery/shujuleixing.png';
-import shujuleixingSelected from '@/assets/img/pVStatisticsQuery/shujuleixingSelected.png';
 import { Spin, ConfigProvider } from 'antd';
 import { cloneDeep, debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
@@ -29,8 +27,8 @@ function PVStatisticsQuery(props) {
       PVDataStatisticsQuery: {
         summary: 'jituan',
         dateType: 'totalTime',
-        startTime: moment(),
-        endTime: moment().add(1, 'hours'),
+        startTime: moment().subtract(1, 'hours'),
+        endTime: moment(),
         deviceFilter: {},
       },
       HistoryDataQuery: {
@@ -38,8 +36,8 @@ function PVStatisticsQuery(props) {
         dataTypeDesc: '实时',
         dateType: '1hours',
         dateTypeDesc: '1小时',
-        startTime: moment(),
-        endTime: moment().add(1, 'hours'),
+        startTime: moment().subtract(1, 'hours'),
+        endTime: moment(),
         deviceFilter: {},
       },
     },
@@ -102,22 +100,6 @@ function PVStatisticsQuery(props) {
         title: '筛选器',
         array: [
           {
-            text: '数据类型',
-            type: 'select',
-            sourceTag: 'dataType',
-            icon: shujuleixing,
-            s_icon: shujuleixingSelected,
-            showCollapsed: true,
-            options: [
-              { title: '实时', value: 'realTime' },
-              { title: '1分钟', value: '1Minute' },
-              { title: '10分钟', value: '10Minute' },
-            ],
-          },
-          {
-            type: 'line',
-          },
-          {
             text: '时间',
             type: 'dataPicker',
             sourceTag: 'dateType',
@@ -125,10 +107,10 @@ function PVStatisticsQuery(props) {
             s_icon: timeSelected,
             showCollapsed: true,
             options: [
-              { title: '1小时', value: '1hours' },
-              { title: '3小时', value: '3hours' },
-              { title: '1天', value: '1day' },
-              { title: '3天', value: '3day' },
+              { title: '1小时', value: '1hours', code: 'hours', label: '1' },
+              { title: '3小时', value: '3hours', code: 'hours', label: '3' },
+              { title: '1天', value: '1day', code: 'day', label: '1' },
+              { title: '3天', value: '3day', code: 'day', label: '3' },
             ],
           },
           {
@@ -158,35 +140,13 @@ function PVStatisticsQuery(props) {
     },
   });
   const [state, setState] = useTRState({
-    treeData: [],
     loading: false,
     unfold: true,
     queryLoading: false,
     errorMessage: '',
     filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
-  const onFetchData = async () => {
-    setState({
-      loading: true,
-    });
-    const ret = await pVStatisticsQuery({
-      ...state.filterObj,
-      startTime: moment(state.filterObj.startTime).format('YYYY-MM-DD HH:mm:ss'),
-      endTime: moment(state.filterObj.endTime).format('YYYY-MM-DD HH:mm:ss'),
-    });
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      setState({
-        loading: false,
-        treeData: ret.dataList,
-        errorMessage: '',
-      });
-    } else {
-      setState({
-        loading: false,
-        errorMessage: ret?.message || '获取数据失败',
-      });
-    }
-  };
+
   const onChangeFilter = async (filterObj) => {
     setState({
       filterObj: {
@@ -211,10 +171,6 @@ function PVStatisticsQuery(props) {
   const onChangeCollapse = (unfold) => {
     setState({ unfold });
   };
-
-  useEffect(() => {
-    onFetchData();
-  }, []);
 
   if (state.loading) return <LoadingRender />;
   if (state.errorMessage) return <ErrorRender message={state.errorMessage} />;

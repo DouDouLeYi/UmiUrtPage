@@ -1,77 +1,91 @@
-import React, { useRef, useMemo, useEffect } from 'react';
-import { SearchOutlined } from '#/utils/antdIcons';
+import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Tree, Input, Button, Spin } from 'antd';
 import cls from 'classnames';
 import { useTRState } from '#/utils/trHooks';
-import { getTreeData } from '@/services/pVStatisticsQuery';
-import { HttpCode } from '#/utils/contacts';
 import Tabs from '../../components/Tabs';
 import { useSize } from 'ahooks';
-import { cloneDeep, debounce, merge } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
 import { cacheData } from './helper';
 import styles from './index.less';
+const { Search } = Input;
 
-export default function TreeFilter({
-  setFilterObj,
-  filterObj,
-  treeItemKey,
-  deviceName,
-  sourceTag,
-  className,
-  tabs,
-  showOkBtn,
-  onTreeFilterOk,
-  menuCode,
-}) {
+const TreeFilter = forwardRef((props = {}, ref) => {
+  const {
+    setFilterObj,
+    filterObj,
+    treeItemKey,
+    deviceName,
+    sourceTag,
+    className,
+    tabs,
+    showOkBtn,
+    onTreeFilterOk,
+    treeDataObj,
+    treeData,
+    errorMessage = '',
+  } = props;
+  let searchTreeTime = null;
   const [state, setState] = useTRState({
     loading: false,
-    treeData: cacheData[treeItemKey] || [],
-    errorMessage: '',
+    treeDataObj,
+    treeData: cacheData[treeItemKey] || treeData || [],
+    errorMessage,
     checkedKeysValue: /* filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue ||  */ [],
     currentTab: tabs?.[0],
-    searchText: '',
+    expandedKeys: [],
+    autoExpandParent: true,
   });
   const innerTree = useRef(null);
   const size = useSize(innerTree.current);
-  const onSearch = useMemo(
-    () =>
-      debounce(() => {
-        onFetch({ searchText: state.searchText, currentTab: state.currentTab });
-      }),
-    [],
-  );
 
-  const onOk = () => {
-    onTreeFilterOk?.();
+  const setLoading = (bool) => {
+    setState({
+      loading: bool,
+    });
   };
 
-  const onFetch = async (params = {}) => {
-    setState({
-      loading: true,
-    });
-    const ret = await getTreeData({ menuCode, ...params });
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      setState({
-        loading: false,
-        treeData: ret.dataList,
-        errorMessage: '',
-      });
-      if (Object.keys(params).length === 0) {
-        cacheData[treeItemKey] = ret.dataList;
-      }
-    } else {
-      setState({
-        loading: false,
-        errorMessage: ret?.message || '获取数据失败',
-      });
-    }
+  useImperativeHandle(ref, () => {
+    return {
+      setLoading,
+    };
+  });
+  const onOk = () => {
+    onTreeFilterOk?.(state.checkedKeysValue);
   };
 
   const onChange = (itemTab) => {
     setState({
       currentTab: itemTab,
     });
-    onFetch({ currentTab: itemTab, searchText: state.searchText });
+    // onFetch({ currentTab: itemTab });
+  };
+
+  const searchOnChange = (e) => {
+    if (searchTreeTime) {
+      clearTimeout(searchTreeTime);
+      searchTreeTime = null;
+    }
+    searchTreeTime = setTimeout(() => {
+      let expandedKeys = [];
+      if (e?.target?.value) {
+        Object.values(state.treeDataObj || {})?.forEach((t) => {
+          if (t?.title?.indexOf(e?.target?.value) > -1) {
+            expandedKeys.push(state.treeDataObj[t?.parentId]?.key);
+          }
+        });
+      }
+      setState({
+        expandedKeys,
+        autoExpandParent: true,
+      });
+    }, 500);
+  };
+
+  const onExpand = (newExpandedKeys) => {
+    setState({
+      expandedKeys: newExpandedKeys,
+      autoExpandParent: false,
+    });
   };
 
   const onCheck = (checkedKeysValue, info) => {
@@ -93,10 +107,14 @@ export default function TreeFilter({
     if (state.treeData?.length) {
       return;
     }
-    onFetch();
+    return () => {
+      clearTimeout(searchTreeTime);
+      searchTreeTime = null;
+    };
   }, []);
 
   useEffect(() => {
+    // console.log(filterObj)
     setState({
       checkedKeysValue: filterObj?.[sourceTag]?.[treeItemKey]?.checkedKeysValue || [],
     });
@@ -104,15 +122,6 @@ export default function TreeFilter({
 
   return (
     <div className={cls(className, styles.treeFilter)}>
-      <Input
-        placeholder="请输入关键字"
-        value={state.searchText}
-        onChange={(e) => {
-          setState({ searchText: e.target.value });
-        }}
-        className={styles.search}
-        suffix={<SearchOutlined style={{ cursor: 'pointer' }} onClick={onSearch} />}
-      />
       {tabs?.length && (
         <Tabs
           className={styles.tab}
@@ -125,26 +134,39 @@ export default function TreeFilter({
         {state.loading ? (
           <Spin className={styles.loading} />
         ) : (
-          <Tree
-            checkable
-            blockNode
-            selectable={false}
-            height={size?.height || 295}
-            treeData={state.treeData}
-            onCheck={onCheck}
-            checkedKeys={state.checkedKeysValue}
-            // titleRender={nodeData => <Typography.Text
-            //   // style={{ width: isTreeFilterOk ? 100 : 290 }}
-            //   ellipsis={{ tooltip: nodeData.title }}
-            // >
-            //   {nodeData.title}
-            // </Typography.Text>}
-          />
+          <React.Fragment>
+            <Search
+              style={{
+                marginBottom: 8,
+              }}
+              placeholder="请输入关键字"
+              onChange={searchOnChange}
+            />
+            <Tree
+              checkable
+              blockNode
+              selectable={false}
+              height={size?.height || 295}
+              treeData={state.treeData}
+              expandedKeys={state.expandedKeys}
+              autoExpandParent={state.autoExpandParent}
+              checkedKeys={state.checkedKeysValue}
+              onCheck={onCheck}
+              onExpand={onExpand}
+              // titleRender={nodeData => <Typography.Text
+              //   // style={{ width: isTreeFilterOk ? 100 : 290 }}
+              //   ellipsis={{ tooltip: nodeData.title }}
+              // >
+              //   {nodeData.title}
+              // </Typography.Text>}
+            />
+          </React.Fragment>
         )}
       </div>
       <div className={styles.footer}>
         <div className={styles.text}>
-          已选{state.checkedKeysValue?.length}/共{state.treeData?.length}
+          已选{state.checkedKeysValue?.length}/共
+          {Object.values(state.treeDataObj)?.filter((t) => t?.assetnum)?.length}
         </div>
         {showOkBtn && (
           <Button ghost type="primary" onClick={onOk}>
@@ -154,4 +176,5 @@ export default function TreeFilter({
       </div>
     </div>
   );
-}
+});
+export default TreeFilter;

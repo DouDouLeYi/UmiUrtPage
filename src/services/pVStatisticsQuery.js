@@ -1,38 +1,23 @@
 import request from '#/utils/request';
 
-export async function pVStatisticsQuery(params) {
-  // return request('/new-control/actualTimeData/getDeptActualTimeData', {
-  //     method: 'POST',
-  //     data: params,
-  // });
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const dig = (path = '0', level = 1) => {
-        const list = [];
-        for (let i = 0; i < 20; i += 1) {
-          const key = `${path}-${i}`;
-          const treeNode = {
-            title: key,
-            key,
-            selectable: false,
-          };
+// 设备类型
+export async function getDevices() {
+  return request(`/dictionary/dictionaryValue/getListByCode/history_code`, {
+    method: 'GET',
+  });
+}
 
-          // if (level > 0) {
-          //   treeNode.children = dig(key, level - 1);
-          // }
-
-          list.push(treeNode);
-        }
-        return list;
-      };
-
-      const treeData = dig();
-      resolve({
-        message: '请求正常',
-        dataList: treeData,
-        statusCode: '1000',
-      });
-    }, 2000);
+// 设备类型下的树形信息
+export async function getTreeData(key) {
+  return request(`/config-info/historyData/getDept/${key}`, {
+    method: 'GET',
+  });
+}
+// 根据场站编码和模型获取配置信息
+export async function getConfigInfo(params) {
+  return request(`/common-monitor/webBusinessConfig/getConfigInfo`, {
+    method: 'POST',
+    data: params,
   });
 }
 
@@ -112,68 +97,6 @@ export async function getTemplate(params) {
       resolve({
         message: '请求正常',
         dataList: dataList,
-        statusCode: '1000',
-      });
-    }, 2000);
-  });
-}
-
-export async function getTreeData(params) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const dig = (path = '0', level = 1, len = 10) => {
-        const list = [];
-        for (let i = 0; i < len; i += 1) {
-          const key = `${path}-${i}`;
-          const treeNode = {
-            title: key,
-            key,
-          };
-          if (level > 0) {
-            treeNode.children = dig(key, level - 1, 1);
-          }
-          list.push(treeNode);
-        }
-        return list;
-      };
-
-      const treeData = dig();
-      resolve({
-        message: '请求正常',
-        dataList: treeData,
-        statusCode: '1000',
-      });
-    }, 800);
-  });
-}
-
-// 设备分类
-export async function getDevices() {
-  // return request(`/dictionary/dictionaryValue/getListByCode/history_code`, {
-  //   method: 'GET',
-  // });
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        message: '请求正常',
-        dataList: [
-          {
-            title: '风机',
-            code: 'fan',
-          },
-          {
-            title: '逆变器',
-            code: 'nibianqi',
-          },
-          {
-            title: '汇流箱',
-            code: 'huiliuxiang',
-          },
-          {
-            title: '汇流箱认可理解他考入了今天看了人家连空调接口人推荐了困扰今天利润表',
-            code: 'sdsfsgf',
-          },
-        ],
         statusCode: '1000',
       });
     }, 2000);
