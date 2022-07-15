@@ -87,28 +87,38 @@ export default memo((props) => {
   };
 
   const onTreeFetch = async (params = {}) => {
-    setState({
-      assetLoading: true,
-    });
-    const ret = await getTreeData(params?.value);
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      let dataObj = {},
-        newTreeData = [];
-      newTreeData = TileData(ret?.manageList || [], dataObj);
+    if (cacheData.equipment[params?.value]) {
       setState({
-        treeData: newTreeData || [],
-        treeDataObj: dataObj || {},
+        treeData: cacheData?.equipment[params?.value]?.treeData ?? [],
+        treeDataObj: cacheData?.equipment[params?.value]?.treeDataObj ?? {},
         assetLoading: false,
         assetErrorMsg: '',
       });
-      if (Object.keys(params).length === 0) {
-        cacheData[params?.value] = ret.dataList;
-      }
     } else {
       setState({
-        assetLoading: false,
-        assetErrorMsg: ret?.message || '获取数据失败',
+        assetLoading: true,
       });
+      const ret = await getTreeData(params?.value);
+      if (ret?.statusCode === HttpCode.SUCCESS) {
+        let dataObj = {},
+          newTreeData = [];
+        newTreeData = TileData(ret?.manageList || [], dataObj);
+        cacheData.equipment[params?.value] = {
+          treeData: newTreeData || [],
+          treeDataObj: dataObj || {},
+        };
+        setState({
+          treeData: newTreeData || [],
+          treeDataObj: dataObj || {},
+          assetLoading: false,
+          assetErrorMsg: '',
+        });
+      } else {
+        setState({
+          assetLoading: false,
+          assetErrorMsg: ret?.message || '获取数据失败',
+        });
+      }
     }
   };
 

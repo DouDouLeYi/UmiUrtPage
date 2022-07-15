@@ -18,6 +18,7 @@ import { Spin, ConfigProvider } from 'antd';
 import { cloneDeep, debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
+import { clearCache } from './FilterSlider/Tree/helper';
 
 function PVStatisticsQuery(props) {
   const { menuCode } = props;
@@ -146,7 +147,11 @@ function PVStatisticsQuery(props) {
     errorMessage: '',
     filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
-
+  useEffect(() => {
+    return () => {
+      clearCache();
+    };
+  }, []);
   const onChangeFilter = async (filterObj) => {
     setState({
       filterObj: {
