@@ -9,7 +9,7 @@ import { deepClone } from '@topology/core';
 import { Spin } from 'antd';
 import { memo } from 'react';
 import styles from './index.less';
-import { cacheData } from '@/pages/PVStatisticsQuery/FilterSlider/Tree/helper';
+import { cacheData } from '@/pages/PVStatisticsQuery/FilterSlider/TreePicker/helper';
 
 export default memo((props) => {
   const TreeFilterRef = useRef();

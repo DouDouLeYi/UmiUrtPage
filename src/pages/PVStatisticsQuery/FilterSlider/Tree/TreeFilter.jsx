@@ -5,7 +5,7 @@ import { useTRState } from '#/utils/trHooks';
 import Tabs from '../../components/Tabs';
 import { useSize } from 'ahooks';
 import { cloneDeep, merge } from 'lodash';
-import { cacheData } from './helper';
+import { cacheData } from '../TreePicker/helper';
 import styles from './index.less';
 const { Search } = Input;
 

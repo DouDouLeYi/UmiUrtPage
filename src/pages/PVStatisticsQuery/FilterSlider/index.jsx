@@ -13,7 +13,7 @@ import moment from 'moment';
 import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import { isEmpty, debounce, cloneDeep } from 'lodash';
-import Tree from './Tree';
+import TreePicker from './TreePicker';
 import styles from './index.less';
 
 export default function FilterSlider(props) {
@@ -307,7 +307,7 @@ export default function FilterSlider(props) {
             }
             if (m.type === 'tree') {
               return (
-                <Tree
+                <TreePicker
                   {...props}
                   {...m}
                   filterObj={state.filterObj}

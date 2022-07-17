@@ -1,11 +1,99 @@
 import request from '#/utils/request';
+import { HttpCode } from '#/utils/contacts';
+import _ from 'lodash';
 
 // 设备类型
-export async function getDevices() {
-  return request(`/dictionary/dictionaryValue/getListByCode/history_code`, {
-    method: 'GET',
+export async function getDeviceClassify() {
+  return new Promise(async (resolve) => {
+    let res = await request(`/dictionary/dictionaryValue/getListByCode/history_code`, {
+      method: 'GET',
+    });
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    const array = (res?.dictionaryValueBodies ?? []).map((m) => {
+      return _.omit({ ...m, deviceId: m.value, title: m.description }, [
+        'id',
+        'dictionaryId',
+        'value',
+        'description',
+      ]);
+    });
+    return resolve(_.omit({ ...res, dataList: array }, ['dictionaryValueBodies']));
   });
 }
+
+// 设备类型下的树形信息
+export async function getDeviceData(key) {
+  return new Promise(async (resolve) => {
+    let res = await request(`/config-info/historyData/getDept/${key}`, {
+      method: 'GET',
+    });
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    let dataObj = {};
+    let canObj = {};
+    const array = onHandleData(res?.manageList ?? [], dataObj, canObj);
+    return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
+  });
+}
+
+const onHandleData = (list, dataObj, canObj) => {
+  return list.map((m) => {
+    let obj = {};
+    let nodes = [];
+    if (m.deptId) {
+      obj.key = String(m.deptId);
+    }
+    if (m.fullName) {
+      obj.title = m.fullName;
+    }
+    if (m.assetnum) {
+      obj.key = m.assetnum;
+    }
+    if (m.assetname) {
+      obj.title = m.assetname;
+    }
+    if (m.assetnum) {
+      canObj[m.assetnum] = true;
+    }
+    nodes.push(obj.key);
+    let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj);
+    obj = _.omit({ ...m, children: arr, ...obj, cId: obj.key }, ['assetlist']);
+    dataObj[obj.key] = { ...obj, links: nodes, child: arr.map((n) => n.cId) };
+    return obj;
+  });
+};
+const onHandleData1 = (list, dataObj, pId, node, canObj) => {
+  return list.map((m) => {
+    let obj = {};
+    let nodes = [...node];
+    if (m.deptId) {
+      obj.key = String(m.deptId);
+    }
+    if (m.fullName) {
+      obj.title = m.fullName;
+    }
+    if (m.assetnum) {
+      obj.key = m.assetnum;
+    }
+    if (m.assetname) {
+      obj.title = m.assetname;
+    }
+    if (m.assetnum) {
+      canObj[m.assetnum] = true;
+    }
+    if (pId) {
+      obj.pId = pId;
+    }
+    nodes.push(obj.key);
+    let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj);
+    obj = _.omit({ ...m, children: arr, ...obj, cId: obj.key }, ['assetlist']);
+    dataObj[obj.key] = { ...obj, links: nodes, child: arr.map((n) => n.cId) };
+    return obj;
+  });
+};
 
 // 设备类型下的树形信息
 export async function getTreeData(key) {

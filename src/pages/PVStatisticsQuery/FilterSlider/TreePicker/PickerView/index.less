@@ -1,0 +1,33 @@
+.container_warp {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  justify-content: center;
+  img {
+    width: 80px;
+    height: 80px !important;
+  }
+}
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  &_search {
+    margin: 10px 10px;
+  }
+  &_content {
+    flex: 1;
+    box-sizing: border-box;
+    overflow: auto;
+  }
+  &_footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    padding: 0 10px;
+    background: #4e515455;
+  }
+}

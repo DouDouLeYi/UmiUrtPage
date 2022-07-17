@@ -4,6 +4,7 @@ import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState, useStaticState } from '#/utils/trHooks';
+import { getDeviceClassify } from '@/services/pVStatisticsQuery';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
 import { connect } from 'dva';
@@ -18,7 +19,7 @@ import { Spin, ConfigProvider } from 'antd';
 import { cloneDeep, debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
-import { clearCache } from './FilterSlider/Tree/helper';
+import { clearCache } from './FilterSlider/TreePicker/helper';
 
 function PVStatisticsQuery(props) {
   const { menuCode } = props;
@@ -141,17 +142,36 @@ function PVStatisticsQuery(props) {
     },
   });
   const [state, setState] = useTRState({
-    loading: false,
+    loading: true,
     unfold: true,
     queryLoading: false,
     errorMessage: '',
+    configData: {},
     filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
   useEffect(() => {
+    onFetchConfigData();
     return () => {
       clearCache();
     };
   }, []);
+  const onFetchConfigData = async () => {
+    const res = await getDeviceClassify();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      setState({
+        loading: false,
+        errorMessage: '',
+        configData: {
+          classifyList: res.dataList ?? [],
+        },
+      });
+    } else {
+      setState({
+        loading: false,
+        errorMessage: res?.message ?? '获取数据失败',
+      });
+    }
+  };
   const onChangeFilter = async (filterObj) => {
     setState({
       filterObj: {
@@ -185,6 +205,7 @@ function PVStatisticsQuery(props) {
         <div className={styles.container}>
           <FilterSlider
             initFilterData={staticState.initFilterData[menuCode] ?? {}}
+            configData={state.configData}
             filterObj={state.filterObj}
             onChangeFilter={onChangeFilter}
             reinforce={staticState.initFilterObj[menuCode] ?? {}}
