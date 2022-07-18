@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { getConfigInfo, getDevices, getTreeData } from '@/services/pVStatisticsQuery';
+import { getPointData, getDevices, getTreeData } from '@/services/pVStatisticsQuery';
 import { useTRState } from '#/utils/trHooks';
 import { HttpCode } from '#/utils/contacts';
 import TreeFilter from './TreeFilter';
@@ -131,7 +131,7 @@ export default memo((props) => {
         deptNum.push(state.treeDataObj[l]?.stationDeptNum);
       model.push(state.treeDataObj[l]?.model);
     });
-    const ret = await getConfigInfo({
+    const ret = await getPointData({
       deptNum,
       model,
     });

@@ -34,12 +34,12 @@ export async function getDeviceData(key) {
     }
     let dataObj = {};
     let canObj = {};
-    const array = onHandleData(res?.manageList ?? [], dataObj, canObj);
+    const array = onHandleData(res?.manageList?.[0]?.children ?? [], dataObj, canObj);
     return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
   });
 }
 
-const onHandleData = (list, dataObj, canObj) => {
+export const onHandleData = (list, dataObj = {}, canObj = {}) => {
   return list.map((m) => {
     let obj = {};
     let nodes = [];
@@ -60,14 +60,30 @@ const onHandleData = (list, dataObj, canObj) => {
     }
     nodes.push(obj.key);
     let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj);
-    obj = _.omit({ ...m, children: arr, ...obj, cId: obj.key }, ['assetlist']);
-    dataObj[obj.key] = { ...obj, links: nodes, child: arr.map((n) => n.cId) };
+    let nextIds = [];
+    let tArray = arr.map((p) => {
+      nextIds.push(p.cId);
+      return p.child;
+    });
+    obj = _.omit(
+      {
+        ...m,
+        children: arr,
+        ...obj,
+        cId: obj.key,
+        links: nodes,
+        child: _.uniq(_.flattenDeep(nextIds.concat(tArray))),
+      },
+      ['assetlist'],
+    );
+    dataObj[obj.key] = { ...obj };
     return obj;
   });
 };
-const onHandleData1 = (list, dataObj, pId, node, canObj) => {
+const onHandleData1 = (list, dataObj, pId, node, canObj, child = []) => {
   return list.map((m) => {
     let obj = {};
+    let q = [];
     let nodes = [...node];
     if (m.deptId) {
       obj.key = String(m.deptId);
@@ -81,16 +97,26 @@ const onHandleData1 = (list, dataObj, pId, node, canObj) => {
     if (m.assetname) {
       obj.title = m.assetname;
     }
+    if (m.area) {
+      obj.title = m.area;
+    }
+    if (m.deptName) {
+      obj.title = m.deptName;
+    }
     if (m.assetnum) {
       canObj[m.assetnum] = true;
     }
     if (pId) {
       obj.pId = pId;
     }
+    child.push(obj.key);
     nodes.push(obj.key);
-    let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj);
-    obj = _.omit({ ...m, children: arr, ...obj, cId: obj.key }, ['assetlist']);
-    dataObj[obj.key] = { ...obj, links: nodes, child: arr.map((n) => n.cId) };
+    let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj, q);
+    q = q.concat(_.flattenDeep(arr.map((p) => p.child)));
+    obj = _.omit({ ...m, children: arr, ...obj, cId: obj.key, links: nodes, child: q }, [
+      'assetlist',
+    ]);
+    dataObj[obj.key] = { ...obj };
     return obj;
   });
 };
@@ -102,10 +128,22 @@ export async function getTreeData(key) {
   });
 }
 // 根据场站编码和模型获取配置信息
-export async function getConfigInfo(params) {
-  return request(`/common-monitor/webBusinessConfig/getConfigInfo`, {
-    method: 'POST',
-    data: params,
+export async function getPointData(params) {
+  return new Promise(async (resolve) => {
+    let res = await request(`/common-monitor/webBusinessConfig/getConfigInfo`, {
+      method: 'POST',
+      data: params,
+    });
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    let dataObj = {};
+    const array = (res?.data ?? []).map((m) => {
+      const tempData = { ...m, key: m.id, title: m.name, assetnum: 't' };
+      dataObj[tempData.key] = tempData;
+      return tempData;
+    });
+    return resolve(_.omit({ ...res, dataList: array, dataObj }, ['data']));
   });
 }
 

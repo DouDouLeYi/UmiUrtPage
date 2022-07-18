@@ -1,26 +1,34 @@
 import React from 'react';
 import styles from './index.less';
 import { useTRState } from '#/utils/trHooks';
+import { Spin } from 'antd';
 import { CaretDownOutlined, CaretRightOutlined } from '#/utils/antdIcons';
 import { cacheData } from './helper';
-import { getDeviceData } from '@/services/pVStatisticsQuery';
+import { getDeviceData, getPointData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import PickerView from './PickerView';
+import message from '#/components/Message';
 
 export default function TreePicker(props) {
-  const { configData = {} } = props;
+  const { configData = {}, filterObj } = props;
   const [state, setState] = useTRState({
     dataList: configData?.classifyList ?? [],
     deviceLoading: false,
+    spinLoading: false,
     deviceErrMsg: '',
     deviceList: [],
     deviceObj: {},
     deviceCanObj: {},
+    pointList: [],
+    pointObj: [],
+    pointErrMsg: '',
+    pointFlag: false,
     selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
   const onChange = (deviceId) => {
     setState({
       selectId: state.selectId === deviceId ? '' : deviceId,
+      pointFlag: false,
     });
   };
   React.useEffect(() => {
@@ -29,13 +37,22 @@ export default function TreePicker(props) {
   const onFetchDeviceData = async () => {
     if (state?.selectId?.length === 0) return;
     const cpData = cacheData.equipment[state.selectId] ?? {};
+    const cPointData = cacheData.point[state.selectId] ?? {};
     if ((cpData?.list ?? []).length > 0) {
+      let pObj = {};
+      if ((cPointData?.list ?? []).length > 0) {
+        pObj.pointFlag = true;
+        pObj.spinLoading = false;
+        pObj.pointErrMsg = '';
+        pObj.pointList = cPointData?.list ?? [];
+        pObj.pointObj = cPointData?.dataObj ?? {};
+      }
       setState({
         deviceList: cpData?.list ?? [],
         deviceObj: cpData?.dataObj ?? {},
         deviceCanObj: cpData?.canObj ?? {},
         deviceLoading: false,
-        deviceErrMsg: '',
+        ...pObj,
       });
     } else {
       setState({ deviceLoading: true });
@@ -61,6 +78,47 @@ export default function TreePicker(props) {
       }
     }
   };
+  const onChangePoint = async () => {
+    const selectDevice = filterObj?.deviceFilter?.[state.selectId]?.selectedKeys ?? [];
+    if (selectDevice.length > 0) {
+      let deptNum = [],
+        model = [];
+      selectDevice.forEach((m) => {
+        if (state.deviceObj[m]?.model?.length > 0) {
+          model.push(state.deviceObj[m]?.model);
+        }
+        if (state.deviceObj[m]?.stationDeptNum?.length > 0) {
+          deptNum.push(state.deviceObj[m]?.stationDeptNum);
+        }
+      });
+      setState({ spinLoading: true });
+      const res = await getPointData({
+        deptNum: _.uniq(deptNum),
+        model: _.uniq(model),
+      });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        cacheData.point[state.selectId] = {
+          list: res?.dataList ?? [],
+          dataObj: res?.dataObj ?? {},
+        };
+        setState({
+          pointFlag: true,
+          spinLoading: false,
+          pointErrMsg: '',
+          pointList: res?.dataList ?? [],
+          pointObj: res?.dataObj ?? {},
+        });
+      } else {
+        setState({
+          pointFlag: true,
+          spinLoading: false,
+          pointErrMsg: res?.message ?? '获取数据失败',
+        });
+      }
+    } else {
+      message.info('请选择设备');
+    }
+  };
   return (
     <div className={styles.container}>
       {state.dataList.map((m) => {
@@ -79,22 +137,43 @@ export default function TreePicker(props) {
               <div>{m.title}</div>
             </div>
             {isUnfold ? (
-              <div className={styles.picker}>
-                <PickerView
-                  loading={state.deviceLoading}
-                  dataObj={state.deviceObj}
-                  sourceTag={m.deviceId}
-                  selectTreeTag={'treeSelectedKeys'}
-                  classTag={'deviceFilter'}
-                  isTemporary={true}
-                  selectTag={'selectedKeys'}
-                  filterObj={props.filterObj}
-                  setFilterObj={props.setFilterObj}
-                  errMsg={state.deviceErrMsg}
-                  canObj={state.deviceCanObj}
-                  dataList={state.deviceList}
-                />
-              </div>
+              <Spin spinning={state.spinLoading}>
+                <div className={styles.picker}>
+                  <PickerView
+                    loading={state.deviceLoading}
+                    dataObj={state.deviceObj}
+                    sourceTag={m.deviceId}
+                    selectTreeTag={'treeSelectedKeys'}
+                    classTag={'deviceFilter'}
+                    isTemporary={true}
+                    selectTag={'selectedKeys'}
+                    filterObj={props.filterObj}
+                    setFilterObj={props.setFilterObj}
+                    errMsg={state.deviceErrMsg}
+                    canObj={state.deviceCanObj}
+                    dataList={state.deviceList}
+                    onChangePoint={onChangePoint}
+                  />
+                  {state.pointFlag ? (
+                    <React.Fragment>
+                      <div className={styles.picker_line} />
+                      <PickerView
+                        dataObj={state.pointObj}
+                        sourceTag={m.deviceId}
+                        isList={true}
+                        selectTreeTag={'treeSelectedPointKeys'}
+                        classTag={'deviceFilter'}
+                        selectTag={'selectedPointKeys'}
+                        filterObj={props.filterObj}
+                        setFilterObj={props.setFilterObj}
+                        errMsg={state.pointFlag}
+                        canObj={state.pointObj}
+                        dataList={state.pointList}
+                      />
+                    </React.Fragment>
+                  ) : null}
+                </div>
+              </Spin>
             ) : null}
           </div>
         );
