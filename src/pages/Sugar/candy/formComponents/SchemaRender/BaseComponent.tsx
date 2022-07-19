@@ -13,7 +13,7 @@ const BaseComponent = (props: Iprops) => {
   const { label, id, otherAttribute = {}, span, type = '', formContext } = props;
   useEffect(() => {
     setCheckNick(
-      _.cloneDeep(otherAttribute?.rules ?? []).find((n) => Object.keys(n).includes('required'))
+      _.cloneDeep(otherAttribute?.rules ?? [])?.find((n) => Object.keys(n).includes('required'))
         ?.required ?? false,
     );
     emitter.addListener('isHidden', hiddenCallback);

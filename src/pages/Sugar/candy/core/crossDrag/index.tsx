@@ -23,6 +23,7 @@ import {
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
+import { eamLedgerCu } from '@/services/sugar';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -559,6 +560,28 @@ function movePens(pens: AssemblyItemProps[], x: number, y: number) {
       y: o.y - yOffset + (o.y - minY) * (config.currentScale - 1),
     };
   });
+  if (['DIAGRAM'].includes(config?.operationType)) {
+    onLedgerText(newPen);
+  }
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
+const onLedgerText = async (newPen) => {
+  if (_.find(newPen, (o) => o.name === '文本框' && o.data.ledgerField && o.data.ledgerField_desc)) {
+    const formData = new window.FormData();
+    const data = {
+      tableId: 15,
+      dataList: [
+        {
+          description: '偏航轴承',
+          manufacturer: '成都天马',
+
+          thirdclass: 'G0419',
+        },
+      ],
+    };
+    formData.append('body', JSON.stringify(data));
+    const res = await eamLedgerCu(formData);
+    // console.log(res);
+  }
+};
