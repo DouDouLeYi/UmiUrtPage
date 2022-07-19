@@ -8,6 +8,9 @@ import FormComponents from '@/pages/Sugar/candy/formComponents';
 import zhCN from 'antd/es/locale/zh_CN';
 import type { PropsWithChildren } from 'react';
 import { column } from './helper';
+import { queryListAssetPercentage } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts.js';
+import message from '#/components/Message/index';
 
 interface LedgerProps {
   onOk?: Function;
@@ -29,10 +32,21 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const formRef = useRef();
   useEffect(() => {
     setVisible(true);
+    onPercentage();
   }, []);
   const onClose = () => {
     setVisible(false);
     onPress({ index: 0 });
+  };
+  const onPercentage = async () => {
+    const params = {
+      assetNums: [props.assetnum],
+    };
+    const res = await queryListAssetPercentage(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+    } else {
+      message.error(res.message || '请求失败');
+    }
   };
   return (
     <Drawer
@@ -41,7 +55,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       closable={false}
       onClose={onClose}
       visible={visible}
-      width={1000}
+      width={'1000px'}
     >
       <div className={styles.container}>
         <ConfigProvider locale={zhCN}>

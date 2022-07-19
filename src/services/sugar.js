@@ -267,3 +267,26 @@ export async function listDataInfoLine(data) {
     data,
   });
 }
+
+/**
+ *  获取设备信息（填写完成度）
+ * @returns
+ */
+export async function queryListAssetPercentage(data) {
+  return request(`/eam-ledger/asset/queryListAssetPercentage`, {
+    method: 'POST',
+    data,
+  });
+}
+
+/**
+ *  台账： 新-新增、修改
+ * @returns
+ */
+export async function eamLedgerCu(data) {
+  return request(`/eam-ledger/common/cu`, {
+    method: 'POST',
+    data,
+    requestType: 'form',
+  });
+}

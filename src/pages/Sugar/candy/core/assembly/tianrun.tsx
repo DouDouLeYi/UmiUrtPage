@@ -162,6 +162,8 @@ export default [
         'rowSpacing',
         'height',
         'width',
+        'isBorder',
+        'hasIcon',
       ],
       attributeList: [
         {
@@ -204,34 +206,6 @@ export default [
             rules: [{ required: true, message: '宽必须' }],
           },
         },
-        // {
-        //   type: 'select',
-        //   label: '内容对齐方式',
-        //   id: 'justifyType',
-        //   otherAttribute: {
-        //     rules: [{ required: true, message: '内容对齐方式必须' }],
-        //     disabled: true,
-        //   },
-        //   options: justifyContentOptions,
-        // },
-        {
-          type: 'label',
-          label: '是否存在边框',
-          id: 'isBorder',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
-        {
-          type: 'label',
-          label: '是否存在图标',
-          id: 'hasIcon',
-          otherAttribute: {
-            valuePropName: 'checked',
-            rules: [{ required: true, message: '字段必须' }],
-          },
-        },
         {
           type: 'input',
           label: '标题',
@@ -257,6 +231,9 @@ export default [
           span: 24,
           otherTableAttribute: {
             copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
+          },
+          otherAttribute: {
+            customRules: 'iot',
           },
           columns: [
             {
@@ -439,6 +416,9 @@ export default [
           span: 24,
           otherTableAttribute: {
             copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
+          },
+          otherAttribute: {
+            customRules: 'iot',
           },
           columns: [
             {
@@ -634,6 +614,9 @@ export default [
           otherTableAttribute: {
             copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
+          otherAttribute: {
+            customRules: 'iot',
+          },
           columns: [
             {
               name: '文本',
@@ -806,6 +789,9 @@ export default [
           otherTableAttribute: {
             copyProperties: ['rightText', 'deviceId', 'defaultValue', 'model'],
           },
+          otherAttribute: {
+            customRules: 'iot',
+          },
           columns: [
             {
               name: '文本',
@@ -862,6 +848,9 @@ export default [
       initialValue: {
         statusKey: 'status',
         defaultValue: '0',
+      },
+      otherAttribute: {
+        customRules: 'iot',
       },
       attributeList: [
         {
@@ -1083,7 +1072,20 @@ export default [
             copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
-            ...commonAttr(),
+            ...commonAttr(
+              {
+                otherAttribute: {
+                  allowClear: false,
+                  rules: [{ required: true, message: '请选择设备编号' }],
+                },
+              },
+              {
+                otherAttribute: {
+                  allowClear: false,
+                  rules: [{ required: true, message: '请选择点位名称' }],
+                },
+              },
+            ),
             {
               name: '数据',
               label: '数据',

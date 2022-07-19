@@ -67,6 +67,11 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       emitter.removeListener('linkage-select-option', _onLinkageOption);
     };
   }, []);
+  useEffect(() => {
+    if (!(modalId && field)) {
+      onLinkageSelect();
+    }
+  }, [props]);
   const _onLinkageOption = (emitId: string, option, propsField, isReset = true) => {
     if (emitId !== otherAttribute?.linkageSelect?.emitId) return;
     switch (otherAttribute?.linkageSelect?.type) {
@@ -204,15 +209,13 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
           }, []),
         );
       } else {
-        props.form.setFields(
+        props.form.setFieldsValue(
           otherAttribute?.disDesc?.disDescArray.reduce((pre, acc) => {
-            return [
+            return {
               ...pre,
-              {
-                [acc.id]: option?.[acc.label] ?? '',
-              },
-            ];
-          }, []),
+              [acc.id]: option?.[acc.label] ?? '',
+            };
+          }, {}),
         );
       }
     } else if (otherAttribute?.disDesc?.id) {
@@ -237,6 +240,21 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
           option,
           field,
         );
+        break;
+      default:
+        break;
+    }
+    onLinkageSelect(value);
+  };
+
+  const onLinkageSelect = (value = props.form.getFieldValue(props.id)) => {
+    switch (otherAttribute?.linkageSelect?.type) {
+      case 'driving':
+        if (modalId && field) {
+          emitter.emit('isTableRequired', modalId);
+        } else {
+          emitter.emit('isRequired', otherAttribute?.linkageSelect?.emitId ?? '', !!value);
+        }
         break;
       default:
         break;
