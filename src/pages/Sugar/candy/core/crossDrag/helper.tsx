@@ -305,20 +305,19 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
       if (values?.headerTitle) {
         Y =
           y +
-          rowNum * (values.height + values.rowSpacing * config.currentScale) +
+          rowNum * (values.height * config.currentScale + values.rowSpacing * config.currentScale) +
           50 * config.currentScale;
       }
       finalList.push({
         data: {
           ...s,
-          isBorder: values.isBorder,
-          isBorderBottom: values.isBorderBottom,
+          borderLayout: values.borderLayout,
+          chooseLayout: values.chooseLayout,
+          justifyType: values.justifyType,
         },
         name: 'tagUnit',
-        id: s.pointId,
         width: values.width * config.currentScale,
         height: values.height * config.currentScale,
-        fontSize: 16,
         x: X,
         y: Y,
         disableAnchor: true,

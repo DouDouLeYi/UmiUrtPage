@@ -10,6 +10,8 @@ import { ACTIVE_LABEL, ACTIVE_TYPE, event_name } from '../helper';
 import { EMIT_LABEL, EMIT_TYPE } from '@/pages/Sugar/helper';
 import { config } from '@/pages/Sugar/helper';
 const { TextArea } = Input;
+import NewFolder from '@/pages/Sugar/candy/components/newFolder';
+import message from '#/components/Message';
 
 export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: Pen = props.config.getTopology()?.store?.active?.[0] ?? {};
@@ -27,7 +29,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, events: events });
   }, [events]);
-  const onDelete = (index) => {
+  const onDelete = (index, activeId) => {
+    config.onDeletePartition([activeId]);
     setEvents(events.filter((n, j) => j !== index));
   };
   const handleEvent = (value, key, index) => {
@@ -108,6 +111,7 @@ function EventComp(props: IEventComp) {
         );
       default:
         return (
+          // @ts-ignore
           <Input value={value} onChange={(e) => handleEvent(e.target.value, 'value', index)} />
         );
     }
@@ -132,7 +136,7 @@ function EventComp(props: IEventComp) {
           事件
           <Popconfirm
             title="确定删除吗?"
-            onConfirm={() => onDelete(index)}
+            onConfirm={() => onDelete(index, activeId)}
             okText="确定"
             cancelText="取消"
           >
@@ -184,35 +188,94 @@ function EventComp(props: IEventComp) {
               })}
             </Select>
           </div>
-
           <div className={styles.event_content}>
             <div className={styles.event_content_title}>{valueStr[action]}</div>
             {eventContent()}
           </div>
           {otherContent()}
           {action === ACTIVE_TYPE.EMIT &&
+          // @ts-ignore
           [EMIT_TYPE.CALL_BACK, EMIT_TYPE.OPEN_MODAL].includes(value) ? (
-            <div className={`${pStyles.cell_flex} ${pStyles.middle}`}>
-              <Button
-                className={pStyles.button}
-                type={'primary'}
-                onClick={() => {
-                  if (activeId) {
-                    if (value === EMIT_TYPE.OPEN_MODAL) {
-                      config.onCreatPartition({
-                        id: activeId,
-                        value: activeId,
-                        label: `${activeId}-${penName}`,
-                        formType: 'btn',
-                      });
+            <>
+              <div className={`${pStyles.cell_flex} ${pStyles.spaceAround}`}>
+                <Button
+                  className={pStyles.button}
+                  type={'primary'}
+                  onClick={async () => {
+                    if (activeId) {
+                      if (value === EMIT_TYPE.OPEN_MODAL) {
+                        const res: any = await NewFolder.show({
+                          title: '分图名称',
+                          name: 'label',
+                        });
+                        if (res.index === 0) return;
+                        if (
+                          // @ts-ignore
+                          Object.values(config.partitionData).find(
+                            (b) => b.label === res.data.label,
+                          ) ||
+                          ['主页', '一次主接线图'].includes(res?.data?.label)
+                        ) {
+                          return message.error('已经存在该名称');
+                        }
+                        config.onCreatPartition({
+                          id: activeId,
+                          value: activeId,
+                          label: res?.data?.label ?? `${activeId}-${penName}`,
+                          formType: 'btn',
+                        });
+                      }
+                      config.onChangeTopologyData(
+                        value === EMIT_TYPE.CALL_BACK ? 'main' : activeId,
+                      );
                     }
-                    config.onChangeTopologyData(value === EMIT_TYPE.CALL_BACK ? 'main' : activeId);
-                  }
-                }}
-              >
-                模拟切换
-              </Button>
-            </div>
+                  }}
+                >
+                  模拟切换
+                </Button>
+                {Object.values(config.partitionData).find((b) => b.id === activeId) ? (
+                  <Button
+                    className={pStyles.button}
+                    type={'primary'}
+                    onClick={async () => {
+                      if (activeId) {
+                        if (value === EMIT_TYPE.OPEN_MODAL) {
+                          const res: any = await NewFolder.show({
+                            title: '修改分图名称',
+                            name: 'label',
+                            // @ts-ignore
+                            label:
+                              Object.values(config.partitionData).find((b) => b.id === activeId)
+                                ?.label ?? '',
+                          });
+                          if (res.index === 0) return;
+                          if (
+                            // @ts-ignore
+                            Object.values(config.partitionData).find(
+                              (b) => b.id !== activeId && b.label === res.data.label,
+                            ) ||
+                            ['主页', '一次主接线图'].includes(res?.data?.label)
+                          ) {
+                            return message.error('已经存在该名称');
+                          }
+                          config.onCreatPartition({
+                            id: activeId,
+                            value: activeId,
+                            label: res?.data?.label ?? `${activeId}-${penName}`,
+                            formType: 'btn',
+                          });
+                        }
+                        config.onChangeTopologyData(
+                          value === EMIT_TYPE.CALL_BACK ? 'main' : activeId,
+                        );
+                      }
+                    }}
+                  >
+                    修改名称
+                  </Button>
+                ) : null}
+              </div>
+            </>
           ) : null}
         </>
       ) : (

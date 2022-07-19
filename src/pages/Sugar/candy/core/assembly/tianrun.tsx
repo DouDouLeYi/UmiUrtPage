@@ -2,7 +2,7 @@ import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
 import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
 import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
 import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
-import { commonAttr } from './helper';
+import { commonAttr, layoutOptions, borderLayoutOptions, justifyContentOptions } from './helper';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default [
@@ -108,171 +108,6 @@ export default [
     },
   },
   {
-    name: '列表组',
-    icon: 'icon-list',
-    type: 'listItem',
-    iconFamily: 'schemaform',
-    isNotComponent: true,
-    memberType: OPERATION_TYPE.DIAGRAM,
-    data: {
-      span: 6,
-      disableInput: true,
-      disableAnchor: true,
-      lineWidth: 0,
-      text: '',
-      rect: {
-        width: 100,
-        height: 50,
-      },
-      name: 'unitValueLsit',
-      cname: '列表组',
-      batchaddPens: true,
-      filterAttrIdList: [
-        'stepId',
-        'headerTitle',
-        'colNum',
-        'rowSpacing',
-        'colSpacing',
-        'height',
-        'width',
-        'isAlignLeft',
-        'isValueLeft',
-        'isBorderBottom',
-      ],
-      initialValue: {
-        stepId: [
-          {
-            defaultValue: '0',
-          },
-        ],
-        colSpacing: 31,
-        rowSpacing: 23,
-        height: 50,
-        width: 200,
-        isBorderBottom: true,
-        isValueLeft: false,
-        isAlignLeft: false,
-        headerTitle: '测量数据(CT变比：600/1)',
-      },
-      staticParams: {
-        modalWidth: '50%',
-      },
-      attributeList: [
-        {
-          type: 'input',
-          label: '行间距',
-          id: 'rowSpacing',
-          otherAttribute: {
-            rules: [{ required: true, message: '行间距必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '列间距',
-          id: 'colSpacing',
-          otherAttribute: {
-            rules: [{ required: true, message: '列间距必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '长',
-          id: 'width',
-          otherAttribute: {
-            rules: [{ required: true, message: '长必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '宽',
-          id: 'height',
-          otherAttribute: {
-            rules: [{ required: true, message: '宽必须' }],
-          },
-        },
-        {
-          type: 'input',
-          label: '标题',
-          span: 12,
-          id: 'headerTitle',
-          otherAttribute: {
-            rules: [{ required: true, message: '标题必须' }],
-          },
-        },
-        {
-          type: 'switch',
-          label: '是否存在下边框',
-          id: 'isBorderBottom',
-          otherAttribute: {
-            valuePropName: 'checked',
-            hidden: true,
-          },
-        },
-        {
-          type: 'switch',
-          label: '是否左对齐',
-          id: 'isAlignLeft',
-          otherAttribute: {
-            valuePropName: 'checked',
-            hidden: true,
-          },
-        },
-        {
-          type: 'switch',
-          label: '是否数值在左边',
-          id: 'isValueLeft',
-          otherAttribute: {
-            valuePropName: 'checked',
-            hidden: true,
-          },
-        },
-        {
-          type: 'table',
-          id: 'stepId',
-          label: 'table数据:',
-          span: 24,
-          otherTableAttribute: {
-            copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
-          },
-          columns: [
-            {
-              name: '单位',
-              label: '单位',
-              code: 'unit',
-              id: 'unit',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '单位必须' }],
-              },
-            },
-            {
-              name: '数据',
-              label: '数据',
-              code: 'value',
-              id: 'value',
-              type: 'input',
-              otherAttribute: {
-                rules: [{ required: true, message: '数据必须' }],
-              },
-            },
-            ...commonAttr(),
-            {
-              name: '默认值',
-              code: 'defaultValue',
-              type: 'input',
-              label: '默认值',
-              otherAttribute: {
-                rules: [{ required: true, message: '请输入默认值' }],
-              },
-              id: 'defaultValue',
-              defaultValue: true,
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
     name: '硬压板(红)',
     icon: 'sugar-a-Group16631',
     type: 'react',
@@ -372,7 +207,7 @@ export default [
         // {
         //   type: 'select',
         //   label: '内容对齐方式',
-        //   id: 'justifyContent',
+        //   id: 'justifyType',
         //   otherAttribute: {
         //     rules: [{ required: true, message: '内容对齐方式必须' }],
         //     disabled: true,
@@ -1143,8 +978,9 @@ export default [
         'colSpacing',
         'height',
         'width',
-        'isBorderBottom',
-        'isBorder',
+        'borderLayout',
+        'chooseLayout',
+        'justifyType',
       ],
       initialValue: {
         stepId: [
@@ -1159,6 +995,8 @@ export default [
         isBorderBottom: false,
         isBorder: false,
         headerTitle: '测量数据(CT变比：600/1)',
+        chooseLayout: 'tag_:_value_unit',
+        justifyType: 'center',
       },
       staticParams: {
         modalWidth: '50%',
@@ -1206,29 +1044,35 @@ export default [
           },
         },
         {
-          type: 'switch',
-          label: '是否存在下边框',
-          id: 'isBorderBottom',
+          type: 'select',
+          label: '选择布局',
+          id: 'chooseLayout',
           otherAttribute: {
-            valuePropName: 'checked',
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
           },
+          options: layoutOptions,
         },
         {
-          type: 'switch',
-          label: '是否边框',
-          id: 'isBorder',
+          type: 'select',
+          label: '内容对齐方式',
+          id: 'justifyType',
           otherAttribute: {
-            valuePropName: 'checked',
+            rules: [{ required: true, message: '内容对齐方式必须' }],
+            disabled: true,
           },
+          options: justifyContentOptions,
         },
         {
-          type: 'switch',
-          label: '是否左对齐',
-          id: 'isAlignLeft',
+          type: 'select',
+          label: '选择边框',
+          id: 'borderLayout',
           otherAttribute: {
-            valuePropName: 'checked',
-            hidden: true,
+            rules: [{ required: false, message: '选择边框' }],
+            disabled: true,
+            allowClear: true,
           },
+          options: borderLayoutOptions,
         },
         {
           type: 'table',

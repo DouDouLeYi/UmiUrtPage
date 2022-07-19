@@ -200,7 +200,7 @@ export default function Header(props: IHeaderProps) {
         const res = await addOrUpdateDrawInfo(params);
         handleLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
-          history.push('/powerDistributionConfig');
+          // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
           tMessage.error(res.message || '保存失败');
