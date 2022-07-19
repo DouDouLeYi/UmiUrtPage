@@ -10,7 +10,7 @@ import {
   FileAddOutlined,
 } from '#/utils/antdIcons';
 import moment from 'moment';
-import { useTemplate, saveTemplate } from '@/services/pVStatisticsQuery';
+import { saveTemplate } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import { isEmpty, debounce, cloneDeep } from 'lodash';
 import TreePicker from './TreePicker';
@@ -26,6 +26,7 @@ export default function FilterSlider(props) {
     onChangeCollapse,
     initFilterData,
   } = props;
+  const TreePickerRef = React.useRef(null);
   const [state, setState] = useTRState({
     collapsed: true,
     selectPriceDate: '',
@@ -102,22 +103,27 @@ export default function FilterSlider(props) {
       });
     }
   };
+  const setFilterObj = async (filterObj) => {
+    setState({
+      filterObj: {
+        ...state.filterObj,
+        ...filterObj,
+      },
+    });
+  };
   const onClickTemplate = async (code) => {
     const res = await templateAlert.show({ type: code });
     if (code === 'USE' && res.index === 1) {
-      const close = message.loading('使用中...');
-      const { selectedRowKeys, selectedRows } = res.data;
-      const data = await useTemplate({ selectedRowKeys });
-      close();
-      if (data?.statusCode === HttpCode.SUCCESS) {
-        message.success(data.message || '使用模板成功');
-        // 根据模板设置filterObj
-        setFilterObj({
-          ...selectedRows?.[0],
-        });
-      } else {
-        message.error(data.message || '使用模板失败');
-      }
+      const { selectId = '', ...rest } = JSON.parse(res?.data?.otherJson || '{}');
+      const obj = {
+        deviceFilter: {
+          [selectId]: { ...rest },
+        },
+      };
+      await setFilterObj(obj);
+
+      await TreePickerRef?.current?.onChange?.(selectId, true);
+      TreePickerRef?.current?.onChangePoint?.();
     }
     if (code === 'SAVE' && res.index === 1) {
       if (!res.data) return message.warning('请填写模板名称');
@@ -128,7 +134,7 @@ export default function FilterSlider(props) {
         name: res.data,
         deviceNumJson: selectedKeysPointObj,
         labelJson: selectedPointKeysPointObj,
-        athorJson: JSON.stringify(rest),
+        otherJson: JSON.stringify({ ...rest, selectId: state.selectId }),
       });
       close();
       if (data?.statusCode === HttpCode.SUCCESS) {
@@ -137,14 +143,6 @@ export default function FilterSlider(props) {
         message.error(data.message || '保存模板失败');
       }
     }
-  };
-  const setFilterObj = async (filterObj) => {
-    setState({
-      filterObj: {
-        ...state.filterObj,
-        ...filterObj,
-      },
-    });
   };
   const setSelectId = (id) => {
     setState({
@@ -161,6 +159,7 @@ export default function FilterSlider(props) {
   );
 
   const onReset = () => {
+    TreePickerRef?.current?.onChange?.(configData?.classifyList?.[0]?.deviceId ?? '', true);
     setState({ filterObj: cloneDeep(initFilterData) });
   };
 
@@ -347,6 +346,7 @@ export default function FilterSlider(props) {
                   setFilterObj={setFilterObj}
                   setSelectId={setSelectId}
                   key={m.sourceTag}
+                  ref={TreePickerRef}
                 />
               );
             }

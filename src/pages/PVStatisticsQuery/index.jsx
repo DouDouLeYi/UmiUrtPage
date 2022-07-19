@@ -189,15 +189,14 @@ function PVStatisticsQuery(props) {
         ...filterObj,
       },
     });
-    // console.log(filterObj)
     PVPanelRef?.current?.EchartsRef?.current?.onFetch?.({
       deviceNum: filterObj?.deviceFilter[id]?.selectedKeys || [],
-      label: ['wind_speed'],
+      label: Object.keys(filterObj?.deviceFilter[id]?.selectedPointKeysPointObj || {}),
       startTime: filterObj?.startTime.valueOf(),
       endTime: filterObj?.endTime.valueOf(),
       topic: uuid(32),
     });
-    PVPanelRef?.current?.ListRef?.current?.onFetch?.();
+    PVPanelRef?.current?.ListRef?.current?.onFetch?.(); // TODO
   };
 
   const startQueryLoading = () => {

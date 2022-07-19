@@ -161,6 +161,13 @@ export async function getTemplate(params) {
   });
 }
 
+// 模板删除
+export async function deleteTemplate(id) {
+  return request(`/config-info/historyDataModel/deleteModel/${id}`, {
+    method: 'GET',
+  });
+}
+
 // 获取数据
 export async function getTableData(params) {
   return request('/iotData-common/getHistoryDataPush', {
@@ -207,28 +214,4 @@ export async function getTableData(params) {
   //     });
   //   }, 2000);
   // });
-}
-
-export async function deleteTemplate(params) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        message: '删除成功',
-        result: 'OK',
-        statusCode: '1000',
-      });
-    }, 3000);
-  });
-}
-
-export async function useTemplate(params) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        message: '使用成功',
-        result: 'OK',
-        statusCode: '1000',
-      });
-    }, 3000);
-  });
 }

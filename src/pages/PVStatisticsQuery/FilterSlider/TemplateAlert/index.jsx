@@ -25,15 +25,14 @@ const UseTemModalContent = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
     loading: false,
     deleteLoading: false,
-    dataList: [],
+    dataObj: {},
     errorMessage: '',
-    selectedRowKeys: [],
+    selectedRowKeys: '',
     selectedRows: [],
   });
 
   const rowSelection = {
     onChange: (selectedRowKeys, selectedRows) => {
-      // console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
       setState({ selectedRowKeys, selectedRows });
     },
   };
@@ -42,11 +41,13 @@ const UseTemModalContent = forwardRef((props, ref) => {
     setState({ loading: true });
     const ret = await getTemplate();
     if (ret?.statusCode === HttpCode.SUCCESS) {
-      // console.log(ret)
-
+      const dataObj = {};
+      ret?.data?.forEach((d) => {
+        dataObj[d?.id] = { ...(d || {}) };
+      });
       setState({
         loading: false,
-        dataList: ret.dataList,
+        dataObj,
         errorMessage: '',
       });
     } else {
@@ -60,7 +61,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
   const onDelete = async () => {
     setState({ deleteLoading: true });
     const close = message.loading('删除中...');
-    const ret = await deleteTemplate({ selectedRowKeys: state.selectedRowKeys });
+    const ret = await deleteTemplate(state.selectedRowKeys);
     setState({ deleteLoading: false });
     close();
     if (ret?.statusCode === HttpCode.SUCCESS) {
@@ -76,6 +77,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
     () => ({
       selectedRowKeys: state.selectedRowKeys,
       selectedRows: state.selectedRows,
+      dataObj: state.dataObj,
     }),
     [state.selectedRowKeys, state.selectedRows],
   );
@@ -100,7 +102,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
       style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
       pagination={false}
       className={styles.useTemplateTable}
-      dataSource={state.dataList}
+      dataSource={Object.values(state.dataObj || {})}
       columns={[
         {
           title: '名称',
@@ -115,21 +117,9 @@ const UseTemModalContent = forwardRef((props, ref) => {
           },
         },
         {
-          title: '汇总选项',
-          code: 'age',
-          key: 'age',
-          render(text) {
-            return (
-              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                {text}
-              </Typography.Text>
-            );
-          },
-        },
-        {
           title: '测点',
-          code: 'address',
-          key: 'address',
+          code: 'desc',
+          key: 'desc',
           render(text) {
             return (
               <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
@@ -219,12 +209,12 @@ function TemplateComponent({ type, onClose }) {
   const handleSubmit = async () => {
     if (type === 'USE') {
       const selectedRowKeys = useTamplate.current?.selectedRowKeys;
-      const selectedRows = useTamplate.current?.selectedRows;
-      if (!selectedRowKeys?.length) return message.warning('请选择模板');
+      const dataObj = useTamplate.current?.dataObj;
+      if (!selectedRowKeys) return message.warning('请选择模板');
       setState({
         visible: false,
       });
-      onClose({ index: 1, data: { selectedRowKeys, selectedRows } });
+      onClose({ index: 1, data: dataObj[selectedRowKeys] || {} });
     }
     if (type === 'SAVE') {
       if (saveTemplate.current?.form) {

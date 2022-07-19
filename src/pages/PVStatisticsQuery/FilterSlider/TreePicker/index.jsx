@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, useImperativeHandle } from 'react';
 import styles from './index.less';
 import { useTRState } from '#/utils/trHooks';
 import { Spin } from 'antd';
@@ -9,7 +9,7 @@ import { HttpCode } from '#/utils/contacts';
 import PickerView from './PickerView';
 import message from '#/components/Message';
 
-export default function TreePicker(props) {
+const TreePicker = forwardRef((props, ref) => {
   const { configData = {}, filterObj } = props;
   const [state, setState] = useTRState({
     dataList: configData?.classifyList ?? [],
@@ -25,17 +25,14 @@ export default function TreePicker(props) {
     pointFlag: false,
     selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
-  const onChange = (deviceId) => {
-    const newSelectIdId = state.selectId === deviceId ? '' : deviceId;
+  const onChange = (deviceId, bool = false) => {
+    const newSelectIdId = bool ? deviceId : state.selectId === deviceId ? '' : deviceId;
     setState({
       selectId: newSelectIdId,
       pointFlag: false,
     });
     props.setSelectId?.(newSelectIdId);
   };
-  React.useEffect(() => {
-    onFetchDeviceData();
-  }, [state.selectId]);
   const onFetchDeviceData = async () => {
     if (state?.selectId?.length === 0) return;
     const cpData = cacheData.equipment[state.selectId] ?? {};
@@ -121,6 +118,15 @@ export default function TreePicker(props) {
       message.info('请选择设备');
     }
   };
+  useImperativeHandle(ref, () => {
+    return {
+      onChange,
+      onChangePoint,
+    };
+  });
+  React.useEffect(() => {
+    onFetchDeviceData();
+  }, [state.selectId]);
   return (
     <div className={styles.container}>
       {state.dataList.map((m) => {
@@ -182,4 +188,6 @@ export default function TreePicker(props) {
       })}
     </div>
   );
-}
+});
+
+export default TreePicker;
