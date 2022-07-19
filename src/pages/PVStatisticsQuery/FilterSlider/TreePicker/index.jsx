@@ -26,10 +26,12 @@ export default function TreePicker(props) {
     selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
   const onChange = (deviceId) => {
+    const newSelectIdId = state.selectId === deviceId ? '' : deviceId;
     setState({
-      selectId: state.selectId === deviceId ? '' : deviceId,
+      selectId: newSelectIdId,
       pointFlag: false,
     });
+    props.setSelectId?.(newSelectIdId);
   };
   React.useEffect(() => {
     onFetchDeviceData();

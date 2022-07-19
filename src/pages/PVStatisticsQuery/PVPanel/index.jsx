@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, useImperativeHandle } from 'react';
 import cls from 'classnames';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
 import { useTRState } from '#/utils/trHooks';
@@ -9,10 +9,19 @@ import { getDataStatisticsColumns, getHistoricalDataColumns } from './helper';
 import Tabs from '../components/Tabs';
 import styles from './index.less';
 
-const PVPanel = (props) => {
+const PVPanel = forwardRef((props, ref) => {
   const { menuCode, unfold, options } = props;
+  const ListRef = React.useRef(null);
+  const EchartsRef = React.useRef(null);
   const [state, setState] = useTRState({
     currentTab: options?.[0],
+  });
+
+  useImperativeHandle(ref, () => {
+    return {
+      ListRef,
+      EchartsRef,
+    };
   });
 
   const getComponent = () => {
@@ -21,6 +30,7 @@ const PVPanel = (props) => {
         <Table
           {...props}
           key="list"
+          ref={ListRef}
           columns={
             menuCode === 'PVDataStatisticsQuery'
               ? getDataStatisticsColumns()
@@ -30,7 +40,7 @@ const PVPanel = (props) => {
         />
       );
     } else if (state.currentTab?.value === 'curve') {
-      return <Chart key="curve" {...props} />;
+      return <Chart key="curve" {...props} ref={EchartsRef} />;
     }
     return null;
   };
@@ -79,6 +89,6 @@ const PVPanel = (props) => {
       {getComponent()}
     </div>
   );
-};
+});
 
 export default PVPanel;

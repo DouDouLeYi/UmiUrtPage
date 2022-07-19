@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import styles from './index.less';
 import { Spin, Tree, Input, Button, Checkbox } from 'antd';
 import { useTRState } from '#/utils/trHooks';
 import TRDefault from '#/components/TRTheme/TRDefault';
 import { onHandleData } from '@/services/pVStatisticsQuery';
+import { checkCountMessage } from '@/pages/PVStatisticsQuery/helper';
 import { useUpdateEffect } from 'ahooks';
 import _ from 'lodash';
 
@@ -24,7 +25,6 @@ export default function PickerView(props) {
     setFilterObj,
     onChangePoint,
   } = props;
-  const trrRef = React.useRef(null);
   const [state, setState] = useTRState({
     deviceNumber: Object.values(dataObj).filter((n) => n.assetnum).length ?? 0,
     filterList: [],
@@ -67,17 +67,28 @@ export default function PickerView(props) {
         });
         treeSelect = treeSelect.filter((n) => sId.includes(n));
       }
-      setFilterObj &&
-        setFilterObj({
-          [classTag]: {
-            ...(filterObj?.[classTag] ?? {}),
-            [sourceTag]: {
-              ...origObj,
-              [selectTreeTag]: treeSelect,
-              [selectTag]: treeSelect.filter((m) => canObj[m]),
-            },
+
+      let assetNameObj = {},
+        selectTagCheck = treeSelect.filter((m) => canObj[m]);
+      selectTagCheck?.forEach((c) => {
+        const SELECT_POINT_KEYS = {
+          selectedPointKeys: props?.dataObj[c]?.label || '',
+          selectedKeys: c,
+        };
+        assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
+      });
+      const classTagObj = {
+        [classTag]: {
+          [sourceTag]: {
+            ...origObj,
+            [selectTreeTag]: treeSelect,
+            [selectTag]: selectTagCheck,
+            [`${selectTag}PointObj`]: assetNameObj,
           },
-        });
+        },
+      };
+      checkCountMessage(classTagObj, filterObj, sourceTag);
+      setFilterObj && setFilterObj(classTagObj);
     }
   }, [state.search_text]);
   if (loading) {
@@ -115,7 +126,6 @@ export default function PickerView(props) {
             blockNode={true}
             height={205}
             size={'small'}
-            ref={trrRef}
             selectable={false}
             titleRender={(nData) => {
               let origObj = filterObj?.[classTag]?.[sourceTag] ?? {};
@@ -135,17 +145,27 @@ export default function PickerView(props) {
                       let checked = checkFlag
                         ? _.filter(treeSelect, (m) => !hList.includes(m))
                         : _.uniq(treeSelect.concat(hList));
-                      setFilterObj &&
-                        setFilterObj({
-                          [classTag]: {
-                            ...(filterObj?.[classTag] ?? {}),
-                            [sourceTag]: {
-                              ...origObj,
-                              [selectTreeTag]: checked,
-                              [selectTag]: checked.filter((m) => canObj[m]),
-                            },
+                      let assetNameObj = {},
+                        selectTagCheck = checked.filter((m) => canObj[m]);
+                      selectTagCheck?.forEach((c) => {
+                        const SELECT_POINT_KEYS = {
+                          selectedPointKeys: props?.dataObj[c]?.label || '',
+                          selectedKeys: c,
+                        };
+                        assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
+                      });
+                      const classTagObj = {
+                        [classTag]: {
+                          [sourceTag]: {
+                            ...origObj,
+                            [selectTreeTag]: checked,
+                            [selectTag]: selectTagCheck,
+                            [`${selectTag}PointObj`]: assetNameObj,
                           },
-                        });
+                        },
+                      };
+                      checkCountMessage(classTagObj, filterObj, sourceTag);
+                      setFilterObj && setFilterObj(classTagObj);
                     }}
                   />
                   {nData.title}

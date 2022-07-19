@@ -42,6 +42,8 @@ const UseTemModalContent = forwardRef((props, ref) => {
     setState({ loading: true });
     const ret = await getTemplate();
     if (ret?.statusCode === HttpCode.SUCCESS) {
+      // console.log(ret)
+
       setState({
         loading: false,
         dataList: ret.dataList,

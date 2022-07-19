@@ -146,99 +146,67 @@ export async function getPointData(params) {
     return resolve(_.omit({ ...res, dataList: array, dataObj }, ['data']));
   });
 }
-
-export async function getTableData(params) {
-  // return request('/new-control/actualTimeData/getDeptActualTimeData', {
-  //     method: 'POST',
-  //     data: params,
-  // });
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const dig = (path = '0', level = 1) => {
-        const list = [];
-        for (let i = 0; i < 120; i += 1) {
-          const key1 = `${path}-${i}`;
-          const key2 = `${path}-${i}`;
-          const key3 = `${path}-${i}`;
-          const dataListItem = {
-            name: key1,
-            age1: key2,
-            address1: key3,
-            address2: key3,
-            address3: key3,
-            address4: key3,
-            address5: key3,
-            address6: key3,
-            address7: key3,
-            address8: key3,
-            key: i,
-          };
-
-          list.push(dataListItem);
-        }
-        return list;
-      };
-
-      const dataList = dig();
-      resolve({
-        dataList: dataList,
-        current: params.current || 1,
-        message: '请求正常',
-        page: 1,
-        result: 'OK',
-        size: params.pageSize || 12,
-        statusCode: '1000',
-        total: 120,
-      });
-    }, 2000);
-  });
-}
-
-export async function getTemplate(params) {
-  // return request('/new-control/actualTimeData/getDeptActualTimeData', {
-  //     method: 'POST',
-  //     data: params,
-  // });
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const dig = (path = '0', level = 1) => {
-        const list = [];
-        for (let i = 0; i < 120; i += 1) {
-          const key1 = `${path}-${i}`;
-          const key2 = `${path}-${i}`;
-          const key3 = `${path}-${i}`;
-          const dataListItem = {
-            name: key1,
-            age: key2,
-            address: key3,
-            key: i,
-          };
-
-          list.push(dataListItem);
-        }
-        return list;
-      };
-
-      const dataList = dig();
-      resolve({
-        message: '请求正常',
-        dataList: dataList,
-        statusCode: '1000',
-      });
-    }, 2000);
-  });
-}
-
+// 保存模板
 export async function saveTemplate(params) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        message: '保存成功',
-        result: 'OK',
-        statusCode: '1000',
-      });
-    }, 3000);
+  return request(`/config-info/historyDataModel/saveModel`, {
+    method: 'POST',
+    data: params,
   });
+}
+
+// 模板信息列表查询
+export async function getTemplate(params) {
+  return request('/config-info/historyDataModel/getModelList', {
+    method: 'GET',
+  });
+}
+
+// 获取数据
+export async function getTableData(params) {
+  return request('/iotData-common/getHistoryDataPush', {
+    method: 'POST',
+    data: params,
+  });
+  // return new Promise((resolve) => {
+  //   setTimeout(() => {
+  //     const dig = (path = '0', level = 1) => {
+  //       const list = [];
+  //       for (let i = 0; i < 120; i += 1) {
+  //         const key1 = `${path}-${i}`;
+  //         const key2 = `${path}-${i}`;
+  //         const key3 = `${path}-${i}`;
+  //         const dataListItem = {
+  //           name: key1,
+  //           age1: key2,
+  //           address1: key3,
+  //           address2: key3,
+  //           address3: key3,
+  //           address4: key3,
+  //           address5: key3,
+  //           address6: key3,
+  //           address7: key3,
+  //           address8: key3,
+  //           key: i,
+  //         };
+  //
+  //         list.push(dataListItem);
+  //       }
+  //       return list;
+  //     };
+  //
+  //     const dataList = dig();
+  //     resolve({
+  //       dataList: dataList,
+  //       current: params.current || 1,
+  //       message: '请求正常',
+  //       page: 1,
+  //       result: 'OK',
+  //       size: params.pageSize || 12,
+  //       statusCode: '1000',
+  //       total: 120,
+  //     });
+  //   }, 2000);
+  // });
 }
 
 export async function deleteTemplate(params) {

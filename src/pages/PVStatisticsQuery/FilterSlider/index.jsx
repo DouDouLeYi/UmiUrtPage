@@ -15,13 +15,22 @@ import { HttpCode } from '#/utils/contacts';
 import { isEmpty, debounce, cloneDeep } from 'lodash';
 import TreePicker from './TreePicker';
 import styles from './index.less';
+import { checkCountMessage } from '@/pages/PVStatisticsQuery/helper';
 
 export default function FilterSlider(props) {
-  const { reinforce = {}, filterObj, onChangeFilter, onChangeCollapse, initFilterData } = props;
+  const {
+    configData = {},
+    reinforce = {},
+    filterObj,
+    onChangeFilter,
+    onChangeCollapse,
+    initFilterData,
+  } = props;
   const [state, setState] = useTRState({
     collapsed: true,
     selectPriceDate: '',
     filterObj: { ...filterObj },
+    selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
   const onChangeCollapsed = () => {
     const collapsed = !state.collapsed;
@@ -29,16 +38,23 @@ export default function FilterSlider(props) {
     onChangeCollapse(collapsed);
   };
   const onChangeRadio = (n, m) => {
+    const startTime = moment().subtract(n?.label || 1, n?.code || 'hours'),
+      endTime = moment();
+    const newFilterObj = {
+      ...state.filterObj,
+      [m?.sourceTag]: n?.value || '1hours',
+      [`${m?.sourceTag}Desc`]: n?.title || '1小时',
+      startTime,
+      endTime,
+    };
     setState({
-      filterObj: {
-        ...state.filterObj,
-        [m?.sourceTag]: n?.value || '1hours',
-        [`${m?.sourceTag}Desc`]: n?.title || '1小时',
-        startTime: moment().subtract(n?.label || 1, n?.code || 'hours'),
-        endTime: moment(),
-      },
+      filterObj: newFilterObj,
       selectPriceDate: '',
     });
+
+    if (!_.isEqual(newFilterObj.startTime, startTime)) {
+      checkCountMessage(newFilterObj, newFilterObj, state.selectId);
+    }
   };
   const disabledDate = (current) => {
     const offsetDays = 2678400 * 1000;
@@ -57,6 +73,10 @@ export default function FilterSlider(props) {
     setState({
       selectPriceDate: c?.range === 'start' ? a[0] : '',
     });
+
+    if (!_.isEqual([state.filterObj.startTime, state.filterObj.endTime], a)) {
+      checkCountMessage(state.filterObj, state.filterObj, state.selectId);
+    }
   };
   const onTimeChange = (dates) => {
     // TODO: 匹配选项 看是否选择为 1小时 3小时...
@@ -102,7 +122,14 @@ export default function FilterSlider(props) {
     if (code === 'SAVE' && res.index === 1) {
       if (!res.data) return message.warning('请填写模板名称');
       const close = message.loading('使用中...');
-      const data = await saveTemplate({ templateName: res.data });
+      const { selectedKeysPointObj = {}, selectedPointKeysPointObj = {}, ...rest } =
+        state.filterObj?.deviceFilter?.[state.selectId] || {};
+      const data = await saveTemplate({
+        name: res.data,
+        deviceNumJson: selectedKeysPointObj,
+        labelJson: selectedPointKeysPointObj,
+        athorJson: JSON.stringify(rest),
+      });
       close();
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success(data.message || '保存模板成功');
@@ -119,12 +146,18 @@ export default function FilterSlider(props) {
       },
     });
   };
+  const setSelectId = (id) => {
+    setState({
+      selectId: id,
+    });
+  };
   const onSearch = useMemo(
     () =>
       debounce(() => {
-        onChangeFilter(state.filterObj);
+        if (checkCountMessage(state.filterObj, state.filterObj, state.selectId)) return;
+        onChangeFilter(state.filterObj, state.selectId);
       }),
-    [state.filterObj],
+    [state.filterObj, state.selectId],
   );
 
   const onReset = () => {
@@ -312,6 +345,7 @@ export default function FilterSlider(props) {
                   {...m}
                   filterObj={state.filterObj}
                   setFilterObj={setFilterObj}
+                  setSelectId={setSelectId}
                   key={m.sourceTag}
                 />
               );

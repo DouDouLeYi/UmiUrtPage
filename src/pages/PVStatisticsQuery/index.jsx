@@ -1,5 +1,4 @@
-import { pVStatisticsQuery } from '@/services/pVStatisticsQuery';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
@@ -20,8 +19,11 @@ import { cloneDeep, debounce } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 import { clearCache } from './FilterSlider/TreePicker/helper';
+import { uuid } from '@/pages/PVStatisticsQuery/helper';
+import message from '#/components/Message';
 
 function PVStatisticsQuery(props) {
+  const PVPanelRef = React.useRef(null);
   const { menuCode } = props;
   if (!menuCode) return;
   const staticState = useStaticState({
@@ -172,13 +174,30 @@ function PVStatisticsQuery(props) {
       });
     }
   };
-  const onChangeFilter = async (filterObj) => {
+  const onChangeFilter = async (filterObj, id) => {
+    if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
+      message.info('请选择设备');
+      return;
+    }
+    if (!filterObj?.deviceFilter[id]?.selectedPointKeys?.length) {
+      message.info('请选择测点');
+      return;
+    }
     setState({
       filterObj: {
         ...state.filterObj,
         ...filterObj,
       },
     });
+    // console.log(filterObj)
+    PVPanelRef?.current?.EchartsRef?.current?.onFetch?.({
+      deviceNum: filterObj?.deviceFilter[id]?.selectedKeys || [],
+      label: ['wind_speed'],
+      startTime: filterObj?.startTime.valueOf(),
+      endTime: filterObj?.endTime.valueOf(),
+      topic: uuid(32),
+    });
+    PVPanelRef?.current?.ListRef?.current?.onFetch?.();
   };
 
   const startQueryLoading = () => {
@@ -218,6 +237,7 @@ function PVStatisticsQuery(props) {
             startQueryLoading={startQueryLoading}
             endQueryLoading={endQueryLoading}
             options={staticState.options?.[menuCode]}
+            ref={PVPanelRef}
           />
         </div>
       </Spin>

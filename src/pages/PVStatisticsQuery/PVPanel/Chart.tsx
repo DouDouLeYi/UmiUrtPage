@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useTRState } from '#/utils/trHooks';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
@@ -8,7 +8,7 @@ import styles from './index.less';
 import { useSize } from 'ahooks';
 import { getOptions } from './helper';
 
-export default function Chart({ menuCode, startQueryLoading, endQueryLoading, filterObj }) {
+const Chart = forwardRef(({ menuCode, startQueryLoading, endQueryLoading, filterObj }, ref) => {
   const [state, setState] = useTRState({
     loading: false,
     loaded: false,
@@ -17,6 +17,12 @@ export default function Chart({ menuCode, startQueryLoading, endQueryLoading, fi
   });
   const chartContainer = useRef(null);
   const size = useSize(chartContainer.current);
+
+  useImperativeHandle(ref, () => {
+    return {
+      onFetch,
+    };
+  });
 
   const onFetch = async (params = {}) => {
     setState({
@@ -43,15 +49,16 @@ export default function Chart({ menuCode, startQueryLoading, endQueryLoading, fi
     return !state.loading && state.dataList.length === 0;
   };
 
-  useEffect(() => {
-    onFetch().finally(() => {
-      setState({ loaded: true });
-    });
-  }, []);
+  // TODO
+  // useEffect(() => {
+  //   onFetch().finally(() => {
+  //     setState({ loaded: true });
+  //   });
+  // }, []);
 
-  useEffect(() => {
-    onFetch();
-  }, [filterObj]);
+  // useEffect(() => {
+  //   onFetch();
+  // }, [filterObj]);
 
   if (isEmptyData()) return <Placeholder />;
 
@@ -66,4 +73,5 @@ export default function Chart({ menuCode, startQueryLoading, endQueryLoading, fi
       />
     </div>
   );
-}
+});
+export default Chart;
