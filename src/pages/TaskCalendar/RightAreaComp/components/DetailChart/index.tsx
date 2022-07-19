@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ReactEcharts from 'echarts-for-react';
 import { getOption, TYPES } from './helper';
 import styles from './index.less';
+import _ from 'lodash';
 
 interface detailChartType {
   echartData: Record<string, any[]>;
@@ -17,6 +18,9 @@ const DetailChart: React.FC<detailChartType> = ({
   const [isShowOne, setIsShowOne] = useState<boolean>(false);
 
   const renderOneType = (type: string) => {
+    if (_.isEmpty(currentData)) {
+      return;
+    }
     setIsShowOne(!isShowOne);
     setCurrentData({
       type: echartData[type],
