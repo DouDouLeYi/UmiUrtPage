@@ -7,14 +7,12 @@ import React, {
   useImperativeHandle,
 } from 'react';
 import { Container } from './candy';
-import { ConfigContext, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { ConfigContext } from '@/pages/Sugar/helper';
 import type { IPageProps } from './helper';
 import { PAGE_TYPE } from './helper';
 import { useStaticState } from '#/utils/trHooks';
 import _ from 'lodash';
-
 import wiringMqttCall from '@/pages/Sugar/wiringMqttCall';
-import emitter from '#/utils/events.js';
 
 const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const config = useContext(ConfigContext);
@@ -23,6 +21,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     relationObj: {},
   });
   config.setContext('preview');
+  config.isMqtt = true;
   const [__, setForce] = useState(0);
   useImperativeHandle(ref, () => {
     return {
@@ -48,7 +47,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
       obj = { ...JSON.parse(data?.draw || '{}'), ...obj };
     } catch (e) {}
     staticData.dataList = _.uniqBy(data?.data ?? [], 'id');
-    config?.onInitTopologyData(obj);
+    config?.onInitTopologyData(_.cloneDeep(obj));
     props.getData && props.getData(config?.topology);
   };
 
