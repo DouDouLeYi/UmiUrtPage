@@ -51,13 +51,6 @@ const Region: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
         </div>
       );
     }
-    if (_.isEmpty(echartData) && !loading) {
-      return (
-        <div className={styles.empty}>
-          <TRDefault message={'暂无数据'} type="sm" />
-        </div>
-      );
-    }
     return <DetailChart echartData={echartData} formatterType={'farmName'} />;
   };
   return (

@@ -61,9 +61,6 @@ const PersonInCharge: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
         </div>
       );
     }
-    if (_.isEmpty(echartData) && !loading) {
-      return <TRDefault message={'暂无数据'} type="sm" />;
-    }
     return <DetailChart echartData={echartData} formatterType={'farmName'} showPerson={false} />;
   };
   return (
