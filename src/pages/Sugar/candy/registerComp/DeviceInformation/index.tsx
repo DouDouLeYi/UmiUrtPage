@@ -1,6 +1,7 @@
 // @ts-nocheck
 import _ from 'lodash';
 import type { Pen } from '@topology/core';
+import { config } from '@/pages/Sugar/helper';
 
 export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pen): void {
   const {
@@ -21,7 +22,11 @@ export default function DeviceInformation(ctx: CanvasRenderingContext2D, pen: Pe
     },
   } = pen;
   ctx.save();
-  const currentData = data?.[statusKey] ?? handelType?.[defaultValue] ?? handelType.null;
+
+  let currentData = handelType?.[defaultValue] ?? handelType.null;
+  if (config.isMqtt) {
+    currentData = data?.[statusKey] ?? handelType?.[defaultValue] ?? handelType.null;
+  }
   if (hasStyles) {
     ctx.fillStyle = currentData?.background ?? 'transparent'; // 背景色
   } else {

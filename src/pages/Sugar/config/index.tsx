@@ -3,7 +3,7 @@
  * @Date 2022-02-21 15:34:17
  * @FilePath /Users/yangli/topology-react/src/config/index.tsx
  */
-import { deepClone, Options, Pen, Topology } from '@topology/core';
+import { deepClone, Options, Pen, Topology, globalStore } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
@@ -61,6 +61,7 @@ interface PartitionItemProps {
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public isMqtt: boolean = false;
   public operationType: OPERATION_TYPE = OPERATION_TYPE.DIAGRAM;
   public isImport: boolean = false;
   public mainReact: { width: number; height: number; x: number; y: number } = {
@@ -101,11 +102,12 @@ export class UserConfig {
   };
   public previewCanvasOptions: Options = {
     color: '#808080',
-    hoverColor: '#808080',
     disableScale: true, //	禁止画布缩放
     disableTranslate: true, // 禁止画布移动
+    hoverColor: '',
     textColor: '#808080',
-    activeColor: '#808080',
+    activeColor: '',
+    activeBackground: '',
     background: '#222629',
   };
   public pens: Pen[] = [];
@@ -215,13 +217,14 @@ export class UserConfig {
   }
   onDestroyTopology() {
     this.topology?.clear();
-    this.topology?.destroy();
+    this.topology?.destroy(true);
     if (this.context === 'edit') {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
     } else {
       this.topology?.off('*', (this.onPreviewHandlerTopology as unknown) as Handler);
     }
     this.onClearTopology();
+    globalStore.canvasDraws = {};
     this.topology = null;
     this.current = null;
     this.tianrunObj = {};
@@ -238,6 +241,7 @@ export class UserConfig {
     this.mainReact = { x: 0, y: 0, width: 0, height: 0 };
     this.pensData = {};
     this.pens = [];
+    this.isMqtt = false;
     this.isFistFlag = true;
     this.cache = {};
     this.bounding = {};
@@ -301,18 +305,18 @@ export class UserConfig {
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case 'click':
-        this.onLedger(data);
+        // this.onLedger(data);
         break;
       default:
         break;
     }
   };
   onLedger = async (data) => {
-    // const pen = data.pen;
+    const pen = data.pen;
     //@ts-ignore
-    // if (pen?.name === 'processCircle' && pen?.data?.did) {
-    //   const res = await LedgerDrawer.show();
-    // }
+    if (pen?.name === 'processCircle' && pen?.data?.did) {
+      // const res = await LedgerDrawer.show(pen.data);
+    }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
@@ -607,11 +611,16 @@ export class UserConfig {
     obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
     Object.keys(obj).forEach((ckey) => {
-      obj[ckey] = obj[ckey].filter((n) => {
-        // @ts-ignore
-        if (isNaN(n.x) || _.isUndefined(n.x)) return false;
-        return !(n?.data?.isOverall ?? false);
-      });
+      obj[ckey] = obj[ckey]
+        .filter((n) => {
+          // @ts-ignore
+          if (isNaN(n.x) || _.isUndefined(n.x)) return false;
+          return !(n?.data?.isOverall ?? false);
+        })
+        .map((n) => {
+          // @ts-ignore
+          return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
+        });
     });
     // @ts-ignore
     return deepClone({

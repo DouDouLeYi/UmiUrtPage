@@ -74,6 +74,7 @@ const TRTable = (props: PropsType) => {
   const [dataList, setDataList] = useState<any[]>([]);
   const [spanProps] = useState<number>(props?.span || 24);
   const [tebleState, setTebleState] = useState({});
+  const [customRules, setCustomRules] = useState<any[]>([]);
   const isView = formContext === 'preview';
   useEffect(() => {
     getSelectData();
@@ -235,14 +236,26 @@ const TRTable = (props: PropsType) => {
 
   React.useEffect(() => {
     emitter.addListener('globalHide', callback);
+    emitter.addListener('isTableRequired', linkageCallback);
     return () => {
       emitter.removeListener('globalHide', callback);
+      emitter.addListener('isTableRequired', linkageCallback);
     };
   }, []);
+  React.useEffect(() => {
+    if (formContext === 'edit' && ['iot'].includes(props?.otherAttribute?.customRules)) {
+      onCustomRules();
+    }
+  }, [props]);
   const callback = (flag: boolean, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
       setPageProps({ ...props, span: flag ? spanProps : 0 });
       setVisibility(flag);
+    }
+  };
+  const linkageCallback = (modalId) => {
+    if (pageProps.id === modalId) {
+      onCustomRules();
     }
   };
   const _renderComp = (column: RecordType['column'], key, field) => {
@@ -287,6 +300,26 @@ const TRTable = (props: PropsType) => {
         return <Input size={'small'} placeholder={`请输入${name}`} />;
     }
   };
+  const onCustomRules = () => {
+    if (formContext === 'edit' && ['iot'].includes(props?.otherAttribute?.customRules)) {
+      const values = props.form.getFieldValue(props.id);
+      const tableRules = values?.reduce((pre, acc) => {
+        let obj = {};
+        Object.keys(acc).map((key) => {
+          let itemRules = props.columns.find((v) => v.code === key)?.otherAttribute?.rules ?? [];
+          itemRules = _.cloneDeep(itemRules).map((m) => {
+            if (Object.keys(m).includes('required')) {
+              m.required = !!acc.deviceId;
+            }
+            return m;
+          });
+          obj = { ...obj, [key]: itemRules };
+        });
+        return [...pre, obj];
+      }, []);
+      setCustomRules(tableRules);
+    }
+  };
 
   const onRenderComponent = (
     record: RecordType,
@@ -321,9 +354,19 @@ const TRTable = (props: PropsType) => {
     if (!isFistItem && column.type && !isView) {
       return (
         <div className={styles.table_input}>
-          <Form.Item name={[field.name, column.code]} {...(column.otherAttribute || {})}>
-            {_renderComp(column, record.row.key, field)}
-          </Form.Item>
+          {['iot'].includes(props?.otherAttribute?.customRules) ? (
+            <Form.Item
+              name={[field.name, column.code]}
+              {..._.omit(_.cloneDeep(column.otherAttribute), ['rules'])}
+              rules={customRules?.[field.name]?.[column.code] ?? []}
+            >
+              {_renderComp(column, record.row.key, field)}
+            </Form.Item>
+          ) : (
+            <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
+              {_renderComp(column, record.row.key, field)}
+            </Form.Item>
+          )}
         </div>
       );
     }

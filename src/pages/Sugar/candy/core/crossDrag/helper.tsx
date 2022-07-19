@@ -538,6 +538,16 @@ const drapunitTabs = (pens = []) => [
               },
             },
             {
+              id: 'assetnum',
+              code: 'assetnum',
+              type: 'input',
+              name: '设备编号',
+              label: '设备编号',
+              otherAttribute: {
+                hidden: true,
+              },
+            },
+            {
               id: 'location_desc',
               code: 'location_desc',
               type: 'trInput',
@@ -625,6 +635,7 @@ const drapunitTabs = (pens = []) => [
             globalHide: true,
             reviseSpan: true, // 特殊处理
             TRCanvas_highlight: true, // 是否开启切换画笔
+            customRules: 'iot',
           },
           otherTableAttribute: {
             hideOperationCol: true,
@@ -664,7 +675,16 @@ export const selectLocation = {
       otherAttribute: {
         hidden: true,
       },
-      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '关联设备编号',
+      id: 'assetnum',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
       defaultValue: true,
     },
     {
@@ -680,8 +700,17 @@ export const selectLocation = {
         showSearch: true,
         overload: true, // 加载过度
         disDesc: {
-          id: 'location_desc',
-          label: 'location_desc',
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'location_desc',
+              label: 'location_desc',
+            },
+            {
+              id: 'assetnum',
+              label: 'assetnum',
+            },
+          ],
         },
       },
       optionsField: {
@@ -702,7 +731,7 @@ export const selectLocation = {
 
 export const _onCircleItem = (dragUnitPens) => {
   return dragUnitPens.reduce((pre, acc) => {
-    if (acc.data.isLedger && acc.data.location) {
+    if (acc?.data?.isLedger && acc?.data?.location) {
       return [...pre, ...circleItem(acc)]; //circleItem(acc)
     }
     return [...pre, acc];
@@ -721,6 +750,7 @@ const circleItem = (pen: any) => {
       width: 34,
       height: 34,
       data: {
+        ..._.omit(pen.data, ['isLedger', 'rid']),
         value: 0,
         did: penId,
       },

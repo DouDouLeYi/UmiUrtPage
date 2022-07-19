@@ -44,6 +44,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       ctx.textAlign = 'left';
       // ctx.textBaseline = pen.textBaseline ?? 'middle';
       switch (justifyType) {
+        case undefined:
         case 'center':
           ctx.fillText(
             tagName_desc,
