@@ -137,7 +137,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
-            defaultValue: '0',
+            defaultValue: '1',
           },
         ],
         colNum: 2,
@@ -294,7 +294,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
-            defaultValue: '0',
+            defaultValue: '1',
           },
         ],
         colNum: 2,
@@ -486,7 +486,7 @@ export default [
         stepId: [
           {
             rightText: '装置检修',
-            defaultValue: '0',
+            defaultValue: '1',
           },
         ],
         colNum: 2,
@@ -685,11 +685,11 @@ export default [
         stepId: [
           {
             rightText: '事故总信号',
-            defaultValue: '0',
+            defaultValue: '1',
           },
           {
             rightText: '低压侧零序过流II段动作',
-            defaultValue: '0',
+            defaultValue: '1',
           },
         ],
         colNum: 2,
@@ -847,7 +847,7 @@ export default [
       },
       initialValue: {
         statusKey: 'status',
-        defaultValue: '0',
+        defaultValue: '1',
       },
       otherAttribute: {
         customRules: 'iot',
@@ -913,7 +913,7 @@ export default [
       },
       initialValue: {
         statusKey: 'status',
-        defaultValue: '0',
+        defaultValue: '1',
       },
       attributeList: [
         ...commonAttr(),
@@ -974,7 +974,7 @@ export default [
       initialValue: {
         stepId: [
           {
-            defaultValue: '0',
+            defaultValue: '1',
           },
         ],
         colSpacing: 1,

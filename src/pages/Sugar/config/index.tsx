@@ -102,11 +102,12 @@ export class UserConfig {
   };
   public previewCanvasOptions: Options = {
     color: '#808080',
-    hoverColor: '#808080',
     disableScale: true, //	禁止画布缩放
     disableTranslate: true, // 禁止画布移动
+    hoverColor: '',
     textColor: '#808080',
-    activeColor: '#808080',
+    activeColor: '',
+    activeBackground: '',
     background: '#222629',
   };
   public pens: Pen[] = [];
