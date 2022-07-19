@@ -55,7 +55,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
         </div>
       );
     }
-    if (_.isEmpty(echartData) && !loading) {
+    if (_.isEmpty(echartData) && _.isEmpty(weather) && !loading) {
       return (
         <div className={styles.empty}>
           <TRDefault message={'暂无数据'} type="sm" />
@@ -66,7 +66,7 @@ const StationComp: React.FC<cardType> = ({ clickInfo, setClickInfo }) => {
       <>
         <div className={styles.weather}>
           <div className={styles.region} style={{ visibility: cityName ? 'visible' : 'hidden' }}>
-            {cityName || '--'}
+            {(cityName && cityName.split(',').join('/')) || '--'}
           </div>
           <div className={styles.right_area}>
             {weather.map((item) => (
