@@ -129,9 +129,9 @@ export default [
       batchaddPens: true,
       data: {},
       handelType: {
-        0: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
-        1: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
-        null: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+        0: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
+        1: { icon: String.fromCharCode(+`0xe64f`), iconFamily: 'sugar' },
+        null: { icon: String.fromCharCode(+`0xe650`), iconFamily: 'sugar' },
       },
       initialValue: {
         stepId: [
