@@ -1,14 +1,14 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useTRState } from '#/utils/trHooks';
-import { getTableData } from '@/services/pVStatisticsQuery';
-import { HttpCode } from '#/utils/contacts';
 import ReactEcharts from 'echarts-for-react';
 import Placeholder from './Placeholder';
 import styles from './index.less';
 import { useSize } from 'ahooks';
 import { getOptions } from './helper';
+import { Progress } from 'antd';
 
-const Chart = forwardRef(({ menuCode, startQueryLoading, endQueryLoading, filterObj }, ref) => {
+const Chart = forwardRef((props, ref) => {
+  const { filterObj = {}, dataList = [] } = props;
   const [state, setState] = useTRState({
     loading: false,
     loaded: false,
@@ -20,57 +20,48 @@ const Chart = forwardRef(({ menuCode, startQueryLoading, endQueryLoading, filter
 
   useImperativeHandle(ref, () => {
     return {
-      onFetch,
+      setLoading,
     };
   });
 
-  const onFetch = async (params = {}) => {
+  useEffect(() => {
+    if (!dataList?.length) return;
     setState({
-      loading: true,
+      dataList,
     });
-    startQueryLoading?.();
-    const ret = await getTableData({ menuCode, ...params });
-    endQueryLoading?.();
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      setState({
-        loading: false,
-        dataList: ret.dataList,
-        errorMessage: '',
-      });
-    } else {
-      setState({
-        loading: false,
-        errorMessage: ret?.message || '获取数据失败',
-      });
-    }
+  }, [dataList]);
+
+  const setLoading = async (bool, msg = '') => {
+    setState({
+      loading: bool,
+      errorMessage: msg,
+    });
   };
 
-  const isEmptyData = () => {
-    return !state.loading && state.dataList.length === 0;
-  };
-
-  // TODO
-  // useEffect(() => {
-  //   onFetch().finally(() => {
-  //     setState({ loaded: true });
-  //   });
-  // }, []);
-
-  // useEffect(() => {
-  //   onFetch();
-  // }, [filterObj]);
-
-  if (isEmptyData()) return <Placeholder />;
-
-  const option = getOptions(size?.height);
+  const option = getOptions(state?.dataList, filterObj);
 
   return (
     <div className={styles.chart} ref={chartContainer}>
-      <ReactEcharts
-        style={{ height: size?.height }}
-        className={styles.reactEcharts}
-        option={option}
-      />
+      {state.loading ? (
+        <div className={styles.loadingcon}>
+          <Progress
+            type="circle"
+            strokeColor={{
+              '0%': '#108ee9',
+              '100%': '#87d068',
+            }}
+            percent={90}
+          />
+        </div>
+      ) : state?.dataList?.length ? (
+        <ReactEcharts
+          style={{ height: size?.height }}
+          className={styles.reactEcharts}
+          option={option}
+        />
+      ) : (
+        <Placeholder />
+      )}
     </div>
   );
 });

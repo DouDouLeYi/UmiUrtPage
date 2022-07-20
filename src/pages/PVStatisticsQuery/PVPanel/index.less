@@ -7,14 +7,24 @@
   background: #222629;
   border-radius: 5px;
   .unfold();
+  &_com {
+    flex-grow: 1;
+    overflow: hidden;
+  }
 }
-
+.loadingcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
 .fold {
   width: calc(100% - @slider_fold_width - @slider_margin_right);
 }
 
 .unfold {
-  width: calc(100% - @slider_width - @slider_margin_right);
+  width: calc(100% - @slider_width - @slider_margin_right - 60px);
 }
 
 .datatable {
@@ -107,13 +117,6 @@
     margin-top: 27px !important;
   }
 }
-
 .chart {
   flex: 1;
-  // .reactEcharts {
-  // }
-
-  // .title {
-
-  // }
 }

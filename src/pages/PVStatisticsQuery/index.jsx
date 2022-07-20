@@ -3,7 +3,7 @@ import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState, useStaticState } from '#/utils/trHooks';
-import { getDeviceClassify } from '@/services/pVStatisticsQuery';
+import { getDeviceClassify, getTableData } from '@/services/pVStatisticsQuery';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
 import { connect } from 'dva';
@@ -21,6 +21,7 @@ import styles from './index.less';
 import { clearCache } from './FilterSlider/TreePicker/helper';
 import { uuid } from '@/pages/PVStatisticsQuery/helper';
 import message from '#/components/Message';
+import { mqttCentre } from '#/utils/mqttCentre';
 
 function PVStatisticsQuery(props) {
   const PVPanelRef = React.useRef(null);
@@ -151,10 +152,15 @@ function PVStatisticsQuery(props) {
     configData: {},
     filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
+  let prefix = 'PVStatisticsListData',
+    dataList = [],
+    dataListCount = 0;
   useEffect(() => {
     onFetchConfigData();
+    mqttCentre.connect();
     return () => {
       clearCache();
+      mqttCentre.destory();
     };
   }, []);
   const onFetchConfigData = async () => {
@@ -174,6 +180,26 @@ function PVStatisticsQuery(props) {
       });
     }
   };
+
+  const mqttCallBack = (res = []) => {
+    dataList = [].concat(res, dataList);
+
+    if (dataList?.length === dataListCount) {
+      PVPanelRef?.current?.setDataList(dataList);
+      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '');
+      PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
+    }
+  };
+
+  const getListData = async (params = {}) => {
+    const ret = await getTableData({ ...params });
+    if (ret?.statusCode === HttpCode.SUCCESS) {
+      (dataListCount = ret.count || 0), mqttCentre.subscribe(prefix, params.topic, mqttCallBack);
+    } else {
+      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
+      PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
+    }
+  };
   const onChangeFilter = async (filterObj, id) => {
     if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
       message.info('请选择设备');
@@ -189,14 +215,20 @@ function PVStatisticsQuery(props) {
         ...filterObj,
       },
     });
-    PVPanelRef?.current?.EchartsRef?.current?.onFetch?.({
+    mqttCentre.unsubscribe(prefix);
+    dataList = [];
+    dataListCount = 0;
+
+    PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(true);
+    PVPanelRef?.current?.ListRef?.current?.setLoading?.(true);
+
+    getListData({
       deviceNum: filterObj?.deviceFilter[id]?.selectedKeys || [],
       label: Object.keys(filterObj?.deviceFilter[id]?.selectedPointKeysPointObj || {}),
       startTime: filterObj?.startTime.valueOf(),
       endTime: filterObj?.endTime.valueOf(),
       topic: uuid(32),
     });
-    PVPanelRef?.current?.ListRef?.current?.onFetch?.(); // TODO
   };
 
   const startQueryLoading = () => {

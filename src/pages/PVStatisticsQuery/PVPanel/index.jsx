@@ -15,12 +15,20 @@ const PVPanel = forwardRef((props, ref) => {
   const EchartsRef = React.useRef(null);
   const [state, setState] = useTRState({
     currentTab: options?.[0],
+    list: [],
   });
+
+  const setDataList = (list = []) => {
+    setState({
+      list,
+    });
+  };
 
   useImperativeHandle(ref, () => {
     return {
-      ListRef,
       EchartsRef,
+      ListRef,
+      setDataList,
     };
   });
 
@@ -31,6 +39,7 @@ const PVPanel = forwardRef((props, ref) => {
           {...props}
           key="list"
           ref={ListRef}
+          dataList={state.list}
           columns={
             menuCode === 'PVDataStatisticsQuery'
               ? getDataStatisticsColumns()
@@ -40,7 +49,7 @@ const PVPanel = forwardRef((props, ref) => {
         />
       );
     } else if (state.currentTab?.value === 'curve') {
-      return <Chart key="curve" {...props} ref={EchartsRef} />;
+      return <Chart key="curve" {...props} dataList={state.list} ref={EchartsRef} />;
     }
     return null;
   };

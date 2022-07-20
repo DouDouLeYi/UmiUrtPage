@@ -1,70 +1,87 @@
 import { Table, Typography } from 'antd';
-import { useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { useTRState } from '#/utils/trHooks';
-import { getTableData } from '@/services/pVStatisticsQuery';
-import { HttpCode } from '#/utils/contacts';
 import Placeholder from './Placeholder';
 import styles from './index.less';
+import moment from 'moment';
+import { Progress } from 'antd';
 
-export default function (props) {
-  const { columns, summary, menuCode, startQueryLoading, endQueryLoading, filterObj } = props;
+const TableList = forwardRef((props, ref) => {
+  const { columns, summary, dataList = [], filterObj = {} } = props;
   const [state, setState] = useTRState({
     isFistLoading: true,
+    loading: false,
     dataList: [],
     errorMessage: '',
-    pagination: { pageSize: 10 },
+    columns,
   });
 
-  const onFetch = async (params = {}) => {
-    startQueryLoading?.();
-    const ret = await getTableData({ menuCode, ...params });
-    endQueryLoading?.();
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      setState({
-        isFistLoading: false,
-        dataList: ret.dataList,
-        pagination: {
-          total: ret.total,
-          current: ret.current,
-          pageSize: ret.size,
-        },
-        errorMessage: '',
-      });
-    } else {
-      setState({
-        isFistLoading: false,
-        errorMessage: ret?.message || '获取数据失败',
-      });
-    }
-  };
+  useEffect(() => {
+    if (!dataList?.length && _.isEqual(dataList, state.dataList)) return;
+    let newColumns = {},
+      filterSlide = Object.values(filterObj?.deviceFilter || {})[0];
+    let newDataList = dataList?.map((d, i) => {
+      let titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
+          filterSlide?.selectedPointKeysPointObj?.[d?.label]
+        }`,
+        titleKey = `${d?.assetNum}${d?.label}`;
+      newColumns[titleName] = {
+        title: titleName,
+        dataIndex: titleKey,
+        key: titleKey,
+        width: 120,
+      };
+      return {
+        ...d,
+        ind: i + 1,
+        [`${d?.assetNum || ''}${d?.label || ''}`]: d?.value || 0,
+        timeStr: moment(d?.time).format('YYYY.MM.DD HH:mm:ss'),
+      };
+    });
 
-  const onChange = async (page, pageSize) => {
-    await onFetch({ current: page, pageSize });
     setState({
-      pagination: { ...state.pagination, current: page, pageSize },
+      dataList: newDataList,
+      columns: [].concat(state.columns, Object.values(newColumns || {})),
+    });
+  }, [dataList]);
+
+  const setLoading = async (bool, msg = '') => {
+    setState({
+      isFistLoading: bool,
+      errorMessage: msg,
+      loading: bool,
     });
   };
 
-  const isEmptyData = () => {
-    return !state.loading && state.dataList.length === 0;
-  };
+  useImperativeHandle(ref, () => {
+    return {
+      setLoading,
+    };
+  });
 
-  useEffect(() => {
-    onFetch();
-  }, [filterObj]);
-
-  if (state.isFistLoading) return null;
-
-  if (isEmptyData()) return <Placeholder />;
+  // if (state.isFistLoading) return null;
+  if (state.loading)
+    return (
+      <div className={styles.loadingcon}>
+        <Progress
+          type="circle"
+          strokeColor={{
+            '0%': '#108ee9',
+            '100%': '#87d068',
+          }}
+          percent={90}
+        />
+      </div>
+    );
+  if (!state.dataList.length) return <Placeholder />;
 
   return (
-    <div>
+    <div className={styles.container_com}>
       <Table
         className={styles.datatable}
-        columns={columns}
+        columns={state.columns}
         dataSource={state.dataList}
-        pagination={{ ...state.pagination, onChange }}
-        scroll={{ x: 'max-content', y: 240 }}
+        scroll={{ x: 'max-content', y: 'max-content' }}
         summary={
           summary &&
           ((pageData) => {
@@ -111,4 +128,6 @@ export default function (props) {
       />
     </div>
   );
-}
+});
+
+export default TableList;

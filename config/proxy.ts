@@ -16,7 +16,7 @@ const DQ_PROXY_ARRAY = [
   '/pvmonitor',
   '/bff-eam',
   '/eam-ledger',
-  '/iotData-common'
+  '/iot-data-common'
 ];
 
 const DQ_PROXY = function () {

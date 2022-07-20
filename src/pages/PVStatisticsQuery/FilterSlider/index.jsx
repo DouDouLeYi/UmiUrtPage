@@ -134,7 +134,12 @@ export default function FilterSlider(props) {
         name: res.data,
         deviceNumJson: selectedKeysPointObj,
         labelJson: selectedPointKeysPointObj,
-        otherJson: JSON.stringify({ ...rest, selectId: state.selectId }),
+        otherJson: JSON.stringify({
+          ...rest,
+          selectId: state.selectId,
+          selectedKeysPointObj,
+          selectedPointKeysPointObj,
+        }),
       });
       close();
       if (data?.statusCode === HttpCode.SUCCESS) {
@@ -196,7 +201,7 @@ export default function FilterSlider(props) {
             <div
               className={styles.item}
               style={{
-                alignItems: item?.checkedNodes?.length > 1 ? 'flex-start' : 'center',
+                alignItems: item?.selectedKeys?.length > 1 ? 'flex-start' : 'center',
                 marginTop: 6,
               }}
             >
@@ -204,8 +209,20 @@ export default function FilterSlider(props) {
                 <span>测点:</span>
               </div>
               <div className={styles.value}>
-                {item?.checkedNodes?.map((item) => (
-                  <span key={item?.title}>{item.title || '-'}</span>
+                {item?.selectedKeys?.map((a) => (
+                  <div>
+                    {Object.keys(item?.selectedPointKeysPointObj || {})?.map((k, ki) => (
+                      <React.Fragment>
+                        <span key={k}>
+                          {item?.selectedKeysPointObj[a] || '-'}-
+                          {item?.selectedPointKeysPointObj[k] || '-'}
+                        </span>
+                        {ki !== Object.keys(item?.selectedPointKeysPointObj || {})?.length - 1 ? (
+                          <span key={k}> / </span>
+                        ) : null}
+                      </React.Fragment>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
