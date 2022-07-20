@@ -745,22 +745,31 @@ export const selectLocation = {
   ],
 };
 
-export const _onCircleItem = (dragUnitPens) => {
-  return dragUnitPens.reduce((pre, acc) => {
-    if (acc?.data?.isLedger && acc?.data?.location) {
-      return [...pre, ...circleItem(acc)]; //circleItem(acc)
-    }
-    return [...pre, acc];
-  }, []);
+export const _onCircleItem = (dragUnitPens, isLedger = true) => {
+  if (isLedger) {
+    return dragUnitPens.reduce((pre, acc) => {
+      if (acc?.data?.isLedger && acc?.data?.location) {
+        return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
+      }
+      return [...pre, acc];
+    }, []);
+  } else {
+    return dragUnitPens.reduce((pre, acc) => {
+      if (acc?.isUnit && !acc?.isLedger && acc?.data?.isLedger) {
+        return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
+      }
+      return [...pre, acc];
+    }, []);
+  }
 };
-const circleItem = (pen: any) => {
+const circleItem = (pen: any, isLedger = true) => {
   const penId = s8();
   const circleId = s8();
   return [
-    { ...pen, id: penId, data: { ...pen.data, did: circleId }, isLedger: true },
+    { ...pen, id: penId, data: { ...pen.data, did: circleId }, isLedger: isLedger },
     {
       id: circleId,
-      isLedger: true,
+      isLedger: isLedger,
       x: pen.x,
       y: pen.y + pen.height,
       width: 34,

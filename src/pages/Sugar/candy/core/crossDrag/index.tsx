@@ -26,6 +26,7 @@ import message from '#/components/Message';
 import { queryListAssetPercentage } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import pLoading from '#/components/PLoading';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -485,7 +486,10 @@ const resolveCandyDrop = async (
             obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
           ].label ?? ''
         ] ?? item?.data.text;
-      const rightText = obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? '';
+      const rightText =
+        obj?.[item?.data?.staticParams?.markerText?.rightLbel?.label] ??
+        obj?.[item?.data?.staticParams?.markerText?.rightLbel?.clabel] ??
+        '';
       text = rightText ? `${leftText} - ${rightText}` : leftText;
     }
     if (['UNIT'].includes(config?.operationType ?? '')) {
@@ -536,23 +540,29 @@ const resolveUnitDrop = async (
     };
   });
   // @ts-ignore
-  movePens([..._onCircleItem(dragUnitPens), ...hidePens], x, y);
+  movePens([..._onCircleItem(dragUnitPens, true), ...hidePens], x, y);
 };
 async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
+  let movePens = deepClone(pens);
+  if (['DIAGRAM'].includes(config?.operationType)) {
+    //@ts-ignore
+    // newPen = _.cloneDeep(await onLedgerText(newPen));
+    movePens = _onCircleItem(_.cloneDeep(await onLedgerText(movePens)), false);
+  }
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
-  const minX = Math.min(...pens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-  const minY = Math.min(...pens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  const maxX = Math.max(...pens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
-  const maxY = Math.max(...pens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const minX = Math.min(...movePens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...movePens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...movePens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
+  const maxY = Math.max(...movePens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
   const cutomWidth = maxX - minX; // 计算组件宽度
   const cutomHeight = maxY - minY; // 计算组件高度
   const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
-  let newPen = pens.map((o) => {
+  const newPen = movePens.map((o) => {
     if (!(o?.isLedger ?? false)) delete o.id;
     return {
       ...o,
@@ -562,10 +572,6 @@ async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
       y: o.y - yOffset + (o.y - minY) * (config.currentScale - 1),
     };
   });
-  if (['DIAGRAM'].includes(config?.operationType)) {
-    //@ts-ignore
-    newPen = _.cloneDeep(await onLedgerText(newPen));
-  }
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
@@ -578,48 +584,25 @@ const onLedgerText = async (newPen) => {
     return pre;
   }, []);
   if (_.isEmpty(findCircle)) {
+    await newAddLedger(newPen);
     return newPen;
   } else {
+    let res: any = {};
     pLoading.show('请求中...');
-    const params = { assetNums: findCircle.map((v) => v.data.assetnum) };
-    const res = await queryListAssetPercentage(params);
-    pLoading.dismiss();
-    if (res?.statusCode !== HttpCode.SUCCESS) return newPen;
-    const { dataList } = res;
-    const textData = [];
-    return _.cloneDeep(newPen).reduce((pre, acc) => {
-      const dataItem = dataList?.find((v) => v?.assetNum === acc?.data?.assetnum);
-      if (acc?.name === 'processCircle' && dataItem) {
-        const acccc = _.cloneDeep(acc);
-        acccc.data.value = dataList?.find((v) => v?.assetNum === acccc?.data?.assetnum)?.percentage;
-        pre.push(acccc);
-        const ledgerPen = newPen.find((v) => v.id === acccc.data.did);
-        if (ledgerPen) {
-          const textPen = newPen.find(
-            (v) => v.name === '文本框' && v.data.relId === ledgerPen.data.rid,
-          );
-          if (textPen) {
-            //@ts-ignore
-            textData.push(_.cloneDeep(textPen.data));
-            textPen.data.ledgerField_desc = dataItem?.data?.[textPen.data.ledgerField] ?? '';
-            // const leftText =
-            //   textPen?.[
-            //     item.data?.staticParams?.markerText?.valueObj?.[
-            //       textPen?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
-            //     ].label ?? ''
-            //   ] ?? item?.data.text;
-            // const rightText = textPen?.[item?.data?.staticParams?.markerText?.rightLbel] ?? '';
-            // const text = rightText ? `${leftText} - ${rightText}` : leftText;
-            // textPen.text = text;
-            pre.push(textPen);
-          }
-        }
-        return pre;
-      }
-      if (!(acc.name === '文本框' && textData.find((v) => _.isEqual(v, acc.data)))) {
-        pre.push(acc);
-      }
-      return pre;
-    }, []);
+    res = await saveAssetNumsData(newPen);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      pLoading.dismiss();
+      return message.error(res.message || '请求详情错误');
+    }
+    res = await newAddLedger(newPen);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      pLoading.dismiss();
+      return message.error(res.message || '请求详情错误');
+    }
+    try {
+      return onAssociatedLedger(newPen);
+    } finally {
+      pLoading.dismiss();
+    }
   }
 };

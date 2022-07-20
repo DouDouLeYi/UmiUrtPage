@@ -1,0 +1,125 @@
+// @ts-nocheck
+/*
+ * @Author: zhangzhihao
+ * @Date: 2022-07-20 14:01:21
+ * @Last Modified by: zhangzhihao
+ * @Last Modified time: 2022-07-20 19:38:37
+ */
+
+import _ from 'lodash';
+import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts';
+
+// 台账关联设备
+export let assetNumsData = {};
+export const setassetNumsData = (data) => {
+  assetNumsData = { ...assetNumsData, ...data };
+};
+// 查详情
+export const saveAssetNumsData = async (pens) => {
+  return new Promise(async (resolve) => {
+    const findCircle = pens.reduce((pre, acc) => {
+      if (acc?.name === 'processCircle' && acc?.data?.assetnum) {
+        return [...pre, acc];
+      }
+      return pre;
+    }, []);
+    const assetNums = findCircle?.map((item) => item.data.assetnum) ?? [];
+    const newAssetNums = _.without(assetNums, ...(Object.keys(assetNumsData) ?? []));
+    if (_.isEmpty(newAssetNums)) return resolve({ statusCode: HttpCode.SUCCESS });
+    const res = await queryListAssetPercentage({ assetNums: newAssetNums });
+    if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
+    if (_.isEmpty(res.dataList)) return resolve({ statusCode: HttpCode.SUCCESS });
+    const { dataList } = res;
+    const newObJ = newAssetNums.reduce((pre, acc) => {
+      return { ...pre, [acc]: dataList.find((item) => item.assetNum === acc) ?? {} };
+    }, {});
+    setassetNumsData(newObJ);
+    return resolve({ statusCode: HttpCode.SUCCESS });
+  });
+};
+// 新增
+export const newAddLedger = async (pens) => {
+  console.log(pens);
+  return new Promise(async (resolve) => {
+    const newLedger = pens.filter((item) => item.isUnit && !item?.isLedger && item?.data.isLedger);
+    const penLedger = pens.filter(
+      (item) => !(item.isUnit && !item?.isLedger && item?.data.isLedger),
+    );
+    console.log(penLedger, '-----penLedger');
+    console.log(newLedger, 'newLedger');
+
+    if (_.isEmpty(newLedger)) return resolve({ statusCode: HttpCode.SUCCESS });
+    const params = {
+      tableId: 15,
+      dataList: newLedger.map((item) => {
+        return {
+          thirdclass: item?.data?.deviceType ?? '',
+        };
+      }),
+    };
+    const formData = new window.FormData();
+    formData.append('body', new Blob([JSON.stringify(params)], { type: 'application/json' }));
+    const res = await eamLedgerCu(formData);
+    if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
+    const { data } = res;
+    newLedger.forEach((item, index) => {
+      item.data.assetnum = data[index] ?? '';
+    });
+    setassetNumsData(
+      data.map((item) => {
+        return { [item]: {} };
+      }),
+    );
+    return resolve({ statusCode: HttpCode.SUCCESS, data: [...newLedger, ...penLedger] });
+  });
+};
+// 赋值pens
+export const onAssociatedLedger = (pens) => {
+  let textPens = _.filter(pens, (v) => v?.isTekstkesto && v.data.device === 2); // 关联台账的文本框
+  const nodTxtPens = _.filter(pens, (v) => !(v?.isTekstkesto && v.data.device === 2));
+  return _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
+    // 找到建立台站的组件 的数据
+    const dataItem =
+      assetNumsData?.[
+        Object.keys(assetNumsData)?.find((v) => v === acc?.data?.assetnum && acc?.data?.isLedger)
+      ] ?? undefined;
+    if (acc?.name === 'processCircle' && dataItem) {
+      const accItem = _.cloneDeep(acc);
+      accItem.data.value = dataItem?.percentage ?? 0; // 设置进度
+      pre.push(accItem);
+      const ledgerPen = nodTxtPens.find((v) => v.id === accItem.data.did);
+      if (ledgerPen) {
+        const textPen = _.find(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
+        if (textPen) {
+          let count = 0;
+          // 删除找到的文本框（可能有重复，只删除一次）
+          textPens = _.remove(textPens, (n) => {
+            if (textPen.data.sid === n.data.sid && count === 0) {
+              count = count + 1;
+              return false;
+            }
+            return true;
+          });
+          textPen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
+          let text = textPen.text;
+          const leftText =
+            textPen.data?.[
+              textPen?.markerText?.valueObj?.[
+                textPen.data?.[textPen?.markerText?.label ?? ''] ?? ''
+              ].label ?? ''
+            ] ?? textPen?.data.text;
+          const rightText =
+            textPen.data?.[textPen?.markerText?.rightLbel.label] ??
+            textPen.data?.[textPen?.markerText?.rightLbel.clabel] ??
+            '';
+          text = rightText ? `${leftText} - ${rightText}` : leftText;
+          textPen.text = text;
+          pre.push(textPen);
+        }
+      }
+      return pre;
+    }
+    return [...pre, acc];
+  }, []);
+};

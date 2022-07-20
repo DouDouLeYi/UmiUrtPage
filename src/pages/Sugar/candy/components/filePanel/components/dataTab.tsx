@@ -96,7 +96,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
               res.data?.[activePen.staticParams?.markerText?.label ?? ''] ?? ''
             ].label ?? ''
           ] ?? activePen.text;
-        const rightText = res.data?.[activePen.staticParams?.markerText?.rightLbel] ?? '';
+        const rightText =
+          res.data?.[activePen.staticParams?.markerText?.rightLbel?.label] ??
+          res.data?.[activePen.staticParams?.markerText?.rightLbel?.clabel] ??
+          '';
         text = rightText ? `${leftText} - ${rightText}` : leftText;
       }
       props.config.getTopology()?.setValue({
@@ -138,6 +141,12 @@ export default function (props: PropsWithChildren<PanelProps>) {
               }}
             />
           ) : null}
+          <Input.TextArea
+            id={'use-click-away-button'}
+            className={styles.textarea}
+            value={dataStr}
+            disabled={activePen.disabled ?? false}
+          />
         </div>
       );
     }

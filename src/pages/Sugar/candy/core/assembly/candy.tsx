@@ -288,7 +288,10 @@ export default [
                   label: 'linkedDevice',
                 },
               },
-              rightLbel: 'ledgerField_desc',
+              rightLbel: {
+                label: 'rightText',
+                clabel: 'ledgerField_desc',
+              },
             },
           },
           attributeList: [
@@ -463,6 +466,16 @@ export default [
               label: '自带固定id',
               code: 'sid',
               id: 'sid',
+              otherAttribute: {
+                hidden: true,
+              },
+            },
+            {
+              type: 'input',
+              name: 'text右侧展示数据',
+              label: 'text右侧展示数据',
+              code: 'rightText',
+              id: 'rightText',
               otherAttribute: {
                 hidden: true,
               },
