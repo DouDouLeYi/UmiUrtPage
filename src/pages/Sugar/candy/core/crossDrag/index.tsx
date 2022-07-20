@@ -561,7 +561,7 @@ function movePens(pens: AssemblyItemProps[], x: number, y: number) {
     };
   });
   if (['DIAGRAM'].includes(config?.operationType)) {
-    onLedgerText(newPen);
+    // onLedgerText(newPen);
   }
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
