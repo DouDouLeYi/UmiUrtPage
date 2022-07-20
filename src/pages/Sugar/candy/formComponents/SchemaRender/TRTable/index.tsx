@@ -55,7 +55,6 @@ const TRTable = (props: PropsType) => {
   const {
     form,
     operation,
-    label = '表格数据',
     otherTableAttribute,
     formContext,
     response = {

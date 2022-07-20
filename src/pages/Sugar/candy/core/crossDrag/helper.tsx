@@ -627,6 +627,11 @@ const drapunitTabs = (pens = []) => [
                   label: 'deviceId',
                   value: 'deviceId',
                 },
+                {
+                  label: 'defaultValue',
+                  value: 'defaultValue',
+                  defaultValue: '1',
+                },
               ],
             },
           },
@@ -647,6 +652,17 @@ const drapunitTabs = (pens = []) => [
               { name: '设备', placeholder: '请选择设备' },
               { name: '测点', placeholder: '请选择测点' },
             ),
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
           ],
         },
       ],
@@ -762,9 +778,6 @@ const circleItem = (pen: any) => {
         height: 34,
       },
       name: 'processCircle',
-      initialValue: {
-        defaultValue: '0',
-      },
       handelType: {
         100: { icon: String.fromCharCode(+`0xe601`), iconFamily: 'schemaform' },
         null: { icon: null, iconFamily: 'schemaform' },

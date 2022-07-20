@@ -33,7 +33,6 @@ const TRTabs = (props: ITabsProps) => {
   const { id, otherAttribute = {}, span, type = '', formContext, form, staticParams = {} } = props;
   const [activeKey, setActiveKey] = useState('');
   const [tabs, setTabs] = useState<TabsProps[]>([]);
-
   if (props.formContext === 'preview') return null;
 
   useEffect(() => {
