@@ -225,6 +225,26 @@ export default [
           },
         },
         {
+          type: 'label',
+          label: '是否存在图标',
+          id: 'hasIcon',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
+          type: 'label',
+          label: '是否存在边框',
+          id: 'isBorder',
+          otherAttribute: {
+            valuePropName: 'checked',
+            rules: [{ required: true, message: '字段必须' }],
+            hidden: true,
+          },
+        },
+        {
           type: 'table',
           id: 'stepId',
           label: '配置项数据:',
