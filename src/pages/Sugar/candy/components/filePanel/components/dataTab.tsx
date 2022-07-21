@@ -141,12 +141,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
               }}
             />
           ) : null}
-          <Input.TextArea
-            id={'use-click-away-button'}
-            className={styles.textarea}
-            value={dataStr}
-            disabled={activePen.disabled ?? false}
-          />
         </div>
       );
     }
