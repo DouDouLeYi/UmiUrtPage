@@ -287,8 +287,5 @@ export async function eamLedgerCu(data) {
   return request(`/eam-ledger/common/cu`, {
     method: 'POST',
     data,
-    // headers: { 'Content-Type': 'application/json' },
-    // requestType: 'form',
-    // headers: { Accept: 'application/json, text/plain, */*, */*' },
   });
 }

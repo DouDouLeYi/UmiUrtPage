@@ -3,12 +3,13 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-21 10:22:45
+ * @Last Modified time: 2022-07-21 14:29:37
  */
 
 import _ from 'lodash';
 import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
+import { history } from 'umi';
 
 /**
  * 设备台账缓存信息
@@ -59,16 +60,21 @@ export const saveAssetNumsData = async (pens) => {
  */
 export const newAddLedger = async (pens) => {
   return new Promise(async (resolve) => {
-    const newLedger = pens.filter((item) => item.isUnit && !item?.isLedger && item?.data.isLedger);
+    const newLedger = pens.filter(
+      (pen) => pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle',
+    );
     const penLedger = pens.filter(
-      (item) => !(item.isUnit && !item?.isLedger && item?.data.isLedger),
+      (pen) => !(pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle'),
     );
     if (_.isEmpty(newLedger)) return resolve({ statusCode: HttpCode.SUCCESS });
     const params = {
       tableId: 15,
       dataList: newLedger.map((item) => {
         return {
-          thirdclass: item?.data?.deviceType ?? '',
+          description: item?.data?.deviceName ?? '', // 设备名称
+          udbelong: history?.location?.state?.deptNum ?? '', //场站编号
+          thirdclass: item?.data?.deviceType ?? '', //分类编号
+          thirdclass_desc: item?.data?.deviceType_desc ?? '', //分类名称
         };
       }),
     };

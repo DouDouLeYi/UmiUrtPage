@@ -540,29 +540,31 @@ const resolveUnitDrop = async (
     };
   });
   // @ts-ignore
-  movePens([..._onCircleItem(dragUnitPens, true), ...hidePens], x, y);
+  movePens([...dragUnitPens, ...hidePens], x, y);
+  // movePens([..._onCircleItem(dragUnitPens, true), ...hidePens], x, y);
 };
 async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   let movePens = deepClone(pens);
   if (['DIAGRAM'].includes(config?.operationType)) {
     //@ts-ignore
-    movePens = _onCircleItem(_.cloneDeep(await onLedgerText(movePens)), false);
+    movePens = deepClone(await onLedgerText(_onCircleItem(movePens)));
+    // movePens = _onCircleItem(_.cloneDeep(await onLedgerText(movePens)));
   }
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
-  const minX = Math.min(...movePens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-  const minY = Math.min(...movePens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  const maxX = Math.max(...movePens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
-  const maxY = Math.max(...movePens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const minX = Math.min(...movePens.map((o) => o?.x ?? 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...movePens.map((o) => o?.y ?? 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...movePens.map((o) => o?.x ?? 0 + o?.width ?? 10)); // 计算组件最大X轴位置
+  const maxY = Math.max(...movePens.map((o) => o?.y ?? 0 + o?.height ?? 10)); // 计算组件最大Y轴位置
   const cutomWidth = maxX - minX; // 计算组件宽度
   const cutomHeight = maxY - minY; // 计算组件高度
   const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
   const newPen = movePens.map((o) => {
-    if (!(o?.isLedger ?? false)) delete o.id;
+    if (!o?.isLedger) delete o.id;
     return {
       ...o,
       width: o.width * config.currentScale,

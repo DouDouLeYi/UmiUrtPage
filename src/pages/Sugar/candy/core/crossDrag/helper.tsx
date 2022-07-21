@@ -745,30 +745,24 @@ export const selectLocation = {
   ],
 };
 
-export const _onCircleItem = (dragUnitPens, isLedger = true) => {
+export const _onCircleItem = (dragUnitPens) => {
   return dragUnitPens.reduce((pre, acc) => {
-    if (isLedger) {
-      if (acc?.data?.isLedger && acc?.data?.location) {
-        return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
-      }
-    } else {
-      if (acc?.isUnit && !acc?.isLedger && acc?.data?.isLedger) {
-        return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
-      }
+    if (acc?.data?.isLedger) {
+      return [...pre, ...circleItem(acc)]; //circleItem(acc)
     }
     return [...pre, acc];
   }, []);
 };
-const circleItem = (pen: any, isLedger = true) => {
+const circleItem = (pen: any) => {
   const penId = s8();
   const circleId = s8();
   return [
-    { ...pen, id: penId, data: { ...pen.data, did: circleId }, isLedger: isLedger },
+    { ...pen, id: penId, data: { ...pen.data, did: circleId }, isLedger: true },
     {
       id: circleId,
-      isLedger: isLedger,
-      x: pen.x,
-      y: pen.y + pen.height,
+      isLedger: true,
+      x: pen.x + pen.width + 17,
+      y: pen.y + pen.height / 2 - 17,
       width: 34,
       height: 34,
       data: {
