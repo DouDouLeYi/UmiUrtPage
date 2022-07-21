@@ -9,11 +9,11 @@ import { Progress } from 'antd';
 const TableList = forwardRef((props, ref) => {
   const { columns, summary, dataList = [], filterObj = {} } = props;
   const [state, setState] = useTRState({
-    isFistLoading: true,
     loading: false,
     dataList: [],
     errorMessage: '',
     columns,
+    percent: 0,
   });
 
   useEffect(() => {
@@ -39,38 +39,39 @@ const TableList = forwardRef((props, ref) => {
       };
     });
 
+    const newColumnsList = [].concat(state.columns, Object.values(newColumns || {}));
+    props?.setExcelData?.({ list: newDataList, columns: newColumnsList });
     setState({
       dataList: newDataList,
-      columns: [].concat(state.columns, Object.values(newColumns || {})),
+      columns: newColumnsList,
     });
   }, [dataList]);
 
   const setLoading = async (bool, msg = '') => {
     setState({
-      isFistLoading: bool,
       errorMessage: msg,
       loading: bool,
+    });
+  };
+
+  const setPercent = (num = 0) => {
+    setState({
+      percent: num,
     });
   };
 
   useImperativeHandle(ref, () => {
     return {
       setLoading,
+      setPercent,
     };
   });
 
-  // if (state.isFistLoading) return null;
   if (state.loading)
     return (
       <div className={styles.loadingcon}>
-        <Progress
-          type="circle"
-          strokeColor={{
-            '0%': '#108ee9',
-            '100%': '#87d068',
-          }}
-          percent={90}
-        />
+        <Progress width={78} type="circle" strokeColor="#18A0FB" percent={state.percent} />
+        <span>数据加载中，预计等待1分钟...</span>
       </div>
     );
   if (!state.dataList.length) return <Placeholder />;
@@ -81,7 +82,8 @@ const TableList = forwardRef((props, ref) => {
         className={styles.datatable}
         columns={state.columns}
         dataSource={state.dataList}
-        scroll={{ x: 'max-content', y: 'max-content' }}
+        scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 306 }}
+        scrollToFirstRowOnChange={true}
         summary={
           summary &&
           ((pageData) => {

@@ -108,12 +108,9 @@ const UseTemModalContent = forwardRef((props, ref) => {
           title: '名称',
           code: 'name',
           key: 'name',
+          width: 140,
           render(text) {
-            return (
-              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                {text}
-              </Typography.Text>
-            );
+            return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>;
           },
         },
         {
@@ -121,11 +118,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
           code: 'desc',
           key: 'desc',
           render(text) {
-            return (
-              <Typography.Text style={{ width: 100 }} ellipsis={{ tooltip: text }}>
-                {text}
-              </Typography.Text>
-            );
+            return <Typography.Text ellipsis={{ tooltip: text }}>{text}</Typography.Text>;
           },
         },
         {
@@ -137,7 +130,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
             <Space size="middle">
               <Popconfirm
                 disabled={state.deleteLoading}
-                title="确定删除?"
+                title="是否确定删除该模板?"
                 onConfirm={onDelete}
                 okButtonProps={{ loading: state.deleteLoading }}
                 okText="确定"
@@ -177,7 +170,10 @@ const SaveTemModalContent = forwardRef((props, ref) => {
           label="模板名称"
           name={'templateName'}
           required
-          rules={[{ required: true, message: '请填写模板名称' }]}
+          rules={[
+            { required: true, message: '请填写模板名称' },
+            { type: 'string', max: 15 },
+          ]}
         >
           <Input onChange={onChange} value={value} placeholder="请输入不超过15个字符" />
         </Form.Item>
@@ -210,7 +206,7 @@ function TemplateComponent({ type, onClose }) {
     if (type === 'USE') {
       const selectedRowKeys = useTamplate.current?.selectedRowKeys;
       const dataObj = useTamplate.current?.dataObj;
-      if (!selectedRowKeys) return message.warning('请选择模板');
+      if (!selectedRowKeys) return message.warning('请选择要使用的模板');
       setState({
         visible: false,
       });

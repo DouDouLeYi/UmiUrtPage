@@ -60,5 +60,5 @@ export const randomRgbColor = function () {
   let g = Math.floor(Math.random() * 256); //随机生成256以内g值
   let b = Math.floor(Math.random() * 256); //随机生成256以内b值
   let a = Math.random();
-  return `rgba(${r},${g},${b},${a})`; //返回rgb(r,g,b,a)格式颜色
+  return `rgba(${r},${g},${b})`; //返回rgb(r,g,b,a)格式颜色
 };

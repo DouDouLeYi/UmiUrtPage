@@ -143,7 +143,7 @@ export default function FilterSlider(props) {
       });
       close();
       if (data?.statusCode === HttpCode.SUCCESS) {
-        message.success(data.message || '保存模板成功');
+        message.success('保存模板成功');
       } else {
         message.error(data.message || '保存模板失败');
       }

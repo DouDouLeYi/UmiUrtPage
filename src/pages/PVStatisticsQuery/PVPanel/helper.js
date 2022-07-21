@@ -69,12 +69,13 @@ export function getHistoricalDataColumns() {
       dataIndex: 'ind',
       key: 'ind',
       width: 80,
+      fixed: 'left',
     },
     {
       title: '时间',
       dataIndex: 'timeStr',
       key: 'timeStr',
-      width: 120,
+      width: 160,
     },
   ];
 }
@@ -95,7 +96,7 @@ let formatVal = 'YYYY/M/D HH:mm:ss',
     showSymbol: false,
     yAxisIndex: 0,
   };
-export function getOptions(list = [], filterObj = {}) {
+export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
   let obj = {},
     series = [];
   list?.forEach((l) => {
@@ -119,11 +120,12 @@ export function getOptions(list = [], filterObj = {}) {
     }
   });
   Object.keys(obj || {})?.forEach((o) => {
+    if (!loadCureTabs[o]) return;
     series.push({
       ...seriesSlideOptions,
       data: Object.values(obj[o] || {}),
       name: o,
-      color: randomRgbColor(),
+      color: loadCureTabs[o]?.color || randomRgbColor(),
     });
   });
 
@@ -133,14 +135,7 @@ export function getOptions(list = [], filterObj = {}) {
       left: 0,
       right: '2%',
       top: '2%',
-      bottom: '10%',
-    },
-    legend: {
-      bottom: '2%',
-      textStyle: {
-        color: '#A7A8A9',
-        fontsize: 12,
-      },
+      bottom: '6%',
     },
     splitLine: {
       show: true,
@@ -177,7 +172,6 @@ export function getOptions(list = [], filterObj = {}) {
         type: 'slider',
         throttle: 300,
         filterMode: 'empty',
-        bottom: '6%',
         height: 20,
         minSpan: 10,
       },

@@ -16,11 +16,18 @@ const PVPanel = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
     currentTab: options?.[0],
     list: [],
+    excelData: {},
   });
 
   const setDataList = (list = []) => {
     setState({
       list,
+    });
+  };
+
+  const setExcelData = (obj = {}) => {
+    setState({
+      excelData: obj,
     });
   };
 
@@ -45,6 +52,7 @@ const PVPanel = forwardRef((props, ref) => {
               ? getDataStatisticsColumns()
               : getHistoricalDataColumns()
           }
+          setExcelData={setExcelData}
           summary={menuCode === 'PVDataStatisticsQuery'}
         />
       );
@@ -58,10 +66,47 @@ const PVPanel = forwardRef((props, ref) => {
     setState({ currentTab: item });
   };
 
+  // 输出base64编码
+  const base64 = (s) => window.btoa(unescape(encodeURIComponent(s)));
+
+  const tableToExcel = () => {
+    if (!state.list?.length) return;
+    // 列标题
+    let str = '<tr>';
+    state.excelData?.columns?.forEach((c) => {
+      str += `<td>${c?.title}</td>`;
+    });
+    str += '</tr>';
+    // 循环遍历，每行加入tr标签，每个单元格加td标签
+    state.excelData?.list?.forEach((l) => {
+      str += '<tr>';
+      state.excelData?.columns?.forEach((c) => {
+        str += `<td>${l?.[c?.dataIndex] || ''}</td>`;
+      });
+      str += '</tr>';
+    });
+    // Worksheet名
+    const worksheet = 'Sheet1';
+    const uri = 'data:application/vnd.ms-excel;base64,';
+
+    // 下载的表格模板数据
+    const template = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+        xmlns:x="urn:schemas-microsoft-com:office:excel"
+        xmlns="http://www.w3.org/TR/REC-html40">
+        <head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+        <x:Name>${worksheet}</x:Name>
+        <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>
+        </x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+        </head><body><table>${str}</table></body></html>`;
+    // 下载模板
+    window.location.href = uri + base64(template);
+  };
+
   const ExportButton = () => (
     <Button
       type="link"
       className={styles.exportButton}
+      onClick={tableToExcel}
       icon={
         <img
           style={{ marginRight: 8, verticalAlign: 'baseline' }}

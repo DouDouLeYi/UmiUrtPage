@@ -184,6 +184,9 @@ function PVStatisticsQuery(props) {
   const mqttCallBack = (res = []) => {
     dataList = [].concat(res, dataList);
 
+    const percent = Math.floor((dataList?.length / dataListCount) * 10000) / 100;
+    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
+    PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
     if (dataList?.length === dataListCount) {
       PVPanelRef?.current?.setDataList(dataList);
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '');
