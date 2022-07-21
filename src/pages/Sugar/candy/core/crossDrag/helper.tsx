@@ -746,21 +746,18 @@ export const selectLocation = {
 };
 
 export const _onCircleItem = (dragUnitPens, isLedger = true) => {
-  if (isLedger) {
-    return dragUnitPens.reduce((pre, acc) => {
+  return dragUnitPens.reduce((pre, acc) => {
+    if (isLedger) {
       if (acc?.data?.isLedger && acc?.data?.location) {
         return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
       }
-      return [...pre, acc];
-    }, []);
-  } else {
-    return dragUnitPens.reduce((pre, acc) => {
+    } else {
       if (acc?.isUnit && !acc?.isLedger && acc?.data?.isLedger) {
         return [...pre, ...circleItem(acc, isLedger)]; //circleItem(acc)
       }
-      return [...pre, acc];
-    }, []);
-  }
+    }
+    return [...pre, acc];
+  }, []);
 };
 const circleItem = (pen: any, isLedger = true) => {
   const penId = s8();

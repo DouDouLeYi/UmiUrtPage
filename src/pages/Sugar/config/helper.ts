@@ -10,26 +10,37 @@ import _ from 'lodash';
 import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 
-// 台账关联设备
-export let assetNumsData = {};
-export const setassetNumsData = (data, isClear: boolean = false) => {
+/**
+ * 设备台账缓存信息
+ */
+export let assetNumsCacheData = {};
+export const setAssetNumsData = (data, isClear: boolean = false) => {
   if (isClear) {
-    assetNumsData = data;
+    assetNumsCacheData = data;
   } else {
-    assetNumsData = { ...assetNumsData, ...data };
+    assetNumsCacheData = { ...assetNumsCacheData, ...data };
   }
 };
-// 查详情
+export const clearCacheData = () => {
+  assetNumsCacheData = {};
+};
+/**
+ * 查询设备详情数据
+ * @param pens
+ */
 export const saveAssetNumsData = async (pens) => {
   return new Promise(async (resolve) => {
-    const findCircle = pens.reduce((pre, acc) => {
-      if (acc?.name === 'processCircle' && acc?.data?.assetnum) {
-        return [...pre, acc];
+    const newAssetNums = [];
+    const chDataKes = Object.keys(assetNumsCacheData) ?? [];
+    pens.forEach((pen) => {
+      if (
+        pen?.name === 'processCircle' &&
+        pen?.data?.assetnum &&
+        !chDataKes.includes(pen?.data?.assetnum)
+      ) {
+        newAssetNums.push(pen.data.assetnum);
       }
-      return pre;
-    }, []);
-    const assetNums = findCircle?.map((item) => item.data.assetnum) ?? [];
-    const newAssetNums = _.without(assetNums, ...(Object.keys(assetNumsData) ?? []));
+    });
     if (_.isEmpty(newAssetNums)) return resolve({ statusCode: HttpCode.SUCCESS });
     const res = await queryListAssetPercentage({ assetNums: newAssetNums });
     if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
@@ -38,11 +49,14 @@ export const saveAssetNumsData = async (pens) => {
     const newObJ = newAssetNums.reduce((pre, acc) => {
       return { ...pre, [acc]: dataList.find((item) => item.assetNum === acc) ?? {} };
     }, {});
-    setassetNumsData(newObJ, false);
+    setAssetNumsData(newObJ, false);
     return resolve({ statusCode: HttpCode.SUCCESS });
   });
 };
-// 新增
+/**
+ * 新增未关联设备的台账
+ * @param pens
+ */
 export const newAddLedger = async (pens) => {
   return new Promise(async (resolve) => {
     const newLedger = pens.filter((item) => item.isUnit && !item?.isLedger && item?.data.isLedger);
@@ -66,7 +80,7 @@ export const newAddLedger = async (pens) => {
     newLedger.forEach((item, index) => {
       item.data.assetnum = data[index] ?? '';
     });
-    setassetNumsData(
+    setAssetNumsData(
       data.map((item) => {
         return { [item]: {} };
       }),
@@ -81,8 +95,10 @@ export const onAssociatedLedger = (pens) => {
   return _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
     // 找到建立台站的组件 的数据
     const dataItem =
-      assetNumsData?.[
-        Object.keys(assetNumsData)?.find((v) => v === acc?.data?.assetnum && acc?.data?.isLedger)
+      assetNumsCacheData?.[
+        Object.keys(assetNumsCacheData)?.find(
+          (v) => v === acc?.data?.assetnum && acc?.data?.isLedger,
+        )
       ] ?? {};
     if (acc?.name === 'processCircle' && dataItem) {
       const accItem = _.cloneDeep(acc);
