@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-21 09:38:22
+ * @Last Modified time: 2022-07-21 10:22:45
  */
 
 import _ from 'lodash';
@@ -38,7 +38,7 @@ export const saveAssetNumsData = async (pens) => {
     const newObJ = newAssetNums.reduce((pre, acc) => {
       return { ...pre, [acc]: dataList.find((item) => item.assetNum === acc) ?? {} };
     }, {});
-    setassetNumsData(newObJ);
+    setassetNumsData(newObJ, false);
     return resolve({ statusCode: HttpCode.SUCCESS });
   });
 };
@@ -83,7 +83,7 @@ export const onAssociatedLedger = (pens) => {
     const dataItem =
       assetNumsData?.[
         Object.keys(assetNumsData)?.find((v) => v === acc?.data?.assetnum && acc?.data?.isLedger)
-      ] ?? undefined;
+      ] ?? {};
     if (acc?.name === 'processCircle' && dataItem) {
       const accItem = _.cloneDeep(acc);
       accItem.data.value = dataItem?.percentage ?? 0; // 设置进度

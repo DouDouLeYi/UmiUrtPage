@@ -547,7 +547,6 @@ async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   let movePens = deepClone(pens);
   if (['DIAGRAM'].includes(config?.operationType)) {
     //@ts-ignore
-    // newPen = _.cloneDeep(await onLedgerText(newPen));
     movePens = _onCircleItem(_.cloneDeep(await onLedgerText(movePens)), false);
   }
   /**
