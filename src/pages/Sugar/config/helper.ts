@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-21 09:33:01
+ * @Last Modified time: 2022-07-21 09:38:22
  */
 
 import _ from 'lodash';
@@ -44,15 +44,11 @@ export const saveAssetNumsData = async (pens) => {
 };
 // 新增
 export const newAddLedger = async (pens) => {
-  console.log(pens);
   return new Promise(async (resolve) => {
     const newLedger = pens.filter((item) => item.isUnit && !item?.isLedger && item?.data.isLedger);
     const penLedger = pens.filter(
       (item) => !(item.isUnit && !item?.isLedger && item?.data.isLedger),
     );
-    console.log(penLedger, '-----penLedger');
-    console.log(newLedger, 'newLedger');
-
     if (_.isEmpty(newLedger)) return resolve({ statusCode: HttpCode.SUCCESS });
     const params = {
       tableId: 15,
