@@ -28,6 +28,7 @@ import {
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
+import { setassetNumsData } from './helper';
 
 // 设置部分
 export interface InitConfig {
@@ -230,6 +231,7 @@ export class UserConfig {
     this.tianrunObj = {};
     this.operationType = OPERATION_TYPE.DIAGRAM;
     clearNodes();
+    setassetNumsData({}, true);
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
         this.onCustomizeHandler(EMIT_TYPE[key], data);

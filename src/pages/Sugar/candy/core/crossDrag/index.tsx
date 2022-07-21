@@ -599,6 +599,7 @@ const onLedgerText = async (newPen) => {
       pLoading.dismiss();
       return message.error(res.message || '请求详情错误');
     }
+    config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
     try {
       return onAssociatedLedger(newPen);
     } finally {

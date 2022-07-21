@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-20 19:38:37
+ * @Last Modified time: 2022-07-21 09:33:01
  */
 
 import _ from 'lodash';
@@ -12,8 +12,12 @@ import { HttpCode } from '#/utils/contacts';
 
 // 台账关联设备
 export let assetNumsData = {};
-export const setassetNumsData = (data) => {
-  assetNumsData = { ...assetNumsData, ...data };
+export const setassetNumsData = (data, isClear: boolean = false) => {
+  if (isClear) {
+    assetNumsData = data;
+  } else {
+    assetNumsData = { ...assetNumsData, ...data };
+  }
 };
 // 查详情
 export const saveAssetNumsData = async (pens) => {
