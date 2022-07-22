@@ -1,4 +1,4 @@
-import {serverUrl} from './urlConfig';
+import { aDataServerUrl, serverUrl } from './urlConfig';
 const DQ_PROXY_ARRAY = [
   '/user',
   '/power',
@@ -16,8 +16,11 @@ const DQ_PROXY_ARRAY = [
   '/pvmonitor',
   '/bff-eam',
   '/eam-ledger',
-  '/iot-data-common'
 ];
+
+const ADATA_DQ_PROXY_ARRAY = [
+  '/iotData-common'
+]
 
 const DQ_PROXY = function () {
   let obj = {};
@@ -25,6 +28,15 @@ const DQ_PROXY = function () {
     // @ts-ignore
     obj[Url] = {
       target: `${serverUrl}/`,
+      changeOrigin: true,
+      secure: false,
+    };
+  });
+
+  ADATA_DQ_PROXY_ARRAY.forEach(Url => {
+    // @ts-ignore
+    obj[Url] = {
+      target: `${aDataServerUrl}/`,
       changeOrigin: true,
       secure: false,
     };

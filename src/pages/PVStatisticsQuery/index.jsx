@@ -15,7 +15,7 @@ import deviceTitleSelectedIcon from '@/assets/img/pVStatisticsQuery/deviceTitleS
 import time from '@/assets/img/pVStatisticsQuery/time.png';
 import timeSelected from '@/assets/img/pVStatisticsQuery/timeSelected.png';
 import { Spin, ConfigProvider } from 'antd';
-import { cloneDeep, debounce } from 'lodash';
+import { cloneDeep } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 import { clearCache } from './FilterSlider/TreePicker/helper';
@@ -157,7 +157,7 @@ function PVStatisticsQuery(props) {
     dataListCount = 0;
   useEffect(() => {
     onFetchConfigData();
-    mqttCentre.connect();
+    mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
     return () => {
       clearCache();
     };
