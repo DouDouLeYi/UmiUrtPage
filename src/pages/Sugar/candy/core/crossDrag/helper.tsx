@@ -771,6 +771,7 @@ const circleItem = (pen: any) => {
         did: penId,
       },
       disabled: true,
+      disableInput: true,
       lineWidth: 0,
       iconColor: '#808080',
       rect: {

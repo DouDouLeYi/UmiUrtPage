@@ -103,6 +103,18 @@ const styleData = [
     id: 'background',
   },
   {
+    title: '选中背景颜色',
+    type: 'colorInput',
+    span: 24,
+    id: 'activeColor',
+  },
+  {
+    title: '鼠标经过颜色',
+    type: 'colorInput',
+    span: 24,
+    id: 'hoverColor',
+  },
+  {
     title: '透明度 (0-1)',
     type: 'inputNumber',
     span: 24,

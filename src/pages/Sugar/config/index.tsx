@@ -371,6 +371,7 @@ export class UserConfig {
         this.onHasPens();
         const deepData = data.reduce((pre, acc) => {
           if (acc?.isLedger) {
+            //是否有进度条
             const currurPen = this.topology?.findOne(acc?.data?.did);
             if (currurPen) return [...pre, acc, currurPen];
             return [...pre, acc];

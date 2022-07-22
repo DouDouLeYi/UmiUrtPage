@@ -8,6 +8,7 @@ import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default function StyleTab(props: PropsWithChildren<PanelProps>) {
   const [pen, setPen] = useState<Pen>({});
+  const [force, setForce] = useState(0);
   const [panel, setPanel] = useState(drawPanel);
   useEffect(() => {
     if (
@@ -20,10 +21,11 @@ export default function StyleTab(props: PropsWithChildren<PanelProps>) {
   }, [props]);
   useEffect(() => {
     setPen((props.config.getTopology()?.store.active || [])[0]);
-  }, [props.config.getTopology()?.store.active || []]);
+  }, [props.config.getTopology()?.store.active || [], force]);
   const updateValue = (obj: Pen) => {
     if (pen.id) {
       props?.config?.topology?.setValue({ id: pen.id, ...obj });
+      setForce((v) => v + 1);
     }
   };
   const updatePenRect = (obj: Pen) => {
@@ -35,6 +37,7 @@ export default function StyleTab(props: PropsWithChildren<PanelProps>) {
     }, {});
     if (pen.id) {
       props?.config?.topology?.setPenRect(pen, { ...oldObj, ...obj });
+      setForce((v) => v + 1);
     }
   };
   return (
