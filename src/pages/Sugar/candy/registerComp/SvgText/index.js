@@ -10,6 +10,12 @@ export default function SvgText({ text, tAnchor = 'start' }) {
   useResize(() => {
     setForce((e) => e + 1);
   });
+  let fontSize = (size?.width ?? 50) * 0.1;
+  if (fontSize < 6) {
+    fontSize = 6;
+  } else if (fontSize > 20) {
+    fontSize = 20;
+  }
   return (
     <div ref={svgRef} className={styles.svg_box}>
       <svg>
@@ -19,7 +25,7 @@ export default function SvgText({ text, tAnchor = 'start' }) {
           x={tAnchor === 'start' ? '0%' : '50%'}
           y="50%"
           dominantBaseline="central"
-          fontSize={(size?.height ?? 12) * 0.85}
+          fontSize={fontSize}
         >
           {text}
         </text>

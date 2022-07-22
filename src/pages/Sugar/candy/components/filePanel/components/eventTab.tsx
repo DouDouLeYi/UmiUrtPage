@@ -40,11 +40,13 @@ export default function (props: PropsWithChildren<PanelProps>) {
   };
   return (
     <div className={styles.eventTab}>
-      <div className={styles.eventTab_add}>
-        <Button type="primary" onClick={addEvent}>
-          添加事件
-        </Button>
-      </div>
+      {events?.length < 1 ? (
+        <div className={styles.eventTab_add}>
+          <Button type="primary" onClick={addEvent}>
+            添加事件
+          </Button>
+        </div>
+      ) : null}
       {events.map((item, index) => {
         return (
           <EventComp
@@ -198,41 +200,43 @@ function EventComp(props: IEventComp) {
           [EMIT_TYPE.CALL_BACK, EMIT_TYPE.OPEN_MODAL].includes(value) ? (
             <>
               <div className={`${pStyles.cell_flex} ${pStyles.spaceAround}`}>
-                <Button
-                  className={pStyles.button}
-                  type={'primary'}
-                  onClick={async () => {
-                    if (activeId) {
-                      if (value === EMIT_TYPE.OPEN_MODAL) {
-                        const res: any = await NewFolder.show({
-                          title: '分图名称',
-                          name: 'label',
-                        });
-                        if (res.index === 0) return;
-                        if (
-                          // @ts-ignore
-                          Object.values(config.partitionData).find(
-                            (b) => b.label === res.data.label,
-                          ) ||
-                          ['主页', '一次主接线图'].includes(res?.data?.label)
-                        ) {
-                          return message.error('已经存在该名称');
+                {Object.values(config.partitionData).find((b) => b.id === activeId) ? null : (
+                  <Button
+                    className={pStyles.button}
+                    type={'primary'}
+                    onClick={async () => {
+                      if (activeId) {
+                        if (value === EMIT_TYPE.OPEN_MODAL) {
+                          const res: any = await NewFolder.show({
+                            title: '分图名称',
+                            name: 'label',
+                          });
+                          if (res.index === 0) return;
+                          if (
+                            // @ts-ignore
+                            Object.values(config.partitionData).find(
+                              (b) => b.label === res.data.label,
+                            ) ||
+                            ['主页', '一次主接线图'].includes(res?.data?.label)
+                          ) {
+                            return message.error('已经存在该名称');
+                          }
+                          config.onCreatPartition({
+                            id: activeId,
+                            value: activeId,
+                            label: res?.data?.label ?? `${activeId}-${penName}`,
+                            formType: 'btn',
+                          });
                         }
-                        config.onCreatPartition({
-                          id: activeId,
-                          value: activeId,
-                          label: res?.data?.label ?? `${activeId}-${penName}`,
-                          formType: 'btn',
-                        });
+                        config.onChangeTopologyData(
+                          value === EMIT_TYPE.CALL_BACK ? 'main' : activeId,
+                        );
                       }
-                      config.onChangeTopologyData(
-                        value === EMIT_TYPE.CALL_BACK ? 'main' : activeId,
-                      );
-                    }
-                  }}
-                >
-                  模拟切换
-                </Button>
+                    }}
+                  >
+                    模拟切换
+                  </Button>
+                )}
                 {Object.values(config.partitionData).find((b) => b.id === activeId) ? (
                   <Button
                     className={pStyles.button}

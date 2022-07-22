@@ -12,7 +12,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   } = pen;
   const colonText = ' : ';
   const colonWidth = ctx.measureText(colonText).width;
-  // const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
+  const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
   // ------------------- 边框 ---------------------------
   ctx.save();
   switch (borderLayout) {
@@ -40,7 +40,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     case undefined:
       // -------------- 点位名称 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       ctx.textAlign = 'left';
       // ctx.textBaseline = pen.textBaseline ?? 'middle';
       switch (justifyType) {
@@ -60,7 +60,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       ctx.restore();
       // -------------- 冒号 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       ctx.textAlign = 'left';
       switch (justifyType) {
         case 'center':
@@ -75,7 +75,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       ctx.restore();
       // -------------- 数值 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       switch (justifyType) {
         case 'center':
         case undefined:
@@ -95,7 +95,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       ctx.restore();
       // -------------- 单位 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       switch (justifyType) {
         case 'center':
         case undefined:
@@ -124,7 +124,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       const unitText = chooseLayout === 'value_unit' ? unit : value;
       // -------------- 数值 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       switch (justifyType) {
         case 'center':
           ctx.fillText(
@@ -142,7 +142,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       ctx.restore();
       // -------------- 单位 -------------
       ctx.save();
-      commonSettings(ctx, pen);
+      commonSettings(ctx, pen, fontSize);
       switch (justifyType) {
         case 'center':
           ctx.fillText(unitText, x + width / 2 + colonWidth / 2, y + height / 2);
@@ -159,9 +159,9 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       break;
   }
 }
-function commonSettings(ctx: CanvasRenderingContext2D, pen: Pen) {
+function commonSettings(ctx: CanvasRenderingContext2D, pen: Pen, fontSize) {
   ctx.font = getFont({
-    fontSize: pen?.fontSize ?? 15,
+    fontSize: fontSize,
     fontWeight: pen?.fontWeight ?? 'normal',
     fontFamily: pen?.fontFamily ?? 'Microsoft',
     fontStyle: pen?.fontStyle ?? 'normal',
