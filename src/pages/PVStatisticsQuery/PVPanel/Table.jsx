@@ -7,7 +7,7 @@ import moment from 'moment';
 import { Progress } from 'antd';
 
 const TableList = forwardRef((props, ref) => {
-  const { columns, summary, dataList = [], filterObj = {} } = props;
+  const { columns, summary, dataList = [], filterObj = {}, percent = 0, loading } = props;
   const [state, setState] = useTRState({
     loading: false,
     dataList: [],
@@ -46,6 +46,17 @@ const TableList = forwardRef((props, ref) => {
       columns: newColumnsList,
     });
   }, [dataList]);
+
+  useEffect(() => {
+    setState({
+      percent: percent,
+    });
+  }, [percent]);
+  useEffect(() => {
+    setState({
+      loading: loading,
+    });
+  }, [loading]);
 
   const setLoading = async (bool, msg = '') => {
     setState({

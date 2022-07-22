@@ -154,7 +154,8 @@ function PVStatisticsQuery(props) {
   });
   let prefix = 'PVStatisticsListData',
     dataList = [],
-    dataListCount = 0;
+    dataListCount = 0,
+    percent = 0;
   useEffect(() => {
     onFetchConfigData();
     mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
@@ -183,20 +184,22 @@ function PVStatisticsQuery(props) {
   const mqttCallBack = (res = []) => {
     dataList = [].concat(res, dataList);
 
-    const percent = Math.floor((dataList?.length / dataListCount) * 10000) / 100;
+    percent = Math.floor((dataList?.length / dataListCount) * 10000) / 100;
+    PVPanelRef?.current?.setPercent(percent);
     PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
     PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
     if (dataList?.length === dataListCount) {
-      PVPanelRef?.current?.setDataList(dataList);
+      PVPanelRef?.current?.setDataList(dataList, false);
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '', dataList);
     }
   };
 
   const getListData = async (params = {}) => {
+    mqttCentre.subscribe(prefix, params.topic, mqttCallBack);
     const ret = await getTableData({ ...params });
     if (ret?.statusCode === HttpCode.SUCCESS) {
-      (dataListCount = ret.count || 0), mqttCentre.subscribe(prefix, params.topic, mqttCallBack);
+      dataListCount = ret.count || 0;
     } else {
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
@@ -220,7 +223,10 @@ function PVStatisticsQuery(props) {
     mqttCentre.unsubscribe(prefix);
     dataList = [];
     dataListCount = 0;
+    percent = 0;
 
+    PVPanelRef?.current?.setPercent(0);
+    PVPanelRef?.current?.setDataList([], true);
     PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(0);
     PVPanelRef?.current?.ListRef?.current?.setPercent?.(0);
     PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(true);

@@ -14,7 +14,6 @@ export default class Chart extends React.Component {
     super(props);
     this.state = {
       loading: false,
-      loaded: false,
       dataList: [],
       errorMessage: '',
       percent: 0,
@@ -25,6 +24,8 @@ export default class Chart extends React.Component {
 
   componentDidMount() {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
+    if (this.props?.percent) this.setPercent(this.props?.percent);
+    if (this.props?.loading) this.setLoading(this.props?.loading);
   }
 
   componentWillUnmount() {
