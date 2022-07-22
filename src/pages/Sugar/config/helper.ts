@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-21 14:29:37
+ * @Last Modified time: 2022-07-22 09:42:03
  */
 
 import _ from 'lodash';
@@ -15,12 +15,8 @@ import { history } from 'umi';
  * 设备台账缓存信息
  */
 export let assetNumsCacheData = {};
-export const setAssetNumsData = (data, isClear: boolean = false) => {
-  if (isClear) {
-    assetNumsCacheData = data;
-  } else {
-    assetNumsCacheData = { ...assetNumsCacheData, ...data };
-  }
+export const setAssetNumsData = (data) => {
+  assetNumsCacheData = { ...assetNumsCacheData, ...data };
 };
 export const clearCacheData = () => {
   assetNumsCacheData = {};
@@ -50,7 +46,7 @@ export const saveAssetNumsData = async (pens) => {
     const newObJ = newAssetNums.reduce((pre, acc) => {
       return { ...pre, [acc]: dataList.find((item) => item.assetNum === acc) ?? {} };
     }, {});
-    setAssetNumsData(newObJ, false);
+    setAssetNumsData(newObJ);
     return resolve({ statusCode: HttpCode.SUCCESS });
   });
 };
@@ -73,6 +69,7 @@ export const newAddLedger = async (pens) => {
         return {
           description: item?.data?.deviceName ?? '', // 设备名称
           udbelong: history?.location?.state?.deptNum ?? '', //场站编号
+          // udbelong_desc: history?.location?.state?.description ?? '', //场站编号
           thirdclass: item?.data?.deviceType ?? '', //分类编号
           thirdclass_desc: item?.data?.deviceType_desc ?? '', //分类名称
         };
@@ -86,59 +83,50 @@ export const newAddLedger = async (pens) => {
     newLedger.forEach((item, index) => {
       item.data.assetnum = data[index] ?? '';
     });
-    setAssetNumsData(
-      data.map((item) => {
-        return { [item]: {} };
-      }),
-    );
+    let obj = {};
+    data.forEach((item) => {
+      obj = { ...obj, [item]: {} };
+    });
+    setAssetNumsData(obj);
     return resolve({ statusCode: HttpCode.SUCCESS, data: [...newLedger, ...penLedger] });
   });
 };
 // 赋值pens
 export const onAssociatedLedger = (pens) => {
-  let textPens = _.filter(pens, (v) => v?.isTekstkesto && v.data.device === 2); // 关联台账的文本框
+  const textPens = _.filter(pens, (v) => v?.isTekstkesto && v.data.device === 2); // 关联台账的文本框
   const nodTxtPens = _.filter(pens, (v) => !(v?.isTekstkesto && v.data.device === 2));
   return _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
     // 找到建立台站的组件 的数据
-    const dataItem =
-      assetNumsCacheData?.[
-        Object.keys(assetNumsCacheData)?.find(
-          (v) => v === acc?.data?.assetnum && acc?.data?.isLedger,
-        )
-      ] ?? {};
-    if (acc?.name === 'processCircle' && dataItem) {
+    if (acc?.name === 'processCircle') {
+      const dataItem =
+        assetNumsCacheData?.[
+          Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
+        ] ?? {};
       const accItem = _.cloneDeep(acc);
       accItem.data.value = dataItem?.percentage ?? 0; // 设置进度
       pre.push(accItem);
       const ledgerPen = nodTxtPens.find((v) => v.id === accItem.data.did);
       if (ledgerPen) {
-        const textPen = _.find(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
-        if (textPen) {
-          let count = 0;
-          // 删除找到的文本框（可能有重复，只删除一次）
-          textPens = _.remove(textPens, (n) => {
-            if (textPen.data.sid === n.data.sid && count === 0) {
-              count = count + 1;
-              return false;
-            }
-            return true;
+        let textPen = _.filter(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
+        if (!_.isEmpty(textPen)) {
+          textPen = textPen.map((pen) => {
+            pen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
+            let text = pen.text;
+            const leftText =
+              pen.data?.[
+                pen?.markerText?.valueObj?.[pen.data?.[pen?.markerText?.label ?? ''] ?? ''].label ??
+                  ''
+              ] ?? pen?.data.text;
+            const rightText =
+              pen.data?.[pen?.markerText?.rightLbel.label] ??
+              pen.data?.[pen?.markerText?.rightLbel.clabel] ??
+              '';
+            text = rightText ? `${leftText} - ${rightText}` : leftText;
+            pen.text = text;
+            return pen;
           });
-          textPen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
-          let text = textPen.text;
-          const leftText =
-            textPen.data?.[
-              textPen?.markerText?.valueObj?.[
-                textPen.data?.[textPen?.markerText?.label ?? ''] ?? ''
-              ].label ?? ''
-            ] ?? textPen?.data.text;
-          const rightText =
-            textPen.data?.[textPen?.markerText?.rightLbel.label] ??
-            textPen.data?.[textPen?.markerText?.rightLbel.clabel] ??
-            '';
-          text = rightText ? `${leftText} - ${rightText}` : leftText;
-          textPen.text = text;
-          pre.push(textPen);
         }
+        pre.push(...(textPen ?? []));
       }
       return pre;
     }

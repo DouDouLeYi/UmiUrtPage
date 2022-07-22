@@ -432,8 +432,8 @@ const drapunitTabs = (pens = []) => [
                   type: 'onAssetList',
                 },
                 {
-                  label: 'location_desc',
-                  value: 'location_desc',
+                  label: 'description',
+                  value: 'description',
                 },
                 {
                   label: 'location',
@@ -548,8 +548,8 @@ const drapunitTabs = (pens = []) => [
               },
             },
             {
-              id: 'location_desc',
-              code: 'location_desc',
+              id: 'description',
+              code: 'description',
               type: 'trInput',
               name: '操作',
               label: '操作',
@@ -571,7 +571,7 @@ const drapunitTabs = (pens = []) => [
                 modalProps: {
                   modal: selectLocation,
                   emitId: 'drap-unit-18746',
-                  assignKeys: ['location', 'location_desc'],
+                  assignKeys: ['location', 'description'],
                 },
                 rightButton: {
                   showValue: true,
@@ -686,7 +686,7 @@ export const selectLocation = {
     {
       type: 'input',
       label: '设备关联设备值',
-      id: 'location_desc',
+      id: 'description',
       span: 24,
       otherAttribute: {
         hidden: true,
@@ -719,8 +719,8 @@ export const selectLocation = {
           isArray: true,
           disDescArray: [
             {
-              id: 'location_desc',
-              label: 'location_desc',
+              id: 'description',
+              label: 'description',
             },
             {
               id: 'assetnum',
@@ -730,14 +730,14 @@ export const selectLocation = {
         },
       },
       optionsField: {
-        cLabel: 'location_desc',
+        cLabel: 'description',
         cValue: 'location',
       },
       response: {
         getGlobal: 'getAssetByThirdclass',
         echoResetFields: {
           formIds: 'location',
-          resetFields: ['location', 'location_desc'],
+          resetFields: ['location', 'description'],
         },
       },
       defaultValue: true,

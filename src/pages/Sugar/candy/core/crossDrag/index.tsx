@@ -434,7 +434,7 @@ const resolveCandyDrop = async (
           return item;
         });
         // @ts-ignore
-        pen.data = { ...pen.data, sid: s8() };
+        pen.data = { ...pen.data, sid: s8(), rid: s8() };
       }
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
@@ -541,15 +541,13 @@ const resolveUnitDrop = async (
   });
   // @ts-ignore
   movePens([...dragUnitPens, ...hidePens], x, y);
-  // movePens([..._onCircleItem(dragUnitPens, true), ...hidePens], x, y);
 };
 async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   let movePens = deepClone(pens);
   if (['DIAGRAM'].includes(config?.operationType)) {
     //@ts-ignore
-    movePens = deepClone(await onLedgerText(_onCircleItem(movePens)));
-    // movePens = _onCircleItem(_.cloneDeep(await onLedgerText(movePens)));
+    movePens = deepClone(await onLedgerText(_onCircleItem(onPrefixIds(movePens))));
   }
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
@@ -578,33 +576,36 @@ async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
 }
 
 const onLedgerText = async (newPen) => {
-  const findCircle = newPen.reduce((pre, acc) => {
-    if (acc?.name === 'processCircle' && acc?.data?.assetnum) {
-      return [...pre, acc];
-    }
-    return pre;
-  }, []);
-  if (_.isEmpty(findCircle)) {
-    await newAddLedger(newPen);
-    return newPen;
-  } else {
-    let res: any = {};
-    pLoading.show('请求中...');
-    res = await saveAssetNumsData(newPen);
-    if (res?.statusCode !== HttpCode.SUCCESS) {
-      pLoading.dismiss();
-      return message.error(res.message || '请求详情错误');
-    }
-    res = await newAddLedger(newPen);
-    if (res?.statusCode !== HttpCode.SUCCESS) {
-      pLoading.dismiss();
-      return message.error(res.message || '请求详情错误');
-    }
-    config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-    try {
-      return onAssociatedLedger(newPen);
-    } finally {
-      pLoading.dismiss();
-    }
+  let res: any = {};
+  pLoading.show('请求中...');
+  res = await saveAssetNumsData(newPen);
+  if (res?.statusCode !== HttpCode.SUCCESS) {
+    pLoading.dismiss();
+    return message.error(res.message || '请求详情错误');
   }
+  res = await newAddLedger(newPen);
+  if (res?.statusCode !== HttpCode.SUCCESS) {
+    pLoading.dismiss();
+    return message.error(res.message || '请求详情错误');
+  }
+  config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+  try {
+    return onAssociatedLedger(newPen);
+  } finally {
+    pLoading.dismiss();
+  }
+};
+
+const onPrefixIds = (pens) => {
+  const uid = _.random(0, 1000);
+  const prefixIds = ['pid', 'sid', 'relId', 'rid'];
+  return pens.map((v) => {
+    const arr = _.intersection(Object.keys(v.data), prefixIds);
+    let obj = {};
+    arr.forEach((b) => {
+      obj = { ...obj, [b]: `${uid}-${v.data[b]}` };
+    });
+    v.data = { ...v.data, ...obj };
+    return v;
+  });
 };
