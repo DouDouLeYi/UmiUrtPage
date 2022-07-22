@@ -119,7 +119,9 @@ export default class Chart extends React.Component {
   }
 
   render() {
-    const { loading, dataList, selectLabelObj, loadCureObj, percent } = this.state;
+    const { loading, dataList, selectLabelObj, loadCureObj, percent, errorMessage } = this.state;
+    const isShowTips = Object.values(this.props?.filterObj?.deviceFilter || {})[0]?.selectedKeys
+      ?.length;
     if (loading)
       return (
         <div className={styles.loadingcon}>
@@ -127,7 +129,8 @@ export default class Chart extends React.Component {
           <span>数据加载中，预计等待1分钟...</span>
         </div>
       );
-    if (!dataList?.length) return <Placeholder />;
+    if (!dataList?.length || errorMessage)
+      return <Placeholder errMsg={errorMessage} isShowTips={isShowTips} />;
     return (
       <div className={styles.chart}>
         <div className={styles.echartsCon}>

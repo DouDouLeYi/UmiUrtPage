@@ -74,7 +74,13 @@ const TableList = forwardRef((props, ref) => {
         <span>数据加载中，预计等待1分钟...</span>
       </div>
     );
-  if (!state.dataList.length) return <Placeholder />;
+  if (!state.dataList.length || state.errorMessage)
+    return (
+      <Placeholder
+        errMsg={state.errorMessage}
+        isShowTips={Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length}
+      />
+    );
 
   return (
     <div className={styles.container_com}>

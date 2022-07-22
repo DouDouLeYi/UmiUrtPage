@@ -142,7 +142,19 @@ const TreePicker = forwardRef((props, ref) => {
               <div className={styles.tree_item_icon}>
                 {isUnfold ? <CaretDownOutlined /> : <CaretRightOutlined />}
               </div>
-              <div>{m.title}</div>
+              <div className={styles.tih_title}>
+                {m.title}
+                {Object.values(filterObj?.deviceFilter || {})?.length &&
+                Object.keys(filterObj?.deviceFilter || {})[0] === m.deviceId ? (
+                  <span>
+                    (已选
+                    {(Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length || 1) *
+                      (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length ||
+                        1)}
+                    )
+                  </span>
+                ) : null}
+              </div>
             </div>
             {isUnfold ? (
               <Spin spinning={state.spinLoading}>
@@ -155,7 +167,7 @@ const TreePicker = forwardRef((props, ref) => {
                     classTag={'deviceFilter'}
                     isTemporary={true}
                     selectTag={'selectedKeys'}
-                    filterObj={props.filterObj}
+                    filterObj={filterObj}
                     setFilterObj={props.setFilterObj}
                     errMsg={state.deviceErrMsg}
                     canObj={state.deviceCanObj}
@@ -172,7 +184,7 @@ const TreePicker = forwardRef((props, ref) => {
                         selectTreeTag={'treeSelectedPointKeys'}
                         classTag={'deviceFilter'}
                         selectTag={'selectedPointKeys'}
-                        filterObj={props.filterObj}
+                        filterObj={filterObj}
                         setFilterObj={props.setFilterObj}
                         errMsg={state.pointFlag}
                         canObj={state.pointObj}
