@@ -148,9 +148,13 @@ const TreePicker = forwardRef((props, ref) => {
                 Object.keys(filterObj?.deviceFilter || {})[0] === m.deviceId ? (
                   <span>
                     (已选
-                    {(Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length || 0) *
-                      (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length ||
-                        1)}
+                    {!Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length &&
+                    !Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length
+                      ? 0
+                      : (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length ||
+                          1) *
+                        (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys
+                          ?.length || 1)}
                     )
                   </span>
                 ) : null}
