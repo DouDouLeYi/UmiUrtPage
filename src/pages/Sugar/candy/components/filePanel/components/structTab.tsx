@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import React from 'react';
 import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
-import { Tree } from 'antd';
+import { Input, Tree } from 'antd';
 import type { Pen } from '@topology/core';
 import { LockState } from '@topology/core';
 import styles from '../index.less';
@@ -11,6 +11,7 @@ import LockOutlined from '@ant-design/icons/LockOutlined';
 import EyeOutlined from '@ant-design/icons/EyeOutlined';
 import EyeInvisibleOutlined from '@ant-design/icons/EyeInvisibleOutlined';
 import type { DataNode } from 'rc-tree/lib/interface';
+import message from '#/components/Message';
 
 interface StructProps extends PanelProps {
   isGlobal?: boolean;
@@ -107,6 +108,24 @@ function StructTab(props: PropsWithChildren<StructProps>) {
   };
   return (
     <div className={styles.struct}>
+      {(topology?.store?.active || []).length === 0 ? (
+        <div className={styles.cell}>
+          <label>{`组件ID：`}</label>
+          <Input
+            onPressEnter={(e) => {
+              const pen = topology?.findOne(e?.target?.value ?? '');
+              if (pen) {
+                topology?.active([pen]);
+              } else {
+                message.info('未找到相关组件');
+              }
+            }}
+            style={{ width: '120px' }}
+            placeholder={'按回车键搜索'}
+            size={'small'}
+          />
+        </div>
+      ) : null}
       <Tree treeData={treeList} titleRender={titleNodeRender} />
     </div>
   );
