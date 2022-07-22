@@ -1,39 +1,93 @@
-import React, { forwardRef, useEffect, useImperativeHandle } from 'react';
-import { useTRState } from '#/utils/trHooks';
+import React from 'react';
 import Placeholder from './Placeholder';
-import ReactEcharts from 'echarts-for-react';
 import styles from './index.less';
 import { getOptions } from './helper';
 import { Progress } from 'antd';
 import { randomRgbColor } from '@/pages/PVStatisticsQuery/helper';
+import * as echarts from 'echarts';
 
-const Chart = forwardRef((props, ref) => {
-  const { filterObj = {}, dataList = [] } = props;
-  const [state, setState] = useTRState({
-    loading: false,
-    loaded: false,
-    dataList: [],
-    errorMessage: '',
-    percent: 0,
-    loadCureObj: {},
-    selectLabelObj: {},
-  });
-  const setPercent = (num = 0) => {
-    setState({
+export default class Chart extends React.Component {
+  curveRef = React.createRef();
+  myCurve = null;
+  echartsTime = null;
+  constructor(props) {
+    super(props);
+    this.state = {
+      loading: false,
+      loaded: false,
+      dataList: [],
+      errorMessage: '',
+      percent: 0,
+      loadCureObj: {},
+      selectLabelObj: {},
+    };
+  }
+
+  componentDidMount() {
+    if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
+  }
+
+  componentWillUnmount() {
+    this.myCurve?.dispose();
+    clearTimeout(this.echartsTime);
+    this.echartsTime = null;
+  }
+
+  // 进度条
+  setPercent = (num = 0) => {
+    this.setState({
       percent: num,
     });
   };
 
-  useImperativeHandle(ref, () => {
-    return {
-      setLoading,
-      setPercent,
-    };
-  });
+  // loading
+  setLoading = async (bool, msg = '', list = []) => {
+    if (list?.length) this.setDataList(list);
+    this.setState({
+      loading: bool,
+      errorMessage: msg,
+    });
+  };
 
-  useEffect(() => {
-    if (!dataList?.length) return;
-    const labelObj = {},
+  // 自定义echarts的legend
+  loadCureTabsClick = (text = '') => {
+    const { selectLabelObj, loadCureObj } = this.state;
+    const newSelectLabelObj = { ...selectLabelObj };
+    if (newSelectLabelObj[text]) {
+      delete newSelectLabelObj[text];
+    } else {
+      newSelectLabelObj[text] = { ...loadCureObj[text] };
+    }
+    this.setState(
+      {
+        selectLabelObj: newSelectLabelObj,
+      },
+      () => {
+        this.initEcharts(true);
+      },
+    );
+  };
+
+  initEcharts = (bool = false) => {
+    const { dataList, selectLabelObj } = this.state;
+    const { filterObj } = this.props;
+    if (!bool) {
+      this.myCurve = echarts.init(this.curveRef.current);
+      let option = getOptions(dataList, filterObj, selectLabelObj);
+      this.myCurve.setOption(option);
+    } else {
+      let series = getOptions(dataList, filterObj, selectLabelObj)?.series || [],
+        seriesData = [];
+      series?.forEach((s) => {
+        seriesData.push({ data: !selectLabelObj[s?.name] ? [] : s?.data || [] });
+      });
+      this.myCurve.setOption({ series: seriesData });
+    }
+  };
+
+  setDataList(dataList) {
+    const { filterObj = {} } = this.props,
+      labelObj = {},
       selectLabelObj = {};
     dataList?.forEach((d) => {
       const timeName = `${d?.assetNum}${d?.label}`,
@@ -50,69 +104,65 @@ const Chart = forwardRef((props, ref) => {
         color: randomRgbColor(),
       };
     });
-    setState({
-      dataList,
-      loadCureObj: labelObj,
-      selectLabelObj,
-    });
-  }, [dataList]);
-
-  const setLoading = async (bool, msg = '') => {
-    setState({
-      loading: bool,
-      errorMessage: msg,
-    });
-  };
-
-  const loadCureTabsClick = (text = '') => {
-    const newSelectLabelObj = { ...state.selectLabelObj };
-    if (newSelectLabelObj[text]) {
-      delete newSelectLabelObj[text];
-    } else {
-      newSelectLabelObj[text] = { ...state.loadCureObj[text] };
-    }
-    setState({
-      selectLabelObj: newSelectLabelObj,
-    });
-  };
-
-  if (state.loading)
-    return (
-      <div className={styles.loadingcon}>
-        <Progress width={78} type="circle" strokeColor="#18A0FB" percent={state.percent} />
-        <span>数据加载中，预计等待1分钟...</span>
-      </div>
+    this.setState(
+      {
+        dataList,
+        loadCureObj: labelObj,
+        selectLabelObj,
+      },
+      () => {
+        this.echartsTime = setTimeout(() => {
+          if (this.curveRef?.current) this.initEcharts();
+        }, 200);
+      },
     );
-  if (!state?.dataList?.length) return <Placeholder />;
-  return (
-    <div className={styles.chart}>
-      <div className={styles.echartsCon}>
-        <ReactEcharts
-          key={Date.now()}
-          className={styles.reactEcharts}
-          option={getOptions(state.dataList, filterObj, state.selectLabelObj)}
-        />
-        <div className={styles.label}>
-          {Object.keys(state.loadCureObj || {})?.map((l) => {
-            return (
-              <div
-                className={`${styles.label_slide} ${
-                  !state.selectLabelObj[l] ? styles.label_slideOpc : ''
-                }`}
-                key={l}
-                onClick={() => loadCureTabsClick(l)}
-              >
-                <span
-                  className={styles.label_slide_icon}
-                  style={{ borderColor: state.loadCureObj[l]?.color || '' }}
-                />
-                <span>{l}</span>
-              </div>
-            );
-          })}
+  }
+
+  render() {
+    const { loading, dataList, selectLabelObj, loadCureObj, percent } = this.state;
+    if (loading)
+      return (
+        <div className={styles.loadingcon}>
+          <Progress width={78} type="circle" strokeColor="#18A0FB" percent={percent} />
+          <span>数据加载中，预计等待1分钟...</span>
+        </div>
+      );
+    if (!dataList?.length) return <Placeholder />;
+    return (
+      <div className={styles.chart}>
+        <div className={styles.echartsCon}>
+          <div ref={this.curveRef} className={styles.reactEcharts} />
+          <div className={styles.label}>
+            {Object.keys(loadCureObj || {})?.map((l) => {
+              return (
+                <div
+                  className={`${styles.label_slide} ${
+                    !selectLabelObj[l] ? styles.label_slideOpc : ''
+                  }`}
+                  key={l}
+                  onClick={this.loadCureTabsClick.bind(this, l)}
+                >
+                  <div className={styles.label_slide_icon}>
+                    <span
+                      className={styles.lsi_line}
+                      style={{ background: loadCureObj[l]?.color || '' }}
+                    />
+                    <span
+                      className={styles.lsi_cen}
+                      style={{ borderColor: loadCureObj[l]?.color || '' }}
+                    />
+                    <span
+                      className={styles.lsi_line}
+                      style={{ background: loadCureObj[l]?.color || '' }}
+                    />
+                  </div>
+                  <span>{l}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
-  );
-});
-export default Chart;
+    );
+  }
+}

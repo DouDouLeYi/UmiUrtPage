@@ -120,7 +120,6 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
     }
   });
   Object.keys(obj || {})?.forEach((o) => {
-    if (!loadCureTabs[o]) return;
     series.push({
       ...seriesSlideOptions,
       data: Object.values(obj[o] || {}),

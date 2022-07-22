@@ -160,7 +160,6 @@ function PVStatisticsQuery(props) {
     mqttCentre.connect();
     return () => {
       clearCache();
-      mqttCentre.destory();
     };
   }, []);
   const onFetchConfigData = async () => {
@@ -189,8 +188,8 @@ function PVStatisticsQuery(props) {
     PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
     if (dataList?.length === dataListCount) {
       PVPanelRef?.current?.setDataList(dataList);
-      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '');
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
+      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '', dataList);
     }
   };
 
@@ -222,6 +221,8 @@ function PVStatisticsQuery(props) {
     dataList = [];
     dataListCount = 0;
 
+    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(0);
+    PVPanelRef?.current?.ListRef?.current?.setPercent?.(0);
     PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(true);
     PVPanelRef?.current?.ListRef?.current?.setLoading?.(true);
 
