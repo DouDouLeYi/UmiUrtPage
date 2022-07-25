@@ -33,6 +33,10 @@ export const checkCountMessage = (obj = {}, filterObj = {}, sourceTag) => {
       ? (obj?.deviceFilter?.[sourceTag]?.selectedKeys?.length || 1) *
         (obj?.deviceFilter?.[sourceTag]?.selectedPointKeys?.length || 1)
       : obj?.deviceFilter?.[sourceTag]?.selectedKeys?.length;
+  if (diffTime > moment().daysInMonth()) {
+    message.info('已超出查询时间范围，请重新选择');
+    isTrue = true;
+  }
   if (diffTime < 7) {
     if (counts > 10) {
       message.info('已超出查询范围内最大的可查询测点数量，请重新选择');

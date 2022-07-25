@@ -3,7 +3,6 @@ import Placeholder from './Placeholder';
 import styles from './index.less';
 import { getOptions } from './helper';
 import { Progress } from 'antd';
-import { randomRgbColor } from '@/pages/PVStatisticsQuery/helper';
 import * as echarts from 'echarts';
 
 export default class Chart extends React.Component {
@@ -90,7 +89,19 @@ export default class Chart extends React.Component {
     const { filterObj = {} } = this.props,
       labelObj = {},
       selectLabelObj = {};
-    dataList?.forEach((d) => {
+    const COLOR_MODAL = [
+      '#5b8ff9',
+      '#67DCAB',
+      '#64779B',
+      '#F5BE15',
+      '#E86452',
+      '#76D4F9',
+      '#9562BF',
+      '#F4903D',
+      '#078588',
+      '#EE8CB7',
+    ];
+    dataList?.forEach((d, ind) => {
       const timeName = `${d?.assetNum}${d?.label}`,
         filterSlide = Object.values(filterObj?.deviceFilter || {})[0],
         titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
@@ -98,11 +109,11 @@ export default class Chart extends React.Component {
         }`;
       labelObj[titleName] = {
         key: timeName,
-        color: randomRgbColor(),
+        color: COLOR_MODAL[ind],
       };
       selectLabelObj[titleName] = {
         key: timeName,
-        color: randomRgbColor(),
+        color: COLOR_MODAL[ind],
       };
     });
     this.setState(
