@@ -14,11 +14,32 @@
   overflow: hidden;
   &_search {
     margin: 10px 10px;
+    :global {
+      .ant-input-affix-wrapper {
+        border-color: #4e5154 !important;
+        border-radius: 5px 0 0 5px !important;
+      }
+      .ant-btn {
+        background: rgb(34, 38, 41) !important;
+        border-color: #4e5154 !important;
+        border-left: none !important;
+        border-radius: 0 5px 5px 0 !important;
+      }
+    }
   }
   &_content {
     flex: 1;
     box-sizing: border-box;
     overflow: auto;
+    :global {
+      .ant-tree-title,
+      .ant-checkbox {
+        font-size: 12px !important;
+      }
+      .ant-tree-switcher-noop {
+        width: 6px !important;
+      }
+    }
   }
   &_footer {
     display: flex;

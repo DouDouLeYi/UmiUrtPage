@@ -450,7 +450,7 @@ function TrDatePicker({
         value={[startTime, endTime]}
         onChange={onTimeChange}
         onCalendarChange={onCalendarChange}
-        format={'YYYY-MM-DD HH:mm:ss'}
+        format={'YYYY.MM.DD HH:mm:ss'}
         allowClear={false}
         showTime
         disabledDate={disabledDate}
