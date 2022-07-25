@@ -170,7 +170,7 @@ export async function deleteTemplate(id) {
 
 // 获取数据
 export async function getTableData(params) {
-  return request('/iotData-common/getHistoryDataPush', {
+  return request('/data-common/getHistoryDataPush', {
     method: 'POST',
     data: params,
   });
