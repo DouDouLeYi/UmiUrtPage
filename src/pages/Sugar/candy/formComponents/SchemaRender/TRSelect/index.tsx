@@ -138,6 +138,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
   };
   const _onGetAssetByThirdclass = async () => {
     const deviceType = props?.otherAttribute?.deviceType ?? '';
+    if (_.isEmpty(deviceType)) {
+      return;
+    }
     const params = {
       //@ts-ignore
       farm_num: history?.location?.state?.deptNum ?? '',

@@ -24,6 +24,8 @@ export interface AssemblyItemDataProps {
 }
 
 export interface AssemblyItemProps {
+  isUnit?: boolean;
+  isTekstkesto?: boolean;
   isLedger: boolean;
   sid: any; // 拖拽图元时候生产的固定id
   pens: any;

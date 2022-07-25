@@ -16,9 +16,12 @@ import emitter from '#/utils/events';
 import message from '#/components/Message';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
 
 interface TrPen extends Pen {
   isUnit?: boolean;
+  isTekstkesto?: boolean;
+  activeTab?: boolean;
   disabled?: boolean;
   data?: any;
   cType?: string;
@@ -32,6 +35,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
   const [tagsValue, setTagValue] = React.useState<any>('');
   const [__, setReFresh] = React.useState(1);
+
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -64,16 +68,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
         pens: [activePen],
         callBackFn: unitCallBack,
       });
-      // props.config.getTopology()?.setValue({
-      //   id: activePen.id,
-      //   // @ts-ignore
-      //   data: { ...activePen.data, ...res.data.device_information[0], ...res.data.IOT_asocio[0] },
-      //   //  @ts-ignore
-      // });
-      // props.config.onForceUpdate();
-      // setReFresh((v) => v + 1);
       return;
     }
+    let res: any = {};
+
     let title = activePen?.name;
     if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
       title = '组件';
@@ -83,17 +81,29 @@ export default function (props: PropsWithChildren<PanelProps>) {
     ) {
       title = '组件';
     }
-    const res: any = await modalRender.show({
-      column: activePen?.attributeList ?? [],
-      initialValue: activePen.data ?? {},
-      staticParams: activePen?.staticParams ?? {},
-      otherParams: {
-        title: title,
-        isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
-          props.config?.operationType ?? '',
-        ),
-      },
-    });
+    if (activePen?.isTekstkesto) {
+      // @ts-ignore
+      res = modalRender.show({
+        column: tekstkestoLayout(),
+        initialValue: activePen.data ?? {},
+        otherParams: {
+          title: '文本框',
+          isTitleNode: true,
+        },
+      });
+    } else {
+      res = await modalRender.show({
+        column: activePen?.attributeList ?? [],
+        initialValue: activePen.data ?? {},
+        staticParams: activePen?.staticParams ?? {},
+        otherParams: {
+          title: title,
+          isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+            props.config?.operationType ?? '',
+          ),
+        },
+      });
+    }
     // @ts-ignore
     if (res.index === 1) {
       if (activePen.id === 'main-select') {
@@ -101,17 +111,9 @@ export default function (props: PropsWithChildren<PanelProps>) {
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
       let text = activePen?.text ?? '';
-      if (activePen?.staticParams?.markerText) {
-        const leftText =
-          res.data?.[
-            activePen?.staticParams?.markerText?.valueObj?.[
-              res.data?.[activePen.staticParams?.markerText?.label ?? ''] ?? ''
-            ].label ?? ''
-          ] ?? activePen.text;
-        const rightText =
-          res.data?.[activePen.staticParams?.markerText?.rightLbel?.label] ??
-          res.data?.[activePen.staticParams?.markerText?.rightLbel?.clabel] ??
-          '';
+      if (activePen?.isTekstkesto) {
+        const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
+        const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
         text = rightText ? `${leftText} - ${rightText}` : leftText;
       }
       props.config.getTopology()?.setValue({
@@ -193,7 +195,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];
-    if (attributeList.length > 0 || (activePen.isUnit ?? false)) {
+    if (attributeList.length > 0 || (activePen.activeTab ?? false)) {
       return (
         <div style={{ marginRight: '18px', marginLeft: '5px' }}>
           <div className={styles.data_button}>
@@ -207,10 +209,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
             formData={activePen.data}
             formContext={'preview'}
           />
-          {activePen?.isUnit ? (
+          {activePen?.activeTab ? (
             <Input.TextArea
               id={'use-click-away-button'}
-              disabled={activePen.isUnit ?? false}
+              disabled={activePen.activeTab ?? false}
               className={styles.textarea}
               value={dataStr}
               onChange={(event) => {

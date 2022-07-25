@@ -55,16 +55,21 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     }
   };
   const onCancelModalRender = () => {
-    onCancel();
+    onCancel(true);
   };
-  const onCancel = async () => {
-    const res =
-      NODE_ENV === 'development'
-        ? { index: 1 }
-        : await alert.show('当前工作将不被保存，继续执行此操作？');
-    if (res?.index === 1) {
+  const onCancel = async (isCloseDirectly = false) => {
+    if (isCloseDirectly) {
       setVisible(false);
       props.onPress && props.onPress({ index: 0 });
+    } else {
+      const res =
+        NODE_ENV === 'development'
+          ? { index: 1 }
+          : await alert.show('当前工作将不被保存，继续执行此操作？');
+      if (res?.index === 1) {
+        setVisible(false);
+        props.onPress && props.onPress({ index: 0 });
+      }
     }
   };
   const onOk = async () => {
@@ -118,7 +123,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       centered={true}
       maskClosable={false}
       visible={visible}
-      onCancel={onCancel}
+      onCancel={() => onCancel()}
       onOk={onOk}
       okText="确定"
       cancelText="取消"
@@ -128,7 +133,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       footer={
         isFooter
           ? [
-              <Button key="back" onClick={onCancel}>
+              <Button key="back" onClick={() => onCancel()}>
                 取消
               </Button>,
               <Button key="submit" type="primary" onClick={onOk}>

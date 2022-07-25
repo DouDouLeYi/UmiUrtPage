@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-25 11:02:15
+ * @Last Modified time: 2022-07-25 17:58:02
  */
 
 import _ from 'lodash';
@@ -31,6 +31,7 @@ export const saveAssetNumsData = async (pens) => {
     const newAssetNums = pens.reduce((pre, pen) => {
       if (
         pen?.name !== 'processCircle' &&
+        pen?.data?.isLedger &&
         pen?.data?.assetnum &&
         !_.includes(chDataKes, pen?.data?.assetnum)
       ) {
@@ -55,15 +56,20 @@ export const saveAssetNumsData = async (pens) => {
  * @param pens
  */
 export const newAddLedger = async (pens) => {
-  console.log(pens, '新增未关联设备的台账');
   return new Promise(async (resolve) => {
     const newLedger = _.cloneDeep(pens).filter(
-      (pen) => pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle',
+      (pen) =>
+        pen.isUnit && pen?.data?.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle',
     );
     const notLedgerPens = _.cloneDeep(pens).filter(
-      (pen) => !(pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle'),
+      (pen) =>
+        !(
+          pen.isUnit &&
+          pen?.data?.isLedger &&
+          !pen?.data?.assetnum &&
+          pen.name !== 'processCircle'
+        ),
     );
-    console.log(newLedger, 'newLedger');
     if (_.isEmpty(newLedger))
       return resolve({ statusCode: HttpCode.SUCCESS, pens: _.cloneDeep(pens) });
     const params = {
@@ -98,7 +104,6 @@ export const newAddLedger = async (pens) => {
  * @returns
  */
 export const onAssociatedLedger = (pens) => {
-  console.log(pens, '开始赋值');
   const textPens = _.filter(pens, (v) => v?.isTekstkesto && v.data.device === 2); // 关联台账的文本框
   const nodTxtPens = _.filter(pens, (v) => !(v?.isTekstkesto && v.data.device === 2));
   try {
@@ -118,18 +123,14 @@ export const onAssociatedLedger = (pens) => {
           if (!_.isEmpty(textPen)) {
             textPen = textPen.map((pen) => {
               pen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
-              let text = pen.text;
-              const leftText =
-                pen.data?.[
-                  pen?.markerText?.valueObj?.[pen.data?.[pen?.markerText?.label ?? ''] ?? '']
-                    .label ?? ''
-                ] ?? pen?.data.text;
-              const rightText =
-                pen.data?.[pen?.markerText?.rightLbel.label] ??
-                pen.data?.[pen?.markerText?.rightLbel.clabel] ??
-                '';
-              text = rightText ? `${leftText} - ${rightText}` : leftText;
-              pen.text = text;
+              if (pen?.isTekstkesto) {
+                let text = pen.text;
+                const leftText =
+                  pen?.data?.device === 1 ? pen?.data?.deviceName : pen?.data?.linkedDevice;
+                const rightText = pen?.data?.rightText ?? pen?.data?.ledgerField_desc ?? '';
+                text = rightText ? `${leftText} - ${rightText}` : leftText;
+                pen.text = text;
+              }
               return pen;
             });
           }

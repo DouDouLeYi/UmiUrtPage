@@ -462,7 +462,7 @@ const resolveCandyDrop = async (
     const { width = 100, height = 100 } = item.data.rect;
     // @ts-ignore
     const { attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
-    let obj = {};
+    let obj: any = {};
     if (attributeList.length > 0) {
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
@@ -480,17 +480,9 @@ const resolveCandyDrop = async (
       obj = { ...(res?.data || {}) };
     }
     let text = item.data.text;
-    if (item?.data?.staticParams?.markerText) {
-      const leftText =
-        obj?.[
-          item.data?.staticParams?.markerText?.valueObj?.[
-            obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
-          ].label ?? ''
-        ] ?? item?.data.text;
-      const rightText =
-        obj?.[item?.data?.staticParams?.markerText?.rightLbel?.label] ??
-        obj?.[item?.data?.staticParams?.markerText?.rightLbel?.clabel] ??
-        '';
+    if (item?.data?.isTekstkesto) {
+      const leftText = obj?.device === 1 ? obj?.deviceName : obj?.linkedDevice;
+      const rightText = obj?.rightText ?? obj?.ledgerField_desc ?? '';
       text = rightText ? `${leftText} - ${rightText}` : leftText;
     }
     if (['UNIT'].includes(config?.operationType ?? '')) {
@@ -546,6 +538,7 @@ const resolveUnitDrop = async (
       return {
         ...item,
         isUnit: true,
+        activeTab: true,
         data: {
           ...item.data,
           ...(res.data?.device_information?.[index] ?? {}),
@@ -560,13 +553,15 @@ const resolveUnitDrop = async (
 const unitCallBack = async (props) => {
   const dragUnitPens =
     props?.model?.unitPens?.map((item, index) => {
+      let _pen = deepClone(item);
       // @ts-ignore
-      delete item.attributeList;
+      _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
       return {
-        ...item,
+        ..._pen,
         isUnit: true,
+        activeTab: true,
         data: {
-          ...item.data,
+          ..._pen.data,
           ...(props.data?.device_information?.[index] ?? {}),
           ...(props.data?.IOT_asocio?.[index] ?? {}),
         },
@@ -581,7 +576,7 @@ const unitCallBack = async (props) => {
     //@ts-ignore
     _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
   } else {
-    message.error(res.message ?? '请求错误');
+    message.error(res?.message ?? '请求错误');
   }
 };
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
@@ -601,9 +596,18 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
   const newPen = movePens.map((o) => {
-    if (!o?.isLedger) delete o.id;
+    let _o = deepClone(o);
+    if (!_o?.isLedger) _o = _.omit(o, ['id']);
+    if (['DIAGRAM'].includes(config?.operationType)) {
+      //@ts-ignore
+      _o = _.omit(_o, ['attributeList', 'markerText', 'staticParams']);
+      if (_o?.isUnit) {
+        //@ts-ignore
+        _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
+      }
+    }
     return {
-      ...o,
+      ..._o,
       width: o.width * config.currentScale,
       height: o.height * config.currentScale,
       x: o.x - xOffset + (o.x - minX) * (config.currentScale - 1),
@@ -622,7 +626,6 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
 const onLedgerText = async (pens) => {
   return new Promise(async (resolve) => {
     let res: any = {};
-    // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
     res = await saveAssetNumsData(pens);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
@@ -631,14 +634,13 @@ const onLedgerText = async (pens) => {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    try {
-      // 赋值前把 进度条放进去（进度条data数据才完整）
-      res = onAssociatedLedger(_onCircleItem(res.pens));
-      config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
-    } finally {
-      return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+    // 赋值前把 进度条放进去（进度条data数据才完整）
+    res = onAssociatedLedger(_onCircleItem(res.pens));
+    config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
     }
+    return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
   });
 };
 
