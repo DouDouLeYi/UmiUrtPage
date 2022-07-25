@@ -20,6 +20,7 @@ import BaseComponent from '../BaseComponent';
 import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import { InputNumberComp as TRInputNumber } from '../TRInputNumber';
 
 import TRInput from './components/TRInput';
 
@@ -261,8 +262,15 @@ const TRTable = (props: PropsType) => {
     const { type, name = '' } = column;
     switch (type) {
       case 'color':
-        // @ts-ignore
-        return <TRColor size="small" placeholder={`请选择${name}`} {...column} />;
+        return (
+          // @ts-ignore
+          <TRColor
+            size="small"
+            placeholder={`请选择${name}`}
+            {...column}
+            formContext={formContext}
+          />
+        );
       case 'select':
         return (
           // @ts-ignore
@@ -278,12 +286,17 @@ const TRTable = (props: PropsType) => {
       case 'text':
         // @ts-ignore
         return <TRText size="small" {...column} />;
+      case 'inputNumber':
+        // @ts-ignore
+        return <TRInputNumber size="small" {...column} />;
       case 'img':
         // @ts-ignore
         return <TRImg size="small" {...column} />;
       case 'treeSelect':
-        // @ts-ignore
-        return <TRTreeSelect size="small" {...column} />;
+        return (
+          // @ts-ignore
+          <TRTreeSelect size="small" {...column} formContext={formContext} />
+        );
       case 'button':
         const obj = Object.assign({}, column, {
           penData: dataList[key],
@@ -369,13 +382,22 @@ const TRTable = (props: PropsType) => {
         </div>
       );
     }
-    return (
-      <Form.Item shouldUpdate>
-        {({ getFieldValue }) => {
-          return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
-        }}
-      </Form.Item>
-    );
+    switch (column.type) {
+      case 'treeSelect':
+        return (
+          <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
+            {_renderComp(column, record.row.key, field)}
+          </Form.Item>
+        );
+      default:
+        return (
+          <Form.Item shouldUpdate>
+            {({ getFieldValue }) => {
+              return <div>{getFieldValue([props.id, rowIndex, column.code]) ?? '-'}</div>;
+            }}
+          </Form.Item>
+        );
+    }
   };
 
   const addItem = () => {
@@ -440,7 +462,6 @@ const TRTable = (props: PropsType) => {
                       Cell: (record: PropsWithChildren<RecordType>) => {
                         return (
                           <td {...(record?.tdProps || {})}>
-                            {' '}
                             {onRenderComponent(record, fields, opts)}
                           </td>
                         );
