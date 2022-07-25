@@ -144,25 +144,36 @@ export default function (props: PropsWithChildren<PanelProps>) {
       ];
     }, []);
     const movePens = [...dragUnitPens];
-    pLoading.show('请求中...');
-    const res: any = await onLedgerText(movePens);
-    pLoading.dismiss();
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      emitter.emit('onCancelModalRender');
-      //@ts-ignore
-      for (const pen of res?.pens ?? []) {
-        props.config.getTopology()?.setValue({
-          id: pen.id,
-          data: {
-            ...pen.data,
-          },
-        });
-      }
-      props.config.onForceUpdate();
-      setReFresh((v) => v + 1);
-    } else {
-      message.error(res.message ?? '请求错误');
+    emitter.emit('onCancelModalRender');
+    for (const pen of movePens) {
+      props.config.getTopology()?.setValue({
+        id: pen.id,
+        data: {
+          ...pen.data,
+        },
+      });
     }
+    props.config.onForceUpdate();
+    setReFresh((v) => v + 1);
+    // pLoading.show('请求中...');
+    // const res: any = await onLedgerText(movePens);
+    // pLoading.dismiss();
+    // if (res?.statusCode === HttpCode.SUCCESS) {
+    //   emitter.emit('onCancelModalRender');
+    //   //@ts-ignore
+    //   for (const pen of res?.pens ?? []) {
+    //     props.config.getTopology()?.setValue({
+    //       id: pen.id,
+    //       data: {
+    //         ...pen.data,
+    //       },
+    //     });
+    //   }
+    //   props.config.onForceUpdate();
+    //   setReFresh((v) => v + 1);
+    // } else {
+    //   message.error(res.message ?? '请求错误');
+    // }
   };
   /**
    * 台账相关的查详情、新增操作、绑定数据
