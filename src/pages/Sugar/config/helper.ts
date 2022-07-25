@@ -3,7 +3,7 @@
  * @Author: zhangzhihao
  * @Date: 2022-07-20 14:01:21
  * @Last Modified by: zhangzhihao
- * @Last Modified time: 2022-07-22 09:42:03
+ * @Last Modified time: 2022-07-25 11:02:15
  */
 
 import _ from 'lodash';
@@ -27,17 +27,17 @@ export const clearCacheData = () => {
  */
 export const saveAssetNumsData = async (pens) => {
   return new Promise(async (resolve) => {
-    const newAssetNums = [];
-    const chDataKes = Object.keys(assetNumsCacheData) ?? [];
-    pens.forEach((pen) => {
+    const chDataKes = Object.keys(assetNumsCacheData ?? {}) ?? [];
+    const newAssetNums = pens.reduce((pre, pen) => {
       if (
-        pen?.name === 'processCircle' &&
+        pen?.name !== 'processCircle' &&
         pen?.data?.assetnum &&
-        !chDataKes.includes(pen?.data?.assetnum)
+        !_.includes(chDataKes, pen?.data?.assetnum)
       ) {
-        newAssetNums.push(pen.data.assetnum);
+        return [...pre, pen.data.assetnum];
       }
-    });
+      return pre;
+    }, []);
     if (_.isEmpty(newAssetNums)) return resolve({ statusCode: HttpCode.SUCCESS });
     const res = await queryListAssetPercentage({ assetNums: newAssetNums });
     if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
@@ -55,14 +55,17 @@ export const saveAssetNumsData = async (pens) => {
  * @param pens
  */
 export const newAddLedger = async (pens) => {
+  console.log(pens, '新增未关联设备的台账');
   return new Promise(async (resolve) => {
-    const newLedger = pens.filter(
+    const newLedger = _.cloneDeep(pens).filter(
       (pen) => pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle',
     );
-    const penLedger = pens.filter(
+    const notLedgerPens = _.cloneDeep(pens).filter(
       (pen) => !(pen.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle'),
     );
-    if (_.isEmpty(newLedger)) return resolve({ statusCode: HttpCode.SUCCESS });
+    console.log(newLedger, 'newLedger');
+    if (_.isEmpty(newLedger))
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: _.cloneDeep(pens) });
     const params = {
       tableId: 15,
       dataList: newLedger.map((item) => {
@@ -77,59 +80,67 @@ export const newAddLedger = async (pens) => {
     };
     const formData = new window.FormData();
     formData.append('body', new Blob([JSON.stringify(params)], { type: 'application/json' }));
-    const res = await eamLedgerCu(formData);
+    let res = await eamLedgerCu(formData);
     if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
     const { data } = res;
+    // 给pens 赋值新增的 assetNums
     newLedger.forEach((item, index) => {
-      item.data.assetnum = data[index] ?? '';
+      item.data.assetnum = data?.[index] ?? '';
+      item.data.description = item?.data?.deviceName ?? '';
     });
-    let obj = {};
-    data.forEach((item) => {
-      obj = { ...obj, [item]: {} };
-    });
-    setAssetNumsData(obj);
-    return resolve({ statusCode: HttpCode.SUCCESS, data: [...newLedger, ...penLedger] });
+    return resolve({ statusCode: HttpCode.SUCCESS, pens: [...newLedger, ...notLedgerPens] });
+    // 新增成功后重新请求详情
   });
 };
-// 赋值pens
+/**
+ * 给pens赋值
+ * @param pens
+ * @returns
+ */
 export const onAssociatedLedger = (pens) => {
+  console.log(pens, '开始赋值');
   const textPens = _.filter(pens, (v) => v?.isTekstkesto && v.data.device === 2); // 关联台账的文本框
   const nodTxtPens = _.filter(pens, (v) => !(v?.isTekstkesto && v.data.device === 2));
-  return _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
-    // 找到建立台站的组件 的数据
-    if (acc?.name === 'processCircle') {
-      const dataItem =
-        assetNumsCacheData?.[
-          Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
-        ] ?? {};
-      const accItem = _.cloneDeep(acc);
-      accItem.data.value = dataItem?.percentage ?? 0; // 设置进度
-      pre.push(accItem);
-      const ledgerPen = nodTxtPens.find((v) => v.id === accItem.data.did);
-      if (ledgerPen) {
-        let textPen = _.filter(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
-        if (!_.isEmpty(textPen)) {
-          textPen = textPen.map((pen) => {
-            pen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
-            let text = pen.text;
-            const leftText =
-              pen.data?.[
-                pen?.markerText?.valueObj?.[pen.data?.[pen?.markerText?.label ?? ''] ?? ''].label ??
-                  ''
-              ] ?? pen?.data.text;
-            const rightText =
-              pen.data?.[pen?.markerText?.rightLbel.label] ??
-              pen.data?.[pen?.markerText?.rightLbel.clabel] ??
-              '';
-            text = rightText ? `${leftText} - ${rightText}` : leftText;
-            pen.text = text;
-            return pen;
-          });
+  try {
+    const deepPens = _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
+      // 找到建立台站的组件 的数据
+      if (acc?.name === 'processCircle') {
+        const dataItem =
+          assetNumsCacheData?.[
+            Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
+          ] ?? {};
+        const accItem = _.cloneDeep(acc);
+        accItem.data.value = dataItem?.percentage ?? 0; // 设置进度
+        pre.push(accItem);
+        const ledgerPen = nodTxtPens.find((v) => v.id === accItem.data.did);
+        if (ledgerPen) {
+          let textPen = _.filter(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
+          if (!_.isEmpty(textPen)) {
+            textPen = textPen.map((pen) => {
+              pen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
+              let text = pen.text;
+              const leftText =
+                pen.data?.[
+                  pen?.markerText?.valueObj?.[pen.data?.[pen?.markerText?.label ?? ''] ?? '']
+                    .label ?? ''
+                ] ?? pen?.data.text;
+              const rightText =
+                pen.data?.[pen?.markerText?.rightLbel.label] ??
+                pen.data?.[pen?.markerText?.rightLbel.clabel] ??
+                '';
+              text = rightText ? `${leftText} - ${rightText}` : leftText;
+              pen.text = text;
+              return pen;
+            });
+          }
+          pre.push(...(textPen ?? []));
         }
-        pre.push(...(textPen ?? []));
+        return pre;
       }
-      return pre;
-    }
-    return [...pre, acc];
-  }, []);
+      return [...pre, acc];
+    }, []);
+    return { pens: deepPens, statusCode: HttpCode.SUCCESS };
+  } catch (error) {
+    return { statusCode: HttpCode.SYS_1001, message: '赋值错误' };
+  }
 };

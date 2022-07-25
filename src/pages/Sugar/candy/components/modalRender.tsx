@@ -9,6 +9,7 @@ import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
 import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
 import message from '#/components/Message';
+import _ from 'lodash';
 
 const { NODE_ENV } = process.env;
 
@@ -20,6 +21,7 @@ interface ModalRenderProps {
   onPress?: (params: any) => void;
   modalWidth?: number | string;
   otherParams?: Record<string, any>;
+  callBackFn?: Function;
 }
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
@@ -34,9 +36,11 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   useEffect(() => {
     emitter.addListener('setOkButtonProps', hanldeOkButtonProps);
     emitter.addListener('callBackOk', handleCallBackOk);
+    emitter.addListener('onCancelModalRender', onCancelModalRender);
     return () => {
       emitter.removeListener('setOkButtonProps', hanldeOkButtonProps);
       emitter.removeListener('callBackOk', hanldeOkButtonProps);
+      emitter.removeListener('onCancelModalRender', onCancelModalRender);
     };
   }, []);
   const hanldeOkButtonProps = (obj: React.SetStateAction<{}>, emitId: any) => {
@@ -49,6 +53,9 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       setVisible(false);
       props.onPress && props.onPress({ index: 1, data });
     }
+  };
+  const onCancelModalRender = () => {
+    onCancel();
   };
   const onCancel = async () => {
     const res =
@@ -72,8 +79,25 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       }
       throw error;
     }
-    setVisible(false);
-    props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+    if (props?.callBackFn) {
+      props.callBackFn({
+        data: getFormData(),
+        other: getOtherFormData(),
+        model: {
+          ..._.omit(props, [
+            'staticParams',
+            'otherParams',
+            'onPress',
+            'initialValue',
+            'column',
+            'callBackFn',
+          ]),
+        },
+      });
+    } else {
+      setVisible(false);
+      props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+    }
   };
   const titleNode = () => {
     const { title = '', isTitleNode = false } = props?.otherParams ?? {};

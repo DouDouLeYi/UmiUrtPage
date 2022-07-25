@@ -10,6 +10,12 @@ import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { _onDragUnit } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { HttpCode } from '#/utils/contacts';
+import pLoading from '#/components/PLoading';
+import emitter from '#/utils/events';
+import message from '#/components/Message';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 interface TrPen extends Pen {
   isUnit?: boolean;
@@ -51,15 +57,21 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const onDataClick = async () => {
     if (activePen?.isUnit) {
       // @ts-ignore
-      const res: any = await modalRender.show(_onDragUnit([activePen]));
-      props.config.getTopology()?.setValue({
-        id: activePen.id,
+      modalRender.show({
         // @ts-ignore
-        data: { ...activePen.data, ...res.data.device_information[0], ...res.data.IOT_asocio[0] },
-        //  @ts-ignore
+        ..._onDragUnit([activePen]),
+        // @ts-ignore
+        pens: [activePen],
+        callBackFn: unitCallBack,
       });
-      props.config.onForceUpdate();
-      setReFresh((v) => v + 1);
+      // props.config.getTopology()?.setValue({
+      //   id: activePen.id,
+      //   // @ts-ignore
+      //   data: { ...activePen.data, ...res.data.device_information[0], ...res.data.IOT_asocio[0] },
+      //   //  @ts-ignore
+      // });
+      // props.config.onForceUpdate();
+      // setReFresh((v) => v + 1);
       return;
     }
     let title = activePen?.name;
@@ -113,6 +125,71 @@ export default function (props: PropsWithChildren<PanelProps>) {
       setReFresh((v) => v + 1);
     }
   };
+  const unitCallBack = async (modelProps) => {
+    const dragUnitPens = _.cloneDeep(modelProps?.model?.pens ?? [])?.reduce((pre, pen, index) => {
+      const _pen = _.omit(pen, ['attributeList']);
+      return [
+        ...pre,
+        {
+          ..._pen,
+          isUnit: true,
+          data: {
+            ..._pen.data,
+            ...(modelProps.data?.device_information?.[index] ?? {}),
+            ...(modelProps.data?.IOT_asocio?.[index] ?? {}),
+          },
+        },
+      ];
+    }, []);
+    const movePens = [...dragUnitPens];
+    pLoading.show('请求中...');
+    const res: any = await onLedgerText(movePens);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onCancelModalRender');
+      //@ts-ignore
+      for (const pen of res?.pens ?? []) {
+        props.config.getTopology()?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+        });
+      }
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+    } else {
+      message.error(res.message ?? '请求错误');
+    }
+  };
+  /**
+   * 台账相关的查详情、新增操作、绑定数据
+   * @param 需要处理的接线图数组
+   * @returns
+   */
+  const onLedgerText = async (pens) => {
+    return new Promise(async (resolve) => {
+      let res: any = {};
+      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      res = await saveAssetNumsData(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      res = await newAddLedger(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      try {
+        // 赋值前把 进度条放进去（进度条data数据才完整）
+        res = onAssociatedLedger(_updateCircleData(res.pens));
+        // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+        return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+      } finally {
+        return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      }
+    });
+  };
+
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];

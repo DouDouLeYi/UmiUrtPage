@@ -24,9 +24,10 @@ import {
 import { history } from 'umi';
 import message from '#/components/Message';
 import { queryListAssetPercentage } from '@/services/sugar';
-import { HttpCode } from '#/utils/contacts.js';
+import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import emitter from '#/utils/events';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -452,9 +453,9 @@ const resolveCandyDrop = async (
       if (res?.index === 0) return;
       const trPen = deepClone([{ ...pen, data: res.data }]);
       // @ts-ignore
-      movePens([...trPen, ...deepLinePens], x, y);
+      _onMovePens([...trPen, ...deepLinePens], x, y);
     } else {
-      movePens(deepPens, x, y);
+      _onMovePens(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
@@ -523,32 +524,70 @@ const resolveUnitDrop = async (
   const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
   const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
   const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
-  // @ts-ignore
-  const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
-  if (res.index === 0) return;
-  const dragUnitPens = unitPens.map((item, index) => {
-    // @ts-ignore
-    delete item.attributeList;
-    return {
-      ...item,
-      isUnit: true,
-      data: {
-        ...item.data,
-        ...(res.data?.device_information?.[index] ?? {}),
-        ...(res.data?.IOT_asocio?.[index] ?? {}),
-      },
-    };
-  });
-  // @ts-ignore
-  movePens([...dragUnitPens, ...hidePens], x, y);
-};
-async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
-  const canvas = getCanvas();
-  let movePens = deepClone(pens);
   if (['DIAGRAM'].includes(config?.operationType)) {
     //@ts-ignore
-    movePens = deepClone(await onLedgerText(_onCircleItem(onPrefixIds(movePens))));
+    modalRender.show({
+      // @ts-ignore
+      ..._onDragUnit(unitPens),
+      // @ts-ignore
+      unitPens,
+      hidePens,
+      x,
+      y,
+      callBackFn: unitCallBack,
+    });
+  } else {
+    // @ts-ignore
+    const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+    if (res.index === 0) return;
+    const dragUnitPens = unitPens.map((item, index) => {
+      // @ts-ignore
+      delete item.attributeList;
+      return {
+        ...item,
+        isUnit: true,
+        data: {
+          ...item.data,
+          ...(res.data?.device_information?.[index] ?? {}),
+          ...(res.data?.IOT_asocio?.[index] ?? {}),
+        },
+      };
+    });
+    // @ts-ignore
+    _onMovePens([...dragUnitPens, ...hidePens], x, y);
   }
+};
+const unitCallBack = async (props) => {
+  const dragUnitPens =
+    props?.model?.unitPens?.map((item, index) => {
+      // @ts-ignore
+      delete item.attributeList;
+      return {
+        ...item,
+        isUnit: true,
+        data: {
+          ...item.data,
+          ...(props.data?.device_information?.[index] ?? {}),
+          ...(props.data?.IOT_asocio?.[index] ?? {}),
+        },
+      };
+    }) ?? [];
+  const movePens = [...dragUnitPens, ...(props?.model?.hidePens ?? [])];
+  pLoading.show('请求中...');
+  const res: any = await onLedgerText(onPrefixIds(movePens));
+  pLoading.dismiss();
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    emitter.emit('onCancelModalRender');
+    //@ts-ignore
+    _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  } else {
+    message.error(res.message ?? '请求错误');
+  }
+};
+async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
+  const canvas = getCanvas();
+  const movePens = deepClone(pens);
+
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
@@ -575,34 +614,46 @@ async function movePens(pens: AssemblyItemProps[], x: number, y: number) {
   canvas?.addPens(deepClone(newPen));
 }
 
-const onLedgerText = async (newPen) => {
-  let res: any = {};
-  pLoading.show('请求中...');
-  res = await saveAssetNumsData(newPen);
-  if (res?.statusCode !== HttpCode.SUCCESS) {
-    pLoading.dismiss();
-    return message.error(res.message || '请求详情错误');
-  }
-  res = await newAddLedger(newPen);
-  if (res?.statusCode !== HttpCode.SUCCESS) {
-    pLoading.dismiss();
-    return message.error(res.message || '请求详情错误');
-  }
-  config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-  try {
-    return onAssociatedLedger(newPen);
-  } finally {
-    pLoading.dismiss();
-  }
+/**
+ * 台账相关的查详情、新增操作、绑定数据
+ * @param 需要处理的接线图数组
+ * @returns
+ */
+const onLedgerText = async (pens) => {
+  return new Promise(async (resolve) => {
+    let res: any = {};
+    // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+    res = await saveAssetNumsData(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    res = await newAddLedger(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    try {
+      // 赋值前把 进度条放进去（进度条data数据才完整）
+      res = onAssociatedLedger(_onCircleItem(res.pens));
+      config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+    } finally {
+      return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+    }
+  });
 };
 
+/**
+ * 给 所有data的id添加一个 前缀(除了did)
+ * @param pens
+ * @returns
+ */
 const onPrefixIds = (pens) => {
   const uid = _.random(0, 1000);
   const prefixIds = ['pid', 'sid', 'relId', 'rid'];
   return pens.map((v) => {
-    const arr = _.intersection(Object.keys(v.data), prefixIds);
+    const arr = _.intersection(Object.keys(v?.data ?? {}), prefixIds);
     let obj = {};
-    arr.forEach((b) => {
+    arr?.forEach((b) => {
       obj = { ...obj, [b]: `${uid}-${v.data[b]}` };
     });
     v.data = { ...v.data, ...obj };

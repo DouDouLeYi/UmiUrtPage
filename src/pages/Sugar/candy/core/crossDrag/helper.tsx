@@ -436,8 +436,8 @@ const drapunitTabs = (pens = []) => [
                   value: 'description',
                 },
                 {
-                  label: 'location',
-                  value: 'location',
+                  label: 'assetnum',
+                  value: 'assetnum',
                 },
               ],
             },
@@ -528,16 +528,6 @@ const drapunitTabs = (pens = []) => [
               width: 100,
             },
             {
-              id: 'location',
-              code: 'location',
-              type: 'input',
-              name: '操作',
-              label: '操作',
-              otherAttribute: {
-                hidden: true,
-              },
-            },
-            {
               id: 'assetnum',
               code: 'assetnum',
               type: 'input',
@@ -571,7 +561,7 @@ const drapunitTabs = (pens = []) => [
                 modalProps: {
                   modal: selectLocation,
                   emitId: 'drap-unit-18746',
-                  assignKeys: ['location', 'description'],
+                  assignKeys: ['assetnum', 'description'],
                 },
                 rightButton: {
                   showValue: true,
@@ -694,19 +684,9 @@ export const selectLocation = {
       defaultValue: true,
     },
     {
-      type: 'input',
-      label: '关联设备编号',
-      id: 'assetnum',
-      span: 24,
-      otherAttribute: {
-        hidden: true,
-      },
-      defaultValue: true,
-    },
-    {
       type: 'select',
       label: '关联设备',
-      id: 'location',
+      id: 'assetnum',
       span: 24,
       otherAttribute: {
         placeholder: '关联设备',
@@ -731,20 +711,21 @@ export const selectLocation = {
       },
       optionsField: {
         cLabel: 'description',
-        cValue: 'location',
+        cValue: 'assetnum',
       },
       response: {
         getGlobal: 'getAssetByThirdclass',
-        echoResetFields: {
-          formIds: 'location',
-          resetFields: ['location', 'description'],
-        },
       },
       defaultValue: true,
     },
   ],
 };
 
+/**
+ * 给我所有关联了台账的组件添加进度条组建
+ * @param dragUnitPens
+ * @returns
+ */
 export const _onCircleItem = (dragUnitPens) => {
   return dragUnitPens.reduce((pre, acc) => {
     if (acc?.data?.isLedger) {
@@ -785,4 +766,20 @@ const circleItem = (pen: any) => {
       },
     },
   ];
+};
+
+export const _updateCircleData = (pens) => {
+  const newLedger = _.cloneDeep(pens).filter(
+    (pen) => pen.isLedger && pen?.data?.assetnum && pen.name !== 'processCircle',
+  );
+  if (_.isEmpty(newLedger)) return pens;
+  return newLedger?.reduce((pre, pen) => {
+    const circlePen = config.getTopology()?.findOne(pen?.data?.did);
+    if (circlePen) {
+      // @ts-ignore
+      circlePen.data = { ...circlePen.data, ..._.omit(pen.data, ['did', 'rid']) };
+      return [...pre, pen, circlePen];
+    }
+    return [...pre, pen];
+  }, []);
 };
