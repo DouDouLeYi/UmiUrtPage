@@ -19,7 +19,7 @@ const DQ_PROXY_ARRAY = [
 ];
 
 const ADATA_DQ_PROXY_ARRAY = [
-  '/iotData-common'
+  '/data-common'
 ]
 
 const DQ_PROXY = function () {
