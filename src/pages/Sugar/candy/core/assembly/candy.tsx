@@ -255,6 +255,196 @@ const delayGetAssetData = {
     },
   ],
 };
+
+export const tekstkestoLayout = () => {
+  return [
+    {
+      span: 24,
+      id: 'device',
+      type: 'radio',
+      label: '',
+      otherAttribute: {
+        emitId: 'radio_link_emitid',
+      },
+      options: [
+        {
+          label: '固定',
+          value: 1,
+        },
+        {
+          label: '动态',
+          value: 2,
+        },
+      ],
+    },
+    {
+      type: 'input',
+      label: '设备名称',
+      id: 'deviceName',
+      span: 24,
+      otherAttribute: {
+        rules: [
+          { required: true, message: '请输入设备名称' },
+          { whitespace: true, message: '设备名称只能输入文字或者特殊符号' },
+        ],
+        maxLength: 50,
+        emitId: 'radio_link_emitid',
+        hiddenValue: 2,
+        hiddeName: 'device',
+        noColon: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '关联组件',
+      id: 'linkedDevice',
+      span: 12,
+      otherAttribute: {
+        placeholder: '请选择关联组件',
+        rules: [{ required: true, message: '请选择关联组件' }],
+        size: 'small',
+        emitId: 'radio_link_emitid',
+        hiddenValue: 1,
+        readOnly: true,
+        hiddeName: 'device',
+        noColon: true,
+      },
+      otherParams: {
+        showModal: {
+          modalProps: customObj,
+          resolve: {
+            callBackIds: [
+              {
+                clabel: 'linkedDevice',
+                cvalue: 'deviceName',
+              },
+              {
+                clabel: 'properties',
+                cvalue: 'deviceType',
+              },
+              {
+                clabel: 'relId',
+                cvalue: 'rid',
+              },
+            ],
+            publicArray: 'assetList',
+            publicKey: 'deviceType',
+            publicEscapeArray: [
+              {
+                clabel: 'properties_desc',
+                cvalue: 'title',
+              },
+            ],
+            // 编译后继续处理的函数
+            followUpFunc: {
+              emitId: 'delay-getAsset-data-9527',
+            },
+          },
+        },
+      },
+      defaultValue: true,
+      name: '设备编号',
+    },
+    {
+      type: 'input',
+      label: '设备属性值',
+      id: 'ledgerField_desc',
+      span: 12,
+      otherAttribute: {
+        placeholder: '请选择设备属性',
+        rules: [{ required: true, message: '请选择设备属性' }],
+        emitId: 'radio_link_emitid',
+        hiddenValue: 1,
+        hiddeName: 'device',
+        readOnly: true,
+        noColon: true,
+        // bordered: false,
+        suffixObj: {
+          icon: 'FormOutlined',
+          styles: {
+            color: '#1890ff',
+          },
+        },
+      },
+      otherParams: {
+        delayGetAssetDataModal: {
+          modal: delayGetAssetData,
+          emitId: 'delay-getAsset-data-9527',
+          assignKeys: ['ledgerField', 'ledgerField_desc'],
+        },
+        rightButton: {
+          showValue: true,
+          formId: 'properties',
+          text: '编辑',
+        },
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '设备属性',
+      id: 'ledgerField',
+      span: 12,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '显示属性',
+      id: 'properties',
+      span: 12,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '显示属性',
+      id: 'properties_desc',
+      span: 12,
+      otherAttribute: {
+        hidden: true,
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '关联组件id',
+      id: 'relId',
+      span: 12,
+      otherAttribute: {
+        hidden: true,
+      },
+    },
+    {
+      type: 'input',
+      name: '自带固定id',
+      label: '自带固定id',
+      code: 'sid',
+      id: 'sid',
+      otherAttribute: {
+        hidden: true,
+      },
+    },
+    {
+      type: 'input',
+      name: 'text右侧展示数据',
+      label: 'text右侧展示数据',
+      code: 'rightText',
+      id: 'rightText',
+      otherAttribute: {
+        hidden: true,
+      },
+    },
+  ];
+};
 export default [
   {
     name: '常用组件',
@@ -274,200 +464,8 @@ export default [
           name: '文本框',
           initialValue: {
             device: 1,
-            // ledgerField: '', // 台账字段 （预留） 属性
-            // ledgerField_desc: '', // 台账字段 （预留） 属性值
           },
-          staticParams: {
-            markerText: {
-              label: 'device',
-              valueObj: {
-                1: {
-                  label: 'deviceName',
-                },
-                2: {
-                  label: 'linkedDevice',
-                },
-              },
-              rightLbel: 'ledgerField_desc',
-            },
-          },
-          attributeList: [
-            {
-              span: 24,
-              id: 'device',
-              type: 'radio',
-              label: '',
-              otherAttribute: {
-                emitId: 'radio_link_emitid',
-              },
-              options: [
-                {
-                  label: '固定',
-                  value: 1,
-                },
-                {
-                  label: '动态',
-                  value: 2,
-                },
-              ],
-            },
-            {
-              type: 'input',
-              label: '设备名称',
-              id: 'deviceName',
-              span: 24,
-              otherAttribute: {
-                rules: [
-                  { required: true, message: '请输入设备名称' },
-                  { whitespace: true, message: '设备名称只能输入文字或者特殊符号' },
-                ],
-                maxLength: 50,
-                emitId: 'radio_link_emitid',
-                hiddenValue: 2,
-                hiddeName: 'device',
-                noColon: true,
-              },
-              defaultValue: true,
-            },
-            {
-              type: 'input',
-              label: '关联组件',
-              id: 'linkedDevice',
-              span: 12,
-              otherAttribute: {
-                placeholder: '请选择关联组件',
-                rules: [{ required: true, message: '请选择关联组件' }],
-                size: 'small',
-                emitId: 'radio_link_emitid',
-                hiddenValue: 1,
-                readOnly: true,
-                hiddeName: 'device',
-                noColon: true,
-              },
-              otherParams: {
-                showModal: {
-                  modalProps: customObj,
-                  resolve: {
-                    callBackIds: [
-                      {
-                        clabel: 'linkedDevice',
-                        cvalue: 'deviceName',
-                      },
-                      {
-                        clabel: 'properties',
-                        cvalue: 'deviceType',
-                      },
-                      {
-                        clabel: 'relId',
-                        cvalue: 'rid',
-                      },
-                    ],
-                    publicArray: 'assetList',
-                    publicKey: 'deviceType',
-                    publicEscapeArray: [
-                      {
-                        clabel: 'properties_desc',
-                        cvalue: 'title',
-                      },
-                    ],
-                    // 编译后继续处理的函数
-                    followUpFunc: {
-                      emitId: 'delay-getAsset-data-9527',
-                    },
-                  },
-                },
-              },
-              defaultValue: true,
-              name: '设备编号',
-            },
-            {
-              type: 'input',
-              label: '设备属性值',
-              id: 'ledgerField_desc',
-              span: 12,
-              otherAttribute: {
-                placeholder: '请选择设备属性',
-                rules: [{ required: true, message: '请选择设备属性' }],
-                emitId: 'radio_link_emitid',
-                hiddenValue: 1,
-                hiddeName: 'device',
-                readOnly: true,
-                noColon: true,
-                // bordered: false,
-                suffixObj: {
-                  icon: 'FormOutlined',
-                  styles: {
-                    color: '#1890ff',
-                  },
-                },
-              },
-              otherParams: {
-                delayGetAssetDataModal: {
-                  modal: delayGetAssetData,
-                  emitId: 'delay-getAsset-data-9527',
-                  assignKeys: ['ledgerField', 'ledgerField_desc'],
-                },
-                rightButton: {
-                  showValue: true,
-                  formId: 'properties',
-                  text: '编辑',
-                },
-              },
-              defaultValue: true,
-            },
-            {
-              type: 'input',
-              label: '设备属性',
-              id: 'ledgerField',
-              span: 12,
-              otherAttribute: {
-                hidden: true,
-              },
-              otherParams: {},
-              defaultValue: true,
-            },
-            {
-              type: 'input',
-              label: '显示属性',
-              id: 'properties',
-              span: 12,
-              otherAttribute: {
-                hidden: true,
-              },
-              otherParams: {},
-              defaultValue: true,
-            },
-            {
-              type: 'input',
-              label: '显示属性',
-              id: 'properties_desc',
-              span: 12,
-              otherAttribute: {
-                hidden: true,
-              },
-              otherParams: {},
-              defaultValue: true,
-            },
-            {
-              type: 'input',
-              label: '关联组件id',
-              id: 'relId',
-              span: 12,
-              otherAttribute: {
-                hidden: true,
-              },
-            },
-            {
-              type: 'input',
-              name: '自带固定id',
-              label: '自带固定id',
-              code: 'sid',
-              id: 'sid',
-              otherAttribute: {
-                hidden: true,
-              },
-            },
-          ],
+          attributeList: tekstkestoLayout(),
         },
       },
     ],

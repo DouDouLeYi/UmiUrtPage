@@ -221,6 +221,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     setTimeout(() => {
       if (type === 'edit') {
         config.topology?.addPens(deepClone(JSON.parse(member.pens)));
+        config.topology?.centerView();
       }
       config.topology?.render(Infinity);
     }, 200);

@@ -432,12 +432,12 @@ const drapunitTabs = (pens = []) => [
                   type: 'onAssetList',
                 },
                 {
-                  label: 'location_desc',
-                  value: 'location_desc',
+                  label: 'description',
+                  value: 'description',
                 },
                 {
-                  label: 'location',
-                  value: 'location',
+                  label: 'assetnum',
+                  value: 'assetnum',
                 },
               ],
             },
@@ -528,16 +528,6 @@ const drapunitTabs = (pens = []) => [
               width: 100,
             },
             {
-              id: 'location',
-              code: 'location',
-              type: 'input',
-              name: '操作',
-              label: '操作',
-              otherAttribute: {
-                hidden: true,
-              },
-            },
-            {
               id: 'assetnum',
               code: 'assetnum',
               type: 'input',
@@ -548,8 +538,8 @@ const drapunitTabs = (pens = []) => [
               },
             },
             {
-              id: 'location_desc',
-              code: 'location_desc',
+              id: 'description',
+              code: 'description',
               type: 'trInput',
               name: '操作',
               label: '操作',
@@ -571,7 +561,7 @@ const drapunitTabs = (pens = []) => [
                 modalProps: {
                   modal: selectLocation,
                   emitId: 'drap-unit-18746',
-                  assignKeys: ['location', 'location_desc'],
+                  assignKeys: ['assetnum', 'description'],
                 },
                 rightButton: {
                   showValue: true,
@@ -627,6 +617,11 @@ const drapunitTabs = (pens = []) => [
                   label: 'deviceId',
                   value: 'deviceId',
                 },
+                {
+                  label: 'defaultValue',
+                  value: 'defaultValue',
+                  defaultValue: '1',
+                },
               ],
             },
           },
@@ -647,6 +642,17 @@ const drapunitTabs = (pens = []) => [
               { name: '设备', placeholder: '请选择设备' },
               { name: '测点', placeholder: '请选择测点' },
             ),
+            {
+              name: '默认值',
+              code: 'defaultValue',
+              type: 'input',
+              label: '默认值',
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入默认值' }],
+              },
+              id: 'defaultValue',
+              defaultValue: true,
+            },
           ],
         },
       ],
@@ -670,17 +676,7 @@ export const selectLocation = {
     {
       type: 'input',
       label: '设备关联设备值',
-      id: 'location_desc',
-      span: 24,
-      otherAttribute: {
-        hidden: true,
-      },
-      defaultValue: true,
-    },
-    {
-      type: 'input',
-      label: '关联设备编号',
-      id: 'assetnum',
+      id: 'description',
       span: 24,
       otherAttribute: {
         hidden: true,
@@ -690,7 +686,7 @@ export const selectLocation = {
     {
       type: 'select',
       label: '关联设备',
-      id: 'location',
+      id: 'assetnum',
       span: 24,
       otherAttribute: {
         placeholder: '关联设备',
@@ -703,8 +699,8 @@ export const selectLocation = {
           isArray: true,
           disDescArray: [
             {
-              id: 'location_desc',
-              label: 'location_desc',
+              id: 'description',
+              label: 'description',
             },
             {
               id: 'assetnum',
@@ -714,24 +710,25 @@ export const selectLocation = {
         },
       },
       optionsField: {
-        cLabel: 'location_desc',
-        cValue: 'location',
+        cLabel: 'description',
+        cValue: 'assetnum',
       },
       response: {
         getGlobal: 'getAssetByThirdclass',
-        echoResetFields: {
-          formIds: 'location',
-          resetFields: ['location', 'location_desc'],
-        },
       },
       defaultValue: true,
     },
   ],
 };
 
+/**
+ * 给我所有关联了台账的组件添加进度条组建
+ * @param dragUnitPens
+ * @returns
+ */
 export const _onCircleItem = (dragUnitPens) => {
   return dragUnitPens.reduce((pre, acc) => {
-    if (acc?.data?.isLedger && acc?.data?.location) {
+    if (acc?.data?.isLedger) {
       return [...pre, ...circleItem(acc)]; //circleItem(acc)
     }
     return [...pre, acc];
@@ -745,8 +742,8 @@ const circleItem = (pen: any) => {
     {
       id: circleId,
       isLedger: true,
-      x: pen.x,
-      y: pen.y + pen.height,
+      x: pen.x + pen.width + 17,
+      y: pen.y + pen.height / 2 - 17,
       width: 34,
       height: 34,
       data: {
@@ -755,6 +752,7 @@ const circleItem = (pen: any) => {
         did: penId,
       },
       disabled: true,
+      disableInput: true,
       lineWidth: 0,
       iconColor: '#808080',
       rect: {
@@ -762,13 +760,26 @@ const circleItem = (pen: any) => {
         height: 34,
       },
       name: 'processCircle',
-      initialValue: {
-        defaultValue: '0',
-      },
       handelType: {
         100: { icon: String.fromCharCode(+`0xe601`), iconFamily: 'schemaform' },
         null: { icon: null, iconFamily: 'schemaform' },
       },
     },
   ];
+};
+
+export const _updateCircleData = (pens) => {
+  const newLedger = _.cloneDeep(pens).filter(
+    (pen) => pen.isLedger && pen?.data?.assetnum && pen.name !== 'processCircle',
+  );
+  if (_.isEmpty(newLedger)) return pens;
+  return newLedger?.reduce((pre, pen) => {
+    const circlePen = config.getTopology()?.findOne(pen?.data?.did);
+    if (circlePen) {
+      // @ts-ignore
+      circlePen.data = { ...circlePen.data, ..._.omit(pen.data, ['did', 'rid']) };
+      return [...pre, pen, circlePen];
+    }
+    return [...pre, pen];
+  }, []);
 };

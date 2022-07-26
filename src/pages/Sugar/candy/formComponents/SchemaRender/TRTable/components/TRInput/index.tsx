@@ -26,7 +26,7 @@ const TRInput = (props) => {
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };
     otherParams.modalProps.modal.column.forEach((v) => {
-      if (v.id === 'location') {
+      if (v.id === 'assetnum') {
         v.otherAttribute.deviceType = initialValue?.deviceType ?? '';
       }
     });

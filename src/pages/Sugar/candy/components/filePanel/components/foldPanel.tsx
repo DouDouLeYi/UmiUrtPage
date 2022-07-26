@@ -33,16 +33,17 @@ interface IFoldPanel {
 export default function FoldPanel(props: IFoldPanel) {
   const [open, setOpen] = useState(true);
   const [pen, setPen] = useState<any>({});
-
   useEffect(() => {
-    const deepPen = { ...props.initData };
-    Object.keys(deepPen).forEach((key) => {
-      if (['width', 'height', 'x', 'y'].includes(key)) {
-        deepPen[key] = deepPen[key] / config.currentScale;
-      }
-    });
-    setPen(deepPen);
-  }, [props.initData]);
+    if (props.initData) {
+      const deepPen = { ...props.initData };
+      Object.keys(deepPen).forEach((key) => {
+        if (['width', 'height', 'x', 'y'].includes(key)) {
+          deepPen[key] = deepPen[key] / config.currentScale;
+        }
+      });
+      setPen(deepPen);
+    }
+  }, [props]);
   const onClickIcon = async () => {
     const str = String(new Date());
     const res: any = await IconDraw.show({}, str);

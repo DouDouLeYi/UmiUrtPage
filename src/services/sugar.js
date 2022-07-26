@@ -287,6 +287,5 @@ export async function eamLedgerCu(data) {
   return request(`/eam-ledger/common/cu`, {
     method: 'POST',
     data,
-    requestType: 'form',
   });
 }

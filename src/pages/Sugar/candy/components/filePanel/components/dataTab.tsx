@@ -10,9 +10,18 @@ import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { _onDragUnit } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { HttpCode } from '#/utils/contacts';
+import pLoading from '#/components/PLoading';
+import emitter from '#/utils/events';
+import message from '#/components/Message';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
 
 interface TrPen extends Pen {
   isUnit?: boolean;
+  isTekstkesto?: boolean;
+  activeTab?: boolean;
   disabled?: boolean;
   data?: any;
   cType?: string;
@@ -26,6 +35,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const [tags, setTags] = React.useState<string[]>(activePen?.tags || []);
   const [tagsValue, setTagValue] = React.useState<any>('');
   const [__, setReFresh] = React.useState(1);
+
   React.useEffect(() => {
     props.config.getTopology()?.setValue({ id: activePen.id, tags: tags });
   }, [tags]);
@@ -51,17 +61,17 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const onDataClick = async () => {
     if (activePen?.isUnit) {
       // @ts-ignore
-      const res: any = await modalRender.show(_onDragUnit([activePen]));
-      props.config.getTopology()?.setValue({
-        id: activePen.id,
+      modalRender.show({
         // @ts-ignore
-        data: { ...activePen.data, ...res.data.device_information[0], ...res.data.IOT_asocio[0] },
-        //  @ts-ignore
+        ..._onDragUnit([activePen]),
+        // @ts-ignore
+        pens: [activePen],
+        callBackFn: unitCallBack,
       });
-      props.config.onForceUpdate();
-      setReFresh((v) => v + 1);
       return;
     }
+    let res: any = {};
+
     let title = activePen?.name;
     if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
       title = '组件';
@@ -71,17 +81,29 @@ export default function (props: PropsWithChildren<PanelProps>) {
     ) {
       title = '组件';
     }
-    const res: any = await modalRender.show({
-      column: activePen?.attributeList ?? [],
-      initialValue: activePen.data ?? {},
-      staticParams: activePen?.staticParams ?? {},
-      otherParams: {
-        title: title,
-        isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
-          props.config?.operationType ?? '',
-        ),
-      },
-    });
+    if (activePen?.isTekstkesto) {
+      // @ts-ignore
+      res = modalRender.show({
+        column: tekstkestoLayout(),
+        initialValue: activePen.data ?? {},
+        otherParams: {
+          title: '文本框',
+          isTitleNode: true,
+        },
+      });
+    } else {
+      res = await modalRender.show({
+        column: activePen?.attributeList ?? [],
+        initialValue: activePen.data ?? {},
+        staticParams: activePen?.staticParams ?? {},
+        otherParams: {
+          title: title,
+          isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+            props.config?.operationType ?? '',
+          ),
+        },
+      });
+    }
     // @ts-ignore
     if (res.index === 1) {
       if (activePen.id === 'main-select') {
@@ -89,14 +111,9 @@ export default function (props: PropsWithChildren<PanelProps>) {
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
       let text = activePen?.text ?? '';
-      if (activePen?.staticParams?.markerText) {
-        const leftText =
-          res.data?.[
-            activePen?.staticParams?.markerText?.valueObj?.[
-              res.data?.[activePen.staticParams?.markerText?.label ?? ''] ?? ''
-            ].label ?? ''
-          ] ?? activePen.text;
-        const rightText = res.data?.[activePen.staticParams?.markerText?.rightLbel] ?? '';
+      if (activePen?.isTekstkesto) {
+        const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
+        const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
         text = rightText ? `${leftText} - ${rightText}` : leftText;
       }
       props.config.getTopology()?.setValue({
@@ -110,10 +127,86 @@ export default function (props: PropsWithChildren<PanelProps>) {
       setReFresh((v) => v + 1);
     }
   };
+  const unitCallBack = async (modelProps) => {
+    const dragUnitPens = _.cloneDeep(modelProps?.model?.pens ?? [])?.reduce((pre, pen, index) => {
+      const _pen = _.omit(pen, ['attributeList']);
+      return [
+        ...pre,
+        {
+          ..._pen,
+          isUnit: true,
+          data: {
+            ..._pen.data,
+            ...(modelProps.data?.device_information?.[index] ?? {}),
+            ...(modelProps.data?.IOT_asocio?.[index] ?? {}),
+          },
+        },
+      ];
+    }, []);
+    const movePens = [...dragUnitPens];
+    emitter.emit('onCancelModalRender');
+    for (const pen of movePens) {
+      props.config.getTopology()?.setValue({
+        id: pen.id,
+        data: {
+          ...pen.data,
+        },
+      });
+    }
+    props.config.onForceUpdate();
+    setReFresh((v) => v + 1);
+    // pLoading.show('请求中...');
+    // const res: any = await onLedgerText(movePens);
+    // pLoading.dismiss();
+    // if (res?.statusCode === HttpCode.SUCCESS) {
+    //   emitter.emit('onCancelModalRender');
+    //   //@ts-ignore
+    //   for (const pen of res?.pens ?? []) {
+    //     props.config.getTopology()?.setValue({
+    //       id: pen.id,
+    //       data: {
+    //         ...pen.data,
+    //       },
+    //     });
+    //   }
+    //   props.config.onForceUpdate();
+    //   setReFresh((v) => v + 1);
+    // } else {
+    //   message.error(res.message ?? '请求错误');
+    // }
+  };
+  /**
+   * 台账相关的查详情、新增操作、绑定数据
+   * @param 需要处理的接线图数组
+   * @returns
+   */
+  const onLedgerText = async (pens) => {
+    return new Promise(async (resolve) => {
+      let res: any = {};
+      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      res = await saveAssetNumsData(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      res = await newAddLedger(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      try {
+        // 赋值前把 进度条放进去（进度条data数据才完整）
+        res = onAssociatedLedger(_updateCircleData(res.pens));
+        // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+        return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+      } finally {
+        return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      }
+    });
+  };
+
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];
-    if (attributeList.length > 0 || (activePen.isUnit ?? false)) {
+    if (attributeList.length > 0 || (activePen.activeTab ?? false)) {
       return (
         <div style={{ marginRight: '18px', marginLeft: '5px' }}>
           <div className={styles.data_button}>
@@ -127,10 +220,10 @@ export default function (props: PropsWithChildren<PanelProps>) {
             formData={activePen.data}
             formContext={'preview'}
           />
-          {activePen?.isUnit ? (
+          {activePen?.activeTab ? (
             <Input.TextArea
               id={'use-click-away-button'}
-              disabled={activePen.isUnit ?? false}
+              disabled={activePen.activeTab ?? false}
               className={styles.textarea}
               value={dataStr}
               onChange={(event) => {

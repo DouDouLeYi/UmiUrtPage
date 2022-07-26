@@ -28,6 +28,7 @@ import {
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
+import { clearCacheData } from './helper';
 
 // 设置部分
 export interface InitConfig {
@@ -185,8 +186,9 @@ export class UserConfig {
               res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
             }
           }
-          const ledgerPen = _.find(pens, (e) => e?.isLedger ?? false);
+          const ledgerPen = _.find(pens, (e) => e?.isLedger);
           if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
+            //@ts-ignore
             this.ledgerPen = ledgerPen;
             res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
           }
@@ -230,6 +232,7 @@ export class UserConfig {
     this.tianrunObj = {};
     this.operationType = OPERATION_TYPE.DIAGRAM;
     clearNodes();
+    clearCacheData();
     Object.keys(EMIT_TYPE).forEach((key) => {
       this.topology?.off(EMIT_TYPE[key], (data) => {
         this.onCustomizeHandler(EMIT_TYPE[key], data);
@@ -367,11 +370,11 @@ export class UserConfig {
       case 'delete':
         this.onHasPens();
         const deepData = data.reduce((pre, acc) => {
-          if (acc?.name === 'processCircle' && acc?.data?.did) {
-            return [...pre, acc, this.topology?.findOne(acc.data.did)];
-          }
-          if (acc?.data?.isLedger && acc?.data?.did && acc?.data?.location) {
-            return [...pre, acc, this.topology?.findOne(acc.data.did)];
+          if (acc?.isLedger) {
+            //是否有进度条
+            const currurPen = this.topology?.findOne(acc?.data?.did);
+            if (currurPen) return [...pre, acc, currurPen];
+            return [...pre, acc];
           }
           return [...pre, acc];
         }, []);

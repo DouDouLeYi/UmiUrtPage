@@ -26,7 +26,7 @@ const BaseComponent = (props: Iprops) => {
   const hiddenCallback = (emitId: string) => {
     if (otherAttribute?.emitId === emitId && otherAttribute.hiddeName) {
       const hiddeName = props.form.getFieldValue(otherAttribute.hiddeName);
-      setIsHidden(!!(hiddeName == otherAttribute.hiddenValue));
+      setIsHidden(!!(hiddeName === otherAttribute.hiddenValue));
     }
   };
   const linkageCallback = (emitId, value) => {

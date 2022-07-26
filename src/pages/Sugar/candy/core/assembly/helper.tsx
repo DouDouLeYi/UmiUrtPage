@@ -537,5 +537,73 @@ export const primitivesLayout = {
       },
       defaultValue: true,
     },
+    {
+      type: 'table',
+      id: 'subDevice',
+      label: '',
+      span: 24,
+      hideAction: true,
+      response: {},
+      otherAttribute: {},
+      otherTableAttribute: {
+        // hideOperationCol: true,
+      },
+      columns: [
+        {
+          type: 'treeSelect',
+          label: '设备分类',
+          name: '设备分类',
+          width: 200,
+          otherAttribute: {
+            selectable: true,
+            rules: [{ required: true, message: '请选择设备分类' }],
+            showSearch: true,
+          },
+          id: 'deviceType',
+          code: 'deviceType',
+          defaultValue: true,
+          response: {
+            getGlobal: true,
+            dicUrl: 'assetList',
+          },
+        },
+        {
+          type: 'input',
+          id: 'deviceName',
+          code: 'deviceName',
+          label: '设备名称',
+          name: '设备名称',
+          defaultValue: true,
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入设备名称' }],
+          },
+          width: 100,
+        },
+        {
+          name: '位置编码',
+          code: 'locationCode',
+          id: 'locationCode',
+          label: '位置编码',
+          type: 'input',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入位置编码' }],
+          },
+          width: 100,
+        },
+        {
+          type: 'inputNumber',
+          name: '数量',
+          label: '数量',
+          code: 'number',
+          id: 'number',
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入数量' }],
+            precision: 0,
+            min: 1,
+          },
+          width: 100,
+        },
+      ],
+    },
   ],
 };

@@ -9,6 +9,7 @@ import emitter from '#/utils/events.js';
 import zhCN from 'antd/es/locale/zh_CN';
 import primitives_modelTtile from '@/assets/img/Sugar/primitives_modelTtile.svg';
 import message from '#/components/Message';
+import _ from 'lodash';
 
 const { NODE_ENV } = process.env;
 
@@ -20,6 +21,7 @@ interface ModalRenderProps {
   onPress?: (params: any) => void;
   modalWidth?: number | string;
   otherParams?: Record<string, any>;
+  callBackFn?: Function;
 }
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
@@ -34,9 +36,11 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   useEffect(() => {
     emitter.addListener('setOkButtonProps', hanldeOkButtonProps);
     emitter.addListener('callBackOk', handleCallBackOk);
+    emitter.addListener('onCancelModalRender', onCancelModalRender);
     return () => {
       emitter.removeListener('setOkButtonProps', hanldeOkButtonProps);
       emitter.removeListener('callBackOk', hanldeOkButtonProps);
+      emitter.removeListener('onCancelModalRender', onCancelModalRender);
     };
   }, []);
   const hanldeOkButtonProps = (obj: React.SetStateAction<{}>, emitId: any) => {
@@ -50,14 +54,22 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       props.onPress && props.onPress({ index: 1, data });
     }
   };
-  const onCancel = async () => {
-    const res =
-      NODE_ENV === 'development'
-        ? { index: 1 }
-        : await alert.show('当前工作将不被保存，继续执行此操作？');
-    if (res?.index === 1) {
+  const onCancelModalRender = () => {
+    onCancel(true);
+  };
+  const onCancel = async (isCloseDirectly = false) => {
+    if (isCloseDirectly) {
       setVisible(false);
       props.onPress && props.onPress({ index: 0 });
+    } else {
+      const res =
+        NODE_ENV === 'development'
+          ? { index: 1 }
+          : await alert.show('当前工作将不被保存，继续执行此操作？');
+      if (res?.index === 1) {
+        setVisible(false);
+        props.onPress && props.onPress({ index: 0 });
+      }
     }
   };
   const onOk = async () => {
@@ -72,8 +84,25 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       }
       throw error;
     }
-    setVisible(false);
-    props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+    if (props?.callBackFn) {
+      props.callBackFn({
+        data: getFormData(),
+        other: getOtherFormData(),
+        model: {
+          ..._.omit(props, [
+            'staticParams',
+            'otherParams',
+            'onPress',
+            'initialValue',
+            'column',
+            'callBackFn',
+          ]),
+        },
+      });
+    } else {
+      setVisible(false);
+      props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+    }
   };
   const titleNode = () => {
     const { title = '', isTitleNode = false } = props?.otherParams ?? {};
@@ -90,11 +119,11 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     <Modal
       title={titleNode()}
       className={styles.tr_modal}
-      width={props?.staticParams?.modalWidth || 600}
+      width={props?.staticParams?.modalWidth || 800}
       centered={true}
       maskClosable={false}
       visible={visible}
-      onCancel={onCancel}
+      onCancel={() => onCancel()}
       onOk={onOk}
       okText="确定"
       cancelText="取消"
@@ -104,7 +133,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       footer={
         isFooter
           ? [
-              <Button key="back" onClick={onCancel}>
+              <Button key="back" onClick={() => onCancel()}>
                 取消
               </Button>,
               <Button key="submit" type="primary" onClick={onOk}>

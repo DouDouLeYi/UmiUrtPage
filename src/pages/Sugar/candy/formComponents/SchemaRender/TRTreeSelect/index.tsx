@@ -21,6 +21,8 @@ interface TRTreeSelectType extends Iprops {
   placeholder?: string;
   id: string;
   allowClear?: boolean;
+  field?: Record<string, any>;
+  modalId?: string;
 }
 interface optionsType {
   value: string;
@@ -73,11 +75,9 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
       return item;
     });
   };
-
   const getGlobalData = () => {
     setTreeData(parseTreeJson(config.tianrunObj[response.dicUrl] || []));
   };
-
   const onFetchStation = async () => {
     const res = await getSelectOptionsApi(response.dicUrl, response.dicMethod, {
       ...response.otherParams,
@@ -110,7 +110,6 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
     if (treeNode.title?.toLowerCase()?.indexOf?.(inputValue?.toLowerCase() ?? '') >= 0) return true;
     return false;
   };
-
   return (
     <div className={isView ? styles.dis_select : null}>
       <TreeSelect

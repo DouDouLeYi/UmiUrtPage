@@ -23,7 +23,11 @@ import {
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
-import { eamLedgerCu } from '@/services/sugar';
+import { queryListAssetPercentage } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts';
+import pLoading from '#/components/PLoading';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import emitter from '#/utils/events';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -431,7 +435,7 @@ const resolveCandyDrop = async (
           return item;
         });
         // @ts-ignore
-        pen.data = { ...pen.data, sid: s8() };
+        pen.data = { ...pen.data, sid: s8(), rid: s8() };
       }
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
@@ -449,16 +453,16 @@ const resolveCandyDrop = async (
       if (res?.index === 0) return;
       const trPen = deepClone([{ ...pen, data: res.data }]);
       // @ts-ignore
-      movePens([...trPen, ...deepLinePens], x, y);
+      _onMovePens([...trPen, ...deepLinePens], x, y);
     } else {
-      movePens(deepPens, x, y);
+      _onMovePens(deepPens, x, y);
     }
   } else {
     const canvas = getCanvas();
     const { width = 100, height = 100 } = item.data.rect;
     // @ts-ignore
     const { attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
-    let obj = {};
+    let obj: any = {};
     if (attributeList.length > 0) {
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
@@ -476,14 +480,9 @@ const resolveCandyDrop = async (
       obj = { ...(res?.data || {}) };
     }
     let text = item.data.text;
-    if (item?.data?.staticParams?.markerText) {
-      const leftText =
-        obj?.[
-          item.data?.staticParams?.markerText?.valueObj?.[
-            obj?.[item?.data?.staticParams?.markerText?.label ?? ''] ?? ''
-          ].label ?? ''
-        ] ?? item?.data.text;
-      const rightText = obj?.[item?.data?.staticParams?.markerText?.rightLbel] ?? '';
+    if (item?.data?.isTekstkesto) {
+      const leftText = obj?.device === 1 ? obj?.deviceName : obj?.linkedDevice;
+      const rightText = obj?.rightText ?? obj?.ledgerField_desc ?? '';
       text = rightText ? `${leftText} - ${rightText}` : leftText;
     }
     if (['UNIT'].includes(config?.operationType ?? '')) {
@@ -517,71 +516,152 @@ const resolveUnitDrop = async (
   const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
   const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
   const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
-  // @ts-ignore
-  const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
-  if (res.index === 0) return;
-  const dragUnitPens = unitPens.map((item, index) => {
+  if (['DIAGRAM'].includes(config?.operationType)) {
+    //@ts-ignore
+    modalRender.show({
+      // @ts-ignore
+      ..._onDragUnit(unitPens),
+      // @ts-ignore
+      unitPens,
+      hidePens,
+      x,
+      y,
+      callBackFn: unitCallBack,
+    });
+  } else {
     // @ts-ignore
-    delete item.attributeList;
-    return {
-      ...item,
-      isUnit: true,
-      data: {
-        ...item.data,
-        ...(res.data?.device_information?.[index] ?? {}),
-        ...(res.data?.IOT_asocio?.[index] ?? {}),
-      },
-    };
-  });
-  // @ts-ignore
-  movePens([..._onCircleItem(dragUnitPens), ...hidePens], x, y);
+    const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+    if (res.index === 0) return;
+    const dragUnitPens = unitPens.map((item, index) => {
+      // @ts-ignore
+      delete item.attributeList;
+      return {
+        ...item,
+        isUnit: true,
+        activeTab: true,
+        data: {
+          ...item.data,
+          ...(res.data?.device_information?.[index] ?? {}),
+          ...(res.data?.IOT_asocio?.[index] ?? {}),
+        },
+      };
+    });
+    // @ts-ignore
+    _onMovePens([...dragUnitPens, ...hidePens], x, y);
+  }
 };
-function movePens(pens: AssemblyItemProps[], x: number, y: number) {
+const unitCallBack = async (props) => {
+  const dragUnitPens =
+    props?.model?.unitPens?.map((item, index) => {
+      let _pen = deepClone(item);
+      // @ts-ignore
+      _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
+      return {
+        ..._pen,
+        isUnit: true,
+        activeTab: true,
+        data: {
+          ..._pen.data,
+          ...(props.data?.device_information?.[index] ?? {}),
+          ...(props.data?.IOT_asocio?.[index] ?? {}),
+        },
+      };
+    }) ?? [];
+  const movePens = [...dragUnitPens, ...(props?.model?.hidePens ?? [])];
+  // pLoading.show('请求中...');
+  // const res: any = await onLedgerText(onPrefixIds(movePens));
+  const res: any = await onPrefixIds(movePens);
+  emitter.emit('onCancelModalRender');
+  _onMovePens(res, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  // pLoading.dismiss();
+  // if (res?.statusCode === HttpCode.SUCCESS) {
+  //   emitter.emit('onCancelModalRender');
+  //   //@ts-ignore
+  //   _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  // } else {
+  //   message.error(res?.message ?? '请求错误');
+  // }
+};
+async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
+  const movePens = deepClone(pens);
+
   /**
    * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
    */
-  const minX = Math.min(...pens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-  const minY = Math.min(...pens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  const maxX = Math.max(...pens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
-  const maxY = Math.max(...pens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
+  const minX = Math.min(...movePens.map((o) => o?.x ?? 0)); // 计算组件最小X轴位置
+  const minY = Math.min(...movePens.map((o) => o?.y ?? 0)); // 计算组件最小Y轴位置
+  const maxX = Math.max(...movePens.map((o) => o?.x ?? 0 + o?.width ?? 10)); // 计算组件最大X轴位置
+  const maxY = Math.max(...movePens.map((o) => o?.y ?? 0 + o?.height ?? 10)); // 计算组件最大Y轴位置
   const cutomWidth = maxX - minX; // 计算组件宽度
   const cutomHeight = maxY - minY; // 计算组件高度
   const conter = { x: minX + cutomWidth / 2, y: minY + cutomHeight / 2 }; // 计算组件中心点
   const xOffset = conter.x - x; // 计算组件X轴偏移量
   const yOffset = conter.y - y; // 计算组件Y轴偏移量
-  const newPen = pens.map((o) => {
-    if (!(o?.isLedger ?? false)) delete o.id;
+  const newPen = movePens.map((o) => {
+    let _o = deepClone(o);
+    if (!_o?.isLedger) _o = _.omit(o, ['id']);
+    if (['DIAGRAM'].includes(config?.operationType)) {
+      //@ts-ignore
+      _o = _.omit(_o, ['attributeList', 'markerText', 'staticParams']);
+      if (_o?.isUnit) {
+        //@ts-ignore
+        _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
+      }
+    }
     return {
-      ...o,
+      ..._o,
       width: o.width * config.currentScale,
       height: o.height * config.currentScale,
       x: o.x - xOffset + (o.x - minX) * (config.currentScale - 1),
       y: o.y - yOffset + (o.y - minY) * (config.currentScale - 1),
     };
   });
-  if (['DIAGRAM'].includes(config?.operationType)) {
-    // onLedgerText(newPen);
-  }
   //@ts-ignore
   canvas?.addPens(deepClone(newPen));
 }
-const onLedgerText = async (newPen) => {
-  if (_.find(newPen, (o) => o.name === '文本框' && o.data.ledgerField && o.data.ledgerField_desc)) {
-    const formData = new window.FormData();
-    const data = {
-      tableId: 15,
-      dataList: [
-        {
-          description: '偏航轴承',
-          manufacturer: '成都天马',
 
-          thirdclass: 'G0419',
-        },
-      ],
-    };
-    formData.append('body', JSON.stringify(data));
-    const res = await eamLedgerCu(formData);
-    // console.log(res);
-  }
+/**
+ * 台账相关的查详情、新增操作、绑定数据
+ * @param 需要处理的接线图数组
+ * @returns
+ */
+const onLedgerText = async (pens) => {
+  return new Promise(async (resolve) => {
+    let res: any = {};
+    res = await saveAssetNumsData(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    res = await newAddLedger(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    // 赋值前把 进度条放进去（进度条data数据才完整）
+    res = onAssociatedLedger(_onCircleItem(res.pens));
+    config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+  });
+};
+
+/**
+ * 给 所有data的id添加一个 前缀(除了did)
+ * @param pens
+ * @returns
+ */
+const onPrefixIds = (pens) => {
+  const uid = _.random(0, 1000);
+  const prefixIds = ['pid', 'sid', 'relId', 'rid'];
+  return pens.map((v) => {
+    const arr = _.intersection(Object.keys(v?.data ?? {}), prefixIds);
+    let obj = {};
+    arr?.forEach((b) => {
+      obj = { ...obj, [b]: `${uid}-${v.data[b]}` };
+    });
+    v.data = { ...v.data, ...obj };
+    return v;
+  });
 };
