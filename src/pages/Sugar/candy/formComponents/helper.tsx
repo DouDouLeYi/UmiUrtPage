@@ -15,6 +15,7 @@ import {
   TRText,
   TRTabs,
   TRInputNumber,
+  TRDatePicker,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -37,6 +38,7 @@ export const Assembly_FILIATION = {
   text: TRText,
   tabs: TRTabs,
   inputNumber: TRInputNumber,
+  datePicker: TRDatePicker,
   // 自定义组件
 };
 

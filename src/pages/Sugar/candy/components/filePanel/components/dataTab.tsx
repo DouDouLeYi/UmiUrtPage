@@ -144,36 +144,36 @@ export default function (props: PropsWithChildren<PanelProps>) {
       ];
     }, []);
     const movePens = [...dragUnitPens];
-    emitter.emit('onCancelModalRender');
-    for (const pen of movePens) {
-      props.config.getTopology()?.setValue({
-        id: pen.id,
-        data: {
-          ...pen.data,
-        },
-      });
-    }
-    props.config.onForceUpdate();
-    setReFresh((v) => v + 1);
-    // pLoading.show('请求中...');
-    // const res: any = await onLedgerText(movePens);
-    // pLoading.dismiss();
-    // if (res?.statusCode === HttpCode.SUCCESS) {
-    //   emitter.emit('onCancelModalRender');
-    //   //@ts-ignore
-    //   for (const pen of res?.pens ?? []) {
-    //     props.config.getTopology()?.setValue({
-    //       id: pen.id,
-    //       data: {
-    //         ...pen.data,
-    //       },
-    //     });
-    //   }
-    //   props.config.onForceUpdate();
-    //   setReFresh((v) => v + 1);
-    // } else {
-    //   message.error(res.message ?? '请求错误');
+    // emitter.emit('onCancelModalRender');
+    // for (const pen of movePens) {
+    //   props.config.getTopology()?.setValue({
+    //     id: pen.id,
+    //     data: {
+    //       ...pen.data,
+    //     },
+    //   });
     // }
+    // props.config.onForceUpdate();
+    // setReFresh((v) => v + 1);
+    pLoading.show('请求中...');
+    const res: any = await onLedgerText(movePens);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onCancelModalRender');
+      //@ts-ignore
+      for (const pen of res?.pens ?? []) {
+        props.config.getTopology()?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+        });
+      }
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+    } else {
+      message.error(res.message ?? '请求错误');
+    }
   };
   /**
    * 台账相关的查详情、新增操作、绑定数据
@@ -192,14 +192,13 @@ export default function (props: PropsWithChildren<PanelProps>) {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
       }
-      try {
-        // 赋值前把 进度条放进去（进度条data数据才完整）
-        res = onAssociatedLedger(_updateCircleData(res.pens));
-        // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-        return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
-      } finally {
-        return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      // 赋值前把 更新进度条（进度条data数据才完整）
+      res = onAssociatedLedger(_updateCircleData(res.pens));
+      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
       }
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
     });
   };
 

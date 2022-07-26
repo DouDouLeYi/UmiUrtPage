@@ -14,3 +14,4 @@ export { default as TRButton } from './TRButton';
 export { default as TRText } from './TRText';
 export { default as TRTabs } from './TRTabs';
 export { default as TRInputNumber } from './TRInputNumber';
+export { default as TRDatePicker } from './TRDatePicker';

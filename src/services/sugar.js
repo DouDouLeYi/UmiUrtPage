@@ -289,3 +289,14 @@ export async function eamLedgerCu(data) {
     data,
   });
 }
+/**
+ * 台账设备动态数据
+ * @param {*} data
+ * @returns
+ */
+export async function classAttribute(data) {
+  return request(`/eam-ledger/classAttribute/findClassAtt`, {
+    method: 'POST',
+    data,
+  });
+}

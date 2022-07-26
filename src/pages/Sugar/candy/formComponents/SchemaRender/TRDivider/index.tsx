@@ -6,9 +6,10 @@ import BaseComponent from '../BaseComponent';
 const TRInput = (props: Iprops) => {
   const { otherAttribute = {} } = props;
   return (
-    <BaseComponent {...props}>
-      <Divider {...otherAttribute} />
-    </BaseComponent>
+    <Divider />
+    // <BaseComponent {...props}>
+    //   <Divider {...otherAttribute} />
+    // </BaseComponent>
   );
 };
 

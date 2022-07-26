@@ -308,7 +308,7 @@ export class UserConfig {
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case 'click':
-        // this.onLedger(data);
+        this.onLedger(data);
         break;
       default:
         break;
@@ -317,8 +317,9 @@ export class UserConfig {
   onLedger = async (data) => {
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.name === 'processCircle' && pen?.data?.did) {
-      // const res = await LedgerDrawer.show(pen.data);
+    if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
+      const res = await LedgerDrawer.show(pen.data);
+      // console.log(res);
     }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
