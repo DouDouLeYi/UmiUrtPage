@@ -553,7 +553,7 @@ export const primitivesLayout = {
           type: 'treeSelect',
           label: '设备分类',
           name: '设备分类',
-          width: 220,
+          width: 200,
           otherAttribute: {
             selectable: true,
             rules: [{ required: true, message: '请选择设备分类' }],
