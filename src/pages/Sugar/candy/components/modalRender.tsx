@@ -119,7 +119,7 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
     <Modal
       title={titleNode()}
       className={styles.tr_modal}
-      width={props?.staticParams?.modalWidth || 600}
+      width={props?.staticParams?.modalWidth || 800}
       centered={true}
       maskClosable={false}
       visible={visible}
