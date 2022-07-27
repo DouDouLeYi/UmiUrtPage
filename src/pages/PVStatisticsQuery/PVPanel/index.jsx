@@ -60,6 +60,7 @@ const PVPanel = forwardRef((props, ref) => {
     }
   };
   const onHandleMqttData = (res = []) => {
+    if (!props.loading) return;
     staticState.dataList = [
       ...staticState.dataList,
       ...res.map((r) => {
@@ -77,6 +78,7 @@ const PVPanel = forwardRef((props, ref) => {
     });
   };
   const onEnd = (mes = '') => {
+    mqttCentre.unsubscribe(staticState.prefix);
     setState({ errorMessage: mes });
     onChangeQueryLoading && onChangeQueryLoading(false);
   };
