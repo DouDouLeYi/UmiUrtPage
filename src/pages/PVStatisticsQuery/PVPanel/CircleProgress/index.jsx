@@ -42,6 +42,13 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
       ) {
         data.current.step = Math.max(data.current.originStep, data.current.step * 3);
       }
+      if (
+        currentFlag > 0.9 &&
+        data.current.lastNumber < data.current.dataTimer &&
+        currentNumber < total
+      ) {
+        data.current.step = data.current.originStep;
+      }
       if (count >= number) {
         if (data.current.lastNumber < data.current.dataTimer) {
           if (currentNumber >= total) {
