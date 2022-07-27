@@ -52,19 +52,23 @@ const TableList = forwardRef((props, ref) => {
       } else {
         newDataObj[timeStr] = {
           ...d,
-          ind: i + 1,
           [`${d?.assetNum || ''}${d?.label || ''}`]: d?.value || 0,
           timeStr,
         };
       }
     });
 
-    const newColumnsList = [].concat(columns, Object.values(newColumns || {})),
-      newDataList = Object.values(newDataObj || {});
+    let newColumnsList = [].concat(columns, Object.values(newColumns || {})),
+      newDataList = Object.values(newDataObj || {})?.sort((a, b) => b?.time - a?.time);
+
+    newDataList = newDataList?.map((n, ind) => {
+      n.ind = ind + 1;
+      return n;
+    });
     props?.setExcelData?.({ list: eNewDataObj, columns: newColumnsList });
 
     setState({
-      dataList: newDataList?.sort((a, b) => b?.time - a?.time),
+      dataList: newDataList,
       columns: newColumnsList,
     });
   }, [dataList]);
@@ -98,7 +102,7 @@ const TableList = forwardRef((props, ref) => {
         scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 306 }}
         scrollToFirstRowOnChange={true}
         pagination={{
-          defaultPageSize: 20,
+          defaultPageSize: 50,
         }}
         summary={
           summary &&
