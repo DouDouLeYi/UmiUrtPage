@@ -61,10 +61,10 @@ const PVPanel = forwardRef((props, ref) => {
   };
   const onHandleMqttData = (res = []) => {
     staticState.dataList = [
-      ...staticState.dataList.map((m) => {
+      ...staticState.dataList,
+      ...res.map((r) => {
         return { ...r, value: Math.ceil(r?.value * 1000000) / 1000000 };
       }),
-      ...res,
     ];
     setState({
       flagNumber: state.flagNumber + 1,
