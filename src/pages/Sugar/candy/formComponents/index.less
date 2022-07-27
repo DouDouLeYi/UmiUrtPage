@@ -46,3 +46,18 @@
     }
   }
 }
+.dis_picker {
+  :global {
+    [class='ant-picker ant-picker-small ant-picker-disabled'] {
+      padding: 0;
+      color: red;
+      background: #fff;
+      border-color: #fff;
+      [class='ant-picker-input'] {
+        input[disabled] {
+          color: #262626;
+        }
+      }
+    }
+  }
+}

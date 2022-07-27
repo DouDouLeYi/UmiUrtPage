@@ -3,9 +3,9 @@ import type { Iprops } from '../../helper';
 import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
-import styles from '../../index.less';
 import type { Moment } from 'moment';
 import type { PropsWithChildren } from 'react';
+import TRLabel from '../TRLabel';
 
 interface DatePickerType extends Iprops {
   value?: any;
@@ -28,33 +28,35 @@ export const DatePickerComp = (props: PropsWithChildren<DatePickerType>) => {
     label,
     showTime = false,
   } = props;
-  const isView = props.formContext === 'preview';
 
-  const _handleChange = (date: Moment | null, dateString: string) => {
-    // console.log(date);
-    // console.log(dateString);
-    // onChange?.(e.target.value);
+  // const isView = props.formContext === 'preview';
+
+  const _handleChange = (date: Moment | null) => {
+    onChange?.(date);
   };
   return (
-    <div className={isView ? styles.dis_select : null}>
-      <DatePicker
-        disabled={isView}
-        size={'small'}
-        value={value}
-        showTime={showTime}
-        format={format}
-        placeholder={placeholder || `请选择${label}`}
-        onChange={_handleChange}
-        {..._.omit(otherAttribute, ['rules'])}
-      />
-    </div>
+    //@ts-ignore
+    <DatePicker
+      style={{ width: '100%' }}
+      size={'small'}
+      value={value}
+      showTime={showTime}
+      format={format}
+      placeholder={placeholder || `请选择${label}`}
+      onChange={_handleChange}
+      {..._.omit(otherAttribute, ['rules'])}
+    />
   );
 };
 
 // form 表单包裹组件
 const TRDatePicker = (props: Iprops) => {
+  if (props.formContext === 'preview' || props?.disabled) {
+    return <TRLabel {...props} />;
+  }
   return (
     <BaseComponent {...props}>
+      {/* @ts-ignore */}
       <DatePickerComp {...props} />
     </BaseComponent>
   );

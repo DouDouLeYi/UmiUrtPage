@@ -16,6 +16,7 @@ import {
   TRTabs,
   TRInputNumber,
   TRDatePicker,
+  TRCascader,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -39,6 +40,7 @@ export const Assembly_FILIATION = {
   tabs: TRTabs,
   inputNumber: TRInputNumber,
   datePicker: TRDatePicker,
+  cascader: TRCascader,
   // 自定义组件
 };
 
@@ -57,7 +59,9 @@ export interface Iprops extends formpRrops {
   form: FormInstance;
   otherAttribute?: OtherAttribute;
   span?: number;
-  type?: string;
+  type: string;
   typeFake?: string;
   value?: any;
+  disabled?: any;
+  format?: string;
 }

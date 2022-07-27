@@ -19,7 +19,7 @@ interface ImodalData {
 const TRInput = (props: Iprops) => {
   const [suffixIcon, setSuffixIcon] = React.useState<any>(null);
   const [__, setReFresh] = React.useState(0);
-  if (props.formContext === 'preview') {
+  if (props.formContext === 'preview' || props?.disabled) {
     return <TRLabel {...props} />;
   }
 

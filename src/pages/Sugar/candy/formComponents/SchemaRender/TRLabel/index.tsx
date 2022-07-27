@@ -11,6 +11,11 @@ const TRLabel = (props: Iprops) => {
       const checkState = form?.getFieldValue(id) ?? false;
       valueStr = checkState ? '是' : '否';
     }
+    if (['datePicker'].includes(props?.type)) {
+      valueStr = valueStr?._isAMomentObject
+        ? valueStr.format(props?.format ?? 'YYYY-MM-DD')
+        : valueStr;
+    }
   }
   return (
     <BaseComponent {...props}>

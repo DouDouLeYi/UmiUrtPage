@@ -318,7 +318,8 @@ export class UserConfig {
     const pen = data.pen;
     //@ts-ignore
     if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
-      const res = await LedgerDrawer.show(pen.data);
+      const res = await LedgerDrawer.show({ ...pen.data, formContext: 'edit' });
+      // const res = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       // console.log(res);
     }
   };

@@ -22,6 +22,7 @@ interface TRTreeSelectType extends Iprops {
   id: string;
   allowClear?: boolean;
   field?: Record<string, any>;
+  optionsField?: Record<string, any>;
   modalId?: string;
 }
 interface optionsType {
@@ -40,6 +41,7 @@ interface responseType {
 export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
   const {
     options = [],
+    optionsField = { cTitle: 'title', cValue: 'value' },
     response = { dicUrl: '', dicMethod: 'GET', otherParams: {}, disKey: {}, getGlobal: false },
     otherAttribute = {},
     value,
@@ -50,7 +52,7 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
   } = props;
   const [treeData, setTreeData] = useState<optionsType[]>([]);
   const [isDisabled, setIsDisabled] = useState<boolean>(otherAttribute.isDisabled ?? true);
-  const isView = props.formContext === 'preview';
+  const isView = props.formContext === 'preview' || props.disabled;
   useEffect(() => {
     getSelectData();
   }, []);
@@ -83,7 +85,17 @@ export const TreeSelectComp: React.FC<TRTreeSelectType> = (props) => {
       ...response.otherParams,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setTreeData(parseTreeJson(res?.[response?.disKey?.key] || res?.list));
+      const list = (res?.[response?.disKey?.key] ?? res?.list ?? []).reduce((pre, acc) => {
+        return [
+          ...pre,
+          {
+            ...acc,
+            value: acc[optionsField?.cValue ?? 'value'],
+            title: acc[optionsField?.cLabel ?? 'title'],
+          },
+        ];
+      }, []);
+      setTreeData(parseTreeJson(list));
     } else {
       Message.error(res?.message ?? '系统异常');
       setTreeData([]);
