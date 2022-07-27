@@ -188,7 +188,7 @@ function PVStatisticsQuery(props) {
     PVPanelRef?.current?.setPercent(percent);
     PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
     PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
-    if (dataList?.length === dataListCount) {
+    if (dataList?.length === dataListCount || !dataListCount) {
       PVPanelRef?.current?.setDataList(dataList, false);
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '', dataList);

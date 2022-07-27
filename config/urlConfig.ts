@@ -6,14 +6,6 @@ const SERVER_URL_OBJ = {
   demo: 'https://api-demo.gw-greenenergy.com', //demo环境
 };
 
-const ADATA_SERVER_URL_OBJ = {
-  release: 'https://adata.gw-greenenergy.com', //线上
-  dev: 'https://adata.gw-greenenergy.com', //dev环境
-  pre: 'https://adata.gw-greenenergy.com', //预上线环境
-  test: 'https://adata.gw-greenenergy.com', //测试环境
-  demo: 'https://adata.gw-greenenergy.com', //demo环境
-};
-
 const MQTT_URL_OBJ = {
    release: 'wss://mqtt.gw-greenenergy.com:8083', //线上
    dev: 'wss://mqtt.gw-greenenergy.com:8083', //dev环境
@@ -27,16 +19,12 @@ const getCurrentUrl = () =>{
   // @ts-ignore
   return SERVER_URL_OBJ[CLIENT_ENV] || SERVER_URL_OBJ.release;
 }
-const getADataCurrentUrl = () =>{
-  // @ts-ignore
-  return ADATA_SERVER_URL_OBJ[CLIENT_ENV] || ADATA_SERVER_URL_OBJ.release;
-}
+
 const getCurrentMqttUrl = () =>{
   // @ts-ignore
   return MQTT_URL_OBJ[CLIENT_ENV] || MQTT_URL_OBJ.release;
 }
 
 export const serverUrl = getCurrentUrl();
-export const aDataServerUrl = getADataCurrentUrl();
 export const mqttUrl = getCurrentMqttUrl();
 

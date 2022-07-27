@@ -62,7 +62,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
     setState({ deleteLoading: true });
     const close = message.loading('删除中...');
     const ret = await deleteTemplate(state.selectedRowKeys);
-    setState({ deleteLoading: false });
+    setState({ deleteLoading: false, selectedRowKeys: '' });
     close();
     if (ret?.statusCode === HttpCode.SUCCESS) {
       message.success(ret.message || '删除成功');

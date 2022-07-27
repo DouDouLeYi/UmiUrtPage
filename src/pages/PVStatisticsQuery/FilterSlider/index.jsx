@@ -126,10 +126,15 @@ export default function FilterSlider(props) {
       TreePickerRef?.current?.onChangePoint?.();
     }
     if (code === 'SAVE' && res.index === 1) {
+      const {
+        selectedKeysPointObj = {},
+        selectedPointKeysPointObj = {},
+        selectedPointKeys = [],
+        ...rest
+      } = state.filterObj?.deviceFilter?.[state.selectId] || {};
+      if (!selectedPointKeys?.length) return message.warning('请选择测点');
       if (!res.data) return message.warning('请填写模板名称');
       const close = message.loading('使用中...');
-      const { selectedKeysPointObj = {}, selectedPointKeysPointObj = {}, ...rest } =
-        state.filterObj?.deviceFilter?.[state.selectId] || {};
       const data = await saveTemplate({
         name: res.data,
         deviceNumJson: selectedKeysPointObj,
@@ -138,6 +143,7 @@ export default function FilterSlider(props) {
           ...rest,
           selectId: state.selectId,
           selectedKeysPointObj,
+          selectedPointKeys,
           selectedPointKeysPointObj,
         }),
       });
