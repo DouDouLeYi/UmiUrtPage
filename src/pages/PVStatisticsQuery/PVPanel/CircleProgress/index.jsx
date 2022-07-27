@@ -63,7 +63,7 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
     } else {
       setPreCount(preCount + data.current.preStep);
       if (total > 0) {
-        data.current.preStep = Math.max(data.current.preStep * 2, data.current.flag);
+        data.current.preStep = data.current.preStep * 2;
       }
     }
   }, interval);
