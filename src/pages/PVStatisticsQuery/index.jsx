@@ -177,11 +177,11 @@ function PVStatisticsQuery(props) {
     }
   };
   const onChangeFilter = async (filterObj, id) => {
-    if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
+    if (!Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       message.info('请选择设备');
       return;
     }
-    if (!filterObj?.deviceFilter[id]?.selectedPointKeys?.length) {
+    if (!Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length) {
       message.info('请选择测点');
       return;
     }

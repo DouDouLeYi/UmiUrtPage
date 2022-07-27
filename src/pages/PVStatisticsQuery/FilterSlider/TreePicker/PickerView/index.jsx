@@ -100,8 +100,6 @@ const PickerView = forwardRef((props, ref) => {
         [classTag]: {
           [sourceTag]: {
             ...origObj,
-            [selectTreeTag]: treeSelect,
-            [selectTag]: selectTagCheck,
             [`${selectTag}PointObj`]: assetNameObj,
           },
         },
@@ -153,39 +151,42 @@ const PickerView = forwardRef((props, ref) => {
                 cIds.length === 0 ? treeSelect.includes(nData.key) : nIds.length === 0;
               return (
                 <span>
-                  <Checkbox
-                    checked={checkFlag}
-                    indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
-                    style={{ marginRight: '10px' }}
-                    onClick={() => {
-                      let hList = [...(nData.links ?? []), nData.key, ...cIds];
-                      let checked = checkFlag
-                        ? _.filter(treeSelect, (m) => !hList.includes(m))
-                        : _.uniq(treeSelect.concat(hList));
-                      let assetNameObj = {},
-                        selectTagCheck = checked.filter((m) => canObj[m]);
-                      selectTagCheck?.forEach((c) => {
-                        const SELECT_POINT_KEYS = {
-                          selectedPointKeys: props?.dataObj[c]?.label || '',
-                          selectedKeys: c,
-                        };
-                        assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
-                      });
-                      const classTagObj = {
-                        [classTag]: {
-                          [sourceTag]: {
-                            ...origObj,
-                            [selectTreeTag]: checked,
-                            [selectTag]: selectTagCheck,
-                            [`${selectTag}PointObj`]: assetNameObj,
+                  {!nData?.children?.length ? (
+                    <Checkbox
+                      checked={checkFlag}
+                      indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
+                      style={{ marginRight: '10px' }}
+                      onClick={() => {
+                        let hList = [...(nData.links ?? []), nData.key, ...cIds];
+                        let checked = checkFlag
+                          ? _.filter(treeSelect, (m) => !hList.includes(m))
+                          : _.uniq(treeSelect.concat(hList));
+                        let assetNameObj = {},
+                          selectTagCheck = checked.filter((m) => canObj[m]);
+                        selectTagCheck?.forEach((c) => {
+                          const SELECT_POINT_KEYS = {
+                            selectedPointKeys: props?.dataObj[c]?.label || '',
+                            selectedKeys: c,
+                          };
+                          assetNameObj[SELECT_POINT_KEYS[selectTag]] =
+                            props?.dataObj[c]?.title || '';
+                        });
+                        const classTagObj = {
+                          [classTag]: {
+                            [sourceTag]: {
+                              ...origObj,
+                              [selectTreeTag]: checked,
+                              [selectTag]: selectTagCheck,
+                              [`${selectTag}PointObj`]: assetNameObj,
+                            },
                           },
-                        },
-                      };
-                      checkCountMessage(classTagObj, filterObj, sourceTag);
-                      setFilterObj && setFilterObj(classTagObj);
-                    }}
-                  />
-                  {`${nData.title}`}
+                        };
+                        checkCountMessage(classTagObj, filterObj, sourceTag);
+                        setFilterObj && setFilterObj(classTagObj);
+                      }}
+                    />
+                  ) : null}
+                  {`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}
                 </span>
               );
             }}
