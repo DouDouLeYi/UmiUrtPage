@@ -185,7 +185,7 @@ const PickerView = forwardRef((props, ref) => {
                       setFilterObj && setFilterObj(classTagObj);
                     }}
                   />
-                  {`${nData.title}${nData?.unitName ?? ''}`}
+                  {`${nData.title}`}
                 </span>
               );
             }}

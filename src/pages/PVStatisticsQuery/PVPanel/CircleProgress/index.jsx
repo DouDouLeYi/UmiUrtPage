@@ -5,7 +5,7 @@ import styles from './index.less';
 
 export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }) {
   const data = React.useRef({
-    flag: 4,
+    flag: 4.0,
     step: 5,
     preStep: 0.2,
     originStep: 5,
@@ -51,7 +51,12 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
       : preCount.toFixed(2);
   return (
     <div className={styles.progress}>
-      <Progress width={78} type="circle" strokeColor="#18A0FB" percent={percent} />
+      <Progress
+        width={78}
+        type="circle"
+        strokeColor="#18A0FB"
+        percent={Math.min(total > 0 ? 100 : 99.9, percent)}
+      />
       <span>数据加载中...</span>
     </div>
   );
