@@ -165,7 +165,7 @@ export default function FilterSlider(props) {
     () =>
       debounce(() => {
         if (checkCountMessage(state.filterObj, state.filterObj, state.selectId)) return;
-        onChangeFilter(state.filterObj, state.selectId);
+        onChangeFilter(state.filterObj);
       }),
     [state.filterObj, state.selectId],
   );

@@ -23,30 +23,48 @@ const TableList = forwardRef((props, ref) => {
   useEffect(() => {
     if (!dataList?.length && _.isEqual(dataList, state.dataList)) return;
     let newColumns = {},
-      filterSlide = Object.values(filterObj?.deviceFilter || {})[0];
-    let newDataList = dataList?.map((d, i) => {
+      filterSlide = Object.values(filterObj?.deviceFilter || {})[0],
+      newDataObj = {},
+      eNewDataObj = [];
+    dataList?.forEach((d, i) => {
       let titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
           filterSlide?.selectedPointKeysPointObj?.[d?.label]
         }`,
         titleKey = `${d?.assetNum}${d?.label}`;
+      const timeStr = moment(d?.time).format('YYYY.MM.DD HH:mm:ss');
       newColumns[titleName] = {
         title: titleName,
         dataIndex: titleKey,
         key: titleKey,
         width: 120,
+        render: (text) => {
+          return <span>{text || '-'}</span>;
+        },
       };
-      return {
+      eNewDataObj[timeStr] = {
         ...d,
         ind: i + 1,
         [`${d?.assetNum || ''}${d?.label || ''}`]: d?.value || 0,
-        timeStr: moment(d?.time).format('YYYY.MM.DD HH:mm:ss'),
+        timeStr,
       };
+      if (newDataObj[timeStr]) {
+        newDataObj[timeStr][`${d?.assetNum || ''}${d?.label || ''}`] = d?.value || 0;
+      } else {
+        newDataObj[timeStr] = {
+          ...d,
+          ind: i + 1,
+          [`${d?.assetNum || ''}${d?.label || ''}`]: d?.value || 0,
+          timeStr,
+        };
+      }
     });
 
-    const newColumnsList = [].concat(columns, Object.values(newColumns || {}));
-    props?.setExcelData?.({ list: newDataList, columns: newColumnsList });
+    const newColumnsList = [].concat(columns, Object.values(newColumns || {})),
+      newDataList = Object.values(newDataObj || {});
+    props?.setExcelData?.({ list: eNewDataObj, columns: newColumnsList });
+
     setState({
-      dataList: newDataList,
+      dataList: newDataList?.sort((a, b) => b?.time - a?.time),
       columns: newColumnsList,
     });
   }, [dataList]);

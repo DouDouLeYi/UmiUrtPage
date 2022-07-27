@@ -142,7 +142,7 @@ export async function getPointData(params) {
       const tempData = {
         ...m,
         key: m.id,
-        title: `${m.name}${m?.unitName ? `(${m?.unitName})` : ''}`,
+        title: m.name,
         assetnum: 't',
       };
       dataObj[tempData.key] = tempData;
