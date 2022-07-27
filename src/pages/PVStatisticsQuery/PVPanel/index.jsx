@@ -33,6 +33,7 @@ const PVPanel = forwardRef((props, ref) => {
     const aKeys = Object.keys(filterObj.deviceFilter ?? {});
     if (aKeys.length === 0) return;
     onChangeQueryLoading && onChangeQueryLoading(true);
+    mqttCentre.unsubscribe(staticState.prefix);
     const params = {
       deviceNum: filterObj?.deviceFilter[aKeys[0]]?.selectedKeys || [],
       label: Object.keys(filterObj?.deviceFilter[aKeys[0]]?.selectedPointKeysPointObj || {}),
@@ -40,7 +41,6 @@ const PVPanel = forwardRef((props, ref) => {
       endTime: filterObj?.endTime.valueOf(),
       topic: s12(),
     };
-    mqttCentre.unsubscribe(staticState.prefix);
     mqttCentre.subscribe(staticState.prefix, params.topic, onHandleMqttData);
     staticState.dataList = [];
     staticState.dataCount = 0;

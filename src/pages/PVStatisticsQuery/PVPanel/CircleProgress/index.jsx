@@ -6,7 +6,7 @@ import styles from './index.less';
 export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }) {
   const data = React.useRef({
     flag: 4.0,
-    dataTimer: 6,
+    dataTimer: Infinity,
     lastNumber: 0,
     step: 6,
     preStep: 0.2,
@@ -23,14 +23,15 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
     data.current.lastNumber = data.current.lastNumber + 1;
   }, 1000);
   React.useEffect(() => {
-    setCount(data.current.flag);
+    data.current.step = data.current.originStep;
+    setCount(0);
     setNumber(Math.ceil((total ?? 0) / 100) * 100);
   }, [total]);
   useInterval(() => {
-    if (preCount > data.current.flag) {
+    const currentFlag = Number((count / Math.max(number, 1)).toFixed(2));
+    if (total > 0) {
       setCount(count + data.current.step);
-      const currentFlag = count / Math.max(number, 1).toFixed(1);
-      if ([0.2, 0.4, 0.6, 0.8].includes(currentFlag)) {
+      if (['0.2', '0.4', '0.6', '0.8'].includes(currentFlag.toFixed(1))) {
         data.current.step = Math.max(
           2,
           currentNumber / total < currentFlag ? data.current.step - 1 : data.current.step + 1,
@@ -60,22 +61,21 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
           onEnd && onEnd('获取数据失败');
         }
       }
-    } else {
+    }
+    if (preCount >= currentFlag) {
       const rN = (Math.random() * data.current.preStep).toFixed(2);
       setPreCount(preCount + 0.11 + Number(rN));
     }
   }, interval);
-  const percent =
-    preCount > data.current.flag
-      ? Math.max(preCount, (count / Math.max(number, 1)) * 100).toFixed(2)
-      : preCount.toFixed(2);
+  const nextPer = (count / Math.max(number, 1)) * 100;
+  const percent = Math.max(preCount, nextPer).toFixed(2);
   return (
     <div className={styles.progress}>
       <Progress
         width={78}
         type="circle"
         strokeColor="#18A0FB"
-        percent={Math.min(currentNumber > 0 ? 100 : 99, percent)}
+        percent={Math.min(currentNumber >= total ? 100 : 99, percent)}
       />
       <span>数据加载中...</span>
     </div>
