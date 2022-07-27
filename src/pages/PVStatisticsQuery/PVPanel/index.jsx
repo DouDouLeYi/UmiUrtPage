@@ -47,6 +47,10 @@ const PVPanel = forwardRef((props, ref) => {
     const res = await getTableData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       staticState.dataCount = res?.count ?? 0;
+      if (staticState.dataCount === 0) {
+        mqttCentre.unsubscribe(staticState.prefix);
+        onChangeQueryLoading && onChangeQueryLoading(false);
+      }
       setState({
         errorMessage: '',
         flagNumber: 0,

@@ -1,22 +1,28 @@
 import React from 'react';
 import { Progress } from 'antd';
-import { useInterval } from 'ahooks';
+import { useInterval, useTimeout } from 'ahooks';
 import styles from './index.less';
 
 export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }) {
   const data = React.useRef({
-    flag: 4,
-    step: 5,
+    flag: 4.0,
+    dataTimer: 6,
+    lastNumber: 0,
+    step: 6,
     preStep: 0.2,
-    originStep: 5,
+    originStep: 6,
   });
   const [preCount, setPreCount] = React.useState(0);
   const [count, setCount] = React.useState(0);
   const [interval, setInterval] = React.useState(200);
   const [number, setNumber] = React.useState(0);
   React.useEffect(() => {
-    data.current.step = Math.max(5, Number.parseInt((total ?? 0) / 100));
-    data.current.originStep = Math.max(5, Number.parseInt((total ?? 0) / 100));
+    data.current.lastNumber = 0;
+  }, [currentNumber]);
+  useInterval(() => {
+    data.current.lastNumber = data.current.lastNumber + 1;
+  }, 1000);
+  React.useEffect(() => {
     setCount(data.current.flag);
     setNumber(Math.ceil((total ?? 0) / 100) * 100);
   }, [total]);
@@ -25,18 +31,34 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
       setCount(count + data.current.step);
       const currentFlag = count / Math.max(number, 1).toFixed(1);
       if ([0.2, 0.4, 0.6, 0.8].includes(currentFlag)) {
-        const ld = Math.max(data.current.originStep / 5, 1);
         data.current.step = Math.max(
           2,
-          currentNumber / total < currentFlag ? data.current.step - ld : data.current.step + ld,
+          currentNumber / total < currentFlag ? data.current.step - 1 : data.current.step + 1,
         );
       }
-      if (currentNumber >= total) {
+      if (
+        data.current.lastNumber > data.current.dataTimer ||
+        (data.current.lastNumber < data.current.dataTimer && currentNumber >= total)
+      ) {
         data.current.step = Math.max(data.current.originStep, data.current.step * 3);
       }
+      if (
+        currentFlag > 0.9 &&
+        data.current.lastNumber < data.current.dataTimer &&
+        currentNumber < total
+      ) {
+        data.current.step = data.current.originStep;
+      }
       if (count >= number) {
-        setInterval(undefined);
-        onEnd && onEnd(currentNumber < total ? '获取数据失败' : '');
+        if (data.current.lastNumber < data.current.dataTimer) {
+          if (currentNumber >= total) {
+            setInterval(undefined);
+            onEnd && onEnd('');
+          }
+        } else {
+          setInterval(undefined);
+          onEnd && onEnd('获取数据失败');
+        }
       }
     } else {
       setPreCount(preCount + data.current.preStep);
@@ -51,7 +73,12 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
       : preCount.toFixed(2);
   return (
     <div className={styles.progress}>
-      <Progress width={78} type="circle" strokeColor="#18A0FB" percent={percent} />
+      <Progress
+        width={78}
+        type="circle"
+        strokeColor="#18A0FB"
+        percent={Math.min(currentNumber > 0 ? 100 : 99, percent)}
+      />
       <span>数据加载中...</span>
     </div>
   );
