@@ -2,7 +2,7 @@ import React from 'react';
 import Placeholder from './Placeholder';
 import styles from './index.less';
 import { getOptions } from './helper';
-import { Progress } from 'antd';
+import CircleProgress from './CircleProgress';
 import * as echarts from 'echarts';
 
 export default class Chart extends React.Component {
@@ -23,8 +23,6 @@ export default class Chart extends React.Component {
 
   componentDidMount() {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
-    if (this.props?.percent) this.setPercent(this.props?.percent);
-    if (this.props?.loading) this.setLoading(this.props?.loading);
   }
 
   componentWillUnmount() {
@@ -131,14 +129,20 @@ export default class Chart extends React.Component {
   }
 
   render() {
-    const { loading, dataList, selectLabelObj, loadCureObj, percent, errorMessage } = this.state;
+    const { dataList, selectLabelObj, loadCureObj } = this.state;
+    const { loading, errorMessage } = this.props;
     const isShowTips = Object.values(this.props?.filterObj?.deviceFilter || {})[0]?.selectedKeys
       ?.length;
     if (loading)
       return (
         <div className={styles.loadingcon}>
-          <Progress width={78} type="circle" strokeColor="#18A0FB" percent={percent} />
-          <span>数据加载中，预计等待1分钟...</span>
+          <CircleProgress
+            total={this.props.dataCount}
+            currentNumber={this.props.dataList?.length ?? 0}
+            onEnd={(mes) => {
+              this.props.onEnd && this.props.onEnd(mes);
+            }}
+          />
         </div>
       );
     if (!dataList?.length || errorMessage)

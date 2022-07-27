@@ -3,7 +3,7 @@ import FilterSlider from './FilterSlider';
 import PVPanel from './PVPanel';
 import { HttpCode } from '#/utils/contacts';
 import { useTRState, useStaticState } from '#/utils/trHooks';
-import { getDeviceClassify, getTableData } from '@/services/pVStatisticsQuery';
+import { getDeviceClassify } from '@/services/pVStatisticsQuery';
 import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import moment from 'moment';
 import { connect } from 'dva';
@@ -152,15 +152,12 @@ function PVStatisticsQuery(props) {
     configData: {},
     filterObj: cloneDeep(staticState.initFilterData[menuCode]) ?? {},
   });
-  let prefix = 'PVStatisticsListData',
-    dataList = [],
-    dataListCount = 0,
-    percent = 0;
   useEffect(() => {
     onFetchConfigData();
     mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
     return () => {
       clearCache();
+      mqttCentre.end();
     };
   }, []);
   const onFetchConfigData = async () => {
@@ -181,30 +178,6 @@ function PVStatisticsQuery(props) {
     }
   };
 
-  const mqttCallBack = (res = []) => {
-    dataList = [].concat(res, dataList);
-
-    percent = Math.floor((dataList?.length / dataListCount) * 10000) / 100;
-    PVPanelRef?.current?.setPercent(percent);
-    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
-    PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
-    if (dataList?.length === dataListCount || !dataListCount) {
-      PVPanelRef?.current?.setDataList(dataList, false);
-      PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
-      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '', dataList);
-    }
-  };
-
-  const getListData = async (params = {}) => {
-    mqttCentre.subscribe(prefix, params.topic, mqttCallBack);
-    const ret = await getTableData({ ...params });
-    if (ret?.statusCode === HttpCode.SUCCESS) {
-      dataListCount = ret.count || 0;
-    } else {
-      PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
-      PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
-    }
-  };
   const onChangeFilter = async (filterObj, id) => {
     if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
       message.info('请选择设备');
@@ -220,36 +193,11 @@ function PVStatisticsQuery(props) {
         ...filterObj,
       },
     });
-    mqttCentre.unsubscribe(prefix);
-    dataList = [];
-    dataListCount = 0;
-    percent = 0;
-
-    PVPanelRef?.current?.setPercent(0);
-    PVPanelRef?.current?.setDataList([], true);
-    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(0);
-    PVPanelRef?.current?.ListRef?.current?.setPercent?.(0);
-    PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(true);
-    PVPanelRef?.current?.ListRef?.current?.setLoading?.(true);
-
-    getListData({
-      deviceNum: filterObj?.deviceFilter[id]?.selectedKeys || [],
-      label: Object.keys(filterObj?.deviceFilter[id]?.selectedPointKeysPointObj || {}),
-      startTime: filterObj?.startTime.valueOf(),
-      endTime: filterObj?.endTime.valueOf(),
-      topic: uuid(32),
-    });
   };
 
-  const startQueryLoading = () => {
+  const onChangeQueryLoading = (flag = true) => {
     setState({
-      queryLoading: true,
-    });
-  };
-
-  const endQueryLoading = () => {
-    setState({
-      queryLoading: false,
+      queryLoading: flag,
     });
   };
 
@@ -261,8 +209,8 @@ function PVStatisticsQuery(props) {
   if (state.errorMessage) return <ErrorRender message={state.errorMessage} />;
   return (
     <ConfigProvider locale={zhCN}>
-      <Spin spinning={state.queryLoading}>
-        <div className={styles.container}>
+      <div className={styles.container}>
+        <Spin spinning={state.queryLoading}>
           <FilterSlider
             initFilterData={staticState.initFilterData[menuCode] ?? {}}
             configData={state.configData}
@@ -271,17 +219,17 @@ function PVStatisticsQuery(props) {
             reinforce={staticState.initFilterObj[menuCode] ?? {}}
             onChangeCollapse={onChangeCollapse}
           />
-          <PVPanel
-            menuCode={menuCode}
-            filterObj={state.filterObj}
-            unfold={state.unfold}
-            startQueryLoading={startQueryLoading}
-            endQueryLoading={endQueryLoading}
-            options={staticState.options?.[menuCode]}
-            ref={PVPanelRef}
-          />
-        </div>
-      </Spin>
+        </Spin>
+        <PVPanel
+          menuCode={menuCode}
+          filterObj={state.filterObj}
+          loading={state.queryLoading}
+          unfold={state.unfold}
+          onChangeQueryLoading={onChangeQueryLoading}
+          options={staticState.options?.[menuCode]}
+          ref={PVPanelRef}
+        />
+      </div>
     </ConfigProvider>
   );
 }

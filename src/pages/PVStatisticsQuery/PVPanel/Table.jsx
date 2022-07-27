@@ -1,17 +1,15 @@
 import { Table, Typography } from 'antd';
-import { forwardRef, useEffect, useImperativeHandle } from 'react';
+import React, { forwardRef, useEffect } from 'react';
 import { useTRState } from '#/utils/trHooks';
 import Placeholder from './Placeholder';
 import styles from './index.less';
 import moment from 'moment';
-import { Progress } from 'antd';
+import CircleProgress from './CircleProgress';
 
 const TableList = forwardRef((props, ref) => {
-  const { columns, summary, dataList = [], filterObj = {}, percent = 0, loading } = props;
+  const { columns, summary, dataList = [], filterObj = {}, errorMessage = '', loading } = props;
   const [state, setState] = useTRState({
-    loading: false,
     dataList: [],
-    errorMessage: '',
     columns,
     percent: 0,
   });
@@ -47,48 +45,22 @@ const TableList = forwardRef((props, ref) => {
     });
   }, [dataList]);
 
-  useEffect(() => {
-    setState({
-      percent: percent,
-    });
-  }, [percent]);
-  useEffect(() => {
-    setState({
-      loading: loading,
-    });
-  }, [loading]);
-
-  const setLoading = async (bool, msg = '') => {
-    setState({
-      errorMessage: msg,
-      loading: bool,
-    });
-  };
-
-  const setPercent = (num = 0) => {
-    setState({
-      percent: num,
-    });
-  };
-
-  useImperativeHandle(ref, () => {
-    return {
-      setLoading,
-      setPercent,
-    };
-  });
-
-  if (state.loading)
+  if (loading)
     return (
       <div className={styles.loadingcon}>
-        <Progress width={78} type="circle" strokeColor="#18A0FB" percent={state.percent} />
-        <span>数据加载中，预计等待1分钟...</span>
+        <CircleProgress
+          total={this.props.dataCount}
+          currentNumber={this.props.dataList?.length ?? 0}
+          onEnd={(mes) => {
+            this.props.onEnd && this.props.onEnd(mes);
+          }}
+        />
       </div>
     );
-  if (!state.dataList.length || state.errorMessage)
+  if (!state.dataList.length || errorMessage)
     return (
       <Placeholder
-        errMsg={state.errorMessage}
+        errMsg={errorMessage}
         isShowTips={Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length}
       />
     );

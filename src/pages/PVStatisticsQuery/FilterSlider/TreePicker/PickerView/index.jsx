@@ -168,7 +168,7 @@ export default function PickerView(props) {
                       setFilterObj && setFilterObj(classTagObj);
                     }}
                   />
-                  {nData.title}
+                  {`${nData.title}${nData?.unitName ?? ''}`}
                 </span>
               );
             }}

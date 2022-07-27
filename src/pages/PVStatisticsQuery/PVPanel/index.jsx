@@ -1,35 +1,68 @@
 import React, { forwardRef, useImperativeHandle } from 'react';
 import cls from 'classnames';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
-import { useTRState } from '#/utils/trHooks';
+import { useTRState, useStaticState } from '#/utils/trHooks';
+import { getTableData, onHandleData } from '@/services/pVStatisticsQuery';
 import { Button } from 'antd';
 import Table from './Table';
 import Chart from './Chart';
 import { getDataStatisticsColumns, getHistoricalDataColumns } from './helper';
+import { s12 } from '@topology/core';
+import { HttpCode } from '#/utils/contacts';
 import Tabs from '../components/Tabs';
 import styles from './index.less';
+import { mqttCentre } from '#/utils/mqttCentre';
 
 const PVPanel = forwardRef((props, ref) => {
-  const { menuCode, unfold, options } = props;
-  const ListRef = React.useRef(null);
-  const EchartsRef = React.useRef(null);
+  const { menuCode, unfold, options, filterObj = {}, onChangeQueryLoading } = props;
   const [state, setState] = useTRState({
     currentTab: options?.[0],
-    list: [],
+    errorMessage: '',
     excelData: {},
-    percent: 0,
-    loading: false,
+    flagNumber: 0,
   });
-
-  const setDataList = (list = [], bool) => {
-    setState({
-      list,
-      loading: bool,
-    });
+  const staticState = useStaticState({
+    prefix: 'PVStatisticsListData',
+    dataList: [],
+    dataCount: 0,
+  });
+  React.useEffect(() => {
+    onFetchData();
+  }, [filterObj]);
+  const onFetchData = async () => {
+    const aKeys = Object.keys(filterObj.deviceFilter ?? {});
+    if (aKeys.length === 0) return;
+    onChangeQueryLoading && onChangeQueryLoading(true);
+    const params = {
+      deviceNum: filterObj?.deviceFilter[aKeys[0]]?.selectedKeys || [],
+      label: Object.keys(filterObj?.deviceFilter[aKeys[0]]?.selectedPointKeysPointObj || {}),
+      startTime: filterObj?.startTime.valueOf(),
+      endTime: filterObj?.endTime.valueOf(),
+      topic: s12(),
+    };
+    mqttCentre.unsubscribe(staticState.prefix);
+    mqttCentre.subscribe(staticState.prefix, params.topic, onHandleMqttData);
+    staticState.dataList = [];
+    staticState.dataCount = 0;
+    const res = await getTableData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      staticState.dataCount = res?.count ?? 0;
+      setState({
+        errorMessage: '',
+        flagNumber: 0,
+      });
+    } else {
+      setState({
+        errorMessage: res?.message ?? '获取数据失败',
+      });
+      mqttCentre.unsubscribe(staticState.prefix);
+      onChangeQueryLoading && onChangeQueryLoading(false);
+    }
   };
-  const setPercent = (percent = 0) => {
+  const onHandleMqttData = (res = []) => {
+    staticState.dataList = [...staticState.dataList, ...res];
     setState({
-      percent,
+      flagNumber: state.flagNumber + 1,
     });
   };
 
@@ -38,15 +71,10 @@ const PVPanel = forwardRef((props, ref) => {
       excelData: obj,
     });
   };
-
-  useImperativeHandle(ref, () => {
-    return {
-      EchartsRef,
-      ListRef,
-      setDataList,
-      setPercent,
-    };
-  });
+  const onEnd = (mes = '') => {
+    setState({ errorMessage: mes });
+    onChangeQueryLoading && onChangeQueryLoading(false);
+  };
 
   const getComponent = () => {
     if (state.currentTab?.value === 'list') {
@@ -54,10 +82,10 @@ const PVPanel = forwardRef((props, ref) => {
         <Table
           {...props}
           key="list"
-          ref={ListRef}
-          percent={state.percent}
-          dataList={state.list}
-          loading={state.loading}
+          errorMessage={state.errorMessage}
+          dataList={staticState.dataList}
+          onEnd={onEnd}
+          dataCount={staticState.dataCount}
           columns={
             menuCode === 'PVDataStatisticsQuery'
               ? getDataStatisticsColumns()
@@ -72,10 +100,10 @@ const PVPanel = forwardRef((props, ref) => {
         <Chart
           key="curve"
           {...props}
-          loading={state.loading}
-          percent={state.percent}
-          dataList={state.list}
-          ref={EchartsRef}
+          onEnd={onEnd}
+          dataCount={staticState.dataCount}
+          errorMessage={state.errorMessage}
+          dataList={staticState.dataList}
         />
       );
     }

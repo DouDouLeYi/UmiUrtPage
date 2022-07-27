@@ -216,7 +216,7 @@ export default function FilterSlider(props) {
               </div>
               <div className={styles.value}>
                 {item?.selectedKeys?.map((a) => (
-                  <div>
+                  <div key={a}>
                     {Object.keys(item?.selectedPointKeysPointObj || {})?.map((k, ki) => (
                       <React.Fragment>
                         <span key={k}>
