@@ -63,13 +63,13 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
     } else {
       setPreCount(preCount + data.current.preStep);
       if (total > 0) {
-        data.current.preStep = Math.max(data.current.preStep * 2, data.current.flag);
+        data.current.preStep = data.current.preStep * 2;
       }
     }
   }, interval);
   const percent =
     preCount > data.current.flag
-      ? ((count / Math.max(number, 1)) * 100).toFixed(2)
+      ? Math.max(preCount, (count / Math.max(number, 1)) * 100).toFixed(2)
       : preCount.toFixed(2);
   return (
     <div className={styles.progress}>
