@@ -61,10 +61,7 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
         }
       }
     } else {
-      setPreCount(preCount + data.current.preStep);
-      if (total > 0) {
-        data.current.preStep = data.current.preStep * 2;
-      }
+      setPreCount(preCount + 0.05 + (Math.random() * data.current.preStep).toFixed(2));
     }
   }, interval);
   const percent =
