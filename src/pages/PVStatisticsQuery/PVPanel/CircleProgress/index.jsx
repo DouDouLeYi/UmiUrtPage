@@ -67,10 +67,7 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
       }
     }
   }, interval);
-  const percent =
-    preCount > data.current.flag
-      ? ((count / Math.max(number, 1)) * 100).toFixed(2)
-      : preCount.toFixed(2);
+  const percent = Math.max((count / Math.max(number, 1)) * 100, preCount).toFixed(2);
   return (
     <div className={styles.progress}>
       <Progress
