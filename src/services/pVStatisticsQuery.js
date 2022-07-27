@@ -139,7 +139,12 @@ export async function getPointData(params) {
     }
     let dataObj = {};
     const array = (res?.data ?? []).map((m) => {
-      const tempData = { ...m, key: m.id, title: m.name, assetnum: 't' };
+      const tempData = {
+        ...m,
+        key: m.id,
+        title: `${m.name}${m?.unitName ? `(${m?.unitName})` : ''}`,
+        assetnum: 't',
+      };
       dataObj[tempData.key] = tempData;
       return tempData;
     });

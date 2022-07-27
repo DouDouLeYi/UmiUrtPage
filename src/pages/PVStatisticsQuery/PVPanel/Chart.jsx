@@ -25,6 +25,7 @@ export default class Chart extends React.Component {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
     if (this.props?.percent) this.setPercent(this.props?.percent);
     if (this.props?.loading) this.setLoading(this.props?.loading);
+    if (this.props?.errMsg) this.setErrMsg(this.props?.errMsg);
   }
 
   componentWillUnmount() {
@@ -33,6 +34,11 @@ export default class Chart extends React.Component {
     this.echartsTime = null;
   }
 
+  setErrMsg = (err = '') => {
+    this.setState({
+      errorMessage: err,
+    });
+  };
   // 进度条
   setPercent = (num = 0) => {
     this.setState({
@@ -101,7 +107,7 @@ export default class Chart extends React.Component {
       '#078588',
       '#EE8CB7',
     ];
-    dataList?.forEach((d, ind) => {
+    dataList?.forEach((d) => {
       const timeName = `${d?.assetNum}${d?.label}`,
         filterSlide = Object.values(filterObj?.deviceFilter || {})[0],
         titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
@@ -109,12 +115,18 @@ export default class Chart extends React.Component {
         }`;
       labelObj[titleName] = {
         key: timeName,
-        color: COLOR_MODAL[ind],
+        color: '',
       };
       selectLabelObj[titleName] = {
         key: timeName,
-        color: COLOR_MODAL[ind],
+        color: '',
       };
+    });
+    Object.keys(labelObj || {})?.forEach((s, i) => {
+      labelObj[s].color = COLOR_MODAL[i];
+    });
+    Object.keys(selectLabelObj || {})?.forEach((s, i) => {
+      selectLabelObj[s].color = COLOR_MODAL[i];
     });
     this.setState(
       {
@@ -138,7 +150,7 @@ export default class Chart extends React.Component {
       return (
         <div className={styles.loadingcon}>
           <Progress width={78} type="circle" strokeColor="#18A0FB" percent={percent} />
-          <span>数据加载中，预计等待1分钟...</span>
+          <span>数据加载中...</span>
         </div>
       );
     if (!dataList?.length || errorMessage)

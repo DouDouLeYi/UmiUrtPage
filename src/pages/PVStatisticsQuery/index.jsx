@@ -182,17 +182,22 @@ function PVStatisticsQuery(props) {
   };
 
   const mqttCallBack = (res = []) => {
-    dataList = [].concat(res, dataList);
+    let newRes = res?.map((r) => {
+      r.value = Math.ceil(r?.value * 1000000) / 1000000;
+      return r;
+    });
+    dataList = [].concat(newRes, dataList);
 
-    percent = Math.floor((dataList?.length / dataListCount) * 10000) / 100;
-    PVPanelRef?.current?.setPercent(percent);
-    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
-    PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
+    percent = Math.floor((dataList?.length / dataListCount) * 100);
     if (dataList?.length === dataListCount || !dataListCount) {
       PVPanelRef?.current?.setDataList(dataList, false);
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, '');
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, '', dataList);
+      return;
     }
+    PVPanelRef?.current?.setPercent(percent);
+    PVPanelRef?.current?.EchartsRef?.current?.setPercent?.(percent);
+    PVPanelRef?.current?.ListRef?.current?.setPercent?.(percent);
   };
 
   const getListData = async (params = {}) => {
@@ -201,9 +206,19 @@ function PVStatisticsQuery(props) {
     if (ret?.statusCode === HttpCode.SUCCESS) {
       dataListCount = ret.count || 0;
     } else {
+      PVPanelRef?.current?.setDataList(dataList, false, ret?.message || '获取数据失败');
       PVPanelRef?.current?.EchartsRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
       PVPanelRef?.current?.ListRef?.current?.setLoading?.(false, ret?.message || '获取数据失败');
     }
+  };
+
+  const setFilterData = (filterObj = {}) => {
+    setState({
+      filterObj: {
+        ...state.filterObj,
+        ...filterObj,
+      },
+    });
   };
   const onChangeFilter = async (filterObj, id) => {
     if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
@@ -268,6 +283,7 @@ function PVStatisticsQuery(props) {
             configData={state.configData}
             filterObj={state.filterObj}
             onChangeFilter={onChangeFilter}
+            setFilterData={setFilterData}
             reinforce={staticState.initFilterObj[menuCode] ?? {}}
             onChangeCollapse={onChangeCollapse}
           />

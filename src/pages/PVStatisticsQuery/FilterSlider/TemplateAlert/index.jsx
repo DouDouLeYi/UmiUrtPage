@@ -12,6 +12,7 @@ import {
   ConfigProvider,
   Spin,
   Typography,
+  Empty,
 } from 'antd';
 import React, { useState, useEffect, useImperativeHandle, forwardRef, useRef } from 'react';
 import { DeleteOutlined } from '#/utils/antdIcons';
@@ -20,6 +21,7 @@ import { HttpCode } from '#/utils/contacts';
 import zhCN from 'antd/es/locale/zh_CN';
 import VirtualTable from './VirtualTable';
 import styles from './index.less';
+import { ImageRes } from '@/assets/img/control';
 
 const UseTemModalContent = forwardRef((props, ref) => {
   const [state, setState] = useTRState({
@@ -93,6 +95,12 @@ const UseTemModalContent = forwardRef((props, ref) => {
       </div>
     );
 
+  if (!Object.values(state.dataObj || {})?.length)
+    return (
+      <div className={styles.empty}>
+        <Empty imageStyle={{ height: 70 }} image={ImageRes.work_empty} description={'暂无数据'} />
+      </div>
+    );
   return (
     <VirtualTable
       rowSelection={{

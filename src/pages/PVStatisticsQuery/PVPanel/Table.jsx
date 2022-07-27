@@ -7,12 +7,20 @@ import moment from 'moment';
 import { Progress } from 'antd';
 
 const TableList = forwardRef((props, ref) => {
-  const { columns, summary, dataList = [], filterObj = {}, percent = 0, loading } = props;
+  const {
+    columns,
+    summary,
+    dataList = [],
+    filterObj = {},
+    percent = 0,
+    loading,
+    errMsg = '',
+  } = props;
   const [state, setState] = useTRState({
     loading: false,
     dataList: [],
     errorMessage: '',
-    columns,
+    columns: [],
     percent: 0,
   });
 
@@ -39,7 +47,7 @@ const TableList = forwardRef((props, ref) => {
       };
     });
 
-    const newColumnsList = [].concat(state.columns, Object.values(newColumns || {}));
+    const newColumnsList = [].concat(columns, Object.values(newColumns || {}));
     props?.setExcelData?.({ list: newDataList, columns: newColumnsList });
     setState({
       dataList: newDataList,
@@ -57,6 +65,11 @@ const TableList = forwardRef((props, ref) => {
       loading: loading,
     });
   }, [loading]);
+  useEffect(() => {
+    setState({
+      errorMessage: errMsg,
+    });
+  }, [errMsg]);
 
   const setLoading = async (bool, msg = '') => {
     setState({
@@ -82,7 +95,7 @@ const TableList = forwardRef((props, ref) => {
     return (
       <div className={styles.loadingcon}>
         <Progress width={78} type="circle" strokeColor="#18A0FB" percent={state.percent} />
-        <span>数据加载中，预计等待1分钟...</span>
+        <span>数据加载中...</span>
       </div>
     );
   if (!state.dataList.length || state.errorMessage)
@@ -101,6 +114,9 @@ const TableList = forwardRef((props, ref) => {
         dataSource={state.dataList}
         scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 306 }}
         scrollToFirstRowOnChange={true}
+        pagination={{
+          defaultPageSize: 20,
+        }}
         summary={
           summary &&
           ((pageData) => {

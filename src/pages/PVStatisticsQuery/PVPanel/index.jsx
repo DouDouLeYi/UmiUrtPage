@@ -19,12 +19,14 @@ const PVPanel = forwardRef((props, ref) => {
     excelData: {},
     percent: 0,
     loading: false,
+    errMsg: '',
   });
 
-  const setDataList = (list = [], bool) => {
+  const setDataList = (list = [], bool, errMsg = '') => {
     setState({
       list,
       loading: bool,
+      errMsg,
     });
   };
   const setPercent = (percent = 0) => {
@@ -57,6 +59,7 @@ const PVPanel = forwardRef((props, ref) => {
           ref={ListRef}
           percent={state.percent}
           dataList={state.list}
+          errMsg={state.errMsg}
           loading={state.loading}
           columns={
             menuCode === 'PVDataStatisticsQuery'
@@ -73,6 +76,7 @@ const PVPanel = forwardRef((props, ref) => {
           key="curve"
           {...props}
           loading={state.loading}
+          errMsg={state.errMsg}
           percent={state.percent}
           dataList={state.list}
           ref={EchartsRef}

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { forwardRef, useImperativeHandle } from 'react';
 import styles from './index.less';
 import { Spin, Tree, Input, Button, Checkbox } from 'antd';
 import { useTRState } from '#/utils/trHooks';
@@ -8,7 +8,7 @@ import { checkCountMessage } from '@/pages/PVStatisticsQuery/helper';
 import { useUpdateEffect } from 'ahooks';
 import _ from 'lodash';
 
-export default function PickerView(props) {
+const PickerView = forwardRef((props, ref) => {
   const {
     loading,
     errMsg = '',
@@ -29,6 +29,25 @@ export default function PickerView(props) {
     deviceNumber: Object.values(dataObj).filter((n) => n.assetnum).length ?? 0,
     filterList: [],
     search_text: '',
+    search_show_text: '',
+  });
+
+  const setSearchText = (text = '') => {
+    setState({
+      search_text: text,
+    });
+  };
+  const setShowSearchText = (text = '') => {
+    setState({
+      search_show_text: text,
+    });
+  };
+
+  useImperativeHandle(ref, () => {
+    return {
+      setSearchText,
+      setShowSearchText,
+    };
   });
   useUpdateEffect(() => {
     let num = Object.values(dataObj).filter((n) => n.assetnum).length ?? 0;
@@ -101,7 +120,7 @@ export default function PickerView(props) {
   if (errMsg.length > 0 || dataList.length === 0) {
     return (
       <div className={styles.container_warp}>
-        <TRDefault type={'emptysm'} message={errMsg.length > 0 ? errMsg : '暂无数据'} />
+        <TRDefault type={'emptysm'} size={70} message={errMsg.length > 0 ? errMsg : '暂无数据'} />
       </div>
     );
   }
@@ -112,11 +131,9 @@ export default function PickerView(props) {
         <Input.Search
           allowClear={true}
           placeholder={'请输入关键字'}
-          onSearch={(e) => {
-            setState({
-              search_text: e,
-            });
-          }}
+          value={state.search_show_text}
+          onChange={(e) => setShowSearchText(e.target.value)}
+          onSearch={(e) => setSearchText(e)}
         />
       </div>
       <div className={styles.container_content}>
@@ -176,7 +193,7 @@ export default function PickerView(props) {
             treeData={filterList}
           />
         ) : (
-          <TRDefault message={'暂无数据'} type={'emptysm'} />
+          <TRDefault message={'暂无数据'} size={70} type={'emptysm'} />
         )}
       </div>
       <div className={styles.container_footer}>
@@ -198,7 +215,7 @@ export default function PickerView(props) {
       </div>
     </div>
   );
-}
+});
 
 const convertArrayToTree = (array, dataList) => {
   return array.map((m) => {
@@ -209,3 +226,5 @@ const convertArrayToTree = (array, dataList) => {
     return { ...m, children: li };
   });
 };
+
+export default PickerView;

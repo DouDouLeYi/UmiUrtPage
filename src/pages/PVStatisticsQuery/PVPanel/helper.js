@@ -132,7 +132,7 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
     grid: {
       containLabel: true,
       left: 0,
-      right: '2%',
+      right: '5%',
       top: '2%',
       bottom: '6%',
     },
@@ -146,11 +146,17 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
       splitLine: {
         show: false,
       },
+      splitNumber: 4,
       axisTick: {
         show: false,
       },
       axisLabel: {
         showMaxLabel: true,
+        formatter: function (value) {
+          let res = value;
+          res = moment(res).format('YYYY.M.D HH:mm');
+          return res.replace(' ', '\n');
+        },
       },
       axisLine: {
         show: false,
@@ -192,8 +198,28 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
         type: 'line',
         lineStyle: {
           type: 'solid',
-          color: '#2AA6FF',
-          width: 2,
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              {
+                offset: 0,
+                color: '#2AA6FF00', // 0% 处的颜色
+              },
+              {
+                offset: 0.5,
+                color: '#2AA6FF', // 0% 处的颜色
+              },
+              {
+                offset: 1,
+                color: '#2AA6FF00', // 100% 处的颜色
+              },
+            ],
+            global: false, // 缺省为 false
+          },
         },
       },
       borderWidth: 0,
@@ -201,7 +227,7 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
       formatter: function (params) {
         let nameStr = params[0]?.axisValue;
         if (nameStr && isTRDate(Number(nameStr))) {
-          nameStr = moment(Number(nameStr)).format(formatVal);
+          nameStr = moment(Number(nameStr)).format('YYYY.M.D HH:mm:ss');
         }
         let str = `<div style="padding:12px;backdrop-filter:blur(10px);font-size:12px;border-radius:5px;">
             <div style="color:#ffffff;display: flex;align-items: center"><img src=${ImageRes.time_block} style="margin-right:4px;width:14px;height:auto;" />${nameStr}</div>`;
