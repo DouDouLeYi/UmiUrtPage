@@ -16,6 +16,7 @@ import { isEmpty, debounce, cloneDeep } from 'lodash';
 import TreePicker from './TreePicker';
 import styles from './index.less';
 import { checkCountMessage } from '@/pages/PVStatisticsQuery/helper';
+import { cacheData } from '@/pages/PVStatisticsQuery/FilterSlider/TreePicker/helper';
 
 export default function FilterSlider(props) {
   const {
@@ -170,6 +171,10 @@ export default function FilterSlider(props) {
   );
 
   const onReset = () => {
+    Object.keys(cacheData?.equipment || {})?.forEach((k) => {
+      cacheData.equipment[k].list = [];
+    });
+    TreePickerRef?.current?.setSearchText?.();
     TreePickerRef?.current?.onChange?.(configData?.classifyList?.[0]?.deviceId ?? '', true);
     setState({ filterObj: cloneDeep(initFilterData) });
   };
@@ -218,8 +223,8 @@ export default function FilterSlider(props) {
                 {item?.selectedKeys?.map((a) => (
                   <div key={a}>
                     {Object.keys(item?.selectedPointKeysPointObj || {})?.map((k, ki) => (
-                      <React.Fragment>
-                        <span key={k}>
+                      <React.Fragment key={k}>
+                        <span>
                           {item?.selectedKeysPointObj[a] || '-'}-
                           {item?.selectedPointKeysPointObj[k] || '-'}
                         </span>

@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import styles from './index.less';
 import { useTRState } from '#/utils/trHooks';
 import { Spin } from 'antd';
@@ -11,6 +11,9 @@ import message from '#/components/Message';
 
 const TreePicker = forwardRef((props, ref) => {
   const { configData = {}, filterObj } = props;
+  const ceDianRef = useRef(null);
+  const sheBeiRef = useRef(null);
+
   const [state, setState] = useTRState({
     dataList: configData?.classifyList ?? [],
     deviceLoading: false,
@@ -25,6 +28,14 @@ const TreePicker = forwardRef((props, ref) => {
     pointFlag: false,
     selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
+  const setSearchText = (bool = false) => {
+    ceDianRef?.current?.setSearchText?.();
+    ceDianRef?.current?.setShowSearchText?.();
+    if (!bool) {
+      sheBeiRef?.current?.setSearchText?.();
+      sheBeiRef?.current?.setShowSearchText?.();
+    }
+  };
   const onChange = (deviceId, bool = false) => {
     const newSelectIdId = bool ? deviceId : state.selectId === deviceId ? '' : deviceId;
     setState({
@@ -79,6 +90,7 @@ const TreePicker = forwardRef((props, ref) => {
   };
   const onChangePoint = async () => {
     const selectDevice = filterObj?.deviceFilter?.[state.selectId]?.selectedKeys ?? [];
+    setSearchText(true);
     if (selectDevice.length > 0) {
       let deptNum = [],
         model = [];
@@ -122,6 +134,7 @@ const TreePicker = forwardRef((props, ref) => {
     return {
       onChange,
       onChangePoint,
+      setSearchText,
     };
   });
   React.useEffect(() => {
@@ -144,17 +157,13 @@ const TreePicker = forwardRef((props, ref) => {
               </div>
               <div className={styles.tih_title}>
                 {m.title}
-                {Object.values(filterObj?.deviceFilter || {})?.length &&
+                {Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length &&
                 Object.keys(filterObj?.deviceFilter || {})[0] === m.deviceId ? (
                   <span>
                     (已选
-                    {!Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length &&
-                    !Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length
-                      ? 0
-                      : (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length ||
-                          1) *
-                        (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys
-                          ?.length || 1)}
+                    {(Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length || 1) *
+                      (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length ||
+                        1)}
                     )
                   </span>
                 ) : null}
@@ -177,6 +186,7 @@ const TreePicker = forwardRef((props, ref) => {
                     canObj={state.deviceCanObj}
                     dataList={state.deviceList}
                     onChangePoint={onChangePoint}
+                    ref={sheBeiRef}
                   />
                   {state.pointFlag ? (
                     <React.Fragment>
@@ -185,6 +195,7 @@ const TreePicker = forwardRef((props, ref) => {
                         dataObj={state.pointObj}
                         sourceTag={m.deviceId}
                         isList={true}
+                        ref={ceDianRef}
                         selectTreeTag={'treeSelectedPointKeys'}
                         classTag={'deviceFilter'}
                         selectTag={'selectedPointKeys'}

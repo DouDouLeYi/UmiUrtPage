@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle } from 'react';
 import cls from 'classnames';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
 import { useTRState, useStaticState } from '#/utils/trHooks';
-import { getTableData, onHandleData } from '@/services/pVStatisticsQuery';
+import { getTableData } from '@/services/pVStatisticsQuery';
 import { Button } from 'antd';
 import Table from './Table';
 import Chart from './Chart';
@@ -60,7 +60,12 @@ const PVPanel = forwardRef((props, ref) => {
     }
   };
   const onHandleMqttData = (res = []) => {
-    staticState.dataList = [...staticState.dataList, ...res];
+    staticState.dataList = [
+      ...staticState.dataList.map((m) => {
+        return { ...r, value: Math.ceil(r?.value * 1000000) / 1000000 };
+      }),
+      ...res,
+    ];
     setState({
       flagNumber: state.flagNumber + 1,
     });
@@ -111,6 +116,7 @@ const PVPanel = forwardRef((props, ref) => {
   };
 
   const onChange = (item) => {
+    if (props.loading) return;
     setState({ currentTab: item });
   };
 
@@ -118,6 +124,7 @@ const PVPanel = forwardRef((props, ref) => {
   const base64 = (s) => window.btoa(unescape(encodeURIComponent(s)));
 
   const tableToExcel = () => {
+    if (props.loading) return;
     if (!state.list?.length) return;
     // 列标题
     let str = '<tr>';

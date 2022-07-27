@@ -19,7 +19,6 @@ import { cloneDeep } from 'lodash';
 import zhCN from 'antd/es/locale/zh_CN';
 import styles from './index.less';
 import { clearCache } from './FilterSlider/TreePicker/helper';
-import { uuid } from '@/pages/PVStatisticsQuery/helper';
 import message from '#/components/Message';
 import { mqttCentre } from '#/utils/mqttCentre';
 
@@ -177,7 +176,6 @@ function PVStatisticsQuery(props) {
       });
     }
   };
-
   const onChangeFilter = async (filterObj, id) => {
     if (!filterObj?.deviceFilter[id]?.selectedKeys?.length) {
       message.info('请选择设备');

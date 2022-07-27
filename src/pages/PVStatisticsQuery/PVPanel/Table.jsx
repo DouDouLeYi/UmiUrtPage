@@ -7,13 +7,19 @@ import moment from 'moment';
 import CircleProgress from './CircleProgress';
 
 const TableList = forwardRef((props, ref) => {
-  const { columns, summary, dataList = [], filterObj = {}, errorMessage = '', loading } = props;
+  const {
+    columns,
+    summary,
+    dataList = [],
+    filterObj = {},
+    errorMessage = '',
+    loading,
+    dataCount,
+  } = props;
   const [state, setState] = useTRState({
     dataList: [],
     columns,
-    percent: 0,
   });
-
   useEffect(() => {
     if (!dataList?.length && _.isEqual(dataList, state.dataList)) return;
     let newColumns = {},
@@ -37,7 +43,7 @@ const TableList = forwardRef((props, ref) => {
       };
     });
 
-    const newColumnsList = [].concat(state.columns, Object.values(newColumns || {}));
+    const newColumnsList = [].concat(columns, Object.values(newColumns || {}));
     props?.setExcelData?.({ list: newDataList, columns: newColumnsList });
     setState({
       dataList: newDataList,
@@ -49,10 +55,10 @@ const TableList = forwardRef((props, ref) => {
     return (
       <div className={styles.loadingcon}>
         <CircleProgress
-          total={this.props.dataCount}
-          currentNumber={this.props.dataList?.length ?? 0}
+          total={dataCount}
+          currentNumber={props.dataList?.length ?? 0}
           onEnd={(mes) => {
-            this.props.onEnd && this.props.onEnd(mes);
+            props.onEnd && props.onEnd(mes);
           }}
         />
       </div>
@@ -73,6 +79,9 @@ const TableList = forwardRef((props, ref) => {
         dataSource={state.dataList}
         scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 306 }}
         scrollToFirstRowOnChange={true}
+        pagination={{
+          defaultPageSize: 20,
+        }}
         summary={
           summary &&
           ((pageData) => {

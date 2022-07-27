@@ -4,6 +4,7 @@ import styles from './index.less';
 import { getOptions } from './helper';
 import CircleProgress from './CircleProgress';
 import * as echarts from 'echarts';
+import { clearMqtt } from '@/pages/helper';
 
 export default class Chart extends React.Component {
   curveRef = React.createRef();
@@ -12,7 +13,7 @@ export default class Chart extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      loading: false,
+      qLoading: false,
       dataList: [],
       errorMessage: '',
       percent: 0,
@@ -24,28 +25,19 @@ export default class Chart extends React.Component {
   componentDidMount() {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
   }
+  shouldComponentUpdate(nextProps, nextState, nextContext) {
+    if (nextProps.loading !== nextState.qLoading) {
+      nextState.qLoading = nextProps.loading;
+      this.setDataList(nextProps?.dataList);
+    }
+    return true;
+  }
 
   componentWillUnmount() {
     this.myCurve?.dispose();
     clearTimeout(this.echartsTime);
     this.echartsTime = null;
   }
-
-  // 进度条
-  setPercent = (num = 0) => {
-    this.setState({
-      percent: num,
-    });
-  };
-
-  // loading
-  setLoading = async (bool, msg = '', list = []) => {
-    if (list?.length) this.setDataList(list);
-    this.setState({
-      loading: bool,
-      errorMessage: msg,
-    });
-  };
 
   // 自定义echarts的legend
   loadCureTabsClick = (text = '') => {
@@ -99,7 +91,7 @@ export default class Chart extends React.Component {
       '#078588',
       '#EE8CB7',
     ];
-    dataList?.forEach((d, ind) => {
+    dataList?.forEach((d) => {
       const timeName = `${d?.assetNum}${d?.label}`,
         filterSlide = Object.values(filterObj?.deviceFilter || {})[0],
         titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
@@ -107,12 +99,18 @@ export default class Chart extends React.Component {
         }`;
       labelObj[titleName] = {
         key: timeName,
-        color: COLOR_MODAL[ind],
+        color: '',
       };
       selectLabelObj[titleName] = {
         key: timeName,
-        color: COLOR_MODAL[ind],
+        color: '',
       };
+    });
+    Object.keys(labelObj || {})?.forEach((s, i) => {
+      labelObj[s].color = COLOR_MODAL[i];
+    });
+    Object.keys(selectLabelObj || {})?.forEach((s, i) => {
+      selectLabelObj[s].color = COLOR_MODAL[i];
     });
     this.setState(
       {
