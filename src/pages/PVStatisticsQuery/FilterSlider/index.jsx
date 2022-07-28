@@ -329,8 +329,8 @@ export default function FilterSlider(props) {
                         <img
                           style={{ marginRight: 7, verticalAlign: 'baseline' }}
                           src={m.icon}
-                          width={m.width || 14}
-                          height={m.height || 14}
+                          width={m.width || 16}
+                          height={m.height || 16}
                         />
                       )}
                       <span>{m.text}</span>
