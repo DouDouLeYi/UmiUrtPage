@@ -30,16 +30,26 @@ const PickerView = forwardRef((props, ref) => {
     filterList: [],
     search_text: '',
     search_show_text: '',
+    autoExpandParent: true,
+    expandedKeys: [],
   });
 
   const setSearchText = (text = '') => {
     setState({
       search_text: text,
+      autoExpandParent: true,
     });
   };
   const setShowSearchText = (text = '') => {
     setState({
       search_show_text: text,
+    });
+  };
+
+  const onExpand = (newExpandedKeys = []) => {
+    setState({
+      autoExpandParent: false,
+      expandedKeys: newExpandedKeys,
     });
   };
 
@@ -72,10 +82,12 @@ const PickerView = forwardRef((props, ref) => {
         });
         treeSelect = treeSelect.filter((n) => sId.includes(n));
       } else {
-        let sId = [];
+        let sId = [],
+          expandedKeys = [];
         Object.values(dataObj).forEach((m) => {
           if (m.title.includes(state.search_text)) {
             sId = [...sId, ...(m.links ?? []), ...(m.child ?? [])];
+            expandedKeys = m?.links?.slice(0, m?.links?.length - 1);
           }
         });
         sId = _.uniq(sId);
@@ -83,6 +95,7 @@ const PickerView = forwardRef((props, ref) => {
         const roots = array.filter((m) => array.filter((n) => n.cId === m.pId).length == 0);
         setState({
           filterList: onHandleData(convertArrayToTree(roots, array)),
+          expandedKeys,
         });
         treeSelect = treeSelect.filter((n) => sId.includes(n));
       }
@@ -142,6 +155,9 @@ const PickerView = forwardRef((props, ref) => {
             height={205}
             size={'small'}
             selectable={false}
+            expandedKeys={state.expandedKeys}
+            onExpand={onExpand}
+            autoExpandParent={state.autoExpandParent}
             titleRender={(nData) => {
               let origObj = filterObj?.[classTag]?.[sourceTag] ?? {};
               let treeSelect = origObj?.[selectTreeTag] ?? [];

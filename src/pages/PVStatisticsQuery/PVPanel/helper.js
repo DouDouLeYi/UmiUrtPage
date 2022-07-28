@@ -132,7 +132,7 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
     grid: {
       containLabel: true,
       left: 0,
-      right: '5%',
+      right: '2%',
       top: '2%',
       bottom: '6%',
     },
@@ -143,28 +143,6 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
     xAxis: {
       type: 'time',
       boundaryGap: false,
-      splitLine: {
-        show: false,
-      },
-      splitNumber: 4,
-      axisTick: {
-        show: false,
-      },
-      axisLabel: {
-        showMaxLabel: true,
-        formatter: function (value) {
-          let res = value;
-          res = moment(res).format('YYYY.M.D HH:mm');
-          return res.replace(' ', '\n');
-        },
-      },
-      axisLine: {
-        show: false,
-        lineStyle: {
-          color: '#9DA0A6',
-          width: 1,
-        },
-      },
     },
     dataZoom: [
       {
