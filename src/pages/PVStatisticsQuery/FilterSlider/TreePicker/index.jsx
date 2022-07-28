@@ -1,6 +1,6 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import styles from './index.less';
-import { useTRState } from '#/utils/trHooks';
+import { useTRState, useStaticState } from '#/utils/trHooks';
 import { Spin } from 'antd';
 import { CaretDownOutlined, CaretRightOutlined } from '#/utils/antdIcons';
 import { cacheData } from './helper';
@@ -13,6 +13,9 @@ const TreePicker = forwardRef((props, ref) => {
   const { configData = {}, filterObj } = props;
   const ceDianRef = useRef(null);
   const sheBeiRef = useRef(null);
+  const point = useStaticState({
+    autoPoint: false,
+  });
 
   const [state, setState] = useTRState({
     dataList: configData?.classifyList ?? [],
@@ -38,6 +41,7 @@ const TreePicker = forwardRef((props, ref) => {
   };
   const onChange = (deviceId, bool = false) => {
     if (state.deviceLoading) return;
+    point.autoPonit = bool;
     const newSelectIdId = bool ? deviceId : state.selectId === deviceId ? '' : deviceId;
     setState({
       selectId: newSelectIdId,
@@ -141,6 +145,13 @@ const TreePicker = forwardRef((props, ref) => {
   React.useEffect(() => {
     onFetchDeviceData();
   }, [state.selectId]);
+
+  React.useEffect(() => {
+    if (point.autoPonit) {
+      point.autoPonit = false;
+      onChangePoint();
+    }
+  }, [state.deviceList]);
   return (
     <div className={styles.container}>
       {state.dataList.map((m) => {

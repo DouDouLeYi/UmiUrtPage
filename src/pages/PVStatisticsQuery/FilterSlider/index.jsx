@@ -133,7 +133,6 @@ export default function FilterSlider(props) {
       await setFilterObj(obj);
 
       await TreePickerRef?.current?.onChange?.(selectId, true);
-      TreePickerRef?.current?.onChangePoint?.();
     }
     if (code === 'SAVE' && res.index === 1) {
       if (!selectedPointKeys?.length) return message.warning('请选择测点');
