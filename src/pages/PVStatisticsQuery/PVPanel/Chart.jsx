@@ -4,13 +4,13 @@ import styles from './index.less';
 import { getOptions } from './helper';
 import CircleProgress from './CircleProgress';
 import * as echarts from 'echarts';
-import { clearMqtt } from '@/pages/helper';
 
 export default class Chart extends React.Component {
   curveRef = React.createRef();
   myCurve = null;
   echartsTime = null;
   echartsResizeTime = null;
+  resizeObserver = null;
   constructor(props) {
     super(props);
     this.state = {
@@ -27,7 +27,8 @@ export default class Chart extends React.Component {
   componentDidMount() {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
 
-    window.addEventListener('resize', this.onResize, false);
+    this.resizeObserver = new ResizeObserver(this.onResize);
+    this.resizeObserver.observe(document.querySelector('#PVStatisticsEcharts'));
   }
   shouldComponentUpdate(nextProps, nextState, nextContext) {
     if (nextProps.loading !== nextState.qLoading) {
@@ -38,7 +39,7 @@ export default class Chart extends React.Component {
   }
 
   componentWillUnmount() {
-    window.removeEventListener('resize', this.onResize, false);
+    this.resizeObserver = null;
     this.myCurve?.dispose();
     clearTimeout(this.echartsTime);
     clearTimeout(this.echartsResizeTime);

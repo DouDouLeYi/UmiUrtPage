@@ -77,7 +77,7 @@ export default function CircleProgress({ total = 500, currentNumber = 0, onEnd }
         strokeColor="#18A0FB"
         percent={Math.min(currentNumber >= total ? 100 : 99, percent)}
       />
-      <span>数据加载中...</span>
+      <span className={styles.progress_text}>数据加载中...</span>
     </div>
   );
 }

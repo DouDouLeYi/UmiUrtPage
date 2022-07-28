@@ -187,7 +187,7 @@ export default function FilterSlider(props) {
         <>
           <div className={styles.item}>
             <div className={styles.title}>
-              <img src={n.icon} />
+              {/*<img src={n.icon} />*/}
               <span>{n.text}</span>
             </div>
             <div className={styles.value}>{state.filterObj[`${n.sourceTag}Desc`] || '-'}</div>
@@ -195,8 +195,8 @@ export default function FilterSlider(props) {
           <div className={styles.item} style={{ marginTop: 5 }}>
             <div />
             <div className={styles.subTitle}>
-              {moment(state.filterObj.startTime).format('YYYY.MMDD HH:mm')} -{' '}
-              {moment(state.filterObj.endTime).format('YYYY.MMDD HH:mm')}
+              {moment(state.filterObj.startTime).format('YYYY.MM.DD HH:mm')} -{' '}
+              {moment(state.filterObj.endTime).format('YYYY.MM.DD HH:mm')}
             </div>
           </div>
         </>
@@ -205,11 +205,12 @@ export default function FilterSlider(props) {
     if (n.sourceTag === 'deviceFilter') {
       const keys = Object.keys(state.filterObj[n.sourceTag]);
       return keys.map((key, index) => {
-        const item = state.filterObj?.[n.sourceTag]?.[key] || {};
+        const item = state.filterObj?.[n.sourceTag]?.[key] || {},
+          deviceSlide = configData?.classifyList?.filter((c) => c?.deviceId === key)[0];
         return (
           <>
             <div className={styles.groupTitle} key={index}>
-              {item.deviceName}
+              {deviceSlide?.title || ''}
             </div>
             <div
               className={styles.item}
@@ -219,9 +220,9 @@ export default function FilterSlider(props) {
               }}
             >
               <div className={styles.title}>
-                <span>测点:</span>
+                <span style={{ fontSize: '12px' }}>测点:</span>
               </div>
-              <div className={styles.value}>
+              <div className={styles.value} style={{ color: '#ffffff' }}>
                 {item?.selectedKeys?.map((a) => (
                   <div key={a}>
                     {Object.keys(item?.selectedPointKeysPointObj || {})?.map((k, ki) => (

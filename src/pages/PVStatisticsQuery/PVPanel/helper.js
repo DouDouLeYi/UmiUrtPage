@@ -116,17 +116,20 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
       };
     }
   });
-  Object.keys(obj || {})
-    ?.sort((a, b) => a - b)
-    ?.forEach((o) => {
-      series.push({
-        ...seriesSlideOptions,
-        data: Object.values(obj[o] || {}),
-        name: loadCureTabs[o]?.name || '',
-        key: loadCureTabs[o]?.key || '',
-        color: loadCureTabs[o]?.color || randomRgbColor(),
-      });
+  Object.keys(obj || {})?.forEach((o) => {
+    const sortData = Object.keys(obj[o] || {})?.sort((a, b) => a - b);
+    let data = [];
+    sortData?.forEach((s) => {
+      data.push(obj[o][s] || {});
     });
+    series.push({
+      ...seriesSlideOptions,
+      data,
+      name: loadCureTabs[o]?.name || '',
+      key: loadCureTabs[o]?.key || '',
+      color: loadCureTabs[o]?.color || randomRgbColor(),
+    });
+  });
 
   return {
     grid: {
@@ -134,7 +137,7 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
       left: 0,
       right: '2%',
       top: '2%',
-      bottom: '6%',
+      bottom: '8%',
     },
     splitLine: {
       show: true,
@@ -157,7 +160,25 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
         filterMode: 'empty',
         height: 20,
         minSpan: 10,
-        fillerColor: '#ACB1C150',
+        fillerColor: '#64676940',
+        backgroundColor: '#2B2E32',
+        borderColor: '#222629',
+        dataBackground: {
+          lineStyle: {
+            color: '#5b5e61',
+          },
+          areaStyle: {
+            color: '#222629',
+          },
+        },
+        selectedDataBackground: {
+          lineStyle: {
+            color: '#5b5e61',
+          },
+          areaStyle: {
+            color: '#222629',
+          },
+        },
         labelFormatter: function (value) {
           return moment(value).format('YYYY.M.D HH:mm:ss');
         },

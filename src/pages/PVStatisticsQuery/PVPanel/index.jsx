@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import cls from 'classnames';
 import exportIcon from '@/assets/img/pVStatisticsQuery/export.png';
 import { useTRState, useStaticState } from '#/utils/trHooks';
@@ -12,6 +12,7 @@ import { HttpCode } from '#/utils/contacts';
 import Tabs from '../components/Tabs';
 import styles from './index.less';
 import { mqttCentre } from '#/utils/mqttCentre';
+import moment from 'moment';
 
 const PVPanel = forwardRef((props, ref) => {
   const { menuCode, unfold, options, filterObj = {}, onChangeQueryLoading } = props;
@@ -26,6 +27,7 @@ const PVPanel = forwardRef((props, ref) => {
     dataList: [],
     dataCount: 0,
   });
+  const exportExcel = useRef(null);
   React.useEffect(() => {
     onFetchData();
   }, [filterObj]);
@@ -67,7 +69,7 @@ const PVPanel = forwardRef((props, ref) => {
     staticState.dataList = [
       ...staticState.dataList,
       ...res.map((r) => {
-        return { ...r, value: Math.ceil(r?.value * 1000000) / 1000000 };
+        return { ...r, value: Math.ceil(r?.value * 10000) / 10000 };
       }),
     ];
     setState({
@@ -130,18 +132,37 @@ const PVPanel = forwardRef((props, ref) => {
 
   const tableToExcel = () => {
     if (props.loading) return;
-    if (!state.list?.length) return;
+    if (!staticState.dataList?.length) return;
+    let newDataObj = {};
+    staticState.dataList?.forEach((d) => {
+      const timeStr = moment(d?.time).format('YYYY.MM.DD HH:mm:ss');
+      if (newDataObj[timeStr]) {
+        newDataObj[timeStr][`${d?.assetNum || ''}${d?.label || ''}`] = d?.value || 0;
+      } else {
+        newDataObj[timeStr] = {
+          ...d,
+          [`${d?.assetNum || ''}${d?.label || ''}`]: d?.value || 0,
+          timeStr,
+        };
+      }
+    });
+    let newDataList = Object.values(newDataObj || {})
+      ?.sort((a, b) => b.time - a.time)
+      ?.map((n, ind) => {
+        n.ind = ind + 1;
+        return n;
+      });
     // 列标题
     let str = '<tr>';
     state.excelData?.columns?.forEach((c) => {
-      str += `<td>${c?.title}</td>`;
+      str += `<td>${c?.title || '-'}</td>`;
     });
     str += '</tr>';
     // 循环遍历，每行加入tr标签，每个单元格加td标签
-    state.excelData?.list?.forEach((l) => {
+    newDataList?.forEach((l) => {
       str += '<tr>';
       state.excelData?.columns?.forEach((c) => {
-        str += `<td>${l?.[c?.dataIndex] || ''}</td>`;
+        str += `<td>${l?.[c?.dataIndex] || '-'}</td>`;
       });
       str += '</tr>';
     });
@@ -159,25 +180,33 @@ const PVPanel = forwardRef((props, ref) => {
         </x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
         </head><body><table>${str}</table></body></html>`;
     // 下载模板
-    window.location.href = uri + base64(template);
+    const nowDay = moment().toObject();
+    const time = `${nowDay?.years}-${nowDay?.months}-${nowDay?.date} ${nowDay?.hours}:${nowDay?.minutes}:${nowDay?.seconds}`;
+    const fileName = `数据查询-${time}`;
+    exportExcel.current.href = uri + base64(template);
+    exportExcel.current.download = fileName;
+    exportExcel.current.click();
   };
 
   const ExportButton = () => (
-    <Button
-      type="link"
-      className={styles.exportButton}
-      onClick={tableToExcel}
-      icon={
-        <img
-          style={{ marginRight: 8, verticalAlign: 'baseline' }}
-          src={exportIcon}
-          width={12}
-          height={12}
-        />
-      }
-    >
-      导出
-    </Button>
+    <React.Fragment>
+      <Button
+        type="link"
+        className={styles.exportButton}
+        onClick={tableToExcel}
+        icon={
+          <img
+            style={{ marginRight: 8, verticalAlign: 'baseline' }}
+            src={exportIcon}
+            width={12}
+            height={12}
+          />
+        }
+      >
+        导出
+      </Button>
+      <a ref={exportExcel} style={{ display: 'none' }} />
+    </React.Fragment>
   );
 
   const Header = () => {
@@ -198,7 +227,10 @@ const PVPanel = forwardRef((props, ref) => {
   };
 
   return (
-    <div className={cls(styles.container, unfold ? styles.unfold : styles.fold)}>
+    <div
+      className={cls(styles.container, unfold ? styles.unfold : styles.fold)}
+      id={'PVStatisticsEcharts'}
+    >
       <Header />
       {getComponent()}
     </div>

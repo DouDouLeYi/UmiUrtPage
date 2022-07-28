@@ -7,6 +7,7 @@ import { onHandleData } from '@/services/pVStatisticsQuery';
 import { checkCountMessage } from '@/pages/PVStatisticsQuery/helper';
 import { useUpdateEffect } from 'ahooks';
 import _ from 'lodash';
+import { cacheData } from '@/pages/PVStatisticsQuery/FilterSlider/TreePicker/helper';
 
 const PickerView = forwardRef((props, ref) => {
   const {
@@ -197,6 +198,9 @@ const PickerView = forwardRef((props, ref) => {
                             },
                           },
                         };
+                        Object.keys(cacheData?.equipment || {})?.forEach((k) => {
+                          cacheData.equipment[k].list = [];
+                        });
                         checkCountMessage(classTagObj, filterObj, sourceTag);
                         setFilterObj && setFilterObj(classTagObj);
                       }}
