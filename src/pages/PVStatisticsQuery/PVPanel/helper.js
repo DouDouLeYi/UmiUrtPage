@@ -101,17 +101,14 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
     series = [];
   list?.forEach((l) => {
     const timeName = moment(l?.time).format(formatVal),
-      filterSlide = Object.values(filterObj?.deviceFilter || {})[0],
-      titleName = `${filterSlide?.selectedKeysPointObj?.[l?.assetNum]}-${
-        filterSlide?.selectedPointKeysPointObj?.[l?.label]
-      }`;
-    if (obj[titleName]) {
-      obj[titleName][l?.time] = {
+      keyName = `${l?.assetNum}${l?.label}`;
+    if (obj[keyName]) {
+      obj[keyName][l?.time] = {
         name: timeName,
         value: [timeName, l?.value],
       };
     } else {
-      obj[titleName] = {
+      obj[keyName] = {
         [l?.time]: {
           name: timeName,
           value: [timeName, l?.value],
@@ -119,14 +116,16 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
       };
     }
   });
-  Object.keys(obj || {})?.forEach((o) => {
-    series.push({
-      ...seriesSlideOptions,
-      data: Object.values(obj[o] || {}),
-      name: o,
-      color: loadCureTabs[o]?.color || randomRgbColor(),
+  Object.keys(obj || {})
+    ?.sort((a, b) => a - b)
+    ?.forEach((o) => {
+      series.push({
+        ...seriesSlideOptions,
+        data: Object.values(obj[o] || {}),
+        name: loadCureTabs[o]?.name || '',
+        color: loadCureTabs[o]?.color || randomRgbColor(),
+      });
     });
-  });
 
   return {
     grid: {
@@ -179,6 +178,10 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
         filterMode: 'empty',
         height: 20,
         minSpan: 10,
+        fillerColor: '#ACB1C150',
+        labelFormatter: function (value) {
+          return moment(value).format('YYYY.M.D HH:mm:ss');
+        },
       },
     ],
     yAxis: {

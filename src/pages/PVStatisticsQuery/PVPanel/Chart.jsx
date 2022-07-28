@@ -10,6 +10,7 @@ export default class Chart extends React.Component {
   curveRef = React.createRef();
   myCurve = null;
   echartsTime = null;
+  echartsResizeTime = null;
   constructor(props) {
     super(props);
     this.state = {
@@ -20,10 +21,13 @@ export default class Chart extends React.Component {
       loadCureObj: {},
       selectLabelObj: {},
     };
+    this.onResize = this.onEchartsResize.bind(this);
   }
 
   componentDidMount() {
     if (this.props?.dataList?.length) this.setDataList(this.props?.dataList);
+
+    window.addEventListener('resize', this.onResize, false);
   }
   shouldComponentUpdate(nextProps, nextState, nextContext) {
     if (nextProps.loading !== nextState.qLoading) {
@@ -34,15 +38,25 @@ export default class Chart extends React.Component {
   }
 
   componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize, false);
     this.myCurve?.dispose();
     clearTimeout(this.echartsTime);
+    clearTimeout(this.echartsResizeTime);
     this.echartsTime = null;
+    this.echartsResizeTime = null;
   }
+
+  onEchartsResize = () => {
+    this.echartsResizeTime = setTimeout(() => {
+      this.myCurve && this.myCurve.resize();
+    }, 500);
+  };
 
   // 自定义echarts的legend
   loadCureTabsClick = (text = '') => {
     const { selectLabelObj, loadCureObj } = this.state;
     const newSelectLabelObj = { ...selectLabelObj };
+    if (!loadCureObj[text]?.isClick) return;
     if (newSelectLabelObj[text]) {
       delete newSelectLabelObj[text];
     } else {
@@ -79,6 +93,8 @@ export default class Chart extends React.Component {
     const { filterObj = {} } = this.props,
       labelObj = {},
       selectLabelObj = {};
+    const { selectedKeysPointObj = {}, selectedPointKeysPointObj = {} } =
+      Object.values(filterObj?.deviceFilter || {})[0] || {};
     const COLOR_MODAL = [
       '#5b8ff9',
       '#67DCAB',
@@ -97,20 +113,29 @@ export default class Chart extends React.Component {
         titleName = `${filterSlide?.selectedKeysPointObj?.[d?.assetNum]}-${
           filterSlide?.selectedPointKeysPointObj?.[d?.label]
         }`;
-      labelObj[titleName] = {
+      selectLabelObj[timeName] = {
         key: timeName,
-        color: '',
-      };
-      selectLabelObj[titleName] = {
-        key: timeName,
+        name: titleName,
         color: '',
       };
     });
-    Object.keys(labelObj || {})?.forEach((s, i) => {
-      labelObj[s].color = COLOR_MODAL[i];
+    Object.keys(selectedKeysPointObj || {})?.forEach((sp) => {
+      Object.keys(selectedPointKeysPointObj || {})?.forEach((ap) => {
+        const asKey = `${sp}${ap}`;
+        labelObj[asKey] = {
+          key: asKey,
+          name: `${selectedKeysPointObj[sp]}-${selectedPointKeysPointObj[ap]}`,
+          color: '#cccccc',
+          isClick: false,
+          sort: 1,
+        };
+      });
     });
     Object.keys(selectLabelObj || {})?.forEach((s, i) => {
       selectLabelObj[s].color = COLOR_MODAL[i];
+      labelObj[s].color = COLOR_MODAL[i];
+      labelObj[s].isClick = true;
+      labelObj[s].sort = 0;
     });
     this.setState(
       {
@@ -150,33 +175,26 @@ export default class Chart extends React.Component {
         <div className={styles.echartsCon}>
           <div ref={this.curveRef} className={styles.reactEcharts} />
           <div className={styles.label}>
-            {Object.keys(loadCureObj || {})?.map((l) => {
-              return (
-                <div
-                  className={`${styles.label_slide} ${
-                    !selectLabelObj[l] ? styles.label_slideOpc : ''
-                  }`}
-                  key={l}
-                  onClick={this.loadCureTabsClick.bind(this, l)}
-                >
-                  <div className={styles.label_slide_icon}>
-                    <span
-                      className={styles.lsi_line}
-                      style={{ background: loadCureObj[l]?.color || '' }}
-                    />
-                    <span
-                      className={styles.lsi_cen}
-                      style={{ borderColor: loadCureObj[l]?.color || '' }}
-                    />
-                    <span
-                      className={styles.lsi_line}
-                      style={{ background: loadCureObj[l]?.color || '' }}
-                    />
+            {Object.values(loadCureObj || {})
+              ?.sort((a, b) => a.sort - b.sort)
+              ?.map((l) => {
+                return (
+                  <div
+                    className={`${styles.label_slide} ${
+                      !selectLabelObj[l?.key] ? styles.label_slideOpc : ''
+                    } ${!l?.isClick ? styles.label_slideNo : ''}`}
+                    key={l?.key}
+                    onClick={this.loadCureTabsClick.bind(this, l?.key)}
+                  >
+                    <div className={styles.label_slide_icon}>
+                      <span className={styles.lsi_line} style={{ background: l?.color || '' }} />
+                      <span className={styles.lsi_cen} style={{ borderColor: l?.color || '' }} />
+                      <span className={styles.lsi_line} style={{ background: l?.color || '' }} />
+                    </div>
+                    <span>{l?.name || ''}</span>
                   </div>
-                  <span>{l}</span>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         </div>
       </div>

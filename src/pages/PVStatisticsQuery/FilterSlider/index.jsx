@@ -113,6 +113,15 @@ export default function FilterSlider(props) {
     });
   };
   const onClickTemplate = async (code) => {
+    const {
+      selectedKeysPointObj = {},
+      selectedPointKeysPointObj = {},
+      selectedPointKeys = [],
+      ...rest
+    } = state.filterObj?.deviceFilter?.[state.selectId] || {};
+    if (code === 'SAVE' && !selectedPointKeys?.length) {
+      return message.warning('请选择测点');
+    }
     const res = await templateAlert.show({ type: code });
     if (code === 'USE' && res.index === 1) {
       const { selectId = '', ...rest } = JSON.parse(res?.data?.otherJson || '{}');
@@ -127,12 +136,6 @@ export default function FilterSlider(props) {
       TreePickerRef?.current?.onChangePoint?.();
     }
     if (code === 'SAVE' && res.index === 1) {
-      const {
-        selectedKeysPointObj = {},
-        selectedPointKeysPointObj = {},
-        selectedPointKeys = [],
-        ...rest
-      } = state.filterObj?.deviceFilter?.[state.selectId] || {};
       if (!selectedPointKeys?.length) return message.warning('请选择测点');
       if (!res.data) return message.warning('请填写模板名称');
       const close = message.loading('使用中...');

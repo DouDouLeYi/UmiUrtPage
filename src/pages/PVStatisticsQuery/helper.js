@@ -36,21 +36,22 @@ export const checkCountMessage = (obj = {}, filterObj = {}, sourceTag) => {
   if (diffTime > moment().daysInMonth()) {
     message.info('已超出查询时间范围，请重新选择');
     isTrue = true;
-  }
-  if (diffTime < 7) {
-    if (counts > 10) {
-      message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
-      isTrue = true;
-    }
-  } else if (7 <= diffTime && diffTime < 15) {
-    if (counts > 5) {
-      message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
-      isTrue = true;
-    }
   } else {
-    if (counts > 2) {
-      message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
-      isTrue = true;
+    if (diffTime < 7) {
+      if (counts > 10) {
+        message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
+        isTrue = true;
+      }
+    } else if (7 <= diffTime && diffTime < 15) {
+      if (counts > 5) {
+        message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
+        isTrue = true;
+      }
+    } else {
+      if (counts > 2) {
+        message.info('已超出查询范围内最大的可查询测点数量，请重新选择');
+        isTrue = true;
+      }
     }
   }
   return isTrue;

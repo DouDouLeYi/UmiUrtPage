@@ -99,7 +99,7 @@ const TableList = forwardRef((props, ref) => {
         className={styles.datatable}
         columns={state.columns}
         dataSource={state.dataList}
-        scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 306 }}
+        scroll={{ x: 'max-content', y: document.documentElement.clientHeight - 270 }}
         scrollToFirstRowOnChange={true}
         pagination={{
           defaultPageSize: 50,

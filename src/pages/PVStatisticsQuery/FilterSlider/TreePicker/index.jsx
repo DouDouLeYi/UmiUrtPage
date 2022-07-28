@@ -37,6 +37,7 @@ const TreePicker = forwardRef((props, ref) => {
     }
   };
   const onChange = (deviceId, bool = false) => {
+    if (state.deviceLoading) return;
     const newSelectIdId = bool ? deviceId : state.selectId === deviceId ? '' : deviceId;
     setState({
       selectId: newSelectIdId,
@@ -147,7 +148,9 @@ const TreePicker = forwardRef((props, ref) => {
         return (
           <div className={styles.tree_item} key={m.deviceId}>
             <div
-              className={styles.tree_item_header}
+              className={`${styles.tree_item_header} ${
+                state.deviceLoading ? styles.tree_item_noheader : ''
+              }`}
               onClick={() => {
                 onChange(m.deviceId);
               }}
