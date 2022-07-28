@@ -177,7 +177,7 @@ export default function FilterSlider(props) {
       cacheData.equipment[k].list = [];
     });
     TreePickerRef?.current?.setSearchText?.();
-    TreePickerRef?.current?.onChange?.(configData?.classifyList?.[0]?.deviceId ?? '', true);
+    TreePickerRef?.current?.onChange?.(configData?.classifyList?.[0]?.deviceId ?? '');
     setState({ filterObj: cloneDeep(initFilterData) });
   };
 

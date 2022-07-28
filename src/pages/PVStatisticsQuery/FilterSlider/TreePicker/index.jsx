@@ -39,15 +39,18 @@ const TreePicker = forwardRef((props, ref) => {
       sheBeiRef?.current?.setShowSearchText?.();
     }
   };
-  const onChange = (deviceId, bool = false) => {
+  const onChange = (deviceId, isTemp = false, isOwn = false) => {
     if (state.deviceLoading) return;
-    point.autoPonit = bool;
-    const newSelectIdId = bool ? deviceId : state.selectId === deviceId ? '' : deviceId;
+    point.autoPonit = isTemp;
+    if (isTemp && state.selectId === deviceId) {
+      onChangePoint();
+    }
+    const newSelectId = isOwn && state.selectId === deviceId ? '' : deviceId;
     setState({
-      selectId: newSelectIdId,
+      selectId: newSelectId,
       pointFlag: false,
     });
-    props.setSelectId?.(newSelectIdId);
+    props.setSelectId?.(newSelectId);
   };
   const onFetchDeviceData = async () => {
     if (state?.selectId?.length === 0) return;
@@ -163,7 +166,7 @@ const TreePicker = forwardRef((props, ref) => {
                 state.deviceLoading ? styles.tree_item_noheader : ''
               }`}
               onClick={() => {
-                onChange(m.deviceId);
+                onChange(m.deviceId, false, true);
               }}
             >
               <div className={styles.tree_item_icon}>
