@@ -182,7 +182,7 @@ class Tr_topology extends controlMainBasePage {
     }
     return (
       <div className={styles.page}>
-        {this._onTopologyRender()}
+        {this._onTopologyRender({ headStyle: { background: '#202225' } })}
         {/* 鼠标滑过轻提示 */}
         <div style={{ left: nodeX + 'px', top: nodeY + 'px' }} className={styles.tip}>
           <Tooltip title={tipName} visible={tipVisible} />
