@@ -123,6 +123,7 @@ export function getOptions(list = [], filterObj = {}, loadCureTabs = {}) {
         ...seriesSlideOptions,
         data: Object.values(obj[o] || {}),
         name: loadCureTabs[o]?.name || '',
+        key: loadCureTabs[o]?.key || '',
         color: loadCureTabs[o]?.color || randomRgbColor(),
       });
     });

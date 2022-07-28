@@ -83,7 +83,7 @@ export default class Chart extends React.Component {
       let series = getOptions(dataList, filterObj, selectLabelObj)?.series || [],
         seriesData = [];
       series?.forEach((s) => {
-        seriesData.push({ data: !selectLabelObj[s?.name] ? [] : s?.data || [] });
+        seriesData.push({ data: !selectLabelObj[s?.key] ? [] : s?.data || [] });
       });
       this.myCurve.setOption({ series: seriesData });
     }
