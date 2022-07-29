@@ -137,7 +137,6 @@ export default function FilterSlider(props) {
     if (code === 'SAVE' && res.index === 1) {
       if (!selectedPointKeys?.length) return message.warning('请选择测点');
       if (!res.data) return message.warning('请填写模板名称');
-      const close = message.loading('使用中...');
       const data = await saveTemplate({
         name: res.data,
         deviceNumJson: selectedKeysPointObj,
@@ -150,7 +149,6 @@ export default function FilterSlider(props) {
           selectedPointKeysPointObj,
         }),
       });
-      close();
       if (data?.statusCode === HttpCode.SUCCESS) {
         message.success('保存模板成功');
       } else {

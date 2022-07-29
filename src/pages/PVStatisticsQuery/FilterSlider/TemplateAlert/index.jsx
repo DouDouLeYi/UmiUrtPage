@@ -69,7 +69,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
     setState({ deleteLoading: false, selectedRowKeys: '' });
     close();
     if (ret?.statusCode === HttpCode.SUCCESS) {
-      message.success(ret.message || '删除成功');
+      message.success('删除成功');
       onFetch();
     } else {
       message.error(ret.message || '删除失败');
@@ -109,7 +109,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
         type: 'radio',
         ...rowSelection,
       }}
-      style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
+      style={{ height: 260, borderRadius: 5, overflow: 'auto' }}
       pagination={false}
       className={styles.useTemplateTable}
       dataSource={state.dataList}
