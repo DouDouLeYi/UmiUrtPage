@@ -45,7 +45,7 @@ export const saveAssetNumsData = async (pens) => {
     if (_.isEmpty(res.dataList)) return resolve({ statusCode: HttpCode.SUCCESS });
     const { dataList } = res;
     const newObJ = newAssetNums.reduce((pre, acc) => {
-      return { ...pre, [acc]: dataList.find((item) => item.assetNum === acc) ?? {} };
+      return { ...pre, [acc]: dataList.find((item) => item.assetnum === acc) ?? {} };
     }, {});
     setAssetNumsData(newObJ);
     return resolve({ statusCode: HttpCode.SUCCESS });

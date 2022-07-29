@@ -29,6 +29,9 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { HttpCode } from '#/utils/contacts';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 // 设置部分
 export interface InitConfig {
@@ -318,10 +321,44 @@ export class UserConfig {
     const pen = data.pen;
     //@ts-ignore
     if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
-      const res = await LedgerDrawer.show({ ...pen.data, formContext: 'edit' });
-      // const res = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
-      // console.log(res);
+      let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
+      if (res.index === 0) return;
+      clearCacheData();
+      const findAssetPen = this.topology?.findOne(pen.data.did);
+      console.log(findAssetPen);
+      if (findAssetPen) {
+        res = await this.onLedgerText([pen, findAssetPen]);
+        for (const pen of res?.pens ?? []) {
+          this.topology?.setValue({
+            id: pen.id,
+            data: {
+              ...pen.data,
+            },
+          });
+        }
+      }
     }
+  };
+  onLedgerText = async (pens) => {
+    return new Promise(async (resolve) => {
+      let res: any = {};
+      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      res = await saveAssetNumsData(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      res = await newAddLedger(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      // 赋值前把 更新进度条（进度条data数据才完整）
+      res = onAssociatedLedger(_updateCircleData(res.pens));
+      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+    });
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {

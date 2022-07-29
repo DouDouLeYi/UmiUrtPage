@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 import styles from '../../index.less';
-import { LoadingOutlined } from '#/utils/antdIcons';
+import { toTree } from '@/pages/Sugar/candy/formComponents/helper';
 
 interface TRCascaderType extends Iprops {
   options?: Record<string, any>[];
@@ -22,7 +22,6 @@ interface TRCascaderType extends Iprops {
   callbackResetFields: Function;
   field: Record<string, any>;
   modalId: string;
-  isPopupContainer?: boolean;
 }
 interface responseType {
   dicUrl: string;
@@ -31,6 +30,9 @@ interface responseType {
   disKey?: Record<string, any>;
   getGlobal: boolean | string;
   echoResetFields: Record<string, any>;
+  assignKeys: any[];
+  isAsync?: boolean;
+  initData?: any;
 }
 export const CascaderComp: React.FC<TRCascaderType> = (props) => {
   const {
@@ -41,6 +43,8 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
       disKey: {},
       getGlobal: false,
       echoResetFields: {},
+      assignKeys: [],
+      isAsync: false,
     },
     optionsField = { cValue: 'value', cLabel: 'label', children: 'children' },
     otherAttribute = {},
@@ -48,19 +52,30 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
     onChange,
     placeholder,
     label = '',
-    isPopupContainer = true,
   } = props;
   const [dataList, setDataList] = useState<Record<string, any>[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
   const isView = props.formContext === 'preview';
 
   useEffect(() => {
-    initData();
+    if (response?.isAsync) {
+      const dataArr = response?.initData?.values ?? {};
+      const formData = response?.initData?.labels ?? {};
+      const data = dataArr.map((item, index) => {
+        return {
+          [optionsField.cLabel]: formData[index],
+          [optionsField.cValue]: item,
+          id: index + 1,
+          pid: index,
+        };
+      });
+      setDataList(toTree(data));
+    } else {
+      initData();
+    }
   }, []);
+
   const initData = async (parent = '') => {
-    // setLoading(true);
     const dataList = await getCascaderData(parent);
-    // setLoading(false);
     setDataList(dataList);
   };
 
@@ -93,14 +108,20 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
     });
   };
 
-  const _handleChange = (value) => {
+  const _handleChange = (value, selectedOptions) => {
     onChange?.(value);
+    if (response?.assignKeys) {
+      const fieVlaues = response?.assignKeys?.reduce?.((pre, acc) => {
+        return { ...pre, [acc.label]: selectedOptions.map((item) => item[acc.value]) };
+      }, {});
+      props.form.setFieldsValue(fieVlaues);
+    }
   };
 
-  // const _onHandleFetchData = async () => {
-  //   const dataList = await getCascaderData();
-  //   setDataList(dataList);
-  // };
+  const _onHandleFetchData = async () => {
+    const dataList = await getCascaderData();
+    setDataList(dataList);
+  };
 
   const loadData = async (selectedOptions) => {
     const targetOption = selectedOptions[selectedOptions.length - 1];
@@ -111,19 +132,11 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
     setDataList([...dataList]);
   };
 
-  // if (loading) {
-  //   return (
-  //     <Row justify="center" style={{ padding: 20 }}>
-  //       <LoadingOutlined />
-  //       加载中...
-  //     </Row>
-  //   );
-  // }
-
   return (
     <div className={isView ? styles.dis_cascade : null}>
       {/* @ts-ignore */}
       <Cascader
+        disabled={isView ?? false}
         size="small"
         value={value}
         className={styles.cascadeBox}
@@ -134,10 +147,10 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
           value: optionsField.cValue ?? 'value',
           children: optionsField.children ?? 'children',
         }}
+        changeOnSelect
         loadData={loadData}
         onChange={_handleChange}
-        changeOnSelect
-        // getPopupContainer={isPopupContainer ? (triggerNode) => triggerNode.parentNode : false}
+        onClick={_onHandleFetchData}
         {..._.omit(otherAttribute, ['rules'])}
       />
     </div>

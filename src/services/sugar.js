@@ -300,3 +300,25 @@ export async function classAttribute(data) {
     data,
   });
 }
+/**
+ * 父级设备 - 树形
+ * @param {*} data
+ * @returns
+ */
+export async function assetStructure(data) {
+  return request(`/eam-ledger/asset/assetStructure`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 父级设备 - 表格
+ * @param {*} data
+ * @returns
+ */
+export async function listParentAssets(data) {
+  return request(`/eam-ledger/asset/listParentAssets`, {
+    method: 'POST',
+    data,
+  });
+}

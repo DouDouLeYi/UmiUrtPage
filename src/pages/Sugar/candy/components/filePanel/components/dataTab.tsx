@@ -9,13 +9,12 @@ import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import { _onDragUnit } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { _onDragUnit, _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
-import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
 
 interface TrPen extends Pen {
@@ -144,17 +143,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
       ];
     }, []);
     const movePens = [...dragUnitPens];
-    // emitter.emit('onCancelModalRender');
-    // for (const pen of movePens) {
-    //   props.config.getTopology()?.setValue({
-    //     id: pen.id,
-    //     data: {
-    //       ...pen.data,
-    //     },
-    //   });
-    // }
-    // props.config.onForceUpdate();
-    // setReFresh((v) => v + 1);
     pLoading.show('请求中...');
     const res: any = await onLedgerText(movePens);
     pLoading.dismiss();

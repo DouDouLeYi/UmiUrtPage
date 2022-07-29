@@ -23,7 +23,6 @@ import {
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
-import { queryListAssetPercentage } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';

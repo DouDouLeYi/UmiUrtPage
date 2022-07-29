@@ -65,3 +65,24 @@ export interface Iprops extends formpRrops {
   disabled?: any;
   format?: string;
 }
+
+//数组转tree
+export const toTree = (data) => {
+  if (!data.length) return [];
+  const result: any[] = [];
+  if (!Array.isArray(data)) {
+    return result;
+  }
+  data.map((item) => delete item.children);
+  const map = {};
+  data.map((item) => (map[item.id] = item));
+  data.map((item) => {
+    const parent = map[item.pid];
+    if (parent) {
+      (parent.children || (parent.children = [])).push(item);
+    } else {
+      result.push(item);
+    }
+  });
+  return result;
+};

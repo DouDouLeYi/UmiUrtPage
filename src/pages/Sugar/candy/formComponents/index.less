@@ -61,3 +61,21 @@
     }
   }
 }
+.dis_cascade {
+  pointer-events: none;
+  :global {
+    span[class~='ant-cascader-picker-disabled'] {
+      background-color: #fff;
+      span[class='ant-cascader-picker-label'] {
+        padding: 0;
+        color: #545454;
+      }
+      input[disabled] {
+        border-color: #fff;
+      }
+      span[class='anticon anticon-down ant-cascader-picker-arrow'] {
+        display: none;
+      }
+    }
+  }
+}

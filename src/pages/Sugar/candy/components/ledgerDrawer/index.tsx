@@ -7,13 +7,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Drawer, ConfigProvider, Spin, Button } from 'antd';
 import TRNotification from '#/utils/notification';
-import Empty from '#/components/Empty/index';
-import { ImageRes } from '@/assets/img/control/index';
 import styles from './index.less';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import zhCN from 'antd/es/locale/zh_CN';
 import type { PropsWithChildren } from 'react';
-import { queryListAssetPercentage, classAttribute, listCategories } from '@/services/sugar';
+import {
+  queryListAssetPercentage,
+  classAttribute,
+  listCategories,
+  eamLedgerCu,
+} from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import message from '#/components/Message/index';
 import DrawerHeader from '#/components/DrawerHeader/index';
@@ -30,9 +33,6 @@ import _ from 'lodash';
 
 interface LedgerProps {
   onOk?: Function;
-  isShow?: boolean;
-  // column: any[];
-  span?: number;
   initialValue: object;
   staticParams: Record<string, any>;
   assetnum: string;
@@ -49,6 +49,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [initialValue, setInitialValue] = useState({});
+  const [assetData, setAssetData] = useState<any>({});
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
   useEffect(() => {
@@ -64,23 +65,56 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const onCancelEditing = async () => {
     const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
-    // setFormContext('preview');
     setVisible(false);
     onPress({ index: 0 });
   };
+  /**
+   * @description: 编辑台账
+   * @return {*}
+   */
   const onEdit = async () => {
     const res: any = await ledgerModal.show({ ...props, formContext: 'edit' });
     if (res.index === 0) return;
-    feachData();
+    setVisible(false);
+    onPress({ index: 1 });
   };
   const onSave = async () => {
     // @ts-ignore
-    const { validate, getFormData, getOtherFormData } = formRef.current;
-    const res = await validate();
+    const { validate, getFormData } = formRef.current;
+    let res: any = await validate();
     if (res.errorFields) return;
-    // console.log({ data: getFormData(), other: getOtherFormData() });
-    // setVisible(false);
-    // props.onPress && props.onPress({ index: 1, data: getFormData(), other: getOtherFormData() });
+    const data = getFormData() ?? {};
+    const dataAfter = Object.keys(data).reduce((pre, key) => {
+      // @ts-ignore
+      if (data[key]?._isAMomentObject) {
+        return { ...pre, [key]: data[key].valueOf() };
+      }
+      if (['location', 'location_desc'].includes(key)) {
+        return { ...pre, [key]: _.isEmpty(data[key]) ? data[key] : [...(data[key] ?? [])].pop() };
+      }
+      return { ...pre, [key]: data[key] };
+    }, {});
+    setLoading(true);
+    res = await _onEamLedgerCu({ ...dataAfter, assetuid: assetData.assetuid });
+    setLoading(false);
+    if (res?.statusCode == HttpCode.SUCCESS) {
+      setVisible(false);
+      props.onPress && props.onPress({ index: 1 });
+    } else {
+      message.error(res?.message ?? '系统错误');
+    }
+  };
+  const _onEamLedgerCu = async (ledger) => {
+    return new Promise<void>(async (resolve) => {
+      const params = {
+        tableId: 15,
+        dataList: [ledger],
+      };
+      const formData = new window.FormData();
+      formData.append('body', new Blob([JSON.stringify(params)], { type: 'application/json' }));
+      const res = await eamLedgerCu(formData);
+      return resolve(res);
+    });
   };
   const feachData = async () => {
     setLoading(true);
@@ -91,6 +125,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       return message.error(res?.message ?? '请求失败');
     }
     const dataList = res?.dataList?.[0] ?? {};
+    setAssetData(dataList);
     res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
     try {
       if (res?.statusCode != HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
@@ -102,16 +137,16 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       setColumn(columns);
     } finally {
       setLoading(false);
-      const fixedData = onfixedData(dataList);
-      const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []);
-      setInitialValue({ ...fixedData, ...(dynamicData ?? {}) });
+      const fixedData = onfixedData(dataList); //  固定值
+      const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []); // 动态值
+      setInitialValue({ ...fixedData, ...(dynamicData ?? {}) }); // 处理初始值
     }
   };
   const _onPercentage = async () => {
     return new Promise(async (resolve) => {
       const params = {
-        assetNums: ['E0105003341'],
-        // assetNums: [props.assetnum],
+        // assetNums: ['E0105003341'],
+        assetNums: [props.assetnum],
       };
       return resolve(await queryListAssetPercentage(params));
     });
@@ -147,7 +182,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       // closable={false}
       onClose={onClose}
       visible={visible}
-      width={'100vw'}
+      width={'90%'}
     >
       <Spin spinning={loading}>
         <div className={styles.container}>

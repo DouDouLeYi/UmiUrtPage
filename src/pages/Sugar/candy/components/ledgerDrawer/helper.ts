@@ -10,7 +10,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '设备名称',
-      id: 'assetName',
+      id: 'description',
       span: 8,
       otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入设备名称' }] },
       otherParams: {},
@@ -19,7 +19,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '设备编号',
-      id: 'assetNum',
+      id: 'assetnum',
       span: 8,
       otherAttribute: { reviseSpan: true },
       otherParams: {},
@@ -40,9 +40,25 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       response: {
         getGlobal: true,
         dicUrl: 'assetList',
+        assignKeys: [
+          {
+            label: 'thirdclass_desc',
+            value: 'title',
+          },
+        ],
       },
       defaultValue: true,
       disabled: true,
+    },
+    {
+      type: 'input',
+      label: '设备分类名称',
+      id: 'thirdclass_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
     },
     {
       type: 'divider',
@@ -56,15 +72,23 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '生产厂家',
-      id: 'productId',
+      id: 'manufacturer',
       span: 8,
       otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入生产厂家' }] },
       defaultValue: true,
     },
     {
       type: 'input',
+      label: '生产厂家名称',
+      id: 'manufacturer_desc',
+      span: 8,
+      otherAttribute: { reviseSpan: true, hidden: true },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
       label: '出厂编号',
-      id: 'factoryNum',
+      id: 'ccbh',
       span: 8,
       otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入出厂编号' }] },
       defaultValue: true,
@@ -72,7 +96,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '设备型号',
-      id: 'unitType',
+      id: 'unittype',
       span: 8,
       otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入设备型号' }] },
       defaultValue: true,
@@ -80,7 +104,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'datePicker',
       label: '安装日期',
-      id: 'installTime',
+      id: 'azrq',
       span: 8,
       otherAttribute: { reviseSpan: true },
       defaultValue: true,
@@ -88,16 +112,26 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '所属场站',
-      id: 'deptName',
+      id: 'udbelong',
       span: 8,
       otherAttribute: { reviseSpan: true },
       defaultValue: true,
       disabled: true,
     },
     {
+      type: 'input',
+      label: '位置详情名称',
+      id: 'location_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
       type: 'cascader',
       label: '所属资产结构',
-      id: 'locationId',
+      id: 'location',
       span: 8,
       otherAttribute: {
         reviseSpan: true,
@@ -114,8 +148,19 @@ export const columnLayout = (props: Record<string, any> = {}) => {
           size: 10,
           parent: '',
           deptNum: '',
-          assetnum: props?.assetNum ?? '',
-          udbelong: props?.deptNum ?? '',
+          assetnum: props?.assetnum ?? '',
+          udbelong: props?.udbelong ?? '',
+        },
+        assignKeys: [
+          {
+            label: 'location_desc',
+            value: 'title',
+          },
+        ],
+        isAsync: true,
+        initData: {
+          labels: props.location_desc,
+          values: props.location,
         },
       },
       optionsField: {
@@ -128,17 +173,47 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '父级设备',
-      id: 'parentAssetName',
+      id: 'parent_desc',
       span: 8,
       otherAttribute: {
         reviseSpan: true,
+        readOnly: true,
+      },
+      otherParams: {
+        parentDeviceModal: {
+          type: 'parentDevice',
+          params: {
+            assetnum: props.assetnum,
+            udbelong: props.udbelong,
+          },
+          assignKeys: [
+            {
+              label: 'parent_desc',
+              value: 'description',
+            },
+            {
+              label: 'parent',
+              value: 'assetnum',
+            },
+          ],
+        },
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '父级设备id',
+      id: 'parent',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
       },
       defaultValue: true,
     },
     {
       type: 'select',
       label: '设备状态',
-      id: 'assetStatus',
+      id: 'status',
       span: 8,
       otherAttribute: {
         reviseSpan: true,
@@ -148,12 +223,21 @@ export const columnLayout = (props: Record<string, any> = {}) => {
             message: '请选择设备状态',
           },
         ],
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'status_desc',
+              label: 'title',
+            },
+          ],
+        },
       },
       response: {
         dicUrl: '/eam-ledger/asset/getDeviceStatus',
         dicMethod: 'post',
         otherParams: {
-          assetnum: props?.assetNum ?? '',
+          assetnum: props?.assetnum ?? '',
           deptNum: '',
           formId: 57,
           selectType: 'edit',
@@ -170,9 +254,19 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       defaultValue: true,
     },
     {
+      type: 'input',
+      label: '设备状态名称',
+      id: 'status_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
       type: 'select',
       label: '项目信息',
-      id: 'stage',
+      id: 'eq10',
       span: 8,
       otherAttribute: {
         reviseSpan: true,
@@ -182,10 +276,19 @@ export const columnLayout = (props: Record<string, any> = {}) => {
             message: '请选择项目信息',
           },
         ],
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'eq10_desc',
+              label: 'title',
+            },
+          ],
+        },
       },
       defaultValue: true,
       response: {
-        dicUrl: `/eam-ledger/asset/getListByStationNum/${props?.deptNum ?? ''}`,
+        dicUrl: `/eam-ledger/asset/getListByStationNum/${props?.udbelong ?? ''}`,
         dicMethod: 'GET',
         disKey: {
           key: 'treeList',
@@ -197,8 +300,18 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       },
     },
     {
+      type: 'input',
+      label: '期数名称',
+      id: 'eq10_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
       type: 'datePicker',
-      label: '出质保期',
+      label: '出质保日期',
       id: 'bxdqr',
       span: 8,
       otherAttribute: { reviseSpan: true },
@@ -218,7 +331,13 @@ export const attributeLayout = (list) => {
             label: item.attributeName,
             id: item.attribute,
             span: 8,
-            otherAttribute: { reviseSpan: true },
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  : '',
+            },
             defaultValue: true,
           };
         case 'DATE':
@@ -227,7 +346,28 @@ export const attributeLayout = (list) => {
             label: item.attributeName,
             id: item.attribute,
             span: 8,
-            otherAttribute: { reviseSpan: true },
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请选择${item.attributeName}` }]
+                  : '',
+            },
+            defaultValue: true,
+          };
+        case 'NUMBER':
+          return {
+            type: 'inputNumber',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  : '',
+            },
             defaultValue: true,
           };
       }

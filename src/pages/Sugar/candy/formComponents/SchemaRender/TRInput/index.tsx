@@ -10,6 +10,7 @@ import emitter from '#/utils/events.js';
 import _ from 'lodash';
 import message from '#/components/Message';
 import { deepClone } from '@topology/core';
+import parentDevice from '@/pages/Sugar/candy/formComponents/components/parentDevice';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -125,6 +126,16 @@ const TRInput = (props: Iprops) => {
           props.form.setFieldsValue({ [props.id]: res.data.data.deviceName });
         }
         // res.data.deviceType
+      }
+    }
+    if (otherParams?.parentDeviceModal) {
+      const res: any = await parentDevice.show(otherParams?.parentDeviceModal?.params ?? {});
+      if (res?.data?.selectedRows?.length > 0) {
+        const data = res?.data?.selectedRows?.[0] ?? {};
+        const fieVlaues = otherParams?.parentDeviceModal?.assignKeys.reduce((pre, acc) => {
+          return { ...pre, [acc.label]: data[acc.value] };
+        }, {});
+        props.form.setFieldsValue(fieVlaues);
       }
     }
   };

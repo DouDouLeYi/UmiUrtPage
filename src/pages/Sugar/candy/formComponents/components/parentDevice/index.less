@@ -1,0 +1,46 @@
+.parentDevice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 500px;
+  .treeBox {
+    width: 260px;
+    height: 500px;
+    overflow: hidden;
+    overflow-y: auto;
+    border: 1px solid #e6e6e6;
+    // 1890ff
+    :global {
+      [class='ant-tree-list'] {
+        [class='ant-tree-list-holder'] {
+          [class='ant-tree-list-holder-inner'] {
+            div[class~='ant-tree-treenode'] {
+              padding: 4px 0;
+            }
+            div[class~='ant-tree-treenode-selected'] {
+              color: #1e7ceb;
+              background-color: #e8f2fd;
+              span[class~='ant-tree-node-selected'] {
+                background-color: #e8f2fd;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  .tableBox {
+    width: 590px;
+    height: 500px;
+    padding: 0 24px;
+    overflow: hidden;
+    overflow-y: auto;
+    border-top: 1px solid #e6e6e6;
+    border-right: 1px solid #e6e6e6;
+    border-bottom: 1px solid #e6e6e6;
+    .searchBox {
+      margin: 20px 0 60px 0;
+    }
+  }
+}
