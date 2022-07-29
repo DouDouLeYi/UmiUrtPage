@@ -195,8 +195,8 @@ export default function FilterSlider(props) {
           <div className={styles.item} style={{ marginTop: 5 }}>
             <div />
             <div className={styles.subTitle}>
-              {moment(state.filterObj.startTime).format('YYYY.MM.DD HH:mm')} -{' '}
-              {moment(state.filterObj.endTime).format('YYYY.MM.DD HH:mm')}
+              <span>{moment(state.filterObj.startTime).format('YYYY.MM.DD HH:mm')}</span>-
+              <span>{moment(state.filterObj.endTime).format('YYYY.MM.DD HH:mm')}</span>
             </div>
           </div>
         </>

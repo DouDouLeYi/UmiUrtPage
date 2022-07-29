@@ -34,7 +34,7 @@ export const checkCountMessage = (obj = {}, filterObj = {}, sourceTag) => {
         (obj?.deviceFilter?.[sourceTag]?.selectedPointKeys?.length || 1)
       : obj?.deviceFilter?.[sourceTag]?.selectedKeys?.length;
   if (diffTime > moment().daysInMonth()) {
-    message.info('已超出查询时间范围，请重新选择');
+    message.info('查询时间范围最长一个月，请重新选择');
     isTrue = true;
   } else {
     if (diffTime < 7) {

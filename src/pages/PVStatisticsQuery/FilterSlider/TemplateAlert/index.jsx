@@ -144,7 +144,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
                 okText="确定"
                 cancelText="取消"
               >
-                <DeleteOutlined disabled={state.deleteLoading} />
+                <DeleteOutlined disabled={state.deleteLoading} style={{ color: '#EB5757' }} />
               </Popconfirm>
             </Space>
           ),

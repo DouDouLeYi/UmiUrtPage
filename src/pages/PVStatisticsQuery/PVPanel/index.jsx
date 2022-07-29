@@ -69,7 +69,7 @@ const PVPanel = forwardRef((props, ref) => {
     staticState.dataList = [
       ...staticState.dataList,
       ...res.map((r) => {
-        return { ...r, value: Math.ceil(r?.value * 10000) / 10000 };
+        return { ...r, value: Math.floor(r?.value * 100000) / 100000 };
       }),
     ];
     setState({
@@ -181,7 +181,7 @@ const PVPanel = forwardRef((props, ref) => {
         </head><body><table>${str}</table></body></html>`;
     // 下载模板
     const nowDay = moment().toObject();
-    const time = `${nowDay?.years}-${nowDay?.months}-${nowDay?.date} ${nowDay?.hours}:${nowDay?.minutes}:${nowDay?.seconds}`;
+    const time = `${nowDay?.years}-${nowDay?.months}-${nowDay?.date} ${nowDay?.hours}-${nowDay?.minutes}-${nowDay?.seconds}`;
     const fileName = `数据查询-${time}`;
     exportExcel.current.href = uri + base64(template);
     exportExcel.current.download = fileName;
