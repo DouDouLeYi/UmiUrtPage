@@ -28,6 +28,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
     loading: false,
     deleteLoading: false,
     dataObj: {},
+    dataList: {},
     errorMessage: '',
     selectedRowKeys: '',
     selectedRows: [],
@@ -50,6 +51,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
       setState({
         loading: false,
         dataObj,
+        dataList: ret?.data || [],
         errorMessage: '',
       });
     } else {
@@ -110,7 +112,7 @@ const UseTemModalContent = forwardRef((props, ref) => {
       style={{ height: 260, borderRadius: 5, overflow: 'auto', marginBottom: 24 }}
       pagination={false}
       className={styles.useTemplateTable}
-      dataSource={Object.values(state.dataObj || {})}
+      dataSource={state.dataList}
       columns={[
         {
           title: '名称',
