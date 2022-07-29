@@ -119,7 +119,10 @@ export default function FilterSlider(props) {
       selectedPointKeys = [],
       ...rest
     } = state.filterObj?.deviceFilter?.[state.selectId] || {};
-    if (code === 'SAVE' && !selectedPointKeys?.length) {
+    if (
+      code === 'SAVE' &&
+      !Object.values(state.filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length
+    ) {
       return message.warning('请选择测点');
     }
     const res = await templateAlert.show({ type: code });
@@ -135,7 +138,8 @@ export default function FilterSlider(props) {
       await TreePickerRef?.current?.onChange?.(selectId, true);
     }
     if (code === 'SAVE' && res.index === 1) {
-      if (!selectedPointKeys?.length) return message.warning('请选择测点');
+      if (!Object.values(state.filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length)
+        return message.warning('请选择测点');
       if (!res.data) return message.warning('请填写模板名称');
       const data = await saveTemplate({
         name: res.data,

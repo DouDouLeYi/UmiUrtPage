@@ -155,14 +155,14 @@ const PVPanel = forwardRef((props, ref) => {
     // 列标题
     let str = '<tr>';
     state.excelData?.columns?.forEach((c) => {
-      str += `<td>${c?.title || '-'}</td>`;
+      str += `<td style="text-align: right">${c?.title || '-'}</td>`;
     });
     str += '</tr>';
     // 循环遍历，每行加入tr标签，每个单元格加td标签
     newDataList?.forEach((l) => {
       str += '<tr>';
       state.excelData?.columns?.forEach((c) => {
-        str += `<td>${l?.[c?.dataIndex] || '-'}</td>`;
+        str += `<td style="text-align: right">${l?.[c?.dataIndex] || '-'}</td>`;
       });
       str += '</tr>';
     });
