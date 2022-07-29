@@ -59,7 +59,7 @@ const TableList = forwardRef((props, ref) => {
     });
 
     let newColumnsList = [].concat(columns, Object.values(newColumns || {})),
-      newDataList = Object.values(newDataObj || {})?.sort((a, b) => b?.time - a?.time);
+      newDataList = Object.values(newDataObj || {})?.sort((a, b) => a?.time - b?.time);
 
     newDataList = newDataList?.map((n, ind) => {
       n.ind = ind + 1;

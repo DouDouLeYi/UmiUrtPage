@@ -147,7 +147,7 @@ const PVPanel = forwardRef((props, ref) => {
       }
     });
     let newDataList = Object.values(newDataObj || {})
-      ?.sort((a, b) => b.time - a.time)
+      ?.sort((a, b) => a.time - b.time)
       ?.map((n, ind) => {
         n.ind = ind + 1;
         return n;
