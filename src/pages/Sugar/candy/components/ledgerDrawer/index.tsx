@@ -5,7 +5,7 @@
  * @Last Modified time: 2022-07-27 18:37:14
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { Drawer, ConfigProvider, Spin, Button } from 'antd';
+import { Modal, ConfigProvider, Spin, Button } from 'antd';
 import TRNotification from '#/utils/notification';
 import styles from './index.less';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
@@ -57,8 +57,6 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     feachData();
   }, []);
   const onClose = async () => {
-    const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
-    if (res.index === 0) return;
     setVisible(false);
     onPress({ index: 0 });
   };
@@ -175,14 +173,16 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     return <DrawerHeader menuList={menuList?.[formContext ?? 'preview'] ?? []} />;
   };
   return (
-    <Drawer
+    <Modal
       title={titleDrawer()}
-      placement={'right'}
       destroyOnClose={true}
       // closable={false}
-      onClose={onClose}
+      onCancel={formContext === 'edit' ? onCancelEditing : onClose}
       visible={visible}
-      width={'90%'}
+      width={'100vw'}
+      footer={null}
+      centered={true}
+      wrapClassName={styles.modalWarp}
     >
       <Spin spinning={loading}>
         <div className={styles.container}>
@@ -215,7 +215,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
           )}
         </div>
       </Spin>
-    </Drawer>
+    </Modal>
   );
 };
 

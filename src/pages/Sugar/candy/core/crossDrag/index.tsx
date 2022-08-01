@@ -531,7 +531,7 @@ const resolveUnitDrop = async (
     // @ts-ignore
     const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
     if (res.index === 0) return;
-    const dragUnitPens = unitPens.map((item, index) => {
+    const _dragUnitPens = unitPens.map((item, index) => {
       // @ts-ignore
       delete item.attributeList;
       return {
@@ -545,8 +545,9 @@ const resolveUnitDrop = async (
         },
       };
     });
+
     // @ts-ignore
-    _onMovePens([...dragUnitPens, ...hidePens], x, y);
+    _onMovePens([..._dragUnitPens, ...hidePens], x, y);
   }
 };
 const unitCallBack = async (props) => {
@@ -566,7 +567,17 @@ const unitCallBack = async (props) => {
         },
       };
     }) ?? [];
-  const movePens = [...dragUnitPens, ...(props?.model?.hidePens ?? [])];
+  const _hidePens = (props?.model?.hidePens ?? []).map((item) => {
+    let _pen = deepClone(item);
+    // @ts-ignore
+    if (_pen?.isTekstkesto) {
+      _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
+      // @ts-ignore
+      _pen.activeTab = true;
+    }
+    return _pen;
+  });
+  const movePens = [...dragUnitPens, ..._hidePens];
   pLoading.show('请求中...');
   const res: any = await onLedgerText(onPrefixIds(movePens));
   // const res: any = await onPrefixIds(movePens);

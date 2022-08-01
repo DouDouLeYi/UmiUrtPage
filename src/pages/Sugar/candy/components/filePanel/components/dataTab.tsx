@@ -82,14 +82,16 @@ export default function (props: PropsWithChildren<PanelProps>) {
     }
     if (activePen?.isTekstkesto) {
       // @ts-ignore
-      res = modalRender.show({
+      modalRender.show({
         column: tekstkestoLayout(),
         initialValue: activePen.data ?? {},
         otherParams: {
           title: '文本框',
           isTitleNode: true,
         },
+        callBackFn: tekstCallBack,
       });
+      return;
     } else {
       res = await modalRender.show({
         column: activePen?.attributeList ?? [],
@@ -109,11 +111,12 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
-      let text = activePen?.text ?? '';
+      const text = activePen?.text ?? '';
       if (activePen?.isTekstkesto) {
-        const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
-        const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
-        text = rightText ? `${leftText} - ${rightText}` : leftText;
+        res = await onLedgerText([activePen]);
+        // const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
+        // const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
+        // text = rightText ? `${leftText} - ${rightText}` : leftText;
       }
       props.config.getTopology()?.setValue({
         id: activePen.id,
@@ -124,6 +127,38 @@ export default function (props: PropsWithChildren<PanelProps>) {
       });
       props.config.onForceUpdate();
       setReFresh((v) => v + 1);
+    }
+  };
+  const tekstCallBack = async (modelProps) => {
+    const textPen = _.omit(activePen, ['attributeList']);
+    textPen.data = { ...textPen.data, ...(modelProps.data ?? {}) };
+
+    const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+      // @ts-ignore
+      (item) => item?.data?.rid === textPen?.data?.relId,
+    );
+    // @ts-ignore
+    const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
+    pLoading.show('请求中...');
+    const res: any = await onLedgerText([textPen, findPen ?? {}, findCircle ?? {}], false);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onCancelModalRender');
+      //@ts-ignore
+      for (const pen of res?.pens ?? []) {
+        props.config.getTopology()?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          text: pen.text,
+        });
+      }
+
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+    } else {
+      message.error(res.message ?? '请求错误');
     }
   };
   const unitCallBack = async (modelProps) => {
@@ -168,10 +203,9 @@ export default function (props: PropsWithChildren<PanelProps>) {
    * @param 需要处理的接线图数组
    * @returns
    */
-  const onLedgerText = async (pens) => {
+  const onLedgerText = async (pens, isUpdata = true) => {
     return new Promise(async (resolve) => {
       let res: any = {};
-      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
       res = await saveAssetNumsData(pens);
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
@@ -181,7 +215,11 @@ export default function (props: PropsWithChildren<PanelProps>) {
         return resolve(res);
       }
       // 赋值前把 更新进度条（进度条data数据才完整）
-      res = onAssociatedLedger(_updateCircleData(res.pens));
+      if (isUpdata) {
+        res = onAssociatedLedger(_updateCircleData(res.pens));
+      } else {
+        res = onAssociatedLedger(res.pens);
+      }
       // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
@@ -189,7 +227,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
       return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
     });
   };
-
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];

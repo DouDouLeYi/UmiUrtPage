@@ -32,6 +32,7 @@ import { clearCacheData } from './helper';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { HttpCode } from '#/utils/contacts';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { history } from 'umi';
 
 // 设置部分
 export interface InitConfig {
@@ -324,19 +325,23 @@ export class UserConfig {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
       clearCacheData();
-      const findAssetPen = this.topology?.findOne(pen.data.did);
-      console.log(findAssetPen);
-      if (findAssetPen) {
-        res = await this.onLedgerText([pen, findAssetPen]);
-        for (const pen of res?.pens ?? []) {
-          this.topology?.setValue({
-            id: pen.id,
-            data: {
-              ...pen.data,
-            },
-          });
-        }
+      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件
+      const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
+        // @ts-ignore
+        (item) => item?.data?.relId === findAssetPen?.data?.rid,
+      );
+      res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      for (const pen of res?.pens ?? []) {
+        this.topology?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          text: pen.text,
+        });
       }
+      // console.log(window.location);
+      // console.log(history);
     }
   };
   onLedgerText = async (pens) => {

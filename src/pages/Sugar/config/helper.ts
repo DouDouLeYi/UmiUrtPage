@@ -10,6 +10,7 @@ import _ from 'lodash';
 import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import { history } from 'umi';
+import moment from 'moment';
 
 /**
  * 设备台账缓存信息
@@ -20,6 +21,25 @@ export const setAssetNumsData = (data) => {
 };
 export const clearCacheData = () => {
   assetNumsCacheData = {};
+};
+const strDateTime = (str) => {
+  try {
+    const time = String(str);
+    const reg = /^(\d{1,4})(-|\/)(\d{1,2})\2(\d{1,2}) (\d{1,2}):(\d{1,2}):(\d{1,2})$/;
+    const r = time.match(reg);
+    if (r == null) return false;
+    const d = new Date(r[1], r[3] - 1, r[4], r[5], r[6], r[7]);
+    return (
+      d.getFullYear() == r[1] &&
+      d.getMonth() + 1 == r[3] &&
+      d.getDate() == r[4] &&
+      d.getHours() == r[5] &&
+      d.getMinutes() == r[6] &&
+      d.getSeconds() == r[7]
+    );
+  } catch (e) {
+    return false;
+  }
 };
 /**
  * 查询设备详情数据
@@ -43,7 +63,19 @@ export const saveAssetNumsData = async (pens) => {
     const res = await queryListAssetPercentage({ assetNums: newAssetNums });
     if (res?.statusCode !== HttpCode.SUCCESS) return resolve(res);
     if (_.isEmpty(res.dataList)) return resolve({ statusCode: HttpCode.SUCCESS });
-    const { dataList } = res;
+    let { dataList } = res;
+    dataList = dataList.map((item) => {
+      item = { ...item, ...(item.data ?? {}) };
+      ['location', 'location_desc'].forEach((key) => {
+        item[key] = (item[key] ?? []).pop() ?? '';
+      });
+      Object.keys(item).forEach((key) => {
+        if (strDateTime(item?.[key]) ?? '') {
+          item[key] = moment(item[key]).format('YYYY-MM-DD');
+        }
+      });
+      return item;
+    });
     const newObJ = newAssetNums.reduce((pre, acc) => {
       return { ...pre, [acc]: dataList.find((item) => item.assetnum === acc) ?? {} };
     }, {});
@@ -110,7 +142,7 @@ export const onAssociatedLedger = (pens) => {
     const deepPens = _.cloneDeep(nodTxtPens).reduce((pre, acc) => {
       // 找到建立台站的组件 的数据
       if (acc?.name === 'processCircle') {
-        const dataItem =
+        let dataItem =
           assetNumsCacheData?.[
             Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
           ] ?? {};
@@ -119,22 +151,25 @@ export const onAssociatedLedger = (pens) => {
         pre.push(accItem);
         const ledgerPen = nodTxtPens.find((v) => v.id === accItem.data.did);
         if (ledgerPen) {
-          let textPen = _.filter(textPens, (v) => v.data.relId === ledgerPen.data.rid); // 找到相连台账的文本框
+          let textPen = _.filter(textPens, (v) => v?.data?.relId === ledgerPen?.data?.rid); // 找到相连台账的文本框
           if (!_.isEmpty(textPen)) {
             textPen = textPen.map((pen) => {
-              pen.data.rightText = dataItem?.data?.[textPen.data.ledgerField] ?? '';
+              const _rightText = dataItem?.[pen?.data?.ledgerField] ?? null;
               if (pen?.isTekstkesto) {
                 let text = pen.text;
-                const leftText =
-                  pen?.data?.device === 1 ? pen?.data?.deviceName : pen?.data?.linkedDevice;
-                const rightText = pen?.data?.rightText ?? pen?.data?.ledgerField_desc ?? '';
-                text = rightText ? `${leftText} - ${rightText}` : leftText;
-                pen.text = text;
+                if (pen?.data?.device === 1) {
+                  pen.text = pen?.data?.deviceName;
+                } else {
+                  const leftText = pen?.data?.linkedDevice;
+                  const rightText = _rightText ?? pen?.data?.ledgerField_desc ?? '';
+                  text = rightText ? `${leftText} - ${rightText}` : leftText;
+                  pen.text = text;
+                }
               }
               return pen;
             });
           }
-          pre.push(...(textPen ?? []));
+          return [...pre, ...(textPen ?? [])];
         }
         return pre;
       }
