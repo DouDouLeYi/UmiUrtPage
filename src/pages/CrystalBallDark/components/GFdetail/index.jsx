@@ -162,7 +162,7 @@ class GFdetail extends Component {
         <div className={styles.GFdetail_head}>
           <div style={{ cursor: 'pointer' }} onClick={this._backHandler.bind(this)}>
             <LeftOutlined style={{ fontSize: '13px', marginTop: '12px' }} />
-            <span style={{ marginLeft: '20px', fontSize: '14px', color: `rgba(0,0,0,0.65)` }}>
+            <span style={{ marginLeft: '20px', fontSize: '14px', color: `rgba(255,255,255,0.65)` }}>
               返回上一级
             </span>
           </div>

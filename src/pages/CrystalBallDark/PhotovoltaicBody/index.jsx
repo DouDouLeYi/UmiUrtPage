@@ -125,7 +125,7 @@ class PhotovoltaicBody extends React.Component {
           if (scene) {
             scene.clear();
             stage.eagleEye.visible = true;
-            scene.backgroundColor = '245,245,245';
+            scene.backgroundColor = '36, 38, 41';
             scene.alpha = 1;
           }
         }
@@ -1078,7 +1078,9 @@ class PhotovoltaicBody extends React.Component {
                 onClick={this._saveChangeBgImgHandler}
                 style={{
                   marginLeft: 12,
-                  display: buttonPermissions.some((item) => item.menuCode === 'SaveBackgroundImage')
+                  display: buttonPermissions.some(
+                    (item) => item.menuCode === 'ChangeBackgroundImage',
+                  )
                     ? ''
                     : 'none',
                 }}

@@ -681,8 +681,8 @@ export default class CrystalBall extends controlMainBasePage {
                   onClick={this._headButtonHandler.bind(this, item.name)}
                   style={
                     btnCol === item.name
-                      ? { background: item.background, color: '#fff', border: 'none' }
-                      : { background: 'none', color: '#373E48', border: '1px solid #E5E5E5' }
+                      ? { background: item.background, color: '#000', border: 'none' }
+                      : { background: 'none', color: '#C8C1B7', border: '1px solid #1A1A1A' }
                   }
                   key={item.apiname}
                 >
