@@ -1016,7 +1016,7 @@ class PhotovoltaicBody extends React.Component {
             <div className={styles.plane_title}>调试面板</div>
             {SETTRING_INPUT.map((ele) => {
               return (
-                <Fragment>
+                <Fragment key={`${ele.value}${this.state.a}`}>
                   {/* <div className={styles.plane_row}>
                     <div>{ele.label}</div>
                     <div>{this._lastNode?.[ele.value]}</div>
@@ -1038,7 +1038,7 @@ class PhotovoltaicBody extends React.Component {
                       placeholder={'请输入'}
                       defaultValue={this._lastNode?.[ele.value]}
                       key={`${ele.value}${this.state.a}`}
-                    ></Input>
+                    />
                   </div>
                 </Fragment>
               );
@@ -1075,9 +1075,9 @@ class PhotovoltaicBody extends React.Component {
               </Upload>
               <Button
                 type="primary"
-                style={{ marginLeft: 12 }}
                 onClick={this._saveChangeBgImgHandler}
                 style={{
+                  marginLeft: 12,
                   display: buttonPermissions.some((item) => item.menuCode === 'SaveBackgroundImage')
                     ? ''
                     : 'none',
