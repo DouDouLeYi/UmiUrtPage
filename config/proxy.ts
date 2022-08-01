@@ -1,4 +1,4 @@
-import {serverUrl} from './urlConfig';
+import { serverUrl } from './urlConfig';
 const DQ_PROXY_ARRAY = [
   '/user',
   '/power',
@@ -16,7 +16,8 @@ const DQ_PROXY_ARRAY = [
   '/pvmonitor',
   '/bff-eam',
   '/eam-ledger',
-  '/datainfo'
+  '/datainfo',
+  '/data-common'
 ];
 
 const DQ_PROXY = function () {
@@ -29,6 +30,7 @@ const DQ_PROXY = function () {
       secure: false,
     };
   });
+
   return obj;
 }
 

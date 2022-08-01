@@ -19,6 +19,7 @@ const getCurrentUrl = () =>{
   // @ts-ignore
   return SERVER_URL_OBJ[CLIENT_ENV] || SERVER_URL_OBJ.release;
 }
+
 const getCurrentMqttUrl = () =>{
   // @ts-ignore
   return MQTT_URL_OBJ[CLIENT_ENV] || MQTT_URL_OBJ.release;

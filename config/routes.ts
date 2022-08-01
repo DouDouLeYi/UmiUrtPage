@@ -96,11 +96,21 @@ export default [
         component: '@/pages/Sugar/candyPackage',
       },
       {
+
         path: '/TaskCalendar',
         component: '@/pages/TaskCalendar',
         title: '任务日历',
       }, // 任务日历
-
+      {
+        path: '/pvStatisticsQuery/dataStatistics',
+        title: '数据统计查询',
+        component: '@/pages/PVStatisticsQuery',
+      },
+      {
+        path: '/pvStatisticsQuery/HistoryDataQuery',
+        title: '历史数据查询',
+        component: '@/pages/PVStatisticsQuery',
+      },
       { path: '/404', component: './404' },
     ],
   },
