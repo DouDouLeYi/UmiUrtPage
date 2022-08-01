@@ -656,6 +656,7 @@ export default class CrystalBall extends controlMainBasePage {
                 }}
                 key={menuDefault}
                 getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
               >
                 {this._MenuByCode.call(this)}
               </Select>
@@ -670,6 +671,7 @@ export default class CrystalBall extends controlMainBasePage {
               onChange={this._equipmentChange.bind(this)}
               key={defaultVal}
               getPopupContainer={(triggerNode) => triggerNode.parentNode}
+              dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
             >
               {this._ListByCode.call(this)}
             </Select>
@@ -681,8 +683,8 @@ export default class CrystalBall extends controlMainBasePage {
                   onClick={this._headButtonHandler.bind(this, item.name)}
                   style={
                     btnCol === item.name
-                      ? { background: item.background, color: '#000', border: 'none' }
-                      : { background: 'none', color: '#C8C1B7', border: '1px solid #1A1A1A' }
+                      ? { background: item.background, color: '#fff', border: 'none' }
+                      : { background: '#383b3e', color: '#C8C1B7', border: '1px solid #383b3e' }
                   }
                   key={item.apiname}
                 >
