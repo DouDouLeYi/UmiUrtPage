@@ -500,6 +500,7 @@ export class UserConfig {
    */
   onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
+    if (id === this.currentId) return;
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -683,11 +684,11 @@ export class UserConfig {
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
     });
-    Object.keys(topologyData).forEach((key) => {
-      if (['x', 'y'].includes(key)) {
-        topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
-      }
-    });
+    // Object.keys(topologyData).forEach((key) => {
+    //   if (['x', 'y'].includes(key)) {
+    //     topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
+    //   }
+    // });
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),
