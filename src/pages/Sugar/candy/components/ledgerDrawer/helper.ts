@@ -421,7 +421,7 @@ export const attributeLayout = (list) => {
 
 export const onfixedData = (asset) => {
   return columnLayout().reduce((pre, acc) => {
-    const value = asset?.[acc.id] ?? '';
+    const value = asset?.[acc.id] ?? undefined;
     if (['input'].includes(acc.type)) {
       return { ...pre, ...{ [acc.id]: value } };
     }
