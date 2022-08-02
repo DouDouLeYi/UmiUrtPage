@@ -684,7 +684,7 @@ export default class CrystalBall extends controlMainBasePage {
                   style={
                     btnCol === item.name
                       ? { background: item.background, color: '#fff', border: 'none' }
-                      : { background: '#383b3e', color: '#C8C1B7', border: '1px solid #383b3e' }
+                      : { background: 'none', color: '#C8C1B7', border: '1px solid #383b3e' }
                   }
                   key={item.apiname}
                 >
