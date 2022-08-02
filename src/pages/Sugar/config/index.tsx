@@ -125,7 +125,8 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
-  public addTimer: any = null;
+  private addTimer: any = null;
+  private reviseTimer: any = null;
   public tianrunObj: any = {
     deviceId: [], // 设备信息
     tagName: [], // 点位列表
@@ -394,6 +395,7 @@ export class UserConfig {
         break;
       case 'add':
         this.onHasPens();
+        this.isRevise();
         break;
       case 'contextmenu':
         this.bounding = data;
@@ -410,9 +412,11 @@ export class UserConfig {
       case 'resizePens':
       case 'rotatePens':
         this.rightForceUpdate();
+        this.isRevise();
         break;
       case 'delete':
         this.onHasPens();
+        this.isRevise();
         const deepData = data.reduce((pre, acc) => {
           if (acc?.isLedger) {
             //是否有进度条
@@ -445,6 +449,16 @@ export class UserConfig {
         emitter.emit('TRQuitStuitState');
       }
       this.addTimer = null;
+    }, 300);
+  };
+  // 是否修改画布
+  isRevise = () => {
+    clearTimeout(this.reviseTimer);
+    this.reviseTimer = setTimeout(() => {
+      if (this.reviseTimer) {
+        this.topology?.emit('isRevise', true);
+      }
+      this.reviseTimer = null;
     }, 300);
   };
   updateCache(obj: any = {}) {
@@ -653,7 +667,7 @@ export class UserConfig {
   }
   onCacheData() {
     let obj = { ...this.pensData };
-    const topologyData = this.topology?.data() || {};
+    let topologyData = this.topology?.data() ?? {};
     // @ts-ignore
     obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
@@ -668,6 +682,11 @@ export class UserConfig {
           // @ts-ignore
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
+    });
+    Object.keys(topologyData).forEach((key) => {
+      if (['x', 'y'].includes(key)) {
+        topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
+      }
     });
     // @ts-ignore
     return deepClone({

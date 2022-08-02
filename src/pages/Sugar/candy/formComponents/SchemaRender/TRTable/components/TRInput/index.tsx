@@ -1,6 +1,5 @@
 import { Input } from 'antd';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { useEffect } from 'react';
 import _ from 'lodash';
 
 interface ImodalData {
@@ -10,7 +9,6 @@ interface ImodalData {
 
 const TRInput = (props) => {
   const { otherAttribute = {}, label, value, field, otherParams = {}, modalId = '' } = props;
-  useEffect(() => {}, []);
   const onShowModal = () => {
     switch (otherParams?.onClickType) {
       case 'selectLocation':

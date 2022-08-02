@@ -434,6 +434,7 @@ const drapunitTabs = (pens = []) => [
                 {
                   label: 'description',
                   value: 'description',
+                  defaultValue: '关联设备',
                 },
                 {
                   label: 'assetnum',
@@ -540,7 +541,7 @@ const drapunitTabs = (pens = []) => [
             {
               id: 'description',
               code: 'description',
-              type: 'trInput',
+              type: 'button',
               name: '操作',
               label: '操作',
               otherAttribute: {

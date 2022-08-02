@@ -112,9 +112,27 @@ export const columnLayout = (props: Record<string, any> = {}) => {
     {
       type: 'input',
       label: '所属场站',
-      id: 'udbelong',
+      id: 'udbelong_desc',
       span: 8,
       otherAttribute: { reviseSpan: true },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '所属场站编号',
+      id: 'udbelong',
+      span: 8,
+      otherAttribute: { hidden: true },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '设备大类标识符',
+      id: 'udassettype',
+      span: 8,
+      otherAttribute: { hidden: true },
       defaultValue: true,
       disabled: true,
     },
@@ -367,6 +385,32 @@ export const attributeLayout = (list) => {
                 item.isRequired === 'YES'
                   ? [{ required: true, message: `请输入${item.attributeName}` }]
                   : '',
+            },
+            defaultValue: true,
+          };
+        case 'SELECT':
+          return {
+            type: 'select',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  : '',
+            },
+            response: {
+              dicUrl: item.dictionaryUrl,
+              dicMethod: 'get',
+              disKey: {
+                key: 'treeList',
+              },
+            },
+            optionsField: {
+              cValue: 'value',
+              cLabel: 'title',
             },
             defaultValue: true,
           };

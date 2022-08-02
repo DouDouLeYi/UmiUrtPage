@@ -23,23 +23,14 @@ export const clearCacheData = () => {
   assetNumsCacheData = {};
 };
 const strDateTime = (str) => {
-  try {
-    const time = String(str);
-    const reg = /^(\d{1,4})(-|\/)(\d{1,2})\2(\d{1,2}) (\d{1,2}):(\d{1,2}):(\d{1,2})$/;
-    const r = time.match(reg);
-    if (r == null) return false;
-    const d = new Date(r[1], r[3] - 1, r[4], r[5], r[6], r[7]);
-    return (
-      d.getFullYear() == r[1] &&
-      d.getMonth() + 1 == r[3] &&
-      d.getDate() == r[4] &&
-      d.getHours() == r[5] &&
-      d.getMinutes() == r[6] &&
-      d.getSeconds() == r[7]
-    );
-  } catch (e) {
-    return false;
+  if (typeof str === 'number') {
+    const len = String(str).length;
+    return [10, 13].includes(len);
+  } else if (typeof str === 'string') {
+    const reg = /^[0-9,/:-\s]+$/;
+    return !isNaN(Date.parse(new Date(str.replace(/-/g, '/')))) && isNaN(str) && reg.test(str);
   }
+  return false;
 };
 /**
  * 查询设备详情数据

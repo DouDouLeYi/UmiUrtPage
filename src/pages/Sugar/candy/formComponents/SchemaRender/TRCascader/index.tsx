@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cascader, Row } from 'antd';
+import { Cascader } from 'antd';
 import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
 import { getSelectOptionsApi } from '@/services/sugar';
@@ -133,8 +133,7 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
   };
 
   return (
-    <div className={isView ? styles.dis_cascade : null}>
-      {/* @ts-ignore */}
+    <div className={isView ? styles.dis_cascade : styles.block_cascade}>
       <Cascader
         disabled={isView ?? false}
         size="small"
@@ -150,6 +149,7 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
         changeOnSelect
         loadData={loadData}
         onChange={_handleChange}
+        // @ts-ignore
         onClick={_onHandleFetchData}
         {..._.omit(otherAttribute, ['rules'])}
       />

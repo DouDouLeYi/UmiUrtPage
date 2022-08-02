@@ -77,7 +77,7 @@ export function operation(name: string, otherPrams?: any) {
       break;
     case operationType.addFile:
       config.isImport = true;
-      config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
+      config.topology?.delete(Object.values(config.topology?.store?.pens ?? []), true);
       canvasTopology?.clear();
       canvasTopology?.translate(0, 0);
       config.onClearTopology();

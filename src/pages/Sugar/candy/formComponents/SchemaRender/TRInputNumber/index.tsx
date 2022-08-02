@@ -25,7 +25,7 @@ export const InputNumberComp: React.FC<TRInputNumberType> = (props) => {
       value={value}
       onChange={_handleChange}
       size={'small'}
-      placeholder={placeholder || `请选择${label}`}
+      placeholder={placeholder || `请输入${label}`}
       style={{ width: '100%' }}
     />
   );
