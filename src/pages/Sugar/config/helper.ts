@@ -102,8 +102,8 @@ export const newAddLedger = async (pens) => {
           description: item?.data?.deviceName ?? '', // 设备名称
           udbelong: history?.location?.state?.deptNum ?? '', //场站编号
           udbelong_desc: history?.location?.state?.description ?? '', //场站编号
-          thirdclass: item?.data?.deviceType ?? '', //分类编号
-          thirdclass_desc: item?.data?.deviceType_desc ?? '', //分类名称
+          thirdclass: [item?.data?.deviceType ?? null], //分类编号
+          thirdclass_desc: [item?.data?.deviceType_desc ?? null], //分类名称
         };
       }),
     };

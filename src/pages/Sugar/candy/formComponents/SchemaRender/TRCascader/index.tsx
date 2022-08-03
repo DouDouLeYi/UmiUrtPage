@@ -58,9 +58,9 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
 
   useEffect(() => {
     if (response?.isAsync) {
-      const dataArr = response?.initData?.values ?? {};
-      const formData = response?.initData?.labels ?? {};
-      const data = dataArr.map((item, index) => {
+      const dataArr = response?.initData?.values ?? [];
+      const formData = response?.initData?.labels ?? [];
+      const data = dataArr?.map((item, index) => {
         return {
           [optionsField.cLabel]: formData[index],
           [optionsField.cValue]: item,

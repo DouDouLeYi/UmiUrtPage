@@ -85,10 +85,31 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     const dataAfter = Object.keys(data).reduce((pre, key) => {
       // @ts-ignore
       if (data[key]?._isAMomentObject) {
-        return { ...pre, [key]: data[key].valueOf() };
+        if (['azrq', 'bxdqr'].includes(key)) {
+          return { ...pre, [key]: data[key].valueOf() };
+        } else {
+          return { ...pre, [key]: data[key].format('YYYY-MM-DD') };
+        }
       }
       if (['location', 'location_desc'].includes(key)) {
-        return { ...pre, [key]: _.isEmpty(data[key]) ? data[key] : [...(data[key] ?? [])].pop() };
+        return { ...pre, [key]: _.isEmpty(data[key]) ? [] : data[key] };
+      }
+      if (
+        [
+          'thirdclass',
+          'thirdclass_desc',
+          'farm_num',
+          'farm_num_desc',
+          'udbelong_desc',
+          'parent',
+          'parent_desc',
+          'eq10',
+          'eq10_desc',
+          'status',
+          'status_desc',
+        ].includes(key)
+      ) {
+        return { ...pre, [key]: data[key] ? [data[key]] : [] };
       }
       return { ...pre, [key]: data[key] };
     }, {});
@@ -123,6 +144,17 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       return message.error(res?.message ?? '请求失败');
     }
     const dataList = res?.dataList?.[0] ?? {};
+    Object.keys(dataList).forEach((key) => {
+      if (['location_desc', 'location'].includes(key)) {
+        dataList[key] = _.isArray(dataList[key])
+          ? dataList[key].join('')
+            ? dataList[key]
+            : []
+          : dataList[key]
+          ? [dataList[key]]
+          : [];
+      }
+    });
     setAssetData(dataList);
     res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
     try {
@@ -179,7 +211,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       // closable={false}
       onCancel={formContext === 'edit' ? onCancelEditing : onClose}
       visible={visible}
-      width={'100vw'}
+      width={'80%'}
       footer={null}
       centered={true}
       wrapClassName={styles.modalWarp}
