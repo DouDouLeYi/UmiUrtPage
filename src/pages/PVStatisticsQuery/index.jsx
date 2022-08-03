@@ -153,7 +153,7 @@ function PVStatisticsQuery(props) {
   });
   useEffect(() => {
     onFetchConfigData();
-    mqttCentre.connect('mosquitto', 'Mosquitto.com', 'ws://10.35.42.145:9883');
+    mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://10.35.42.145:9883');
     return () => {
       clearCache();
       mqttCentre.end();
