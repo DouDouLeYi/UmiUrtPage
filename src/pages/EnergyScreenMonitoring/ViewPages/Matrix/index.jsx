@@ -414,7 +414,7 @@ class Matrix extends React.Component {
           isShowScheduleStip={false}
           isShowImg={true}
           ById={'matrix-viewpage'}
-          itemSize={{ oW: 204, oH: 83, autoH: true }}
+          itemSize={{ oW: 204, oH: 84, autoH: true }}
           pagesType="energyScreen"
           {...this.props}
         />

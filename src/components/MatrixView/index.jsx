@@ -21,6 +21,7 @@ import { OnHistory } from '#/utils/interactive';
 import ModSingel from '@/pages/Centralized/FanMatrix/components/modSingel';
 import { draught } from '@/pages/Centralized/FanMatrix/draught';
 import { getDecimals } from '@/pages/PhotovoltaicPV/helper';
+import { useStaticState } from '#/utils/trHooks';
 
 const cache = new VCellMeasurerCache({
   defaultHeight: 50,
@@ -50,18 +51,22 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   const VListRef = useRef();
   const boxRef = useRef();
   const size = useSize(boxRef);
-  let scrollObj = {
+  const staticState = useStaticState({
+    scrollObj: {
       clientHeight: 0,
       scrollHeight: 0,
       scrollTop: 0,
     },
-    weatherInformationList = [],
-    partData = { ...(_props?.partData || {}) };
-
+    weatherInformationList: [],
+    partData: { ...(_props?.partData || {}) },
+  });
+  React.useEffect(() => {
+    staticState.partData = { ...(_props?.partData || {}) };
+  }, [_props?.partData || {}]);
   // 监听scroll
   const scrollChange = () => {
     if (_props?.disPlay !== 'all') return;
-    const { clientHeight, scrollHeight, scrollTop } = scrollObj;
+    const { clientHeight, scrollHeight, scrollTop } = staticState.scrollObj;
 
     if (!clientHeight && !scrollHeight) return;
     if (scrollTop + clientHeight >= scrollHeight - distance && !state.scrollLoading) {
@@ -162,7 +167,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         const _deptSlide = obj[_d][_t] || {},
           assetSlide = _siteDataSet.get(_deptSlide?.assetNum) || {},
           MQTTSlide = !activeStatus?.size ? true : activeStatus?.has(_deptSlide?.value);
-        if (!partData[_deptSlide.deptNum]) return;
+        if (!staticState.partData[_deptSlide.deptNum]) return;
         if (_d === objKey?.MQTTDeptMessageKey) {
           if (_siteDataSet?.has(_deptSlide?.assetNum)) {
             const ALL_ENUM = {
@@ -238,13 +243,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
           }
         } else if (_d === objKey?.MQTTStatusCountKey) {
           let _partsSlide = _partsDataSet[_deptSlide?.assetType] || {};
-          if (!partData[_deptSlide.deptNum][_deptSlide.assetType]) return;
+          if (!staticState.partData[_deptSlide.deptNum][_deptSlide.assetType]) return;
           _.map(
-            Object.keys(partData[_deptSlide.deptNum][_deptSlide.assetType]?.status || {}) || [],
+            Object.keys(
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType]?.status || {},
+            ) || [],
             (_sd) => {
               _partsSlide.status[_sd].count -=
-                partData[_deptSlide?.deptNum][_deptSlide?.assetType]?.status[_sd]?.count || 0;
-              partData[_deptSlide.deptNum][_deptSlide.assetType].status[_sd].count = 0;
+                staticState.partData[_deptSlide?.deptNum][_deptSlide?.assetType]?.status[_sd]
+                  ?.count || 0;
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_sd].count = 0;
             },
           );
           _.map(_deptSlide?.stateData || [], (_s) => {
@@ -252,15 +260,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
               _partsSlide.status[_s?.status] = { count: 0, status: _s?.status };
             }
             if (
-              partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] === undefined
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] ===
+              undefined
             ) {
-              partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] = {
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] = {
                 count: 0,
                 status: _s?.status,
               };
             }
             _partsSlide.status[_s?.status].count += _s?.count || 0;
-            partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status].count =
+            staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status].count =
               _s?.count || 0;
           });
         } else if (_d === objKey?.MQTTDeptSumKey) {
@@ -718,8 +727,8 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       tableColumns = [],
       tableData = [],
     } = _slide;
-    if (isVisible && !weatherInformationList.includes(deptNum)) {
-      weatherInformationList.push(deptNum);
+    if (isVisible && !staticState.weatherInformationList.includes(deptNum)) {
+      staticState.weatherInformationList.push(deptNum);
     }
     const disableDept = _props.disableDept ?? true;
     return (
@@ -777,7 +786,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   })}
                 </div>
               </div>
-              {_slide?.longitude && _slide?.latitude && weatherInformationList.includes(deptNum) ? (
+              {_slide?.longitude &&
+              _slide?.latitude &&
+              staticState.weatherInformationList.includes(deptNum) ? (
                 <div className={styles.weatherInformation}>
                   <WeatherInformation stationInf={_slide} />
                 </div>
@@ -1025,7 +1036,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   })}
                 </div>
               </div>
-              {longitude && latitude && weatherInformationList.includes(deptNum) ? (
+              {longitude && latitude && staticState.weatherInformationList.includes(deptNum) ? (
                 <div className={styles.weatherInformation}>
                   <WeatherInformation stationInf={_equipmentSlide} />
                 </div>
@@ -1093,7 +1104,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             }
             onScroll={(obj) => {
               if (_props?.disPlay !== 'all' || obj?.scrollHeight < obj?.clientHeight) return;
-              scrollObj = { ...(obj || {}) };
+              staticState.scrollObj = { ...(obj || {}) };
               scrollChange();
               // if (JSON.stringify(obj) !== JSON.stringify(state.scrollObj)) {
               // }
