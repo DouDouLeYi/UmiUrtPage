@@ -1,0 +1,225 @@
+.NBdetail {
+  width: 100%;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.8);
+
+  .NBdetail_head {
+    position: relative;
+    width: 100%;
+    margin-top: 13px;
+    margin-top: 9px;
+    padding-bottom: 11px;
+    padding-left: 20px;
+    line-height: 60px;
+
+    :global {
+      .anticon,
+      .anticon-left {
+        position: absolute;
+        top: 12px;
+      }
+    }
+  }
+
+  .NBdetail_detail {
+    // height: 153px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 35px 20px 30px 20px;
+    padding-top: 0;
+    border-bottom: 1px solid #191919;
+
+    .NBdetail_detail_head {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    > div {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+
+      h2 {
+        margin-bottom: 0;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      h3 {
+        position: absolute;
+        right: 15px;
+        // min-width: 41px;
+        flex-shrink: 0;
+        // width: 35px;
+        height: 20px;
+        margin-bottom: 0;
+        padding: 0 5px;
+        // background: #219653;
+        font-size: 12px;
+        line-height: 20px;
+        text-align: center;
+        border-radius: 3px;
+      }
+
+      h4 {
+        position: absolute;
+        right: 15px;
+        width: 35px;
+        height: 20px;
+        margin-bottom: 0;
+        font-size: 12px;
+        line-height: 20px;
+        text-align: center;
+        background: #eb5757;
+        border-radius: 3px;
+      }
+
+      span {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      span:nth-child(1) {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .NBdetail_detail_num {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .name_progress {
+        position: absolute;
+        left: 50px;
+      }
+    }
+
+    div:last-of-type {
+      margin-bottom: 0;
+    }
+  }
+
+  .NBdetail_warn {
+    padding: 30px 20px 27px 20px;
+    border-bottom: 1px solid #191919;
+
+    .NBdetail_warn_head {
+      display: flex;
+      justify-content: space-between;
+
+      h2 {
+        margin-bottom: 0;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      h3 {
+        margin-bottom: 0;
+        color: #1e7ce8;
+        font-size: 12px;
+      }
+    }
+
+    .NBdetail_warn_body {
+      display: flex;
+      flex-direction: column;
+      width: 240px;
+      height: 101px;
+      margin-top: 26px;
+      padding: 10px 10px 10px 15px;
+      border: 0.6px solid #262626;
+      border-radius: 2px;
+
+      .Normal_content_head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+
+        h2 {
+          margin-bottom: 0;
+          font-weight: 600;
+          font-size: 16px;
+          font-family: PinNBang SC;
+          font-style: normal;
+          line-height: 21px;
+        }
+
+        h3 {
+          width: 58px;
+          height: 20px;
+          margin-bottom: 0;
+          font-size: 10px;
+          line-height: 20px;
+          text-align: center;
+          background: #eb5757;
+          border-radius: 3px;
+        }
+      }
+
+      .Normal_content_body {
+        display: flex;
+        flex-direction: column;
+
+        .Normal_content_body1 {
+          margin-bottom: 6px;
+          color: rgba(255, 255, 255, 0.45);
+          font-weight: normal;
+          font-size: 12px;
+          font-family: Noto Sans SC;
+          font-style: normal;
+          line-height: 17px;
+        }
+      }
+    }
+  }
+
+  .NBdetail_money {
+    width: 100%;
+    padding: 0 20px;
+
+    .NBdetail_money_head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 69px;
+
+      h2 {
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        font-size: 16px;
+      }
+    }
+
+    .NBdetail_money_body {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      > div {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        margin-bottom: 12px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+
+        span {
+          color: rgba(255, 255, 255, 0.45);
+          font-size: 12px;
+          line-height: 16px;
+        }
+
+        span:nth-child(2) {
+          color: rgba(255, 255, 255, 0.88);
+        }
+      }
+    }
+  }
+}
