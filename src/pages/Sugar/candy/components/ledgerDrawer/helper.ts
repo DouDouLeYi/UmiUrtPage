@@ -65,7 +65,12 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       label: '分割',
       id: 'divider',
       span: 24,
-      otherAttribute: { reviseSpan: true },
+      otherAttribute: {
+        reviseSpan: true,
+        styles: {
+          margin: '12px 0 24px 0',
+        },
+      },
       otherParams: {},
       defaultValue: true,
     },
@@ -236,6 +241,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       span: 8,
       otherAttribute: {
         reviseSpan: true,
+        isEmptyText: '-',
         rules: [
           {
             required: true,
@@ -289,6 +295,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       span: 8,
       otherAttribute: {
         reviseSpan: true,
+        isEmptyText: '-',
         rules: [
           {
             required: true,
@@ -401,6 +408,7 @@ export const attributeLayout = (list) => {
                 item.isRequired === 'YES'
                   ? [{ required: true, message: `请选择${item.attributeName}` }]
                   : '',
+              isEmptyText: '-',
             },
             response: {
               dicUrl: item.dictionaryUrl,

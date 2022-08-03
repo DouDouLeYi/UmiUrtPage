@@ -275,7 +275,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       />
     );
   }
-
+  if (isView && otherAttribute?.isEmptyText && !value) {
+    return otherAttribute?.isEmptyText ?? '-';
+  }
   return (
     <div className={isView ? styles.dis_select : null}>
       <Select

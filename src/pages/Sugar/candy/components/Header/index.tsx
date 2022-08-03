@@ -102,13 +102,14 @@ export default function Header(props: IHeaderProps) {
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
+      hasPens();
     } else {
       tMessage.error(res.message || '请求失败');
     }
   };
   const hasPens = () => {
     const topology = getCanvas();
-    setIsHasPen(topology?.hasView() || false);
+    setIsHasPen(topology?.hasView() ?? false);
   };
   const onRevise = (revise = false) => {
     if (!isRevise) setIsRevise(revise);
@@ -206,6 +207,7 @@ export default function Header(props: IHeaderProps) {
         handleLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
+          hasPens();
           // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
