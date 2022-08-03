@@ -155,6 +155,7 @@ export const columnLayout = (props: Record<string, any> = {}) => {
         reviseSpan: true,
         rules: [{ required: true, message: '请选择所属资产结构' }],
         showSearch: true,
+        initValue: 'location_desc',
       },
       response: {
         dicUrl: '/eam-ledger/asset/assetStructure',
@@ -398,7 +399,7 @@ export const attributeLayout = (list) => {
               reviseSpan: true,
               rules:
                 item.isRequired === 'YES'
-                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  ? [{ required: true, message: `请选择${item.attributeName}` }]
                   : '',
             },
             response: {
@@ -432,7 +433,7 @@ export const onfixedData = (asset) => {
       return {
         ...pre,
         ...{
-          [acc.id]: moment(value).isValid() ? moment(value) : '',
+          [acc.id]: value ? (moment(value).isValid() ? moment(value) : undefined) : undefined,
         },
       };
     }
@@ -449,7 +450,7 @@ export const onDynamicParameters = (assetPer, attList) => {
   }, {});
 };
 const onDynamicData = (att, assetPer) => {
-  const value = assetPer?.[att.attribute] ?? '';
+  const value = assetPer?.[att.attribute] ?? undefined;
   switch (att.attributeType) {
     case 'STRING':
     default:

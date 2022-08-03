@@ -332,6 +332,7 @@ export class UserConfig {
         (item) => item?.data?.relId === findAssetPen?.data?.rid,
       );
       res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      console.log(res, 'res');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
           id: pen.id,
@@ -421,8 +422,7 @@ export class UserConfig {
           if (acc?.isLedger) {
             //是否有进度条
             const currurPen = this.topology?.findOne(acc?.data?.did);
-            if (currurPen) return [...pre, acc, currurPen];
-            return [...pre, acc];
+            return [...pre, acc, currurPen ?? {}];
           }
           return [...pre, acc];
         }, []);
@@ -431,9 +431,11 @@ export class UserConfig {
         let array = deepClone(deepData).map((m) => {
           return { ...m, locked: 0 };
         });
-        const dIds = deepData.map((m) => m.id); // 要删除的组件的ids
+        const dIds = _.compact(deepData.map((m) => m?.id)) ?? []; // 要删除的组件的ids
+        //@ts-ignore
         this.partitionData = _.omit(this.partitionData, dIds);
         this.onDeleteGlobalItem(deepData.map((m) => m.id));
+        //@ts-ignore
         this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;

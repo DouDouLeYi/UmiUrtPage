@@ -175,7 +175,6 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const _onPercentage = async () => {
     return new Promise(async (resolve) => {
       const params = {
-        // assetNums: ['E0105003341'],
         assetNums: [props.assetnum],
       };
       return resolve(await queryListAssetPercentage(params));

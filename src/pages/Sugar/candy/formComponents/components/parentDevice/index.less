@@ -1,3 +1,14 @@
+.tr_modal {
+  :global {
+    [class='ant-modal'] {
+      [class='ant-modal-content'] {
+        [class='ant-modal-footer'] {
+          padding: 14px 24px !important;
+        }
+      }
+    }
+  }
+}
 .parentDevice {
   display: flex;
   align-items: center;
@@ -41,6 +52,26 @@
     border-bottom: 1px solid #e6e6e6;
     .searchBox {
       margin: 20px 0 60px 0;
+    }
+  }
+}
+.overflow_text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html[data-type-color='light'] {
+  .tr_search {
+    :global {
+      [class='ant-input-wrapper ant-input-group'] {
+        [class~='ant-input-affix-wrapper'] {
+          [class='ant-input-suffix'] {
+            color: #bfbfbf;
+          }
+        }
+      }
     }
   }
 }

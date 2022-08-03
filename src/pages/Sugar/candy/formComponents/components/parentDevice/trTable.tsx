@@ -3,12 +3,12 @@
  * @Autor: zhangzhihao
  * @Date: 2022-07-28 15:16:10
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-07-29 09:48:37
+ * @LastEditTime: 2022-08-03 17:04:32
  */
 import type { PropsWithChildren, Key } from 'react';
 import { useState, forwardRef, useImperativeHandle } from 'react';
 import styles from './index.less';
-import { Spin, Input, Table, Empty } from 'antd';
+import { Spin, Input, Table, Empty, Tooltip } from 'antd';
 import { listParentAssets } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 
@@ -31,28 +31,44 @@ const TrTable = (props: PropsWithChildren<ModalRenderProps>, ref) => {
       title: '设备名称',
       dataIndex: 'description',
       width: 150,
-      render: (text: string) => <span>{text ?? '-'}</span>,
+      render: (text: string) => (
+        <Tooltip title={text}>
+          <span className={styles.overflow_text}>{text ?? '-'}</span>
+        </Tooltip>
+      ),
     },
     {
       key: 'assetnum',
       title: '设备编号',
       dataIndex: 'assetnum',
       width: 150,
-      render: (text: string) => <span>{text ?? '-'}</span>,
+      render: (text: string) => (
+        <Tooltip title={text}>
+          <span className={styles.overflow_text}>{text ?? '-'}</span>
+        </Tooltip>
+      ),
     },
     {
       key: 'unittype',
       title: '设备编号',
       dataIndex: 'unittype',
       width: 150,
-      render: (text: string) => <span>{text ?? '-'}</span>,
+      render: (text: string) => (
+        <Tooltip title={text}>
+          <span className={styles.overflow_text}>{text ?? '-'}</span>
+        </Tooltip>
+      ),
     },
     {
       key: 'manufacturer',
       title: '生产厂家',
       dataIndex: 'manufacturer',
       width: 150,
-      render: (text: string) => <span>{text ?? '-'}</span>,
+      render: (text: string) => (
+        <Tooltip title={text}>
+          <span className={styles.overflow_text}>{text ?? '-'}</span>
+        </Tooltip>
+      ),
     },
   ];
 
@@ -127,6 +143,7 @@ const TrTable = (props: PropsWithChildren<ModalRenderProps>, ref) => {
       <div className={styles.tableBox}>
         <div className={styles.searchBox}>
           <Search
+            className={styles.tr_search}
             style={{ width: '360px' }}
             allowClear={true}
             placeholder="请输入搜索内容"

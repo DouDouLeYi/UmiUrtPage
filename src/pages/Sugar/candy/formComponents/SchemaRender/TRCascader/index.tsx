@@ -9,6 +9,7 @@ import { HttpCode } from '#/utils/contacts';
 import type { SizeType } from 'antd/lib/config-provider/SizeContext';
 import styles from '../../index.less';
 import { toTree } from '@/pages/Sugar/candy/formComponents/helper';
+import TRLabel from '../TRLabel';
 
 interface TRCascaderType extends Iprops {
   options?: Record<string, any>[];
@@ -135,7 +136,6 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
   return (
     <div className={isView ? styles.dis_cascade : styles.block_cascade}>
       <Cascader
-        disabled={isView ?? false}
         size="small"
         value={value}
         className={styles.cascadeBox}
@@ -159,6 +159,9 @@ export const CascaderComp: React.FC<TRCascaderType> = (props) => {
 
 // form 表单包裹组件
 const TRCascader = (props: TRCascaderType) => {
+  if (props.formContext === 'preview' && props?.otherAttribute?.initValue) {
+    return <TRLabel {...props} />;
+  }
   return (
     <BaseComponent {...props}>
       <CascaderComp {...props} />

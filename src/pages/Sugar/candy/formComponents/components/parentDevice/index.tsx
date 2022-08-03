@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-07-28 10:06:31
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-07-29 10:28:40
+ * @LastEditTime: 2022-08-03 15:07:58
  */
 import type { PropsWithChildren } from 'react';
 import { useState, useEffect, useRef } from 'react';
@@ -61,7 +61,7 @@ const ParentDevice = (props: PropsWithChildren<ModalRenderProps>) => {
   return (
     <Modal
       title={titleNode()}
-      className={styles.tr_modal}
+      wrapClassName={styles.tr_modal}
       width={900}
       centered={true}
       maskClosable={false}

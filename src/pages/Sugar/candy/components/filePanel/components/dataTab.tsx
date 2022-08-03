@@ -4,6 +4,7 @@ import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
 import { Input, Tag, Button } from 'antd';
 import type { Pen } from '@topology/core';
+import { deepClone } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
@@ -113,10 +114,13 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
       const text = activePen?.text ?? '';
       if (activePen?.isTekstkesto) {
-        res = await onLedgerText([activePen]);
-        // const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
-        // const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
-        // text = rightText ? `${leftText} - ${rightText}` : leftText;
+        const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+          // @ts-ignore
+          (item) => item?.data?.rid === activePen?.data?.relId,
+        );
+        // @ts-ignore
+        const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
+        res = await onLedgerText([activePen, findPen ?? {}, findCircle ?? {}]);
       }
       props.config.getTopology()?.setValue({
         id: activePen.id,
@@ -132,7 +136,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
   const tekstCallBack = async (modelProps) => {
     const textPen = _.omit(activePen, ['attributeList']);
     textPen.data = { ...textPen.data, ...(modelProps.data ?? {}) };
-
     const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
       // @ts-ignore
       (item) => item?.data?.rid === textPen?.data?.relId,
@@ -177,9 +180,16 @@ export default function (props: PropsWithChildren<PanelProps>) {
         },
       ];
     }, []);
-    const movePens = [...dragUnitPens];
+
+    const movePen = deepClone(dragUnitPens?.[0] ?? {});
+    const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+      // @ts-ignore
+      (item) => item?.data?.relId === movePen?.data?.rid,
+    );
+    // @ts-ignore
+    const findCircle = props.config.getTopology()?.findOne(movePen?.data?.did ?? '');
     pLoading.show('请求中...');
-    const res: any = await onLedgerText(movePens);
+    const res: any = await onLedgerText([movePen, findPen ?? {}, findCircle ?? {}]);
     pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
       emitter.emit('onCancelModalRender');
@@ -190,6 +200,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
           data: {
             ...pen.data,
           },
+          //  @ts-ignore
+          text: pen.text,
         });
       }
       props.config.onForceUpdate();
