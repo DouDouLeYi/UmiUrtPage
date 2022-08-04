@@ -66,6 +66,7 @@ export default function Header(props: IHeaderProps) {
     }
     topology?.on('hasPens', hasPens);
     topology?.on('isRevise', onRevise);
+    hasPens();
   }, [config.topology]);
   useEffect(() => {
     window.addEventListener('keyup', onKeyUpHandle);
