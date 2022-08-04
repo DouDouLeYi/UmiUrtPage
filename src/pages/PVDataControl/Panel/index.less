@@ -1,0 +1,30 @@
+.panel {
+  flex-grow: 1;
+  padding: 24px 24px 18px;
+  overflow: hidden;
+  background: #222629;
+  border-radius: 5px;
+  &_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+    &_title {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    &_icon {
+      display: flex;
+      align-items: center;
+      height: 12px;
+      color: #18a0fb;
+      font-size: 12px;
+      cursor: pointer;
+      > img {
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+      }
+    }
+  }
+}

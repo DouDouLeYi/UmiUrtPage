@@ -153,7 +153,7 @@ const PickerView = forwardRef((props, ref) => {
           <Tree
             checkable={false}
             blockNode={true}
-            height={205}
+            height={!props?.isTreeHeightAuto ? 205 : ''}
             size={'small'}
             selectable={false}
             expandedKeys={state.expandedKeys}
@@ -168,7 +168,7 @@ const PickerView = forwardRef((props, ref) => {
                 cIds.length === 0 ? treeSelect.includes(nData.key) : nIds.length === 0;
               return (
                 <span>
-                  {!nData?.children?.length ? (
+                  {!nData?.children?.length || props?.isCheck ? (
                     <Checkbox
                       checked={checkFlag}
                       indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
@@ -217,23 +217,25 @@ const PickerView = forwardRef((props, ref) => {
           <TRDefault message={'暂无数据'} size={70} type={'emptysm'} />
         )}
       </div>
-      <div className={styles.container_footer}>
-        <div>{`已选${(filterObj?.[classTag]?.[sourceTag]?.[selectTag] ?? []).length}/共${
-          state.deviceNumber
-        }`}</div>
-        {isTemporary ? (
-          <Button
-            ghost
-            size={'small'}
-            type={'primary'}
-            onClick={() => {
-              onChangePoint();
-            }}
-          >
-            确定
-          </Button>
-        ) : null}
-      </div>
+      {!props?.isTreeFooter ? (
+        <div className={styles.container_footer}>
+          <div>{`已选${(filterObj?.[classTag]?.[sourceTag]?.[selectTag] ?? []).length}/共${
+            state.deviceNumber
+          }`}</div>
+          {isTemporary ? (
+            <Button
+              ghost
+              size={'small'}
+              type={'primary'}
+              onClick={() => {
+                onChangePoint();
+              }}
+            >
+              确定
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 });
