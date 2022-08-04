@@ -216,6 +216,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
    * @returns
    */
   const onLedgerText = async (pens, isUpdata = true) => {
+    return { statusCode: HttpCode.SUCCESS, pens: pens };
     return new Promise(async (resolve) => {
       let res: any = {};
       res = await saveAssetNumsData(pens);
