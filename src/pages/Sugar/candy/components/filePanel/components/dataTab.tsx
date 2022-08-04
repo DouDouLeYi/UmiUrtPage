@@ -4,18 +4,18 @@ import type { PanelProps } from '@/pages/Sugar/candy/components/filePanel';
 import styles from '@/pages/Sugar/candy/components/filePanel/index.less';
 import { Input, Tag, Button } from 'antd';
 import type { Pen } from '@topology/core';
+import { deepClone } from '@topology/core';
 import _ from 'lodash';
 import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import { _onDragUnit } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { _onDragUnit, _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
-import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
 
 interface TrPen extends Pen {
@@ -83,14 +83,16 @@ export default function (props: PropsWithChildren<PanelProps>) {
     }
     if (activePen?.isTekstkesto) {
       // @ts-ignore
-      res = modalRender.show({
+      modalRender.show({
         column: tekstkestoLayout(),
         initialValue: activePen.data ?? {},
         otherParams: {
           title: '文本框',
           isTitleNode: true,
         },
+        callBackFn: tekstCallBack,
       });
+      return;
     } else {
       res = await modalRender.show({
         column: activePen?.attributeList ?? [],
@@ -110,11 +112,15 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
       }
-      let text = activePen?.text ?? '';
+      const text = activePen?.text ?? '';
       if (activePen?.isTekstkesto) {
-        const leftText = res?.data?.device === 1 ? res?.data?.deviceName : res?.data?.linkedDevice;
-        const rightText = res?.data?.rightText ?? res?.data?.ledgerField_desc ?? '';
-        text = rightText ? `${leftText} - ${rightText}` : leftText;
+        const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+          // @ts-ignore
+          (item) => item?.data?.rid === activePen?.data?.relId,
+        );
+        // @ts-ignore
+        const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
+        res = await onLedgerText([activePen, findPen ?? {}, findCircle ?? {}]);
       }
       props.config.getTopology()?.setValue({
         id: activePen.id,
@@ -125,6 +131,37 @@ export default function (props: PropsWithChildren<PanelProps>) {
       });
       props.config.onForceUpdate();
       setReFresh((v) => v + 1);
+    }
+  };
+  const tekstCallBack = async (modelProps) => {
+    const textPen = _.omit(activePen, ['attributeList']);
+    textPen.data = { ...textPen.data, ...(modelProps.data ?? {}) };
+    const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+      // @ts-ignore
+      (item) => item?.data?.rid === textPen?.data?.relId,
+    );
+    // @ts-ignore
+    const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
+    pLoading.show('请求中...');
+    const res: any = await onLedgerText([textPen, findPen ?? {}, findCircle ?? {}], false);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onCancelModalRender');
+      //@ts-ignore
+      for (const pen of res?.pens ?? []) {
+        props.config.getTopology()?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          text: pen.text,
+        });
+      }
+
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+    } else {
+      message.error(res.message ?? '请求错误');
     }
   };
   const unitCallBack = async (modelProps) => {
@@ -143,47 +180,45 @@ export default function (props: PropsWithChildren<PanelProps>) {
         },
       ];
     }, []);
-    const movePens = [...dragUnitPens];
-    emitter.emit('onCancelModalRender');
-    for (const pen of movePens) {
-      props.config.getTopology()?.setValue({
-        id: pen.id,
-        data: {
-          ...pen.data,
-        },
-      });
+
+    const movePen = deepClone(dragUnitPens?.[0] ?? {});
+    const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+      // @ts-ignore
+      (item) => item?.data?.relId === movePen?.data?.rid,
+    );
+    // @ts-ignore
+    const findCircle = props.config.getTopology()?.findOne(movePen?.data?.did ?? '');
+    pLoading.show('请求中...');
+    const res: any = await onLedgerText([movePen, findPen ?? {}, findCircle ?? {}]);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onCancelModalRender');
+      //@ts-ignore
+      for (const pen of res?.pens ?? []) {
+        props.config.getTopology()?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          //  @ts-ignore
+          text: pen.text,
+        });
+      }
+      props.config.onForceUpdate();
+      setReFresh((v) => v + 1);
+    } else {
+      message.error(res.message ?? '请求错误');
     }
-    props.config.onForceUpdate();
-    setReFresh((v) => v + 1);
-    // pLoading.show('请求中...');
-    // const res: any = await onLedgerText(movePens);
-    // pLoading.dismiss();
-    // if (res?.statusCode === HttpCode.SUCCESS) {
-    //   emitter.emit('onCancelModalRender');
-    //   //@ts-ignore
-    //   for (const pen of res?.pens ?? []) {
-    //     props.config.getTopology()?.setValue({
-    //       id: pen.id,
-    //       data: {
-    //         ...pen.data,
-    //       },
-    //     });
-    //   }
-    //   props.config.onForceUpdate();
-    //   setReFresh((v) => v + 1);
-    // } else {
-    //   message.error(res.message ?? '请求错误');
-    // }
   };
   /**
    * 台账相关的查详情、新增操作、绑定数据
    * @param 需要处理的接线图数组
    * @returns
    */
-  const onLedgerText = async (pens) => {
+  const onLedgerText = async (pens, isUpdata = true) => {
+    return { statusCode: HttpCode.SUCCESS, pens: pens };
     return new Promise(async (resolve) => {
       let res: any = {};
-      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
       res = await saveAssetNumsData(pens);
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
@@ -192,17 +227,19 @@ export default function (props: PropsWithChildren<PanelProps>) {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
       }
-      try {
-        // 赋值前把 进度条放进去（进度条data数据才完整）
+      // 赋值前把 更新进度条（进度条data数据才完整）
+      if (isUpdata) {
         res = onAssociatedLedger(_updateCircleData(res.pens));
-        // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-        return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
-      } finally {
-        return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      } else {
+        res = onAssociatedLedger(res.pens);
       }
+      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
     });
   };
-
   const dateRender = () => {
     // @ts-ignore
     const attributeList = activePen?.attributeList ?? [];

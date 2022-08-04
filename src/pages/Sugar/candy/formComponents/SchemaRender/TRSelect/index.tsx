@@ -190,7 +190,7 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       setSelectData(dataLsit);
     } else {
       Message.error(res?.message ?? '系统异常');
-      dataLsit = response?.staticOption ?? [];
+      // dataLsit = response?.staticOption ?? [];
       //@ts-ignore
       setSelectData(dataLsit);
     }
@@ -275,7 +275,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       />
     );
   }
-
+  if (isView && otherAttribute?.isEmptyText && !value) {
+    return otherAttribute?.isEmptyText ?? '-';
+  }
   return (
     <div className={isView ? styles.dis_select : null}>
       <Select

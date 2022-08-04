@@ -1,8 +1,8 @@
 import { toolsHelper } from './helper';
 import TianRunList from './tianrun';
-import resistance from '@/assets/img/Sugar/resistance.png';
-import capacitor from '@/assets/img/Sugar/capacitor.png';
-import circuit from '@/assets/img/Sugar/circuit.png';
+// import resistance from '@/assets/img/Sugar/resistance.png';
+// import capacitor from '@/assets/img/Sugar/capacitor.png';
+// import circuit from '@/assets/img/Sugar/circuit.png';
 
 const SysAssems = [
   {
@@ -91,7 +91,7 @@ const SysAssems = [
             height: 50,
           },
           name: '电阻',
-          image: resistance,
+          image: `${(window as any).publicPath ?? '/'}Sugar/resistance.png`,
         },
       },
       {
@@ -106,7 +106,7 @@ const SysAssems = [
             height: 70,
           },
           name: '电容',
-          image: capacitor,
+          image: `${(window as any).publicPath ?? '/'}Sugar/capacitor.png`,
         },
       },
       {
@@ -121,7 +121,7 @@ const SysAssems = [
             height: 50,
           },
           name: '电路',
-          image: circuit,
+          image: `${(window as any).publicPath ?? '/'}Sugar/circuit.png`,
         },
       },
     ],

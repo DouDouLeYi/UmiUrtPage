@@ -1,3 +1,26 @@
+.modalWarp {
+  :global {
+    [class~='ant-modal'] {
+      width: 100vw;
+      padding: 0;
+    }
+  }
+}
+
 .container {
+  height: calc(100vh - 177px);
+  padding: 16px 24px;
+  overflow-y: auto;
   font-size: 14px;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 0;
+  :global {
+    [class~='ant-btn'] {
+      margin: 0 5px;
+    }
+  }
 }

@@ -12,10 +12,10 @@ const BaseComponent = (props: Iprops) => {
   const [checkNick, setCheckNick] = useState<boolean>(false);
   const { label, id, otherAttribute = {}, span, type = '', formContext } = props;
   useEffect(() => {
-    setCheckNick(
-      _.cloneDeep(otherAttribute?.rules ?? [])?.find((n) => Object.keys(n).includes('required'))
-        ?.required ?? false,
-    );
+    const checkNick = _.cloneDeep(otherAttribute?.rules ?? []);
+    if (!_.isEmpty(checkNick)) {
+      setCheckNick(checkNick?.find((n) => Object.keys(n).includes('required'))?.required ?? false);
+    }
     emitter.addListener('isHidden', hiddenCallback);
     emitter.addListener('isRequired', linkageCallback);
     return () => {

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { ACTION_TITLE } from './helper';
 import { history } from 'umi';
+import styles from './index.less';
 
 const layout = {
   labelCol: { span: 6 },
@@ -49,6 +50,7 @@ const AddComponent = ({ onPress, action, details }) => {
       maskClosable={false}
       visible={visible}
       onCancel={onCancel}
+      wrapClassName={styles.bodyStyle}
       footer={[
         <Button key="back" onClick={onCancel}>
           取消

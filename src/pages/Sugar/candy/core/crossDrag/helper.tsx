@@ -434,6 +434,7 @@ const drapunitTabs = (pens = []) => [
                 {
                   label: 'description',
                   value: 'description',
+                  defaultValue: '关联设备',
                 },
                 {
                   label: 'assetnum',
@@ -540,7 +541,7 @@ const drapunitTabs = (pens = []) => [
             {
               id: 'description',
               code: 'description',
-              type: 'trInput',
+              type: 'button',
               name: '操作',
               label: '操作',
               otherAttribute: {
@@ -570,7 +571,6 @@ const drapunitTabs = (pens = []) => [
                 },
               },
               defaultValue: true,
-              width: 100,
             },
           ],
         },
@@ -769,17 +769,14 @@ const circleItem = (pen: any) => {
 };
 
 export const _updateCircleData = (pens) => {
-  const newLedger = _.cloneDeep(pens).filter(
-    (pen) => pen.isLedger && pen?.data?.assetnum && pen.name !== 'processCircle',
-  );
-  if (_.isEmpty(newLedger)) return pens;
-  return newLedger?.reduce((pre, pen) => {
-    const circlePen = config.getTopology()?.findOne(pen?.data?.did);
-    if (circlePen) {
-      // @ts-ignore
-      circlePen.data = { ...circlePen.data, ..._.omit(pen.data, ['did', 'rid']) };
-      return [...pre, pen, circlePen];
+  const newPens = _.cloneDeep([...pens]);
+  newPens.forEach((pen) => {
+    if (pen.name === 'processCircle' && pen?.data?.isLedger) {
+      const findLedgerPen = pens.find((v) => v?.data?.did == pen?.data?.did);
+      if (findLedgerPen) {
+        pen.data = _.omit(findLedgerPen?.data ?? {}, ['did', 'rid']);
+      }
     }
-    return [...pre, pen];
-  }, []);
+  });
+  return newPens;
 };

@@ -303,7 +303,7 @@ const TRTable = (props: PropsType) => {
           emitId: props?.otherAttribute?.emitId || '',
         });
         // @ts-ignore
-        return <TRButton {...obj} />;
+        return <TRButton {...obj} form={props.form} field={field} modalId={props.id} />;
       case 'trInput':
         return (
           <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />

@@ -50,6 +50,7 @@ export default function Header(props: IHeaderProps) {
   const [drawingLine, setDrawingLine] = useState('');
   const [isDrawingPen, setIsDrawingPen] = useState<boolean>(false);
   const [isHasPen, setIsHasPen] = useState<boolean>(false);
+  const [isRevise, setIsRevise] = useState<boolean>(false);
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
@@ -64,6 +65,8 @@ export default function Header(props: IHeaderProps) {
       }
     }
     topology?.on('hasPens', hasPens);
+    topology?.on('isRevise', onRevise);
+    hasPens();
   }, [config.topology]);
   useEffect(() => {
     window.addEventListener('keyup', onKeyUpHandle);
@@ -71,7 +74,7 @@ export default function Header(props: IHeaderProps) {
       const topology = getCanvas();
       topology?.off('scaleFn', scaleChange);
       window.removeEventListener('keyup', onKeyUpHandle);
-      topology?.off('hasPens', hasPens);
+      topology?.off('isRevise', onRevise);
     };
   }, []);
   useMemo(() => {
@@ -100,13 +103,17 @@ export default function Header(props: IHeaderProps) {
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
+      hasPens();
     } else {
       tMessage.error(res.message || '请求失败');
     }
   };
   const hasPens = () => {
     const topology = getCanvas();
-    setIsHasPen(topology?.hasView() || false);
+    setIsHasPen(topology?.hasView() ?? false);
+  };
+  const onRevise = (revise = false) => {
+    if (!isRevise) setIsRevise(revise);
   };
   const fileMenu = (
     <div className={styles.fileMenu}>
@@ -175,13 +182,13 @@ export default function Header(props: IHeaderProps) {
   };
   // 返回
   const handleCB = async () => {
-    const obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+    let obj: any = { index: 1 };
+    if (isRevise) obj = await alert.show('当前工作将不被保存，继续执行此操作？');
     if ((obj as any).index === 1) {
       operation(operationType.empty);
       history.push('/powerDistributionConfig');
     }
   };
-
   // 保存
   const handleSave = async () => {
     const { handleLoading, state } = props;
@@ -200,6 +207,8 @@ export default function Header(props: IHeaderProps) {
         const res = await addOrUpdateDrawInfo(params);
         handleLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
+          setIsRevise(false);
+          hasPens();
           // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {

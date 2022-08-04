@@ -12,7 +12,7 @@ import {
   listTagType,
   getDeviceInfoByStationDeptNums,
   listDataInfoLine,
-} from '@/services/sugar.js';
+} from '@/services/sugar';
 import { Tabs, Spin } from 'antd';
 import BasisBoard from './BasisBoard';
 import PrimitivesOrUnitBasisBoard from './PrimitivesOrUnitBasisBoard';

@@ -1,20 +1,473 @@
-export const column = [
-  {
-    type: 'input',
-    label: '设备属性值',
-    id: 'ledgerField_desc',
-    span: 8,
-    otherAttribute: {},
-    otherParams: {},
-    defaultValue: true,
-  },
-  {
-    type: 'input',
-    label: '设备属性',
-    id: 'ledgerField',
-    span: 8,
-    otherAttribute: {},
-    otherParams: {},
-    defaultValue: true,
-  },
-];
+import moment from 'moment';
+import _ from 'lodash';
+
+export const menuList = {
+  preview: ['EAM', '可视化设备台账', '查看设备'],
+  edit: ['EAM', '可视化设备台账', '查看设备', '编辑'],
+};
+export const columnLayout = (props: Record<string, any> = {}) => {
+  return [
+    {
+      type: 'input',
+      label: '设备名称',
+      id: 'description',
+      span: 8,
+      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入设备名称' }] },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '设备编号',
+      id: 'assetnum',
+      span: 8,
+      otherAttribute: { reviseSpan: true },
+      otherParams: {},
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'treeSelect',
+      label: '设备分类',
+      id: 'thirdclass',
+      span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [{ required: false, message: '请选择设备分类' }],
+        selectable: true,
+        showSearch: true,
+      },
+      response: {
+        getGlobal: true,
+        dicUrl: 'assetList',
+        assignKeys: [
+          {
+            label: 'thirdclass_desc',
+            value: 'title',
+          },
+        ],
+      },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '设备分类名称',
+      id: 'thirdclass_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'divider',
+      label: '分割',
+      id: 'divider',
+      span: 24,
+      otherAttribute: {
+        reviseSpan: true,
+        styles: {
+          margin: '12px 0 24px 0',
+        },
+      },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '生产厂家',
+      id: 'manufacturer',
+      span: 8,
+      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入生产厂家' }] },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '生产厂家名称',
+      id: 'manufacturer_desc',
+      span: 8,
+      otherAttribute: { reviseSpan: true, hidden: true },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '出厂编号',
+      id: 'ccbh',
+      span: 8,
+      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入出厂编号' }] },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '设备型号',
+      id: 'unittype',
+      span: 8,
+      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入设备型号' }] },
+      defaultValue: true,
+    },
+    {
+      type: 'datePicker',
+      label: '安装日期',
+      id: 'azrq',
+      span: 8,
+      otherAttribute: { reviseSpan: true },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '所属场站',
+      id: 'udbelong_desc',
+      span: 8,
+      otherAttribute: { reviseSpan: true },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '所属场站编号',
+      id: 'udbelong',
+      span: 8,
+      otherAttribute: { hidden: true },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '设备大类标识符',
+      id: 'udassettype',
+      span: 8,
+      otherAttribute: { hidden: true },
+      defaultValue: true,
+      disabled: true,
+    },
+    {
+      type: 'input',
+      label: '位置详情名称',
+      id: 'location_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'cascader',
+      label: '所属资产结构',
+      id: 'location',
+      span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [{ required: true, message: '请选择所属资产结构' }],
+        showSearch: true,
+        initValue: 'location_desc',
+      },
+      response: {
+        dicUrl: '/eam-ledger/asset/assetStructure',
+        dicMethod: 'post',
+        otherParams: {
+          tableId: 17,
+          pageType: 1,
+          currentPage: 1,
+          size: 10,
+          parent: '',
+          deptNum: '',
+          assetnum: props?.assetnum ?? '',
+          udbelong: props?.udbelong ?? '',
+        },
+        assignKeys: [
+          {
+            label: 'location_desc',
+            value: 'title',
+          },
+        ],
+        isAsync: true,
+        initData: {
+          labels: props.location_desc,
+          values: props.location,
+        },
+      },
+      optionsField: {
+        cValue: 'value',
+        cLabel: 'title',
+        children: 'children',
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '父级设备',
+      id: 'parent_desc',
+      span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        readOnly: true,
+      },
+      otherParams: {
+        parentDeviceModal: {
+          type: 'parentDevice',
+          params: {
+            assetnum: props.assetnum,
+            udbelong: props.udbelong,
+          },
+          assignKeys: [
+            {
+              label: 'parent_desc',
+              value: 'description',
+            },
+            {
+              label: 'parent',
+              value: 'assetnum',
+            },
+          ],
+        },
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '父级设备id',
+      id: 'parent',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '设备状态',
+      id: 'status',
+      span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        isEmptyText: '-',
+        rules: [
+          {
+            required: true,
+            message: '请选择设备状态',
+          },
+        ],
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'status_desc',
+              label: 'title',
+            },
+          ],
+        },
+      },
+      response: {
+        dicUrl: '/eam-ledger/asset/getDeviceStatus',
+        dicMethod: 'post',
+        otherParams: {
+          assetnum: props?.assetnum ?? '',
+          deptNum: '',
+          formId: 57,
+          selectType: 'edit',
+          tableId: '15',
+        },
+        disKey: {
+          key: 'treeList',
+        },
+      },
+      optionsField: {
+        cValue: 'value',
+        cLabel: 'title',
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'input',
+      label: '设备状态名称',
+      id: 'status_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '项目信息',
+      id: 'eq10',
+      span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        isEmptyText: '-',
+        rules: [
+          {
+            required: true,
+            message: '请选择项目信息',
+          },
+        ],
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'eq10_desc',
+              label: 'title',
+            },
+          ],
+        },
+      },
+      defaultValue: true,
+      response: {
+        dicUrl: `/eam-ledger/asset/getListByStationNum/${props?.udbelong ?? ''}`,
+        dicMethod: 'GET',
+        disKey: {
+          key: 'treeList',
+        },
+      },
+      optionsField: {
+        cValue: 'value',
+        cLabel: 'title',
+      },
+    },
+    {
+      type: 'input',
+      label: '期数名称',
+      id: 'eq10_desc',
+      span: 8,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'datePicker',
+      label: '出质保日期',
+      id: 'bxdqr',
+      span: 8,
+      otherAttribute: { reviseSpan: true },
+      defaultValue: true,
+    },
+  ];
+};
+
+export const attributeLayout = (list) => {
+  return [
+    ...list.map((item) => {
+      switch (item.attributeType) {
+        case 'STRING':
+        default:
+          return {
+            type: 'input',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  : '',
+            },
+            defaultValue: true,
+          };
+        case 'DATE':
+          return {
+            type: 'datePicker',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请选择${item.attributeName}` }]
+                  : '',
+            },
+            defaultValue: true,
+          };
+        case 'NUMBER':
+          return {
+            type: 'inputNumber',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请输入${item.attributeName}` }]
+                  : '',
+            },
+            defaultValue: true,
+          };
+        case 'SELECT':
+          return {
+            type: 'select',
+            label: item.attributeName,
+            id: item.attribute,
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules:
+                item.isRequired === 'YES'
+                  ? [{ required: true, message: `请选择${item.attributeName}` }]
+                  : '',
+              isEmptyText: '-',
+            },
+            response: {
+              dicUrl: item.dictionaryUrl,
+              dicMethod: 'get',
+              disKey: {
+                key: 'treeList',
+              },
+            },
+            optionsField: {
+              cValue: 'value',
+              cLabel: 'title',
+            },
+            defaultValue: true,
+          };
+      }
+    }),
+  ];
+};
+
+export const onfixedData = (asset) => {
+  return columnLayout().reduce((pre, acc) => {
+    const value = asset?.[acc.id] ?? undefined;
+    if (['input'].includes(acc.type)) {
+      return { ...pre, ...{ [acc.id]: value } };
+    }
+    if (['cascader'].includes(acc.type)) {
+      return { ...pre, ...{ [acc.id]: _.isArray(value) ? value : [value] } };
+    }
+    if (['datePicker'].includes(acc.type)) {
+      return {
+        ...pre,
+        ...{
+          [acc.id]: value ? (moment(value).isValid() ? moment(value) : undefined) : undefined,
+        },
+      };
+    }
+    if (['divider'].includes(acc.id)) {
+      return pre;
+    }
+    return { ...pre, ...{ [acc.id]: value } };
+  }, {});
+};
+
+export const onDynamicParameters = (assetPer, attList) => {
+  return attList.reduce((pre, att) => {
+    return { ...pre, ...onDynamicData(att, assetPer) };
+  }, {});
+};
+const onDynamicData = (att, assetPer) => {
+  const value = assetPer?.[att.attribute] ?? undefined;
+  switch (att.attributeType) {
+    case 'STRING':
+    default:
+      return {
+        [att.attribute]: value,
+      };
+    case 'DATE':
+      return {
+        [att.attribute]: moment(value).isValid() ? moment(value) : value,
+      };
+  }
+};

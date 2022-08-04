@@ -29,7 +29,7 @@ const drawUndone = (ctx: CanvasRenderingContext2D, pen: Pen) => {
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(value, x + width / 2, y + height / 2);
+  ctx.fillText(`${value}%`, x + width / 2, y + height / 2);
   /*开始圆环*/
   const circleObj = {
     ctx: ctx,

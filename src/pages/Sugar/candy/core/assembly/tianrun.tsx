@@ -1,7 +1,7 @@
-import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
-import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
-import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
-import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
+// import ControlHandle_local from '@/assets/img/Sugar/ControlHandle_local.png';
+// import ControlHandle_remote from '@/assets/img/Sugar/ControlHandle_remote.png';
+// import DeviceStatus_Green from '@/assets/img/Sugar/DeviceStatus_Green.png';
+// import DeviceStatus_Red from '@/assets/img/Sugar/DeviceStatus_Red.png';
 import { commonAttr, layoutOptions, borderLayoutOptions, justifyContentOptions } from './helper';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
@@ -861,9 +861,9 @@ export default [
       cname: '设备状态',
       data: {},
       handelType: {
-        0: DeviceStatus_Green,
-        1: DeviceStatus_Red,
-        null: DeviceStatus_Green,
+        0: `${(window as any).publicPath ?? '/'}Sugar/DeviceStatus_Green.png`,
+        1: `${(window as any).publicPath ?? '/'}Sugar/DeviceStatus_Red.png`,
+        null: `${(window as any).publicPath ?? '/'}Sugar/DeviceStatus_Green.png`,
       },
       initialValue: {
         statusKey: 'status',
@@ -920,15 +920,15 @@ export default [
       handelType: {
         0: {
           text: '控制把手(就地)',
-          img: ControlHandle_local,
+          img: `${(window as any).publicPath ?? '/'}Sugar/ControlHandle_local.png`,
         },
         1: {
           text: '控制把手(远方)',
-          img: ControlHandle_remote,
+          img: `${(window as any).publicPath ?? '/'}Sugar/ControlHandle_remote.png`,
         },
         null: {
           text: '控制把手(就地)',
-          img: ControlHandle_local,
+          img: `${(window as any).publicPath ?? '/'}Sugar/ControlHandle_local.png`,
         },
       },
       initialValue: {

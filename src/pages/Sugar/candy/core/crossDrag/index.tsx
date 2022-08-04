@@ -23,7 +23,6 @@ import {
 } from './helper';
 import { history } from 'umi';
 import message from '#/components/Message';
-import { queryListAssetPercentage } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
@@ -532,7 +531,7 @@ const resolveUnitDrop = async (
     // @ts-ignore
     const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
     if (res.index === 0) return;
-    const dragUnitPens = unitPens.map((item, index) => {
+    const _dragUnitPens = unitPens.map((item, index) => {
       // @ts-ignore
       delete item.attributeList;
       return {
@@ -546,8 +545,9 @@ const resolveUnitDrop = async (
         },
       };
     });
+
     // @ts-ignore
-    _onMovePens([...dragUnitPens, ...hidePens], x, y);
+    _onMovePens([..._dragUnitPens, ...hidePens], x, y);
   }
 };
 const unitCallBack = async (props) => {
@@ -567,20 +567,30 @@ const unitCallBack = async (props) => {
         },
       };
     }) ?? [];
-  const movePens = [...dragUnitPens, ...(props?.model?.hidePens ?? [])];
-  // pLoading.show('请求中...');
-  // const res: any = await onLedgerText(onPrefixIds(movePens));
-  const res: any = await onPrefixIds(movePens);
-  emitter.emit('onCancelModalRender');
-  _onMovePens(res, props?.model?.x ?? 0, props?.model?.y ?? 0);
-  // pLoading.dismiss();
-  // if (res?.statusCode === HttpCode.SUCCESS) {
-  //   emitter.emit('onCancelModalRender');
-  //   //@ts-ignore
-  //   _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
-  // } else {
-  //   message.error(res?.message ?? '请求错误');
-  // }
+  const _hidePens = (props?.model?.hidePens ?? []).map((item) => {
+    let _pen = deepClone(item);
+    // @ts-ignore
+    if (_pen?.isTekstkesto) {
+      _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
+      // @ts-ignore
+      _pen.activeTab = true;
+    }
+    return _pen;
+  });
+  const movePens = [...dragUnitPens, ..._hidePens];
+  pLoading.show('请求中...');
+  const res: any = await onLedgerText(onPrefixIds(movePens));
+  // const res: any = await onPrefixIds(movePens);
+  // emitter.emit('onCancelModalRender');
+  // _onMovePens(res, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  pLoading.dismiss();
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    emitter.emit('onCancelModalRender');
+    //@ts-ignore
+    _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  } else {
+    message.error(res?.message ?? '请求错误');
+  }
 };
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
@@ -627,6 +637,7 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
  * @returns
  */
 const onLedgerText = async (pens) => {
+  return { statusCode: HttpCode.SUCCESS, pens };
   return new Promise(async (resolve) => {
     let res: any = {};
     res = await saveAssetNumsData(pens);

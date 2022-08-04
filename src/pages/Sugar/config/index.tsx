@@ -29,6 +29,10 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
+import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { HttpCode } from '#/utils/contacts';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { history } from 'umi';
 
 // 设置部分
 export interface InitConfig {
@@ -121,7 +125,8 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onClick = () => {};
   public scaleTimer: any = null;
-  public addTimer: any = null;
+  private addTimer: any = null;
+  private reviseTimer: any = null;
   public tianrunObj: any = {
     deviceId: [], // 设备信息
     tagName: [], // 点位列表
@@ -308,7 +313,7 @@ export class UserConfig {
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case 'click':
-        // this.onLedger(data);
+        this.onLedger(data);
         break;
       default:
         break;
@@ -317,9 +322,50 @@ export class UserConfig {
   onLedger = async (data) => {
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.name === 'processCircle' && pen?.data?.did) {
-      // const res = await LedgerDrawer.show(pen.data);
+    if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
+      let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
+      if (res.index === 0) return;
+      clearCacheData();
+      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件
+      const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
+        // @ts-ignore
+        (item) => item?.data?.relId === findAssetPen?.data?.rid,
+      );
+      res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      console.log(res, 'res');
+      for (const pen of res?.pens ?? []) {
+        this.topology?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          text: pen.text,
+        });
+      }
+      // console.log(window.location);
+      // console.log(history);
     }
+  };
+  onLedgerText = async (pens) => {
+    return new Promise(async (resolve) => {
+      let res: any = {};
+      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+      res = await saveAssetNumsData(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      res = await newAddLedger(pens);
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      // 赋值前把 更新进度条（进度条data数据才完整）
+      res = onAssociatedLedger(_updateCircleData(res.pens));
+      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return resolve(res);
+      }
+      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+    });
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
@@ -350,6 +396,7 @@ export class UserConfig {
         break;
       case 'add':
         this.onHasPens();
+        this.isRevise();
         break;
       case 'contextmenu':
         this.bounding = data;
@@ -366,15 +413,16 @@ export class UserConfig {
       case 'resizePens':
       case 'rotatePens':
         this.rightForceUpdate();
+        this.isRevise();
         break;
       case 'delete':
         this.onHasPens();
+        this.isRevise();
         const deepData = data.reduce((pre, acc) => {
           if (acc?.isLedger) {
             //是否有进度条
             const currurPen = this.topology?.findOne(acc?.data?.did);
-            if (currurPen) return [...pre, acc, currurPen];
-            return [...pre, acc];
+            return [...pre, acc, currurPen ?? {}];
           }
           return [...pre, acc];
         }, []);
@@ -383,9 +431,11 @@ export class UserConfig {
         let array = deepClone(deepData).map((m) => {
           return { ...m, locked: 0 };
         });
-        const dIds = deepData.map((m) => m.id); // 要删除的组件的ids
+        const dIds = _.compact(deepData.map((m) => m?.id)) ?? []; // 要删除的组件的ids
+        //@ts-ignore
         this.partitionData = _.omit(this.partitionData, dIds);
         this.onDeleteGlobalItem(deepData.map((m) => m.id));
+        //@ts-ignore
         this.pensData = _.omit(this.pensData, dIds);
         this.topology?.delete(array, true);
         break;
@@ -401,6 +451,16 @@ export class UserConfig {
         emitter.emit('TRQuitStuitState');
       }
       this.addTimer = null;
+    }, 300);
+  };
+  // 是否修改画布
+  isRevise = () => {
+    clearTimeout(this.reviseTimer);
+    this.reviseTimer = setTimeout(() => {
+      if (this.reviseTimer) {
+        this.topology?.emit('isRevise', true);
+      }
+      this.reviseTimer = null;
     }, 300);
   };
   updateCache(obj: any = {}) {
@@ -442,6 +502,7 @@ export class UserConfig {
    */
   onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
+    if (id === this.currentId) return;
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -609,7 +670,7 @@ export class UserConfig {
   }
   onCacheData() {
     let obj = { ...this.pensData };
-    const topologyData = this.topology?.data() || {};
+    let topologyData = this.topology?.data() ?? {};
     // @ts-ignore
     obj[this.currentId] = deepClone((topologyData?.pens || []).filter((n) => n.id !== 'teabag'));
     this.onInitGlobalData(obj);
@@ -625,6 +686,11 @@ export class UserConfig {
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
     });
+    // Object.keys(topologyData).forEach((key) => {
+    //   if (['x', 'y'].includes(key)) {
+    //     topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
+    //   }
+    // });
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),

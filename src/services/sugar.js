@@ -289,3 +289,36 @@ export async function eamLedgerCu(data) {
     data,
   });
 }
+/**
+ * 台账设备动态数据
+ * @param {*} data
+ * @returns
+ */
+export async function classAttribute(data) {
+  return request(`/eam-ledger/classAttribute/findClassAtt`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 父级设备 - 树形
+ * @param {*} data
+ * @returns
+ */
+export async function assetStructure(data) {
+  return request(`/eam-ledger/asset/assetStructure`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 父级设备 - 表格
+ * @param {*} data
+ * @returns
+ */
+export async function listParentAssets(data) {
+  return request(`/eam-ledger/asset/listParentAssets`, {
+    method: 'POST',
+    data,
+  });
+}
