@@ -1092,6 +1092,17 @@ export default [
             copyProperties: ['unit', 'deviceId', 'defaultValue', 'model'],
           },
           columns: [
+            {
+              name: '文本框',
+              label: '文本框',
+              code: 'staticText',
+              id: 'staticText',
+              type: 'input',
+              otherAttribute: {
+                allowClear: true,
+                rules: [{ required: false, message: '请输入文本' }],
+              },
+            },
             ...commonAttr(
               {
                 otherAttribute: {

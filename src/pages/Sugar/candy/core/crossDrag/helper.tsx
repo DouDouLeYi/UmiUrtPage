@@ -322,8 +322,9 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
         y: Y,
         disableAnchor: true,
         disableInput: true,
+        activeTab: true,
         lineWidth: 0,
-        attributeList: [...attributeList, ...tableAttr],
+        // attributeList: [...attributeList, ...tableAttr],
       });
     });
   });

@@ -17,6 +17,7 @@ import emitter from '#/utils/events';
 import message from '#/components/Message';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
+import { tagUnitConfig } from '@/pages/Sugar/candy/core/config/index';
 
 interface TrPen extends Pen {
   isUnit?: boolean;
@@ -59,6 +60,19 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
   const onDataClick = async () => {
+    switch (activePen?.name) {
+      case 'tagUnit':
+        modalRender.show({
+          // @ts-ignore
+          ...tagUnitConfig(activePen),
+          // @ts-ignore
+          pen: activePen,
+          callBackFn: penCallBack,
+        });
+        return;
+      default:
+        break;
+    }
     if (activePen?.isUnit) {
       // @ts-ignore
       modalRender.show({
@@ -164,6 +178,20 @@ export default function (props: PropsWithChildren<PanelProps>) {
       message.error(res.message ?? '请求错误');
     }
   };
+  const penCallBack = async (modelProps) => {
+    emitter.emit('onCancelModalRender');
+    props.config.getTopology()?.setValue({
+      id: modelProps.model.pen.id,
+      activeTab: true,
+      data: {
+        ...(modelProps?.model?.pen?.data ?? {}),
+        ...(modelProps?.data ?? {}),
+      },
+      attributeList: undefined,
+    });
+    props.config.onForceUpdate();
+    setReFresh((v) => v + 1);
+  };
   const unitCallBack = async (modelProps) => {
     const dragUnitPens = _.cloneDeep(modelProps?.model?.pens ?? [])?.reduce((pre, pen, index) => {
       const _pen = _.omit(pen, ['attributeList']);
@@ -180,7 +208,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
         },
       ];
     }, []);
-
     const movePen = deepClone(dragUnitPens?.[0] ?? {});
     const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
       // @ts-ignore
