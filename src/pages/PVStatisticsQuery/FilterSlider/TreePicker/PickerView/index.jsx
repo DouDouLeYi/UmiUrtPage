@@ -118,7 +118,7 @@ const PickerView = forwardRef((props, ref) => {
           },
         },
       };
-      checkCountMessage(classTagObj, filterObj, sourceTag);
+      if (!props?.isLimitCheckCount) checkCountMessage(classTagObj, filterObj, sourceTag);
       setFilterObj && setFilterObj(classTagObj);
     }
   }, [state.search_text]);
@@ -155,7 +155,7 @@ const PickerView = forwardRef((props, ref) => {
             blockNode={true}
             height={!props?.isTreeHeightAuto ? 205 : ''}
             size={'small'}
-            selectable={false}
+            selectable={!!props?.isLastCheck}
             expandedKeys={state.expandedKeys}
             onExpand={onExpand}
             autoExpandParent={state.autoExpandParent}
@@ -168,7 +168,7 @@ const PickerView = forwardRef((props, ref) => {
                 cIds.length === 0 ? treeSelect.includes(nData.key) : nIds.length === 0;
               return (
                 <span>
-                  {!nData?.children?.length || props?.isCheck ? (
+                  {(!nData?.children?.length && !props?.isLastCheck) || props?.isCheck ? (
                     <Checkbox
                       checked={checkFlag}
                       indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
@@ -201,7 +201,8 @@ const PickerView = forwardRef((props, ref) => {
                         Object.keys(cacheData?.equipment || {})?.forEach((k) => {
                           cacheData.equipment[k].list = [];
                         });
-                        checkCountMessage(classTagObj, filterObj, sourceTag);
+                        if (!props?.isLimitCheckCount)
+                          checkCountMessage(classTagObj, filterObj, sourceTag);
                         setFilterObj && setFilterObj(classTagObj);
                       }}
                     />

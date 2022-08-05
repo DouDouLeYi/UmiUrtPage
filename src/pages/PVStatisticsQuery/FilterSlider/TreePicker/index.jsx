@@ -14,10 +14,12 @@ const TreePicker = forwardRef((props, ref) => {
     configData = {},
     filterObj,
     selectSelectId,
-    isTreeHeader,
-    isTreeFooter,
-    isTreeHeightAuto,
-    isCheck,
+    isTreeHeader = false,
+    isTreeFooter = false,
+    isTreeHeightAuto = false,
+    isCheck = false,
+    isLastCheck = false,
+    isLimitCheckCount = false,
   } = props;
   const ceDianRef = useRef(null);
   const sheBeiRef = useRef(null);
@@ -233,6 +235,8 @@ const TreePicker = forwardRef((props, ref) => {
                     isTreeFooter={isTreeFooter}
                     isTreeHeightAuto={isTreeHeightAuto}
                     isCheck={isCheck}
+                    isLastCheck={isLastCheck}
+                    isLimitCheckCount={isLimitCheckCount}
                   />
                   {state.pointFlag ? (
                     <React.Fragment>
@@ -253,6 +257,8 @@ const TreePicker = forwardRef((props, ref) => {
                         isTreeFooter={isTreeFooter}
                         isTreeHeightAuto={isTreeHeightAuto}
                         isCheck={isCheck}
+                        isLastCheck={isLastCheck}
+                        isLimitCheckCount={isLimitCheckCount}
                       />
                     </React.Fragment>
                   ) : null}

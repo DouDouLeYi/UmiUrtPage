@@ -8,6 +8,7 @@ import { useStaticState, useTRState } from '#/utils/trHooks';
 import { getDeviceData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import { menuCodeConfigModal } from './helper';
+import { mqttCentre } from '#/utils/mqttCentre';
 
 const PVDataControl = (props = {}) => {
   const { menuCode = '' } = props;
@@ -37,7 +38,6 @@ const PVDataControl = (props = {}) => {
         deviceCanObj: res?.canObj ?? {},
         deviceNumber: Object.values(res?.dataObj || {}).filter((n) => n.assetnum).length ?? 0,
         loading: false,
-        errMsg: '',
       });
     } else {
       setState({
@@ -54,7 +54,11 @@ const PVDataControl = (props = {}) => {
   };
 
   useEffect(() => {
+    mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
     onInit();
+    return () => {
+      mqttCentre.end();
+    };
   }, []);
 
   if (state.loading) return <LoadingRender />;
@@ -66,12 +70,12 @@ const PVDataControl = (props = {}) => {
         reinforce={menuCodeConfigModal[menuCode]?.data ?? {}}
         configData={{ classifyList: [{ deviceId: menuCodeConfigModal[menuCode]?.id || '' }] }}
         initFilterData={staticData.initFilterData[menuCode] ?? {}}
-        {...(menuCodeConfigModal[menuCode]?.filterSidebar ?? {})}
         deviceNumber={state.deviceNumber}
         deviceObj={state.deviceObj}
         deviceList={state.deviceList}
         deviceCanObj={state.deviceCanObj}
         onChangeFilter={onChangeFilter}
+        {...(menuCodeConfigModal[menuCode]?.filterSidebar ?? {})}
       />
       <Panel filterObj={state.filterObj} configData={menuCodeConfigModal[menuCode] ?? {}} />
     </div>

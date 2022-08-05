@@ -12,6 +12,7 @@ export const menuCodeConfigModal = {
       isTreeHeader: true, // 是否保留tree组件的title
       isTreeFooter: true, // 是否保留tree组件的footer
       isTreeHeightAuto: true, // tree组件的高度是否自适应
+      isLimitCheckCount: true, // 是否限制选择数量
     },
     operaHistoryIcon: ImageRes.operaHistory2, // 操作历史icon
     data: {
@@ -45,7 +46,6 @@ export const menuCodeConfigModal = {
   },
   nbq: {
     id: 'G0001',
-    leftTit: '远程控制',
     rightTit: '风机列表',
     isFooterButton: true,
     filterSidebar: {
@@ -53,6 +53,7 @@ export const menuCodeConfigModal = {
       isTreeHeader: true, // 是否保留tree组件的title
       isTreeFooter: true, // 是否保留tree组件的footer
       isTreeHeightAuto: true, // tree组件的高度是否自适应
+      isLimitCheckCount: true, // 是否限制选择数量
     },
     data: {
       title: '远程控制',
@@ -78,7 +79,6 @@ export const menuCodeConfigModal = {
   },
   syz: {
     id: 'G0001',
-    leftTit: '远程控制',
     rightTit: '一次接线图',
     isFooterButton: false,
     filterSidebar: {
@@ -87,6 +87,8 @@ export const menuCodeConfigModal = {
       isTreeFooter: true, // 是否保留tree组件的footer
       isTreeHeightAuto: true, // tree组件的高度是否自适应
       isFooter: true, // 是否保留底部
+      isLastCheck: true, // 最后一个子集是否使用复选框
+      isLimitCheckCount: true, // 是否限制选择数量
     },
     data: {
       title: '远程控制',

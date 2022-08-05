@@ -1,0 +1,71 @@
+.opera {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  height: 100%;
+  margin: auto;
+  overflow: hidden;
+  user-select: none;
+  &_header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 40px;
+    margin-top: 55px;
+    margin-bottom: 52px;
+    &_select {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 5px;
+      .ohs_slide {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 74px;
+        height: 100%;
+        color: #ced0d3;
+        font-size: 12px;
+        background: #ffffff10;
+        cursor: pointer;
+      }
+      .ohs_slideact {
+        color: #fff;
+        font-weight: bold;
+        background: #18a0fb50;
+      }
+    }
+    &_picker {
+      height: 100%;
+    }
+  }
+  &_content {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
+    &_table {
+      height: 100%;
+      :global {
+        .ant-table {
+          background-color: transparent !important;
+          tbody > tr > td {
+            border-bottom: 1px solid #4f4f4f !important;
+          }
+          thead > tr > th {
+            background-color: #ffffff10 !important;
+          }
+        }
+        .ant-table-container {
+          overflow: hidden;
+          border-radius: 5px !important;
+        }
+        .ant-table-body::-webkit-scrollbar-corner {
+          background: transparent;
+        }
+      }
+    }
+  }
+}
