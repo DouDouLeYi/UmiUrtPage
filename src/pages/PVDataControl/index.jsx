@@ -38,6 +38,7 @@ const PVDataControl = (props = {}) => {
         deviceCanObj: res?.canObj ?? {},
         deviceNumber: Object.values(res?.dataObj || {}).filter((n) => n.assetnum).length ?? 0,
         loading: false,
+        errMsg: res?.dataList?.length ? '' : '暂无数据',
       });
     } else {
       setState({

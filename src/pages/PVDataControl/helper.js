@@ -2,8 +2,8 @@ import { ImageRes } from '@/assets/img/PVDataControl';
 
 // 基础配置
 export const menuCodeConfigModal = {
-  HistoryDataQuery: {
-    id: 'G0001',
+  WindControl: {
+    id: 'WindControl',
     rightTit: '风机列表',
     isFooterButton: true, // 底部是否有button
     filterSidebar: {
@@ -44,8 +44,8 @@ export const menuCodeConfigModal = {
       },
     ], // 右侧button
   },
-  nbq: {
-    id: 'G0001',
+  InverterControl: {
+    id: 'InverterControl',
     rightTit: '风机列表',
     isFooterButton: true,
     filterSidebar: {
@@ -77,8 +77,8 @@ export const menuCodeConfigModal = {
       },
     ],
   },
-  syz: {
-    id: 'G0001',
+  BoosterStationControl: {
+    id: 'BoosterStationControl',
     rightTit: '一次接线图',
     isFooterButton: false,
     filterSidebar: {
