@@ -12,6 +12,7 @@ import SearchPage from '@/components/SearchPage/cindex';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { CentralizedTrackEvent } from '@/utils/analysis';
+import { HomeButton } from '#/components/HeaderWithHome';
 
 const SwitchDept = forwardRef((props) => {
   const {
@@ -35,6 +36,7 @@ const SwitchDept = forwardRef((props) => {
     projectListNum: 0,
     allDataObj: {},
     activeProjectType: {},
+    currentStation: [],
   });
   const headerRef = useRef();
   React.useEffect(() => {
@@ -46,10 +48,11 @@ const SwitchDept = forwardRef((props) => {
         deptName: selectDeptMenuCodeModal.checkbox?.includes(props?.menuCode)
           ? '全部项目'
           : array[0]?.deptName || '',
+        currentStation: array,
       });
     }
     if (array.length === 1) {
-      return setState({ deptName: array[0]?.deptName });
+      return setState({ deptName: array[0]?.deptName, currentStation: array });
     }
     return setState({ deptName: array.map((n) => n.deptName).join('+') });
   }, [selectDeptObj]);
@@ -164,9 +167,12 @@ const SwitchDept = forwardRef((props) => {
     );
   };
 
+  const showButton = state.currentStation.length === 1 && props.hasHomeButton;
+
   return (
     <div className={styles.header} ref={headerRef}>
-      <div className={styles.header_dept}>
+      {showButton ? <HomeButton /> : null}
+      <div className={styles.header_dept} style={{ width: !showButton ? '320px' : 'auto' }}>
         {renderStation()}
         {deptOptionTabs?.length ? (
           <div
@@ -176,7 +182,7 @@ const SwitchDept = forwardRef((props) => {
             <i className={styles.hdo_icon} />
             {renderSwitchTab()}
           </div>
-        ) : (
+        ) : showButton ? null : (
           <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">
             <div className={styles.header_dept_option}>
               <i className={styles.hdo_icon} />

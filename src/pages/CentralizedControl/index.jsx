@@ -367,7 +367,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     }
     return (
       <div className={styles.centralizedControl_left_header}>
-        {this.renderContent()}
+        {this.renderContent(hasHomeButton)}
         {innerComp()}
       </div>
     );
