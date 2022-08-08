@@ -9,7 +9,7 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { config, EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
@@ -296,6 +296,9 @@ export class UserConfig {
             }, 800);
             return;
           }
+          // @ts-ignore
+          const isDivision = this.topology?.data()?.division ?? true;
+          if (!isDivision) return;
           this.onChangeTopologyData(data?.pen?.id);
         }
         break;
