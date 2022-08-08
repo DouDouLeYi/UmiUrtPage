@@ -8,6 +8,7 @@ import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
 import WiringCom from '@/components/Wiring';
+import { HeaderWithHome } from '@/components/HeaderWithHome';
 // import NewWiringCom from '@/pages/Sugar/WiringCom';
 const { Option } = Select,
   MQTT_LIST = [{ key: '', value: '', side: '', mqttType: 'power' }],
@@ -15,6 +16,7 @@ const { Option } = Select,
 
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
+  initGlobalData: global?.configure.initGlobalData || {},
 }))
 class Tr_topology extends controlMainBasePage {
   wiringRef = createRef();
@@ -153,6 +155,14 @@ class Tr_topology extends controlMainBasePage {
     mqttCentre.end();
   }
 
+  _renderHeader() {
+    const { hasHomeButton } = this.props.initGlobalData?.homeConfig || {};
+    if (hasHomeButton) {
+      return <HeaderWithHome onlyTimeWithWeather stationInfo={{ deptNum: this.state.deptNum }} />;
+    }
+    return this._onTopologyRender({ headStyle: { background: '#202225' } });
+  }
+
   render() {
     let {
       tipVisible,
@@ -182,7 +192,7 @@ class Tr_topology extends controlMainBasePage {
     }
     return (
       <div className={styles.page}>
-        {this._onTopologyRender({ headStyle: { background: '#202225' } })}
+        {this._renderHeader()}
         {/* 鼠标滑过轻提示 */}
         <div style={{ left: nodeX + 'px', top: nodeY + 'px' }} className={styles.tip}>
           <Tooltip title={tipName} visible={tipVisible} />

@@ -12,7 +12,16 @@ import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 import { CentralizedTrackEvent } from '@/utils/analysis';
 
 const Marquee = forwardRef((props = {}, ref) => {
-  const { time = 3000, modal, modalInfo = {}, dataEnum = [], alertObj = {}, alertIds = [] } = props;
+  const {
+    time = 3000,
+    modal,
+    modalInfo = {},
+    dataEnum = [],
+    alertObj = {},
+    alertIds = [],
+    showIcon = true,
+    style = {},
+  } = props;
   const contextValue = React.useContext(ThemeContext);
   const { selectDeptObj = {} } = contextValue;
   const [state, setState] = useSetState({
@@ -182,9 +191,10 @@ const Marquee = forwardRef((props = {}, ref) => {
   };
 
   return (
-    <div className={styles.marquee} onClick={openAlertModal}>
+    <div className={styles.marquee} onClick={openAlertModal} style={style}>
       {renderAlertInner()}
-      <i className={styles.marquee_icon} />
+      {showIcon ? <i className={styles.marquee_icon} /> : null}
+      {/* {showWeather? <i className={styles.marquee_icon} /> : null} */}
     </div>
   );
 });
