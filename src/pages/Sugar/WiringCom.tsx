@@ -21,6 +21,9 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     relationObj: {},
   });
   config.setContext('preview');
+  if (_.isEmpty(config.globalStaticData)) {
+    config.globalStaticData = { ...(props?.globalData ?? {}) };
+  }
   config.isMqtt = true;
   const [__, setForce] = useState(0);
   useImperativeHandle(ref, () => {

@@ -87,6 +87,7 @@ export class UserConfig {
   public currentScale: number = 1;
   public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
+  public globalStaticData: any = {}; //静态全局数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
   public currentId: string = 'main';
@@ -254,6 +255,7 @@ export class UserConfig {
     this.cache = {};
     this.bounding = {};
     this.globalData = {};
+    this.globalStaticData = {};
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;

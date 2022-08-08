@@ -142,7 +142,7 @@ export default class Topology extends controlMainBasePage {
 
   render() {
     const { spinLoading, errMessage, data } = this.state;
-
+    const { optionPageInfo } = this.props;
     if (spinLoading)
       return <div className={styles.spinLoading}>{this.renderLoading(false, false)}</div>;
     if (errMessage || !data?.draw) {
@@ -150,7 +150,11 @@ export default class Topology extends controlMainBasePage {
     }
     return (
       <div className={styles.container}>
-        <WiringCom response={data} ref={this.wiringRef} />
+        <WiringCom
+          response={data}
+          ref={this.wiringRef}
+          globalData={{ deptNum: optionPageInfo.deptNum }}
+        />
       </div>
     );
   }
