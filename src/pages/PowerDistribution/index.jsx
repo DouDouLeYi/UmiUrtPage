@@ -8,7 +8,7 @@ import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
 import WiringCom from '@/components/Wiring';
-import { HeaderWithHome } from '@/components/HeaderWithHome';
+import { HeaderWithHome } from '#/components/HeaderWithHome';
 // import NewWiringCom from '@/pages/Sugar/WiringCom';
 const { Option } = Select,
   MQTT_LIST = [{ key: '', value: '', side: '', mqttType: 'power' }],

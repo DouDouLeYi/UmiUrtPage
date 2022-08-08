@@ -30,7 +30,7 @@ import SlideInModal from '@/pages/CentralizedControl/components/SlideIn';
 import ChartControl from '@/pages/CentralizedControl/components/ChartControl';
 import FaultModal from '@/pages/CentralizedControl/components/FaultModal';
 const { CLIENT_ENV } = process.env;
-import { HeaderWithHome, WeatherComp } from '@/components/HeaderWithHome';
+import { HeaderWithHome, WeatherComp } from '#/components/HeaderWithHome';
 
 class CentralizedControl extends TCentralizedControlBasePage {
   childComRef = React.createRef();

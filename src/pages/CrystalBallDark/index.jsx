@@ -22,7 +22,7 @@ import GFdetail from './components//GFdetail/';
 import NBdetail from './components//NBdetail/';
 import HLdetail from './components//HLdetail/';
 import { getDvaApp } from 'umi';
-import { HeaderWithHome } from '@/components/HeaderWithHome';
+import { HeaderWithHome } from '#/components/HeaderWithHome';
 
 export const DIFFNODE = [
   { name: 'E02L1', component: GFdetail },
