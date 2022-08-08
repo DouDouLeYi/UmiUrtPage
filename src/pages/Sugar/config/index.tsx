@@ -25,6 +25,7 @@ import {
   UnitValue,
   Beeline,
   TagUnit,
+  DynamicRighk,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
@@ -32,7 +33,8 @@ import { clearCacheData } from './helper';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { HttpCode } from '#/utils/contacts';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
-import { history } from 'umi';
+// import { history } from 'umi';
+// import { RemoteControlConfig } from './remoteControlConfig';
 
 // 设置部分
 export interface InitConfig {
@@ -118,11 +120,14 @@ export class UserConfig {
   public pens: Pen[] = [];
   public cache: any = {};
   public bounding: any = {};
+  public enterData: any = {};
+  public boundData: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
   public onChangePart = () => {};
   public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
+  public onPreviewContextmenu = () => {}; // 预览右键
   public onClick = () => {};
   public scaleTimer: any = null;
   private addTimer: any = null;
@@ -271,6 +276,7 @@ export class UserConfig {
     this.topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
     this.topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
     this.topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
+    this.topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),
@@ -312,8 +318,21 @@ export class UserConfig {
   };
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
+      case 'enter':
+        this.enterData = data;
+        break;
+      case 'leave':
+        this.enterData = {};
+        break;
+      case 'contextmenu':
+        this.bounding = data;
+        this.boundData = this.enterData;
+        this.onPreviewContextmenu();
+        break;
       case 'click':
+        this.boundData = {};
         this.onLedger(data);
+        this.onClick();
         break;
       default:
         break;
@@ -332,7 +351,6 @@ export class UserConfig {
         (item) => item?.data?.relId === findAssetPen?.data?.rid,
       );
       res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
-      console.log(res, 'res');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
           id: pen.id,
