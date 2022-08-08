@@ -9,6 +9,7 @@ import { previewData, savePreviewData, PAGE_TYPE, OPERATION_TYPE } from './helpe
 export const HeaderHeight = '40px';
 import { Spin } from 'antd';
 import emitter from '#/utils/events.js';
+import _ from 'lodash';
 const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'));
 
 // const { TabPane } = Tabs;
@@ -17,6 +18,9 @@ function IndexPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
   config.setContext('edit');
+  if (_.isEmpty(config.globalStaticData)) {
+    config.globalStaticData = { ...(props?.history?.location?.state ?? {}) };
+  }
   const [__, setForce] = useState(0);
   useMemo(() => {
     config.onForceUpdate = () => {
@@ -70,7 +74,7 @@ function IndexPage(props: IPageProps) {
           config={config}
           pageState={PAGE_TYPE.EDIT}
           changePageState={changePageState}
-          state={props.history.location.state}
+          state={config.globalStaticData}
           handleLoading={handleLoading}
         />
         <div
@@ -80,7 +84,7 @@ function IndexPage(props: IPageProps) {
           <Suspense fallback={null}>
             <LeftConfig
               operationType={OPERATION_TYPE.DIAGRAM}
-              state={props.history.location.state}
+              state={config.globalStaticData}
               config={config}
             />
           </Suspense>
@@ -98,7 +102,7 @@ function IndexPage(props: IPageProps) {
               <OtherDevices />
             </TabPane>
           </Tabs> */}
-          <RightConfig config={config} state={props.history.location.state} />
+          <RightConfig config={config} state={config.globalStaticData} />
         </div>
       </div>
     </Spin>

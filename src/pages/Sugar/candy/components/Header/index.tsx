@@ -199,10 +199,10 @@ export default function Header(props: IHeaderProps) {
       setTimeout(async () => {
         const jsonText = operation(operationType.saveJson);
         const params = {
-          deptNum: state?.deptNum || '',
+          deptNum: config.globalStaticData?.deptNum || '',
           jsonText,
-          id: state?.id || undefined,
-          description: state?.description || '',
+          id: config.globalStaticData?.id || undefined,
+          description: config.globalStaticData?.description || '',
         };
         const res = await addOrUpdateDrawInfo(params);
         handleLoading(false);
