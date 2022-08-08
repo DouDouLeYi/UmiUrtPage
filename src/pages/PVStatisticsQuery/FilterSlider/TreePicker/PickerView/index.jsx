@@ -69,7 +69,6 @@ const PickerView = forwardRef((props, ref) => {
   useUpdateEffect(() => {
     if (state.search_text.length > 0) {
       let origObj = filterObj?.[classTag]?.[sourceTag] ?? {};
-      let treeSelect = origObj?.[selectTreeTag] ?? [];
       if (isList) {
         let sId = [];
         setState({
@@ -81,7 +80,6 @@ const PickerView = forwardRef((props, ref) => {
             return isFlag;
           }),
         });
-        treeSelect = treeSelect.filter((n) => sId.includes(n));
       } else {
         let sId = [],
           expandedKeys = [];
@@ -98,23 +96,12 @@ const PickerView = forwardRef((props, ref) => {
           filterList: onHandleData(convertArrayToTree(roots, array)),
           expandedKeys,
         });
-        treeSelect = treeSelect.filter((n) => sId.includes(n));
       }
 
-      let assetNameObj = {},
-        selectTagCheck = treeSelect.filter((m) => canObj[m]);
-      selectTagCheck?.forEach((c) => {
-        const SELECT_POINT_KEYS = {
-          selectedPointKeys: props?.dataObj[c]?.label || '',
-          selectedKeys: c,
-        };
-        assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
-      });
       const classTagObj = {
         [classTag]: {
           [sourceTag]: {
             ...origObj,
-            [`${selectTag}PointObj`]: assetNameObj,
           },
         },
       };
@@ -179,12 +166,16 @@ const PickerView = forwardRef((props, ref) => {
                           ? _.filter(treeSelect, (m) => !hList.includes(m))
                           : _.uniq(treeSelect.concat(hList));
                         let assetNameObj = {},
+                          deptNumList = [],
                           selectTagCheck = checked.filter((m) => canObj[m]);
                         selectTagCheck?.forEach((c) => {
                           const SELECT_POINT_KEYS = {
                             selectedPointKeys: props?.dataObj[c]?.label || '',
                             selectedKeys: c,
                           };
+                          if (!deptNumList?.includes(dataObj[c]?.deptNum)) {
+                            deptNumList.push(dataObj[c]?.deptNum);
+                          }
                           assetNameObj[SELECT_POINT_KEYS[selectTag]] =
                             props?.dataObj[c]?.title || '';
                         });
@@ -195,6 +186,7 @@ const PickerView = forwardRef((props, ref) => {
                               [selectTreeTag]: checked,
                               [selectTag]: selectTagCheck,
                               [`${selectTag}PointObj`]: assetNameObj,
+                              [`${selectTag}DeptNumList`]: deptNumList,
                             },
                           },
                         };

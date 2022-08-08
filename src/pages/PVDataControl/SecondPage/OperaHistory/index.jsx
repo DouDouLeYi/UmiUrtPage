@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import { Empty, Table, Spin, DatePicker } from 'antd';
-import { columns, TIME_ENUM } from '@/pages/PVDataControl/SecondPage/OperaHistory/helper';
+import { getColumnsFun, TIME_ENUM } from '@/pages/PVDataControl/SecondPage/OperaHistory/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import { HttpCode } from '#/utils/contacts';
 import { getDeviceData } from '@/services/pVStatisticsQuery';
@@ -169,13 +169,13 @@ const OperaHistory = (props = {}) => {
       <div className={styles.opera_content}>
         <Table
           className={styles.opera_content_table}
-          columns={columns}
+          columns={getColumnsFun(props?.menuCode)}
           dataSource={state.dataList}
           scroll={{ x: 'max-content', y: state.clientHeight - 385 }}
           scrollToFirstRowOnChange={true}
           loading={state.contentLoading}
           pagination={{
-            defaultPageSize: 10,
+            defaultPageSize: 20,
             size: 'small',
             showSizeChanger: true,
             showQuickJumper: true,

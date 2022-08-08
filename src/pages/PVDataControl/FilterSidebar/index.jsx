@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
 import { useTRState } from '#/utils/trHooks';
 import { debounce, cloneDeep } from 'lodash';
 import TreePicker from '@/pages/PVStatisticsQuery/FilterSlider/TreePicker';
@@ -33,6 +33,13 @@ export default function FilterSlider(props) {
   const onSearch = useMemo(
     () =>
       debounce(() => {
+        if (!Object.values(state.filterObj?.deviceFilter || {})[0]?.selectedKeys?.length)
+          return message.warning('选择要控制的设备');
+        if (
+          Object.values(state.filterObj?.deviceFilter || {})[0]?.selectedKeysDeptNumList?.length > 1
+        )
+          return message.warning('不允许同时对多个场站设备进行操作');
+
         onChangeFilter(state.filterObj);
       }),
     [state.filterObj],
@@ -79,7 +86,7 @@ export default function FilterSlider(props) {
         <div className={styles.slider_footer_btn}>
           <Button onClick={onReset}>重置</Button>
           <Button type={'primary'} onClick={onSearch}>
-            查询
+            确定
           </Button>
         </div>
       </div>

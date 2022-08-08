@@ -106,26 +106,23 @@ export default [
         title: '数据统计查询',
         component: '@/pages/PVStatisticsQuery',
       },
-      // {
-      //   path: '/pvStatisticsQuery/HistoryDataQuery',
-      //   title: '历史数据查询',
-      //   component: '@/pages/PVStatisticsQuery',
-      // },
-
-
-
       {
         path: '/pvStatisticsQuery/HistoryDataQuery',
+        title: '历史数据查询',
+        component: '@/pages/PVStatisticsQuery',
+      },
+      {
+        path: '/pvStatisticsQuery/WindControl',
         title: '风机控制',
         component: '@/pages/PVDataControl',
       },
       {
-        path: '/pvStatisticsQuery/HistoryDataQuery2',
+        path: '/pvStatisticsQuery/InverterControl',
         title: '逆变器控制',
         component: '@/pages/PVDataControl',
       },
       {
-        path: '/pvStatisticsQuery/HistoryDataQuery3',
+        path: '/pvStatisticsQuery/BoosterStationControl',
         title: '升压站控制',
         component: '@/pages/PVDataControl',
       },

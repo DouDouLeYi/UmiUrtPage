@@ -88,18 +88,21 @@ const Panel = (props = {}) => {
     );
   };
 
-  const renderCon = () => {};
+  const renderCon = () => {
+    if (state.errMsg?.length)
+      return (
+        <div className={styles.panel_empty}>
+          <Empty
+            imageStyle={{ height: '80px' }}
+            image={ImageRes.work_empty}
+            description={state.errMsg}
+          />
+        </div>
+      );
+  };
 
   const renderContent = () => {
     if (state.loading) return <LoadingRender />;
-    if (state.errMsg?.length)
-      return (
-        <Empty
-          imageStyle={{ height: '80px', marginTop: '100px' }}
-          image={ImageRes.work_empty}
-          description={state.errMsg}
-        />
-      );
 
     return (
       <React.Fragment>
