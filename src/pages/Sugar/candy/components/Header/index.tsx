@@ -14,7 +14,7 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -93,19 +93,19 @@ export default function Header(props: IHeaderProps) {
   };
   useEffect(() => {
     if (props?.state?.isLoading) {
-      feachDetail(props.state.deptNum, props.state.id);
+      feachDetail(props.state.deptNum);
     }
   }, []);
-  const feachDetail = async (deptNum?: string, id?: number) => {
+  const feachDetail = async (deptNum?: string) => {
     const { handleLoading } = props;
     handleLoading(true);
-    const res = await showLineStyle({ deptNum, id });
+    const res = await showLineStyle({ deptNum });
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
       hasPens();
     } else {
-      tMessage.error(res.message || '请求失败');
+      tMessage.error(res?.message ?? '请求失败');
     }
   };
   const hasPens = () => {
@@ -199,16 +199,17 @@ export default function Header(props: IHeaderProps) {
       setTimeout(async () => {
         const jsonText = operation(operationType.saveJson);
         const params = {
-          deptNum: state?.deptNum || '',
+          deptNum: config.globalStaticData?.deptNum ?? '',
           jsonText,
-          id: state?.id || undefined,
-          description: state?.description || '',
+          description: config.globalStaticData?.description ?? '',
+          add: config.globalStaticData?.add ?? false,
         };
         const res = await addOrUpdateDrawInfo(params);
         handleLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
           hasPens();
+          config.globalStaticData.add = false;
           // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
@@ -253,6 +254,9 @@ export default function Header(props: IHeaderProps) {
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
         <div className={styles.header_left}>
+          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
+            <span className={styles.header_left_text}>文件</span>
+          </Dropdown>
           <a
             style={{ color: '#000000' }}
             className={classnames(
@@ -263,9 +267,15 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
-            <span className={styles.header_left_text}>文件</span>
-          </Dropdown>
+          {pageState === PAGE_TYPE.EDIT && props?.state ? (
+            <a
+              style={{ color: '#000000' }}
+              className={classnames(styles.header_left_text)}
+              onClick={handleCB}
+            >
+              返回
+            </a>
+          ) : null}
         </div>
       ) : (
         <div />
@@ -309,11 +319,6 @@ export default function Header(props: IHeaderProps) {
             style={isDrawingPen ? { color: '#1890ff' } : undefined}
           >
             钢笔
-          </div>
-        ) : null}
-        {pageState === PAGE_TYPE.EDIT && props?.state ? (
-          <div className={styles.header_right_preview} onClick={handleCB}>
-            返回
           </div>
         ) : null}
         {pageState === PAGE_TYPE.EDIT ? (

@@ -1,6 +1,7 @@
 import { Input, Button, Table, Tooltip } from 'antd';
 import { useState, useEffect, Fragment } from 'react';
-import { listDept } from '@/services/sugar.js';
+import { listDept, queryDeptDataPower } from '@/services/sugar.js';
+import { useStaticState } from '#/utils/trHooks';
 import styles from './index.less';
 import { HttpCode } from '#/utils/contacts.js';
 import addComponent from './components/AddComponent';
@@ -8,6 +9,10 @@ import { history } from 'umi';
 import SugarHoc from '@/pages/Sugar/SugarHoc';
 
 const TransformerDistribution = () => {
+  const staticState = useStaticState({
+    stationList: [],
+    stationObj: {},
+  });
   const [dataSource, setDataSource] = useState([]);
   const [search, setSearch] = useState('');
   const [tableLoading, setTableLoading] = useState(false);
@@ -28,9 +33,17 @@ const TransformerDistribution = () => {
       size: pageSize ? pageSize : state.size,
       deptNum: search,
     };
-    const res = await listDept(params);
+    const [res, res1] = await Promise.all([listDept(params), queryDeptDataPower()]);
     setTableLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
+      staticState.stationList = res1?.dataList ?? [];
+      const obj = {};
+      staticState.stationList.forEach((m) => {
+        if (m.deptNum) {
+          obj[m.deptNum] = { ...m };
+        }
+      });
+      staticState.stationObj = obj;
       setDataSource(res.data || []);
       setState({
         currentPage: res.current,
@@ -47,14 +60,17 @@ const TransformerDistribution = () => {
   const handleData = async ({
     action,
     deptNum,
+    deptName,
     id,
   }: {
     action?: string;
     deptNum?: string;
+    deptName?: string;
     id?: number;
   }) => {
     history.push(`/candy/preview`, {
       deptNum,
+      deptName,
       isLoading: true,
       id,
     });
@@ -63,17 +79,48 @@ const TransformerDistribution = () => {
   const handleDescription = async ({
     action,
     details = {},
+    add,
   }: {
     action?: string;
-    details?: object;
+    details?: any;
+    add?: boolean;
   }) => {
-    const res = await addComponent.show({ action, details });
+    const res = await addComponent.show({
+      action,
+      dataList: staticState.stationList,
+      details: { ...details, deptName: staticState.stationObj[details.deptNum]?.deptName ?? '' },
+      add,
+    });
     if ((res as any).index === 1) {
       feachData();
     }
   };
 
   const columns = () => [
+    {
+      title: '场站编码',
+      dataIndex: 'deptNum',
+      key: 'deptNum',
+    },
+    {
+      title: '场站名称',
+      dataIndex: 'deptName',
+      key: 'deptName',
+      ellipsis: {
+        showTitle: false,
+      },
+      render: (value: {} | null | undefined, row) => {
+        const tStr = staticState.stationObj[row.deptNum]?.deptName;
+        return (
+          <Tooltip
+            placement="topLeft"
+            title={() => <div style={{ whiteSpace: 'pre-line' }}>{tStr ?? ''}</div>}
+          >
+            {tStr ?? '-'}
+          </Tooltip>
+        );
+      },
+    },
     {
       title: '创建人',
       dataIndex: 'createBy',
@@ -85,11 +132,6 @@ const TransformerDistribution = () => {
       key: 'createTime',
     },
     {
-      title: '场站编码',
-      dataIndex: 'deptNum',
-      key: 'deptNum',
-    },
-    {
       title: '描述',
       dataIndex: 'description',
       key: 'description',
@@ -99,7 +141,7 @@ const TransformerDistribution = () => {
       render: (value: {} | null | undefined) => (
         <Tooltip
           placement="topLeft"
-          title={() => <div style={{ whiteSpace: 'pre-line' }}>{value || ''}</div>}
+          title={() => <div style={{ whiteSpace: 'pre-line' }}>{value || '-'}</div>}
         >
           {value}
         </Tooltip>
@@ -112,11 +154,21 @@ const TransformerDistribution = () => {
         <Fragment>
           <Button
             type="link"
-            onClick={() => handleData({ action: 'preview', deptNum: row.deptNum, id: row.id })}
+            onClick={() =>
+              handleData({
+                action: 'preview',
+                deptNum: row.deptNum,
+                deptName: staticState.stationObj[row.deptNum]?.deptName ?? '',
+                id: row.id,
+              })
+            }
           >
             预览
           </Button>
-          <Button type="link" onClick={() => handleDescription({ action: 'edit', details: row })}>
+          <Button
+            type="link"
+            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
+          >
             编辑
           </Button>
         </Fragment>
@@ -131,7 +183,7 @@ const TransformerDistribution = () => {
 
   return (
     <div className={styles.base}>
-      <h1 className={styles.title}>可视化设备台账</h1>
+      <h1 className={styles.title}>可视化设备台帐列表</h1>
       <div className={styles.header}>
         <Input.Search
           onChange={(e) => setSearch(e.target.value)}
@@ -140,7 +192,7 @@ const TransformerDistribution = () => {
           style={{ width: 300 }}
           placeholder={'场站编码'}
         />
-        <Button type="primary" onClick={() => handleDescription({ action: 'add' })}>
+        <Button type="primary" onClick={() => handleDescription({ action: 'add', add: true })}>
           新建
         </Button>
       </div>
