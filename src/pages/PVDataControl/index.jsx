@@ -11,7 +11,7 @@ import { menuCodeConfigModal } from './helper';
 import { mqttCentre } from '#/utils/mqttCentre';
 
 const PVDataControl = (props = {}) => {
-  const { menuCode = '' } = props;
+  const { menuCode = '', buttonPermissions = [] } = props;
   const [state, setState] = useTRState({
     loading: true,
     errMsg: '',
@@ -22,6 +22,7 @@ const PVDataControl = (props = {}) => {
     deviceNumber: 0,
   });
   const staticData = useStaticState({
+    mqttTime: null,
     initFilterData: {
       HistoryDataQuery: {
         deviceFilter: {},
@@ -49,15 +50,29 @@ const PVDataControl = (props = {}) => {
   };
 
   const onChangeFilter = (obj = {}) => {
+    mqttUpdateTime();
     setState({
       filterObj: _.cloneDeep(obj),
     });
   };
 
+  const mqttUpdateTime = () => {
+    if (staticData.mqttTime) {
+      clearInterval(staticData.mqttTime);
+      staticData.mqttTime = null;
+    }
+    staticData.mqttTime = setInterval(() => {
+      // TODO 续订
+    }, 1000 * 60 * 50);
+  };
+
   useEffect(() => {
     mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
     onInit();
+    mqttUpdateTime();
     return () => {
+      clearInterval(staticData.mqttTime);
+      staticData.mqttTime = null;
       mqttCentre.end();
     };
   }, []);
@@ -78,10 +93,16 @@ const PVDataControl = (props = {}) => {
         onChangeFilter={onChangeFilter}
         {...(menuCodeConfigModal[menuCode]?.filterSidebar ?? {})}
       />
-      <Panel filterObj={state.filterObj} configData={menuCodeConfigModal[menuCode] ?? {}} />
+      <Panel
+        filterObj={state.filterObj}
+        configData={menuCodeConfigModal[menuCode] ?? {}}
+        buttonPermissions={buttonPermissions}
+        menuCode={menuCode}
+      />
     </div>
   );
 };
 export default connect(({ global }) => ({
   menuCode: global?.configure?.menuCode,
+  buttonPermissions: global?.configure?.buttonPermissions,
 }))(PVDataControl);

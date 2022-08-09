@@ -1,9 +1,49 @@
 import { ImageRes } from '@/assets/img/PVDataControl';
+import OperaHistory from '@/pages/PVDataControl/SecondPage/OperaHistory';
+import Modal from '@/pages/PVDataControl/SecondPage/Modal';
+
+export const PANEL_FOOTER_BTN_COM_ENUM = {
+  Restoration: {
+    code: 'Restoration',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  Stop: {
+    code: 'Stop',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  Start: {
+    code: 'Start',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  Astrict: {
+    code: 'Astrict',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  history: {
+    code: 'history',
+    Com: OperaHistory,
+    backgroundC: 'rgba(22, 26, 29, 0.8)',
+    backdropFilterC: 'blur(10px)',
+  },
+};
 
 // 基础配置
 export const menuCodeConfigModal = {
   WindControl: {
     id: 'WindControl',
+    btnPrefix: 'Wind',
     rightTit: '风机列表',
     isFooterButton: true, // 底部是否有button
     filterSidebar: {
@@ -27,25 +67,26 @@ export const menuCodeConfigModal = {
     },
     buttonRightList: [
       {
-        key: 'fw',
         title: '复位',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Restoration,
       },
       {
-        key: 'qd',
         title: '启动',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Start,
       },
       {
-        key: 'tz',
         title: '停止',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Stop,
       },
       {
-        key: 'xgl',
         title: '限功率运行',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Astrict,
       },
     ], // 右侧button
   },
   InverterControl: {
     id: 'InverterControl',
+    btnPrefix: 'Inverter',
     rightTit: '风机列表',
     isFooterButton: true,
     filterSidebar: {
@@ -68,12 +109,12 @@ export const menuCodeConfigModal = {
     operaHistoryIcon: ImageRes.operaHistory2,
     buttonRightList: [
       {
-        key: 'qd',
         title: '启动',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Start,
       },
       {
-        key: 'tz',
         title: '停止',
+        ...PANEL_FOOTER_BTN_COM_ENUM.Stop,
       },
     ],
   },

@@ -30,7 +30,7 @@ export default function FilterSlider(props) {
     });
   };
 
-  const onSearch = useMemo(
+  const onOk = useMemo(
     () =>
       debounce(() => {
         if (!Object.values(state.filterObj?.deviceFilter || {})[0]?.selectedKeys?.length)
@@ -85,7 +85,7 @@ export default function FilterSlider(props) {
         </div>
         <div className={styles.slider_footer_btn}>
           <Button onClick={onReset}>重置</Button>
-          <Button type={'primary'} onClick={onSearch}>
+          <Button type={'primary'} onClick={onOk}>
             确定
           </Button>
         </div>

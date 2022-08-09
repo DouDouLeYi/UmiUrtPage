@@ -15,6 +15,7 @@ const OperaHistory = (props = {}) => {
     pickerOpen: false,
     isPickerChange: false,
     pickerList: [],
+    resizeObserver: null,
   });
   const [state, setState] = useTRState({
     dataList: [],
@@ -53,19 +54,20 @@ const OperaHistory = (props = {}) => {
             type: 'asdfasfasdfas',
             time: '2022-12-12 23:23:23',
             p: '牛牛牛',
+            id: 1,
           },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
-          { assetName: 1 },
+          { assetName: 1, id: 2 },
+          { assetName: 1, id: 3 },
+          { assetName: 1, id: 4 },
+          { assetName: 1, id: 5 },
+          { assetName: 1, id: 6 },
+          { assetName: 1, id: 7 },
+          { assetName: 1, id: 8 },
+          { assetName: 1, id: 9 },
+          { assetName: 1, id: 10 },
+          { assetName: 1, id: 11 },
+          { assetName: 1, id: 12 },
+          { assetName: 1, id: 13 },
         ],
       });
     } else {
@@ -116,8 +118,13 @@ const OperaHistory = (props = {}) => {
   };
 
   useEffect(() => {
-    const resizeObserver = new ResizeObserver(onResize);
-    resizeObserver.observe(document.querySelector('#opera'));
+    const dom = document.querySelector('#opera');
+    staticState.resizeObserver = new ResizeObserver(onResize);
+    staticState.resizeObserver.observe(dom);
+    return () => {
+      staticState.resizeObserver.unobserve(dom);
+      staticState.resizeObserver = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -168,8 +175,9 @@ const OperaHistory = (props = {}) => {
     return (
       <div className={styles.opera_content}>
         <Table
+          rowKey="id"
           className={styles.opera_content_table}
-          columns={getColumnsFun(props?.menuCode)}
+          columns={getColumnsFun({ menuCode: props?.menuCode ?? '' })}
           dataSource={state.dataList}
           scroll={{ x: 'max-content', y: state.clientHeight - 385 }}
           scrollToFirstRowOnChange={true}
