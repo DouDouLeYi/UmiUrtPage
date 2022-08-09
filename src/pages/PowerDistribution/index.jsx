@@ -8,7 +8,7 @@ import { getInitDrawInfo } from '@/services/index';
 import controlMainBasePage from '@/base/controlMainBasePage';
 import { connect } from 'dva';
 import WiringCom from '@/components/Wiring';
-import { HeaderWithHome } from '#/components/HeaderWithHome';
+import { HomeButton, TimeWithWeather } from '#/components/HeaderWithHome';
 // import NewWiringCom from '@/pages/Sugar/WiringCom';
 const { Option } = Select,
   MQTT_LIST = [{ key: '', value: '', side: '', mqttType: 'power' }],
@@ -156,9 +156,15 @@ class Tr_topology extends controlMainBasePage {
   }
 
   _renderHeader() {
+    const { deptList } = this.state;
     const { hasHomeButton } = this.props.initGlobalData?.homeConfig || {};
-    if (hasHomeButton) {
-      return <HeaderWithHome onlyTimeWithWeather stationInfo={{ deptNum: this.state.deptNum }} />;
+    if (deptList.length === 1) {
+      return (
+        <div style={{ display: 'flex' }}>
+          {hasHomeButton && <HomeButton style={{ marginRight: '6px' }} />}
+          <TimeWithWeather stationInfo={deptList?.[0]} />
+        </div>
+      );
     }
     return this._onTopologyRender({ headStyle: { background: '#202225' } });
   }

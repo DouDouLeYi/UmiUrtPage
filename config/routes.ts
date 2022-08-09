@@ -28,7 +28,7 @@ export default [
       }, // 光伏场站监控
       {
         path: '/photovoltaic/PVMonitor',
-        component: '@/pages/CrystalBall/index',
+        component: '@/pages/CrystalBallDark/index',
         title: '光伏场站监控',
       }, // 光伏场站监控
       {

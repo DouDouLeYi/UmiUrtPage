@@ -22,7 +22,7 @@ import GFdetail from './components//GFdetail/';
 import NBdetail from './components//NBdetail/';
 import HLdetail from './components//HLdetail/';
 import { getDvaApp } from 'umi';
-import { HeaderWithHome } from '#/components/HeaderWithHome';
+import { HomeButton, TimeWithWeather } from '#/components/HeaderWithHome';
 
 export const DIFFNODE = [
   { name: 'E02L1', component: GFdetail },
@@ -595,11 +595,16 @@ export default class CrystalBall extends controlMainBasePage {
   }
 
   _renderMainComp = () => {
-    const { menuDefault, selectDept } = this.state;
+    const { menuDefault, deptList } = this.state;
     const initGlobalData = getDvaApp()?._store?.getState()?.global?.configure?.initGlobalData ?? {};
     const { hasHomeButton } = initGlobalData?.homeConfig || {};
-    if (hasHomeButton) {
-      return <HeaderWithHome onlyTimeWithWeather stationInfo={selectDept} />;
+    if (deptList.length === 1) {
+      return (
+        <div style={{ display: 'flex', width: '100%' }}>
+          {hasHomeButton && <HomeButton style={{ marginRight: '6px' }} />}
+          <TimeWithWeather stationInfo={deptList?.[0]} />
+        </div>
+      );
     }
     return (
       <Select
