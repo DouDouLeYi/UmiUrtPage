@@ -160,6 +160,7 @@ const SwitchDept = forwardRef((props) => {
       <div
         className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
         onClick={openSearch}
+        style={{ display: props?.deptList?.length === 1 ? 'none' : '' }}
       >
         <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
         <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
@@ -167,29 +168,23 @@ const SwitchDept = forwardRef((props) => {
     );
   };
 
-  const showButton = state.currentStation.length === 1 && props.hasHomeButton;
-
   return (
     <div className={styles.header} ref={headerRef}>
-      {showButton ? <HomeButton /> : null}
-      <div className={styles.header_dept} style={{ width: !showButton ? '320px' : 'auto' }}>
+      {props.hasHomeButton ? <HomeButton /> : null}
+      <div
+        className={styles.header_dept}
+        style={{ width: deptOptionTabs?.length ? '320px' : 'auto' }}
+      >
         {renderStation()}
         {deptOptionTabs?.length ? (
           <div
             className={`${styles.header_dept_option} ${!isChoice ? styles.header_dept_cursor : ''}`}
             onClick={handleSwitchTabs}
-            style={{ display: showButton ? 'none' : '' }}
           >
             <i className={styles.hdo_icon} />
             {renderSwitchTab()}
           </div>
-        ) : showButton ? null : (
-          <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">
-            <div className={styles.header_dept_option}>
-              <i className={styles.hdo_icon} />
-            </div>
-          </Tooltip>
-        )}
+        ) : null}
       </div>
       {state.isShowTabs ? (
         <div
