@@ -1,10 +1,9 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { Container } from './candy';
 import styles from './index.less';
 import { ConfigContext } from '@/pages/Sugar/helper';
-import emitter from '#/utils/events';
 import type { IPageProps } from './helper';
-import { previewData, PAGE_TYPE, savePreviewData } from './helper';
+import { previewData, PAGE_TYPE, savePreviewData, OPERATION_TYPE } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
 import _ from 'lodash';
@@ -73,11 +72,12 @@ function PreviewPage(props: IPageProps) {
           state={props.history.location.state}
           handleLoading={handleLoading}
         />
-        <div style={{ flex: 1 }}>
+        <div className={styles.previewContainer_diagram}>
           <Container
             config={config}
             context={PAGE_TYPE.PREVIEW}
-            previewContainerStyle={{ width: '100%', height: '100%' }}
+            previewContainerStyle={{ width: '100%' }}
+            operationType={OPERATION_TYPE.DIAGRAM}
           />
         </div>
       </div>

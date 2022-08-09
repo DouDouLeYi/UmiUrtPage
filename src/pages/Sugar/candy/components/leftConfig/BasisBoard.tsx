@@ -20,7 +20,14 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
   const { operationType, config } = props;
   const staticData = useStaticState({
     filterList: {
-      [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwangtuyuan', 'dianwang', 'process'],
+      [OPERATION_TYPE.PRIMITIVES]: [
+        'tianrun',
+        'dianqi',
+        'dianwangtuyuan',
+        'dianwang',
+        'process',
+        'control',
+      ],
       [OPERATION_TYPE.UNIT]: [],
       [OPERATION_TYPE.DIAGRAM]: [
         // 'tianrun',

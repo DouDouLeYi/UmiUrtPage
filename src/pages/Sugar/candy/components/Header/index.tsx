@@ -14,7 +14,7 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar.js';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
@@ -105,7 +105,7 @@ export default function Header(props: IHeaderProps) {
       operation(operationType.importString, res.data.jsonText);
       hasPens();
     } else {
-      tMessage.error(res.message || '请求失败');
+      tMessage.error(res?.message ?? '请求失败');
     }
   };
   const hasPens = () => {
