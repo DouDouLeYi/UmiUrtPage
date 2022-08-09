@@ -209,6 +209,7 @@ export default function Header(props: IHeaderProps) {
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
           hasPens();
+          config.globalStaticData.add = false;
           // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
@@ -253,6 +254,9 @@ export default function Header(props: IHeaderProps) {
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
         <div className={styles.header_left}>
+          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
+            <span className={styles.header_left_text}>文件</span>
+          </Dropdown>
           <a
             style={{ color: '#000000' }}
             className={classnames(
@@ -263,9 +267,6 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
-            <span className={styles.header_left_text}>文件</span>
-          </Dropdown>
         </div>
       ) : (
         <div />
