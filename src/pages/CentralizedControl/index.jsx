@@ -352,11 +352,11 @@ class CentralizedControl extends TCentralizedControlBasePage {
         </div>
       );
     };
-    const { hasHomeButton } = initGlobalData?.homeConfig || {};
+    const { hasHomeButton, showWeatherIcon } = initGlobalData?.homeConfig || {};
     return (
       <div className={styles.centralizedControl_left_header}>
         {this.renderContent(hasHomeButton)}
-        {innerComp({ hasHomeButton })}
+        {innerComp({ hasHomeButton, showWeatherIcon })}
       </div>
     );
   };

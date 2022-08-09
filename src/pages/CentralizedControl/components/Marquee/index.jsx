@@ -20,7 +20,7 @@ const Marquee = forwardRef((props = {}, ref) => {
     dataEnum = [],
     alertObj = {},
     alertIds = [],
-    hasHomeButton = false,
+    showWeatherIcon = false,
     style = {},
   } = props;
   const contextValue = React.useContext(ThemeContext);
@@ -198,7 +198,7 @@ const Marquee = forwardRef((props = {}, ref) => {
   return (
     <div className={styles.marquee} onClick={openAlertModal} style={style}>
       {renderAlertInner()}
-      {currentDept ? (
+      {currentDept.length === 1 && showWeatherIcon ? (
         <WeatherComp stationInfo={currentDept?.[0]} />
       ) : (
         <i className={styles.marquee_icon} />
