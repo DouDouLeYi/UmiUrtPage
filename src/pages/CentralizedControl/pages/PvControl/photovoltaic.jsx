@@ -181,7 +181,7 @@ class Photovoltaic extends React.Component {
       () => {
         if (this.vlistTime) return;
         this.vlistTime = setTimeout(() => {
-          // console.log(deptNumList, newDeptObj)
+          //
           Object.keys(newDeptObj)?.forEach((k) => {
             if (newDeptObj[k]?.children?.length !== deptObj[k]?.children?.length) {
               cache.clear(deptNumList?.indexOf(k));

@@ -10,6 +10,7 @@ import { useSetState, useInterval } from 'ahooks';
 import { ThemeContext } from '@/pages/CentralizedControl/helper';
 import { TRContextBase } from '@/pages/CentralizedControl/base/TRContextBase';
 import { CentralizedTrackEvent } from '@/utils/analysis';
+import { WeatherComp } from '#/components/HeaderWithHome';
 
 const Marquee = forwardRef((props = {}, ref) => {
   const {
@@ -190,13 +191,20 @@ const Marquee = forwardRef((props = {}, ref) => {
     );
   };
 
+  const currentDept =
+    Object.keys(selectDeptObj)?.length === 1 &&
+    Object.keys(selectDeptObj).map((_d) => ({ ...selectDeptObj[_d] }));
+
   return (
     <div className={styles.marquee} onClick={openAlertModal} style={style}>
       {renderAlertInner()}
-      {showIcon ? <i className={styles.marquee_icon} /> : null}
-      {/* {showWeather? <i className={styles.marquee_icon} /> : null} */}
+      {/* {showIcon ? <i className={styles.marquee_icon} /> : null} */}
+      {currentDept ? (
+        <WeatherComp stationInfo={currentDept?.[0]} />
+      ) : (
+        <i className={styles.marquee_icon} />
+      )}
     </div>
   );
 });
-
 export default Marquee;

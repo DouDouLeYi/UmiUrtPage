@@ -178,6 +178,7 @@ const SwitchDept = forwardRef((props) => {
           <div
             className={`${styles.header_dept_option} ${!isChoice ? styles.header_dept_cursor : ''}`}
             onClick={handleSwitchTabs}
+            style={{ display: showButton ? 'none' : '' }}
           >
             <i className={styles.hdo_icon} />
             {renderSwitchTab()}

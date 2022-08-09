@@ -5,8 +5,6 @@ import PropTypes from 'prop-types';
 import { ACTION_TITLE } from './helper';
 import { history } from 'umi';
 import styles from './index.less';
-import { HttpCode } from '#/utils/contacts';
-import { queryDeptDataPower } from '@/services/user';
 
 const layout = {
   labelCol: { span: 6 },
@@ -16,23 +14,10 @@ const layout = {
 const AddComponent = ({ onPress, action, details }) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
-  const [stationList, setStationList] = useState([]);
 
   useEffect(() => {
     setVisible(true);
-    _findStationList();
   }, []);
-
-  const _findStationList = async () => {
-    // 查询场站list
-    const mc = 'StationMonitor';
-    const res = await queryDeptDataPower(mc);
-    if (res && res.statusCode === HttpCode.SUCCESS) {
-      setStationList(res?.commonDeptConfigBody || []);
-    } else {
-      message.error(res.message || '获取场站列表失败');
-    }
-  };
 
   const onCancel = () => {
     setVisible(false);

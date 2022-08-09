@@ -30,7 +30,6 @@ import SlideInModal from '@/pages/CentralizedControl/components/SlideIn';
 import ChartControl from '@/pages/CentralizedControl/components/ChartControl';
 import FaultModal from '@/pages/CentralizedControl/components/FaultModal';
 const { CLIENT_ENV } = process.env;
-import { HeaderWithHome, WeatherComp } from '#/components/HeaderWithHome';
 
 class CentralizedControl extends TCentralizedControlBasePage {
   childComRef = React.createRef();
@@ -335,7 +334,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   renderHeader = () => {
     const { alertLoading, alertObj = {}, alertIds = [], optionPageInfo } = this.state;
-    const { initGlobalData, menuCode } = this.props;
+    const { initGlobalData } = this.props;
     const innerComp = (params = {}) => {
       return !alertLoading ? (
         <Marquee
@@ -354,17 +353,6 @@ class CentralizedControl extends TCentralizedControlBasePage {
       );
     };
     const { hasHomeButton } = initGlobalData?.homeConfig || {};
-    if (hasHomeButton && menuCode === DEPT_CODE_ENUM.StationMonitor) {
-      return (
-        <HeaderWithHome>
-          {innerComp({
-            showIcon: false,
-            style: { marginLeft: '0px', padding: '0px 0 0px 18px', flex: '1 1 600px' },
-          })}
-          <WeatherComp stationInfo={optionPageInfo} />
-        </HeaderWithHome>
-      );
-    }
     return (
       <div className={styles.centralizedControl_left_header}>
         {this.renderContent(hasHomeButton)}
