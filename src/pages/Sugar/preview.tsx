@@ -7,15 +7,19 @@ import type { IPageProps } from './helper';
 import { previewData, PAGE_TYPE, savePreviewData } from './helper';
 import Header from './candy/components/Header';
 import { HeaderHeight } from './index';
+import _ from 'lodash';
 import { Spin } from 'antd';
 import SugarHoc from './SugarHoc';
 
 function PreviewPage(props: IPageProps) {
   const [loading, setLoading] = useState(false);
   const config = useContext(ConfigContext);
+  if (_.isEmpty(config.globalStaticData)) {
+    config.globalStaticData = { ...(props?.history?.location?.state ?? {}) };
+  }
   config.setContext('preview');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [_, setForce] = useState(0);
+  const [__, setForce] = useState(0);
   useMemo(() => {
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
@@ -43,7 +47,7 @@ function PreviewPage(props: IPageProps) {
       props.history.goBack();
     } else {
       props?.history.push(`/candy/draw`, {
-        ...props?.history?.location?.state,
+        ...config.globalStaticData,
         isLoading: false,
       });
     }

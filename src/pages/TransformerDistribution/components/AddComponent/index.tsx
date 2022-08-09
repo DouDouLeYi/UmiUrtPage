@@ -1,17 +1,18 @@
 import TRNotification from '#/utils/notification';
-import { Modal, Form, Input, Button } from 'antd';
+import { Modal, Form, Input, Button, Select, ConfigProvider } from 'antd';
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { ACTION_TITLE } from './helper';
 import { history } from 'umi';
 import styles from './index.less';
+import zhCN from 'antd/es/locale/zh_CN';
 
 const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
 
-const AddComponent = ({ onPress, action, details }) => {
+const AddComponent = ({ onPress, action, details, dataList }) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
 
@@ -25,13 +26,14 @@ const AddComponent = ({ onPress, action, details }) => {
   };
 
   const handleData = async () => {
-    const { id } = details;
+    const { id, deptName } = details;
     const values = await form.validateFields();
     try {
       setVisible(false);
       onPress({ index: 0 });
       history.push(`/candy/draw`, {
         deptNum: values.deptNum,
+        deptName,
         description: values.description,
         isLoading: action === 'edit',
         action,
@@ -41,47 +43,66 @@ const AddComponent = ({ onPress, action, details }) => {
   };
 
   return (
-    <Modal
-      title={ACTION_TITLE[action]}
-      centered={true}
-      closable={false}
-      okText="提交"
-      cancelText="取消"
-      maskClosable={false}
-      visible={visible}
-      onCancel={onCancel}
-      wrapClassName={styles.bodyStyle}
-      footer={[
-        <Button key="back" onClick={onCancel}>
-          取消
-        </Button>,
-      ]}
-    >
-      <Form form={form} {...layout}>
-        <Form.Item
-          label="场站编码"
-          name="deptNum"
-          initialValue={details?.deptNum || ''}
-          rules={[{ required: true, message: '请输入场站编码' }]}
-        >
-          <Input disabled={action === 'edit'} />
-        </Form.Item>
-        <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
-          <Input.TextArea maxLength={100} />
-        </Form.Item>
-        <Form.Item label="接线图" name="description" initialValue={details?.description || ''}>
-          <Button key="back" onClick={handleData} type="primary">
-            {action === 'edit' ? '编辑接线图' : '新增接线图'}
-          </Button>
-        </Form.Item>
-      </Form>
-    </Modal>
+    <ConfigProvider locale={zhCN}>
+      <Modal
+        title={ACTION_TITLE[action]}
+        centered={true}
+        closable={false}
+        okText="提交"
+        cancelText="取消"
+        maskClosable={false}
+        visible={visible}
+        onCancel={onCancel}
+        wrapClassName={styles.bodyStyle}
+        footer={[
+          <Button key="back" onClick={onCancel}>
+            取消
+          </Button>,
+        ]}
+      >
+        <Form form={form} {...layout}>
+          <Form.Item
+            label="场站编码"
+            name="deptNum"
+            initialValue={details?.deptNum || undefined}
+            rules={[{ required: true, message: '请选择场站' }]}
+          >
+            <Select
+              size={'small'}
+              showSearch={true}
+              filterOption={(input, option) =>
+                //@ts-ignore
+                option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+              }
+              placeholder={'请选择场站'}
+              disabled={action === 'edit'}
+            >
+              {dataList.map((m) => {
+                return (
+                  <Select.Option key={m.deptNum} value={m.deptNum}>
+                    {m.deptName}
+                  </Select.Option>
+                );
+              })}
+            </Select>
+          </Form.Item>
+          <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
+            <Input.TextArea maxLength={100} />
+          </Form.Item>
+          <Form.Item label="接线图" name="description" initialValue={details?.description || ''}>
+            <Button key="back" onClick={handleData} type="primary">
+              {action === 'edit' ? '编辑接线图' : '新增接线图'}
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </ConfigProvider>
   );
 };
 
 class AddComponentModal {
   __key__ = '';
-  show = ({ action, details }) => {
+  show = ({ action, details, dataList }) => {
     return new window.Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
@@ -93,6 +114,7 @@ class AddComponentModal {
           <AddComponent
             action={action}
             details={details}
+            dataList={dataList}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';

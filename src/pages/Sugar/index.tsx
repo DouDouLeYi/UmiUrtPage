@@ -58,7 +58,7 @@ function IndexPage(props: IPageProps) {
     config.onChangeTopologyData();
     savePreviewData(config.onCacheData());
     props.history.push('/candy/preview', {
-      ...props?.history?.location?.state,
+      ...config.globalStaticData,
       isLoading: false,
     });
   };

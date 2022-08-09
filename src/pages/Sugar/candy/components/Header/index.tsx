@@ -93,13 +93,13 @@ export default function Header(props: IHeaderProps) {
   };
   useEffect(() => {
     if (props?.state?.isLoading) {
-      feachDetail(props.state.deptNum, props.state.id);
+      feachDetail(props.state.deptNum);
     }
   }, []);
-  const feachDetail = async (deptNum?: string, id?: number) => {
+  const feachDetail = async (deptNum?: string) => {
     const { handleLoading } = props;
     handleLoading(true);
-    const res = await showLineStyle({ deptNum, id });
+    const res = await showLineStyle({ deptNum });
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
@@ -201,7 +201,6 @@ export default function Header(props: IHeaderProps) {
         const params = {
           deptNum: config.globalStaticData?.deptNum || '',
           jsonText,
-          id: config.globalStaticData?.id || undefined,
           description: config.globalStaticData?.description || '',
         };
         const res = await addOrUpdateDrawInfo(params);
