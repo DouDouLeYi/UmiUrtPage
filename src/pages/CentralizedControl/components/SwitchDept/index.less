@@ -15,7 +15,6 @@
   &_dept {
     display: flex;
     height: 100%;
-    background: @HEADER_COLOR1;
     .hl_deptSearch {
       display: flex;
       flex-direction: row;
@@ -28,6 +27,7 @@
       color: #fff;
       font-weight: bold;
       font-size: 20px;
+      background: @HEADER_COLOR1;
       border-radius: @HEADER_NUM5;
       cursor: pointer;
       &_img {
@@ -49,6 +49,8 @@
       align-items: center;
       justify-content: center;
       width: 64px;
+      overflow: hidden;
+      background: @HEADER_COLOR1;
       border-radius: @HEADER_NUM5;
       cursor: pointer;
       .hdo_icon {
