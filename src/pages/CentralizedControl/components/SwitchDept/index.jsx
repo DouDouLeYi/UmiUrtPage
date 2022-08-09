@@ -156,34 +156,45 @@ const SwitchDept = forwardRef((props) => {
 
   // 场站切换
   const renderStation = () => {
+    const isHas = props?.deptList?.length > 1;
+    if (!isHas) return null;
     return (
-      <div
-        className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
-        onClick={openSearch}
-        style={{ display: props?.deptList?.length === 1 ? 'none' : '' }}
-      >
-        <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
-        <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
-      </div>
+      <React.Fragment>
+        <div
+          className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
+          onClick={openSearch}
+        >
+          <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
+          <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
+        </div>
+        <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+      </React.Fragment>
     );
   };
 
   return (
     <div className={styles.header} ref={headerRef}>
-      {props.hasHomeButton ? <HomeButton /> : null}
-      <div
-        className={styles.header_dept}
-        style={{ width: deptOptionTabs?.length ? '320px' : 'auto' }}
-      >
+      {props.hasHomeButton ? (
+        <React.Fragment>
+          <HomeButton />
+          <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+        </React.Fragment>
+      ) : null}
+      <div className={styles.header_dept}>
         {renderStation()}
-        {deptOptionTabs?.length ? (
-          <div
-            className={`${styles.header_dept_option} ${!isChoice ? styles.header_dept_cursor : ''}`}
-            onClick={handleSwitchTabs}
-          >
-            <i className={styles.hdo_icon} />
-            {renderSwitchTab()}
-          </div>
+        {(deptOptionTabs?.length ?? 0) > 1 ? (
+          <React.Fragment>
+            <div
+              className={`${styles.header_dept_option} ${
+                !isChoice ? styles.header_dept_cursor : ''
+              }`}
+              onClick={handleSwitchTabs}
+            >
+              <i className={styles.hdo_icon} />
+              {renderSwitchTab()}
+            </div>
+            <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+          </React.Fragment>
         ) : null}
       </div>
       {state.isShowTabs ? (
