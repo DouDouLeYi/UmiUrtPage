@@ -79,14 +79,17 @@ const TransformerDistribution = () => {
   const handleDescription = async ({
     action,
     details = {},
+    add,
   }: {
     action?: string;
-    details?: object;
+    details?: any;
+    add?: boolean;
   }) => {
     const res = await addComponent.show({
       action,
       dataList: staticState.stationList,
       details: { ...details, deptName: staticState.stationObj[details.deptNum]?.deptName ?? '' },
+      add,
     });
     if ((res as any).index === 1) {
       feachData();
@@ -162,7 +165,10 @@ const TransformerDistribution = () => {
           >
             预览
           </Button>
-          <Button type="link" onClick={() => handleDescription({ action: 'edit', details: row })}>
+          <Button
+            type="link"
+            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
+          >
             编辑
           </Button>
         </Fragment>
@@ -186,7 +192,7 @@ const TransformerDistribution = () => {
           style={{ width: 300 }}
           placeholder={'场站编码'}
         />
-        <Button type="primary" onClick={() => handleDescription({ action: 'add' })}>
+        <Button type="primary" onClick={() => handleDescription({ action: 'add', add: true })}>
           新建
         </Button>
       </div>

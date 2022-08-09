@@ -29,14 +29,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
         'control',
       ],
       [OPERATION_TYPE.UNIT]: [],
-      [OPERATION_TYPE.DIAGRAM]: [
-        // 'tianrun',
-        'basis',
-        // 'dianwangtuyuan',
-        // 'dianqi',
-        // 'dianwang',
-        // 'process',
-      ], //'basis'
+      [OPERATION_TYPE.DIAGRAM]: ['basis'],
     },
   });
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));

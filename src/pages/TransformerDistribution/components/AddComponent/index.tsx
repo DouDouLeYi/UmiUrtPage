@@ -12,7 +12,7 @@ const layout = {
   wrapperCol: { span: 18 },
 };
 
-const AddComponent = ({ onPress, action, details, dataList }) => {
+const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
   const [form] = Form.useForm();
   const [visible, setVisible] = useState(false);
 
@@ -38,6 +38,7 @@ const AddComponent = ({ onPress, action, details, dataList }) => {
         isLoading: action === 'edit',
         action,
         id,
+        add,
       });
     } catch (error) {}
   };
@@ -102,7 +103,7 @@ const AddComponent = ({ onPress, action, details, dataList }) => {
 
 class AddComponentModal {
   __key__ = '';
-  show = ({ action, details, dataList }) => {
+  show = ({ action, details, dataList, add }) => {
     return new window.Promise((resolve) => {
       if (this.__key__ !== '') {
         return;
@@ -115,6 +116,7 @@ class AddComponentModal {
             action={action}
             details={details}
             dataList={dataList}
+            add={add}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
@@ -131,6 +133,7 @@ AddComponent.propTypes = {
   onPress: PropTypes.func,
   action: PropTypes.string,
   details: PropTypes.object,
+  add: PropTypes.bool,
 };
 
 const addComponent = new AddComponentModal();

@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import { useMemo, useState, useRef } from 'react';
-import { FLOAT_ENUM, FLOAT_ID_ENUM } from './helper';
+import { floatEnum, FLOAT_ID_ENUM } from './helper';
 import type { FloatMenuProps } from './helper';
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
@@ -29,14 +29,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       switch (activeData.govType) {
         case 'breaker':
           // @ts-ignore
-          floatArr = FLOAT_ENUM.map((v: FloatMenuProps) => {
-            if (activeData?.data?.defaultValue === v?.value) {
-              v.noDrop = false;
-            } else {
-              v.noDrop = true;
-            }
-            return v;
-          });
+          floatArr = floatEnum(activeData?.govType, activeData?.data?.defaultValue);
           break;
         default:
           return;
@@ -68,8 +61,8 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     const { config } = props;
     const topology: any = config?.topology;
     switch (slide?.id) {
-      case FLOAT_ID_ENUM.closeBrake:
-      case FLOAT_ID_ENUM.openBrake:
+      case FLOAT_ID_ENUM.opening:
+      case FLOAT_ID_ENUM.closing:
         pensList(slide, 'single');
         break;
       default:
@@ -77,6 +70,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     }
     topology.render(Infinity);
     setShow(false);
+    props.config.boundData = {};
   };
 
   return isShow ? (

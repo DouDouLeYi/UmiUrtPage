@@ -121,7 +121,6 @@ export class UserConfig {
   public pens: Pen[] = [];
   public cache: any = {};
   public bounding: any = {};
-  public enterData: any = {};
   public boundData: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
@@ -324,20 +323,19 @@ export class UserConfig {
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
       case 'enter':
-        this.enterData = data;
+        this.boundData = data;
         break;
       case 'leave':
-        this.enterData = {};
+        this.boundData = {};
         break;
       case 'contextmenu':
         this.bounding = data;
-        this.boundData = this.enterData;
         this.onPreviewContextmenu();
         break;
       case 'click':
         this.boundData = {};
-        this.onLedger(data);
         this.onClick();
+        this.onLedger(data);
         break;
       default:
         break;

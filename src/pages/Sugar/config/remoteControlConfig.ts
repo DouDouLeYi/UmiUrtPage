@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-08 10:03:58
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-08-08 19:06:07
+ * @LastEditTime: 2022-08-09 10:48:18
  */
 import { EventType } from 'mitt';
 import { UserConfig } from './index';
@@ -14,7 +14,7 @@ import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { HttpCode } from '#/utils/contacts';
 import { config } from '@/pages/Sugar/helper';
 
-// UserConfig.prototype.onPreviewHandlerTopology = function (event: EventType, data: any) {
+// UserConfig.prototype.onPreviewHandlerTopology() = function (event: EventType, data: any) {
 //   console.log(this);
 //   console.log(event);
 //   switch (event) {
