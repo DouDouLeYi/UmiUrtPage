@@ -637,7 +637,7 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
  * @returns
  */
 const onLedgerText = async (pens) => {
-  // return { statusCode: HttpCode.SUCCESS, pens };
+  return { statusCode: HttpCode.SUCCESS, pens };
   return new Promise(async (resolve) => {
     let res: any = {};
     res = await saveAssetNumsData(pens);
