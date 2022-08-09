@@ -28,7 +28,7 @@ export default [
       }, // 光伏场站监控
       {
         path: '/photovoltaic/PVMonitor',
-        component: '@/pages/CrystalBallDark/index',
+        component: '@/pages/CrystalBall/index',
         title: '光伏场站监控',
       }, // 光伏场站监控
       {
@@ -96,7 +96,6 @@ export default [
         component: '@/pages/Sugar/candyPackage',
       },
       {
-
         path: '/TaskCalendar',
         component: '@/pages/TaskCalendar',
         title: '任务日历',
