@@ -267,6 +267,15 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
+          {pageState === PAGE_TYPE.EDIT && props?.state ? (
+            <a
+              style={{ color: '#000000' }}
+              className={classnames(styles.header_left_text)}
+              onClick={handleCB}
+            >
+              返回
+            </a>
+          ) : null}
         </div>
       ) : (
         <div />
@@ -310,11 +319,6 @@ export default function Header(props: IHeaderProps) {
             style={isDrawingPen ? { color: '#1890ff' } : undefined}
           >
             钢笔
-          </div>
-        ) : null}
-        {pageState === PAGE_TYPE.EDIT && props?.state ? (
-          <div className={styles.header_right_preview} onClick={handleCB}>
-            返回
           </div>
         ) : null}
         {pageState === PAGE_TYPE.EDIT ? (
