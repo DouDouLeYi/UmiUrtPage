@@ -198,7 +198,7 @@ const Marquee = forwardRef((props = {}, ref) => {
   return (
     <div className={styles.marquee} onClick={openAlertModal} style={style}>
       {renderAlertInner()}
-      {currentDept && hasHomeButton ? (
+      {currentDept ? (
         <WeatherComp stationInfo={currentDept?.[0]} />
       ) : (
         <i className={styles.marquee_icon} />
