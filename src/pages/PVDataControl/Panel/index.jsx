@@ -10,7 +10,7 @@ import { s12 } from '@topology/core';
 import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
-import OperaHistory from '@/pages/PVDataControl/SecondPage/OperaHistory';
+import VariableTable from '@/pages/PVDataControl/components/VariableTable';
 
 const Panel = (props = {}) => {
   const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
@@ -98,7 +98,60 @@ const Panel = (props = {}) => {
   };
 
   const renderConContent = () => {
-    return <div className={styles.panel_data_table}>2</div>;
+    const columns = [
+      {
+        title: 'A',
+        dataIndex: 'key',
+        width: 150,
+      },
+      {
+        title: 'B',
+        dataIndex: 'key',
+      },
+      {
+        title: 'C',
+        dataIndex: 'key',
+      },
+      {
+        title: 'D',
+        dataIndex: 'key',
+      },
+      {
+        title: 'E',
+        dataIndex: 'key',
+        width: 200,
+      },
+      {
+        title: 'F',
+        dataIndex: 'key',
+        width: 100,
+      },
+    ];
+    const data = Array.from(
+      {
+        length: 100000,
+      },
+      (_, key) => ({
+        key,
+      }),
+    );
+    return (
+      <div className={styles.panel_data_table}>
+        {menuCode === 'WindControl' ? (
+          <div>1</div>
+        ) : // <VariableTable
+        //   columns={columns}
+        //   dataSource={data}
+        //   scroll={{
+        //     y: 300,
+        //     x: '100vw',
+        //   }}
+        // />
+        null}
+        {menuCode === 'InverterControl' ? <div>2</div> : null}
+        {menuCode === 'BoosterStationControl' ? <div>3</div> : null}
+      </div>
+    );
   };
 
   const renderCon = () => {

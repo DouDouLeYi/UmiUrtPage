@@ -39,7 +39,7 @@ const ModalFooter = (props = {}) => {
 };
 
 const ModalC = (props = {}) => {
-  const { modalCode = '', menuCode = '' } = props;
+  const { modalCode = '', menuCode = '', handleCancel } = props;
   // console.log(props)
 
   // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Restoration.code ? 1 : null}
@@ -48,6 +48,7 @@ const ModalC = (props = {}) => {
   // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Astrict.code ? 4 : null}
 
   const onOk = () => {
+    handleCancel();
     hocModal.show(
       {
         backgroundC: 'rgba(22, 26, 29, 0.1)',
