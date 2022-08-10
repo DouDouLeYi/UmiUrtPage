@@ -33,9 +33,6 @@ import { clearCacheData } from './helper';
 import { onLedgerText, onSavePens } from '@/pages/Sugar/config/helper';
 import pLoading from '#/components/PLoading';
 // import { HttpCode } from '#/utils/contacts';
-import { getDvaApp } from 'umi';
-
-const buttonPermissions = getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions;
 
 // 设置部分
 export interface InitConfig {
@@ -331,7 +328,7 @@ export class UserConfig {
         break;
       case 'contextmenu':
         this.bounding = data;
-        this.onPreviewContextmenu();
+        // this.onPreviewContextmenu();
         break;
       case 'click':
         this.boundData = {};
@@ -651,6 +648,7 @@ export class UserConfig {
         // @ts-ignore
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
+      array = array.filter((v) => !_.isEmpty(v));
       // @ts-ignore
       this.topology?.open({
         ...deepClone(
