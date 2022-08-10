@@ -11,6 +11,7 @@ import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
+import { getColumnsFun } from '@/pages/PVDataControl/Panel/helper';
 import WiringCom from '@/pages/Sugar/WiringCom';
 
 const Panel = (props = {}) => {
@@ -20,10 +21,14 @@ const Panel = (props = {}) => {
     data: [],
     errMsg: '',
     loading: false,
+    selectedRowKeys: [],
+    clientHeight: document.documentElement.clientHeight,
   });
   const staticState = useStaticState({
     prefix: '',
     dataCount: 0,
+    resizeObserver: null,
+    mqttTime: null,
   });
 
   const onHandleMqttData = () => {};
@@ -55,7 +60,42 @@ const Panel = (props = {}) => {
     // }
   };
 
+  const onResize = () => {
+    if (staticState.resizeTimer) {
+      clearTimeout(staticState.resizeTimer);
+      staticState.resizeTimer = null;
+    }
+    staticState.resizeTimer = setTimeout(() => {
+      setState({
+        clientHeight: document.documentElement.clientHeight,
+      });
+      clearTimeout(staticState.resizeTimer);
+      staticState.resizeTimer = null;
+    }, 500);
+  };
+
+  const mqttUpdateTime = () => {
+    if (staticState.mqttTime) {
+      clearInterval(staticState.mqttTime);
+      staticState.mqttTime = null;
+    }
+    staticState.mqttTime = setInterval(() => {
+      // TODO 续订
+    }, 1000 * 60 * 50);
+  };
+
   useEffect(() => {
+    const dom = document.querySelector('#PVDCpanel');
+    staticState.resizeObserver = new ResizeObserver(onResize);
+    staticState.resizeObserver.observe(dom);
+    return () => {
+      staticState.resizeObserver.unobserve(dom);
+      staticState.resizeObserver = null;
+    };
+  });
+
+  useEffect(() => {
+    mqttUpdateTime();
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       setState({
         errMsg: '',
@@ -68,6 +108,10 @@ const Panel = (props = {}) => {
         loading: false,
       });
     }
+    return () => {
+      clearInterval(staticState.mqttTime);
+      staticState.mqttTime = null;
+    };
   }, [filterObj]);
 
   const openAlertModal = (obj = {}) => {
@@ -82,6 +126,12 @@ const Panel = (props = {}) => {
       },
       obj?.Com,
     );
+  };
+
+  const onSelectChange = (newSelectedRowKeys = []) => {
+    setState({
+      selectedRowKeys: newSelectedRowKeys,
+    });
   };
 
   const renderHeader = () => {
@@ -100,57 +150,37 @@ const Panel = (props = {}) => {
   };
 
   const renderConContent = () => {
-    const columns = [
-      {
-        title: 'A',
-        dataIndex: 'key',
-        width: 150,
-      },
-      {
-        title: 'B',
-        dataIndex: 'key',
-      },
-      {
-        title: 'C',
-        dataIndex: 'key',
-      },
-      {
-        title: 'D',
-        dataIndex: 'key',
-      },
-      {
-        title: 'E',
-        dataIndex: 'key',
-        width: 200,
-      },
-      {
-        title: 'F',
-        dataIndex: 'key',
-        width: 100,
-      },
-    ];
-    const data = Array.from(
-      {
-        length: 100000,
-      },
-      (_, key) => ({
-        key,
-      }),
-    );
+    const tableList = ['WindControl', 'InverterControl'],
+      isTable = tableList?.includes(menuCode);
+    let columns = [],
+      data = [];
+    if (isTable) {
+      columns = getColumnsFun(menuCode);
+      data = Array.from(
+        {
+          length: 100000,
+        },
+        (_, key) => ({
+          key,
+        }),
+      );
+    }
     return (
-      <div className={styles.panel_data_table}>
-        {menuCode === 'WindControl' ? (
-          <div>1</div>
-        ) : // <VariableTable
-        //   columns={columns}
-        //   dataSource={data}
-        //   scroll={{
-        //     y: 300,
-        //     x: '100vw',
-        //   }}
-        // />
-        null}
-        {menuCode === 'InverterControl' ? <div>2</div> : null}
+      <div className={styles.panel_data_table} id={'PVDCpanel'}>
+        {isTable ? (
+          <VariableTable
+            columns={columns}
+            dataSource={data}
+            rowSelection={{
+              selectedRowKeys: state.selectedRowKeys,
+              onChange: onSelectChange,
+            }}
+            scroll={{
+              y: state.clientHeight - 272,
+              x: 'max-content',
+            }}
+          />
+        ) : null}
         {menuCode === 'BoosterStationControl' ? (
           <WiringCom
             isControl={true}
