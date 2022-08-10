@@ -22,7 +22,6 @@ const PVDataControl = (props = {}) => {
     deviceNumber: 0,
   });
   const staticData = useStaticState({
-    mqttTime: null,
     initFilterData: {
       HistoryDataQuery: {
         deviceFilter: {},
@@ -50,29 +49,15 @@ const PVDataControl = (props = {}) => {
   };
 
   const onChangeFilter = (obj = {}) => {
-    mqttUpdateTime();
     setState({
       filterObj: _.cloneDeep(obj),
     });
   };
 
-  const mqttUpdateTime = () => {
-    if (staticData.mqttTime) {
-      clearInterval(staticData.mqttTime);
-      staticData.mqttTime = null;
-    }
-    staticData.mqttTime = setInterval(() => {
-      // TODO 续订
-    }, 1000 * 60 * 50);
-  };
-
   useEffect(() => {
     mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
     onInit();
-    mqttUpdateTime();
     return () => {
-      clearInterval(staticData.mqttTime);
-      staticData.mqttTime = null;
       mqttCentre.end();
     };
   }, []);

@@ -26,6 +26,7 @@ const Panel = (props = {}) => {
     prefix: '',
     dataCount: 0,
     resizeObserver: null,
+    mqttTime: null,
   });
 
   const onHandleMqttData = () => {};
@@ -71,6 +72,16 @@ const Panel = (props = {}) => {
     }, 500);
   };
 
+  const mqttUpdateTime = () => {
+    if (staticState.mqttTime) {
+      clearInterval(staticState.mqttTime);
+      staticState.mqttTime = null;
+    }
+    staticState.mqttTime = setInterval(() => {
+      // TODO 续订
+    }, 1000 * 60 * 50);
+  };
+
   useEffect(() => {
     const dom = document.querySelector('#PVDCpanel');
     staticState.resizeObserver = new ResizeObserver(onResize);
@@ -82,6 +93,7 @@ const Panel = (props = {}) => {
   });
 
   useEffect(() => {
+    mqttUpdateTime();
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       setState({
         errMsg: '',
@@ -94,6 +106,10 @@ const Panel = (props = {}) => {
         loading: false,
       });
     }
+    return () => {
+      clearInterval(staticState.mqttTime);
+      staticState.mqttTime = null;
+    };
   }, [filterObj]);
 
   const openAlertModal = (obj = {}) => {
