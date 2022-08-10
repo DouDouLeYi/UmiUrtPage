@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Table } from 'antd';
+import { Table, Checkbox } from 'antd';
 import classNames from 'classnames';
 import styles from './index.less';
 import ResizeObserver from 'rc-resize-observer';
@@ -7,18 +7,22 @@ import { VariableSizeGrid as Grid } from 'react-window';
 import { useTRState } from '#/utils/trHooks';
 
 const VariableTable = (props = {}) => {
-  const { columns, scroll } = props;
+  const { columns, scroll, onSelectChange, checkAll, dataSource, rowSelection } = props;
   const gridRef = useRef();
 
   const [state, setState] = useTRState({
     tableWidth: 0,
+    selectDataObj: {},
   });
   const widthColumnCount = columns.filter(({ width }) => !width).length;
   const mergedColumns = columns.map((column) => {
     if (column.width) {
       return column;
     }
-    return { ...column, width: Math.floor(state.tableWidth / widthColumnCount) };
+    return {
+      ...column,
+      width: Math.floor((state.tableWidth - columns[0]?.width || 0) / widthColumnCount),
+    };
   });
   const [connectObject] = useState(() => {
     const obj = {};
@@ -48,7 +52,30 @@ const VariableTable = (props = {}) => {
     });
   };
 
+  const checkChange = (obj = {}) => {
+    let dataObj = _.cloneDeep(state.selectDataObj);
+    if (dataObj[obj?.key]) delete dataObj[obj?.key];
+    else dataObj[obj?.key] = { ...obj };
+    setState({
+      selectDataObj: dataObj,
+    });
+    onSelectChange(dataObj);
+  };
+
   useEffect(() => resetVirtualGrid, [state.tableWidth]);
+
+  useEffect(() => {
+    if (checkAll === 2) return;
+    let obj = {};
+    if (checkAll === 1) {
+      dataSource?.forEach((d) => {
+        obj[d?.key] = { ...d };
+      });
+    }
+    setState({
+      selectDataObj: obj,
+    });
+  }, [checkAll]);
 
   const renderVirtualList = (rawData, { scrollbarSize, ref, onScroll }) => {
     ref.current = connectObject;
@@ -74,20 +101,28 @@ const VariableTable = (props = {}) => {
           });
         }}
       >
-        {({ columnIndex, rowIndex, style }) => (
-          <div
-            className={classNames('virtual-table-cell', {
-              'virtual-table-cell-last': columnIndex === mergedColumns.length - 1,
-            })}
-            style={{
+        {({ columnIndex, rowIndex, style }) => {
+          const newStyle = {
               ...style,
               padding: '16px',
               background: rowIndex % 2 ? 'rgb(44, 49, 52)' : '#222629',
-            }}
-          >
-            {rawData[rowIndex][mergedColumns[columnIndex].dataIndex] || '-'}
-          </div>
-        )}
+            },
+            newClassName = classNames('virtual-table-cell', {
+              'virtual-table-cell-last': columnIndex === mergedColumns.length - 1,
+            });
+          return columnIndex === 0 ? (
+            <div className={newClassName} style={newStyle}>
+              <Checkbox
+                checked={state.selectDataObj[rowIndex]}
+                onChange={() => checkChange(rawData[rowIndex])}
+              />
+            </div>
+          ) : (
+            <div className={newClassName} style={newStyle}>
+              {rawData[rowIndex][mergedColumns[columnIndex].dataIndex] || '-'}
+            </div>
+          );
+        }}
       </Grid>
     );
   };

@@ -21,6 +21,7 @@ const Panel = (props = {}) => {
     loading: false,
     selectedRowKeys: [],
     clientHeight: document.documentElement.clientHeight,
+    checkAll: 0,
   });
   const staticState = useStaticState({
     prefix: '',
@@ -126,9 +127,10 @@ const Panel = (props = {}) => {
     );
   };
 
-  const onSelectChange = (newSelectedRowKeys = []) => {
+  const onSelectChange = (obj = {}) => {
     setState({
-      selectedRowKeys: newSelectedRowKeys,
+      selectedRowKeys: Object.keys(obj)?.map(Number),
+      checkAll: 2,
     });
   };
 
@@ -156,7 +158,7 @@ const Panel = (props = {}) => {
       columns = getColumnsFun(menuCode);
       data = Array.from(
         {
-          length: 100000,
+          length: 10000,
         },
         (_, key) => ({
           key,
@@ -169,10 +171,18 @@ const Panel = (props = {}) => {
           <VariableTable
             columns={columns}
             dataSource={data}
+            checkAll={state.checkAll}
             rowSelection={{
+              fixed: true,
               selectedRowKeys: state.selectedRowKeys,
-              onChange: onSelectChange,
+              onChange: (keys) => {
+                setState({
+                  checkAll: keys?.length ? 1 : 0,
+                  selectedRowKeys: keys,
+                });
+              },
             }}
+            onSelectChange={onSelectChange}
             scroll={{
               y: state.clientHeight - 272,
               x: 'max-content',

@@ -5,12 +5,18 @@ const CODE_ENUM = {
 };
 
 const columnsModal = {
-  WindControl: ['assetName', 'windSpeed'],
+  WindControl: ['assetName', 'windSpeed', 'P'],
   InverterControl: ['windSpeed', 'P'],
 };
 
 export const getColumnsFun = (code = '') => {
-  let columns = [];
+  let columns = [
+    {
+      dataIndex: 'check',
+      key: 'check',
+      width: 34,
+    },
+  ];
   columnsModal[code]?.forEach((o) => {
     columns.push({
       dataIndex: o,
