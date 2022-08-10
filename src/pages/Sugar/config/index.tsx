@@ -127,6 +127,7 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onPreviewContextmenu = () => {}; // 预览右键
   public onClick = () => {};
+  public onPeClick = () => {};
   public scaleTimer: any = null;
   private addTimer: any = null;
   private reviseTimer: any = null;
@@ -328,11 +329,11 @@ export class UserConfig {
         break;
       case 'contextmenu':
         this.bounding = data;
-        // this.onPreviewContextmenu();
+        this.onPreviewContextmenu();
         break;
       case 'click':
         this.boundData = {};
-        this.onClick();
+        this.onPeClick();
         this.onLedger(data);
         break;
       default:

@@ -41,7 +41,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       setShow(true);
     };
 
-    props.config.onClick = () => {
+    props.config.onPeClick = () => {
       setShow(false);
     };
   }, [props.config]);
