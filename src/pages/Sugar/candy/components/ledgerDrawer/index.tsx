@@ -54,8 +54,9 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
 
-  const buttonPermissions =
-    getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? [];
+  const buttonPermissions = (
+    getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
+  ).map((v) => v.menuCode);
   const isEdit = _.isEmpty(
     _.intersection(
       ['StationMonitorAssetEdit', 'powerDistributionConfigAssetEdit'],
