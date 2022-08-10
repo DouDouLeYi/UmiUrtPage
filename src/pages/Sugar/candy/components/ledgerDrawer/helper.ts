@@ -79,7 +79,10 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       label: '生产厂家',
       id: 'manufacturer',
       span: 8,
-      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入生产厂家' }] },
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [{ required: true, message: '请输入生产厂家' }],
+      },
       defaultValue: true,
     },
     {
@@ -201,7 +204,9 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       span: 8,
       otherAttribute: {
         reviseSpan: true,
-        readOnly: true,
+        readonly: true,
+        allowClear: true,
+        resetFields: ['parent_desc', 'parent'],
       },
       otherParams: {
         parentDeviceModal: {
@@ -340,12 +345,20 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       label: '出质保日期',
       id: 'bxdqr',
       span: 8,
-      otherAttribute: { reviseSpan: true },
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [
+          {
+            required: true,
+            message: '请选择出质保日期',
+          },
+        ],
+      },
       defaultValue: true,
     },
     {
       type: 'datePicker',
-      label: '并网日期,',
+      label: '并网日期',
       id: 'tyrq',
       span: 8,
       otherAttribute: { reviseSpan: true },

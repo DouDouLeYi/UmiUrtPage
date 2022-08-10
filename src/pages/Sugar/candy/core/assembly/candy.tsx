@@ -306,7 +306,7 @@ export const tekstkestoLayout = () => {
         size: 'small',
         emitId: 'radio_link_emitid',
         hiddenValue: 1,
-        readOnly: true,
+        readonly: true,
         hiddeName: 'device',
         noColon: true,
       },
@@ -357,7 +357,7 @@ export const tekstkestoLayout = () => {
         emitId: 'radio_link_emitid',
         hiddenValue: 1,
         hiddeName: 'device',
-        readOnly: true,
+        readonly: true,
         noColon: true,
         // bordered: false,
         suffixObj: {
