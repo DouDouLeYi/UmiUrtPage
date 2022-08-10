@@ -11,6 +11,7 @@ import { getTableData } from '@/services/pVStatisticsQuery';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
+import { getColumnsFun } from '@/pages/PVDataControl/Panel/helper';
 
 const Panel = (props = {}) => {
   const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
@@ -18,10 +19,13 @@ const Panel = (props = {}) => {
     data: [],
     errMsg: '',
     loading: false,
+    selectedRowKeys: [],
+    clientHeight: document.documentElement.clientHeight,
   });
   const staticState = useStaticState({
     prefix: '',
     dataCount: 0,
+    resizeObserver: null,
   });
 
   const onHandleMqttData = () => {};
@@ -53,6 +57,30 @@ const Panel = (props = {}) => {
     // }
   };
 
+  const onResize = () => {
+    if (staticState.resizeTimer) {
+      clearTimeout(staticState.resizeTimer);
+      staticState.resizeTimer = null;
+    }
+    staticState.resizeTimer = setTimeout(() => {
+      setState({
+        clientHeight: document.documentElement.clientHeight,
+      });
+      clearTimeout(staticState.resizeTimer);
+      staticState.resizeTimer = null;
+    }, 500);
+  };
+
+  useEffect(() => {
+    const dom = document.querySelector('#PVDCpanel');
+    staticState.resizeObserver = new ResizeObserver(onResize);
+    staticState.resizeObserver.observe(dom);
+    return () => {
+      staticState.resizeObserver.unobserve(dom);
+      staticState.resizeObserver = null;
+    };
+  });
+
   useEffect(() => {
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       setState({
@@ -82,6 +110,12 @@ const Panel = (props = {}) => {
     );
   };
 
+  const onSelectChange = (newSelectedRowKeys = []) => {
+    setState({
+      selectedRowKeys: newSelectedRowKeys,
+    });
+  };
+
   const renderHeader = () => {
     return (
       <div className={styles.panel_header}>
@@ -98,57 +132,37 @@ const Panel = (props = {}) => {
   };
 
   const renderConContent = () => {
-    const columns = [
-      {
-        title: 'A',
-        dataIndex: 'key',
-        width: 150,
-      },
-      {
-        title: 'B',
-        dataIndex: 'key',
-      },
-      {
-        title: 'C',
-        dataIndex: 'key',
-      },
-      {
-        title: 'D',
-        dataIndex: 'key',
-      },
-      {
-        title: 'E',
-        dataIndex: 'key',
-        width: 200,
-      },
-      {
-        title: 'F',
-        dataIndex: 'key',
-        width: 100,
-      },
-    ];
-    const data = Array.from(
-      {
-        length: 100000,
-      },
-      (_, key) => ({
-        key,
-      }),
-    );
+    const tableList = ['WindControl', 'InverterControl'],
+      isTable = tableList?.includes(menuCode);
+    let columns = [],
+      data = [];
+    if (isTable) {
+      columns = getColumnsFun(menuCode);
+      data = Array.from(
+        {
+          length: 100000,
+        },
+        (_, key) => ({
+          key,
+        }),
+      );
+    }
     return (
-      <div className={styles.panel_data_table}>
-        {menuCode === 'WindControl' ? (
-          <div>1</div>
-        ) : // <VariableTable
-        //   columns={columns}
-        //   dataSource={data}
-        //   scroll={{
-        //     y: 300,
-        //     x: '100vw',
-        //   }}
-        // />
-        null}
-        {menuCode === 'InverterControl' ? <div>2</div> : null}
+      <div className={styles.panel_data_table} id={'PVDCpanel'}>
+        {isTable ? (
+          <VariableTable
+            columns={columns}
+            dataSource={data}
+            rowSelection={{
+              selectedRowKeys: state.selectedRowKeys,
+              onChange: onSelectChange,
+            }}
+            scroll={{
+              y: state.clientHeight - 272,
+              x: 'max-content',
+            }}
+          />
+        ) : null}
         {menuCode === 'BoosterStationControl' ? <div>3</div> : null}
       </div>
     );
