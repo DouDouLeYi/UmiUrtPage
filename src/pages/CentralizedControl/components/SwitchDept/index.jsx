@@ -12,6 +12,7 @@ import SearchPage from '@/components/SearchPage/cindex';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import { CentralizedTrackEvent } from '@/utils/analysis';
+import { HomeButton } from '#/components/HeaderWithHome';
 
 const SwitchDept = forwardRef((props) => {
   const {
@@ -35,6 +36,7 @@ const SwitchDept = forwardRef((props) => {
     projectListNum: 0,
     allDataObj: {},
     activeProjectType: {},
+    currentStation: [],
   });
   const headerRef = useRef();
   React.useEffect(() => {
@@ -46,10 +48,11 @@ const SwitchDept = forwardRef((props) => {
         deptName: selectDeptMenuCodeModal.checkbox?.includes(props?.menuCode)
           ? '全部项目'
           : array[0]?.deptName || '',
+        currentStation: array,
       });
     }
     if (array.length === 1) {
-      return setState({ deptName: array[0]?.deptName });
+      return setState({ deptName: array[0]?.deptName, currentStation: array });
     }
     return setState({ deptName: array.map((n) => n.deptName).join('+') });
   }, [selectDeptObj]);
@@ -153,36 +156,46 @@ const SwitchDept = forwardRef((props) => {
 
   // 场站切换
   const renderStation = () => {
+    const isHas = props?.deptList?.length > 1;
+    if (!isHas) return null;
     return (
-      <div
-        className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
-        onClick={openSearch}
-      >
-        <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
-        <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
-      </div>
+      <React.Fragment>
+        <div
+          className={`${styles.hl_deptSearch} ${!isChoice ? styles.hl_nodeptSearch : ''}`}
+          onClick={openSearch}
+        >
+          <div className={styles.hl_deptSearch_name}>{state?.deptName || ''}</div>
+          <img src={ImageRes.energy_search} className={styles.hl_deptSearch_img} />
+        </div>
+        <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+      </React.Fragment>
     );
   };
 
   return (
     <div className={styles.header} ref={headerRef}>
+      {props.hasHomeButton ? (
+        <React.Fragment>
+          <HomeButton />
+          <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+        </React.Fragment>
+      ) : null}
       <div className={styles.header_dept}>
         {renderStation()}
-        {deptOptionTabs?.length ? (
-          <div
-            className={`${styles.header_dept_option} ${!isChoice ? styles.header_dept_cursor : ''}`}
-            onClick={handleSwitchTabs}
-          >
-            <i className={styles.hdo_icon} />
-            {renderSwitchTab()}
-          </div>
-        ) : (
-          <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">
-            <div className={styles.header_dept_option}>
+        {(deptOptionTabs?.length ?? 0) > 1 ? (
+          <React.Fragment>
+            <div
+              className={`${styles.header_dept_option} ${
+                !isChoice ? styles.header_dept_cursor : ''
+              }`}
+              onClick={handleSwitchTabs}
+            >
               <i className={styles.hdo_icon} />
+              {renderSwitchTab()}
             </div>
-          </Tooltip>
-        )}
+            <div style={{ width: '6px', height: '58px', background: '#161a1d' }} />
+          </React.Fragment>
+        ) : null}
       </div>
       {state.isShowTabs ? (
         <div

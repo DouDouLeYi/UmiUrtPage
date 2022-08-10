@@ -8,7 +8,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     width = 180,
     x,
     y,
-    data: { borderLayout, value, unit, tagName_desc, justifyType, chooseLayout },
+    data: { borderLayout, value, unit, tagName_desc, justifyType, chooseLayout, staticText },
   } = pen;
   const colonText = ' : ';
   const colonWidth = ctx.measureText(colonText).width;
@@ -38,6 +38,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   switch (chooseLayout) {
     case 'tag_:_value_unit':
     case undefined:
+      const tagName_text = staticText || tagName_desc;
       // -------------- 点位名称 -------------
       ctx.save();
       commonSettings(ctx, pen, fontSize);
@@ -47,14 +48,14 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
         case undefined:
         case 'center':
           ctx.fillText(
-            tagName_desc,
-            x + width / 2 - ctx.measureText(tagName_desc).width - colonWidth,
+            tagName_text,
+            x + width / 2 - ctx.measureText(tagName_text).width - colonWidth,
             y + height / 2,
           );
           break;
         case 'start':
         case 'space-between':
-          ctx.fillText(tagName_desc, x, y + height / 2);
+          ctx.fillText(tagName_text, x, y + height / 2);
           break;
       }
       ctx.restore();
@@ -69,7 +70,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
           ctx.fillText(colonText, x + width / 2 - colonWidth / 2, y + height / 2);
           break;
         case 'start':
-          ctx.fillText(colonText, x + ctx.measureText(tagName_desc).width, y + height / 2);
+          ctx.fillText(colonText, x + ctx.measureText(tagName_text).width, y + height / 2);
           break;
       }
       ctx.restore();
@@ -82,7 +83,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
           ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
           break;
         case 'start':
-          ctx.fillText(value, x + ctx.measureText(tagName_desc).width + colonWidth, y + height / 2);
+          ctx.fillText(value, x + ctx.measureText(tagName_text).width + colonWidth, y + height / 2);
           break;
         case 'space-between':
           ctx.fillText(
@@ -108,7 +109,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
         case 'start':
           ctx.fillText(
             unit,
-            x + ctx.measureText(tagName_desc).width + colonWidth + ctx.measureText(value).width + 1,
+            x + ctx.measureText(tagName_text).width + colonWidth + ctx.measureText(value).width + 1,
             y + height / 2,
           );
           break;

@@ -11,6 +11,7 @@ import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import { history } from 'umi';
 import moment from 'moment';
+import { config } from '@/pages/Sugar/helper';
 
 /**
  * 设备台账缓存信息
@@ -100,8 +101,8 @@ export const newAddLedger = async (pens) => {
       dataList: newLedger.map((item) => {
         return {
           description: item?.data?.deviceName ?? '', // 设备名称
-          udbelong: history?.location?.state?.deptNum ?? '', //场站编号
-          udbelong_desc: history?.location?.state?.description ?? '', //场站编号
+          udbelong: config.globalStaticData.deptNum ?? '', //场站编号
+          udbelong_desc: config.globalStaticData.deptName ?? '', //场站名称
           thirdclass: [item?.data?.deviceType ?? null], //分类编号
           thirdclass_desc: [item?.data?.deviceType_desc ?? null], //分类名称
         };

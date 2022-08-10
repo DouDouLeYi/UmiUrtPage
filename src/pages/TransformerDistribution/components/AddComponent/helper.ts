@@ -1,6 +1,6 @@
 export enum ACTION_TITLE {
   edit = '编辑描述',
-  add = '新增变配电',
+  add = '新增制图',
 }
 
 export interface DataType {

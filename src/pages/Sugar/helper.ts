@@ -20,6 +20,7 @@ export const EMIT_LABEL = {
 export interface IPageProps {
   history: History;
   response: any;
+  globalData?: any;
   getData: (params: any) => void;
 }
 interface IPensDataProps {

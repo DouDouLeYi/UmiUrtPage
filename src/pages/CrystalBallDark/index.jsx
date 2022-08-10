@@ -21,6 +21,8 @@ import controlMainBasePage from '@/base/controlMainBasePage';
 import GFdetail from './components//GFdetail/';
 import NBdetail from './components//NBdetail/';
 import HLdetail from './components//HLdetail/';
+import { getDvaApp } from 'umi';
+import { HomeButton, TimeWithWeather } from '#/components/HeaderWithHome';
 
 export const DIFFNODE = [
   { name: 'E02L1', component: GFdetail },
@@ -591,6 +593,40 @@ export default class CrystalBall extends controlMainBasePage {
       fullarea.msRequestFullscreen();
     }
   }
+
+  _renderMainComp = () => {
+    const { menuDefault, deptList } = this.state;
+    const initGlobalData = getDvaApp()?._store?.getState()?.global?.configure?.initGlobalData ?? {};
+    const { hasHomeButton } = initGlobalData?.homeConfig || {};
+    if (deptList.length === 1) {
+      return (
+        <div style={{ display: 'flex', width: '100%' }}>
+          {hasHomeButton && <HomeButton style={{ marginRight: '6px' }} />}
+          <TimeWithWeather stationInfo={deptList?.[0]} />
+        </div>
+      );
+    }
+    return (
+      <Select
+        defaultValue={menuDefault}
+        style={{ minWidth: '120px' }}
+        optionFilterProp="children"
+        showSearch
+        placeholder="请输入名称"
+        dropdownMatchSelectWidth={false}
+        className={styles.head_select_1}
+        onChange={this._onCascaderChange.bind(this)}
+        filterOption={(input, option) => {
+          return option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0;
+        }}
+        key={menuDefault}
+        getPopupContainer={(triggerNode) => triggerNode.parentNode}
+        dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
+      >
+        {this._MenuByCode.call(this)}
+      </Select>
+    );
+  };
   render() {
     let {
       PhotovoltaicWidth,
@@ -640,28 +676,7 @@ export default class CrystalBall extends controlMainBasePage {
           ''
         )}
         <div className={styles.Photovoltaic} ref={`Photovoltaic`}>
-          <div className={styles.main}>
-            {
-              <Select
-                defaultValue={menuDefault}
-                style={{ minWidth: '120px' }}
-                optionFilterProp="children"
-                showSearch
-                placeholder="请输入名称"
-                dropdownMatchSelectWidth={false}
-                className={styles.head_select_1}
-                onChange={this._onCascaderChange.bind(this)}
-                filterOption={(input, option) => {
-                  return option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0;
-                }}
-                key={menuDefault}
-                getPopupContainer={(triggerNode) => triggerNode.parentNode}
-                dropdownStyle={{ backgroundColor: '#383b3e', color: '#fff' }}
-              >
-                {this._MenuByCode.call(this)}
-              </Select>
-            }
-          </div>
+          <div className={styles.main}>{this._renderMainComp()}</div>
 
           <div className={styles.Photovoltaic_head} id="head">
             <Select

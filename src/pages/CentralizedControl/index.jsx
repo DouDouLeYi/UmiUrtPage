@@ -333,24 +333,30 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   renderHeader = () => {
-    const { alertLoading, alertObj = {}, alertIds = [] } = this.state;
+    const { alertLoading, alertObj = {}, alertIds = [], optionPageInfo } = this.state;
+    const { initGlobalData } = this.props;
+    const innerComp = (params = {}) => {
+      return !alertLoading ? (
+        <Marquee
+          modalInfo={modalInfo}
+          modal={AlertModal}
+          dataEnum={ALERT_SHOW_ENUM}
+          ref={this.marqueeRef}
+          alertObj={alertObj}
+          alertIds={alertIds}
+          {...params}
+        />
+      ) : (
+        <div className={styles.alertSpin}>
+          <Spin />
+        </div>
+      );
+    };
+    const { hasHomeButton, showWeatherIcon } = initGlobalData?.homeConfig || {};
     return (
       <div className={styles.centralizedControl_left_header}>
-        {this.renderContent()}
-        {!alertLoading ? (
-          <Marquee
-            modalInfo={modalInfo}
-            modal={AlertModal}
-            dataEnum={ALERT_SHOW_ENUM}
-            ref={this.marqueeRef}
-            alertObj={alertObj}
-            alertIds={alertIds}
-          />
-        ) : (
-          <div className={styles.alertSpin}>
-            <Spin />
-          </div>
-        )}
+        {this.renderContent(hasHomeButton)}
+        {innerComp({ hasHomeButton, showWeatherIcon })}
       </div>
     );
   };
@@ -439,4 +445,5 @@ class CentralizedControl extends TCentralizedControlBasePage {
 export default connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
   buttonPermissions: global?.configure?.buttonPermissions || [],
+  initGlobalData: global?.configure.initGlobalData || {},
 }))(CentralizedControl);

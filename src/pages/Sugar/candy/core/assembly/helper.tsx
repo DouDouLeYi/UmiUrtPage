@@ -453,7 +453,7 @@ export const primitivesLayout = {
         ],
         maxLength: 50,
         otherRules: {
-          isFileTempData: true,
+          isFileTempData: false, // 验证设备名称是否重复
         },
       },
       defaultValue: true,
