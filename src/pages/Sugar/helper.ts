@@ -20,7 +20,9 @@ export const EMIT_LABEL = {
 export interface IPageProps {
   history: History;
   response: any;
+  isControl?: boolean;
   globalData?: any;
+  onControlChange?: (params: any) => void;
   getData: (params: any) => void;
 }
 interface IPensDataProps {

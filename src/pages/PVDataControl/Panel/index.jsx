@@ -12,8 +12,10 @@ import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
 import { getColumnsFun } from '@/pages/PVDataControl/Panel/helper';
+import WiringCom from '@/pages/Sugar/WiringCom';
 
 const Panel = (props = {}) => {
+  const wiringRef = React.useRef(null);
   const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
   const [state, setState] = useTRState({
     data: [],
@@ -189,11 +191,19 @@ const Panel = (props = {}) => {
             }}
           />
         ) : null}
-        {menuCode === 'BoosterStationControl' ? <div>3</div> : null}
+        {menuCode === 'BoosterStationControl' ? (
+          <WiringCom
+            isControl={true}
+            ref={wiringRef}
+            onControlChange={onControlChange}
+            response={{}}
+            globalData={{ deptNum: '' }}
+          />
+        ) : null}
       </div>
     );
   };
-
+  const onControlChange = (eventData) => {};
   const renderCon = () => {
     if (state.errMsg?.length)
       return (

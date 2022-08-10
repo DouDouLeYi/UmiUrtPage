@@ -46,14 +46,10 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     };
   }, [props.config]);
 
-  const pensList = async (slide, propsType: string = '') => {
+  const onPenHandle = async (slide, propsType: string = '') => {
     const { config } = props;
-    const topology: any = config?.topology;
     if (propsType === 'single') {
-      topology.setValue({
-        id: boundData.id,
-        data: { ...boundData.data, defaultValue: slide.value },
-      });
+      config.onControlChange({ ...boundData, ...slide });
     }
   };
 
@@ -63,7 +59,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     switch (slide?.id) {
       case FLOAT_ID_ENUM.opening:
       case FLOAT_ID_ENUM.closing:
-        pensList(slide, 'single');
+        onPenHandle(slide, 'single').then();
         break;
       default:
         break;
