@@ -2,6 +2,10 @@ import { ImageRes } from '@/assets/img/PVDataControl';
 import OperaHistory from '@/pages/PVDataControl/SecondPage/OperaHistory';
 import Modal from '@/pages/PVDataControl/SecondPage/Modal';
 
+export const MENUCODE_ENUM = {
+  WindControl: '风机',
+  InverterControl: '逆变器',
+};
 export const PANEL_FOOTER_BTN_COM_ENUM = {
   Restoration: {
     code: 'Restoration',
@@ -87,7 +91,7 @@ export const menuCodeConfigModal = {
   InverterControl: {
     id: 'InverterControl',
     btnPrefix: 'Inverter',
-    rightTit: '风机列表',
+    rightTit: '逆变器列表',
     isFooterButton: true,
     filterSidebar: {
       isCheck: true, // 左侧筛选是否有复选框

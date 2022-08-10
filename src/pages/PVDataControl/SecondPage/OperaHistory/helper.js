@@ -1,9 +1,6 @@
 import styles from './index.less';
+import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
 
-const MENUCODE_ENUM = {
-  WindControl: '风机',
-  InverterControl: '逆变器',
-};
 export const getColumnsFun = (obj = {}) => {
   const { menuCode = '' } = obj;
   return [

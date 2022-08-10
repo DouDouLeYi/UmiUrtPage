@@ -136,6 +136,8 @@ const Panel = (props = {}) => {
     });
   };
 
+  const onControlChange = (eventData) => {};
+
   const renderHeader = () => {
     return (
       <div className={styles.panel_header}>
@@ -203,7 +205,6 @@ const Panel = (props = {}) => {
       </div>
     );
   };
-  const onControlChange = (eventData) => {};
   const renderCon = () => {
     if (state.errMsg?.length)
       return (

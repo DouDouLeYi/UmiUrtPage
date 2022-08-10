@@ -1,0 +1,20 @@
+// 设备类型下的树形信息
+import request from '#/utils/request';
+import { HttpCode } from '#/utils/contacts';
+import _ from 'lodash';
+import { onHandleData } from '@/services/pVStatisticsQuery';
+
+export async function getDeviceData(key) {
+  return new Promise(async (resolve) => {
+    let res = await request(`/asset-control/assetInfo/getDeptData/${key}`, {
+      method: 'POST',
+    });
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    let dataObj = {};
+    let canObj = {};
+    const array = onHandleData(res?.manageList?.[0]?.children ?? [], dataObj, canObj);
+    return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
+  });
+}

@@ -5,7 +5,7 @@ import { ErrorRender, LoadingRender } from '#/base/TMainBasePage';
 import FilterSidebar from '@/pages/PVDataControl/FilterSidebar';
 import Panel from '@/pages/PVDataControl/Panel';
 import { useStaticState, useTRState } from '#/utils/trHooks';
-import { getDeviceData } from '@/services/pVStatisticsQuery';
+import { getDeviceData } from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
 import { menuCodeConfigModal } from './helper';
 import { mqttCentre } from '#/utils/mqttCentre';

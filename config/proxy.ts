@@ -17,7 +17,8 @@ const DQ_PROXY_ARRAY = [
   '/bff-eam',
   '/eam-ledger',
   '/datainfo',
-  '/data-common'
+  '/data-common',
+  '/asset-control'
 ];
 
 const DQ_PROXY = function () {

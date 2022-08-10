@@ -106,6 +106,7 @@ const VariableTable = (props = {}) => {
               ...style,
               padding: '16px',
               background: rowIndex % 2 ? 'rgb(44, 49, 52)' : '#222629',
+              fontSize: '12px',
             },
             newClassName = classNames('virtual-table-cell', {
               'virtual-table-cell-last': columnIndex === mergedColumns.length - 1,
