@@ -343,6 +343,14 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       otherAttribute: { reviseSpan: true },
       defaultValue: true,
     },
+    {
+      type: 'datePicker',
+      label: '并网日期,',
+      id: 'tyrq',
+      span: 8,
+      otherAttribute: { reviseSpan: true },
+      defaultValue: true,
+    },
   ];
 };
 
@@ -428,6 +436,11 @@ export const attributeLayout = (list) => {
   ];
 };
 
+/**
+ * @description: 固定字段初始值
+ * @param {*} asset
+ * @return {*}
+ */
 export const onfixedData = (asset) => {
   return columnLayout().reduce((pre, acc) => {
     const value = asset?.[acc.id] ?? undefined;
@@ -452,6 +465,12 @@ export const onfixedData = (asset) => {
   }, {});
 };
 
+/**
+ * @description: 获取动态字段 初始值
+ * @param {*} assetPer
+ * @param {*} attList
+ * @return {*}
+ */
 export const onDynamicParameters = (assetPer, attList) => {
   return attList.reduce((pre, att) => {
     return { ...pre, ...onDynamicData(att, assetPer) };
@@ -467,7 +486,7 @@ const onDynamicData = (att, assetPer) => {
       };
     case 'DATE':
       return {
-        [att.attribute]: moment(value).isValid() ? moment(value) : value,
+        [att.attribute]: value ? (moment(value).isValid() ? moment(value) : value) : value,
       };
   }
 };

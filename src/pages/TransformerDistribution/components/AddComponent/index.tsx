@@ -81,7 +81,7 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
               {dataList.map((m) => {
                 return (
                   <Select.Option key={m.deptNum} value={m.deptNum}>
-                    {m.deptName}
+                    {`${m.deptName}（${m.deptNum}）`}
                   </Select.Option>
                 );
               })}

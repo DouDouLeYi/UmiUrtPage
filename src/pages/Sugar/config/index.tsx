@@ -9,7 +9,7 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { config, EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
@@ -30,11 +30,12 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
-import { HttpCode } from '#/utils/contacts';
-import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
-// import { history } from 'umi';
-// import { RemoteControlConfig } from './remoteControlConfig';
+import { onLedgerText, onSavePens } from '@/pages/Sugar/config/helper';
+import pLoading from '#/components/PLoading';
+// import { HttpCode } from '#/utils/contacts';
+import { getDvaApp } from 'umi';
+
+const buttonPermissions = getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions;
 
 // 设置部分
 export interface InitConfig {
@@ -353,7 +354,8 @@ export class UserConfig {
         // @ts-ignore
         (item) => item?.data?.relId === findAssetPen?.data?.rid,
       );
-      res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      res = await onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      pLoading.show('请求中...');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
           id: pen.id,
@@ -363,30 +365,12 @@ export class UserConfig {
           text: pen.text,
         });
       }
-      // console.log(window.location);
-      // console.log(history);
+      this.topology?.scale(1);
+      this?.topology?.centerView();
+      res = await onSavePens();
+      this?.topology?.fitView(true, 10);
+      pLoading.dismiss();
     }
-  };
-  onLedgerText = async (pens) => {
-    return new Promise(async (resolve) => {
-      let res: any = {};
-      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
-      res = await saveAssetNumsData(pens);
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      res = await newAddLedger(pens);
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      // 赋值前把 更新进度条（进度条data数据才完整）
-      res = onAssociatedLedger(_updateCircleData(res.pens));
-      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
-    });
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
