@@ -25,6 +25,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     config.globalStaticData = { ...(props?.globalData ?? {}) };
   }
   config.isMqtt = true;
+  config.isControl = props?.isControl ?? false;
   const [__, setForce] = useState(0);
   useImperativeHandle(ref, () => {
     return {
@@ -57,6 +58,9 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   useMemo(() => {
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
+    };
+    config.onControlChange = (event) => {
+      props.onControlChange && props.onControlChange(event);
     };
   }, [config]);
 
