@@ -9,7 +9,7 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { config, EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
@@ -25,6 +25,7 @@ import {
   UnitValue,
   Beeline,
   TagUnit,
+  DynamicRighk,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
@@ -32,7 +33,8 @@ import { clearCacheData } from './helper';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { HttpCode } from '#/utils/contacts';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
-import { history } from 'umi';
+// import { history } from 'umi';
+// import { RemoteControlConfig } from './remoteControlConfig';
 
 // 设置部分
 export interface InitConfig {
@@ -87,6 +89,7 @@ export class UserConfig {
   public currentScale: number = 1;
   public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
+  public globalStaticData: any = {}; //静态全局数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
   public currentId: string = 'main';
@@ -118,11 +121,13 @@ export class UserConfig {
   public pens: Pen[] = [];
   public cache: any = {};
   public bounding: any = {};
+  public boundData: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
   public onChangePart = () => {};
   public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
+  public onPreviewContextmenu = () => {}; // 预览右键
   public onClick = () => {};
   public scaleTimer: any = null;
   private addTimer: any = null;
@@ -254,6 +259,7 @@ export class UserConfig {
     this.cache = {};
     this.bounding = {};
     this.globalData = {};
+    this.globalStaticData = {};
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;
@@ -271,6 +277,7 @@ export class UserConfig {
     this.topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
     this.topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
     this.topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
+    this.topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),
@@ -294,6 +301,9 @@ export class UserConfig {
             }, 800);
             return;
           }
+          // @ts-ignore
+          const isDivision = this.topology?.data()?.division ?? true;
+          if (!isDivision) return;
           this.onChangeTopologyData(data?.pen?.id);
         }
         break;
@@ -312,7 +322,19 @@ export class UserConfig {
   };
   onPreviewHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
+      case 'enter':
+        this.boundData = data;
+        break;
+      case 'leave':
+        this.boundData = {};
+        break;
+      case 'contextmenu':
+        this.bounding = data;
+        this.onPreviewContextmenu();
+        break;
       case 'click':
+        this.boundData = {};
+        this.onClick();
         this.onLedger(data);
         break;
       default:
@@ -332,7 +354,6 @@ export class UserConfig {
         (item) => item?.data?.relId === findAssetPen?.data?.rid,
       );
       res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
-      console.log(res, 'res');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
           id: pen.id,

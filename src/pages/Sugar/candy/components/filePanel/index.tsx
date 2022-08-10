@@ -8,7 +8,7 @@ import { TypesettingList } from './helper';
 import ColorPicker from './components/colorpicker';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import { TabPan } from './penPanel';
-import type { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export interface IState {
   deptNum?: string | undefined;
@@ -43,7 +43,7 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
     { title: '结构', type: TAB_TYPE.STRUCT },
   ];
   // @ts-ignore
-  const { name } = topology.data() || {};
+  const { name, division } = topology.data() || {};
   return (
     <div className={styles.container}>
       <TabPan tabData={tabData} active={active} setActive={setActive} />
@@ -63,6 +63,20 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
               }}
             />
           </div>
+          {props.config.operationType === OPERATION_TYPE.DIAGRAM ? (
+            <div className={styles.cell}>
+              <label style={{ color: 'red', fontWeight: 'bold' }}>{`是否开启分图：`}</label>
+              <Switch
+                // @ts-ignore
+                checked={division ?? true}
+                onChange={(e: boolean) => {
+                  // @ts-ignore
+                  topology.store.data.division = e;
+                  setForce((v) => v + 1);
+                }}
+              />
+            </div>
+          ) : null}
           <div className={styles.cell}>
             <label>{`背景颜色：`}</label>
             <ColorPicker

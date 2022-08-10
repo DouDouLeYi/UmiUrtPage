@@ -96,7 +96,6 @@ export default [
         component: '@/pages/Sugar/candyPackage',
       },
       {
-
         path: '/TaskCalendar',
         component: '@/pages/TaskCalendar',
         title: '任务日历',

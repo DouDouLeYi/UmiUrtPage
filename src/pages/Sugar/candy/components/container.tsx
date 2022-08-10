@@ -10,6 +10,7 @@ import { containerDragResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import type { Options } from '@topology/core';
 import styles from './index.less';
 import RightClickFloat from './windowFloat/RightClickFloat';
+import PreviewFloat from './windowFloat/PreviewFloat';
 import type { PAGE_TYPE } from '@/pages/Sugar/helper';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { useSize, useThrottleFn } from 'ahooks';
@@ -79,6 +80,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
         />
       </div>
       <RightClickFloat config={config} />
+      <PreviewFloat config={config} />
     </React.Fragment>
   );
 }

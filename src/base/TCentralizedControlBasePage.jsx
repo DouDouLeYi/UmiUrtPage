@@ -171,7 +171,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
     );
   };
 
-  renderContent = () => {
+  renderContent = (hasHomeButton) => {
     let { deptOptionTabs, deptList, isChoice, optionPageInfo, selectDeptObj } = this.state;
     return Object.keys(selectDeptObj)?.length ? (
       <SwitchDept
@@ -185,6 +185,7 @@ class TCentralizedControlBasePage extends ControlMainBasePage {
         upDataPage={this.upDataPage.bind(this)}
         handleTabView={this.handleTabView.bind(this)}
         menuCode={this.props?.menuCode || ''}
+        hasHomeButton={hasHomeButton}
       />
     ) : null;
   };

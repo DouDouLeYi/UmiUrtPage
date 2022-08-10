@@ -6,6 +6,16 @@ import { HttpCode } from '#/utils/contacts';
  * @returns {Promise<void>}
  */
 
+export async function queryDeptDataPower() {
+  let res = await cacheRequest(`/power/deptConfig/list`, {
+    ttl: 900000,
+  });
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    return { ...res, dataList: res.list.filter((m) => m.zgLabel === '场站') };
+  }
+  return res;
+}
+
 export async function listTagType(params) {
   return new Promise(async (resolve) => {
     const res = await request('/common-monitor/tagType/listTagType', {
