@@ -84,6 +84,18 @@ function MulSelect(props: IProps) {
     );
   };
 
+  const _onDropdownVisibleChange = (visible: boolean) => {
+    if (visible && state.searchText) {
+      setState({ searchText: '' });
+    }
+  };
+
+  useUpdateEffect(() => {
+    if (state.searchText) {
+      filterArray.length > 0 && onChange && onChange(filterArray.map((n) => n[valueKey]));
+    }
+  }, [state.searchText]);
+
   return (
     <Select
       key={selectKey}
@@ -199,6 +211,7 @@ function MulSelect(props: IProps) {
       showSearch={false}
       value={all}
       data-all={value.length === options.length}
+      onDropdownVisibleChange={(open: boolean) => _onDropdownVisibleChange(open)}
       // tagRender={tagRender}
     />
   );
