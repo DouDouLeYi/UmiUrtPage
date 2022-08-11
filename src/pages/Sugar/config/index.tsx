@@ -341,7 +341,6 @@ export class UserConfig {
     }
   };
   onLedger = async (data) => {
-    console.log(data);
     const pen = data.pen;
     //@ts-ignore
     if (pen?.isLedger && pen?.data?.assetnum) {
