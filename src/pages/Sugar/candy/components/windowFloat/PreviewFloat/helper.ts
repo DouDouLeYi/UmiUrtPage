@@ -8,8 +8,8 @@ export interface FloatMenuProps {
 }
 
 export const FLOAT_ID_ENUM: any = {
-  opening: 'Opening',
-  closing: 'Closing',
+  opening: 'OPENING',
+  closing: 'CLOSING',
 };
 
 export const FLOAT_ENUM = [
