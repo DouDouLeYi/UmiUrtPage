@@ -78,9 +78,9 @@ function Container(props: PropsWithChildren<ContainerProps>) {
           className={styles.container_mark}
           {...containerDragResolve()}
         />
+        <PreviewFloat config={config} />
       </div>
       <RightClickFloat config={config} />
-      <PreviewFloat config={config} />
     </React.Fragment>
   );
 }
