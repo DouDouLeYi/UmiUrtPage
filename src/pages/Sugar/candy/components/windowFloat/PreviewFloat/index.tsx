@@ -16,6 +16,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
 
   useMemo(() => {
     props.config.onPreviewContextmenu = () => {
+      return false;
       const { config = { bounding: {}, e: {} } } = props;
       const clientHeight = infoRef?.current?.clientHeight || 396;
       if (config.bounding.e.y + clientHeight > config.bounding.bounding.height) {

@@ -209,8 +209,5 @@ export const onSavePens = async () => {
     };
     const res = await addOrUpdateDrawInfo(params);
     return resolve(res);
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    // message.error(res?.message ?? '请求失败');
-    // }
   });
 };

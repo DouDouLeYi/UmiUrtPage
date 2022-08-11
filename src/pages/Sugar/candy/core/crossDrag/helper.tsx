@@ -743,10 +743,10 @@ const circleItem = (pen: any) => {
     {
       id: circleId,
       isLedger: true,
-      x: pen.x + pen.width + 17,
-      y: pen.y + pen.height / 2 - 17,
-      width: 34,
-      height: 34,
+      x: pen.x + pen.width + 10,
+      y: pen.y + pen.height / 2 - 10,
+      width: 20,
+      height: 20,
       data: {
         ..._.omit(pen.data, ['isLedger', 'rid']),
         value: 0,
