@@ -58,6 +58,9 @@ export const onHandleData = (list, dataObj = {}, canObj = {}) => {
     if (m.assetnum) {
       canObj[m.assetnum] = true;
     }
+    if (!m?.children?.length && m.deptNum) {
+      canObj[m.deptNum] = true;
+    }
     nodes.push(obj.key);
     let arr = onHandleData1(m?.children ?? m?.assetlist ?? [], dataObj, obj.key, nodes, canObj);
     let nextIds = [];
@@ -108,6 +111,9 @@ const onHandleData1 = (list, dataObj, pId, node, canObj, child = []) => {
     }
     if (pId) {
       obj.pId = pId;
+    }
+    if (!m?.children?.length && m.deptNum) {
+      canObj[m.deptNum] = true;
     }
     child.push(obj.key);
     nodes.push(obj.key);

@@ -36,9 +36,24 @@
     box-sizing: border-box;
     overflow: auto;
     :global {
+      .ant-tree-treenode-switcher-close {
+        position: relative;
+      }
+      .ant-tree-node-content-wrapper-normal {
+        position: unset !important;
+      }
       .ant-tree-title,
       .ant-checkbox {
         font-size: 12px !important;
+      }
+      .ant-tree-title {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        > span {
+          width: 100%;
+          height: 100%;
+        }
       }
       .ant-tree-switcher-noop {
         width: 6px !important;

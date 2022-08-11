@@ -4,6 +4,7 @@ import { HttpCode } from '#/utils/contacts';
 import _ from 'lodash';
 import { onHandleData } from '@/services/pVStatisticsQuery';
 
+// 左侧场站
 export async function getDeviceData(key) {
   return new Promise(async (resolve) => {
     let res = await request(`/asset-control/assetInfo/getDeptData/${key}`, {
@@ -16,5 +17,13 @@ export async function getDeviceData(key) {
     let canObj = {};
     const array = onHandleData(res?.manageList?.[0]?.children ?? [], dataObj, canObj);
     return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
+  });
+}
+
+// 一次接线图
+export async function getInitializationData(params) {
+  return await request(`/asset-control/drawInfo/initializationData`, {
+    method: 'POST',
+    data: params,
   });
 }

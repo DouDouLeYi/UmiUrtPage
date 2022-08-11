@@ -3,76 +3,80 @@ import styles from './index.less';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import { PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
 import { ImageRes } from '@/assets/img/control';
-import { Button, Empty } from 'antd';
-import { LoadingRender } from '#/base/TMainBasePage';
-import { mqttCentre } from '#/utils/mqttCentre';
+import { Button, Empty, Spin } from 'antd';
 import { s12 } from '@topology/core';
-import { getTableData } from '@/services/pVStatisticsQuery';
+import { getInitializationData } from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
 import { getColumnsFun } from '@/pages/PVDataControl/Panel/helper';
 import WiringCom from '@/pages/Sugar/WiringCom';
+import { clearMqtt, clientMqtt } from '@/pages/helper';
+import { useSize } from 'ahooks';
 
 const Panel = (props = {}) => {
-  const wiringRef = React.useRef(null);
+  const wiringRef = React.useRef(null),
+    panelRef = React.useRef(null),
+    size = useSize(panelRef);
   const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
   const [state, setState] = useTRState({
     data: [],
+    wiringData: {},
     errMsg: '',
     loading: false,
     selectedRowKeys: [],
-    clientHeight: document.documentElement.clientHeight,
     checkAll: 0,
   });
   const staticState = useStaticState({
-    prefix: '',
+    prefix: 'PVDPanel',
     dataCount: 0,
-    resizeObserver: null,
     mqttTime: null,
+    mqttEnum: { mqttType: 'uuid', topic: s12(), key: state.topic || s12() },
   });
 
   const onHandleMqttData = () => {};
 
-  const onFetch = async () => {
-    // mqttCentre.unsubscribe(staticState.prefix);
-    // const params = {
-    //   deviceNum: [],
-    //   label: [],
-    //   topic: s12(),
-    // };
-    // mqttCentre.subscribe(staticState.prefix, params.topic, onHandleMqttData);
-    // const res = await getTableData(params);
-    // if (res?.statusCode === HttpCode.SUCCESS) {
-    //   staticState.dataCount = res?.count ?? 0;
-    //   if (staticState.dataCount === 0) {
-    //     mqttCentre.unsubscribe(staticState.prefix);
-    //   }
-    //   setState({
-    //     data: [],
-    //     loading: false,
-    //   });
-    // } else {
-    //   setState({
-    //     errMsg: res?.message ?? '获取数据失败',
-    //     loading: false,
-    //   });
-    //   mqttCentre.unsubscribe(staticState.prefix);
-    // }
+  const onWiringFetch = async () => {
+    const params = {
+      deptNum: Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] || '',
+      topic: staticState.mqttEnum.topic || s12(),
+      menuCode,
+    };
+    const res = await getInitializationData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      staticState.dataCount = res?.count ?? 0;
+      setState({
+        wiringData: res?.data || {},
+        loading: false,
+      });
+    } else {
+      setState({
+        errMsg: res?.message ?? '获取数据失败',
+        loading: false,
+      });
+    }
   };
 
-  const onResize = () => {
-    if (staticState.resizeTimer) {
-      clearTimeout(staticState.resizeTimer);
-      staticState.resizeTimer = null;
-    }
-    staticState.resizeTimer = setTimeout(() => {
+  const onFetch = async () => {
+    const params = {
+      deviceNum: [],
+      label: [],
+      topic: staticState.mqttEnum.topic || s12(),
+    };
+    const res = await getInitializationData(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      staticState.dataCount = res?.count ?? 0;
       setState({
-        clientHeight: document.documentElement.clientHeight,
+        data: res?.data || [],
+        loading: false,
+        errMsg: !res?.data?.length ? '暂无数据' : '',
       });
-      clearTimeout(staticState.resizeTimer);
-      staticState.resizeTimer = null;
-    }, 500);
+    } else {
+      setState({
+        errMsg: res?.message ?? '获取数据失败',
+        loading: false,
+      });
+    }
   };
 
   const mqttUpdateTime = () => {
@@ -85,24 +89,32 @@ const Panel = (props = {}) => {
     }, 1000 * 60 * 50);
   };
 
-  useEffect(() => {
-    const dom = document.querySelector('#PVDCpanel');
-    staticState.resizeObserver = new ResizeObserver(onResize);
-    staticState.resizeObserver.observe(dom);
-    return () => {
-      staticState.resizeObserver.unobserve(dom);
-      staticState.resizeObserver = null;
-    };
-  });
+  const clientMessage = (res = {}) => {};
+
+  const monitorMqttChange = () => {
+    clientMqtt({
+      list: [staticState.mqttEnum],
+      callBack: clientMessage,
+      prefix: staticState.prefix,
+    });
+  };
 
   useEffect(() => {
     mqttUpdateTime();
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
+      const topicKey = s12();
       setState({
         errMsg: '',
-        // loading: true, TODO
+        loading: true,
       });
-      onFetch();
+      staticState.mqttEnum.topic = topicKey;
+      staticState.mqttEnum.key = topicKey;
+      monitorMqttChange();
+      if (filterObj?.isFetch) {
+        onWiringFetch();
+      } else {
+        onFetch();
+      }
     } else {
       setState({
         errMsg: '暂无数据',
@@ -112,6 +124,7 @@ const Panel = (props = {}) => {
     return () => {
       clearInterval(staticState.mqttTime);
       staticState.mqttTime = null;
+      clearMqtt({ list: [staticState.mqttEnum], prefix: staticState.prefix });
     };
   }, [filterObj]);
 
@@ -170,7 +183,7 @@ const Panel = (props = {}) => {
       );
     }
     return (
-      <div className={styles.panel_data_table} id={'PVDCpanel'}>
+      <div className={styles.panel_data_table}>
         {isTable ? (
           <VariableTable
             columns={columns}
@@ -188,7 +201,7 @@ const Panel = (props = {}) => {
             }}
             onSelectChange={onSelectChange}
             scroll={{
-              y: state.clientHeight - 272,
+              y: (size?.height || document.documentElement?.clientHeight) - 212,
               x: 'max-content',
             }}
           />
@@ -198,14 +211,20 @@ const Panel = (props = {}) => {
             isControl={true}
             ref={wiringRef}
             onControlChange={onControlChange}
-            response={{}}
-            globalData={{ deptNum: '' }}
+            response={{
+              draw: state.wiringData?.linePageStyle || '{}',
+              data: state.wiringData?.wiringDiagramValues || [],
+            }}
+            globalData={{
+              deptNum: Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] || '',
+            }}
           />
         ) : null}
       </div>
     );
   };
   const renderCon = () => {
+    if (state.loading) return <Spin />;
     if (state.errMsg?.length)
       return (
         <div className={styles.panel_empty}>
@@ -231,7 +250,7 @@ const Panel = (props = {}) => {
                   <Button
                     key={c?.code}
                     type={'primary'}
-                    disabled={!!dis?.length} // TODO !dis?.length
+                    disabled={!!dis?.length || !state.selectedRowKeys?.length}
                     onClick={() => openAlertModal(c)}
                   >
                     {c?.title}
@@ -246,8 +265,6 @@ const Panel = (props = {}) => {
   };
 
   const renderContent = () => {
-    if (state.loading) return <LoadingRender />;
-
     return (
       <React.Fragment>
         {renderHeader()}
@@ -256,7 +273,11 @@ const Panel = (props = {}) => {
     );
   };
 
-  return <div className={styles.panel}>{renderContent()}</div>;
+  return (
+    <div className={styles.panel} ref={panelRef}>
+      {renderContent()}
+    </div>
+  );
 };
 
 export default Panel;

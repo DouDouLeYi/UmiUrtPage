@@ -9,6 +9,7 @@ export const MENUCODE_ENUM = {
 export const PANEL_FOOTER_BTN_COM_ENUM = {
   Restoration: {
     code: 'Restoration',
+    IssueCode: 'RESET',
     Com: Modal,
     backgroundC: 'rgba(22, 26, 29, 0.1)',
     isHeader: 0,
@@ -16,6 +17,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
   },
   Stop: {
     code: 'Stop',
+    IssueCode: 'STOP',
     Com: Modal,
     backgroundC: 'rgba(22, 26, 29, 0.1)',
     isHeader: 0,
@@ -23,6 +25,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
   },
   Start: {
     code: 'Start',
+    IssueCode: 'START',
     Com: Modal,
     backgroundC: 'rgba(22, 26, 29, 0.1)',
     isHeader: 0,
@@ -30,6 +33,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
   },
   Astrict: {
     code: 'Astrict',
+    IssueCode: 'LIMIT_POWER_RUN',
     Com: Modal,
     backgroundC: 'rgba(22, 26, 29, 0.1)',
     isHeader: 0,
@@ -60,7 +64,7 @@ export const menuCodeConfigModal = {
     },
     operaHistoryIcon: ImageRes.operaHistory2, // 操作历史icon
     data: {
-      title: '远程控制',
+      title: '风机控制',
       array: [
         {
           type: 'tree',
@@ -79,7 +83,7 @@ export const menuCodeConfigModal = {
         ...PANEL_FOOTER_BTN_COM_ENUM.Start,
       },
       {
-        title: '停止',
+        title: '停机',
         ...PANEL_FOOTER_BTN_COM_ENUM.Stop,
       },
       {
@@ -101,7 +105,7 @@ export const menuCodeConfigModal = {
       isLimitCheckCount: true, // 是否限制选择数量
     },
     data: {
-      title: '远程控制',
+      title: '逆变器控制',
       array: [
         {
           type: 'tree',
@@ -117,7 +121,7 @@ export const menuCodeConfigModal = {
         ...PANEL_FOOTER_BTN_COM_ENUM.Start,
       },
       {
-        title: '停止',
+        title: '停机',
         ...PANEL_FOOTER_BTN_COM_ENUM.Stop,
       },
     ],
@@ -136,7 +140,7 @@ export const menuCodeConfigModal = {
       isLimitCheckCount: true, // 是否限制选择数量
     },
     data: {
-      title: '远程控制',
+      title: '升压站控制',
       array: [
         {
           type: 'tree',

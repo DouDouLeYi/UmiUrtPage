@@ -2,8 +2,10 @@ import React from 'react';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/PVDataControl/index';
 import { PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
-import { Button } from 'antd';
+import { Button, Input } from 'antd';
 import hocModal from '@/components/ModalHoc';
+import { formModal } from '@/pages/PVDataControl/SecondPage/Modal/helper';
+import { useTRState } from '#/utils/trHooks';
 
 const comaaa = () => {
   return <div>1111</div>;
@@ -27,12 +29,15 @@ const ModalHeader = (props = {}) => {
 };
 
 const ModalFooter = (props = {}) => {
-  const { onOk, handleCancel } = props;
+  const { onOk, onSubmit, handleCancel, modalCode } = props;
   return (
     <div className={styles.modalfooter}>
       <Button onClick={() => handleCancel()}>取消</Button>
-      <Button type={'primary'} onClick={() => onOk()}>
+      <Button type={'primary'} htmlType="submit" onClick={() => onOk()}>
         确认
+      </Button>
+      <Button type={'primary'} htmlType="submit" onClick={() => onSubmit(modalCode)}>
+        提交
       </Button>
     </div>
   );
@@ -40,7 +45,13 @@ const ModalFooter = (props = {}) => {
 
 const ModalC = (props = {}) => {
   const { modalCode = '', menuCode = '', handleCancel } = props;
-  // console.log(props)
+  const [state, setState] = useTRState({
+    formObj: {
+      password: '',
+      placeholder: '',
+      status: '',
+    },
+  });
 
   // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Restoration.code ? 1 : null}
   // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Start.code ? 2 : null}
@@ -61,14 +72,50 @@ const ModalC = (props = {}) => {
     );
   };
 
+  const onSubmit = (type = '') => {
+    if (PANEL_FOOTER_BTN_COM_ENUM[type]) {
+      let newFormObj = _.cloneDeep(state.formObj);
+      if (!state.formObj.password) {
+        newFormObj.status = 'error';
+        newFormObj.placeholder = '请输入密码';
+      } else if (state.formObj.password !== '1111') {
+        // TODO
+        newFormObj.status = 'error';
+        newFormObj.password = '';
+        newFormObj.placeholder = '密码输入错误，请重新输入';
+      }
+      setState({
+        formObj: newFormObj,
+      });
+    }
+  };
+
+  // console.log(state.formObj)
   return (
     <div className={styles.modal}>
       <ModalHeader title={'用户信息确认'} {...props} />
       <div className={styles.modal_main}>
-        <div className={styles.modal_main_user}>1</div>
-        <div className={styles.modal_main_password}>2</div>
+        {formModal.defaultForm?.map((d) => {
+          return (
+            <div className={styles.modal_main_slide} key={d.name}>
+              <div className={styles.mms_label}>{d.label}</div>
+              {d?.type === 'text' ? <div className={styles.form_text}>1</div> : null}
+              {d?.type === 'input' ? (
+                <Input
+                  className={`${styles.from_input} ${
+                    state.formObj.status === 'error' ? styles.form_input_error : ''
+                  }`}
+                  type={d.name}
+                  placeholder={state.formObj.placeholder || d.placeholder}
+                  value={state.formObj.password}
+                  onChange={(e) => setState({ formObj: { password: e.target.value } })}
+                />
+              ) : null}
+            </div>
+          );
+        })}
       </div>
-      <ModalFooter onOk={onOk} {...props} />
+      <ModalFooter onOk={onOk} onSubmit={onSubmit} {...props} />
     </div>
   );
 };

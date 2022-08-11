@@ -21,13 +21,16 @@ export default function FilterSlider(props) {
     selectId: configData?.classifyList?.[0]?.deviceId ?? '',
   });
 
-  const setFilterObj = async (filterObj) => {
+  const setFilterObj = async (filterObj, isFetch = false) => {
+    const newFilterObj = {
+      ...state.filterObj,
+      ...filterObj,
+      isFetch,
+    };
     setState({
-      filterObj: {
-        ...state.filterObj,
-        ...filterObj,
-      },
+      filterObj: newFilterObj,
     });
+    if (isFetch) onChangeFilter(newFilterObj);
   };
 
   const onOk = useMemo(

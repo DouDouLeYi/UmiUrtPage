@@ -54,6 +54,51 @@ const PickerView = forwardRef((props, ref) => {
     });
   };
 
+  const childClick = (obj = {}, isFetch = false) => {
+    const { nData, checkFlag, treeSelect, origObj, cIds } = obj;
+    if (
+      isFetch &&
+      Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] === nData?.deptNum
+    ) {
+      return;
+    }
+    let hList = [...(nData.links ?? []), nData.key, ...cIds];
+    let checked = isFetch
+      ? _.uniq(hList.concat([nData?.deptNum || '']))
+      : checkFlag
+      ? _.filter(treeSelect, (m) => !hList.includes(m))
+      : _.uniq(treeSelect.concat(hList));
+    let assetNameObj = {},
+      deptNumList = [],
+      selectTagCheck = checked.filter((m) => canObj[m]);
+    selectTagCheck?.forEach((c) => {
+      const SELECT_POINT_KEYS = {
+        selectedPointKeys: props?.dataObj[c]?.label || '',
+        selectedKeys: c,
+      };
+      if (!deptNumList?.includes(dataObj[c]?.deptNum)) {
+        deptNumList.push(dataObj[c]?.deptNum);
+      }
+      assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
+    });
+    const classTagObj = {
+      [classTag]: {
+        [sourceTag]: {
+          ...origObj,
+          [selectTreeTag]: checked,
+          [selectTag]: selectTagCheck,
+          [`${selectTag}PointObj`]: assetNameObj,
+          [`${selectTag}DeptNumList`]: deptNumList,
+        },
+      },
+    };
+    Object.keys(cacheData?.equipment || {})?.forEach((k) => {
+      cacheData.equipment[k].list = [];
+    });
+    if (!props?.isLimitCheckCount) checkCountMessage(classTagObj, filterObj, sourceTag);
+    setFilterObj && setFilterObj(classTagObj, isFetch);
+  };
+
   useImperativeHandle(ref, () => {
     return {
       setSearchText,
@@ -142,7 +187,7 @@ const PickerView = forwardRef((props, ref) => {
             blockNode={true}
             height={!props?.isTreeHeightAuto ? 205 : ''}
             size={'small'}
-            selectable={!!props?.isLastCheck}
+            selectable={false}
             expandedKeys={state.expandedKeys}
             onExpand={onExpand}
             autoExpandParent={state.autoExpandParent}
@@ -153,6 +198,7 @@ const PickerView = forwardRef((props, ref) => {
               let nIds = _.difference(cIds, treeSelect);
               const checkFlag =
                 cIds.length === 0 ? treeSelect.includes(nData.key) : nIds.length === 0;
+              const obj = { nData, checkFlag, treeSelect, origObj, cIds };
               return (
                 <span>
                   {(!nData?.children?.length && !props?.isLastCheck) || props?.isCheck ? (
@@ -160,46 +206,30 @@ const PickerView = forwardRef((props, ref) => {
                       checked={checkFlag}
                       indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
                       style={{ marginRight: '10px' }}
-                      onClick={() => {
-                        let hList = [...(nData.links ?? []), nData.key, ...cIds];
-                        let checked = checkFlag
-                          ? _.filter(treeSelect, (m) => !hList.includes(m))
-                          : _.uniq(treeSelect.concat(hList));
-                        let assetNameObj = {},
-                          deptNumList = [],
-                          selectTagCheck = checked.filter((m) => canObj[m]);
-                        selectTagCheck?.forEach((c) => {
-                          const SELECT_POINT_KEYS = {
-                            selectedPointKeys: props?.dataObj[c]?.label || '',
-                            selectedKeys: c,
-                          };
-                          if (!deptNumList?.includes(dataObj[c]?.deptNum)) {
-                            deptNumList.push(dataObj[c]?.deptNum);
-                          }
-                          assetNameObj[SELECT_POINT_KEYS[selectTag]] =
-                            props?.dataObj[c]?.title || '';
-                        });
-                        const classTagObj = {
-                          [classTag]: {
-                            [sourceTag]: {
-                              ...origObj,
-                              [selectTreeTag]: checked,
-                              [selectTag]: selectTagCheck,
-                              [`${selectTag}PointObj`]: assetNameObj,
-                              [`${selectTag}DeptNumList`]: deptNumList,
-                            },
-                          },
-                        };
-                        Object.keys(cacheData?.equipment || {})?.forEach((k) => {
-                          cacheData.equipment[k].list = [];
-                        });
-                        if (!props?.isLimitCheckCount)
-                          checkCountMessage(classTagObj, filterObj, sourceTag);
-                        setFilterObj && setFilterObj(classTagObj);
+                      onClick={() => childClick(obj)}
+                    />
+                  ) : !nData?.children?.length ? (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '0',
+                        bottom: '4px',
+                        left: '0',
+                        right: '0',
+                        zIndex: 9,
+                        background:
+                          nData?.deptNum ===
+                          Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0]
+                            ? '#18a0fb'
+                            : '',
                       }}
+                      onClick={() => childClick(obj, true)}
                     />
                   ) : null}
-                  {`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}
+                  <span
+                    style={{ zIndex: 99, position: 'absolute' }}
+                    onClick={() => childClick(obj, true)}
+                  >{`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}</span>
                 </span>
               );
             }}

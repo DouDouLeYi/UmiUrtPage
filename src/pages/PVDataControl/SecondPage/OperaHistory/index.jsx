@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import { Empty, Table, Spin, DatePicker } from 'antd';
 import { getColumnsFun, TIME_ENUM } from '@/pages/PVDataControl/SecondPage/OperaHistory/helper';
@@ -7,38 +7,24 @@ import { HttpCode } from '#/utils/contacts';
 import { getDeviceData } from '@/services/pVStatisticsQuery';
 import { ImageRes } from '@/assets/img/control';
 import moment from 'moment';
+import { useSize } from 'ahooks';
 
 const { RangePicker } = DatePicker;
 const OperaHistory = (props = {}) => {
+  const OperaHRef = useRef(null),
+    size = useSize(OperaHRef);
   const staticState = useStaticState({
-    resizeTimer: null,
     pickerOpen: false,
     isPickerChange: false,
     pickerList: [],
-    resizeObserver: null,
   });
   const [state, setState] = useTRState({
     dataList: [],
-    clientHeight: document.documentElement.clientHeight,
     loading: true,
     contentLoading: false,
     errMsg: '',
     filterData: { startTime: moment().subtract(1, 'hours'), endTime: moment(), code: '1hours' },
   });
-
-  const onResize = () => {
-    if (staticState.resizeTimer) {
-      clearTimeout(staticState.resizeTimer);
-      staticState.resizeTimer = null;
-    }
-    staticState.resizeTimer = setTimeout(() => {
-      setState({
-        clientHeight: document.documentElement.clientHeight,
-      });
-      clearTimeout(staticState.resizeTimer);
-      staticState.resizeTimer = null;
-    }, 500);
-  };
 
   const onFetch = async () => {
     const params = {};
@@ -118,16 +104,6 @@ const OperaHistory = (props = {}) => {
   };
 
   useEffect(() => {
-    const dom = document.querySelector('#opera');
-    staticState.resizeObserver = new ResizeObserver(onResize);
-    staticState.resizeObserver.observe(dom);
-    return () => {
-      staticState.resizeObserver.unobserve(dom);
-      staticState.resizeObserver = null;
-    };
-  }, []);
-
-  useEffect(() => {
     onFetch();
   }, [state.filterData]);
 
@@ -179,7 +155,10 @@ const OperaHistory = (props = {}) => {
           className={styles.opera_content_table}
           columns={getColumnsFun({ menuCode: props?.menuCode ?? '' })}
           dataSource={state.dataList}
-          scroll={{ x: 'max-content', y: state.clientHeight - 385 }}
+          scroll={{
+            x: 'max-content',
+            y: (size?.height || document.documentElement?.clientHeight) - 265,
+          }}
           scrollToFirstRowOnChange={true}
           loading={state.contentLoading}
           pagination={{
@@ -194,7 +173,7 @@ const OperaHistory = (props = {}) => {
   };
 
   return (
-    <div className={styles.opera} id={'opera'}>
+    <div className={styles.opera} ref={OperaHRef}>
       {renderHeader()}
       {renderContent()}
     </div>

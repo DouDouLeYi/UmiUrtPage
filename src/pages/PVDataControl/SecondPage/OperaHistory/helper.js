@@ -9,6 +9,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'deptName',
       key: 'deptName',
       // width: 120,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -19,6 +20,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'assetName',
       key: 'assetName',
       // width: 120,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -29,6 +31,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'type',
       key: 'type',
       // width: 120,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -39,6 +42,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'p',
       key: 'p',
       // width: 180,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -49,6 +53,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'time',
       key: 'time',
       // width: 230,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -59,6 +64,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'xgl',
       key: 'xgl',
       // width: 230,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
@@ -69,6 +75,7 @@ export const getColumnsFun = (obj = {}) => {
       dataIndex: 'desc',
       key: 'desc',
       // width: 230,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return <span>{text || '-'}</span>;
