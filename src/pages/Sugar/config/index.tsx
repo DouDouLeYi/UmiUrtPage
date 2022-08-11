@@ -343,14 +343,14 @@ export class UserConfig {
   onLedger = async (data) => {
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
+    if (pen?.name !== 'processCircle' && pen?.data?.assetnum) {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
       clearCacheData();
-      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件
+      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
       const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
         // @ts-ignore
-        (item) => item?.data?.relId === findAssetPen?.data?.rid,
+        (item) => item?.data?.relId === pen?.data?.rid,
       );
       res = await onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
       pLoading.show('请求中...');

@@ -17,7 +17,6 @@ import {
   _getDeviceStatusPenlist,
   _getInformation,
   _getUnitValueList,
-  _onDragUnit,
   _onCircleItem,
   _getTagUnit,
 } from './helper';
@@ -27,6 +26,7 @@ import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import emitter from '#/utils/events';
+import { _onDragUnit } from '../config/index';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -513,25 +513,25 @@ const resolveUnitDrop = async (
   _dbclick: boolean = false,
 ) => {
   const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
-  const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
-  const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
+  // const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
+  // const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
   if (['DIAGRAM'].includes(config?.operationType)) {
     //@ts-ignore
     modalRender.show({
       // @ts-ignore
-      ..._onDragUnit(unitPens),
+      ..._onDragUnit(deepPens),
       // @ts-ignore
-      unitPens,
-      hidePens,
+      deepPens,
       x,
       y,
       callBackFn: unitCallBack,
     });
+    return;
   } else {
     // @ts-ignore
-    const res: ImodalData = await modalRender.show(_onDragUnit(unitPens));
+    const res: ImodalData = await modalRender.show(_onDragUnit(deepPens));
     if (res.index === 0) return;
-    const _dragUnitPens = unitPens.map((item, index) => {
+    const _dragUnitPens = deepPens.map((item, index) => {
       // @ts-ignore
       delete item.attributeList;
       return {
@@ -551,38 +551,40 @@ const resolveUnitDrop = async (
   }
 };
 const unitCallBack = async (props) => {
+  const {
+    data: { IOT_asocio, device_information },
+    model: { deepPens = [] },
+  } = props;
   const dragUnitPens =
-    props?.model?.unitPens?.map((item, index) => {
+    deepPens?.map((item) => {
       let _pen = deepClone(item);
       // @ts-ignore
       _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
-      return {
-        ..._pen,
-        isUnit: true,
-        activeTab: true,
-        data: {
-          ..._pen.data,
-          ...(props.data?.device_information?.[index] ?? {}),
-          ...(props.data?.IOT_asocio?.[index] ?? {}),
-        },
-      };
+      const findUnit = device_information.find((item: any) => item?.rid === _pen?.data?.rid);
+      const findUnitIndex = _.findIndex(
+        device_information,
+        (item: any) => item?.rid === _pen?.data?.rid,
+      );
+      if (findUnit) {
+        return {
+          ..._pen,
+          isUnit: true,
+          activeTab: true,
+          data: {
+            ..._pen.data,
+            ...(findUnit ?? {}),
+            ...(IOT_asocio?.[findUnitIndex] ?? {}),
+          },
+        };
+      } else {
+        return {
+          ..._pen,
+          activeTab: true,
+        };
+      }
     }) ?? [];
-  const _hidePens = (props?.model?.hidePens ?? []).map((item) => {
-    let _pen = deepClone(item);
-    // @ts-ignore
-    if (_pen?.isTekstkesto) {
-      _pen = _.omit(_pen, ['attributeList', 'markerText', 'staticParams']);
-      // @ts-ignore
-      _pen.activeTab = true;
-    }
-    return _pen;
-  });
-  const movePens = [...dragUnitPens, ..._hidePens];
   pLoading.show('请求中...');
-  const res: any = await onLedgerText(onPrefixIds(movePens));
-  // const res: any = await onPrefixIds(movePens);
-  // emitter.emit('onCancelModalRender');
-  // _onMovePens(res, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
   pLoading.dismiss();
   if (res?.statusCode === HttpCode.SUCCESS) {
     emitter.emit('onCancelModalRender');

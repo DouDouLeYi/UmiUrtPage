@@ -10,7 +10,7 @@ import { useClickAway } from 'ahooks';
 import FormComponents from '@/pages/Sugar/candy/formComponents';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
-import { _onDragUnit, _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import emitter from '#/utils/events';
@@ -18,6 +18,7 @@ import message from '#/components/Message';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import { tekstkestoLayout } from '@/pages/Sugar/candy/core/assembly/candy';
 import { tagUnitConfig } from '@/pages/Sugar/candy/core/config/index';
+import { _onDragUnit } from '@/pages/Sugar/candy/core/config/index';
 
 interface TrPen extends Pen {
   isUnit?: boolean;
