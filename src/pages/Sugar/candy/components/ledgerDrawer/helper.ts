@@ -2,8 +2,8 @@ import moment from 'moment';
 import _ from 'lodash';
 
 export const menuList = {
-  preview: ['EAM', '可视化设备台账', '查看设备'],
-  edit: ['EAM', '可视化设备台账', '查看设备', '编辑'],
+  preview: ['EAM', '可视化台账', '查看设备'],
+  edit: ['EAM', '可视化台账', '查看设备', '编辑'],
 };
 export const columnLayout = (props: Record<string, any> = {}) => {
   return [

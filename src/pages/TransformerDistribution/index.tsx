@@ -183,7 +183,7 @@ const TransformerDistribution = () => {
 
   return (
     <div className={styles.base}>
-      <h1 className={styles.title}>可视化设备台帐列表</h1>
+      <h1 className={styles.title}>可视化台账列表</h1>
       <div className={styles.header}>
         <Input.Search
           onChange={(e) => setSearch(e.target.value)}
