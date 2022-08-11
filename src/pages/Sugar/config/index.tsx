@@ -341,9 +341,10 @@ export class UserConfig {
     }
   };
   onLedger = async (data) => {
+    console.log(data);
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.name !== 'processCircle' && pen?.data?.assetnum) {
+    if (pen?.isLedger && pen?.data?.assetnum) {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
       clearCacheData();

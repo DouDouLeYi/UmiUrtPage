@@ -22,6 +22,10 @@ export let assetNumsCacheData = {};
 export const setAssetNumsData = (data) => {
   assetNumsCacheData = { ...assetNumsCacheData, ...data };
 };
+/**
+ * @description: 清空台账缓存
+ * @return {*}
+ */
 export const clearCacheData = () => {
   assetNumsCacheData = {};
 };
@@ -124,8 +128,8 @@ export const newAddLedger = async (pens) => {
       dataList: newLedger.map((item) => {
         return {
           description: item?.data?.deviceName ?? '', // 设备名称
-          udbelong: config.globalStaticData.deptNum ?? '', //场站编号
-          udbelong_desc: config.globalStaticData.deptName ?? '', //场站名称
+          udbelong: config?.globalStaticData?.deptNum ?? null, //场站编号
+          udbelong_desc: config?.globalStaticData?.deptName ?? null, //场站名称
           thirdclass: [item?.data?.deviceType ?? null], //分类编号
           thirdclass_desc: [item?.data?.deviceType_desc ?? null], //分类名称
         };

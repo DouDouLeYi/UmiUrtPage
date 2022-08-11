@@ -107,7 +107,7 @@ const drapunitTabs = (pens: any[] = []) => [
             emitId: 'drap-unit-18746',
             globalHide: true,
             reviseSpan: true, // span特殊处理
-            TRCanvas_highlight: true, // 是否开启切换画笔
+            TRCanvas_highlight: true, // 画笔高亮
           },
           otherTableAttribute: {
             hideOperationCol: true,

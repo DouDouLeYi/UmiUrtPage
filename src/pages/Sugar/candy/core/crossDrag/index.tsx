@@ -26,7 +26,7 @@ import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import emitter from '#/utils/events';
-import { _onDragUnit } from '../config/index';
+import { _onDragUnit, tekstkestoLayout } from '../config/index';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -462,22 +462,33 @@ const resolveCandyDrop = async (
     // @ts-ignore
     const { attributeList = [], initialValue = {}, staticParams = {}, span } = item?.data;
     let obj: any = {};
+    let res: any = null;
     if (attributeList.length > 0) {
       // @ts-ignore
-      const res: ImodalData = await modalRender.show({
+      res = await modalRender.show({
         column: attributeList,
         initialValue: initialValue,
         staticParams: staticParams,
         span,
-        otherParams: {
-          title: '文本框',
-          isTitleNode: true,
-        },
       });
-      if (res?.index === 0) return;
-      // @ts-ignore
-      obj = { ...(res?.data || {}) };
     }
+    if (item?.data?.activeTab) {
+      if (item?.data?.isTekstkesto) {
+        const pens = config.topology?.data()?.pens ?? [];
+        res = await modalRender.show({
+          column: tekstkestoLayout(pens),
+          initialValue: initialValue,
+          staticParams: staticParams,
+          otherParams: {
+            title: '文本框',
+            isTitleNode: true,
+          },
+        });
+      }
+    }
+    if (res?.index === 0) return;
+    // @ts-ignore
+    obj = { ...(res?.data || {}) };
     let text = item.data.text;
     if (item?.data?.isTekstkesto) {
       const leftText = obj?.device === 1 ? obj?.deviceName : obj?.linkedDevice;
@@ -487,7 +498,7 @@ const resolveCandyDrop = async (
     if (['UNIT'].includes(config?.operationType ?? '')) {
       Object.assign(obj, { sid: s8() });
     }
-    const trPen = deepClone({
+    let trPen = deepClone({
       ..._.omit(item.data),
       width: width * config.currentScale,
       height: height * config.currentScale,
@@ -500,6 +511,9 @@ const resolveCandyDrop = async (
       // @ts-ignore
       text: text,
     });
+    if (trPen?.activeTab) {
+      trPen = _.omit(trPen, ['attributeList', 'markerText', 'staticParams']);
+    }
     //@ts-ignore
     canvas?.addPen(trPen);
   }

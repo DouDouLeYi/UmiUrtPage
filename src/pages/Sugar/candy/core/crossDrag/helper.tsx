@@ -361,7 +361,7 @@ const circleItem = (pen: any) => {
     {
       id: circleId,
       isLedger: true,
-      x: pen.x + pen.width + 15,
+      x: pen.x + pen.width,
       y: pen.y + pen.height / 2 - 15,
       width: 30,
       height: 30,
