@@ -1,15 +1,175 @@
+import { ModalCon } from '@/pages/PVDataControl/SecondPage/Modal/index';
+
+/**
+ * type input 右侧Com
+ * label input 左侧名称
+ *
+ * name input 类型（number、password、text）
+ * dataKey input 数据key
+ * isInspect input 输入的数据是否需要检查
+ * showFormList 表单要展示的内容
+ * @type {{infoSuccess: [{name: string, label: string, type: string},{name: string, label: string, type: string}], infoSuccessInspect: [{dataKey: string, name: string, label: string, placeholder: string, type: string},{dataKey: string, name: string, label: string, placeholder: string, type: string, maxLength: number}], defaultForm: [{name: string, label: string, type: string},{name: string, label: string, placeholder: string, type: string}]}}
+ */
+const defaultFormList = [
+  {
+    type: 'text',
+    label: '用户名',
+    dataKey: 'username',
+  },
+  {
+    type: 'input',
+    name: 'password',
+    label: '密码',
+    placeholder: '请输入密码',
+    dataKey: 'password',
+    isInspect: true,
+    rulesInspectFun: (val = '', password = '') => {
+      if (!val) return { status: 0, msg: '请输入密码' };
+      if (val !== password) return { status: 0, msg: '密码输入错误，请重新输入' };
+      return { status: 1, msg: '请输入密码' };
+    },
+  },
+];
 export const formModal = {
-  defaultForm: [
+  Restoration: defaultFormList,
+  Stop: defaultFormList,
+  Start: defaultFormList,
+  Astrict: defaultFormList,
+  OPENING: defaultFormList,
+  CLOSING: defaultFormList,
+  infoSuccessInspect: [
     {
-      type: 'text',
-      label: '用户名',
-      name: 'username',
+      type: 'input',
+      name: 'number',
+      label: '限功率值',
+      placeholder: '请输入限功率值',
+      dataKey: 'xgl',
+      isInspect: true,
+      showFormList: ['Astrict'],
+      rulesInspectFun: (val = '') => {
+        if (!val) return { status: 0, msg: '请输入限功率值' };
+        return { status: 1, msg: '请输入限功率值' };
+      },
     },
     {
       type: 'input',
-      name: 'password',
-      label: '密码',
-      placeholder: '请输入密码',
+      name: 'text',
+      label: '调度编号',
+      placeholder: '请输入调度编号',
+      dataKey: 'ddbh',
+      isInspect: true,
+      showFormList: ['OPENING', 'CLOSING'],
+      rulesInspectFun: (val = '', defaultVal = '') => {
+        if (!val) return { status: 0, msg: '请输入调度编号' };
+        if (val !== defaultVal)
+          return { status: 0, msg: '输入的调度编号与选择的控制设备不一致。请重新输入' };
+        return { status: 1, msg: '请输入调度编号' };
+      },
+    },
+    {
+      type: 'input',
+      name: 'text',
+      label: '原因',
+      placeholder: '请输入原因',
+      dataKey: 'desc',
+      maxLength: 100,
     },
   ],
+  infoSuccess: [
+    {
+      type: 'text',
+      label: '限功率值',
+      showFormList: ['Astrict'],
+      dataKey: 'xgl',
+    },
+    {
+      type: 'text',
+      label: '调度编号',
+      showFormList: ['OPENING', 'CLOSING'],
+      dataKey: 'ddbh',
+    },
+    {
+      type: 'text',
+      label: '原因',
+      dataKey: 'desc',
+    },
+  ],
+};
+
+/**
+ * nextModalCode 下个要展示的modal
+ * submitFormData 表单需要做必填的项目
+ * @type {{Astrict: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean}, Restoration: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, Stop: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, Start: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, infoSuccess: {getComFun: (function(*)), code: string, title: string, isSubmitBtn: boolean}, infoSuccessInspect: {getComFun: (function(*)), code: string, nextModalCode: string, title: string, isSubmitBtn: boolean}}}
+ */
+export const alertModalContainer = {
+  Restoration: {
+    code: 'Restoration',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '复位',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  Stop: {
+    code: 'Stop',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '停机',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  Start: {
+    code: 'Start',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '启动',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  Astrict: {
+    code: 'Astrict',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '限功率运行',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password', 'xgl'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  CLOSING: {
+    code: 'CLOSING',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '合闸',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password', 'ddbh'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  OPENING: {
+    code: 'OPENING',
+    isSubmitBtn: true,
+    title: '用户信息确认',
+    name: '分闸',
+    nextModalCode: 'infoSuccessInspect',
+    submitFormData: ['password', 'ddbh'],
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+
+  infoSuccessInspect: {
+    code: 'infoSuccessInspect',
+    isSubmitBtn: true,
+    title: '信息确认检查',
+    nextModalCode: 'infoSuccess',
+    isShowTip: true,
+    getComFun: (props) => <ModalCon {...props} />,
+  },
+  infoSuccess: {
+    code: 'infoSuccess',
+    isSubmitBtn: false,
+    title: '信息确认',
+    isShowTip: true,
+    getComFun: (props) => <ModalCon {...props} />,
+  },
 };

@@ -34,8 +34,6 @@ const Panel = (props = {}) => {
     mqttEnum: { mqttType: 'uuid', topic: s12(), key: state.topic || s12() },
   });
 
-  const onHandleMqttData = () => {};
-
   const onWiringFetch = async () => {
     const params = {
       deptNum: Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] || '',
@@ -137,6 +135,7 @@ const Panel = (props = {}) => {
         isShowHeader: obj?.isHeader ?? 1,
         menuCode,
         modalCode: obj?.code ?? '',
+        selectData: state.selectedRowKeys,
       },
       obj?.Com,
     );
@@ -149,7 +148,20 @@ const Panel = (props = {}) => {
     });
   };
 
-  const onControlChange = (eventData) => {};
+  const onControlChange = (obj = {}) => {
+    const objEnum = PANEL_FOOTER_BTN_COM_ENUM[obj?.id] || {};
+    hocModal.show(
+      {
+        backgroundC: objEnum?.backgroundC ?? '',
+        backdropFilterC: objEnum?.backdropFilterC ?? '',
+        isShowHeader: objEnum?.isHeader ?? 1,
+        menuCode,
+        modalCode: objEnum?.code ?? '',
+        selectData: [obj?.data?.deviceNum || ''],
+      },
+      objEnum?.Com,
+    );
+  };
 
   const renderHeader = () => {
     return (
@@ -250,7 +262,7 @@ const Panel = (props = {}) => {
                   <Button
                     key={c?.code}
                     type={'primary'}
-                    disabled={!!dis?.length || !state.selectedRowKeys?.length}
+                    disabled={!dis?.length || !state.selectedRowKeys?.length}
                     onClick={() => openAlertModal(c)}
                   >
                     {c?.title}

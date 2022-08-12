@@ -5,6 +5,9 @@ import Modal from '@/pages/PVDataControl/SecondPage/Modal';
 export const MENUCODE_ENUM = {
   WindControl: '风机',
   InverterControl: '逆变器',
+  BoosterStationControl: '升压站',
+  OPENING: '分闸',
+  CLOSING: '合闸',
 };
 export const PANEL_FOOTER_BTN_COM_ENUM = {
   Restoration: {
@@ -34,6 +37,22 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
   Astrict: {
     code: 'Astrict',
     IssueCode: 'LIMIT_POWER_RUN',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  OPENING: {
+    code: 'OPENING',
+    IssueCode: 'OPENING',
+    Com: Modal,
+    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    isHeader: 0,
+    backdropFilterC: 'blur(0px)',
+  },
+  CLOSING: {
+    code: 'CLOSING',
+    IssueCode: 'CLOSING',
     Com: Modal,
     backgroundC: 'rgba(22, 26, 29, 0.1)',
     isHeader: 0,

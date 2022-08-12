@@ -2,7 +2,7 @@ import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
 const CODE_ENUM = {
   assetName: '名称',
   windSpeed: '风速(m/s)',
-  P: '实际功率(MW)',
+  P: '实际功率(KW)',
   status: '实际状态',
 };
 

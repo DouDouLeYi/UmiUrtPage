@@ -1,15 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/PVDataControl/index';
-import { PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
+import { MENUCODE_ENUM, PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
 import { Button, Input } from 'antd';
-import hocModal from '@/components/ModalHoc';
-import { formModal } from '@/pages/PVDataControl/SecondPage/Modal/helper';
+import { formModal, alertModalContainer } from '@/pages/PVDataControl/SecondPage/Modal/helper';
 import { useTRState } from '#/utils/trHooks';
-
-const comaaa = () => {
-  return <div>1111</div>;
-};
 
 const ModalHeader = (props = {}) => {
   const { title = '', handleCancel } = props;
@@ -29,93 +24,165 @@ const ModalHeader = (props = {}) => {
 };
 
 const ModalFooter = (props = {}) => {
-  const { onOk, onSubmit, handleCancel, modalCode } = props;
+  const { onOk, onSubmit, handleCancel, modalCode = '', parentModalCode = '' } = props;
   return (
     <div className={styles.modalfooter}>
       <Button onClick={() => handleCancel()}>取消</Button>
-      <Button type={'primary'} htmlType="submit" onClick={() => onOk()}>
-        确认
-      </Button>
-      <Button type={'primary'} htmlType="submit" onClick={() => onSubmit(modalCode)}>
-        提交
-      </Button>
+      {alertModalContainer[modalCode].isSubmitBtn ? (
+        <Button
+          type={'primary'}
+          htmlType="submit"
+          onClick={() => onSubmit(modalCode, parentModalCode)}
+        >
+          提交
+        </Button>
+      ) : (
+        <Button type={'primary'} htmlType="submit" onClick={() => onOk()}>
+          确认
+        </Button>
+      )}
+    </div>
+  );
+};
+
+// 用户信息确认
+export const ModalCon = (props = {}) => {
+  const {
+    userInfo = {},
+    formObj = {},
+    onChange,
+    modalCode = '',
+    menuCode = '',
+    defaultModalCode = '',
+    selectData = [],
+  } = props;
+
+  const renderForm = () => {
+    return formModal[modalCode]?.map((l) => {
+      if (l?.showFormList?.length && !l?.showFormList?.includes(defaultModalCode)) return null;
+      return (
+        <div className={styles.modal_main_slide} key={l.dataKey}>
+          <div className={styles.mms_label}>{l.label}</div>
+          {l?.type === 'text' ? (
+            <div className={styles.form_text}>
+              {formObj[l.dataKey] || userInfo[l.dataKey] || '-'}
+            </div>
+          ) : null}
+          {l?.type === 'input' ? (
+            <Input
+              type={l.name}
+              placeholder={formObj[`${l.dataKey}placeholder`] || l.placeholder}
+              value={formObj[l.dataKey]}
+              onChange={(e) => onChange({ [l.dataKey]: e.target.value })}
+              maxLength={l.maxLength || undefined}
+              className={`${styles.from_input} ${
+                formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
+              }`}
+            />
+          ) : null}
+        </div>
+      );
+    });
+  };
+
+  return (
+    <div className={styles.modal_main}>
+      {alertModalContainer[modalCode].isShowTip ? (
+        <div className={styles.modal_main_tips}>
+          本次共对<span>{selectData?.length}台</span>
+          {MENUCODE_ENUM[menuCode] || ''}进行
+          <span>{alertModalContainer[defaultModalCode]?.name || ''}</span>操作
+        </div>
+      ) : null}
+      {renderForm()}
     </div>
   );
 };
 
 const ModalC = (props = {}) => {
-  const { modalCode = '', menuCode = '', handleCancel } = props;
+  const { modalCode = '', menuCode = '', handleCancel, selectData = [] } = props;
   const [state, setState] = useTRState({
-    formObj: {
-      password: '',
-      placeholder: '',
-      status: '',
-    },
+    formObj: {},
+    userInfo: {},
+    modalCode,
+    parentModalCode: '',
   });
-
-  // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Restoration.code ? 1 : null}
-  // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Start.code ? 2 : null}
-  // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Stop.code ? 3 : null}
-  // {modalCode === PANEL_FOOTER_BTN_COM_ENUM.Astrict.code ? 4 : null}
 
   const onOk = () => {
     handleCancel();
-    hocModal.show(
-      {
-        backgroundC: 'rgba(22, 26, 29, 0.1)',
-        backdropFilterC: '',
-        isShowHeader: 0,
-        menuCode,
-        modalCode,
-      },
-      comaaa,
-    );
   };
 
-  const onSubmit = (type = '') => {
-    if (PANEL_FOOTER_BTN_COM_ENUM[type]) {
-      let newFormObj = _.cloneDeep(state.formObj);
-      if (!state.formObj.password) {
-        newFormObj.status = 'error';
-        newFormObj.placeholder = '请输入密码';
-      } else if (state.formObj.password !== '1111') {
-        // TODO
-        newFormObj.status = 'error';
-        newFormObj.password = '';
-        newFormObj.placeholder = '密码输入错误，请重新输入';
+  const onSubmit = (type = '', parentType = '') => {
+    if (alertModalContainer[type]) {
+      let newFormObj = _.cloneDeep(state.formObj),
+        newModalCode = state.modalCode,
+        newParentModalCode = state.parentModalCode;
+      const filterList = alertModalContainer[parentType]?.submitFormData?.length
+        ? formModal[type]?.filter((f) =>
+            alertModalContainer[parentType]?.submitFormData?.includes(f.dataKey),
+          )
+        : formModal[type];
+
+      filterList?.forEach((t) => {
+        if (t.type === 'input' && t.isInspect) {
+          const obj = t.rulesInspectFun(newFormObj[t.dataKey], state.userInfo[t.dataKey]);
+          newFormObj[`${t.dataKey}status`] = '';
+          newFormObj[`${t.dataKey}placeholder`] = t.placeholder;
+          if (!obj.status) {
+            newFormObj[`${t.dataKey}status`] = 'error';
+            newFormObj[`${t.dataKey}placeholder`] = obj.msg;
+            newFormObj[t.dataKey] = '';
+          } else {
+            newModalCode = alertModalContainer[type].nextModalCode;
+            newParentModalCode = type;
+          }
+        }
+      });
+      if (!filterList?.length) {
+        newModalCode = alertModalContainer[type].nextModalCode;
+        newParentModalCode = type;
       }
+
       setState({
         formObj: newFormObj,
+        modalCode: newModalCode,
+        parentModalCode: newParentModalCode,
       });
     }
   };
 
-  // console.log(state.formObj)
+  // 请求用户信息
+  const onFetch = async () => {};
+
+  const onChange = (obj = {}) => {
+    setState({
+      formObj: { ...state.formObj, ...obj },
+    });
+  };
+
+  useEffect(() => {
+    onFetch();
+  }, []);
+
   return (
     <div className={styles.modal}>
-      <ModalHeader title={'用户信息确认'} {...props} />
-      <div className={styles.modal_main}>
-        {formModal.defaultForm?.map((d) => {
-          return (
-            <div className={styles.modal_main_slide} key={d.name}>
-              <div className={styles.mms_label}>{d.label}</div>
-              {d?.type === 'text' ? <div className={styles.form_text}>1</div> : null}
-              {d?.type === 'input' ? (
-                <Input
-                  className={`${styles.from_input} ${
-                    state.formObj.status === 'error' ? styles.form_input_error : ''
-                  }`}
-                  type={d.name}
-                  placeholder={state.formObj.placeholder || d.placeholder}
-                  value={state.formObj.password}
-                  onChange={(e) => setState({ formObj: { password: e.target.value } })}
-                />
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
-      <ModalFooter onOk={onOk} onSubmit={onSubmit} {...props} />
+      <ModalHeader title={alertModalContainer[state.modalCode].title} {...props} />
+      {alertModalContainer[state.modalCode]?.getComFun({
+        ...state,
+        onChange,
+        modalCode: state.modalCode,
+        menuCode,
+        parentModalCode: state.parentModalCode,
+        defaultModalCode: modalCode,
+        selectData,
+      })}
+      <ModalFooter
+        onOk={onOk}
+        onSubmit={onSubmit}
+        {...props}
+        modalCode={state.modalCode}
+        parentModalCode={state.parentModalCode}
+      />
     </div>
   );
 };
