@@ -995,6 +995,7 @@ export default [
         stepId: [
           {
             defaultValue: '1',
+            multiplier: 1,
           },
         ],
         colSpacing: 1,
@@ -1135,6 +1136,25 @@ export default [
               type: 'input',
               otherAttribute: {
                 rules: [{ required: true, message: '单位必须' }],
+              },
+            },
+            {
+              name: '倍率',
+              label: '倍率',
+              code: 'multiplier',
+              id: 'multiplier',
+              type: 'input',
+              otherAttribute: {
+                rules: [
+                  {
+                    required: false,
+                    message: '请输入数字',
+                    pattern: new RegExp(
+                      /^-?([1-9]\d*\.\d*|0\.\d*[1-9]\d*|0?\.0+|0)|(\-|\+)?\d+(\.\d+)?$/,
+                      'g',
+                    ),
+                  },
+                ],
               },
             },
             {

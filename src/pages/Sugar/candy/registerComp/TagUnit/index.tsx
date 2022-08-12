@@ -1,6 +1,7 @@
 // @ts-nocheck
 import _ from 'lodash';
 import type { Pen } from '@topology/core';
+import { getFont, numberMultiplication } from '../helper';
 
 export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   const {
@@ -8,11 +9,22 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
     width = 180,
     x,
     y,
-    data: { borderLayout, value, unit, tagName_desc, justifyType, chooseLayout, staticText },
+    data: {
+      borderLayout,
+      value,
+      unit,
+      multiplier,
+      tagName_desc,
+      justifyType,
+      chooseLayout,
+      staticText,
+    },
   } = pen;
   const colonText = ' : ';
   const colonWidth = ctx.measureText(colonText).width;
   const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
+  const multiplierValue = numberMultiplication(value, multiplier) ?? value;
+
   // ------------------- 边框 ---------------------------
   ctx.save();
   switch (borderLayout) {
@@ -80,15 +92,19 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       switch (justifyType) {
         case 'center':
         case undefined:
-          ctx.fillText(value, x + width / 2 + colonWidth, y + height / 2);
+          ctx.fillText(multiplierValue, x + width / 2 + colonWidth, y + height / 2);
           break;
         case 'start':
-          ctx.fillText(value, x + ctx.measureText(tagName_text).width + colonWidth, y + height / 2);
+          ctx.fillText(
+            multiplierValue,
+            x + ctx.measureText(tagName_text).width + colonWidth,
+            y + height / 2,
+          );
           break;
         case 'space-between':
           ctx.fillText(
-            value,
-            x + width - ctx.measureText(unit).width - ctx.measureText(value).width - 1,
+            multiplierValue,
+            x + width - ctx.measureText(unit).width - ctx.measureText(multiplierValue).width - 1,
             y + height / 2,
           );
           break;
@@ -102,14 +118,18 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
         case undefined:
           ctx.fillText(
             unit,
-            x + width / 2 + colonWidth + ctx.measureText(value).width + 1,
+            x + width / 2 + colonWidth + ctx.measureText(multiplierValue).width + 1,
             y + height / 2,
           );
           break;
         case 'start':
           ctx.fillText(
             unit,
-            x + ctx.measureText(tagName_text).width + colonWidth + ctx.measureText(value).width + 1,
+            x +
+              ctx.measureText(tagName_text).width +
+              colonWidth +
+              ctx.measureText(multiplierValue).width +
+              1,
             y + height / 2,
           );
           break;
@@ -121,8 +141,8 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       break;
     case 'value_unit':
     case 'unit_value':
-      const valueText = chooseLayout === 'value_unit' ? value : unit;
-      const unitText = chooseLayout === 'value_unit' ? unit : value;
+      const valueText = chooseLayout === 'value_unit' ? multiplierValue : unit;
+      const unitText = chooseLayout === 'value_unit' ? unit : multiplierValue;
       // -------------- 数值 -------------
       ctx.save();
       commonSettings(ctx, pen, fontSize);
@@ -169,22 +189,4 @@ function commonSettings(ctx: CanvasRenderingContext2D, pen: Pen, fontSize) {
   });
   ctx.fillStyle = pen?.textColor ?? '#ffffff'; // 字体颜色
   ctx.textAlign = 'left';
-}
-
-function getFont({
-  fontStyle = 'normal',
-  textDecoration = 'normal',
-  fontWeight = 'normal',
-  fontSize = 15,
-  fontFamily = 'Microsoft',
-  lineHeight = 1, // TODO: lineHeight 默认值待测试
-}: {
-  fontStyle?: string;
-  textDecoration?: string;
-  fontWeight?: string;
-  fontSize?: number;
-  fontFamily?: string;
-  lineHeight?: number;
-} = {}) {
-  return `${fontStyle} ${textDecoration} ${fontWeight} ${fontSize}px/${lineHeight} ${fontFamily}`;
 }
