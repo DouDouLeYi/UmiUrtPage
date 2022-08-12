@@ -350,9 +350,11 @@ export class UserConfig {
       const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
       const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
         // @ts-ignore
-        (item) => item?.data?.relId === pen?.data?.rid,
+        (item) => item?.data?.relId === (pen?.data?.rid ?? findAssetPen?.data?.rid),
       );
-      res = await onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      res = await onLedgerText(
+        _.filter([pen, findAssetPen ?? {}, findTekstkesto ?? {}], (o) => !_.isEmpty(o)),
+      );
       pLoading.show('请求中...');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
