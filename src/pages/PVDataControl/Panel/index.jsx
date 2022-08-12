@@ -18,7 +18,13 @@ const Panel = (props = {}) => {
   const wiringRef = React.useRef(null),
     panelRef = React.useRef(null),
     size = useSize(panelRef);
-  const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
+  const {
+    configData = {},
+    filterObj = {},
+    buttonPermissions = [],
+    menuCode = '',
+    currentUser = {},
+  } = props;
   const [state, setState] = useTRState({
     data: [],
     dataObj: {},
@@ -150,6 +156,7 @@ const Panel = (props = {}) => {
         menuCode,
         modalCode: obj?.code ?? '',
         selectData: state.selectedRowKeys,
+        currentUser,
       },
       obj?.Com,
     );
@@ -172,6 +179,7 @@ const Panel = (props = {}) => {
         menuCode,
         modalCode: objEnum?.code ?? '',
         selectData: [obj?.data?.deviceNum || ''],
+        currentUser,
       },
       objEnum?.Com,
     );

@@ -11,7 +11,7 @@ import { menuCodeConfigModal } from './helper';
 import { mqttCentre } from '#/utils/mqttCentre';
 
 const PVDataControl = (props = {}) => {
-  const { menuCode = '', buttonPermissions = [] } = props;
+  const { menuCode = '', buttonPermissions = [], currentUser = {} } = props;
   const [state, setState] = useTRState({
     loading: true,
     errMsg: '',
@@ -82,6 +82,7 @@ const PVDataControl = (props = {}) => {
         filterObj={state.filterObj}
         configData={menuCodeConfigModal[menuCode] ?? {}}
         buttonPermissions={buttonPermissions}
+        currentUser={currentUser}
         menuCode={menuCode}
       />
     </div>
@@ -90,4 +91,5 @@ const PVDataControl = (props = {}) => {
 export default connect(({ global }) => ({
   menuCode: global?.configure?.menuCode,
   buttonPermissions: global?.configure?.buttonPermissions,
+  currentUser: global?.configure?.currentUser,
 }))(PVDataControl);

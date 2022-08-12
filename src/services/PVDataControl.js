@@ -34,3 +34,10 @@ export async function getWindInverterData(params) {
     data: params,
   });
 }
+//校验用户名密码是否正确
+export async function checkUserNamePasswd(params) {
+  return await request(`/user/user/checkUserNamePasswd`, {
+    method: 'POST',
+    data: params,
+  });
+}

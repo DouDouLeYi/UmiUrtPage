@@ -1,4 +1,6 @@
 import { ModalCon } from '@/pages/PVDataControl/SecondPage/Modal/index';
+import { checkUserNamePasswd } from '@/services/PVDataControl';
+import { HttpCode } from '#/utils/contacts';
 
 /**
  * type input 右侧Com
@@ -23,10 +25,15 @@ const defaultFormList = [
     placeholder: '请输入密码',
     dataKey: 'password',
     isInspect: true,
-    rulesInspectFun: (val = '', password = '') => {
-      if (!val) return { status: 0, msg: '请输入密码' };
-      if (val !== password) return { status: 0, msg: '密码输入错误，请重新输入' };
-      return { status: 1, msg: '请输入密码' };
+    rulesInspectFun: async (val = '') => {
+      if (!val) {
+        return { status: 0, msg: '请输入密码', code: 'password' };
+      }
+      let res = await checkUserNamePasswd({ passWord: val });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        return { status: 1, msg: '请输入密码', code: 'password' };
+      }
+      return { status: 0, msg: '密码输入错误，请重新输入', code: 'password' };
     },
   },
 ];
@@ -46,9 +53,11 @@ export const formModal = {
       dataKey: 'xgl',
       isInspect: true,
       showFormList: ['Astrict'],
-      rulesInspectFun: (val = '') => {
-        if (!val) return { status: 0, msg: '请输入限功率值' };
-        return { status: 1, msg: '请输入限功率值' };
+      rulesInspectFun: async (val = '') => {
+        if (!val) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
+        return new Promise((resolve) => {
+          resolve({ status: 1, msg: '请输入限功率值', code: 'xgl' });
+        });
       },
     },
     {
@@ -59,11 +68,17 @@ export const formModal = {
       dataKey: 'ddbh',
       isInspect: true,
       showFormList: ['OPENING', 'CLOSING'],
-      rulesInspectFun: (val = '', defaultVal = '') => {
-        if (!val) return { status: 0, msg: '请输入调度编号' };
-        if (val !== defaultVal)
-          return { status: 0, msg: '输入的调度编号与选择的控制设备不一致。请重新输入' };
-        return { status: 1, msg: '请输入调度编号' };
+      rulesInspectFun: async (val = '', defaultVal = '') => {
+        if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
+        return new Promise((resolve) => {
+          if (val !== defaultVal)
+            resolve({
+              status: 0,
+              msg: '输入的调度编号与选择的控制设备不一致。请重新输入',
+              code: 'ddbh',
+            });
+          resolve({ status: 1, msg: '请输入调度编号', code: 'ddbh' });
+        });
       },
     },
     {

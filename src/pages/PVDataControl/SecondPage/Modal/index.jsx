@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/PVDataControl/index';
-import { MENUCODE_ENUM, PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
+import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
 import { Button, Input } from 'antd';
 import { formModal, alertModalContainer } from '@/pages/PVDataControl/SecondPage/Modal/helper';
 import { useTRState } from '#/utils/trHooks';
@@ -100,9 +100,11 @@ export const ModalCon = (props = {}) => {
 };
 
 const ModalC = (props = {}) => {
-  const { modalCode = '', menuCode = '', handleCancel, selectData = [] } = props;
+  const { modalCode = '', menuCode = '', handleCancel, selectData = [], currentUser = {} } = props;
   const [state, setState] = useTRState({
-    formObj: {},
+    formObj: {
+      username: currentUser?.name || '',
+    },
     userInfo: {},
     modalCode,
     parentModalCode: '',
@@ -112,41 +114,60 @@ const ModalC = (props = {}) => {
     handleCancel();
   };
 
-  const onSubmit = (type = '', parentType = '') => {
+  const filterListForEach = async (filterList = [], type) => {
+    let newFormObj = _.cloneDeep(state.formObj),
+      newModalCode = state.modalCode,
+      newParentModalCode = state.parentModalCode,
+      fetchList = [];
+    filterList?.forEach((t) => {
+      if (t.type === 'input' && t.isInspect) {
+        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], state.userInfo[t.dataKey]));
+      }
+    });
+    const resAll = await Promise.all(fetchList),
+      successList = [];
+    resAll?.forEach((r) => {
+      if (r.status) successList.push(r.code);
+      filterList?.forEach((t) => {
+        if (t.dataKey === r.code) {
+          newFormObj[`${t.dataKey}status`] = '';
+          newFormObj[`${t.dataKey}placeholder`] = t.placeholder;
+          if (!r.status) {
+            newFormObj[`${t.dataKey}status`] = 'error';
+            newFormObj[`${t.dataKey}placeholder`] = r.msg;
+            newFormObj[t.dataKey] = '';
+          }
+        }
+      });
+    });
+    if (successList?.length === resAll?.length) {
+      newModalCode = alertModalContainer[type].nextModalCode;
+      newParentModalCode = type;
+    }
+    return {
+      newFormObj,
+      newModalCode,
+      newParentModalCode,
+    };
+  };
+
+  const onSubmit = async (type = '', parentType = '') => {
     if (alertModalContainer[type]) {
-      let newFormObj = _.cloneDeep(state.formObj),
-        newModalCode = state.modalCode,
-        newParentModalCode = state.parentModalCode;
+      let obj = {};
       const filterList = alertModalContainer[parentType]?.submitFormData?.length
         ? formModal[type]?.filter((f) =>
             alertModalContainer[parentType]?.submitFormData?.includes(f.dataKey),
           )
         : formModal[type];
-
-      filterList?.forEach((t) => {
-        if (t.type === 'input' && t.isInspect) {
-          const obj = t.rulesInspectFun(newFormObj[t.dataKey], state.userInfo[t.dataKey]);
-          newFormObj[`${t.dataKey}status`] = '';
-          newFormObj[`${t.dataKey}placeholder`] = t.placeholder;
-          if (!obj.status) {
-            newFormObj[`${t.dataKey}status`] = 'error';
-            newFormObj[`${t.dataKey}placeholder`] = obj.msg;
-            newFormObj[t.dataKey] = '';
-          } else {
-            newModalCode = alertModalContainer[type].nextModalCode;
-            newParentModalCode = type;
-          }
-        }
-      });
+      obj = await filterListForEach(filterList, type);
       if (!filterList?.length) {
-        newModalCode = alertModalContainer[type].nextModalCode;
-        newParentModalCode = type;
+        obj.newModalCode = alertModalContainer[type].nextModalCode;
+        obj.newParentModalCode = type;
       }
-
       setState({
-        formObj: newFormObj,
-        modalCode: newModalCode,
-        parentModalCode: newParentModalCode,
+        formObj: obj?.newFormObj || {},
+        modalCode: obj?.newModalCode || '',
+        parentModalCode: obj?.newParentModalCode || '',
       });
     }
   };
