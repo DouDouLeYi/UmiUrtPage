@@ -7,7 +7,7 @@ import { VariableSizeGrid as Grid } from 'react-window';
 import { useTRState } from '#/utils/trHooks';
 
 const VariableTable = (props = {}) => {
-  const { columns, scroll, onSelectChange, checkAll, dataSource, rowSelection } = props;
+  const { columns, scroll, onSelectChange, checkAll, dataSource } = props;
   const gridRef = useRef();
 
   const [state, setState] = useTRState({
@@ -54,8 +54,8 @@ const VariableTable = (props = {}) => {
 
   const checkChange = (obj = {}) => {
     let dataObj = _.cloneDeep(state.selectDataObj);
-    if (dataObj[obj?.key]) delete dataObj[obj?.key];
-    else dataObj[obj?.key] = { ...obj };
+    if (dataObj[obj?.assetNum]) delete dataObj[obj?.assetNum];
+    else dataObj[obj?.assetNum] = { ...obj };
     setState({
       selectDataObj: dataObj,
     });
@@ -69,7 +69,7 @@ const VariableTable = (props = {}) => {
     let obj = {};
     if (checkAll === 1) {
       dataSource?.forEach((d) => {
-        obj[d?.key] = { ...d };
+        obj[d?.assetNum] = { ...d };
       });
     }
     setState({
@@ -104,7 +104,7 @@ const VariableTable = (props = {}) => {
         {({ columnIndex, rowIndex, style }) => {
           const newStyle = {
               ...style,
-              padding: '16px',
+              padding: !columnIndex ? '13px 16px' : '16px',
               background: rowIndex % 2 ? 'rgb(44, 49, 52)' : '#222629',
               fontSize: '12px',
             },
@@ -114,7 +114,7 @@ const VariableTable = (props = {}) => {
           return columnIndex === 0 ? (
             <div className={newClassName} style={newStyle}>
               <Checkbox
-                checked={state.selectDataObj[rowIndex]}
+                checked={state.selectDataObj[rawData[rowIndex].assetNum]}
                 onChange={() => checkChange(rawData[rowIndex])}
               />
             </div>

@@ -5,7 +5,7 @@ import { PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Button, Empty, Spin } from 'antd';
 import { s12 } from '@topology/core';
-import { getInitializationData } from '@/services/PVDataControl';
+import { getInitializationData, getWindInverterData } from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
@@ -21,6 +21,7 @@ const Panel = (props = {}) => {
   const { configData = {}, filterObj = {}, buttonPermissions = [], menuCode = '' } = props;
   const [state, setState] = useTRState({
     data: [],
+    dataObj: {},
     wiringData: {},
     errMsg: '',
     loading: false,
@@ -29,7 +30,6 @@ const Panel = (props = {}) => {
   });
   const staticState = useStaticState({
     prefix: 'PVDPanel',
-    dataCount: 0,
     mqttTime: null,
     mqttEnum: { mqttType: 'uuid', topic: s12(), key: state.topic || s12() },
   });
@@ -42,7 +42,6 @@ const Panel = (props = {}) => {
     };
     const res = await getInitializationData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      staticState.dataCount = res?.count ?? 0;
       setState({
         wiringData: res?.data || {},
         loading: false,
@@ -56,16 +55,31 @@ const Panel = (props = {}) => {
   };
 
   const onFetch = async () => {
+    const selectDept = Object.values(filterObj?.deviceFilter || {})[0] || {};
     const params = {
-      deviceNum: [],
-      label: [],
+      deptNum: selectDept?.selectedKeysDeptNumList[0] || '',
+      assetNums: selectDept?.selectedKeys || [],
+      menuCode,
       topic: staticState.mqttEnum.topic || s12(),
     };
-    const res = await getInitializationData(params);
+    const res = await getWindInverterData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      staticState.dataCount = res?.count ?? 0;
+      let newData = [],
+        newDataObj = {};
+      res?.data?.forEach((d) => {
+        newData.push({
+          ...d,
+          key: d?.assetNum || '',
+          assetName:
+            Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeysPointObj[d?.assetNum] ||
+            '',
+        });
+        newDataObj[d?.assetNum] = { ...d };
+      });
+
       setState({
-        data: res?.data || [],
+        data: newData,
+        dataObj: newDataObj,
         loading: false,
         errMsg: !res?.data?.length ? '暂无数据' : '',
       });
@@ -143,7 +157,7 @@ const Panel = (props = {}) => {
 
   const onSelectChange = (obj = {}) => {
     setState({
-      selectedRowKeys: Object.keys(obj)?.map(Number),
+      selectedRowKeys: Object.keys(obj),
       checkAll: 2,
     });
   };
@@ -181,25 +195,16 @@ const Panel = (props = {}) => {
   const renderConContent = () => {
     const tableList = ['WindControl', 'InverterControl'],
       isTable = tableList?.includes(menuCode);
-    let columns = [],
-      data = [];
+    let columns = [];
     if (isTable) {
       columns = getColumnsFun(menuCode);
-      data = Array.from(
-        {
-          length: 10000,
-        },
-        (_, key) => ({
-          key,
-        }),
-      );
     }
     return (
       <div className={styles.panel_data_table}>
         {isTable ? (
           <VariableTable
             columns={columns}
-            dataSource={data}
+            dataSource={state.data}
             checkAll={state.checkAll}
             rowSelection={{
               fixed: true,

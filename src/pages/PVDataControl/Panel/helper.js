@@ -1,14 +1,14 @@
 import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
 const CODE_ENUM = {
   assetName: '名称',
-  windSpeed: '风速(m/s)',
+  wind_speed: '风速(m/s)',
   P: '实际功率(KW)',
-  status: '实际状态',
+  description: '实际状态',
 };
 
 const columnsModal = {
-  WindControl: ['assetName', 'windSpeed', 'P', 'status'],
-  InverterControl: ['assetName', 'P', 'status'],
+  WindControl: ['assetName', 'wind_speed', 'P', 'description'],
+  InverterControl: ['assetName', 'P', 'description'],
 };
 
 export const getColumnsFun = (code = '') => {

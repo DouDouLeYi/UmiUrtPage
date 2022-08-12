@@ -76,8 +76,8 @@ const PickerView = forwardRef((props, ref) => {
         selectedPointKeys: props?.dataObj[c]?.label || '',
         selectedKeys: c,
       };
-      if (!deptNumList?.includes(dataObj[c]?.deptNum)) {
-        deptNumList.push(dataObj[c]?.deptNum);
+      if (!deptNumList?.includes(dataObj[c]?.stationDeptNum)) {
+        deptNumList.push(dataObj[c]?.stationDeptNum);
       }
       assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
     });

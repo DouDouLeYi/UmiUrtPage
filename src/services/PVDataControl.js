@@ -27,3 +27,10 @@ export async function getInitializationData(params) {
     data: params,
   });
 }
+// 风机逆变器
+export async function getWindInverterData(params) {
+  return await request(`/asset-control/windOrInverter/windInverterData`, {
+    method: 'POST',
+    data: params,
+  });
+}
