@@ -35,11 +35,9 @@ function IndexPage(props: IPageProps) {
   }, []);
   // 禁用默认右键事件
   useEffect(() => {
-    document.oncontextmenu = () => false;
     window.addEventListener('beforeunload', _onBeforeunload);
     emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
-      document.oncontextmenu = () => true;
       window.removeEventListener('beforeunload', _onBeforeunload);
       emitter.removeListener('onChangeMnue', _onHandleResize);
     };
