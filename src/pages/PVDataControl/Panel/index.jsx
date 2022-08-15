@@ -192,6 +192,10 @@ const Panel = (props = {}) => {
   };
 
   useEffect(() => {
+    monitorMqttChange();
+  }, [state.data?.length]);
+
+  useEffect(() => {
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       mqttUpdateTime();
 
@@ -203,7 +207,6 @@ const Panel = (props = {}) => {
       setChoice(false);
       staticState.mqttEnum.topic = topicKey;
       staticState.mqttEnum.key = topicKey;
-      monitorMqttChange();
       monitorMqttConnect();
       if (filterObj?.isFetch) {
         onWiringFetch();
