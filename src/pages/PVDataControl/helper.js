@@ -2,6 +2,13 @@ import { ImageRes } from '@/assets/img/PVDataControl';
 import OperaHistory from '@/pages/PVDataControl/SecondPage/OperaHistory';
 import Modal from '@/pages/PVDataControl/SecondPage/Modal';
 
+export const MQTTCONFIG = {
+  dev: 'wss://mqtt-dev.gw-greenenergy.com:8083',
+  test: 'wss://mqtt-test.gw-greenenergy.com:8083',
+  pre: 'wss://mqtt-pre.gw-greenenergy.com:8083',
+  release: 'wss://mqtt.gw-greenenergy.com:8083',
+};
+
 export const MENUCODE_ENUM = {
   WindControl: '风机',
   InverterControl: '逆变器',

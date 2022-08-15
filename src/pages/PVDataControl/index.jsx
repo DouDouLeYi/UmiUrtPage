@@ -7,11 +7,12 @@ import Panel from '@/pages/PVDataControl/Panel';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import { getDeviceData } from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
-import { menuCodeConfigModal } from './helper';
+import { menuCodeConfigModal, MQTTCONFIG } from './helper';
 import { mqttCentre } from '#/utils/mqttCentre';
 
 const PVDataControl = (props = {}) => {
   const { menuCode = '', buttonPermissions = [], currentUser = {} } = props;
+  const { CLIENT_ENV } = process.env;
   const [state, setState] = useTRState({
     loading: true,
     errMsg: '',
@@ -65,7 +66,7 @@ const PVDataControl = (props = {}) => {
   };
 
   useEffect(() => {
-    mqttCentre.connect('mosquitto', 'Mosquitto.com', 'wss://aiot.gw-greenenergy.com:8083');
+    mqttCentre.connect('mosquitto', 'Mosquitto.com', MQTTCONFIG[CLIENT_ENV]);
     onInit();
     return () => {
       mqttCentre.end();
