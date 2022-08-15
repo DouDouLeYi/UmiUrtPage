@@ -115,7 +115,6 @@ export class UserConfig {
     activeColor: '',
     activeBackground: '',
     background: '#222629',
-    rule: false,
   };
   public pens: Pen[] = [];
   public cache: any = {};
