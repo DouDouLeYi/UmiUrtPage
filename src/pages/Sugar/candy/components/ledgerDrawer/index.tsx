@@ -59,7 +59,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   ).map((v) => v.menuCode);
   const isEdit = _.isEmpty(
     _.intersection(
-      ['StationMonitorAssetEdit', 'powerDistributionConfigAssetEdit'],
+      ['StationMonitorAssetEdit', 'powerDistributionConfigAssetEdit', 'KeShiHuaTaiZhangWebEdit'],
       buttonPermissions,
     ),
   );
