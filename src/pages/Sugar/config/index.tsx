@@ -507,7 +507,6 @@ export class UserConfig {
    */
   onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
-    if (id === this.currentId) return;
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -541,6 +540,7 @@ export class UserConfig {
           };
         }
       }
+      if (id === this.currentId) return;
       this.onPenTopologyData(id, initialState);
       this.onHeaderForceUpdate();
     }
