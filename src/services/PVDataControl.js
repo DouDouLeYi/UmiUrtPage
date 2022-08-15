@@ -19,7 +19,6 @@ export async function getDeviceData(key) {
     return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
   });
 }
-
 // 一次接线图
 export async function getInitializationData(params) {
   return await request(`/asset-control/drawInfo/initializationData`, {
@@ -34,10 +33,37 @@ export async function getWindInverterData(params) {
     data: params,
   });
 }
+// 操作历史
+export async function listRecords(params) {
+  return await request(`/asset-control/assetControlRecord/listRecords`, {
+    method: 'POST',
+    data: params,
+  });
+}
 //校验用户名密码是否正确
 export async function checkUserNamePasswd(params) {
   return await request(`/user/user/checkUserNamePasswd`, {
     method: 'POST',
     data: params,
+  });
+}
+//指令下发
+export async function assetCoctrol(params) {
+  return await request(`/asset-control/control/assetCoctrol`, {
+    method: 'POST',
+    data: params,
+  });
+}
+//升压站设备校验
+export async function boosterStationrVerify(params) {
+  return await request(`/asset-control/control/boosterStationrVerify`, {
+    method: 'POST',
+    data: params,
+  });
+}
+//续订
+export async function continueSubscription(topic = '') {
+  return await request(`/asset-control-push/connectPush/reConnect/${topic}`, {
+    method: 'GET',
   });
 }

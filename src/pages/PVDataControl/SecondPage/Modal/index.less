@@ -53,10 +53,25 @@
     color: #888e95;
     font-size: 14px;
   }
+  .from_input {
+    flex-grow: 1;
+    height: 40px;
+    :global {
+      .ant-input-number-input-wrap,
+      .ant-input-number-input {
+        height: 100%;
+      }
+    }
+  }
   .form_input_error {
     border-color: #fd4f43 !important;
     &::placeholder {
       color: #fd4f43 !important;
+    }
+    :global {
+      .ant-input-number-input-wrap .ant-input-number-input::placeholder {
+        color: #fd4f43 !important;
+      }
     }
   }
 }

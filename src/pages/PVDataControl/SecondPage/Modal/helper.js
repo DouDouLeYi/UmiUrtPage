@@ -1,5 +1,5 @@
 import { ModalCon } from '@/pages/PVDataControl/SecondPage/Modal/index';
-import { checkUserNamePasswd } from '@/services/PVDataControl';
+import { checkUserNamePasswd, boosterStationrVerify } from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
 
 /**
@@ -52,6 +52,9 @@ export const formModal = {
       placeholder: '请输入限功率值',
       dataKey: 'xgl',
       isInspect: true,
+      max: 10000,
+      min: 0,
+      precision: 2,
       showFormList: ['Astrict'],
       rulesInspectFun: async (val = '') => {
         if (!val) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
@@ -68,17 +71,20 @@ export const formModal = {
       dataKey: 'ddbh',
       isInspect: true,
       showFormList: ['OPENING', 'CLOSING'],
-      rulesInspectFun: async (val = '', defaultVal = '') => {
+      rulesInspectFun: async (val = '', obj = {}) => {
         if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
-        return new Promise((resolve) => {
-          if (val !== defaultVal)
-            resolve({
-              status: 0,
-              msg: '输入的调度编号与选择的控制设备不一致。请重新输入',
-              code: 'ddbh',
-            });
-          resolve({ status: 1, msg: '请输入调度编号', code: 'ddbh' });
+        let res = await boosterStationrVerify({
+          assetCode: val,
+          assetNum: obj?.data?.deviceId ?? '', // TODO
         });
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          return { status: 1, msg: '请输入调度编号', code: 'ddbh' };
+        }
+        return {
+          status: 0,
+          msg: '输入的调度编号与选择的控制设备不一致。请重新输入',
+          code: 'ddbh',
+        };
       },
     },
     {

@@ -20,6 +20,7 @@ const PVDataControl = (props = {}) => {
     deviceList: [],
     deviceCanObj: {},
     deviceNumber: 0,
+    isChoice: true,
   });
   const staticData = useStaticState({
     initFilterData: {
@@ -27,6 +28,7 @@ const PVDataControl = (props = {}) => {
         deviceFilter: {},
       },
     },
+    filterObj: {},
   });
 
   const onInit = async () => {
@@ -49,8 +51,16 @@ const PVDataControl = (props = {}) => {
   };
 
   const onChangeFilter = (obj = {}) => {
+    if (_.isEqual(obj, staticData.filterObj)) return;
     setState({
       filterObj: _.cloneDeep(obj),
+    });
+    staticData.filterObj = _.cloneDeep(obj);
+  };
+
+  const setChoice = (bool) => {
+    setState({
+      isChoice: bool,
     });
   };
 
@@ -76,6 +86,7 @@ const PVDataControl = (props = {}) => {
         deviceList={state.deviceList}
         deviceCanObj={state.deviceCanObj}
         onChangeFilter={onChangeFilter}
+        isChoice={state.isChoice}
         {...(menuCodeConfigModal[menuCode]?.filterSidebar ?? {})}
       />
       <Panel
@@ -84,6 +95,8 @@ const PVDataControl = (props = {}) => {
         buttonPermissions={buttonPermissions}
         currentUser={currentUser}
         menuCode={menuCode}
+        setChoice={setChoice}
+        deptList={Object.values(state.deviceObj)?.filter((d) => d.deptType === 'C1')}
       />
     </div>
   );

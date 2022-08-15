@@ -5,7 +5,11 @@ import { PANEL_FOOTER_BTN_COM_ENUM } from '@/pages/PVDataControl/helper';
 import { ImageRes } from '@/assets/img/control';
 import { Button, Empty, Spin } from 'antd';
 import { s12 } from '@topology/core';
-import { getInitializationData, getWindInverterData } from '@/services/PVDataControl';
+import {
+  continueSubscription,
+  getInitializationData,
+  getWindInverterData,
+} from '@/services/PVDataControl';
 import { HttpCode } from '#/utils/contacts';
 import hocModal from '@/components/ModalHoc';
 import VariableTable from '@/pages/PVDataControl/components/VariableTable';
@@ -13,6 +17,7 @@ import { getColumnsFun } from '@/pages/PVDataControl/Panel/helper';
 import WiringCom from '@/pages/Sugar/WiringCom';
 import { clearMqtt, clientMqtt } from '@/pages/helper';
 import { useSize } from 'ahooks';
+import { mqttCentre } from '#/utils/mqttCentre';
 
 const Panel = (props = {}) => {
   const wiringRef = React.useRef(null),
@@ -24,6 +29,8 @@ const Panel = (props = {}) => {
     buttonPermissions = [],
     menuCode = '',
     currentUser = {},
+    deptList = [],
+    setChoice,
   } = props;
   const [state, setState] = useTRState({
     data: [],
@@ -47,6 +54,7 @@ const Panel = (props = {}) => {
       menuCode,
     };
     const res = await getInitializationData(params);
+    setChoice(true);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({
         wiringData: res?.data || {},
@@ -69,18 +77,20 @@ const Panel = (props = {}) => {
       topic: staticState.mqttEnum.topic || s12(),
     };
     const res = await getWindInverterData(params);
+    setChoice(true);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let newData = [],
         newDataObj = {};
       res?.data?.forEach((d) => {
-        newData.push({
+        const slideObj = {
           ...d,
           key: d?.assetNum || '',
           assetName:
             Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeysPointObj[d?.assetNum] ||
             '',
-        });
-        newDataObj[d?.assetNum] = { ...d };
+        };
+        newData.push(slideObj);
+        newDataObj[d?.assetNum] = slideObj;
       });
 
       setState({
@@ -103,11 +113,24 @@ const Panel = (props = {}) => {
       staticState.mqttTime = null;
     }
     staticState.mqttTime = setInterval(() => {
-      // TODO 续订
+      let res = continueSubscription(staticState.mqttEnum.topic || s12());
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        mqttUpdateTime();
+      }
     }, 1000 * 60 * 50);
   };
 
-  const clientMessage = (res = {}) => {};
+  const clientMessage = (res = {}) => {
+    let newDataObj = _.cloneDeep(state.dataObj);
+    res?.forEach((d) => {
+      newDataObj[d?.assetNum][d?.label] = d?.value ?? '';
+      newDataObj[d?.assetNum].description = d?.description ?? '';
+    });
+
+    setState({
+      dataObj: { ...newDataObj },
+    });
+  };
 
   const monitorMqttChange = () => {
     clientMqtt({
@@ -117,17 +140,71 @@ const Panel = (props = {}) => {
     });
   };
 
+  const monitorMqttConnect = () => {
+    mqttCentre.subscribeReconnect(`${staticState.prefix}Reconnect`, async () => {
+      setChoice(false);
+      if (filterObj?.isFetch) {
+        const params = {
+          deptNum: Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] || '',
+          topic: staticState.mqttEnum.topic || s12(),
+          menuCode,
+        };
+        const res = await getInitializationData(params);
+        setChoice(true);
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          setState({
+            wiringData: res?.data || {},
+            loading: false,
+          });
+        }
+      } else {
+        const selectDept = Object.values(filterObj?.deviceFilter || {})[0] || {};
+        const params = {
+          deptNum: selectDept?.selectedKeysDeptNumList[0] || '',
+          assetNums: selectDept?.selectedKeys || [],
+          menuCode,
+          topic: staticState.mqttEnum.topic || s12(),
+        };
+        const res = await getWindInverterData(params);
+        setChoice(true);
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          let newData = [],
+            newDataObj = {};
+          res?.data?.forEach((d) => {
+            newData.push({
+              ...d,
+              key: d?.assetNum || '',
+              assetName:
+                Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeysPointObj[
+                  d?.assetNum
+                ] || '',
+            });
+            newDataObj[d?.assetNum] = { ...d };
+          });
+
+          setState({
+            data: newData,
+            dataObj: newDataObj,
+          });
+        }
+      }
+    });
+  };
+
   useEffect(() => {
-    mqttUpdateTime();
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
+      mqttUpdateTime();
+
       const topicKey = s12();
       setState({
         errMsg: '',
         loading: true,
       });
+      setChoice(false);
       staticState.mqttEnum.topic = topicKey;
       staticState.mqttEnum.key = topicKey;
       monitorMqttChange();
+      monitorMqttConnect();
       if (filterObj?.isFetch) {
         onWiringFetch();
       } else {
@@ -143,11 +220,16 @@ const Panel = (props = {}) => {
       clearInterval(staticState.mqttTime);
       staticState.mqttTime = null;
       clearMqtt({ list: [staticState.mqttEnum], prefix: staticState.prefix });
+      mqttCentre.unsubscribeReconnect(`${staticState.prefix}Reconnect`);
     };
   }, [filterObj]);
 
   const openAlertModal = (obj = {}) => {
     if (!obj?.Com) return;
+    let deptNumList = [];
+    deptList?.forEach((d) => {
+      if (!deptNumList.includes(d?.deptNum)) deptNumList.push(d?.deptNum || '');
+    });
     hocModal.show(
       {
         backgroundC: obj?.backgroundC ?? '',
@@ -155,7 +237,9 @@ const Panel = (props = {}) => {
         isShowHeader: obj?.isHeader ?? 1,
         menuCode,
         modalCode: obj?.code ?? '',
+        apiCode: obj?.IssueCode ?? '',
         selectData: state.selectedRowKeys,
+        deptNumList,
         currentUser,
       },
       obj?.Com,
@@ -171,6 +255,10 @@ const Panel = (props = {}) => {
 
   const onControlChange = (obj = {}) => {
     const objEnum = PANEL_FOOTER_BTN_COM_ENUM[obj?.id] || {};
+    let deptNumList = [];
+    deptList?.forEach((d) => {
+      if (!deptNumList.includes(d?.deptNum)) deptNumList.push(d?.deptNum || '');
+    });
     hocModal.show(
       {
         backgroundC: objEnum?.backgroundC ?? '',
@@ -178,8 +266,11 @@ const Panel = (props = {}) => {
         isShowHeader: objEnum?.isHeader ?? 1,
         menuCode,
         modalCode: objEnum?.code ?? '',
+        apiCode: obj?.IssueCode ?? '',
         selectData: [obj?.data?.deviceNum || ''],
         currentUser,
+        deptNumList,
+        boosterBody: obj || {},
       },
       objEnum?.Com,
     );
@@ -212,7 +303,7 @@ const Panel = (props = {}) => {
         {isTable ? (
           <VariableTable
             columns={columns}
-            dataSource={state.data}
+            dataSource={Object.values(state.dataObj)}
             checkAll={state.checkAll}
             rowSelection={{
               fixed: true,
@@ -269,7 +360,7 @@ const Panel = (props = {}) => {
             <div className={styles.pdf_btn}>
               {configData?.buttonRightList?.map((c) => {
                 const dis = buttonPermissions?.filter(
-                  (b) => b?.menuCode?.split(configData?.btnPrefix)[0] === c?.code,
+                  (b) => b?.menuCode?.split(configData?.btnPrefix)[1] === c?.code,
                 );
                 return (
                   <Button

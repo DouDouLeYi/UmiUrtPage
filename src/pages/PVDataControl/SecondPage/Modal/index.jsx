@@ -2,9 +2,11 @@ import React, { useEffect } from 'react';
 import styles from './index.less';
 import { ImageRes } from '@/assets/img/PVDataControl/index';
 import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
-import { Button, Input } from 'antd';
+import { Button, Input, InputNumber, message } from 'antd';
 import { formModal, alertModalContainer } from '@/pages/PVDataControl/SecondPage/Modal/helper';
 import { useTRState } from '#/utils/trHooks';
+import { assetCoctrol } from '@/services/PVDataControl';
+import { HttpCode } from '#/utils/contacts';
 
 const ModalHeader = (props = {}) => {
   const { title = '', handleCancel } = props;
@@ -69,16 +71,36 @@ export const ModalCon = (props = {}) => {
             </div>
           ) : null}
           {l?.type === 'input' ? (
-            <Input
-              type={l.name}
-              placeholder={formObj[`${l.dataKey}placeholder`] || l.placeholder}
-              value={formObj[l.dataKey]}
-              onChange={(e) => onChange({ [l.dataKey]: e.target.value })}
-              maxLength={l.maxLength || undefined}
-              className={`${styles.from_input} ${
-                formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
-              }`}
-            />
+            l.name === 'number' ? (
+              <InputNumber
+                placeholder={formObj[`${l.dataKey}placeholder`] || l.placeholder}
+                value={formObj[l.dataKey]}
+                onChange={(e) => {
+                  if (e < 0) {
+                    onChange({ [l.dataKey]: 0 });
+                    return;
+                  }
+                  onChange({ [l.dataKey]: e });
+                }}
+                precision={l.precision || ''}
+                max={l.max || ''}
+                min={l.min || ''}
+                className={`${styles.from_input} ${
+                  formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
+                }`}
+              />
+            ) : (
+              <Input
+                type={l.name}
+                placeholder={formObj[`${l.dataKey}placeholder`] || l.placeholder}
+                value={formObj[l.dataKey]}
+                onChange={(e) => onChange({ [l.dataKey]: e.target.value })}
+                maxLength={l.maxLength || undefined}
+                className={`${styles.from_input} ${
+                  formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
+                }`}
+              />
+            )
           ) : null}
         </div>
       );
@@ -110,8 +132,23 @@ const ModalC = (props = {}) => {
     parentModalCode: '',
   });
 
-  const onOk = () => {
-    handleCancel();
+  const onOk = async () => {
+    let params = {
+      // TODO
+      assetNums: props.boosterBody?.data?.deviceId
+        ? [props.boosterBody?.data?.deviceId]
+        : props.selectData || [],
+      code: props.apiCode || '',
+      reason: state.formObj?.desc || '',
+      value: state.formObj?.xgl || 0,
+    };
+    let res = await assetCoctrol(params);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      handleCancel();
+      message.warning('操作指令完成下发，请观察确认控制设备指令是否生效');
+    } else {
+      message.warning(res?.message || '指令下发失败');
+    }
   };
 
   const filterListForEach = async (filterList = [], type) => {
@@ -121,7 +158,7 @@ const ModalC = (props = {}) => {
       fetchList = [];
     filterList?.forEach((t) => {
       if (t.type === 'input' && t.isInspect) {
-        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], state.userInfo[t.dataKey]));
+        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], { ...(props.boosterBody || {}) }));
       }
     });
     const resAll = await Promise.all(fetchList),
@@ -172,18 +209,11 @@ const ModalC = (props = {}) => {
     }
   };
 
-  // 请求用户信息
-  const onFetch = async () => {};
-
   const onChange = (obj = {}) => {
     setState({
       formObj: { ...state.formObj, ...obj },
     });
   };
-
-  useEffect(() => {
-    onFetch();
-  }, []);
 
   return (
     <div className={styles.modal}>

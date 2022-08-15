@@ -13,6 +13,7 @@ export default function FilterSlider(props) {
     onChangeFilter,
     initFilterData,
     isFooter = false,
+    isChoice,
   } = props;
   const TreePickerRef = React.useRef(null);
   const [state, setState] = useTRState({
@@ -27,6 +28,7 @@ export default function FilterSlider(props) {
       ...filterObj,
       isFetch,
     };
+    if (!isChoice) return;
     setState({
       filterObj: newFilterObj,
     });

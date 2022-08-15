@@ -4,7 +4,7 @@ import { Empty, Table, Spin, DatePicker } from 'antd';
 import { getColumnsFun, TIME_ENUM } from '@/pages/PVDataControl/SecondPage/OperaHistory/helper';
 import { useStaticState, useTRState } from '#/utils/trHooks';
 import { HttpCode } from '#/utils/contacts';
-import { getDeviceData } from '@/services/pVStatisticsQuery';
+import { listRecords } from '@/services/PVDataControl';
 import { ImageRes } from '@/assets/img/control';
 import moment from 'moment';
 import { useSize } from 'ahooks';
@@ -24,37 +24,24 @@ const OperaHistory = (props = {}) => {
     contentLoading: false,
     errMsg: '',
     filterData: { startTime: moment().subtract(1, 'hours'), endTime: moment(), code: '1hours' },
+    currentPage: 1,
+    size: 20,
   });
 
-  const onFetch = async () => {
-    const params = {};
-    const res = await getDeviceData('G0001' || params);
+  const onFetch = async (page, pageSize) => {
+    const params = {
+      beginTime: state.filterData.startTime.valueOf(),
+      currentPage: page || state.currentPage,
+      deptNumList: props?.deptNumList || [],
+      endTime: state.filterData.endTime.valueOf(),
+      size: pageSize || state.size,
+    };
+    const res = await listRecords(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       setState({
         loading: false,
         contentLoading: false,
-        dataList: [
-          {
-            assetName: '电气',
-            desc: 'asdfasdfasdfasdfasdfasdfasdfasdfasdfasdfas',
-            type: 'asdfasfasdfas',
-            time: '2022-12-12 23:23:23',
-            p: '牛牛牛',
-            id: 1,
-          },
-          { assetName: 1, id: 2 },
-          { assetName: 1, id: 3 },
-          { assetName: 1, id: 4 },
-          { assetName: 1, id: 5 },
-          { assetName: 1, id: 6 },
-          { assetName: 1, id: 7 },
-          { assetName: 1, id: 8 },
-          { assetName: 1, id: 9 },
-          { assetName: 1, id: 10 },
-          { assetName: 1, id: 11 },
-          { assetName: 1, id: 12 },
-          { assetName: 1, id: 13 },
-        ],
+        dataList: res?.assetRecordList || [],
       });
     } else {
       setState({
@@ -162,10 +149,19 @@ const OperaHistory = (props = {}) => {
           scrollToFirstRowOnChange={true}
           loading={state.contentLoading}
           pagination={{
-            defaultPageSize: 20,
+            defaultPageSize: state.size,
+            current: state.currentPage,
             size: 'small',
             showSizeChanger: true,
             showQuickJumper: true,
+            onChange: (page, pageSize) => {
+              setState({
+                currentPage: page,
+                size: pageSize,
+                contentLoading: true,
+              });
+              onFetch(page, pageSize);
+            },
           }}
         />
       </div>
