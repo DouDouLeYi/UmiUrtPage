@@ -57,7 +57,6 @@ function StructTab(props: PropsWithChildren<StructProps>) {
         onClick={() => {
           if (topology?.store.pens[nid]) {
             topology?.active([topology?.store.pens[nid]]);
-            topology?.render(Infinity);
           }
         }}
       >

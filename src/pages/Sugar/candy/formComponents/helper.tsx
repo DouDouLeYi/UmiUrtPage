@@ -64,6 +64,7 @@ export interface Iprops extends formpRrops {
   value?: any;
   disabled?: any;
   format?: string;
+  onChange?: Function;
 }
 
 //数组转tree

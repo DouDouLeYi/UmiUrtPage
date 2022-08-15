@@ -26,14 +26,14 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
   };
 
   const handleData = async () => {
-    const { id, deptName } = details;
+    const { id } = details;
     const values = await form.validateFields();
     try {
       setVisible(false);
       onPress({ index: 0 });
       history.push(`/candy/draw`, {
         deptNum: values.deptNum,
-        deptName,
+        deptName: values.deptName,
         description: values.description,
         isLoading: action === 'edit',
         action,
@@ -41,6 +41,10 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
         add,
       });
     } catch (error) {}
+  };
+
+  const _onChange = (_value, options) => {
+    form.setFieldsValue({ deptName: options?.label ?? '' });
   };
 
   return (
@@ -77,15 +81,25 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
               }
               placeholder={'请选择场站'}
               disabled={action === 'edit'}
+              onChange={_onChange}
             >
               {dataList.map((m) => {
                 return (
-                  <Select.Option key={m.deptNum} value={m.deptNum}>
-                    {m.deptName}
+                  <Select.Option key={m.deptNum} value={m.deptNum} label={m.deptName}>
+                    {`${m.deptName}（${m.deptNum}）`}
                   </Select.Option>
                 );
               })}
             </Select>
+          </Form.Item>
+          <Form.Item
+            hidden
+            noStyle
+            label="场站名称"
+            name="deptName"
+            initialValue={details?.deptName ?? ''}
+          >
+            <Input />
           </Form.Item>
           <Form.Item label="描述" name="description" initialValue={details?.description || ''}>
             <Input.TextArea maxLength={100} />

@@ -118,8 +118,8 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       saveFileTempData(undefined);
       emitter.emit('TRQuitStuitState');
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
-      config.topology?.clear();
-      config.topology?.render(Infinity);
+      // config.topology?.clear();
+      config.topology?.render();
       message.success('保存成功');
     } else {
       message.error(res?.message ?? '保存失败');
@@ -217,13 +217,13 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       return message.info(`此${MEMBER_TITLE?.[props.operationType] ?? '组件'}正在编辑状态！`);
     }
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
-    config.topology?.clear();
+    // config.topology?.clear();
     setTimeout(() => {
       if (type === 'edit') {
         config.topology?.addPens(deepClone(JSON.parse(member.pens)));
         config.topology?.centerView();
       }
-      config.topology?.render(Infinity);
+      config.topology?.render();
     }, 200);
     staticState.parentId = parentId;
     saveFileTempData({

@@ -11,20 +11,18 @@ import _ from 'lodash';
 import message from '#/components/Message';
 import { deepClone } from '@topology/core';
 import parentDevice from '@/pages/Sugar/candy/formComponents/components/parentDevice';
+import styles from '../../index.less';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
   data: any; // modal状态返回数据
 }
 
-const TRInput = (props: Iprops) => {
+const InputComp = (props: Iprops) => {
   const [suffixIcon, setSuffixIcon] = React.useState<any>(null);
   const [__, setReFresh] = React.useState(0);
-  if (props.formContext === 'preview' || props?.disabled) {
-    return <TRLabel {...props} />;
-  }
 
-  const { otherAttribute = {}, label, otherParams } = props;
+  const { otherAttribute = {}, label, otherParams, onChange, value } = props;
   React.useEffect(() => {
     if (otherAttribute?.suffixObj) {
       _showSuffixIcon();
@@ -193,18 +191,37 @@ const TRInput = (props: Iprops) => {
     );
     delayGetAssetData(props?.otherParams?.delayGetAssetDataModal?.emitId, { properties });
   };
-
+  const _handleChange = (e: any) => {
+    const { readonly = false, resetFields = [] } = otherAttribute;
+    if (value && e.type !== 'change') {
+      if (!_.isEmpty(resetFields)) props.form.resetFields(resetFields);
+    }
+    if (!readonly) onChange?.(e.target.value);
+  };
   return (
-    <BaseComponent {...props}>
+    <div className={styles.dis_input}>
       <Input
         size={'small'}
         placeholder={`请输入${label}`}
         {...otherAttribute}
         onClick={onShowModal}
         suffix={suffixIcon}
+        value={value}
+        onChange={_handleChange}
       />
-    </BaseComponent>
+    </div>
   );
 };
 
+// form 表单包裹组件
+const TRInput = (props) => {
+  if (props.formContext === 'preview' || props?.disabled) {
+    return <TRLabel {...props} />;
+  }
+  return (
+    <BaseComponent {...props}>
+      <InputComp {...props} />
+    </BaseComponent>
+  );
+};
 export default TRInput;

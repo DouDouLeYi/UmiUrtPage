@@ -9,5 +9,17 @@
     display: flex;
     justify-content: space-between;
     margin-bottom: 20px;
+    .searchIpt {
+      width: 300px;
+      :global {
+        [class~='ant-input-wrapper'] {
+          [class~='ant-input-affix-wrapper'] {
+            [class='ant-input-suffix'] {
+              color: #8b8b8b;
+            }
+          }
+        }
+      }
+    }
   }
 }

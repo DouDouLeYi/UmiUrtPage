@@ -339,15 +339,17 @@ export default function Header(props: IHeaderProps) {
           <EnvironmentOutlined className={styles.header_right_icon_item} />
           {/*地图*/}
         </div>
-        <Popover content={viewContent}>
-          <div className={styles.header_right_viewdrowp}>
-            <div className={styles.header_right_viewdrowp_box}>
-              {(scaleNum * 100).toFixed()}%
-              <CaretDownOutlined style={{ fontSize: '10px' }} />
+        {pageState === PAGE_TYPE.EDIT ? (
+          <Popover content={viewContent}>
+            <div className={styles.header_right_viewdrowp}>
+              <div className={styles.header_right_viewdrowp_box}>
+                {(scaleNum * 100).toFixed()}%
+                <CaretDownOutlined style={{ fontSize: '10px' }} />
+              </div>
+              <div className={styles.header_right_viewdrowp_box}>视图</div>
             </div>
-            <div className={styles.header_right_viewdrowp_box}>视图</div>
-          </div>
-        </Popover>
+          </Popover>
+        ) : null}
         <div
           className={styles.header_right_preview}
           onClick={() => operation(operationType.fitView)}

@@ -26,12 +26,12 @@ const TransformerDistribution = () => {
     feachData();
   }, []);
 
-  const feachData = async (currentPage?: number, pageSize?: number) => {
+  const feachData = async (currentPage?: number, pageSize?: number, keys?: string) => {
     setTableLoading(true);
     const params = {
       currentPage: currentPage ? currentPage : state.currentPage,
       size: pageSize ? pageSize : state.size,
-      deptNum: search,
+      deptNum: keys ?? search,
     };
     const [res, res1] = await Promise.all([listDept(params), queryDeptDataPower()]);
     setTableLoading(false);
@@ -53,8 +53,8 @@ const TransformerDistribution = () => {
     }
   };
 
-  const onSearch = () => {
-    feachData(1);
+  const onSearch = (value) => {
+    feachData(1, undefined, value);
   };
 
   const handleData = async ({
@@ -183,14 +183,16 @@ const TransformerDistribution = () => {
 
   return (
     <div className={styles.base}>
-      <h1 className={styles.title}>可视化设备台帐列表</h1>
+      <h1 className={styles.title}>可视化台账列表</h1>
       <div className={styles.header}>
         <Input.Search
           onChange={(e) => setSearch(e.target.value)}
           value={search}
           onSearch={onSearch}
-          style={{ width: 300 }}
+          // style={{ width: 300 }}
+          className={styles.searchIpt}
           placeholder={'场站编码'}
+          allowClear
         />
         <Button type="primary" onClick={() => handleDescription({ action: 'add', add: true })}>
           新建

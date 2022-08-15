@@ -2,8 +2,8 @@ import moment from 'moment';
 import _ from 'lodash';
 
 export const menuList = {
-  preview: ['EAM', '可视化设备台账', '查看设备'],
-  edit: ['EAM', '可视化设备台账', '查看设备', '编辑'],
+  preview: ['EAM', '可视化台账', '查看设备'],
+  edit: ['EAM', '可视化台账', '查看设备', '编辑'],
 };
 export const columnLayout = (props: Record<string, any> = {}) => {
   return [
@@ -79,7 +79,10 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       label: '生产厂家',
       id: 'manufacturer',
       span: 8,
-      otherAttribute: { reviseSpan: true, rules: [{ required: true, message: '请输入生产厂家' }] },
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [{ required: true, message: '请输入生产厂家' }],
+      },
       defaultValue: true,
     },
     {
@@ -201,7 +204,9 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       span: 8,
       otherAttribute: {
         reviseSpan: true,
-        readOnly: true,
+        readonly: true,
+        allowClear: true,
+        resetFields: ['parent_desc', 'parent'],
       },
       otherParams: {
         parentDeviceModal: {
@@ -340,6 +345,22 @@ export const columnLayout = (props: Record<string, any> = {}) => {
       label: '出质保日期',
       id: 'bxdqr',
       span: 8,
+      otherAttribute: {
+        reviseSpan: true,
+        rules: [
+          {
+            required: true,
+            message: '请选择出质保日期',
+          },
+        ],
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'datePicker',
+      label: '并网日期',
+      id: 'tyrq',
+      span: 8,
       otherAttribute: { reviseSpan: true },
       defaultValue: true,
     },
@@ -428,6 +449,11 @@ export const attributeLayout = (list) => {
   ];
 };
 
+/**
+ * @description: 固定字段初始值
+ * @param {*} asset
+ * @return {*}
+ */
 export const onfixedData = (asset) => {
   return columnLayout().reduce((pre, acc) => {
     const value = asset?.[acc.id] ?? undefined;
@@ -452,6 +478,12 @@ export const onfixedData = (asset) => {
   }, {});
 };
 
+/**
+ * @description: 获取动态字段 初始值
+ * @param {*} assetPer
+ * @param {*} attList
+ * @return {*}
+ */
 export const onDynamicParameters = (assetPer, attList) => {
   return attList.reduce((pre, att) => {
     return { ...pre, ...onDynamicData(att, assetPer) };
@@ -467,7 +499,7 @@ const onDynamicData = (att, assetPer) => {
       };
     case 'DATE':
       return {
-        [att.attribute]: moment(value).isValid() ? moment(value) : value,
+        [att.attribute]: value ? (moment(value).isValid() ? moment(value) : value) : value,
       };
   }
 };

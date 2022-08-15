@@ -30,6 +30,7 @@ import {
 import tAlert from '#/components/Alert';
 import { config } from '@/pages/Sugar/helper';
 import _ from 'lodash';
+import { getDvaApp } from 'umi';
 
 interface LedgerProps {
   onOk?: Function;
@@ -52,6 +53,16 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [assetData, setAssetData] = useState<any>({});
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
+
+  const buttonPermissions = (
+    getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
+  ).map((v) => v.menuCode);
+  const isEdit = _.isEmpty(
+    _.intersection(
+      ['StationMonitorAssetEdit', 'powerDistributionConfigAssetEdit', 'KeShiHuaTaiZhangWebEdit'],
+      buttonPermissions,
+    ),
+  );
   useEffect(() => {
     setVisible(true);
     feachData();
@@ -71,6 +82,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
    * @return {*}
    */
   const onEdit = async () => {
+    if (isEdit) return message.info('请联系管理员获取权限');
     const res: any = await ledgerModal.show({ ...props, formContext: 'edit' });
     if (res.index === 0) return;
     setVisible(false);
@@ -85,7 +97,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     const dataAfter = Object.keys(data).reduce((pre, key) => {
       // @ts-ignore
       if (data[key]?._isAMomentObject) {
-        if (['azrq', 'bxdqr'].includes(key)) {
+        if (['azrq', 'bxdqr', 'tyrq'].includes(key)) {
           return { ...pre, [key]: data[key].valueOf() };
         } else {
           return { ...pre, [key]: data[key].format('YYYY-MM-DD') };
@@ -239,7 +251,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
           ) : (
             <>
               <Button onClick={onClose}>返回</Button>
-              <Button type="primary" onClick={onEdit}>
+              <Button type="primary" onClick={onEdit} className={isEdit ? 'ds_disabled' : ''}>
                 编辑
               </Button>
             </>

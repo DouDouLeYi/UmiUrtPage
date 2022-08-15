@@ -9,7 +9,7 @@ import { flowPens } from '@topology/flow-diagram';
 import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import { config, EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { EMIT_TYPE, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import OpenModal from '../candy/components/openModal';
 import tAlert from '#/components/Alert';
 import _ from 'lodash';
@@ -30,11 +30,9 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
-import { HttpCode } from '#/utils/contacts';
-import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
-// import { history } from 'umi';
-// import { RemoteControlConfig } from './remoteControlConfig';
+import { onLedgerText, onSavePens } from '@/pages/Sugar/config/helper';
+import pLoading from '#/components/PLoading';
+// import { HttpCode } from '#/utils/contacts';
 
 // 设置部分
 export interface InitConfig {
@@ -129,6 +127,7 @@ export class UserConfig {
   public onContextmenu = () => {};
   public onPreviewContextmenu = () => {}; // 预览右键
   public onClick = () => {};
+  public onPeClick = () => {};
   public scaleTimer: any = null;
   private addTimer: any = null;
   private reviseTimer: any = null;
@@ -334,7 +333,7 @@ export class UserConfig {
         break;
       case 'click':
         this.boundData = {};
-        this.onClick();
+        this.onPeClick();
         this.onLedger(data);
         break;
       default:
@@ -344,16 +343,19 @@ export class UserConfig {
   onLedger = async (data) => {
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.name === 'processCircle' && pen?.data?.assetnum) {
+    if (pen?.isLedger && pen?.data?.assetnum) {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
       clearCacheData();
-      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件
+      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
       const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
         // @ts-ignore
-        (item) => item?.data?.relId === findAssetPen?.data?.rid,
+        (item) => item?.data?.relId === (pen?.data?.rid ?? findAssetPen?.data?.rid),
       );
-      res = await this.onLedgerText([pen, findAssetPen ?? {}, findTekstkesto ?? {}]);
+      res = await onLedgerText(
+        _.filter([pen, findAssetPen ?? {}, findTekstkesto ?? {}], (o) => !_.isEmpty(o)),
+      );
+      pLoading.show('请求中...');
       for (const pen of res?.pens ?? []) {
         this.topology?.setValue({
           id: pen.id,
@@ -363,30 +365,12 @@ export class UserConfig {
           text: pen.text,
         });
       }
-      // console.log(window.location);
-      // console.log(history);
+      this.topology?.scale(1);
+      this?.topology?.centerView();
+      res = await onSavePens();
+      this?.topology?.fitView(true, 10);
+      pLoading.dismiss();
     }
-  };
-  onLedgerText = async (pens) => {
-    return new Promise(async (resolve) => {
-      let res: any = {};
-      // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
-      res = await saveAssetNumsData(pens);
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      res = await newAddLedger(pens);
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      // 赋值前把 更新进度条（进度条data数据才完整）
-      res = onAssociatedLedger(_updateCircleData(res.pens));
-      // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
-      return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
-    });
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {
@@ -523,7 +507,6 @@ export class UserConfig {
    */
   onChangeTopologyData(id: string = 'main', initialState: boolean = false) {
     this.topology?.scale(1);
-    if (id === this.currentId) return;
     const topologyData = this.topology?.data();
     if (topologyData) {
       if (this.context === 'edit') {
@@ -667,6 +650,7 @@ export class UserConfig {
         // @ts-ignore
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
+      array = array.filter((v) => !_.isEmpty(v));
       // @ts-ignore
       this.topology?.open({
         ...deepClone(

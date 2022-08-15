@@ -9,9 +9,11 @@
 import _ from 'lodash';
 import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
-import { history } from 'umi';
 import moment from 'moment';
 import { config } from '@/pages/Sugar/helper';
+import { addOrUpdateDrawInfo } from '@/services/sugar';
+import message from '#/components/Message/index';
+import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 /**
  * 设备台账缓存信息
@@ -20,6 +22,10 @@ export let assetNumsCacheData = {};
 export const setAssetNumsData = (data) => {
   assetNumsCacheData = { ...assetNumsCacheData, ...data };
 };
+/**
+ * @description: 清空台账缓存
+ * @return {*}
+ */
 export const clearCacheData = () => {
   assetNumsCacheData = {};
 };
@@ -32,6 +38,27 @@ const strDateTime = (str) => {
     return !isNaN(Date.parse(new Date(str.replace(/-/g, '/')))) && isNaN(str) && reg.test(str);
   }
   return false;
+};
+export const onLedgerText = async (pens) => {
+  return new Promise(async (resolve) => {
+    let res: any = {};
+    // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
+    res = await saveAssetNumsData(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    res = await newAddLedger(pens);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    // 赋值前把 更新进度条（进度条data数据才完整）
+    res = onAssociatedLedger(_updateCircleData(res.pens));
+    // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve(res);
+    }
+    return resolve({ statusCode: HttpCode.SUCCESS, pens: res.pens });
+  });
 };
 /**
  * 查询设备详情数据
@@ -101,8 +128,8 @@ export const newAddLedger = async (pens) => {
       dataList: newLedger.map((item) => {
         return {
           description: item?.data?.deviceName ?? '', // 设备名称
-          udbelong: config.globalStaticData.deptNum ?? '', //场站编号
-          udbelong_desc: config.globalStaticData.deptName ?? '', //场站名称
+          udbelong: config?.globalStaticData?.deptNum ?? null, //场站编号
+          udbelong_desc: config?.globalStaticData?.deptName ?? null, //场站名称
           thirdclass: [item?.data?.deviceType ?? null], //分类编号
           thirdclass_desc: [item?.data?.deviceType_desc ?? null], //分类名称
         };
@@ -171,4 +198,20 @@ export const onAssociatedLedger = (pens) => {
   } catch (error) {
     return { statusCode: HttpCode.SYS_1001, message: '赋值错误' };
   }
+};
+
+/**
+ * @description: 保存接线图
+ * @return {*}
+ */
+export const onSavePens = async () => {
+  return new Promise(async (resolve) => {
+    const jsonText = JSON.stringify(config?.onCacheData() ?? {});
+    const params = {
+      deptNum: config.globalStaticData?.deptNum ?? '',
+      jsonText,
+    };
+    const res = await addOrUpdateDrawInfo(params);
+    return resolve(res);
+  });
 };

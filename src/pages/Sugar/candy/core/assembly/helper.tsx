@@ -272,7 +272,7 @@ export const parentComponent = [
     otherAttribute: {
       size: 'small',
       noColon: true,
-      readOnly: true,
+      readonly: true,
       hidden: true,
       unitShow: true,
     },
@@ -431,7 +431,7 @@ export const parentComponent = [
     otherAttribute: {
       size: 'small',
       noColon: true,
-      readOnly: true,
+      readonly: true,
       hidden: true,
     },
   },

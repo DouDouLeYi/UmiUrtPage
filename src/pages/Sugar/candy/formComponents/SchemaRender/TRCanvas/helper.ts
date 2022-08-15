@@ -32,7 +32,8 @@ export class UserConfig {
     return this.current;
   }
   updateValue(pen: AssemblyItemProps, obj: object) {
-    this.topology?.updateValue(pen as Pen, obj);
+    // this.topology?.updateValue(pen as Pen, obj);
+    this.topology?.setValue({ id: pen?.id as string, ...obj });
     this.topology?.render(Infinity);
   }
   onInitTopology(ref: HTMLElement, options: Options, pens: AssemblyItemProps[]) {
