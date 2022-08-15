@@ -115,6 +115,7 @@ export class UserConfig {
     activeColor: '',
     activeBackground: '',
     background: '#222629',
+    rule: false,
   };
   public pens: Pen[] = [];
   public cache: any = {};
@@ -540,7 +541,6 @@ export class UserConfig {
           };
         }
       }
-      if (id === this.currentId) return;
       this.onPenTopologyData(id, initialState);
       this.onHeaderForceUpdate();
     }
