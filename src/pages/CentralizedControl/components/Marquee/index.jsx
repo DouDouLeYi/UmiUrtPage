@@ -22,6 +22,7 @@ const Marquee = forwardRef((props = {}, ref) => {
     alertIds = [],
     showWeatherIcon = false,
     style = {},
+    alertTotal = 0,
   } = props;
   const contextValue = React.useContext(ThemeContext);
   const { selectDeptObj = {} } = contextValue;
@@ -29,6 +30,7 @@ const Marquee = forwardRef((props = {}, ref) => {
     showIndex: 0,
     data: { ...(alertObj || {}) },
     dataIds: [...(alertIds || [])],
+    alertTotal,
   });
 
   // mqtt更新
@@ -36,7 +38,8 @@ const Marquee = forwardRef((props = {}, ref) => {
     if (!res?.length) return;
     const { data = {}, dataIds = [] } = state;
     let _dataObj = { ...data },
-      _dataIds = [...dataIds];
+      _dataIds = [...dataIds],
+      _alertTotal = state.alertTotal;
     _.map(res || [], (_d) => {
       const { confirmed, id = '', deptNum = '', workType = '' } = _d;
       if (workType === 'limitRun') return;
@@ -45,15 +48,18 @@ const Marquee = forwardRef((props = {}, ref) => {
         if (data[id] && isConfirmed) {
           delete _dataObj[id];
           _dataIds = _dataIds?.filter((ids) => ids !== id);
+          _alertTotal -= 1;
         } else if (!isConfirmed) {
           _dataObj[id] = { ..._d };
           _dataIds.unshift(id);
+          _alertTotal += 1;
         }
       }
     });
     setState({
       data: { ...(_dataObj || {}) },
       dataIds: [...(_dataIds || [])],
+      alertTotal: _alertTotal,
     });
   };
 
@@ -185,7 +191,9 @@ const Marquee = forwardRef((props = {}, ref) => {
 
     return (
       <div className={styles.marquee_alert}>
-        <div className={styles.marquee_alert_num}>告警 {dataIds?.length || 0}</div>
+        <div className={styles.marquee_alert_num}>
+          告警 {state.alertTotal || dataIds?.length || 0}
+        </div>
         {dataIds?.length ? renderLiseSlide(aniDom) : null}
       </div>
     );
