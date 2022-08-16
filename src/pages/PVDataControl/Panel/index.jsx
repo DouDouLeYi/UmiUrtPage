@@ -130,7 +130,6 @@ const Panel = (props = {}) => {
     res?.forEach((d) => {
       obj[d?.assetNum] = { ...(obj[d?.assetNum] || {}) };
       obj[d?.assetNum][d?.label] = d?.value ?? '';
-      obj[d?.assetNum].description = d?.description ?? '';
     });
     if (staticState.mqttTimer) return;
     staticState.mqttTimer = setTimeout(() => {
