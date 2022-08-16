@@ -29,7 +29,6 @@ const PVDataControl = (props = {}) => {
         deviceFilter: {},
       },
     },
-    filterObj: {},
   });
 
   const onInit = async () => {
@@ -52,11 +51,9 @@ const PVDataControl = (props = {}) => {
   };
 
   const onChangeFilter = (obj = {}) => {
-    if (_.isEqual(obj, staticData.filterObj)) return;
     setState({
       filterObj: _.cloneDeep(obj),
     });
-    staticData.filterObj = _.cloneDeep(obj);
   };
 
   const setChoice = (bool) => {

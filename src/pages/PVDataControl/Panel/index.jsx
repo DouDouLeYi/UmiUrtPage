@@ -36,7 +36,7 @@ const Panel = (props = {}) => {
     data: [],
     dataObj: {},
     wiringData: {},
-    errMsg: '',
+    errMsg: '暂无数据',
     loading: false,
     selectedRowKeys: [],
     checkAll: 0,
@@ -45,6 +45,7 @@ const Panel = (props = {}) => {
     prefix: 'PVDPanel',
     mqttTime: null,
     mqttEnum: { mqttType: 'uuid', topic: s12(), key: state.topic || s12() },
+    filterObj: {},
   });
 
   const onWiringFetch = async () => {
@@ -196,6 +197,8 @@ const Panel = (props = {}) => {
   }, [state.data?.length]);
 
   useEffect(() => {
+    if (_.isEqual(filterObj, staticState.filterObj) && !state.errMsg?.length) return;
+    staticState.filterObj = _.cloneDeep(filterObj);
     if (Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length) {
       mqttUpdateTime();
 
