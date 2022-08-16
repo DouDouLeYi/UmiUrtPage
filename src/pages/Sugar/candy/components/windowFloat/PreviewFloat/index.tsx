@@ -14,7 +14,6 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
 
   useMemo(() => {
     props.config.onPreviewContextmenu = () => {
-      return false;
       const { config = { bounding: {}, e: {} } } = props;
       let floatArr: any = [];
       // @ts-ignore
