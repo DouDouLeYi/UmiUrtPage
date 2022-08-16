@@ -104,13 +104,14 @@ class List extends React.Component {
           d?.deptDataList?.forEach((s) => {
             o[s?.label] = {
               ...s,
-              value: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
+              value: s?.value || '',
+              numValue: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
             };
             if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
               if (objd.all[s?.label]) {
-                objd.all[s?.label].value += Number(s?.value || 0);
+                objd.all[s?.label].value += Number(o[s?.label]?.numValue || 0);
               } else {
-                objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
+                objd.all[s?.label] = { ...s, value: Number(o[s?.label]?.numValue || 0) };
               }
             }
           });
@@ -191,11 +192,12 @@ class List extends React.Component {
       Object.keys(this.mqttObj || {})?.forEach((m) => {
         Object.keys(this.mqttObj[m] || {})?.forEach((ms) => {
           if (dataObj.all[ms]) {
-            dataObj.all[ms].value -= Number(dataObj[m][ms]?.value || 0);
-            dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.value || 0);
+            dataObj.all[ms].value -= Number(dataObj[m][ms]?.numValue || 0);
+            dataObj.all[ms].value += Number(this.mqttObj[m][ms]?.numValue || 0);
             dataObj.all[ms].value = dataObj?.all[ms]?.value?.toFixed(2);
           }
-          if (dataObj[m][ms]) dataObj[m][ms].value = Number(this.mqttObj[m][ms]?.value || 0);
+          if (dataObj[m][ms]) dataObj[m][ms].value = this.mqttObj[m][ms]?.value || '';
+          if (dataObj[m][ms]) dataObj[m][ms].numValue = Number(this.mqttObj[m][ms]?.value || 0);
 
           calculationModal?.forEach((c) => {
             if (c?.divisor === ms && dataObj[m][ms]) {
@@ -293,12 +295,13 @@ class List extends React.Component {
         d?.deptDataList?.forEach((s) => {
           o[s?.label] = {
             ...s,
-            value: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
+            value: s?.value || '',
+            numValue: s?.dataType === 'int' ? Number(s?.value || 0) : s?.value || '',
           };
           calculationModal?.forEach((c) => {
             if (c?.divisor === s?.label) {
               o[s?.label][c?.key] = Math.ceil(
-                ((s?.value || 0) /
+                ((o[s?.label]?.numValue || 0) /
                   d?.deptDataList?.filter((ds) => ds?.label === c?.coverDivisor)[0]?.value || 0) *
                   10,
               );
@@ -306,9 +309,9 @@ class List extends React.Component {
           });
           if (['secondPageOperationIndex', 'operationIndex']?.includes(apiParams?.modularCode)) {
             if (objd.all[s?.label]) {
-              objd.all[s?.label].value += Number(s?.value || 0);
+              objd.all[s?.label].value += Number(o[s?.label]?.numValue || 0);
             } else {
-              objd.all[s?.label] = { ...s, value: Number(s?.value || 0) };
+              objd.all[s?.label] = { ...s, value: Number(o[s?.label]?.numValue || 0) };
             }
             objd.all[s?.label].value = Number(objd?.all[s?.label]?.value || 0);
           }

@@ -389,7 +389,7 @@ class Photovoltaic extends React.Component {
         deptNumList: newDeptNums,
       },
       () => {
-        cache.clear(newDeptNums?.length - 1, 0);
+        cache.clear(deptNumList?.length - 1, 0);
         this.props.setChoice && this.props.setChoice(true);
       },
     );
