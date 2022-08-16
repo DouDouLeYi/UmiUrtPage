@@ -56,6 +56,9 @@
   .from_input {
     flex-grow: 1;
     height: 40px;
+    &:-webkit-autofill {
+      transition: background-color 5000s ease-in-out 0s !important;
+    }
     :global {
       .ant-input-number-input-wrap,
       .ant-input-number-input {

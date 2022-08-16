@@ -83,7 +83,7 @@ export const formModal = {
         }
         return {
           status: 0,
-          msg: '输入的调度编号与选择的控制设备不一致。请重新输入',
+          msg: res?.message || '输入的调度编号与选择的控制设备不一致。请重新输入',
           code: 'ddbh',
         };
       },
