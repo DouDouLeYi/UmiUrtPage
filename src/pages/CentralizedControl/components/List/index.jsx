@@ -174,12 +174,14 @@ class List extends React.Component {
           this.mqttObj[mNum][label] = {
             label,
             value,
+            numValue: r?.dataType === 'int' ? Number(r?.value || 0) : r?.value || '',
           };
         } else {
           this.mqttObj[mNum] = {
             [label]: {
               label,
               value,
+              numValue: r?.dataType === 'int' ? Number(r?.value || 0) : r?.value || '',
             },
           };
         }
