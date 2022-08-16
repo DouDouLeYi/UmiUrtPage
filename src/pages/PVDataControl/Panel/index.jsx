@@ -121,16 +121,32 @@ const Panel = (props = {}) => {
     }, 1000 * 60 * 50);
   };
 
-  const clientMessage = (res = {}) => {
-    let newDataObj = _.cloneDeep(state.dataObj);
+  const clientMessage = (res = []) => {
+    if (menuCode === 'BoosterStationControl') {
+      wiringRef?.current?.renderIcon(res);
+      return;
+    }
+    let obj = {};
     res?.forEach((d) => {
-      newDataObj[d?.assetNum][d?.label] = d?.value ?? '';
-      newDataObj[d?.assetNum].description = d?.description ?? '';
+      obj[d?.assetNum] = { ...(obj[d?.assetNum] || {}) };
+      obj[d?.assetNum][d?.label] = d?.value ?? '';
+      obj[d?.assetNum].description = d?.description ?? '';
     });
+    if (staticState.mqttTimer) return;
+    staticState.mqttTimer = setTimeout(() => {
+      let newDataObj = _.cloneDeep(state.dataObj);
+      Object.keys(obj || {})?.forEach((o) => {
+        Object.keys(obj[o] || {})?.forEach((s) => {
+          newDataObj[o][s] = obj[o][s] || '';
+        });
+      });
 
-    setState({
-      dataObj: { ...newDataObj },
-    });
+      setState({
+        dataObj: { ...newDataObj },
+      });
+      clearTimeout(staticState.mqttTimer);
+      staticState.mqttTimer = null;
+    }, 500);
   };
 
   const monitorMqttChange = () => {
