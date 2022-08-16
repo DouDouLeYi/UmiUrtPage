@@ -67,6 +67,7 @@ export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
   public isMqtt: boolean = false;
+  public isControl: boolean = false;
   public operationType: OPERATION_TYPE = OPERATION_TYPE.DIAGRAM;
   public isImport: boolean = false;
   public mainReact: { width: number; height: number; x: number; y: number } = {
@@ -122,6 +123,7 @@ export class UserConfig {
   public boundData: any = {};
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
+  public onControlChange = (event) => {};
   public onChangePart = () => {};
   public onHeaderForceUpdate = () => {};
   public onContextmenu = () => {};
@@ -253,6 +255,7 @@ export class UserConfig {
     this.mainReact = { x: 0, y: 0, width: 0, height: 0 };
     this.pensData = {};
     this.pens = [];
+    this.isControl = false;
     this.isMqtt = false;
     this.isFistFlag = true;
     this.cache = {};
@@ -328,6 +331,7 @@ export class UserConfig {
         this.boundData = {};
         break;
       case 'contextmenu':
+        if (!this.isControl) return;
         this.bounding = data;
         this.onPreviewContextmenu();
         break;

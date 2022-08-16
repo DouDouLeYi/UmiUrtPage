@@ -18,6 +18,9 @@ export const clientMqtt = (obj = {}) => {
     let topic = '';
     let topicWildcard = undefined;
     switch (t?.mqttType) {
+      case 'uuid':
+        topic = t?.topic || '';
+        break;
       case 'power':
         topic = deptId || '';
         break;

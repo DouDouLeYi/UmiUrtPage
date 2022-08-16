@@ -10,7 +10,17 @@ import PickerView from './PickerView';
 import message from '#/components/Message';
 
 const TreePicker = forwardRef((props, ref) => {
-  const { configData = {}, filterObj } = props;
+  const {
+    configData = {},
+    filterObj,
+    selectSelectId,
+    isTreeHeader = false,
+    isTreeFooter = false,
+    isTreeHeightAuto = false,
+    isCheck = false,
+    isLastCheck = false,
+    isLimitCheckCount = false,
+  } = props;
   const ceDianRef = useRef(null);
   const sheBeiRef = useRef(null);
   const point = useStaticState({
@@ -29,7 +39,7 @@ const TreePicker = forwardRef((props, ref) => {
     pointObj: [],
     pointErrMsg: '',
     pointFlag: false,
-    selectId: configData?.classifyList?.[0]?.deviceId ?? '',
+    selectId: selectSelectId ?? configData?.classifyList?.[0]?.deviceId ?? '',
   });
   const setSearchText = (bool = false) => {
     ceDianRef?.current?.setSearchText?.();
@@ -146,8 +156,20 @@ const TreePicker = forwardRef((props, ref) => {
     };
   });
   React.useEffect(() => {
+    if (props?.deviceList) return;
     onFetchDeviceData();
   }, [state.selectId]);
+
+  React.useEffect(() => {
+    if (props?.deviceList) {
+      setState({
+        deviceList: props?.deviceList ?? [],
+        deviceObj: props?.deviceObj ?? {},
+        deviceCanObj: props?.deviceCanObj ?? {},
+        deviceLoading: false,
+      });
+    }
+  }, []);
 
   React.useEffect(() => {
     if (point.autoPonit) {
@@ -160,35 +182,41 @@ const TreePicker = forwardRef((props, ref) => {
       {state.dataList.map((m) => {
         const isUnfold = state.selectId === m.deviceId;
         return (
-          <div className={styles.tree_item} key={m.deviceId}>
-            <div
-              className={`${styles.tree_item_header} ${
-                state.deviceLoading ? styles.tree_item_noheader : ''
-              }`}
-              onClick={() => {
-                onChange(m.deviceId, false, true);
-              }}
-            >
-              <div className={styles.tree_item_icon}>
-                {isUnfold ? <CaretDownOutlined /> : <CaretRightOutlined />}
+          <div
+            className={`${styles.tree_item} ${isTreeHeader ? styles.tree_item_nomar : ''}`}
+            key={m.deviceId}
+          >
+            {!isTreeHeader ? (
+              <div
+                className={`${styles.tree_item_header} ${
+                  state.deviceLoading ? styles.tree_item_noheader : ''
+                }`}
+                onClick={() => {
+                  onChange(m.deviceId, false, true);
+                }}
+              >
+                <div className={styles.tree_item_icon}>
+                  {isUnfold ? <CaretDownOutlined /> : <CaretRightOutlined />}
+                </div>
+                <div className={styles.tih_title}>
+                  {m.title}
+                  {Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length &&
+                  Object.keys(filterObj?.deviceFilter || {})[0] === m.deviceId ? (
+                    <span>
+                      (已选
+                      {(Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length ||
+                        1) *
+                        (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys
+                          ?.length || 1)}
+                      )
+                    </span>
+                  ) : null}
+                </div>
               </div>
-              <div className={styles.tih_title}>
-                {m.title}
-                {Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length &&
-                Object.keys(filterObj?.deviceFilter || {})[0] === m.deviceId ? (
-                  <span>
-                    (已选
-                    {(Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys?.length || 1) *
-                      (Object.values(filterObj?.deviceFilter || {})[0]?.selectedPointKeys?.length ||
-                        1)}
-                    )
-                  </span>
-                ) : null}
-              </div>
-            </div>
+            ) : null}
             {isUnfold ? (
               <Spin spinning={state.spinLoading}>
-                <div className={styles.picker}>
+                <div className={`${styles.picker} ${isTreeHeader ? styles.picker_noMar : ''}`}>
                   <PickerView
                     loading={state.deviceLoading}
                     dataObj={state.deviceObj}
@@ -204,6 +232,11 @@ const TreePicker = forwardRef((props, ref) => {
                     dataList={state.deviceList}
                     onChangePoint={onChangePoint}
                     ref={sheBeiRef}
+                    isTreeFooter={isTreeFooter}
+                    isTreeHeightAuto={isTreeHeightAuto}
+                    isCheck={isCheck}
+                    isLastCheck={isLastCheck}
+                    isLimitCheckCount={isLimitCheckCount}
                   />
                   {state.pointFlag ? (
                     <React.Fragment>
@@ -221,6 +254,11 @@ const TreePicker = forwardRef((props, ref) => {
                         errMsg={state.pointFlag}
                         canObj={state.pointObj}
                         dataList={state.pointList}
+                        isTreeFooter={isTreeFooter}
+                        isTreeHeightAuto={isTreeHeightAuto}
+                        isCheck={isCheck}
+                        isLastCheck={isLastCheck}
+                        isLimitCheckCount={isLimitCheckCount}
                       />
                     </React.Fragment>
                   ) : null}

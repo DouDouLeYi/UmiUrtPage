@@ -110,6 +110,21 @@ export default [
         title: '历史数据查询',
         component: '@/pages/PVStatisticsQuery',
       },
+      {
+        path: '/pvStatisticsQuery/WindControl',
+        title: '风机控制',
+        component: '@/pages/PVDataControl',
+      },
+      {
+        path: '/pvStatisticsQuery/InverterControl',
+        title: '逆变器控制',
+        component: '@/pages/PVDataControl',
+      },
+      {
+        path: '/pvStatisticsQuery/BoosterStationControl',
+        title: '升压站控制',
+        component: '@/pages/PVDataControl',
+      },
       { path: '/404', component: './404' },
     ],
   },

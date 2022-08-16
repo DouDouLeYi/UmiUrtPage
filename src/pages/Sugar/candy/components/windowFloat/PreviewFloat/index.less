@@ -1,11 +1,13 @@
 .float {
   position: absolute;
+  top: 0;
   right: 0;
+  bottom: 0;
   left: 0;
   // height: 100%;
   user-select: none;
   .float_mask {
-    position: fixed;
+    position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
@@ -16,9 +18,8 @@
   }
   .float_info {
     position: absolute;
-    z-index: 11;
+    z-index: 111;
     box-sizing: border-box;
-    width: 200px;
     margin: 0;
     padding: 4px 0;
     color: #000000d9;
@@ -49,6 +50,25 @@
     .float_info_noDrop {
       color: #000;
       cursor: pointer;
+    }
+  }
+}
+html[data-type-color='dark'] {
+  .float_info {
+    width: 100px;
+    font-size: 12px;
+    background-color: #323539;
+    border-radius: 5px;
+    .float_info_slide {
+      color: #fff;
+    }
+    .float_info_noDrop {
+      &:hover {
+        background-color: #18a0fb;
+      }
+    }
+    .float_info_slide:not(.float_info_noDrop) {
+      background-color: #4b4b4b;
     }
   }
 }

@@ -22,6 +22,7 @@ const ModalHoc = function (WarpComComponent) {
       onPress = () => {},
       fanSlide = {},
       backgroundC = 'rgba(50, 50, 50, 0.9)',
+      backdropFilterC = 'blur(10px)',
       crumbsColor = '',
     } = props;
     const [crumbsArr, setCrumbs] = useState(props.crumbsArr || []); //面包屑渲染，数据格式{name, id, data}存储
@@ -71,34 +72,36 @@ const ModalHoc = function (WarpComComponent) {
         closable={false}
         centered
         width={'100%'}
-        maskStyle={{ background: backgroundC, backdropFilter: 'blur(10px)' }}
+        maskStyle={{ background: backgroundC, backdropFilter: backdropFilterC }}
       >
         <div className={styles.modal_content}>
           <div className={styles.space} />
-          <div className={styles.header}>
-            <div className={styles.modal_title}>
-              <div
-                onClick={titleClick}
-                className={`${
-                  props.stationType !== URL_REQUEST_ENUM.PV_CONTROL ? styles.nod : styles.poi
-                }`}
-              >
-                {title}
+          {props?.isShowHeader !== 0 ? (
+            <div className={styles.header}>
+              <div className={styles.modal_title}>
+                <div
+                  onClick={titleClick}
+                  className={`${
+                    props.stationType !== URL_REQUEST_ENUM.PV_CONTROL ? styles.nod : styles.poi
+                  }`}
+                >
+                  {title}
+                </div>
+                <p>{crumbsRender()}</p>
+                {Number(fanSlide?.limitRun) ? (
+                  <img
+                    className={`${styles.modal_title_icon}`}
+                    src={MARKER_LABEL_ICON[EVENT_ENUM.ENUM_XDYX].colouURL}
+                  />
+                ) : null}
               </div>
-              <p>{crumbsRender()}</p>
-              {Number(fanSlide?.limitRun) ? (
-                <img
-                  className={`${styles.modal_title_icon}`}
-                  src={MARKER_LABEL_ICON[EVENT_ENUM.ENUM_XDYX].colouURL}
-                />
-              ) : null}
+              <img
+                className={styles.modal_close}
+                src={closeIcon || defaultCloseIcon}
+                onClick={handleCancel}
+              />
             </div>
-            <img
-              className={styles.modal_close}
-              src={closeIcon || defaultCloseIcon}
-              onClick={handleCancel}
-            />
-          </div>
+          ) : null}
           <div className={styles.modal_component}>
             {/* changeCrumb：回填面包屑 */}
             {/* crumbsItem：删除面包屑 */}

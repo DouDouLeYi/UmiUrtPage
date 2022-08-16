@@ -793,48 +793,27 @@ const SysAssems = [
       },
     ],
   },
-  {
-    name: '可控组件',
-    code: 'control',
-    list: [
-      {
-        name: '断路器',
-        icon: 'icongudingshiduanluqi-duankai',
-        iconFamily: 'iconfont',
-        data: {
-          disableInput: true,
-          disableAnchor: true,
-          text: '',
-          rect: {
-            width: 50,
-            height: 50,
-          },
-          name: 'dynamicRighk',
-          govType: 'breaker', // 根据类型读右键配置
-          handelType: {
-            0: { icon: '\ue804', iconFamily: 'iconfont', text: '分闸' },
-            1: { icon: '\ue805', iconFamily: 'iconfont', text: '合闸' },
-            null: { icon: '\ue804', iconFamily: 'iconfont', text: '分闸' },
-          },
-          initialValue: {
-            statusKey: 'status',
-            defaultValue: '1',
-          },
-        },
-      },
-    ],
-  },
 ];
+
+const GOV_TYPE = {
+  'icongudingshiduanluqi-duankai': 'breaker',
+};
 
 let __obj__ = {};
 SysAssems.map((item) => {
   if (item.name === '天润电气组件') {
     toolsHelper.name.map((n: string, i: number) => {
+      const otherObj = {};
+      if (GOV_TYPE[toolsHelper.iconName[i]]) {
+        // @ts-ignore
+        otherObj.govType = GOV_TYPE[toolsHelper.iconName[i]];
+      }
       __obj__ = {
         name: n,
         icon: toolsHelper.iconName[i],
         type: 'tianrun',
         data: {
+          ...otherObj,
           rect: {
             width: 50,
             height: 50,

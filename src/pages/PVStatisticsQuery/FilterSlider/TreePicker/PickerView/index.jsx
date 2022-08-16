@@ -54,6 +54,51 @@ const PickerView = forwardRef((props, ref) => {
     });
   };
 
+  const childClick = (obj = {}, isFetch = false) => {
+    const { nData, checkFlag, treeSelect, origObj, cIds } = obj;
+    if (
+      isFetch &&
+      Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0] === nData?.deptNum
+    ) {
+      return;
+    }
+    let hList = [...(nData.links ?? []), nData.key, ...cIds];
+    let checked = isFetch
+      ? _.uniq(hList.concat([nData?.deptNum || '']))
+      : checkFlag
+      ? _.filter(treeSelect, (m) => !hList.includes(m))
+      : _.uniq(treeSelect.concat(hList));
+    let assetNameObj = {},
+      deptNumList = [],
+      selectTagCheck = checked.filter((m) => canObj[m]);
+    selectTagCheck?.forEach((c) => {
+      const SELECT_POINT_KEYS = {
+        selectedPointKeys: props?.dataObj[c]?.label || '',
+        selectedKeys: c,
+      };
+      if (!deptNumList?.includes(dataObj[c]?.stationDeptNum)) {
+        deptNumList.push(dataObj[c]?.stationDeptNum);
+      }
+      assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
+    });
+    const classTagObj = {
+      [classTag]: {
+        [sourceTag]: {
+          ...origObj,
+          [selectTreeTag]: checked,
+          [selectTag]: selectTagCheck,
+          [`${selectTag}PointObj`]: assetNameObj,
+          [`${selectTag}DeptNumList`]: deptNumList,
+        },
+      },
+    };
+    Object.keys(cacheData?.equipment || {})?.forEach((k) => {
+      cacheData.equipment[k].list = [];
+    });
+    if (!props?.isLimitCheckCount) checkCountMessage(classTagObj, filterObj, sourceTag);
+    setFilterObj && setFilterObj(classTagObj, isFetch);
+  };
+
   useImperativeHandle(ref, () => {
     return {
       setSearchText,
@@ -69,7 +114,6 @@ const PickerView = forwardRef((props, ref) => {
   useUpdateEffect(() => {
     if (state.search_text.length > 0) {
       let origObj = filterObj?.[classTag]?.[sourceTag] ?? {};
-      let treeSelect = origObj?.[selectTreeTag] ?? [];
       if (isList) {
         let sId = [];
         setState({
@@ -81,7 +125,6 @@ const PickerView = forwardRef((props, ref) => {
             return isFlag;
           }),
         });
-        treeSelect = treeSelect.filter((n) => sId.includes(n));
       } else {
         let sId = [],
           expandedKeys = [];
@@ -98,27 +141,16 @@ const PickerView = forwardRef((props, ref) => {
           filterList: onHandleData(convertArrayToTree(roots, array)),
           expandedKeys,
         });
-        treeSelect = treeSelect.filter((n) => sId.includes(n));
       }
 
-      let assetNameObj = {},
-        selectTagCheck = treeSelect.filter((m) => canObj[m]);
-      selectTagCheck?.forEach((c) => {
-        const SELECT_POINT_KEYS = {
-          selectedPointKeys: props?.dataObj[c]?.label || '',
-          selectedKeys: c,
-        };
-        assetNameObj[SELECT_POINT_KEYS[selectTag]] = props?.dataObj[c]?.title || '';
-      });
       const classTagObj = {
         [classTag]: {
           [sourceTag]: {
             ...origObj,
-            [`${selectTag}PointObj`]: assetNameObj,
           },
         },
       };
-      checkCountMessage(classTagObj, filterObj, sourceTag);
+      if (!props?.isLimitCheckCount) checkCountMessage(classTagObj, filterObj, sourceTag);
       setFilterObj && setFilterObj(classTagObj);
     }
   }, [state.search_text]);
@@ -153,7 +185,7 @@ const PickerView = forwardRef((props, ref) => {
           <Tree
             checkable={false}
             blockNode={true}
-            height={205}
+            height={!props?.isTreeHeightAuto ? 205 : ''}
             size={'small'}
             selectable={false}
             expandedKeys={state.expandedKeys}
@@ -166,47 +198,38 @@ const PickerView = forwardRef((props, ref) => {
               let nIds = _.difference(cIds, treeSelect);
               const checkFlag =
                 cIds.length === 0 ? treeSelect.includes(nData.key) : nIds.length === 0;
+              const obj = { nData, checkFlag, treeSelect, origObj, cIds };
               return (
                 <span>
-                  {!nData?.children?.length ? (
+                  {(!nData?.children?.length && !props?.isLastCheck) || props?.isCheck ? (
                     <Checkbox
                       checked={checkFlag}
                       indeterminate={!checkFlag ? nIds.length !== cIds.length : false}
                       style={{ marginRight: '10px' }}
-                      onClick={() => {
-                        let hList = [...(nData.links ?? []), nData.key, ...cIds];
-                        let checked = checkFlag
-                          ? _.filter(treeSelect, (m) => !hList.includes(m))
-                          : _.uniq(treeSelect.concat(hList));
-                        let assetNameObj = {},
-                          selectTagCheck = checked.filter((m) => canObj[m]);
-                        selectTagCheck?.forEach((c) => {
-                          const SELECT_POINT_KEYS = {
-                            selectedPointKeys: props?.dataObj[c]?.label || '',
-                            selectedKeys: c,
-                          };
-                          assetNameObj[SELECT_POINT_KEYS[selectTag]] =
-                            props?.dataObj[c]?.title || '';
-                        });
-                        const classTagObj = {
-                          [classTag]: {
-                            [sourceTag]: {
-                              ...origObj,
-                              [selectTreeTag]: checked,
-                              [selectTag]: selectTagCheck,
-                              [`${selectTag}PointObj`]: assetNameObj,
-                            },
-                          },
-                        };
-                        Object.keys(cacheData?.equipment || {})?.forEach((k) => {
-                          cacheData.equipment[k].list = [];
-                        });
-                        checkCountMessage(classTagObj, filterObj, sourceTag);
-                        setFilterObj && setFilterObj(classTagObj);
+                      onClick={() => childClick(obj)}
+                    />
+                  ) : !nData?.children?.length ? (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '0',
+                        bottom: '4px',
+                        left: '0',
+                        right: '0',
+                        zIndex: 9,
+                        background:
+                          nData?.deptNum ===
+                          Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeys[0]
+                            ? '#18a0fb'
+                            : '',
                       }}
+                      onClick={() => childClick(obj, true)}
                     />
                   ) : null}
-                  {`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}
+                  <span
+                    style={{ zIndex: 99, position: 'absolute' }}
+                    onClick={() => childClick(obj, true)}
+                  >{`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}</span>
                 </span>
               );
             }}
@@ -217,23 +240,25 @@ const PickerView = forwardRef((props, ref) => {
           <TRDefault message={'暂无数据'} size={70} type={'emptysm'} />
         )}
       </div>
-      <div className={styles.container_footer}>
-        <div>{`已选${(filterObj?.[classTag]?.[sourceTag]?.[selectTag] ?? []).length}/共${
-          state.deviceNumber
-        }`}</div>
-        {isTemporary ? (
-          <Button
-            ghost
-            size={'small'}
-            type={'primary'}
-            onClick={() => {
-              onChangePoint();
-            }}
-          >
-            确定
-          </Button>
-        ) : null}
-      </div>
+      {!props?.isTreeFooter ? (
+        <div className={styles.container_footer}>
+          <div>{`已选${(filterObj?.[classTag]?.[sourceTag]?.[selectTag] ?? []).length}/共${
+            state.deviceNumber
+          }`}</div>
+          {isTemporary ? (
+            <Button
+              ghost
+              size={'small'}
+              type={'primary'}
+              onClick={() => {
+                onChangePoint();
+              }}
+            >
+              确定
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 });

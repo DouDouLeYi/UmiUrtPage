@@ -4,26 +4,18 @@ import { floatEnum, FLOAT_ID_ENUM } from './helper';
 import type { FloatMenuProps } from './helper';
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
-import type { Pen } from '@topology/core';
+import { deepClone } from '@topology/core';
 
 function PreviewFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
   const [bounds, setBounds] = useState<any>({});
   const [boundData, setBoundData] = useState<any>({});
   const [float, setFloat] = useState([]);
-  const [isTranslateY, setIsTranslateY] = useState('');
-  const infoRef = useRef<HTMLDivElement>(null);
 
   useMemo(() => {
     props.config.onPreviewContextmenu = () => {
       return false;
       const { config = { bounding: {}, e: {} } } = props;
-      const clientHeight = infoRef?.current?.clientHeight || 396;
-      if (config.bounding.e.y + clientHeight > config.bounding.bounding.height) {
-        setIsTranslateY(`translateY(${-clientHeight}px)`);
-      } else {
-        setIsTranslateY('translateY(0)');
-      }
       let floatArr: any = [];
       // @ts-ignore
       const activeData = config?.boundData ?? {};
@@ -36,7 +28,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
           return;
       }
       setFloat(floatArr);
-      setBounds(config?.bounding?.e ?? {});
+      setBounds(deepClone(config?.bounding?.e ?? {}));
       // @ts-ignore
       setBoundData(config?.boundData ?? {});
       setShow(true);
@@ -47,14 +39,10 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     };
   }, [props.config]);
 
-  const pensList = async (slide, propsType: string = '') => {
+  const onPenHandle = async (slide, propsType: string = '') => {
     const { config } = props;
-    const topology: any = config?.topology;
     if (propsType === 'single') {
-      topology.setValue({
-        id: boundData.id,
-        data: { ...boundData.data, defaultValue: slide.value },
-      });
+      config.onControlChange({ ...boundData, ...slide });
     }
   };
 
@@ -64,7 +52,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     switch (slide?.id) {
       case FLOAT_ID_ENUM.opening:
       case FLOAT_ID_ENUM.closing:
-        pensList(slide, 'single');
+        onPenHandle(slide, 'single').then();
         break;
       default:
         break;
@@ -73,17 +61,14 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     setShow(false);
     props.config.boundData = {};
   };
-
   return isShow ? (
     <div className={styles.float}>
       <div className={styles.float_mask} onClick={() => setShow(false)} />
       <div
-        ref={infoRef}
         className={styles.float_info}
         style={{
           top: bounds?.y || 0,
           left: bounds?.x || 0,
-          transform: `${isTranslateY}`,
         }}
       >
         {float.map((f: FloatMenuProps, i) => {
