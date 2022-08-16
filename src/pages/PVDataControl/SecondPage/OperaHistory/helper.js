@@ -1,9 +1,16 @@
 import styles from './index.less';
 import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
+import moment from 'moment';
+
+const MENUCODE_LIST = {
+  WindControl: ['deptName', 'assetName', 'type', 'userName', 'createTime', 'value', 'reason'],
+  InverterControl: ['deptName', 'assetName', 'type', 'userName', 'createTime', 'reason'],
+  BoosterStationControl: ['deptName', 'assetCode', 'type', 'userName', 'createTime', 'reason'],
+};
 
 export const getColumnsFun = (obj = {}) => {
   const { menuCode = '' } = obj;
-  return [
+  const list = [
     {
       title: '场站名称',
       dataIndex: 'deptName',
@@ -27,6 +34,17 @@ export const getColumnsFun = (obj = {}) => {
       },
     },
     {
+      title: `调度编号`,
+      dataIndex: 'assetCode',
+      key: 'assetCode',
+      // width: 120,
+      width: '',
+      className: styles.tableMinWidth,
+      render: (text) => {
+        return <span>{text || '-'}</span>;
+      },
+    },
+    {
       title: '操作类型',
       dataIndex: 'type',
       key: 'type',
@@ -39,8 +57,8 @@ export const getColumnsFun = (obj = {}) => {
     },
     {
       title: '操作人',
-      dataIndex: 'p',
-      key: 'p',
+      dataIndex: 'userName',
+      key: 'userName',
       // width: 180,
       width: '',
       className: styles.tableMinWidth,
@@ -50,19 +68,19 @@ export const getColumnsFun = (obj = {}) => {
     },
     {
       title: '操作时间',
-      dataIndex: 'time',
-      key: 'time',
+      dataIndex: 'createTime',
+      key: 'createTime',
       // width: 230,
       width: '',
       className: styles.tableMinWidth,
-      render: (text) => {
-        return <span>{text || '-'}</span>;
+      render: (time) => {
+        return <span>{time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '-'}</span>;
       },
     },
     {
       title: '限功率值',
-      dataIndex: 'xgl',
-      key: 'xgl',
+      dataIndex: 'value',
+      key: 'value',
       // width: 230,
       width: '',
       className: styles.tableMinWidth,
@@ -72,8 +90,8 @@ export const getColumnsFun = (obj = {}) => {
     },
     {
       title: '原因',
-      dataIndex: 'desc',
-      key: 'desc',
+      dataIndex: 'reason',
+      key: 'reason',
       // width: 230,
       width: '',
       className: styles.tableMinWidth,
@@ -82,6 +100,13 @@ export const getColumnsFun = (obj = {}) => {
       },
     },
   ];
+  let Array = [];
+  list?.forEach((m) => {
+    if (MENUCODE_LIST[menuCode].includes(m.key)) {
+      Array.push(m);
+    }
+  });
+  return Array;
 };
 
 export const TIME_ENUM = [

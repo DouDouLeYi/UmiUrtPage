@@ -26,6 +26,7 @@ const OperaHistory = (props = {}) => {
     filterData: { startTime: moment().subtract(1, 'hours'), endTime: moment(), code: '1hours' },
     currentPage: 1,
     size: 20,
+    total: 0,
   });
 
   const onFetch = async (page, pageSize) => {
@@ -35,6 +36,7 @@ const OperaHistory = (props = {}) => {
       deptNumList: props?.deptNumList || [],
       endTime: state.filterData.endTime.valueOf(),
       size: pageSize || state.size,
+      menuCode: props.menuCode || '',
     };
     const res = await listRecords(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -42,6 +44,7 @@ const OperaHistory = (props = {}) => {
         loading: false,
         contentLoading: false,
         dataList: res?.assetRecordList || [],
+        total: res?.total || 0,
       });
     } else {
       setState({
@@ -154,6 +157,7 @@ const OperaHistory = (props = {}) => {
             size: 'small',
             showSizeChanger: true,
             showQuickJumper: true,
+            total: state.total,
             onChange: (page, pageSize) => {
               setState({
                 currentPage: page,

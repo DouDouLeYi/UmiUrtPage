@@ -70,12 +70,13 @@ export const formModal = {
       placeholder: '请输入调度编号',
       dataKey: 'ddbh',
       isInspect: true,
+      maxLength: 100,
       showFormList: ['OPENING', 'CLOSING'],
       rulesInspectFun: async (val = '', obj = {}) => {
         if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
         let res = await boosterStationrVerify({
           assetCode: val,
-          assetNum: obj?.data?.deviceId ?? '', // TODO
+          assetNum: obj?.data?.deviceId ?? '',
         });
         if (res?.statusCode === HttpCode.SUCCESS) {
           return { status: 1, msg: '请输入调度编号', code: 'ddbh' };

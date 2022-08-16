@@ -130,24 +130,36 @@ const ModalC = (props = {}) => {
     userInfo: {},
     modalCode,
     parentModalCode: '',
+    onOkLoading: false,
+    infoVerificationLoading: false,
   });
 
   const onOk = async () => {
+    if (state.onOkLoading) return;
+    setState({
+      onOkLoading: true,
+    });
     let params = {
-      // TODO
       assetNums: props.boosterBody?.data?.deviceId
         ? [props.boosterBody?.data?.deviceId]
         : props.selectData || [],
       code: props.apiCode || '',
       reason: state.formObj?.desc || '',
       value: state.formObj?.xgl || 0,
+      menuCode,
     };
     let res = await assetCoctrol(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       handleCancel();
       message.warning('操作指令完成下发，请观察确认控制设备指令是否生效');
+      setState({
+        onOkLoading: false,
+      });
     } else {
       message.warning(res?.message || '指令下发失败');
+      setState({
+        onOkLoading: false,
+      });
     }
   };
 
@@ -189,6 +201,10 @@ const ModalC = (props = {}) => {
   };
 
   const onSubmit = async (type = '', parentType = '') => {
+    if (state.infoVerificationLoading) return;
+    setState({
+      infoVerificationLoading: true,
+    });
     if (alertModalContainer[type]) {
       let obj = {};
       const filterList = alertModalContainer[parentType]?.submitFormData?.length
@@ -201,6 +217,9 @@ const ModalC = (props = {}) => {
         obj.newModalCode = alertModalContainer[type].nextModalCode;
         obj.newParentModalCode = type;
       }
+      setState({
+        infoVerificationLoading: false,
+      });
       setState({
         formObj: obj?.newFormObj || {},
         modalCode: obj?.newModalCode || '',
