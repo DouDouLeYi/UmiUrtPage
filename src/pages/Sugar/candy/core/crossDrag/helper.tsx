@@ -347,7 +347,7 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
  */
 export const _onCircleItem = (dragUnitPens) => {
   return dragUnitPens.reduce((pre, acc) => {
-    if (acc?.data?.isLedger) {
+    if (acc?.data?.isLedger && acc?.data?.assetnum) {
       return [...pre, ...circleItem(acc)]; //circleItem(acc)
     }
     return [...pre, acc];

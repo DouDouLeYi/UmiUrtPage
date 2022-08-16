@@ -660,12 +660,12 @@ const onLedgerText = async (pens) => {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    res = await newAddLedger(pens);
-    if (res?.statusCode !== HttpCode.SUCCESS) {
-      return resolve(res);
-    }
+    // res = await newAddLedger(pens);
+    // if (res?.statusCode !== HttpCode.SUCCESS) {
+    //   return resolve(res);
+    // }
     // 赋值前把 进度条放进去（进度条data数据才完整）
-    res = onAssociatedLedger(_onCircleItem(res.pens));
+    res = onAssociatedLedger(_onCircleItem(pens));
     config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);

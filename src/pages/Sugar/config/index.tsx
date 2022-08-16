@@ -185,7 +185,7 @@ export class UserConfig {
           if (this.isImport) {
             return true;
           }
-          const cIds: string[] = pens.map((n) => n?.id ?? '');
+          const cIds: string[] = pens.map((n) => n?.id ?? '').filter((v) => v);
           let res = { index: 1 };
           if (cIds.includes('main-select')) {
             res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');

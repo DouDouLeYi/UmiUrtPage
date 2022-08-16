@@ -296,15 +296,15 @@ export default function (props: PropsWithChildren<PanelProps>) {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
       }
-      res = await newAddLedger(pens);
-      if (res?.statusCode !== HttpCode.SUCCESS) {
-        return resolve(res);
-      }
+      // res = await newAddLedger(pens);
+      // if (res?.statusCode !== HttpCode.SUCCESS) {
+      //   return resolve(res);
+      // }
       // 赋值前把 更新进度条（进度条data数据才完整）
       if (isUpdata) {
-        res = onAssociatedLedger(_updateCircleData(res.pens));
+        res = onAssociatedLedger(_updateCircleData(pens));
       } else {
-        res = onAssociatedLedger(res.pens);
+        res = onAssociatedLedger(pens);
       }
       // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
       if (res?.statusCode !== HttpCode.SUCCESS) {
