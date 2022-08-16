@@ -144,6 +144,7 @@ const ModalC = (props = {}) => {
         ? [props.boosterBody?.data?.deviceId]
         : props.selectData || [],
       code: props.apiCode || '',
+      label: props.boosterBody?.data?.tagName || '',
       reason: state.formObj?.desc || '',
       value: state.formObj?.xgl || 0,
       menuCode,
