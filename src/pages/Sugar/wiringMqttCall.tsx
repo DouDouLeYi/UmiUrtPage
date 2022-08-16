@@ -59,8 +59,8 @@ function onHandlePen(canvas, pen, item = {}) {
         ...(pen?.data ?? {}),
         [statusKey]: handelObj[currentValue] ?? {},
       };
-    } else if (pen.icon && pen?.data?.typeName && item.value) {
-      let typeName = pen?.data?.typeName ?? '',
+    } else if (pen.icon && (pen?.data?.typeName || pen?.initialValue?.typeName) && item.value) {
+      let typeName = pen?.data?.typeName ?? pen?.initialValue?.typeName ?? '',
         iconColor = '';
       switch (currentValue) {
         case '1':
