@@ -85,7 +85,10 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
               return (
                 <div
                   key={i}
-                  onClick={() => menuClick(f)}
+                  onClick={() => {
+                    if (f?.noDrop === false) return;
+                    menuClick(f);
+                  }}
                   className={`${styles.float_info_slide} ${
                     f?.noDrop ? styles.float_info_noDrop : ''
                   }`}
