@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Button, message } from 'antd';
 import { useTRState } from '#/utils/trHooks';
 import { debounce, cloneDeep } from 'lodash';
+import { menuCodeConfigModal } from '@/pages/PVDataControl/helper';
 import TreePicker from '@/pages/PVStatisticsQuery/FilterSlider/TreePicker';
 import styles from './index.less';
 
@@ -14,6 +15,7 @@ export default function FilterSlider(props) {
     initFilterData,
     isFooter = false,
     isChoice,
+    menuCode = '',
   } = props;
   const TreePickerRef = React.useRef(null);
   const [state, setState] = useTRState({
@@ -98,7 +100,10 @@ export default function FilterSlider(props) {
     );
   };
   return (
-    <div className={styles.slider}>
+    <div
+      className={styles.slider}
+      style={{ width: menuCodeConfigModal[menuCode]?.leftWidth || '487px' }}
+    >
       {renderContent()}
       {!isFooter ? renderFooter() : null}
     </div>

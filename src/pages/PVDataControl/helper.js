@@ -80,6 +80,7 @@ export const menuCodeConfigModal = {
     btnPrefix: 'Wind',
     rightTit: '风机列表',
     isFooterButton: true, // 底部是否有button
+    leftWidth: '487px',
     filterSidebar: {
       // 左侧
       isCheck: true, // 筛选是否有复选框
@@ -123,6 +124,7 @@ export const menuCodeConfigModal = {
     btnPrefix: 'Inverter',
     rightTit: '逆变器列表',
     isFooterButton: true,
+    leftWidth: '487px',
     filterSidebar: {
       isCheck: true, // 左侧筛选是否有复选框
       isTreeHeader: true, // 是否保留tree组件的title
@@ -156,6 +158,7 @@ export const menuCodeConfigModal = {
     id: 'BoosterStationControl',
     rightTit: '一次接线图',
     isFooterButton: false,
+    leftWidth: '366px',
     filterSidebar: {
       isCheck: false, // 左侧筛选是否有复选框
       isTreeHeader: true, // 是否保留tree组件的title
