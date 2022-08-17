@@ -187,15 +187,16 @@ const Panel = (props = {}) => {
           let newData = [],
             newDataObj = {};
           res?.data?.forEach((d) => {
-            newData.push({
+            const slideObj = {
               ...d,
               key: d?.assetNum || '',
               assetName:
                 Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeysPointObj[
                   d?.assetNum
                 ] || '',
-            });
-            newDataObj[d?.assetNum] = { ...d };
+            };
+            newData.push({ ...slideObj });
+            newDataObj[d?.assetNum] = { ...slideObj };
           });
 
           setState({
