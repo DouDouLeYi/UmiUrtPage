@@ -147,7 +147,7 @@ const ModalC = (props = {}) => {
       assetCode: state.formObj?.ddbh || '',
       label: props.boosterBody?.data?.tagName || '',
       reason: state.formObj?.desc || '',
-      value: state.formObj?.xgl || 0,
+      value: state.formObj?.xgl || '',
       menuCode,
     };
     let res = await assetCoctrol(params);
