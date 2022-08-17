@@ -67,7 +67,7 @@ export const ModalCon = (props = {}) => {
           <div className={styles.mms_label}>{l.label}</div>
           {l?.type === 'text' ? (
             <div className={styles.form_text}>
-              {formObj[l.dataKey] || userInfo[l.dataKey] || '-'}
+              {String(formObj[l.dataKey]) || userInfo[l.dataKey] || '-'}
             </div>
           ) : null}
           {l?.type === 'input' ? (

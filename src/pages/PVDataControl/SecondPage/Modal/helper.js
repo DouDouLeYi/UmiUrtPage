@@ -57,7 +57,7 @@ export const formModal = {
       precision: 2,
       showFormList: ['Astrict'],
       rulesInspectFun: async (val = '') => {
-        if (!val) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
+        if (!String(val)) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
         return new Promise((resolve) => {
           resolve({ status: 1, msg: '请输入限功率值', code: 'xgl' });
         });
@@ -73,7 +73,7 @@ export const formModal = {
       maxLength: 100,
       showFormList: ['OPENING', 'CLOSING'],
       rulesInspectFun: async (val = '', obj = {}) => {
-        if (!String(val)) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
+        if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
         let res = await boosterStationrVerify({
           assetCode: val,
           assetNum: obj?.data?.deviceId ?? '',
