@@ -221,6 +221,8 @@ const Panel = (props = {}) => {
       setState({
         errMsg: '',
         loading: true,
+        selectedRowKeys: [],
+        checkAll: 0,
       });
       setChoice(false);
       staticState.mqttEnum.topic = topicKey;
