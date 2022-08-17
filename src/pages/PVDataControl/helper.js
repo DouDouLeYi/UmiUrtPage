@@ -4,9 +4,9 @@ import Modal from '@/pages/PVDataControl/SecondPage/Modal';
 
 export const MQTTCONFIG = {
   dev: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-dev.gw-greenenergy.com:8083',
-  test: 'wss://mqtt-test.gw-greenenergy.com:8083',
-  pre: 'wss://mqtt-pre.gw-greenenergy.com:8083',
-  release: 'wss://mqtt.gw-greenenergy.com:8083',
+  test: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-test.gw-greenenergy.com:8083',
+  pre: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-pre.gw-greenenergy.com:8083',
+  release: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt.gw-greenenergy.com:8083',
 };
 
 export const MENUCODE_ENUM = {
