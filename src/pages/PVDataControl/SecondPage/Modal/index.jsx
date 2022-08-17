@@ -140,8 +140,8 @@ const ModalC = (props = {}) => {
       onOkLoading: true,
     });
     let params = {
-      assetNums: props.boosterBody?.data?.deviceId
-        ? [props.boosterBody?.data?.deviceId]
+      assetNums: props.boosterBody?.data?.assetnum
+        ? [props.boosterBody?.data?.assetnum]
         : props.selectData || [],
       code: props.apiCode || '',
       label: props.boosterBody?.data?.tagName || '',

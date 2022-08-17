@@ -76,7 +76,7 @@ export const formModal = {
         if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
         let res = await boosterStationrVerify({
           assetCode: val,
-          assetNum: obj?.data?.deviceId ?? '',
+          assetNum: obj?.data?.assetnum ?? '',
         });
         if (res?.statusCode === HttpCode.SUCCESS) {
           return { status: 1, msg: '请输入调度编号', code: 'ddbh' };
