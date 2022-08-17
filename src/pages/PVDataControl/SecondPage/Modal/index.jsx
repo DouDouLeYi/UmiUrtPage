@@ -143,7 +143,7 @@ const ModalC = (props = {}) => {
       assetNums: props.boosterBody?.data?.assetnum
         ? [props.boosterBody?.data?.assetnum]
         : props.selectData || [],
-      code: props.apiCode || '',
+      code: props.apiCode || props.boosterBody?.id || '',
       label: props.boosterBody?.data?.tagName || '',
       reason: state.formObj?.desc || '',
       value: state.formObj?.xgl || 0,
