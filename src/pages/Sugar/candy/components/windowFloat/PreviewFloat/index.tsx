@@ -27,6 +27,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
         default:
           return;
       }
+      floatArr = floatArr?.filter((d) => !!d?.noDrop);
       setFloat(floatArr);
       setBounds(deepClone(config?.bounding?.e ?? {}));
       // @ts-ignore
