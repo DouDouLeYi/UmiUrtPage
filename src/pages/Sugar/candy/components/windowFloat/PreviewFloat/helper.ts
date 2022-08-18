@@ -38,16 +38,14 @@ export const floatEnum = (type, defaultValue) => {
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.opening,
-          value: '0',
-          noDrop: defaultValue === '0' ? false : true,
+          noDrop: defaultValue === '0',
         },
         {
           left: '合闸',
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.closing,
-          value: '1',
-          noDrop: defaultValue === '1' ? false : true,
+          noDrop: defaultValue === '1',
         },
       ];
     default:
