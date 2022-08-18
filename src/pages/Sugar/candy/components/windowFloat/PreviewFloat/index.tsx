@@ -22,7 +22,7 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       switch (activeData.govType) {
         case 'breaker':
           // @ts-ignore
-          floatArr = floatEnum(activeData?.govType, activeData?.data?.defaultValue);
+          floatArr = floatEnum(activeData?.govType, activeData?.iconColor);
           break;
         default:
           return;
