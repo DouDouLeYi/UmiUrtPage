@@ -120,7 +120,7 @@ const Panel = (props = {}) => {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         mqttUpdateTime();
       }
-    }, 1000 * 60 * 50);
+    }, 1000 * 60 * 5);
   };
 
   const clientMessage = (res = []) => {

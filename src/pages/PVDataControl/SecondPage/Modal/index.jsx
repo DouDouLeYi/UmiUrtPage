@@ -13,7 +13,7 @@ const ModalHeader = (props = {}) => {
   return (
     <div className={styles.modalheader}>
       <div className={styles.modalheader_title}>
-        <img className={styles.mht_icon} onClick={() => handleCancel()} src={ImageRes.programme} />
+        <img className={styles.mht_icon} src={ImageRes.programme} />
         <span>{title}</span>
       </div>
       <img
@@ -50,7 +50,6 @@ const ModalFooter = (props = {}) => {
 // 用户信息确认
 export const ModalCon = (props = {}) => {
   const {
-    userInfo = {},
     formObj = {},
     onChange,
     modalCode = '',
@@ -67,7 +66,7 @@ export const ModalCon = (props = {}) => {
           <div className={styles.mms_label}>{l.label}</div>
           {l?.type === 'text' ? (
             <div className={styles.form_text}>
-              {String(formObj[l.dataKey]) || userInfo[l.dataKey] || '-'}
+              {typeof formObj[l.dataKey] === 'undefined' ? '-' : String(formObj[l.dataKey]) || '-'}
             </div>
           ) : null}
           {l?.type === 'input' ? (
@@ -127,7 +126,6 @@ const ModalC = (props = {}) => {
     formObj: {
       username: currentUser?.name || '',
     },
-    userInfo: {},
     modalCode,
     parentModalCode: '',
     onOkLoading: false,
@@ -154,9 +152,6 @@ const ModalC = (props = {}) => {
     if (res?.statusCode === HttpCode.SUCCESS) {
       handleCancel();
       message.warning('操作指令完成下发，请观察确认控制设备指令是否生效');
-      setState({
-        onOkLoading: false,
-      });
     } else {
       message.warning(res?.message || '指令下发失败');
       setState({
