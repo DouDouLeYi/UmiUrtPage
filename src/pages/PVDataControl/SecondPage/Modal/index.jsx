@@ -26,11 +26,19 @@ const ModalHeader = (props = {}) => {
 };
 
 const ModalFooter = (props = {}) => {
-  const { onOk, onSubmit, handleCancel, modalCode = '', parentModalCode = '' } = props;
+  const {
+    onOk,
+    onSubmit,
+    handleCancel,
+    modalCode = '',
+    parentModalCode = '',
+    menuCode = '',
+  } = props;
+  const alertModalData = alertModalContainer(menuCode);
   return (
     <div className={styles.modalfooter}>
       <Button onClick={() => handleCancel()}>取消</Button>
-      {alertModalContainer[modalCode].isSubmitBtn ? (
+      {alertModalData[modalCode].isSubmitBtn ? (
         <Button
           type={'primary'}
           htmlType="submit"
@@ -108,11 +116,11 @@ export const ModalCon = (props = {}) => {
 
   return (
     <div className={styles.modal_main}>
-      {alertModalContainer[modalCode].isShowTip ? (
+      {alertModalContainer(menuCode)[modalCode].isShowTip ? (
         <div className={styles.modal_main_tips}>
           本次共对<span>{selectData?.length}台</span>
-          {MENUCODE_ENUM[menuCode] || ''}进行
-          <span>{alertModalContainer[defaultModalCode]?.name || ''}</span>操作
+          {menuCode === 'BoosterStationControl' ? '设备' : MENUCODE_ENUM[menuCode] || ''}进行
+          <span>{alertModalContainer(menuCode)[defaultModalCode]?.name || ''}</span>操作
         </div>
       ) : null}
       {renderForm()}
@@ -187,7 +195,7 @@ const ModalC = (props = {}) => {
       });
     });
     if (successList?.length === resAll?.length) {
-      newModalCode = alertModalContainer[type].nextModalCode;
+      newModalCode = alertModalContainer(menuCode)[type].nextModalCode;
       newParentModalCode = type;
     }
     return {
@@ -202,16 +210,17 @@ const ModalC = (props = {}) => {
     setState({
       infoVerificationLoading: true,
     });
-    if (alertModalContainer[type]) {
+    const alertModalData = alertModalContainer(menuCode);
+    if (alertModalData[type]) {
       let obj = {};
-      const filterList = alertModalContainer[parentType]?.submitFormData?.length
+      const filterList = alertModalData[parentType]?.submitFormData?.length
         ? formModal[type]?.filter((f) =>
-            alertModalContainer[parentType]?.submitFormData?.includes(f.dataKey),
+            alertModalData[parentType]?.submitFormData?.includes(f.dataKey),
           )
         : formModal[type];
       obj = await filterListForEach(filterList, type);
       if (!filterList?.length) {
-        obj.newModalCode = alertModalContainer[type].nextModalCode;
+        obj.newModalCode = alertModalData[type].nextModalCode;
         obj.newParentModalCode = type;
       }
       setState({
@@ -233,8 +242,8 @@ const ModalC = (props = {}) => {
 
   return (
     <div className={styles.modal}>
-      <ModalHeader title={alertModalContainer[state.modalCode].title} {...props} />
-      {alertModalContainer[state.modalCode]?.getComFun({
+      <ModalHeader title={alertModalContainer(menuCode)[state.modalCode].title} {...props} />
+      {alertModalContainer(menuCode)[state.modalCode]?.getComFun({
         ...state,
         onChange,
         modalCode: state.modalCode,
