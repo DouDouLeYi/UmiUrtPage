@@ -233,10 +233,16 @@ export async function listCategories(data) {
 
 export async function iconDianWang() {
   return new Promise(async (resolve) => {
-    let res = await cacheRequest('/bff-eam/combination/icon', {
-      method: 'GET',
-      ttl: 86400000,
-    });
+    let res = await cacheRequest(
+      '/bff-eam/combination/icon',
+      {
+        method: 'GET',
+        ttl: 86400000,
+      },
+      {
+        diffVersion: 1,
+      },
+    );
     return resolve(res?.data ?? {});
   });
 }
