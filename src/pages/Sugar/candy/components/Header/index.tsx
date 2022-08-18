@@ -21,6 +21,8 @@ import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
+import { newAddLedger } from '@/pages/Sugar/config/helper';
+import { _onCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 interface IState {
   deptNum?: string | undefined;
@@ -194,6 +196,12 @@ export default function Header(props: IHeaderProps) {
     const { handleLoading, state } = props;
     if (state) {
       handleLoading(true);
+      const res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        config?.topology?.delete(res.pens);
+        const asdPens = _onCircleItem(res.pens);
+        config?.topology?.addPens(asdPens);
+      }
       config?.getTopology()?.centerView();
       config.onChangeTopologyData('main', true);
       setTimeout(async () => {
@@ -209,8 +217,6 @@ export default function Header(props: IHeaderProps) {
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
           hasPens();
-          config.globalStaticData.add = false;
-          // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
           tMessage.error(res.message || '保存失败');

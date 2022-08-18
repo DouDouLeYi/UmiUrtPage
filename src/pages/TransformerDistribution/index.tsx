@@ -154,6 +154,12 @@ const TransformerDistribution = () => {
         <Fragment>
           <Button
             type="link"
+            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
+          >
+            维护
+          </Button>
+          <Button
+            type="link"
             onClick={() =>
               handleData({
                 action: 'preview',
@@ -164,12 +170,6 @@ const TransformerDistribution = () => {
             }
           >
             预览
-          </Button>
-          <Button
-            type="link"
-            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
-          >
-            编辑
           </Button>
         </Fragment>
       ),

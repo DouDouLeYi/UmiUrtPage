@@ -12,7 +12,6 @@ import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { config } from '@/pages/Sugar/helper';
 import { addOrUpdateDrawInfo } from '@/services/sugar';
-import message from '#/components/Message/index';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 
 /**
@@ -43,18 +42,11 @@ export const onLedgerText = async (pens) => {
   // return { statusCode: HttpCode.SUCCESS, pens: res.pens };
   return new Promise(async (resolve) => {
     let res: any = {};
-    // return resolve({ statusCode: HttpCode.SYS_1001, message: '赋值错误' });
     res = await saveAssetNumsData(pens);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    // res = await newAddLedger(pens);
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    //   return resolve(res);
-    // }
-    // 赋值前把 更新进度条（进度条data数据才完整）
     res = onAssociatedLedger(_updateCircleData(pens));
-    // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
@@ -113,17 +105,7 @@ export const newAddLedger = async (pens) => {
       (pen) =>
         pen.isUnit && pen?.data?.isLedger && !pen?.data?.assetnum && pen.name !== 'processCircle',
     );
-    const notLedgerPens = _.cloneDeep(pens).filter(
-      (pen) =>
-        !(
-          pen.isUnit &&
-          pen?.data?.isLedger &&
-          !pen?.data?.assetnum &&
-          pen.name !== 'processCircle'
-        ),
-    );
-    if (_.isEmpty(newLedger))
-      return resolve({ statusCode: HttpCode.SUCCESS, pens: _.cloneDeep(pens) });
+    if (_.isEmpty(newLedger)) return resolve({ statusCode: HttpCode.SUCCESS, pens: [] });
     const params = {
       tableId: 15,
       dataList: newLedger.map((item) => {
@@ -146,7 +128,7 @@ export const newAddLedger = async (pens) => {
       item.data.assetnum = data?.[index] ?? '';
       item.data.description = item?.data?.deviceName ?? '';
     });
-    return resolve({ statusCode: HttpCode.SUCCESS, pens: [...newLedger, ...notLedgerPens] });
+    return resolve({ statusCode: HttpCode.SUCCESS, pens: [...newLedger] });
     // 新增成功后重新请求详情
   });
 };
@@ -156,50 +138,49 @@ export const newAddLedger = async (pens) => {
  * @returns
  */
 export const onAssociatedLedger = (pens) => {
-  console.log(pens);
-  // try {
-  const ledgerPens = _.filter(pens, (v) => v?.name !== 'processCircle' && v?.data?.isLedger);
-  let otherPens = _.filter(pens, (v) => !(v?.name !== 'processCircle' && v?.data?.isLedger));
-  const deepPens = _.cloneDeep(ledgerPens).reduce((pre, acc) => {
-    pre.push(acc);
-    // 找到建立台站的组件 的数据
-    const findCirlePen = otherPens.find((v) => v?.data?.did === acc.id);
-    let dataItem =
-      assetNumsCacheData?.[
-        Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
-      ] ?? {};
-    if (findCirlePen) {
-      otherPens = _.filter(otherPens, (n) => n?.id !== findCirlePen?.id);
-      findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
-      pre.push(findCirlePen);
-    }
-    // 找关联的文本 组件
-    let textPens = _.filter(otherPens, (v) => v?.data?.relId === acc?.data?.rid); // 找到相连台账的文本框
-    if (!_.isEmpty(textPens)) {
-      otherPens = _.filter(otherPens, (n) => !textPens.map((o) => o.id).includes(n?.id));
-      textPens = textPens.map((pen) => {
-        const _rightText = dataItem?.[pen?.data?.ledgerField] ?? null;
-        if (pen?.isTekstkesto) {
-          let text = pen.text;
-          if (pen?.data?.device === 1) {
-            pen.text = pen?.data?.deviceName;
-          } else {
-            const leftText = pen?.data?.linkedDevice;
-            const rightText = _rightText ?? pen?.data?.ledgerField_desc ?? '';
-            text = rightText ? `${leftText} - ${rightText}` : leftText;
-            pen.text = text;
+  try {
+    const ledgerPens = _.filter(pens, (v) => v?.name !== 'processCircle' && v?.data?.isLedger);
+    let otherPens = _.filter(pens, (v) => !(v?.name !== 'processCircle' && v?.data?.isLedger));
+    const deepPens = _.cloneDeep(ledgerPens).reduce((pre, acc) => {
+      pre.push(acc);
+      // 找到建立台站的组件 的数据
+      const findCirlePen = otherPens.find((v) => v?.data?.did === acc.id);
+      let dataItem =
+        assetNumsCacheData?.[
+          Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
+        ] ?? {};
+      if (findCirlePen) {
+        otherPens = _.filter(otherPens, (n) => n?.id !== findCirlePen?.id);
+        findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
+        pre.push(findCirlePen);
+      }
+      // 找关联的文本 组件
+      let textPens = _.filter(otherPens, (v) => v?.data?.relId === acc?.data?.rid); // 找到相连台账的文本框
+      if (!_.isEmpty(textPens)) {
+        otherPens = _.filter(otherPens, (n) => !textPens.map((o) => o.id).includes(n?.id));
+        textPens = textPens.map((pen) => {
+          const _rightText = dataItem?.[pen?.data?.ledgerField] ?? null;
+          if (pen?.isTekstkesto) {
+            let text = pen.text;
+            if (pen?.data?.device === 1) {
+              pen.text = pen?.data?.deviceName;
+            } else {
+              const leftText = pen?.data?.linkedDevice;
+              const rightText = _rightText ?? pen?.data?.ledgerField_desc ?? '';
+              text = rightText ? `${leftText} - ${rightText}` : leftText;
+              pen.text = text;
+            }
           }
-        }
-        return pen;
-      });
-      return [...pre, ...textPens];
-    }
-    return pre;
-  }, []);
-  return { pens: [...deepPens, ...otherPens], statusCode: HttpCode.SUCCESS };
-  // } catch (error) {
-  //   return { statusCode: HttpCode.SYS_1001, message: '赋值错误' };
-  // }
+          return pen;
+        });
+        return [...pre, ...textPens];
+      }
+      return pre;
+    }, []);
+    return { pens: [...deepPens, ...otherPens], statusCode: HttpCode.SUCCESS };
+  } catch (error) {
+    return { statusCode: HttpCode.SYS_1001, message: '赋值错误' };
+  }
 };
 
 /**

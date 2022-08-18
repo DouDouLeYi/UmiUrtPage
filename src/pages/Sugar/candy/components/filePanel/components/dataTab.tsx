@@ -15,7 +15,7 @@ import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { saveAssetNumsData, onAssociatedLedger } from '@/pages/Sugar/config/helper';
 import {
   tagUnitConfig,
   _onDragUnit,
@@ -296,10 +296,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
       }
-      // res = await newAddLedger(pens);
-      // if (res?.statusCode !== HttpCode.SUCCESS) {
-      //   return resolve(res);
-      // }
       // 赋值前把 更新进度条（进度条data数据才完整）
       if (isUpdata) {
         res = onAssociatedLedger(_updateCircleData(pens));

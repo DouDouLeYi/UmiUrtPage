@@ -695,11 +695,11 @@ export class UserConfig {
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
     });
-    // Object.keys(topologyData).forEach((key) => {
-    //   if (['x', 'y'].includes(key)) {
-    //     topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
-    //   }
-    // });
+    Object.keys(topologyData).forEach((key) => {
+      if (['x', 'y'].includes(key)) {
+        topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
+      }
+    });
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),
