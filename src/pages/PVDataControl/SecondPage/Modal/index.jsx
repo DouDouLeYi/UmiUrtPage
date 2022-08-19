@@ -118,7 +118,10 @@ export const ModalCon = (props = {}) => {
     <div className={styles.modal_main}>
       {alertModalContainer(menuCode)[modalCode].isShowTip ? (
         <div className={styles.modal_main_tips}>
-          本次共对<span>{selectData?.length}台</span>
+          本次{menuCode === 'BoosterStationControl' ? '' : '共'}对
+          <span>
+            {menuCode === 'BoosterStationControl' ? formObj?.ddbh || '' : `${selectData?.length}台`}
+          </span>
           {menuCode === 'BoosterStationControl' ? '设备' : MENUCODE_ENUM[menuCode] || ''}进行
           <span>{alertModalContainer(menuCode)[defaultModalCode]?.name || ''}</span>操作
         </div>
@@ -129,7 +132,14 @@ export const ModalCon = (props = {}) => {
 };
 
 const ModalC = (props = {}) => {
-  const { modalCode = '', menuCode = '', handleCancel, selectData = [], currentUser = {} } = props;
+  const {
+    modalCode = '',
+    menuCode = '',
+    handleCancel,
+    selectData = [],
+    currentUser = {},
+    boosterBody = {},
+  } = props;
   const [state, setState] = useTRState({
     formObj: {
       username: currentUser?.name || '',
@@ -146,12 +156,12 @@ const ModalC = (props = {}) => {
       onOkLoading: true,
     });
     let params = {
-      assetNums: props.boosterBody?.data?.assetnum
-        ? [props.boosterBody?.data?.assetnum]
+      assetNums: boosterBody?.data?.assetnum
+        ? [boosterBody?.data?.assetnum]
         : props.selectData || [],
-      code: props.apiCode || props.boosterBody?.id || '',
+      code: props.apiCode || boosterBody?.id || '',
       assetCode: state.formObj?.ddbh || '',
-      label: props.boosterBody?.data?.tagName || '',
+      label: boosterBody?.data?.tagName || '',
       reason: state.formObj?.desc || '',
       value: state.formObj?.xgl || '',
       menuCode,
@@ -175,7 +185,7 @@ const ModalC = (props = {}) => {
       fetchList = [];
     filterList?.forEach((t) => {
       if (t.type === 'input' && t.isInspect) {
-        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], { ...(props.boosterBody || {}) }));
+        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], { ...(boosterBody || {}) }));
       }
     });
     const resAll = await Promise.all(fetchList),

@@ -185,7 +185,7 @@ export const alertModalContainer = (menuCode = '') => {
       isSubmitBtn: true,
       title: menuCode === 'BoosterStationControl' ? '设备核实' : '信息确认检查',
       nextModalCode: 'infoSuccess',
-      isShowTip: true,
+      isShowTip: !(menuCode === 'BoosterStationControl'),
       getComFun: (props) => <ModalCon {...props} />,
     },
     infoSuccess: {
