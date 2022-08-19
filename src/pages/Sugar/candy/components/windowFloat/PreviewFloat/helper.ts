@@ -23,14 +23,14 @@ export const floatEnum = (type, iconColor) => {
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.opening,
-          noDrop: iconColor === ICON_COLOR_ENUM.true,
+          noDrop: [ICON_COLOR_ENUM.true, ICON_COLOR_ENUM.null].includes(iconColor),
         },
         {
           left: '合闸',
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.closing,
-          noDrop: iconColor === ICON_COLOR_ENUM.false,
+          noDrop: [ICON_COLOR_ENUM.false, ICON_COLOR_ENUM.null].includes(iconColor),
         },
       ];
     default:
