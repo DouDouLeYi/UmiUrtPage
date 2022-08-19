@@ -14,7 +14,7 @@ export const FLOAT_ID_ENUM: any = {
   closing: 'CLOSING',
 };
 
-export const floatEnum = (type, iconColor) => {
+export const floatEnum = (type, value) => {
   switch (type) {
     case 'breaker':
       return [
@@ -23,14 +23,14 @@ export const floatEnum = (type, iconColor) => {
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.opening,
-          noDrop: [ICON_COLOR_ENUM.true, ICON_COLOR_ENUM.null].includes(iconColor),
+          noDrop: [ICON_COLOR_ENUM.true, ICON_COLOR_ENUM.null].includes(value),
         },
         {
           left: '合闸',
           right: '',
           type: 'text',
           id: FLOAT_ID_ENUM.closing,
-          noDrop: [ICON_COLOR_ENUM.false, ICON_COLOR_ENUM.null].includes(iconColor),
+          noDrop: [ICON_COLOR_ENUM.false, ICON_COLOR_ENUM.null].includes(value),
         },
       ];
     default:
