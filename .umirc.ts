@@ -72,7 +72,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/font_3325292_srmofsbvibm.css',
+      href: 'https://at.alicdn.com/t/c/font_3325292_uzn6spk5djm.css',
     },
     {
       rel: 'stylesheet',
@@ -84,7 +84,7 @@ export default defineConfig({
       rel: 'stylesheet',
       type: 'text/css',
       charset: 'utf-8',
-      href: 'https://at.alicdn.com/t/c/font_3325152_8xw0ilt6zk.css',
+      href: 'https://at.alicdn.com/t/c/font_3325152_9i2qnh9lssr.css',
     },
     {
       rel: 'stylesheet',

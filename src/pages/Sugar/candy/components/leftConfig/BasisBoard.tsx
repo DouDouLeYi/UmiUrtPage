@@ -110,10 +110,12 @@ export function BasisPanel({ assetList, onExpandClick, expandObj }) {
                         {...dragEventResolve(n)}
                         className={styles.ly_left_render_group_list_item}
                       >
-                        <i
-                          className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
-                          title={n.name}
-                        />
+                        <div className={styles.ly_left_render_group_list_item_box}>
+                          <i
+                            className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
+                            title={n.name}
+                          />
+                        </div>
                       </div>
                     );
                   })
