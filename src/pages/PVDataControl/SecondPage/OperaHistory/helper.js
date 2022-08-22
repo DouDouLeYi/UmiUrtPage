@@ -93,7 +93,7 @@ export const getColumnsFun = (obj = {}) => {
       title: '原因',
       dataIndex: 'reason',
       key: 'reason',
-      width: 320,
+      width: '',
       className: styles.tableMinWidth,
       render: (text) => {
         return (
