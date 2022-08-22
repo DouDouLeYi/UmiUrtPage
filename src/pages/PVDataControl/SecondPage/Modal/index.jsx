@@ -105,7 +105,7 @@ export const ModalCon = (props = {}) => {
                 maxLength={l.maxLength || undefined}
                 className={`${styles.from_input} ${
                   formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
-                }`}
+                } ${styles[l?.dataKey]}`}
               />
             )
           ) : null}

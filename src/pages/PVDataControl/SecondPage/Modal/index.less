@@ -51,12 +51,13 @@
   .form_text {
     padding-left: 12px;
     overflow: hidden;
-    color: #888e95;
+    color: #fff;
     font-size: 14px;
   }
   .from_input {
     flex-grow: 1;
     height: 40px;
+    color: #fff !important;
     &:-webkit-autofill {
       transition: background-color 5000s ease-in-out 0s !important;
     }
@@ -77,6 +78,9 @@
         color: #fd4f43 !important;
       }
     }
+  }
+  .password {
+    -webkit-text-security: circle;
   }
 }
 .modalheader {
