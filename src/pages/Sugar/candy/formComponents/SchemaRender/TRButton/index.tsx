@@ -15,6 +15,9 @@ export const ButtonComp = (props) => {
       case 'selectLocation':
         _onSelectLocation();
         break;
+      case 'assSubDevices':
+        _onAssSubDevices();
+        break;
       default:
         break;
     }
@@ -41,6 +44,20 @@ export const ButtonComp = (props) => {
     };
     props?.form?.setFieldsValue({ [modalId]: obj });
   };
+
+  const _onAssSubDevices = async () => {
+    const initialValue = {
+      ...(otherParams?.modalProps?.modal?.initialValue ?? {}),
+      ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
+    };
+    // console.log(initialValue);
+    const res: any = await modalRender.show({
+      ...otherParams.modalProps.modal,
+      initialValue,
+    });
+    // console.log(res);
+  };
+
   return (
     <Button size="small" onClick={handleOK}>
       {valueStr || value}
