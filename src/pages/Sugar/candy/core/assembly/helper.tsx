@@ -275,6 +275,8 @@ export const parentComponent = [
       readonly: true,
       hidden: true,
       unitShow: true,
+      allowClear: true,
+      resetFields: ['pDeviceName', 'pid'],
     },
     otherParams: {
       parentModal: {
