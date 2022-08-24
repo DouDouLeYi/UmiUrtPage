@@ -23,6 +23,14 @@ export async function getDeptHeaderAlertData(params) {
   });
 }
 
+// 安全告警列表
+export async function getSecurityWarningMessagePageList(params) {
+  return request('/message/securitywarningmessage/pageList', {
+    method: 'POST',
+    data: params,
+  });
+}
+
 // 告警类型
 export async function getAlertType(params) {
   return request('/common-monitor/common/alert/system/alert/type', {
@@ -30,8 +38,24 @@ export async function getAlertType(params) {
     data: params,
   });
 }
+// securityAlertPopup告警类型
+export async function getSecurityWarningMessageType(params) {
+  return request('/message/securitywarningmessage/typeOrLevelList', {
+    method: 'POST',
+    data: params,
+  });
+}
+// 安全告警导出
+export async function getSecurityWarningMessageExport(params) {
+  return request('/message/securitywarningmessage/export', {
+    method: 'POST',
+    data: params,
+    responseType: 'blob',
+    getResponse: true,
+  });
+}
 
-// 告警导出
+// 设备告警导出
 export async function getAlertExport(params) {
   return request('/common-monitor/common/alert/export', {
     method: 'POST',
@@ -44,6 +68,14 @@ export async function getAlertExport(params) {
 // 告警批量编辑
 export async function getAlertEdit(params) {
   return request('/common-monitor/common/alert/batch/edit', {
+    method: 'POST',
+    data: params,
+  });
+}
+
+// 一键消除
+export async function oneClickEliminate(params) {
+  return request('/message/securitywarningmessage/oneClickEliminate', {
     method: 'POST',
     data: params,
   });

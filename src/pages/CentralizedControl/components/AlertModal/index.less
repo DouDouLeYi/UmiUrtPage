@@ -5,6 +5,32 @@
   overflow-y: hidden;
   color: #fff;
   user-select: none;
+  &_topTab {
+    position: fixed;
+    top: 40px;
+    display: flex;
+    width: 100%;
+    height: 40px;
+    border-bottom: 1px solid #4e5154;
+    .topTabItem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 88px;
+      height: 40px;
+      margin-right: 15px;
+      color: rgba(148, 148, 148, 0.85);
+      border: 1px solid #4e5154;
+      border-radius: 5px 5px 0 0;
+      cursor: pointer;
+    }
+    .topTabItemActive {
+      color: #fff;
+      font-weight: 500;
+      background: #18a0fb;
+      border: 1px solid #18a0fb;
+    }
+  }
   &::-webkit-scrollbar {
     display: none;
   }
@@ -283,6 +309,10 @@
     }
   }
 }
+.controlWarningLevelStyle {
+  padding: 1px 10px;
+  border-radius: 9px;
+}
 .alertType {
   display: inline-block;
   height: 18px;
@@ -516,6 +546,7 @@ html[data-type-color='dark'] {
 .alertContainer_spin {
   display: flex;
   flex: 1;
+  overflow: hidden;
   :global {
     .ant-spin-container {
       display: flex;

@@ -143,24 +143,31 @@ class CentralizedControl extends TCentralizedControlBasePage {
     });
   };
 
-  clientMessage = (res, key, topic = '') => {
+  setVoiceData = (res, topic) => {
     let obj = { ...this.faultObj };
+    let voiceArr = [];
+    res?.forEach((n) => {
+      if (Number(n?.popup ?? 0) === 0 || n?.workType === 'limitRun') return;
+      obj[n.id] = { ...n, topic };
+      voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '', topic });
+    });
+    this.faultObj = obj;
+    if (String(this.props.userMobile) !== '13269424998') {
+      // 故障弹框
+      voice.setCallBack(this.voiceCallBack);
+      voice.add(voiceArr, { faultData: Object.values(obj).reverse() });
+    }
+  };
+
+  clientMessage = (res, key, topic = '') => {
     switch (topic) {
       case 'alertMessage': // 告警信息
         currency.monitorMqtt(res, topic);
-        let voiceArr = [];
-        res?.forEach((n) => {
-          if (Number(n?.popup ?? 0) === 0 || n?.workType === 'limitRun') return;
-          obj[n.id] = { ...n };
-          voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '' });
-        });
-        this.faultObj = obj;
-        if (String(this.props.userMobile) !== '13269424998') {
-          // 故障弹框
-          voice.setCallBack(this.voiceCallBack);
-          voice.add(voiceArr, { faultData: Object.values(obj).reverse() });
-        }
+        this.setVoiceData(res, topic);
         this.marqueeRef?.current?.mqttMessage(res);
+        break;
+      case 'securityAlertPopup': // 告警
+        this.setVoiceData(res, topic);
         break;
       case 'assetMessage': // 设备
         currency.monitorMqtt(res, topic);

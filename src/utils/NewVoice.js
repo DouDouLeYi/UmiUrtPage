@@ -48,11 +48,20 @@ class Voice {
   }
 
   // 卸载
-  destory() {
+  destory(topic, clear) {
     this.resetAudio();
-    this.clearCallBack();
-    this.speakList.clear();
-    this.timer && clearInterval(this.timer);
+    this.speakList.forEach((n) => {
+      if (n.topic === topic) {
+        this.speakList.delete(n.text);
+      }
+    });
+    if (this.speakList.size && !clear) {
+      this.ready([...this.speakList.values()][0]);
+    } else {
+      this.clearCallBack();
+      this.speakList.clear();
+      this.timer && clearInterval(this.timer);
+    }
   }
 
   // 设置回调函数

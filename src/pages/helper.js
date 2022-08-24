@@ -165,6 +165,19 @@ export const WEIGHT_ENUM = {
     val: '轻微',
     background: '#27513E',
   },
+  level_one: {
+    code: 'level_one',
+    color: '#F21821',
+    val: '严重',
+    background: '#F21821',
+    backgroundText: '#fff',
+  },
+  level_two: {
+    code: 'level_two',
+    color: '#FA752B',
+    val: '一般',
+    background: '#44372f',
+  },
 };
 
 // 设备状态
