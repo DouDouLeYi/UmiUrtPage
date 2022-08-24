@@ -305,7 +305,7 @@ export default class AlertModal extends Component {
     }
     if (res && res?.statusCode === HttpCode.SUCCESS) {
       let alertList = [
-        pageListHeader[topTabType.security] || {
+        pageListHeader[topActive] || {
           check: 'all',
           id: '序号',
           deptName: '场站名称',

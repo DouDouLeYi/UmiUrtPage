@@ -1,7 +1,7 @@
 import moment from 'moment';
 import styles from './index.less';
 import { WEIGHT_ENUM } from '@/pages/helper';
-import Zmage from 'react-zmage';
+
 let typeObj = {};
 
 export const topTabType = {
@@ -129,17 +129,10 @@ export const pageListColumn = {
       width: 80,
       render: (text) => {
         return (
-          <span>
-            {text ? (
-              <Zmage
-                style={{ width: 17 }}
-                controller={{ zoom: false, rotate: false }}
-                src={'data:image/png;base64,' + text}
-              />
-            ) : (
-              '-'
-            )}
-          </span>
+          <img
+            style={{ width: 20 }}
+            src={require('@/pages/CentralizedControl/assets/imgLook.png')}
+          />
         );
       },
     },
