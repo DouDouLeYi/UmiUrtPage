@@ -88,7 +88,7 @@ class FaultModal extends Component {
     }
     Modal.show(
       {
-        title: '告警',
+        title: '',
         closeIcon: ImageRes.close,
         controlActiveData: {},
         type: 'realTime',

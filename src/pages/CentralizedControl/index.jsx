@@ -356,6 +356,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           alertIds={alertIds}
           alertTotal={alertTotal}
           {...params}
+          topActive={'device'}
         />
       ) : (
         <div className={styles.alertSpin}>
