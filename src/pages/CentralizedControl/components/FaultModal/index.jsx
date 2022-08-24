@@ -128,7 +128,7 @@ class FaultModal extends Component {
     } = this.state;
     const { isMute = true } = this.props;
     return (
-      <div>
+      <div className={style.faultModalParent}>
         {Object.keys(showList).map((topic, ind) => {
           let showCurrent = currentObj[topic] || 1;
           let data = showList[topic] || [];
@@ -145,7 +145,7 @@ class FaultModal extends Component {
             return '';
           }
           return (
-            <div className={style.faultModal} style={{ right: ind * 292 + 18 }} key={topic}>
+            <div className={style.faultModal} style={{ marginRight: 18 }} key={topic}>
               <div className={style.top} onClick={() => this.showModal(topic)}>
                 <div className={style.faultHeader}>
                   <div className={style.tip}>{topTabTypeDesc[topic] || title}</div>
