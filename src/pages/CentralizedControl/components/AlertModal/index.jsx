@@ -376,6 +376,7 @@ export default class AlertModal extends Component {
       menuCode,
       systemType: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
+    this.setState({ listLoading: true });
     let res = null;
     if (topActive === topTabType.security) {
       res = await getSecurityWarningMessageExport({
@@ -394,6 +395,7 @@ export default class AlertModal extends Component {
     } else {
       res = await getAlertExport(params);
     }
+    this.setState({ listLoading: false });
     if (res && res?.data && res?.data instanceof Blob) {
       const realFileName = res.response.headers.get('content-disposition').split('filename=')[1];
       downloadHandle(res?.data, decodeURI(realFileName));

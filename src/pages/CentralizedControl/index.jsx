@@ -344,7 +344,8 @@ class CentralizedControl extends TCentralizedControlBasePage {
 
   renderHeader = () => {
     const { alertLoading, alertObj = {}, alertIds = [], alertTotal = 0 } = this.state;
-    const { initGlobalData } = this.props;
+    const { initGlobalData, menuCode } = this.props;
+    let topActive = menuCode === DEPT_CODE_ENUM.CenterMonitor ? 'device' : '';
     const innerComp = (params = {}) => {
       return !alertLoading ? (
         <Marquee
@@ -356,7 +357,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           alertIds={alertIds}
           alertTotal={alertTotal}
           {...params}
-          topActive={'device'}
+          topActive={topActive}
         />
       ) : (
         <div className={styles.alertSpin}>

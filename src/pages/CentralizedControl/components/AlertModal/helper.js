@@ -1,7 +1,7 @@
 import moment from 'moment';
 import styles from './index.less';
 import { WEIGHT_ENUM } from '@/pages/helper';
-import Zmage from 'react-zmage';
+import { Image } from 'antd';
 let typeObj = {};
 
 export const topTabType = {
@@ -45,6 +45,7 @@ export const pageListHeader = {
     warningLevelDesc: '告警等级',
     discoveryTime: '发现时间',
     stateDesc: '告警状态',
+    location: '位置',
     eliminationTime: '消除时间',
     eliminationName: '消除人',
     thumbnail: '图片查看',
@@ -102,7 +103,7 @@ export const pageListColumn = {
       title: '发生时间',
       width: 200,
       render: (text) => {
-        return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
+        return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
       },
     },
     {
@@ -111,11 +112,16 @@ export const pageListColumn = {
       width: 200,
     },
     {
+      dataIndex: 'location',
+      title: '位置',
+      width: 200,
+    },
+    {
       dataIndex: 'eliminationTime',
       title: '消除时间',
       width: 200,
       render: (text) => {
-        return <span>{moment(text || []).format('YYYY.MM.DD HH:mm:ss')}</span>;
+        return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
       },
     },
     {
@@ -132,12 +138,15 @@ export const pageListColumn = {
           return <span>-</span>;
         }
         return (
-          <img
-            onClick={() => {
-              Zmage?.browsing({ src: 'data:image/png;base64,' + text });
-            }}
-            style={{ width: 20, cursor: 'pointer' }}
+          <Image
+            width={20}
+            style={{ cursor: 'pointer' }}
             src={require('@/pages/CentralizedControl/assets/imgLook.png')}
+            preview={{
+              src: 'data:image/png;base64,' + text,
+              mask: <div />,
+              maskClassName: styles.listEnlargeImageMask,
+            }}
           />
         );
       },
