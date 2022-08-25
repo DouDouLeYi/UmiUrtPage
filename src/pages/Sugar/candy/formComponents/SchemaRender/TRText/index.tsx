@@ -1,8 +1,6 @@
-import type { Iprops } from '../../helper';
-
 // form 表单包裹组件
-const TRText = (props: Iprops) => {
-  const { value } = props;
+const TRText = (props) => {
+  const { value, modalId, field } = props;
   let valueStr = value;
   if (props.typeFake === 'switch') {
     valueStr = value ? '是' : '否';

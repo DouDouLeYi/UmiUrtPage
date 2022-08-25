@@ -3,6 +3,11 @@ import { Button } from 'antd';
 import emitter from '#/utils/events.js';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import _ from 'lodash';
+import { config } from '@/pages/Sugar/helper';
+import { HttpCode } from '#/utils/contacts';
+import pLoading from '#/components/PLoading';
+import { queryListAssetPercentageByDeptNum } from '@/services/sugar';
+import message from '#/components/Message';
 
 export const ButtonComp = (props) => {
   const { form, id = '', value, field, otherParams = {}, modalId = '' } = props;
@@ -50,12 +55,46 @@ export const ButtonComp = (props) => {
       ...(otherParams?.modalProps?.modal?.initialValue ?? {}),
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };
-    // console.log(initialValue);
-    const res: any = await modalRender.show({
-      ...otherParams.modalProps.modal,
-      initialValue,
+
+    initialValue.subDevice.forEach((v) => {
+      v.deviceType_desc =
+        onAssetList(config?.tianrunObj?.assetList ?? [], v?.deviceType ?? '')?.title ?? '';
+      v.assSub = '关联子设备';
     });
+    // const params = {
+    //   currentPage: 1,
+    //   deptNum: [config.globalStaticData.deptNum],
+    //   // keyWord: '',
+    //   size: 9999,
+    // };
+    // pLoading.show('请求中...');
+    // let res: any = await queryListAssetPercentageByDeptNum(params);
+    // pLoading.dismiss();
+    // if (res?.statusCode !== HttpCode.SUCCESS) {
+    //   return message.error(res?.message ?? '请求错误');
+    // }
+    // initialValue.subDevice = [...(res?.data ?? [])].map((v) => {
+    //   return {
+    //     ...v,
+    //     isLedger: true,
+    //     assSub: '关联子设备',
+    //     onEdit: '编辑',
+    //   };
+    // });
+    // console.log(initialValue);
+    // const res: any = await modalRender.show({
+    //   ...otherParams.modalProps.modal,
+    //   initialValue,
+    // });
     // console.log(res);
+  };
+
+  const onAssetList = (list, value) => {
+    for (const o of list || []) {
+      if (o.value == value) return o;
+      const o_ = onAssetList(o.children, value);
+      if (o_) return o_;
+    }
   };
 
   return (

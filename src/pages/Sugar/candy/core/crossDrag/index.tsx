@@ -630,10 +630,10 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
     if (['DIAGRAM'].includes(config?.operationType)) {
       //@ts-ignore
       _o = _.omit(_o, ['attributeList', 'markerText', 'staticParams']);
-      if (_o?.isUnit) {
-        //@ts-ignore
-        _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
-      }
+      // if (_o?.isUnit) {
+      //@ts-ignore
+      // _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
+      // }
     }
     return {
       ..._o,

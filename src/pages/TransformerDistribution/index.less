@@ -23,3 +23,17 @@
     }
   }
 }
+.a_button {
+  position: relative;
+  margin: 0 10px;
+}
+.a_right_parting {
+  &::after {
+    position: absolute;
+    top: 25%;
+    right: -10px;
+    height: 50%;
+    border-left: 1px solid #acb1c1;
+    content: '';
+  }
+}

@@ -210,10 +210,17 @@ export async function memberList(data) {
     if (res?.statusCode === HttpCode.SUCCESS) {
       res.dataList =
         res?.dataList?.map((v) => {
-          return {
-            ...v,
-            deviceName: (JSON.parse(v.pens ?? '[{}]')?.[0] ?? {})?.data?.deviceName ?? '',
-          };
+          try {
+            return {
+              ...v,
+              deviceName: (JSON.parse(v?.pens ?? '[{}]')?.[0] ?? {})?.data?.deviceName ?? '',
+            };
+          } catch (error) {
+            return {
+              ...v,
+              deviceName: '',
+            };
+          }
         }) ?? [];
     }
     resolve(res);
@@ -328,6 +335,16 @@ export async function assetStructure(data) {
  */
 export async function listParentAssets(data) {
   return request(`/eam-ledger/asset/listParentAssets`, {
+    method: 'POST',
+    data,
+  });
+}
+/**
+ * 根据场站批量获取设备(完成度)
+ * @returns
+ */
+export async function queryListAssetPercentageByDeptNum(data) {
+  return request(`/eam-ledger/asset/queryListAssetPercentageByDeptNum`, {
     method: 'POST',
     data,
   });

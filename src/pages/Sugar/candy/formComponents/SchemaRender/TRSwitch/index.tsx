@@ -7,7 +7,7 @@ import emitter from '#/utils/events.js';
 
 // form 表单包裹组件
 const TRSwitch = (props: Iprops) => {
-  const { form, id = '', otherAttribute } = props;
+  const { form, id = '', otherAttribute, disabled } = props;
   if (props.formContext === 'preview') {
     return <TRLabel {...props} />;
   }
@@ -26,7 +26,7 @@ const TRSwitch = (props: Iprops) => {
   };
   return (
     <BaseComponent {...props}>
-      <Switch size={'small'} onChange={handleChange} />
+      <Switch size={'small'} onChange={handleChange} disabled={disabled ?? false} />
     </BaseComponent>
   );
 };

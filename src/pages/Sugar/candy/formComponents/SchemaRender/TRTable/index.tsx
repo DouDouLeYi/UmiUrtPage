@@ -285,7 +285,9 @@ const TRTable = (props: PropsType) => {
         );
       case 'text':
         // @ts-ignore
-        return <TRText size="small" {...column} />;
+        return (
+          <TRText size="small" {...column} form={props.form} field={field} modalId={props.id} />
+        );
       case 'inputNumber':
         // @ts-ignore
         return <TRInputNumber size="small" {...column} />;
