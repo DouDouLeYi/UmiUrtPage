@@ -384,7 +384,7 @@ export default class AlertModal extends Component {
         menuCode: params.menuCode,
         farmNums: params.deptNums,
         levels: params.alertTypes,
-        states: [1],
+        states: params.confirmed === '' ? [] : [Number(params.confirmed)],
         endTime: params.endTime,
         startTime: params.beginTime,
         types: params.systemType ? [params.systemType] : [],
