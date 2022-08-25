@@ -172,7 +172,7 @@ class FaultModal extends Component {
                     <div>
                       {curObj.thumbnail ? (
                         <img
-                          style={{ width: 75, height: 100 }}
+                          style={{ width: 75, height: 75 }}
                           src={'data:image/png;base64,' + curObj.thumbnail}
                         />
                       ) : null}
@@ -186,7 +186,7 @@ class FaultModal extends Component {
                           ''
                         )}
                       </div>
-                      <div style={{ padding: '7px 0' }}>
+                      <div style={{ padding: '3px 0' }}>
                         <span
                           className={style.alertLevel}
                           style={{ ...(levelColor[curObj.alertLevel] || {}) }}
@@ -199,9 +199,7 @@ class FaultModal extends Component {
                           'YYYY-MM-DD HH:mm:ss',
                         )}
                       </div>
-                      <div className={style.deptName} style={{ marginTop: 7 }}>
-                        {curObj.description}
-                      </div>
+                      <div className={style.description}>{curObj.description}</div>
                     </div>
                   </div>
                 ) : (

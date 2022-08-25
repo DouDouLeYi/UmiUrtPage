@@ -149,7 +149,13 @@ class CentralizedControl extends TCentralizedControlBasePage {
     res?.forEach((n) => {
       if (Number(n?.popup ?? 0) === 0 || n?.workType === 'limitRun') return;
       obj[n.id] = { ...n, topic };
-      voiceArr.push({ text: this.voiceStr(obj[n.id]), id: n.id, deptNum: n?.deptNum || '', topic });
+      let text = '';
+      if (topic === 'securityAlertPopup') {
+        text = this.securityVoiceStr(obj[n.id]);
+      } else {
+        text = this.voiceStr(obj[n.id]);
+      }
+      voiceArr.push({ text, id: n.id, deptNum: n?.deptNum || '', topic });
     });
     this.faultObj = obj;
     if (String(this.props.userMobile) !== '13269424998') {
@@ -181,10 +187,15 @@ class CentralizedControl extends TCentralizedControlBasePage {
     }
   };
 
+  securityVoiceStr = (n) => {
+    return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')}：
+    ${n?.description || ''} ${n?.alertClassify || ''}`;
+  };
+
   voiceStr = (n) => {
     return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')} ${
       n?.assetName || ''
-    }：${n?.description || ''}${n?.actived ? (Number(n?.actived) ? '动作' : '复归') : ''}`;
+    }：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
   };
 
   voiceCallBack = async (cur = {}) => {
