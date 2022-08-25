@@ -105,7 +105,7 @@ export default class AlertModal extends Component {
 
   handleInitActiveAlertInfo = (props) => {
     if (props.topActive === topTabType.security) {
-      return { success: { code: '', label: 'whole', value: '全部' } };
+      return { success: { code: '0', label: '0', value: '未消除' } };
     }
     return menuCodeSelectDataModal[props?.menuCode] || {};
   };
@@ -971,6 +971,11 @@ export default class AlertModal extends Component {
           ...otherActiveAlertInfo,
           system: 'whole',
           alertType: 'whole',
+          dept: {
+            label: 'whole',
+            value: '全部',
+            code: '',
+          },
           time: {
             beginTime: null,
             endTime: null,

@@ -172,7 +172,7 @@ class FaultModal extends Component {
                     <div>
                       {curObj.thumbnail ? (
                         <img
-                          style={{ width: 75 }}
+                          style={{ width: 75, height: 100 }}
                           src={'data:image/png;base64,' + curObj.thumbnail}
                         />
                       ) : null}
