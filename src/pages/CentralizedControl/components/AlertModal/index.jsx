@@ -213,6 +213,7 @@ export default class AlertModal extends Component {
         ...params,
         farmNums: params.deptNumList,
         states: params.confirmed === '' ? [] : [Number(params.confirmed)],
+        startTime: params.beginTime,
       });
       key = typeKey[topTabType.security];
       activeAlertInfo.alertType =
@@ -294,7 +295,7 @@ export default class AlertModal extends Component {
         levels: params.alertTypeList,
         states: params.confirmed === '' ? [] : [Number(params.confirmed)],
         endTime: params.endTime,
-        startTime: params.startTime,
+        startTime: params.beginTime,
         types: params.thirdClass ? [params.thirdClass] : [],
         valid: true,
         currentPage,
@@ -968,6 +969,10 @@ export default class AlertModal extends Component {
           ...otherActiveAlertInfo,
           system: 'whole',
           alertType: 'whole',
+          time: {
+            beginTime: null,
+            endTime: null,
+          },
         },
       },
       async () => {

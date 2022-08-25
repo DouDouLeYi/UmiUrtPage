@@ -1,7 +1,7 @@
 import moment from 'moment';
 import styles from './index.less';
 import { WEIGHT_ENUM } from '@/pages/helper';
-
+import Zmage from 'react-zmage';
 let typeObj = {};
 
 export const topTabType = {
@@ -128,9 +128,15 @@ export const pageListColumn = {
       title: '图片查看',
       width: 80,
       render: (text) => {
+        if (!text) {
+          return <span>-</span>;
+        }
         return (
           <img
-            style={{ width: 20 }}
+            onClick={() => {
+              Zmage?.browsing({ src: 'data:image/png;base64,' + text });
+            }}
+            style={{ width: 20, cursor: 'pointer' }}
             src={require('@/pages/CentralizedControl/assets/imgLook.png')}
           />
         );

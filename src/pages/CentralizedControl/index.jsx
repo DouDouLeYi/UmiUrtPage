@@ -184,7 +184,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   voiceStr = (n) => {
     return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')} ${
       n?.assetName || ''
-    }：${n?.description || ''}${Number(n?.actived) ? '动作' : '复归'}`;
+    }：${n?.description || ''}${n?.actived ? (Number(n?.actived) ? '动作' : '复归') : ''}`;
   };
 
   voiceCallBack = async (cur = {}) => {
