@@ -189,8 +189,8 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
       //@ts-ignore
       setSelectData(dataLsit);
     } else {
-      Message.error(res?.message ?? '系统异常');
-      // dataLsit = response?.staticOption ?? [];
+      // Message.error(res?.message ?? '系统异常');
+      dataLsit = [...(response?.staticOption ?? [])];
       //@ts-ignore
       setSelectData(dataLsit);
     }
