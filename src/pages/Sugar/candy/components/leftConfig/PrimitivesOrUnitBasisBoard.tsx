@@ -90,7 +90,8 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     pLoading.show('请求中...');
     const pens: Pen[] = config.topology?.store?.data?.pens || [];
     const newPens = deepClone(pens).map((item) => {
-      return _.omit(item, ['calculative']);
+      if (item.name === 'line') return { ..._.omit(item, ['calculative']), activeTab: false };
+      return { ..._.omit(item, ['calculative', 'attributeList']), activeTab: true };
     });
     // @ts-ignore
     const blob = toTRPng(config.topology); //toPng

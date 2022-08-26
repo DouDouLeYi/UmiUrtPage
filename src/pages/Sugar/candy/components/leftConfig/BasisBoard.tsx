@@ -7,7 +7,6 @@ import { SysAssembly } from '@/pages/Sugar/candy/core/assembly';
 import { iconDianWang, iconfontConfig } from '@/services/sugar';
 import styles from '@/pages/Sugar/candy/components/index.less';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
-import { primitivesLayout } from '@/pages/Sugar/candy/core/assembly/helper';
 import { useStaticState } from '#/utils/trHooks';
 import type { UserConfig } from '@/pages/Sugar/config';
 
@@ -49,7 +48,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
             iconFamily: iconConfig[n.code].iconFamily,
             list: iconfontConfig(iconConfig[n.code]).map((p) => {
               if (operationType === OPERATION_TYPE.PRIMITIVES) {
-                return { ...p, data: { ...p.data, ...primitivesLayout } };
+                return { ...p, data: { ...p.data } };
               }
               return p;
             }),
@@ -59,7 +58,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
           return {
             ...n,
             list: n.list.map((p) => {
-              return { ...p, data: { ...p.data, ...primitivesLayout } };
+              return { ...p, data: { ...p.data, activeTab: true } };
             }),
           };
         }

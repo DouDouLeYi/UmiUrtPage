@@ -20,9 +20,11 @@ import {
   tagUnitConfig,
   _onDragUnit,
   tekstkestoLayout,
+  primitivesLayout,
 } from '@/pages/Sugar/candy/core/config/index';
 
 interface TrPen extends Pen {
+  initialValue?: {};
   isUnit?: boolean;
   isTekstkesto?: boolean;
   activeTab?: boolean;
@@ -63,110 +65,161 @@ export default function (props: PropsWithChildren<PanelProps>) {
     () => document.getElementById('use-click-away-button'),
   );
   const onDataClick = async () => {
-    switch (activePen?.name) {
-      case 'tagUnit':
-        modalRender.show({
-          // @ts-ignore
-          ...tagUnitConfig(activePen),
-          // @ts-ignore
-          pen: activePen,
-          callBackFn: penCallBack,
-        });
-        return;
-      default:
-        break;
-    }
-    if (activePen?.isUnit) {
+    if ([OPERATION_TYPE.PRIMITIVES].includes(props.config?.operationType ?? '')) {
       // @ts-ignore
-      modalRender.show({
-        // @ts-ignore
-        ..._onDragUnit([activePen]),
-        // @ts-ignore
-        pens: [activePen],
-        callBackFn: unitCallBack,
-      });
-      return;
-    }
-    let res: any = {};
-
-    let title = activePen?.name;
-    if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
-      title = '组件';
-    } else if (
-      [OPERATION_TYPE.UNIT].includes(props.config.operationType) &&
-      activePen?.name !== '文本框'
-    ) {
-      title = '组件';
-    }
-    if (activePen?.isTekstkesto) {
-      const pens = props.config.getTopology()?.data()?.pens || [];
-      let deepPens = [];
-      if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(props.config.operationType)) {
-        //@ts-ignore
-        deepPens = deepClone(pens)?.filter(
-          //@ts-ignore
-          (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
-        );
-      } else {
-        //@ts-ignore
-        deepPens = deepClone(pens)?.filter((item) => {
-          return (
-            //@ts-ignore
-            ((!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false) &&
-            //@ts-ignore
-            activePen?.data?.relId === item?.data?.rid
-          );
-        });
-      }
-      // @ts-ignore
-      modalRender.show({
-        column: tekstkestoLayout(deepPens),
+      const res: any = await modalRender.show({
+        ...primitivesLayout(),
         initialValue: activePen.data ?? {},
-        otherParams: {
-          title: '文本框',
-          isTitleNode: true,
-        },
-        callBackFn: tekstCallBack,
       });
-      return;
-    } else {
-      res = await modalRender.show({
-        column: activePen?.attributeList ?? [],
-        initialValue: activePen.data ?? {},
-        staticParams: activePen?.staticParams ?? {},
-        otherParams: {
-          title: title,
-          isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
-            props.config?.operationType ?? '',
-          ),
-        },
-      });
-    }
-    // @ts-ignore
-    if (res.index === 1) {
-      if (activePen.id === 'main-select') {
-        // @ts-ignore
-        props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
-      }
-      const text = activePen?.text ?? '';
-      if (activePen?.isTekstkesto) {
-        const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
-          // @ts-ignore
-          (item) => item?.data?.rid === activePen?.data?.relId,
-        );
-        // @ts-ignore
-        const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
-        res = await onLedgerText([activePen, findPen ?? {}, findCircle ?? {}]);
-      }
+      if (res.index === 0) return;
       props.config.getTopology()?.setValue({
         id: activePen.id,
-        // @ts-ignore
-        data: { ...activePen.data, ...res.data },
-        //  @ts-ignore
-        text: text,
+        data: {
+          ...activePen.data,
+          ...res.data,
+        },
       });
       props.config.onForceUpdate();
       setReFresh((v) => v + 1);
+    } else if ([OPERATION_TYPE.UNIT].includes(props.config?.operationType ?? '')) {
+      if (activePen?.isTekstkesto) {
+        const pens = props.config.getTopology()?.data()?.pens || [];
+        const deepPens = deepClone(pens)?.filter(
+          //@ts-ignore
+          (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
+        );
+        // @ts-ignore
+        return modalRender.show({
+          column: tekstkestoLayout(deepPens),
+          initialValue: activePen.data ?? {},
+          otherParams: {
+            title: '文本框',
+            isTitleNode: true,
+          },
+          callBackFn: tekstCallBack,
+        });
+      } else {
+        // @ts-ignore
+        const res: any = await modalRender.show({
+          ...primitivesLayout(),
+          initialValue: activePen.data ?? {},
+        });
+        if (res.index === 0) return;
+        props.config.getTopology()?.setValue({
+          id: activePen.id,
+          data: {
+            ...activePen.data,
+            ...res.data,
+          },
+        });
+        props.config.onForceUpdate();
+        setReFresh((v) => v + 1);
+      }
+    } else {
+      switch (activePen?.name) {
+        case 'tagUnit':
+          modalRender.show({
+            // @ts-ignore
+            ...tagUnitConfig(activePen),
+            // @ts-ignore
+            pen: activePen,
+            callBackFn: penCallBack,
+          });
+          return;
+        default:
+          break;
+      }
+      if (activePen?.isUnit) {
+        // @ts-ignore
+        modalRender.show({
+          // @ts-ignore
+          ..._onDragUnit([activePen]),
+          // @ts-ignore
+          pens: [activePen],
+          callBackFn: unitCallBack,
+        });
+        return;
+      }
+      let res: any = {};
+      let title = activePen?.name;
+      if ([OPERATION_TYPE.PRIMITIVES].includes(props.config.operationType)) {
+        title = '组件';
+      } else if (
+        [OPERATION_TYPE.UNIT].includes(props.config.operationType) &&
+        activePen?.name !== '文本框'
+      ) {
+        title = '组件';
+      }
+      if (activePen?.isTekstkesto) {
+        const pens = props.config.getTopology()?.data()?.pens || [];
+        let deepPens = [];
+        if ([OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(props.config.operationType)) {
+          //@ts-ignore
+          deepPens = deepClone(pens)?.filter(
+            //@ts-ignore
+            (item) => (!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false,
+          );
+        } else {
+          //@ts-ignore
+          deepPens = deepClone(pens)?.filter((item) => {
+            return (
+              //@ts-ignore
+              ((!(item?.isTekstkesto ?? false) && item?.data?.isLedger) ?? false) &&
+              //@ts-ignore
+              activePen?.data?.relId === item?.data?.rid
+            );
+          });
+        }
+        // @ts-ignore
+        modalRender.show({
+          column: tekstkestoLayout(deepPens),
+          initialValue: activePen.data ?? {},
+          otherParams: {
+            title: '文本框',
+            isTitleNode: true,
+          },
+          callBackFn: tekstCallBack,
+        });
+        return;
+      } else {
+        res = await modalRender.show({
+          column: activePen?.attributeList ?? [],
+          initialValue: activePen.data ?? {},
+          staticParams: activePen?.staticParams ?? {},
+          otherParams: {
+            title: title,
+            isTitleNode: [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+              props.config?.operationType ?? '',
+            ),
+          },
+        });
+      }
+      // @ts-ignore
+      if (res.index === 1) {
+        if (activePen.id === 'main-select') {
+          // @ts-ignore
+          props.config.onCreatGlobalItem({ ...activePen, data: res.data, other: res.other ?? {} });
+        }
+        const text = activePen?.text ?? '';
+        if (activePen?.isTekstkesto) {
+          const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
+            // @ts-ignore
+            (item) => item?.data?.rid === activePen?.data?.relId,
+          );
+          // @ts-ignore
+          const findCircle = props.config.getTopology()?.findOne(findPen?.data?.did ?? '');
+          res = await onLedgerText([activePen, findPen ?? {}, findCircle ?? {}]);
+        }
+        props.config.getTopology()?.setValue({
+          id: activePen.id,
+          // @ts-ignore
+          data: { ...activePen.data, ...res.data },
+          //  @ts-ignore
+          text: text,
+        });
+        props.config.onForceUpdate();
+        setReFresh((v) => v + 1);
+      }
     }
   };
   const tekstCallBack = async (modelProps) => {
