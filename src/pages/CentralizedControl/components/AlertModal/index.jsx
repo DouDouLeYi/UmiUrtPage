@@ -485,7 +485,11 @@ export default class AlertModal extends Component {
     });
   };
 
-  btnClick = async (type = '') => {
+  btnClick = async (type = '', disable) => {
+    if (disable) {
+      return message.info('请联系管理员获取相关权限');
+    }
+
     const { selectedRowKeys = {}, alertList = [], top } = this.state;
     switch (type) {
       case 'EDIT':
@@ -516,7 +520,9 @@ export default class AlertModal extends Component {
         await this.alertExport();
         break;
       case 'DEL':
-        if (!Object.keys(selectedRowKeys)?.length) return;
+        if (!Object.keys(selectedRowKeys)?.length) {
+          return message.info('请选择清除的告警数据');
+        }
 
         if (this.state.topActive === topTabType.security) {
           let res = await Alert.show('确认清除该告警?');
@@ -883,7 +889,13 @@ export default class AlertModal extends Component {
   };
 
   renderHeader = () => {
+    const { buttonPermissions } = this.props;
     const { alertType = {}, activeAlertInfo = {}, topActive } = this.state;
+    let webExport = false;
+    if (topActive === topTabType.security) {
+      webExport = !buttonPermissions?.filter((_b) => _b?.menuCode === 'SecurityWarningWebExport')
+        ?.length;
+    }
     return (
       <div className={styles.alertContainer_header}>
         <div className={styles.alertContainer_header_alert}>
@@ -944,8 +956,11 @@ export default class AlertModal extends Component {
             </Button>
             <Button
               type="primary"
-              className={styles.asr_butCon_button}
-              onClick={() => this.btnClick('export')}
+              className={cls({
+                [styles.asr_butCon_button]: true,
+                [styles.webExportDis]: webExport,
+              })}
+              onClick={() => this.btnClick('export', webExport)}
             >
               导出
             </Button>
@@ -1069,12 +1084,11 @@ export default class AlertModal extends Component {
             ) : null}
 
             <Button
-              disabled={clearJurisdiction}
               type="primary"
               className={`${styles.asr_butCon_button} ${
                 clearJurisdiction ? styles.button_clearNoClick : ''
               }`}
-              onClick={() => this.btnClick('DEL')}
+              onClick={() => this.btnClick('DEL', clearJurisdiction)}
             >
               一键清除
             </Button>
