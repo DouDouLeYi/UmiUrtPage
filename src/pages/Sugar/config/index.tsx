@@ -336,7 +336,7 @@ export class UserConfig {
         this.onPreviewContextmenu();
         break;
       case 'click':
-        this.boundData = {};
+        this.boundData = data.pen;
         this.onPeClick();
         this.onLedger(data);
         break;

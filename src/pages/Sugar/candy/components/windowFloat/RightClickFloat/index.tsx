@@ -13,6 +13,7 @@ import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import type { Pen } from '@topology/core';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { useClickAway } from 'ahooks';
 
 function RightClickFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -186,11 +187,17 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
     topology.render(Infinity);
     setShow(false);
   };
+  useClickAway(
+    () => {
+      setShow(false);
+    },
+    () => document.getElementById('right-click-float'),
+  );
 
   return isShow ? (
     <div className={styles.float}>
-      <div className={styles.float_mask} onClick={() => setShow(false)} />
       <div
+        id={'right-click-float'}
         ref={infoRef}
         className={styles.float_info}
         style={{
