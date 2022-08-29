@@ -12,6 +12,7 @@ import { mqttCentre } from '#/utils/mqttCentre';
 import { selectDeptMenuCodeModal } from '@/pages/CentralizedControl/helper';
 import { currency } from '@/pages/CentralizedControl/js/currency';
 import ScheduleStip from '@/pages/CentralizedControl/components/ScheduleStip';
+import { isNull } from 'lodash';
 
 const SWITCH_STYLE = {
     //开关样式
@@ -397,6 +398,7 @@ class List extends React.Component {
   };
 
   onSlideDataType(slide) {
+    if (isNull(slide?.value)) return '--';
     if (slide?.label === DEPT_CODE_ENUM.manageStatus) return slide?.realState ?? '';
     let val = NaN;
     if (slide.dataType === 'int') {
