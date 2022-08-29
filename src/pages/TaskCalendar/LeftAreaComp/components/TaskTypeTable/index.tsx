@@ -41,7 +41,7 @@ const TaskTypeTable = (props: Iprops) => {
       });
       _tableData.push(obj);
     });
-    return _tableData.filter((item) => {
+    const filterData = _tableData.filter((item) => {
       return (
         (item.FH_QX_TASK ?? 0 !== 0) ||
         (item.FH_GZ_TASK ?? 0 !== 0) ||
@@ -49,6 +49,28 @@ const TaskTypeTable = (props: Iprops) => {
         (item.FH_XJ_TASK ?? 0 !== 0)
       );
     });
+    const colNumList = filterObj.taskTypeList.map(() => []);
+    const countAllList = [];
+    if (filterData.length) {
+      filterData.forEach((i) => {
+        const rowNumberList = [];
+        filterObj.taskTypeList.forEach((t, tIndex) => {
+          rowNumberList.push(i[t]);
+          colNumList[tIndex].push(i[t]);
+        });
+        i.countAll = _.sum(rowNumberList);
+        countAllList.push(i.countAll);
+      });
+      const finalCountAllObj = {
+        area: '合计',
+        countAll: _.sumBy(countAllList),
+      };
+      filterObj.taskTypeList.forEach((t, tIndex) => {
+        finalCountAllObj[t] = _.sumBy(colNumList[tIndex]);
+      });
+      return [...filterData, finalCountAllObj];
+    }
+    return [];
   }, [taskList]);
 
   const renderComp = () => {
@@ -59,7 +81,7 @@ const TaskTypeTable = (props: Iprops) => {
       <AntdBaseTable
         primaryKey="id"
         className={['compact', 'dark', 'bordered'].join(' ')}
-        defaultColumnWidth={63}
+        defaultColumnWidth={50}
         columns={TASK_TYPE_TABLE_COL(filterObj.taskTypeList) || []}
         dataSource={_dealTaskList || []}
         useVirtual={true}

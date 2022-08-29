@@ -1,5 +1,38 @@
 @import '../../../variables.less';
 
+.commonToolTip {
+  top: -39px;
+  left: 50%;
+  display: block !important;
+  width: fit-content;
+  padding: 5px;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  background: rgb(34, 38, 41);
+  border-radius: 5px;
+  box-shadow: 0 0 0 0 #000, 0 0 16px 0 #000, 0 0 80px -60px #000;
+  transform: translateX(-50%);
+  &::after {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    display: block;
+    width: 8.48528137px;
+    height: 8.48528137px;
+    background: transparent;
+    border-style: solid;
+    border-width: 4.24264069px;
+    border-top-color: transparent;
+    border-right-color: #1f1f1f;
+    border-bottom-color: #1f1f1f;
+    border-left-color: transparent;
+    box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.07);
+    transform: translateX(-50%) rotate(45deg);
+    transform: rotate(45deg);
+    content: '';
+  }
+}
+
 /***** 日历样式 *****/
 .calendarWrap {
   flex: 0 1 5.5rem;
@@ -110,6 +143,10 @@
           } */
           [class~='ant-picker-cell'] {
             [class~='ant-picker-calendar-date'] {
+              &:hover .toolTip {
+                .commonToolTip();
+              }
+
               position: relative;
               display: flex;
               flex-direction: column;
@@ -155,6 +192,11 @@
                     line-height: 0px;
                   }
                 }
+                .toolTip {
+                  position: absolute;
+                  z-index: 2;
+                  display: none;
+                }
               }
             }
             // 当日
@@ -188,6 +230,10 @@
           padding: 0;
         }
         [class~='ant-picker-calendar-date'] {
+          &:hover .toolTip {
+            .commonToolTip();
+          }
+
           position: relative;
           display: flex;
           flex-direction: column;
@@ -227,6 +273,11 @@
                 right: 0.08rem;
                 font-size: 0.2rem;
               }
+            }
+            .toolTip {
+              position: absolute;
+              z-index: 2;
+              display: none;
             }
           }
         }
