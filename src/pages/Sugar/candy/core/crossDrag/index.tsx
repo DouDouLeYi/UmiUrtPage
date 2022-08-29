@@ -597,16 +597,18 @@ const unitCallBack = async (props) => {
         };
       }
     }) ?? [];
-  pLoading.show('请求中...');
-  const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
-  pLoading.dismiss();
-  if (res?.statusCode === HttpCode.SUCCESS) {
-    emitter.emit('onCancelModalRender');
-    //@ts-ignore
-    _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
-  } else {
-    message.error(res?.message ?? '请求错误');
-  }
+  emitter.emit('onCancelModalRender');
+  _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
+  // pLoading.show('请求中...');
+  // const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
+  // pLoading.dismiss();
+  // if (res?.statusCode === HttpCode.SUCCESS) {
+  //   emitter.emit('onCancelModalRender');
+  //   //@ts-ignore
+  //   _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  // } else {
+  //   message.error(res?.message ?? '请求错误');
+  // }
 };
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();

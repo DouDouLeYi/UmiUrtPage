@@ -14,9 +14,34 @@ const TRInput = (props) => {
       case 'selectLocation':
         _onSelectLocation();
         break;
+      case 'selectSubDevices':
+        _onSelectSubDevices();
+        break;
       default:
         break;
     }
+  };
+  const _onSelectSubDevices = async () => {
+    const initialValue = {
+      ...(otherParams?.modalProps?.modal?.initialValue ?? {}),
+      ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
+    };
+    otherParams.modalProps.modal.column.forEach((v) => {
+      if (v.id === 'subAssetnum') {
+        v.otherAttribute.deviceType = initialValue?.deviceType ?? '';
+      }
+    });
+    //@ts-ignore
+    const res: ImodalData = await modalRender.show({
+      ...otherParams.modalProps.modal,
+      initialValue,
+    });
+    const obj = props.form.getFieldsValue()[modalId] ?? {};
+    obj[field.name] = {
+      ...obj[field.name],
+      ...(res?.data ?? {}),
+    };
+    props?.form?.setFieldsValue({ [modalId]: _.cloneDeep(obj) });
   };
   const _onSelectLocation = async () => {
     const initialValue = {

@@ -40,7 +40,7 @@ export default (pens = []) => {
     otherParams: {
       title: '编辑“Svg”组件',
       isTitleNode: true,
-      errorMessage: '请完善IOT关联信息!',
+      // errorMessage: '请完善IOT关联信息!',
     },
   };
 };
@@ -68,6 +68,10 @@ const drapunitTabs = (pens: any[] = []) => [
                 {
                   label: 'locationCode', // 位置编码
                   value: 'locationCode',
+                },
+                {
+                  label: 'locationName', // 位置名称
+                  value: 'locationName',
                 },
                 {
                   label: 'isLedger', // 是建立台账
@@ -101,8 +105,8 @@ const drapunitTabs = (pens: any[] = []) => [
                   value: 'assetnum',
                 },
                 {
-                  label: 'subOperation',
-                  value: 'subOperation',
+                  label: 'subDescription',
+                  value: 'subDescription',
                   defaultValue: '关联子设备',
                 },
                 {
@@ -125,31 +129,9 @@ const drapunitTabs = (pens: any[] = []) => [
           },
           columns: [
             {
-              type: 'text',
-              label: '位置编码',
-              id: 'locationCode',
-              name: '位置编码',
-              code: 'locationCode',
-              defaultValue: true,
-              otherAttribute: {},
-              width: 100,
-            },
-            {
-              type: 'text',
-              typeFake: 'switch',
-              formContext: 'preview',
-              label: '是否建立设备台账',
-              id: 'isLedger',
-              name: '是否建立设备台账',
-              code: 'isLedger',
-              defaultValue: true,
-              otherAttribute: {},
-              width: 120,
-            },
-            {
               name: '设备名称',
               code: 'deviceName',
-              type: 'text',
+              type: 'input',
               label: '设备名称',
               otherAttribute: {},
               id: 'deviceName',
@@ -173,6 +155,40 @@ const drapunitTabs = (pens: any[] = []) => [
               id: 'deviceType_desc',
               otherAttribute: {},
               width: 120,
+            },
+            {
+              type: 'text',
+              typeFake: 'switch',
+              formContext: 'preview',
+              label: '是否建立设备台账',
+              id: 'isLedger',
+              name: '是否建立设备台账',
+              code: 'isLedger',
+              defaultValue: true,
+              otherAttribute: {},
+              width: 120,
+            },
+            {
+              type: 'input',
+              label: '位置编码',
+              id: 'locationCode',
+              name: '位置编码',
+              code: 'locationCode',
+              defaultValue: true,
+              otherAttribute: {},
+              width: 100,
+            },
+            {
+              type: 'input',
+              label: '位置名称',
+              name: '位置名称',
+              id: 'locationName',
+              code: 'locationName',
+              defaultValue: true,
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入位置名称' }],
+              },
+              width: 100,
             },
             {
               type: 'text',
@@ -222,28 +238,28 @@ const drapunitTabs = (pens: any[] = []) => [
               },
               defaultValue: true,
             },
-            // {
-            //   id: 'subOperation',
-            //   code: 'subOperation',
-            //   type: 'button',
-            //   name: '操作',
-            //   label: '操作',
-            //   otherAttribute: {
-            //     placeholder: '关联子设备',
-            //     emitId: 'drap-unit-18746',
-            //     readOnly: true,
-            //     noColon: true,
-            //     bordered: false,
-            //   },
-            //   otherParams: {
-            //     onClickType: 'assSubDevices',
-            //     modalProps: {
-            //       modal: assSubDevices,
-            //       emitId: 'drap-unit-18746',
-            //     },
-            //   },
-            //   defaultValue: true,
-            // },
+            {
+              id: 'subDescription',
+              code: 'subDescription',
+              type: 'button',
+              name: '操作',
+              label: '操作',
+              otherAttribute: {
+                placeholder: '关联子设备',
+                emitId: 'drap-unit-18746',
+                readOnly: true,
+                noColon: true,
+                bordered: false,
+              },
+              otherParams: {
+                onClickType: 'assSubDevices',
+                modalProps: {
+                  modal: assSubDevices,
+                  emitId: 'drap-unit-18746',
+                },
+              },
+              defaultValue: true,
+            },
           ],
         },
       ],
@@ -394,6 +410,67 @@ export const selectLocation = {
 };
 
 // 关联子设备
+export const selectSubDevice = {
+  initialValue: {},
+  staticParams: {
+    modalWidth: '600px',
+    emitId: 'drap-unit-18746',
+    callBackOk: true,
+  },
+  otherParams: {
+    title: '选择关联子设备',
+    isTitleNode: true,
+  },
+  column: [
+    {
+      type: 'input',
+      label: '设备关联设备值',
+      id: 'subDescription',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '关联子设备',
+      id: 'subAssetnum',
+      span: 24,
+      otherAttribute: {
+        placeholder: '关联子设备',
+        rules: [{ required: false, message: '请选择关联子设备' }],
+        noColon: true,
+        emitId: 'drap-unit-18746',
+        showSearch: true,
+        overload: true, // 加载过度
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'subDescription',
+              label: 'description',
+            },
+            {
+              id: 'subAssetnum',
+              label: 'assetnum',
+            },
+          ],
+        },
+      },
+      optionsField: {
+        cLabel: 'description',
+        cValue: 'assetnum',
+      },
+      response: {
+        getGlobal: 'getAssetPercentageByDeptNum',
+      },
+      defaultValue: true,
+    },
+  ],
+};
+
+// 关联子设备
 const assSubDevices = {
   initialValue: {},
   staticParams: {
@@ -455,7 +532,7 @@ const assSubDevices = {
       },
       columns: [
         {
-          type: 'trInput',
+          type: 'input',
           label: '位置编码',
           id: 'locationCode',
           name: '位置编码',
@@ -466,13 +543,15 @@ const assSubDevices = {
           disabled: true,
         },
         {
-          type: 'trInput',
+          type: 'input',
           label: '位置名称',
           name: '位置名称',
           id: 'locationName',
           code: 'locationName',
           defaultValue: true,
-          otherAttribute: {},
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入位置名称' }],
+          },
           width: 120,
           disabled: true,
         },
@@ -505,14 +584,43 @@ const assSubDevices = {
           width: 120,
         },
         {
-          type: 'button',
+          type: 'text',
+          name: '设备编号',
+          label: '设备编号',
+          code: 'subAssetnum',
+          id: 'subAssetnum',
+          otherAttribute: {
+            hidden: true,
+          },
+          width: 120,
+        },
+        {
+          id: 'subDescription',
+          code: 'subDescription',
+          type: 'trInput',
           name: '操作',
           label: '操作',
-          code: 'assSub',
-          id: 'assSub',
           otherAttribute: {
             placeholder: '关联子设备',
+            emitId: 'drap-unit-18746',
+            readOnly: true,
+            noColon: true,
+            bordered: false,
+            suffixObj: {
+              icon: 'FormOutlined',
+              styles: {
+                color: '#1890ff',
+              },
+            },
           },
+          otherParams: {
+            onClickType: 'selectSubDevices',
+            modalProps: {
+              modal: selectSubDevice,
+              emitId: 'drap-unit-18746',
+            },
+          },
+          defaultValue: true,
         },
       ],
     },

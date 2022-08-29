@@ -224,6 +224,12 @@ export default function Header(props: IHeaderProps) {
       }, 1000);
     }
   };
+  // 同步
+  const onSynchronize = () => {
+    const topology = getCanvas();
+    // console.log('同步');
+    // console.log(topology?.data()?.pens ?? []);
+  };
   //钢笔
   const handleCurve = () => {
     const topology = getCanvas();
@@ -272,6 +278,13 @@ export default function Header(props: IHeaderProps) {
             onClick={handleSave}
           >
             保存
+          </a>
+          <a
+            style={{ color: '#000000' }}
+            className={classnames(styles.header_left_text)}
+            onClick={onSynchronize}
+          >
+            同步设备/位置
           </a>
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
