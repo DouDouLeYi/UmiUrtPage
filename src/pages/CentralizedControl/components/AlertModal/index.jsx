@@ -127,7 +127,7 @@ export default class AlertModal extends Component {
       if (props.topActive === topTabType.security && s?.key === 'success') {
         slide.list = [
           { code: '', label: 'whole', value: '全部' },
-          { code: '1', label: '1', value: '消除' },
+          { code: '1', label: '1', value: '已消除' },
           { code: '0', label: '0', value: '未消除' },
         ];
       }
