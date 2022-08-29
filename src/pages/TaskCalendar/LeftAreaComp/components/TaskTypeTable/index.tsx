@@ -1,10 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import styles from './index.less';
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { TASK_TYPE_TABLE_COL, getTaskListByFilter, distinctArr } from './helper';
 import _ from 'lodash';
 import TRDefault from '#/components/TRTheme/TRDefault';
-
+import emitter from '#/utils/events';
 interface Iprops {
   taskList: any[]; // 任务list
   filterObj: any[]; // 选中的筛选条件
@@ -17,7 +17,7 @@ const TaskTypeTable = (props: Iprops) => {
     return getTaskListByFilter(filterObj, taskList);
   }, [taskList]);
 
-  const _dealTaskList = useMemo(() => {
+  const _dealTaskObj = useMemo(() => {
     let _taskList = [];
     const filterTaskList = taskListByFilter;
     // 总数据集合
@@ -68,9 +68,10 @@ const TaskTypeTable = (props: Iprops) => {
       filterObj.taskTypeList.forEach((t, tIndex) => {
         finalCountAllObj[t] = _.sumBy(colNumList[tIndex]);
       });
-      return [...filterData, finalCountAllObj];
+      emitter.emit('onTaskCount', finalCountAllObj.countAll);
+      return { tableData: [...filterData, finalCountAllObj], countAll: finalCountAllObj.countAll };
     }
-    return [];
+    return { tableData: [], countAll: 0 };
   }, [taskList]);
 
   const renderComp = () => {
@@ -83,7 +84,7 @@ const TaskTypeTable = (props: Iprops) => {
         className={['compact', 'dark', 'bordered'].join(' ')}
         defaultColumnWidth={50}
         columns={TASK_TYPE_TABLE_COL(filterObj.taskTypeList) || []}
-        dataSource={_dealTaskList || []}
+        dataSource={_dealTaskObj.tableData || []}
         useVirtual={true}
         data-table-taskTable
       />

@@ -31,6 +31,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
   filterObj,
   buttonPermissions,
   callBackFresh,
+  count,
 }) => {
   const [list, setList] = useState<any[]>([]);
   const [pageInfo, setPageInfo] = useState<pageInfoType>();
@@ -285,7 +286,7 @@ const RightAreaComp: React.FunctionComponent<Iprops> = ({
     return (
       <>
         <div className={styles.header}>
-          <div className={styles.words}>任务列表({list.length})</div>
+          <div className={styles.words}>任务列表({count})</div>
           {/* <div className={styles.add}>
             <PlusCircleOutlined />
             <span style={{ marginLeft: '10px', fontSize: '14px' }}>新建</span>
