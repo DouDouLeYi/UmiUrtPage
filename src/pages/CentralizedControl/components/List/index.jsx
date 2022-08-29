@@ -398,12 +398,14 @@ class List extends React.Component {
 
   onSlideDataType(slide) {
     if (slide?.label === DEPT_CODE_ENUM.manageStatus) return slide?.realState ?? '';
+    let val = NaN;
     if (slide.dataType === 'int') {
-      return Math.floor(slide?.value * 100) / 100;
+      val = Math.floor(slide?.value * 100) / 100;
     }
     if (slide.dataType === 'double') {
-      return (Math.floor(slide?.value * 100) / 100).toFixed(2);
+      val = (Math.floor(slide?.value * 100) / 100).toFixed(2);
     }
+    if (!isNaN(val)) return val;
     return slide?.value ?? '--';
   }
 
