@@ -48,6 +48,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     this.state.comLoading = true;
     this.state.isShowChart = true;
     this.state.amapBounds = [];
+    this.state.alertTotal = 0;
     this._getMainVisualMapData = this.getMainVisualMapData.bind(this);
   }
 
@@ -100,7 +101,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     let params = {
       deptNumList: Object.keys(selectDeptObj || {}),
       currentPage: 1,
-      size: 1000000,
+      size: 100,
     };
     let res = await getDeptHeaderAlertData(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -113,6 +114,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
       this.setState({
         alertObj,
         alertIds,
+        alertTotal: res?.total || 0,
       });
     }
   };
@@ -286,7 +288,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
     let params = {
       deptNumList: Object.keys(selectDeptObj || {}),
       currentPage: 1,
-      size: 1000000,
+      size: 100,
       confirmed: '0',
     };
     let res = await getDeptHeaderAlertData(params);
@@ -301,6 +303,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
         alertObj,
         alertIds,
         alertLoading: false,
+        alertTotal: res?.total || 0,
       });
     } else {
       const text = res?.message || '请求数据失败';
@@ -333,7 +336,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
   };
 
   renderHeader = () => {
-    const { alertLoading, alertObj = {}, alertIds = [], optionPageInfo } = this.state;
+    const { alertLoading, alertObj = {}, alertIds = [], alertTotal = 0 } = this.state;
     const { initGlobalData } = this.props;
     const innerComp = (params = {}) => {
       return !alertLoading ? (
@@ -344,6 +347,7 @@ class CentralizedControl extends TCentralizedControlBasePage {
           ref={this.marqueeRef}
           alertObj={alertObj}
           alertIds={alertIds}
+          alertTotal={alertTotal}
           {...params}
         />
       ) : (

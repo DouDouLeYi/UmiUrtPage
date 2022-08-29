@@ -29,7 +29,6 @@ function Container(props: PropsWithChildren<ContainerProps>) {
   const cRef = useRef<HTMLDivElement>(null);
   const size = useSize(cRef);
   useEffect(() => {
-    document.oncontextmenu = () => false;
     if (cRef.current) {
       config.onInitTopology(
         cRef.current as HTMLElement,
@@ -41,7 +40,6 @@ function Container(props: PropsWithChildren<ContainerProps>) {
     }
     emitter.addListener('onChangeMnue', _onHandleResize);
     return () => {
-      document.oncontextmenu = () => true;
       config.onDestroyTopology();
       emitter.removeListener('onChangeMnue', _onHandleResize);
     };

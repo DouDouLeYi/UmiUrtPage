@@ -13,7 +13,7 @@ const ModalHeader = (props = {}) => {
   return (
     <div className={styles.modalheader}>
       <div className={styles.modalheader_title}>
-        <img className={styles.mht_icon} onClick={() => handleCancel()} src={ImageRes.programme} />
+        <img className={styles.mht_icon} src={ImageRes.programme} />
         <span>{title}</span>
       </div>
       <img
@@ -26,11 +26,19 @@ const ModalHeader = (props = {}) => {
 };
 
 const ModalFooter = (props = {}) => {
-  const { onOk, onSubmit, handleCancel, modalCode = '', parentModalCode = '' } = props;
+  const {
+    onOk,
+    onSubmit,
+    handleCancel,
+    modalCode = '',
+    parentModalCode = '',
+    menuCode = '',
+  } = props;
+  const alertModalData = alertModalContainer(menuCode);
   return (
     <div className={styles.modalfooter}>
       <Button onClick={() => handleCancel()}>取消</Button>
-      {alertModalContainer[modalCode].isSubmitBtn ? (
+      {alertModalData[modalCode].isSubmitBtn ? (
         <Button
           type={'primary'}
           htmlType="submit"
@@ -50,7 +58,6 @@ const ModalFooter = (props = {}) => {
 // 用户信息确认
 export const ModalCon = (props = {}) => {
   const {
-    userInfo = {},
     formObj = {},
     onChange,
     modalCode = '',
@@ -67,7 +74,7 @@ export const ModalCon = (props = {}) => {
           <div className={styles.mms_label}>{l.label}</div>
           {l?.type === 'text' ? (
             <div className={styles.form_text}>
-              {formObj[l.dataKey] || userInfo[l.dataKey] || '-'}
+              {typeof formObj[l.dataKey] === 'undefined' ? '-' : String(formObj[l.dataKey]) || '-'}
             </div>
           ) : null}
           {l?.type === 'input' ? (
@@ -98,7 +105,7 @@ export const ModalCon = (props = {}) => {
                 maxLength={l.maxLength || undefined}
                 className={`${styles.from_input} ${
                   formObj[`${l.dataKey}status`] === 'error' ? styles.form_input_error : ''
-                }`}
+                } ${styles[l?.dataKey]}`}
               />
             )
           ) : null}
@@ -109,11 +116,14 @@ export const ModalCon = (props = {}) => {
 
   return (
     <div className={styles.modal_main}>
-      {alertModalContainer[modalCode].isShowTip ? (
+      {alertModalContainer(menuCode)[modalCode].isShowTip ? (
         <div className={styles.modal_main_tips}>
-          本次共对<span>{selectData?.length}台</span>
-          {MENUCODE_ENUM[menuCode] || ''}进行
-          <span>{alertModalContainer[defaultModalCode]?.name || ''}</span>操作
+          本次{menuCode === 'BoosterStationControl' ? '' : '共'}对
+          <span>
+            {menuCode === 'BoosterStationControl' ? formObj?.ddbh || '' : `${selectData?.length}台`}
+          </span>
+          {menuCode === 'BoosterStationControl' ? '设备' : MENUCODE_ENUM[menuCode] || ''}进行
+          <span>{alertModalContainer(menuCode)[defaultModalCode]?.name || ''}</span>操作
         </div>
       ) : null}
       {renderForm()}
@@ -122,12 +132,18 @@ export const ModalCon = (props = {}) => {
 };
 
 const ModalC = (props = {}) => {
-  const { modalCode = '', menuCode = '', handleCancel, selectData = [], currentUser = {} } = props;
+  const {
+    modalCode = '',
+    menuCode = '',
+    handleCancel,
+    selectData = [],
+    currentUser = {},
+    boosterBody = {},
+  } = props;
   const [state, setState] = useTRState({
     formObj: {
       username: currentUser?.name || '',
     },
-    userInfo: {},
     modalCode,
     parentModalCode: '',
     onOkLoading: false,
@@ -140,21 +156,20 @@ const ModalC = (props = {}) => {
       onOkLoading: true,
     });
     let params = {
-      assetNums: props.boosterBody?.data?.deviceId
-        ? [props.boosterBody?.data?.deviceId]
+      assetNums: boosterBody?.data?.assetnum
+        ? [boosterBody?.data?.assetnum]
         : props.selectData || [],
-      code: props.apiCode || '',
+      code: props.apiCode || boosterBody?.id || '',
+      assetCode: state.formObj?.ddbh || '',
+      label: boosterBody?.data?.tagName || '',
       reason: state.formObj?.desc || '',
-      value: state.formObj?.xgl || 0,
+      value: state.formObj?.xgl || '',
       menuCode,
     };
     let res = await assetCoctrol(params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       handleCancel();
       message.warning('操作指令完成下发，请观察确认控制设备指令是否生效');
-      setState({
-        onOkLoading: false,
-      });
     } else {
       message.warning(res?.message || '指令下发失败');
       setState({
@@ -170,7 +185,7 @@ const ModalC = (props = {}) => {
       fetchList = [];
     filterList?.forEach((t) => {
       if (t.type === 'input' && t.isInspect) {
-        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], { ...(props.boosterBody || {}) }));
+        fetchList.push(t.rulesInspectFun(newFormObj[t.dataKey], { ...(boosterBody || {}) }));
       }
     });
     const resAll = await Promise.all(fetchList),
@@ -190,7 +205,7 @@ const ModalC = (props = {}) => {
       });
     });
     if (successList?.length === resAll?.length) {
-      newModalCode = alertModalContainer[type].nextModalCode;
+      newModalCode = alertModalContainer(menuCode)[type].nextModalCode;
       newParentModalCode = type;
     }
     return {
@@ -205,16 +220,17 @@ const ModalC = (props = {}) => {
     setState({
       infoVerificationLoading: true,
     });
-    if (alertModalContainer[type]) {
+    const alertModalData = alertModalContainer(menuCode);
+    if (alertModalData[type]) {
       let obj = {};
-      const filterList = alertModalContainer[parentType]?.submitFormData?.length
+      const filterList = alertModalData[parentType]?.submitFormData?.length
         ? formModal[type]?.filter((f) =>
-            alertModalContainer[parentType]?.submitFormData?.includes(f.dataKey),
+            alertModalData[parentType]?.submitFormData?.includes(f.dataKey),
           )
         : formModal[type];
       obj = await filterListForEach(filterList, type);
       if (!filterList?.length) {
-        obj.newModalCode = alertModalContainer[type].nextModalCode;
+        obj.newModalCode = alertModalData[type].nextModalCode;
         obj.newParentModalCode = type;
       }
       setState({
@@ -236,8 +252,8 @@ const ModalC = (props = {}) => {
 
   return (
     <div className={styles.modal}>
-      <ModalHeader title={alertModalContainer[state.modalCode].title} {...props} />
-      {alertModalContainer[state.modalCode]?.getComFun({
+      <ModalHeader title={alertModalContainer(menuCode)[state.modalCode].title} {...props} />
+      {alertModalContainer(menuCode)[state.modalCode]?.getComFun({
         ...state,
         onChange,
         modalCode: state.modalCode,

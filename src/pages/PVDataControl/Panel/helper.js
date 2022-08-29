@@ -3,12 +3,12 @@ const CODE_ENUM = {
   assetName: '名称',
   wind_speed: '风速(m/s)',
   P: '实际功率(KW)',
-  description: '实际状态',
+  status: '实际状态',
 };
 
 const columnsModal = {
-  WindControl: ['assetName', 'wind_speed', 'P', 'description'],
-  InverterControl: ['assetName', 'P', 'description'],
+  WindControl: ['assetName', 'wind_speed', 'P', 'status'],
+  InverterControl: ['assetName', 'P', 'status'],
 };
 
 export const getColumnsFun = (code = '') => {

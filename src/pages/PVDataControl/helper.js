@@ -4,9 +4,9 @@ import Modal from '@/pages/PVDataControl/SecondPage/Modal';
 
 export const MQTTCONFIG = {
   dev: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-dev.gw-greenenergy.com:8083',
-  test: 'wss://mqtt-test.gw-greenenergy.com:8083',
-  pre: 'wss://mqtt-pre.gw-greenenergy.com:8083',
-  release: 'wss://mqtt.gw-greenenergy.com:8083',
+  test: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-test.gw-greenenergy.com:8083',
+  pre: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt-pre.gw-greenenergy.com:8083',
+  release: 'wss://aiot.gw-greenenergy.com:8083' || 'wss://mqtt.gw-greenenergy.com:8083',
 };
 
 export const MENUCODE_ENUM = {
@@ -21,7 +21,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'Restoration',
     IssueCode: 'RESET',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -29,7 +29,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'Stop',
     IssueCode: 'STOP',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -37,7 +37,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'Start',
     IssueCode: 'START',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -45,7 +45,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'Astrict',
     IssueCode: 'LIMIT_POWER_RUN',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -53,7 +53,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'OPENING',
     IssueCode: 'OPENING',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -61,7 +61,7 @@ export const PANEL_FOOTER_BTN_COM_ENUM = {
     code: 'CLOSING',
     IssueCode: 'CLOSING',
     Com: Modal,
-    backgroundC: 'rgba(22, 26, 29, 0.1)',
+    backgroundC: 'rgba(22, 26, 29, 0.5)',
     isHeader: 0,
     backdropFilterC: 'blur(0px)',
   },
@@ -80,6 +80,7 @@ export const menuCodeConfigModal = {
     btnPrefix: 'Wind',
     rightTit: '风机列表',
     isFooterButton: true, // 底部是否有button
+    leftWidth: '487px',
     filterSidebar: {
       // 左侧
       isCheck: true, // 筛选是否有复选框
@@ -123,6 +124,7 @@ export const menuCodeConfigModal = {
     btnPrefix: 'Inverter',
     rightTit: '逆变器列表',
     isFooterButton: true,
+    leftWidth: '487px',
     filterSidebar: {
       isCheck: true, // 左侧筛选是否有复选框
       isTreeHeader: true, // 是否保留tree组件的title
@@ -156,6 +158,7 @@ export const menuCodeConfigModal = {
     id: 'BoosterStationControl',
     rightTit: '一次接线图',
     isFooterButton: false,
+    leftWidth: '366px',
     filterSidebar: {
       isCheck: false, // 左侧筛选是否有复选框
       isTreeHeader: true, // 是否保留tree组件的title
@@ -175,7 +178,7 @@ export const menuCodeConfigModal = {
         },
       ],
     },
-    operaHistoryIcon: ImageRes.operaHistory1,
+    operaHistoryIcon: ImageRes.operaHistory2,
     buttonRightList: [],
   },
 };

@@ -20,7 +20,7 @@ const defaultFormList = [
   },
   {
     type: 'input',
-    name: 'password',
+    name: 'text',
     label: '密码',
     placeholder: '请输入密码',
     dataKey: 'password',
@@ -57,7 +57,7 @@ export const formModal = {
       precision: 2,
       showFormList: ['Astrict'],
       rulesInspectFun: async (val = '') => {
-        if (!val) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
+        if (!String(val)) return { status: 0, msg: '请输入限功率值', code: 'xgl' };
         return new Promise((resolve) => {
           resolve({ status: 1, msg: '请输入限功率值', code: 'xgl' });
         });
@@ -76,14 +76,14 @@ export const formModal = {
         if (!val) return { status: 0, msg: '请输入调度编号', code: 'ddbh' };
         let res = await boosterStationrVerify({
           assetCode: val,
-          assetNum: obj?.data?.deviceId ?? '',
+          assetNum: obj?.data?.assetnum ?? '',
         });
         if (res?.statusCode === HttpCode.SUCCESS) {
           return { status: 1, msg: '请输入调度编号', code: 'ddbh' };
         }
         return {
           status: 0,
-          msg: '输入的调度编号与选择的控制设备不一致。请重新输入',
+          msg: res?.message || '输入的调度编号与选择的控制设备不一致。请重新输入',
           code: 'ddbh',
         };
       },
@@ -123,75 +123,77 @@ export const formModal = {
  * submitFormData 表单需要做必填的项目
  * @type {{Astrict: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean}, Restoration: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, Stop: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, Start: {getComFun: (function(*)), code: string, submitFormData: string[], nextModalCode: string, title: string, isSubmitBtn: boolean, showFormList: string[]}, infoSuccess: {getComFun: (function(*)), code: string, title: string, isSubmitBtn: boolean}, infoSuccessInspect: {getComFun: (function(*)), code: string, nextModalCode: string, title: string, isSubmitBtn: boolean}}}
  */
-export const alertModalContainer = {
-  Restoration: {
-    code: 'Restoration',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '复位',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  Stop: {
-    code: 'Stop',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '停机',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  Start: {
-    code: 'Start',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '启动',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  Astrict: {
-    code: 'Astrict',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '限功率运行',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password', 'xgl'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  CLOSING: {
-    code: 'CLOSING',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '合闸',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password', 'ddbh'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  OPENING: {
-    code: 'OPENING',
-    isSubmitBtn: true,
-    title: '用户信息确认',
-    name: '分闸',
-    nextModalCode: 'infoSuccessInspect',
-    submitFormData: ['password', 'ddbh'],
-    getComFun: (props) => <ModalCon {...props} />,
-  },
+export const alertModalContainer = (menuCode = '') => {
+  return {
+    Restoration: {
+      code: 'Restoration',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '复位',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    Stop: {
+      code: 'Stop',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '停机',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    Start: {
+      code: 'Start',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '启动',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    Astrict: {
+      code: 'Astrict',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '限功率运行',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password', 'xgl'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    CLOSING: {
+      code: 'CLOSING',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '合闸',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password', 'ddbh'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    OPENING: {
+      code: 'OPENING',
+      isSubmitBtn: true,
+      title: '用户信息确认',
+      name: '分闸',
+      nextModalCode: 'infoSuccessInspect',
+      submitFormData: ['password', 'ddbh'],
+      getComFun: (props) => <ModalCon {...props} />,
+    },
 
-  infoSuccessInspect: {
-    code: 'infoSuccessInspect',
-    isSubmitBtn: true,
-    title: '信息确认检查',
-    nextModalCode: 'infoSuccess',
-    isShowTip: true,
-    getComFun: (props) => <ModalCon {...props} />,
-  },
-  infoSuccess: {
-    code: 'infoSuccess',
-    isSubmitBtn: false,
-    title: '信息确认',
-    isShowTip: true,
-    getComFun: (props) => <ModalCon {...props} />,
-  },
+    infoSuccessInspect: {
+      code: 'infoSuccessInspect',
+      isSubmitBtn: true,
+      title: menuCode === 'BoosterStationControl' ? '设备核实' : '信息确认检查',
+      nextModalCode: 'infoSuccess',
+      isShowTip: !(menuCode === 'BoosterStationControl'),
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+    infoSuccess: {
+      code: 'infoSuccess',
+      isSubmitBtn: false,
+      title: '信息确认',
+      isShowTip: true,
+      getComFun: (props) => <ModalCon {...props} />,
+    },
+  };
 };

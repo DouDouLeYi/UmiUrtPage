@@ -26,7 +26,7 @@ import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
 import emitter from '#/utils/events';
-import { _onDragUnit, tekstkestoLayout } from '../config/index';
+import { _onDragUnit, tekstkestoLayout, primitivesLayout } from '../config/index';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -100,7 +100,26 @@ async function resolveDrop(
     }
   }
   if ([OPERATION_TYPE.PRIMITIVES].includes(config?.operationType ?? '')) {
-    Object.assign(obj, { rid: s8() });
+    // @ts-ignore
+    const res: any = await modalRender.show({
+      ...primitivesLayout(),
+      initialValue: item?.data?.initialValue ?? {},
+    });
+    if (res?.index === 0) return;
+    Object.assign(obj, { ...(res?.data ?? {}), rid: s8() });
+    const trPen = deepClone({
+      ..._.omit(item.data, ['attributeList']),
+      width: width * config.currentScale,
+      height: height * config.currentScale,
+      x: x - (width * config.currentScale) / 2,
+      y: y - (height * config.currentScale) / 2,
+      ...(item.data?.staticParams ?? {}),
+      data: {
+        ...obj,
+      },
+    });
+    //@ts-ignore
+    return canvas?.addPen(trPen);
   }
   const trPen = deepClone({
     ..._.omit(item.data),
@@ -182,11 +201,11 @@ export const containerDragResolve = () => {
           if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
             return message.error('改组件不能作为组合组件使用');
           //@ts-ignore
-          if (deepClone(currentDrag)?.pens) {
-            resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
-          } else {
-            resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
-          }
+          // if (deepClone(currentDrag)?.pens) {
+          //   resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          // } else {
+          resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
+          // }
         }
       }
       currentDrag = null;
@@ -412,42 +431,17 @@ const resolveCandyDrop = async (
       (pen) => pen.name === 'line',
     );
     if (deepPens?.length === 1 && deepPens[0].data.name !== '文本框') {
-      const pen = deepClone(deepPens[0]);
-      pen?.attributeList?.map((p) => {
-        if (p?.otherAttribute?.otherRules?.isFileTempData) {
-          p.otherAttribute.otherRules = {
-            ...p?.otherAttribute?.otherRules,
-            id: item.id,
-            parentId: item.parentId,
-          };
-        }
-        return p;
-      });
+      let pen = deepClone(deepPens[0]);
+      // @ts-ignore
+      pen = { ..._.omit(pen, ['calculative', 'attributeList']), activeTab: true };
       if (['UNIT'].includes(config?.operationType ?? '')) {
-        // @ts-ignore
-        pen.attributeList = pen.attributeList.map((item) => {
-          // @ts-ignore
-          if (item?.otherAttribute?.unitShow) {
-            // @ts-ignore
-            item.otherAttribute.hidden = false;
-          }
-          return item;
-        });
         // @ts-ignore
         pen.data = { ...pen.data, sid: s8(), rid: s8() };
       }
       // @ts-ignore
       const res: ImodalData = await modalRender.show({
-        column: pen.attributeList,
-        initialValue: { ...pen.initialValue, ...pen.data },
-        // @ts-ignore
-        staticParams: pen.staticParams,
-        // @ts-ignore
-        data: pen.data,
-        otherParams: {
-          title: '组件',
-          isTitleNode: true,
-        },
+        ...primitivesLayout(),
+        initialValue: pen.data ?? {},
       });
       if (res?.index === 0) return;
       const trPen = deepClone([{ ...pen, data: res.data }]);

@@ -44,8 +44,10 @@ const Panel = (props = {}) => {
   const staticState = useStaticState({
     prefix: 'PVDPanel',
     mqttTime: null,
-    mqttEnum: { mqttType: 'uuid', topic: s12(), key: state.topic || s12() },
+    mqttEnum: { mqttType: 'uuid', topic: s12(), key: s12() },
     filterObj: {},
+    mqttObj: {},
+    mqttTimer: null,
   });
 
   const onWiringFetch = async () => {
@@ -118,7 +120,7 @@ const Panel = (props = {}) => {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         mqttUpdateTime();
       }
-    }, 1000 * 60 * 50);
+    }, 1000 * 60 * 5);
   };
 
   const clientMessage = (res = []) => {
@@ -126,18 +128,18 @@ const Panel = (props = {}) => {
       wiringRef?.current?.renderIcon(res);
       return;
     }
-    let obj = {};
+    staticState.mqttObj = {};
     res?.forEach((d) => {
-      obj[d?.assetNum] = { ...(obj[d?.assetNum] || {}) };
-      obj[d?.assetNum][d?.label] = d?.value ?? '';
-      obj[d?.assetNum].description = d?.description ?? '';
+      staticState.mqttObj[d?.assetNum] = { ...(staticState.mqttObj[d?.assetNum] || {}) };
+      staticState.mqttObj[d?.assetNum][d?.label] = d?.value ?? '';
     });
     if (staticState.mqttTimer) return;
     staticState.mqttTimer = setTimeout(() => {
       let newDataObj = _.cloneDeep(state.dataObj);
-      Object.keys(obj || {})?.forEach((o) => {
-        Object.keys(obj[o] || {})?.forEach((s) => {
-          newDataObj[o][s] = obj[o][s] || '';
+      Object.keys(staticState.mqttObj || {})?.forEach((o) => {
+        Object.keys(staticState.mqttObj[o] || {})?.forEach((s) => {
+          if (!newDataObj[o]) return;
+          newDataObj[o][s] = staticState.mqttObj[o][s] || '';
         });
       });
 
@@ -146,12 +148,13 @@ const Panel = (props = {}) => {
       });
       clearTimeout(staticState.mqttTimer);
       staticState.mqttTimer = null;
+      staticState.mqttObj = {};
     }, 500);
   };
 
   const monitorMqttChange = () => {
     clientMqtt({
-      list: [staticState.mqttEnum],
+      list: [{ ...staticState.mqttEnum, topic: `/web/${staticState.mqttEnum.topic}` }],
       callBack: clientMessage,
       prefix: staticState.prefix,
     });
@@ -188,15 +191,16 @@ const Panel = (props = {}) => {
           let newData = [],
             newDataObj = {};
           res?.data?.forEach((d) => {
-            newData.push({
+            const slideObj = {
               ...d,
               key: d?.assetNum || '',
               assetName:
                 Object.values(filterObj?.deviceFilter || {})[0]?.selectedKeysPointObj[
                   d?.assetNum
                 ] || '',
-            });
-            newDataObj[d?.assetNum] = { ...d };
+            };
+            newData.push({ ...slideObj });
+            newDataObj[d?.assetNum] = { ...slideObj };
           });
 
           setState({
@@ -210,7 +214,7 @@ const Panel = (props = {}) => {
 
   useEffect(() => {
     monitorMqttChange();
-  }, [state.data?.length]);
+  }, [state.data?.length, state.wiringData]);
 
   useEffect(() => {
     if (_.isEqual(filterObj, staticState.filterObj) && !state.errMsg?.length) return;
@@ -222,6 +226,8 @@ const Panel = (props = {}) => {
       setState({
         errMsg: '',
         loading: true,
+        selectedRowKeys: [],
+        checkAll: 0,
       });
       setChoice(false);
       staticState.mqttEnum.topic = topicKey;
@@ -241,7 +247,10 @@ const Panel = (props = {}) => {
     return () => {
       clearInterval(staticState.mqttTime);
       staticState.mqttTime = null;
-      clearMqtt({ list: [staticState.mqttEnum], prefix: staticState.prefix });
+      clearMqtt({
+        list: [{ ...staticState.mqttEnum, topic: `/web/${staticState.mqttEnum.topic}` }],
+        prefix: staticState.prefix,
+      });
       mqttCentre.unsubscribeReconnect(`${staticState.prefix}Reconnect`);
     };
   }, [filterObj]);

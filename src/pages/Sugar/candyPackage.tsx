@@ -23,7 +23,6 @@ function CandyPackage(_props: IPageProps) {
   }, [config]);
   // 禁用默认右键事件
   useEffect(() => {
-    document.oncontextmenu = () => false;
     window.addEventListener('beforeunload', _onBeforeunload);
     const MENU_OBJ = {
       candyUnit: OPERATION_TYPE.UNIT,
@@ -32,7 +31,6 @@ function CandyPackage(_props: IPageProps) {
     const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode;
     setOperationType(MENU_OBJ[menuCode]);
     return () => {
-      document.oncontextmenu = () => true;
       window.removeEventListener('beforeunload', _onBeforeunload);
       saveFileTempData(undefined);
     };

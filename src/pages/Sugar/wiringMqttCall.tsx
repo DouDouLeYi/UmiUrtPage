@@ -76,13 +76,13 @@ function onHandlePen(canvas, pen, item = {}) {
           break;
       }
       typeName = ICON_ENUM[typeName] ? typeName : pen?.data?.typeName || '';
-      params.icon = ICON_ENUM[typeName];
+      params.icon = ICON_ENUM[typeName] ?? pen?.icon;
       if (params.data) {
         params.data.typeName = typeName;
       }
       params.iconColor = iconColor;
     } else {
-      const typeName = pen?.data?.typeName || '';
+      const typeName = pen?.data?.typeName ?? pen?.initialValue?.typeName ?? '';
       if (ICON_ENUM[typeName]) {
         params.icon = ICON_ENUM[typeName];
         if (params.data) {

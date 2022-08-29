@@ -14,10 +14,10 @@ export interface AssemblyItemDataProps {
   paddingRight?: number;
   paddingTop?: number;
   attributeList?: any[];
-  staticParams?: object;
-  initialValue?: object;
+  staticParams?: any;
+  initialValue?: any;
   batchaddPens?: boolean;
-  handelType?: object;
+  handelType?: any;
   filterAttrIdList?: string[];
   span?: number;
   id?: number | string;

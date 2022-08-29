@@ -8,8 +8,9 @@ import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import classnames from 'classnames';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
-import { Dropdown } from 'antd';
+import { Dropdown, Upload, Divider } from 'antd';
 import Alert from '#/components/Alert';
+import { getDvaApp } from 'umi';
 
 interface IHeaderProps {
   HeaderHeight: string | number;
@@ -112,9 +113,40 @@ export default function CandyHeader(props: IHeaderProps) {
       topology?.drawLine();
     }
   };
+  const fileMenu = (
+    <div className={styles.fileMenu}>
+      <div className={styles.menuItem} onClick={() => operation(operationType.addFile)}>
+        新增文件
+      </div>
+      <Upload
+        onChange={(e) => operation(operationType.importFile, e)}
+        accept=".json,.svg,.zip"
+        showUploadList={false}
+        className={styles.menuUploadItem}
+      >
+        导入文件
+      </Upload>
+      <Divider style={{ margin: '10px 0', background: '#f5f5f5' }} />
+      <div className={styles.menuItem} onClick={() => operation(operationType.downLoadJSON)}>
+        下载JSON文件
+      </div>
+    </div>
+  );
   return (
     <div className={styles.header} style={{ height: HeaderHeight }}>
       <div className={styles.header_candy_left}>
+        {[
+          '18628158938',
+          '15910880233',
+          '18612113419',
+          '18611757735',
+          '14740562507',
+          '13688349023',
+        ].includes(getDvaApp()?._store?.getState()?.global?.configure?.currentUser?.mobile) ? (
+          <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
+            <span className={styles.header_left_text}>文件</span>
+          </Dropdown>
+        ) : null}
         <a
           style={{ color: '#000000' }}
           className={classnames(styles.header_left_text, isHasPen ? styles.header_left_active : '')}
