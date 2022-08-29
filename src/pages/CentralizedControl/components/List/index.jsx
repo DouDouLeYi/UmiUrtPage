@@ -389,14 +389,23 @@ class List extends React.Component {
                 style={{ background: REVEAL_DATA[slide?.value]?.color || REVEAL_DATA.run.color }}
               />
             ) : null}
-            {slide?.label === DEPT_CODE_ENUM.manageStatus
-              ? slide?.realState || ''
-              : Math.floor(slide?.value * 100) / 100 || slide?.value || '--'}
+            {this.onSlideDataType(slide)}
           </span>
         ) : null}
       </>
     );
   };
+
+  onSlideDataType(slide) {
+    if (slide?.label === DEPT_CODE_ENUM.manageStatus) return slide?.realState ?? '';
+    if (slide.dataType === 'int') {
+      return Math.floor(slide?.value * 100) / 100;
+    }
+    if (slide.dataType === 'double') {
+      return (Math.floor(slide?.value * 100) / 100).toFixed(2);
+    }
+    return slide?.value ?? '--';
+  }
 
   render() {
     const { data = {}, flex = '', spinLoading, activeAsset = {}, menuCode = '' } = this.state;
