@@ -5,6 +5,7 @@ import type { FloatMenuProps } from './helper';
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import { deepClone } from '@topology/core';
+import { useClickAway } from 'ahooks';
 
 function PreviewFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
@@ -21,11 +22,12 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       switch (activeData.govType) {
         case 'breaker':
           // @ts-ignore
-          floatArr = floatEnum(activeData?.govType, activeData?.data?.defaultValue);
+          floatArr = floatEnum(activeData?.govType, activeData?.iconColor);
           break;
         default:
           return;
       }
+      floatArr = floatArr?.filter((d) => !!d?.noDrop);
       setFloat(floatArr);
       setBounds(deepClone(config?.bounding?.e ?? {}));
       // @ts-ignore
@@ -37,7 +39,13 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       setShow(false);
     };
   }, [props.config]);
-
+  useClickAway(
+    () => {
+      setShow(false);
+      props.config.boundData = {};
+    },
+    () => document.getElementById('preview-float'),
+  );
   const onPenHandle = async (slide, propsType: string = '') => {
     const { config } = props;
     if (propsType === 'single') {
@@ -62,9 +70,9 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
   };
   return isShow ? (
     <div className={styles.float}>
-      <div className={styles.float_mask} onClick={() => setShow(false)} />
       <div
         className={styles.float_info}
+        id={'preview-float'}
         style={{
           top: bounds?.y || 0,
           left: bounds?.x || 0,
@@ -78,7 +86,10 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
               return (
                 <div
                   key={i}
-                  onClick={() => menuClick(f)}
+                  onClick={() => {
+                    if (f?.noDrop === false) return;
+                    menuClick(f);
+                  }}
                   className={`${styles.float_info_slide} ${
                     f?.noDrop ? styles.float_info_noDrop : ''
                   }`}

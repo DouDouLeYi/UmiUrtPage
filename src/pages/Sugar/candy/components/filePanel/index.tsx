@@ -160,7 +160,11 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
               <li>方向键：控制节点移动5个像素</li>
               <li>Ctrl + 方向键：控制节点移动1个像素</li>
               <li>Ctrl + 鼠标移动：移动整个画布</li>
-              <li>Ctrl + 鼠标滚轮：缩放</li>
+              {[OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+                props.config.operationType,
+              ) ? null : (
+                <li>Ctrl + 鼠标滚轮：缩放</li>
+              )}
             </ul>
           </div>
         </React.Fragment>

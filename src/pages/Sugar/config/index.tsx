@@ -336,7 +336,7 @@ export class UserConfig {
         this.onPreviewContextmenu();
         break;
       case 'click':
-        this.boundData = {};
+        this.boundData = data.pen;
         this.onPeClick();
         this.onLedger(data);
         break;
@@ -655,6 +655,10 @@ export class UserConfig {
         this.isFistFlag ? array.push(mainSelect) : array.push(this.handelSelect(mainSelect));
       }
       array = array.filter((v) => !_.isEmpty(v));
+      if (this.context === 'preview') {
+        array = array.filter((v: any) => v.id !== 'teabag');
+      }
+      console.log(array, 'array');
       // @ts-ignore
       this.topology?.open({
         ...deepClone(

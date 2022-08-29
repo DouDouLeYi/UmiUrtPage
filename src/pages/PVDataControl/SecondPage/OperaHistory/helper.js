@@ -1,4 +1,5 @@
 import styles from './index.less';
+import { Tooltip } from 'antd';
 import { MENUCODE_ENUM } from '@/pages/PVDataControl/helper';
 import moment from 'moment';
 
@@ -92,11 +93,14 @@ export const getColumnsFun = (obj = {}) => {
       title: '原因',
       dataIndex: 'reason',
       key: 'reason',
-      // width: 230,
       width: '',
       className: styles.tableMinWidth,
       render: (text) => {
-        return <span>{text || '-'}</span>;
+        return (
+          <Tooltip placement="top" title={text} color="#434343" overlayStyle={{ fontSize: '14px' }}>
+            <div className={styles.ellipsis}>{text || '-'}</div>
+          </Tooltip>
+        );
       },
     },
   ];

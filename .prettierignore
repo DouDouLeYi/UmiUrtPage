@@ -8,6 +8,7 @@ tsconfig.json
 .umi-production
 .umi-test
 *.jpg
+*.gif
 *.png
 *.otf
 .idea

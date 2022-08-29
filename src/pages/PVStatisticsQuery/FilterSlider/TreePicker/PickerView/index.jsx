@@ -228,7 +228,7 @@ const PickerView = forwardRef((props, ref) => {
                   ) : null}
                   <span
                     style={{ zIndex: 99, position: 'absolute' }}
-                    onClick={() => childClick(obj, true)}
+                    onClick={() => childClick(obj, !props?.isCheck)}
                   >{`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}</span>
                 </span>
               );
