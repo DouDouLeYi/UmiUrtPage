@@ -971,6 +971,11 @@ export default class AlertModal extends Component {
   };
 
   handleTab = (topActive) => {
+    const { spinLoading, firstLoading, listLoading } = this.state;
+    if (spinLoading || firstLoading || listLoading) {
+      return;
+    }
+
     this.handleSelectList({ ...this.props, topActive });
 
     let otherActiveAlertInfo = this.handleInitActiveAlertInfo({ ...this.props, topActive });
