@@ -1,21 +1,24 @@
 @import '../../../variables.less';
 
 .commonToolTip {
-  top: -39px;
-  left: 50%;
-  display: block !important;
+  position: absolute;
+  bottom: -39px;
+  left: 7%;
+  z-index: 999;
+  display: none;
+  width: -webkit-fit-content;
+  width: -moz-fit-content;
   width: fit-content;
   padding: 5px;
   color: rgba(255, 255, 255, 0.85);
   white-space: nowrap;
-  background: rgb(34, 38, 41);
+  background: #222629;
   border-radius: 5px;
   box-shadow: 0 0 0 0 #000, 0 0 16px 0 #000, 0 0 80px -60px #000;
-  transform: translateX(-50%);
   &::after {
     position: absolute;
-    bottom: -4px;
-    left: 50%;
+    top: -4px;
+    left: 15px;
     display: block;
     width: 8.48528137px;
     height: 8.48528137px;
@@ -27,8 +30,7 @@
     border-bottom-color: #1f1f1f;
     border-left-color: transparent;
     box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.07);
-    transform: translateX(-50%) rotate(45deg);
-    transform: rotate(45deg);
+    transform: rotate(221deg);
     content: '';
   }
 }
@@ -144,10 +146,10 @@
           [class~='ant-picker-cell'] {
             [class~='ant-picker-calendar-date'] {
               &:hover .toolTip {
-                .commonToolTip();
+                display: block !important;
               }
 
-              position: relative;
+              position: unset;
               display: flex;
               flex-direction: column;
               width: 0.52rem;
@@ -187,15 +189,13 @@
                   }
                   .textOver {
                     top: 0.18rem;
-                    right: 0.1rem;
+                    right: 0.08rem;
                     font-size: 0.18rem;
                     line-height: 0px;
                   }
                 }
                 .toolTip {
-                  position: absolute;
-                  z-index: 2;
-                  display: none;
+                  .commonToolTip();
                 }
               }
             }
@@ -231,10 +231,10 @@
         }
         [class~='ant-picker-calendar-date'] {
           &:hover .toolTip {
-            .commonToolTip();
+            display: block !important;
           }
 
-          position: relative;
+          position: unset;
           display: flex;
           flex-direction: column;
           width: 1.25rem;
@@ -275,9 +275,7 @@
               }
             }
             .toolTip {
-              position: absolute;
-              z-index: 2;
-              display: none;
+              .commonToolTip();
             }
           }
         }

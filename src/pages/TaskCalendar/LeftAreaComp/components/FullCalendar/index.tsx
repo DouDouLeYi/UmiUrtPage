@@ -1,7 +1,7 @@
 import { useDebounceFn, useDeepCompareEffect } from 'ahooks';
 import { Calendar, Select } from 'antd';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { IDate } from './helper';
 import { MAX_NUMBER } from './helper';
 import { STATUS_OBJ } from './helper';
@@ -31,6 +31,15 @@ const FullCalendar: React.FunctionComponent<IAppProps> = (props) => {
   useDeepCompareEffect(() => {
     setState(taskList);
   }, [taskList]);
+
+  useEffect(() => {
+    const eleList = document.querySelectorAll('[class~="ant-picker-cell"]');
+    if (eleList?.length) {
+      eleList.forEach((element) => {
+        element.removeAttribute('title'); //移除class特性
+      });
+    }
+  });
 
   function _handleChangeType(type: string) {
     // 切换时请求
