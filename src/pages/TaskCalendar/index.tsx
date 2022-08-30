@@ -14,6 +14,7 @@ import RightAreaComp from '@/pages/TaskCalendar/RightAreaComp';
 import { getHeaderSearchObj, OTHER_OBJ } from './SearchHeader/helper';
 import useRem from '@/hooks/useRem';
 import { connect } from 'umi';
+import emitter from '#/utils/events';
 interface IProps {
   menuCode: string;
 }
@@ -28,6 +29,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
     taskList: [],
     taskTableList: {},
     initData: {},
+    count: 0,
     filterObj: {
       startTime: moment().startOf('day'),
       endTime: moment().endOf('day'),
@@ -79,6 +81,17 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
     onFetchData();
   }, [state.filterObj]);
 
+  const onTaskCount = (value: number) => {
+    setState({ count: value });
+  };
+
+  useEffect(() => {
+    emitter.addListener('onTaskCount', onTaskCount);
+    return () => {
+      emitter.removeListener('onTaskCount', onTaskCount);
+    };
+  }, []);
+
   async function onFetchData() {
     setState({ isLoading: true });
     const res: any = await getTaskData(state.filterObj);
@@ -125,6 +138,7 @@ const TaskCalendar: React.FunctionComponent<IProps> = (props) => {
             callBackFresh={() => {
               onFetchData();
             }}
+            count={state.count}
           />
         </section>
       </React.Fragment>

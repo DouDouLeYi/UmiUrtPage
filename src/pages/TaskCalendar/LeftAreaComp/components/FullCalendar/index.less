@@ -1,5 +1,40 @@
 @import '../../../variables.less';
 
+.commonToolTip {
+  position: absolute;
+  bottom: -39px;
+  left: 7%;
+  z-index: 999;
+  display: none;
+  width: -webkit-fit-content;
+  width: -moz-fit-content;
+  width: fit-content;
+  padding: 5px;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  background: #222629;
+  border-radius: 5px;
+  box-shadow: 0 0 0 0 #000, 0 0 16px 0 #000, 0 0 80px -60px #000;
+  &::after {
+    position: absolute;
+    top: -4px;
+    left: 15px;
+    display: block;
+    width: 8.48528137px;
+    height: 8.48528137px;
+    background: transparent;
+    border-style: solid;
+    border-width: 4.24264069px;
+    border-top-color: transparent;
+    border-right-color: #1f1f1f;
+    border-bottom-color: #1f1f1f;
+    border-left-color: transparent;
+    box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.07);
+    transform: rotate(221deg);
+    content: '';
+  }
+}
+
 /***** 日历样式 *****/
 .calendarWrap {
   flex: 0 1 5.5rem;
@@ -110,7 +145,11 @@
           } */
           [class~='ant-picker-cell'] {
             [class~='ant-picker-calendar-date'] {
-              position: relative;
+              &:hover .toolTip {
+                display: block !important;
+              }
+
+              position: unset;
               display: flex;
               flex-direction: column;
               width: 0.52rem;
@@ -150,10 +189,13 @@
                   }
                   .textOver {
                     top: 0.18rem;
-                    right: 0.1rem;
+                    right: 0.08rem;
                     font-size: 0.18rem;
                     line-height: 0px;
                   }
+                }
+                .toolTip {
+                  .commonToolTip();
                 }
               }
             }
@@ -188,7 +230,11 @@
           padding: 0;
         }
         [class~='ant-picker-calendar-date'] {
-          position: relative;
+          &:hover .toolTip {
+            display: block !important;
+          }
+
+          position: unset;
           display: flex;
           flex-direction: column;
           width: 1.25rem;
@@ -227,6 +273,9 @@
                 right: 0.08rem;
                 font-size: 0.2rem;
               }
+            }
+            .toolTip {
+              .commonToolTip();
             }
           }
         }

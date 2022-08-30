@@ -4,6 +4,7 @@ import { FOOTER_TYPE_OBJ } from '../FullCalendar/helper';
 
 export const TASK_TYPE_TABLE_COL = (type) => {
   let _col = { code: 'area', name: '区域', width: 128 };
+  let countCol = { code: 'countAll', name: '总计', align: 'center' };
   let _colList = [];
   if (type.length) {
     _colList = type.map((item) => {
@@ -14,7 +15,7 @@ export const TASK_TYPE_TABLE_COL = (type) => {
       };
     });
   }
-  return [_col, ..._colList];
+  return [_col, ..._colList, countCol];
 };
 
 export const getTaskListByFilter = (filterObj, originData) => {
