@@ -14,15 +14,16 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
+import { showLineStyle, addOrUpdateDrawInfo, processData } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
-import { newAddLedger } from '@/pages/Sugar/config/helper';
+import { newAddLedger, onAssociatedLedger } from '@/pages/Sugar/config/helper';
 import { _onCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import pLoading from '#/components/PLoading';
 
 interface IState {
   deptNum?: string | undefined;
@@ -198,9 +199,9 @@ export default function Header(props: IHeaderProps) {
       handleLoading(true);
       const res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
       if (res?.statusCode === HttpCode.SUCCESS) {
-        config?.topology?.delete(res.pens);
-        const asdPens = _onCircleItem(res.pens);
-        config?.topology?.addPens(asdPens);
+        config?.topology?.delete(res?.pens ?? []);
+        const pens = _onCircleItem(res.pens);
+        config?.topology?.addPens(pens);
       }
       config?.getTopology()?.centerView();
       config.onChangeTopologyData('main', true);
@@ -225,10 +226,32 @@ export default function Header(props: IHeaderProps) {
     }
   };
   // 同步
-  const onSynchronize = () => {
-    const topology = getCanvas();
-    // console.log('同步');
-    // console.log(topology?.data()?.pens ?? []);
+  const onSynchronize = async () => {
+    pLoading.show('请求中...');
+    let res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      for (const pen of res.pens) {
+        config?.topology?.setValue({ id: pen.id, data: { ...pen.data } }, { render: false });
+      }
+    }
+    config?.topology?.render();
+    const pens = config?.topology?.data()?.pens ?? [];
+    const newPens = pens.reduce((pre: any, acc: any) => {
+      if (acc?.activeTab) {
+        return [...pre, acc.data];
+      }
+      return pre;
+    }, []);
+    const params = {
+      udbelong: config.globalStaticData.deptNum,
+      udbelong_desc: config.globalStaticData.deptName,
+      addDevices: newPens,
+    };
+    res = await processData(params);
+    pLoading.dismiss();
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      handleSave();
+    }
   };
   //钢笔
   const handleCurve = () => {
@@ -279,13 +302,13 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          <a
+          {/* <a
             style={{ color: '#000000' }}
             className={classnames(styles.header_left_text)}
             onClick={onSynchronize}
           >
             同步设备/位置
-          </a>
+          </a> */}
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
               style={{ color: '#000000' }}

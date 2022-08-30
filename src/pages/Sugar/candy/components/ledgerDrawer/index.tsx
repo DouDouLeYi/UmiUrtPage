@@ -26,6 +26,7 @@ import {
   onDynamicParameters,
   onfixedData,
   menuList,
+  ledgerLayout,
 } from './helper';
 import tAlert from '#/components/Alert';
 import { config } from '@/pages/Sugar/helper';
@@ -175,7 +176,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
         ...columnLayout(dataList),
         ...(attributeLayout(res?.data ?? []) ?? []),
       ];
-
+      // const columns: any[] = [...ledgerLayout(dataList)];
       setColumn(columns);
     } finally {
       setLoading(false);

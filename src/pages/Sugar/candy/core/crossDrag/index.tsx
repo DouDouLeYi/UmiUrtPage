@@ -23,10 +23,10 @@ import {
 import { history } from 'umi';
 import message from '#/components/Message';
 import { HttpCode } from '#/utils/contacts';
-import pLoading from '#/components/PLoading';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { saveAssetNumsData, onAssociatedLedger } from '@/pages/Sugar/config/helper';
 import emitter from '#/utils/events';
 import { _onDragUnit, tekstkestoLayout, primitivesLayout } from '../config/index';
+import pLoading from '#/components/PLoading';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -591,18 +591,18 @@ const unitCallBack = async (props) => {
         };
       }
     }) ?? [];
-  emitter.emit('onCancelModalRender');
-  _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
-  // pLoading.show('请求中...');
-  // const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
-  // pLoading.dismiss();
-  // if (res?.statusCode === HttpCode.SUCCESS) {
-  //   emitter.emit('onCancelModalRender');
-  //   //@ts-ignore
-  //   _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
-  // } else {
-  //   message.error(res?.message ?? '请求错误');
-  // }
+  // emitter.emit('onCancelModalRender');
+  // _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
+  pLoading.show('请求中...');
+  const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
+  pLoading.dismiss();
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    emitter.emit('onCancelModalRender');
+    //@ts-ignore
+    _onMovePens(res.pens, props?.model?.x ?? 0, props?.model?.y ?? 0);
+  } else {
+    message.error(res?.message ?? '请求错误');
+  }
 };
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
@@ -656,10 +656,6 @@ const onLedgerText = async (pens) => {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    // res = await newAddLedger(pens);
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    //   return resolve(res);
-    // }
     // 赋值前把 进度条放进去（进度条data数据才完整）
     res = onAssociatedLedger(_onCircleItem(pens));
     config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备

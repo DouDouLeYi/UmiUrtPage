@@ -658,7 +658,6 @@ export class UserConfig {
       if (this.context === 'preview') {
         array = array.filter((v: any) => v.id !== 'teabag');
       }
-      console.log(array, 'array');
       // @ts-ignore
       this.topology?.open({
         ...deepClone(

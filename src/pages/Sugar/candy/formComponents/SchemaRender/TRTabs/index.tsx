@@ -84,15 +84,17 @@ const TRTabs = (props: ITabsProps) => {
         className={styles.popupClassName}
         size="small"
       >
-        {tabs.map((n) => (
-          <TabPane tab={n.tab} key={n.key} forceRender>
-            <div className={styles.tabsWraps}>
-              {n?.formComponent?.columns?.map((m) => {
-                return _onRenderSchema(m);
-              })}
-            </div>
-          </TabPane>
-        ))}
+        {tabs.map((n) => {
+          return (
+            <TabPane tab={n.tab} key={n.key} forceRender>
+              <div className={styles.tabsWraps}>
+                {n?.formComponent?.columns?.map((m) => {
+                  return _onRenderSchema(m);
+                })}
+              </div>
+            </TabPane>
+          );
+        })}
       </Tabs>
     </Col>
   );

@@ -39,9 +39,11 @@ function Container(props: PropsWithChildren<ContainerProps>) {
       config.onDestroyTopology();
     }
     emitter.addListener('onChangeMnue', _onHandleResize);
+    document.oncontextmenu = () => false;
     return () => {
       config.onDestroyTopology();
       emitter.removeListener('onChangeMnue', _onHandleResize);
+      document.oncontextmenu = () => true;
     };
   }, []);
   const { run } = useThrottleFn(

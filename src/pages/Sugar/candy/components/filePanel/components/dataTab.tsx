@@ -308,11 +308,22 @@ export default function (props: PropsWithChildren<PanelProps>) {
       ];
     }, []);
     const movePen = deepClone(dragUnitPens?.[0] ?? {});
+    // emitter.emit('onCancelModalRender');
+    // props.config.getTopology()?.setValue({
+    //   id: movePen.id,
+    //   data: {
+    //     ...movePen.data,
+    //   },
+    //   //  @ts-ignore
+    //   text: movePen.text,
+    // });
+    // props.config.onForceUpdate();
+    // setReFresh((v) => v + 1);
     const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
       // @ts-ignore
       (item) => item?.data?.relId === movePen?.data?.rid,
     );
-    // @ts-ignore
+    //@ts-ignore
     const findCircle = props.config.getTopology()?.findOne(movePen?.data?.did ?? '');
     pLoading.show('请求中...');
     const res: any = await onLedgerText([movePen, findPen ?? {}, findCircle ?? {}]);

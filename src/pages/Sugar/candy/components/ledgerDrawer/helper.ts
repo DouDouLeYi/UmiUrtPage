@@ -503,3 +503,48 @@ const onDynamicData = (att, assetPer) => {
       };
   }
 };
+
+export const ledgerLayout = (props) => {
+  return [
+    {
+      type: 'tabs',
+      id: 'drapUnitTabs',
+      label: '',
+      span: 24,
+      initKey: 'device_details',
+      tabs: drapunitTabs(props),
+    },
+  ];
+};
+
+const drapunitTabs = (props) => {
+  return [
+    {
+      tab: '设备详情',
+      key: 'device_details',
+      formComponent: {
+        columns: columnLayout(props),
+      },
+    },
+    {
+      tab: '部件信息',
+      key: 'parts_information',
+      formComponent: {
+        columns: [
+          {
+            type: 'input',
+            label: '设备名称',
+            id: 'sghnn',
+            span: 8,
+            otherAttribute: {
+              reviseSpan: true,
+              rules: [{ required: true, message: '请输入设备名称' }],
+            },
+            otherParams: {},
+            defaultValue: true,
+          },
+        ],
+      },
+    },
+  ];
+};

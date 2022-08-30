@@ -79,7 +79,7 @@ export const saveAssetNumsData = async (pens) => {
     dataList = dataList.map((item) => {
       item = { ...item, ...(item.data ?? {}) };
       ['location', 'location_desc'].forEach((key) => {
-        item[key] = (item[key] ?? []).pop() ?? '';
+        item[key] = (item[key] ?? [])?.pop() ?? '';
       });
       Object.keys(item).forEach((key) => {
         if (strDateTime(item?.[key]) ?? '') {

@@ -355,3 +355,13 @@ export async function queryListAssetPercentageByDeptNum(data) {
     data,
   });
 }
+/**
+ * 一次接线图插入
+ * @returns
+ */
+export async function processData(data) {
+  return request(`/eam-ledger/asset/processData`, {
+    method: 'POST',
+    data,
+  });
+}
