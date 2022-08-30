@@ -43,7 +43,7 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
       const res = await addOrUpdateDrawInfo(params);
       pLoading.dismiss();
       if (res?.statusCode !== HttpCode.SUCCESS) {
-        return message.error(res?.message ?? '新建失败');
+        return message.error('该场站已存在');
       }
     }
     setVisible(false);
