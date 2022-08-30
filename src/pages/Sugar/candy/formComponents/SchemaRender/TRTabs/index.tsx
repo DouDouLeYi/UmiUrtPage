@@ -5,7 +5,9 @@ import type { Iprops } from '../../helper';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
 import { Assembly_FILIATION } from '@/pages/Sugar/candy/formComponents/helper';
 import { FormOutlined } from '#/utils/antdIcons';
+import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 const { TabPane } = Tabs;
+import emitter from '#/utils/events.js';
 
 interface ITabsProps extends Iprops {
   tabsType: string;
@@ -65,8 +67,15 @@ const TRTabs = (props: ITabsProps) => {
     }
     return '';
   };
-  const onButtonPress = () => {
-    // console.log(2131);
+  const onButtonPress = async () => {
+    const { otherParams } = props.otherAttribute;
+    const res: any = await LedgerDrawer.show({
+      ...otherParams,
+      isLedger: true,
+      formContext: otherParams?.formContext ?? 'preview',
+    });
+    if (res.index === 0) return;
+    emitter.emit('onRenewLedfer');
   };
   const _onExtraContent = () => {
     return (props?.showExtra ?? []).includes(activeKey) ? (

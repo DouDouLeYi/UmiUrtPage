@@ -22,7 +22,7 @@ import alert from '@/pages/TransformerDistribution/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
 import { newAddLedger, onAssociatedLedger } from '@/pages/Sugar/config/helper';
-import { _onCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { _onCircleItem, _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import pLoading from '#/components/PLoading';
 
 interface IState {
@@ -197,12 +197,6 @@ export default function Header(props: IHeaderProps) {
     const { handleLoading, state } = props;
     if (state) {
       handleLoading(true);
-      // const res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
-      // if (res?.statusCode === HttpCode.SUCCESS) {
-      //   config?.topology?.delete(res?.pens ?? []);
-      //   const pens = _onCircleItem(res.pens);
-      //   config?.topology?.addPens(pens);
-      // }
       config?.getTopology()?.centerView();
       config.onChangeTopologyData('main', true);
       setTimeout(async () => {
@@ -231,14 +225,15 @@ export default function Header(props: IHeaderProps) {
     let res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
     if (res?.statusCode === HttpCode.SUCCESS) {
       for (const pen of res.pens) {
-        config?.topology?.setValue({ id: pen.id, data: { ...pen.data } }, { render: false });
+        config?.topology?.setValue({ id: pen.id, data: { ...pen.data } });
       }
     }
-    config?.topology?.render();
     const pens = config?.topology?.data()?.pens ?? [];
     const newPens = pens.reduce((pre: any, acc: any) => {
       if (acc?.activeTab) {
-        return [...pre, acc.data];
+        if (acc?.data?.isUpdate === '1' || acc?.data?.subDevice.some((o) => o.isUpdate === '1')) {
+          return [...pre, acc.data];
+        }
       }
       return pre;
     }, []);
@@ -247,10 +242,44 @@ export default function Header(props: IHeaderProps) {
       udbelong_desc: config.globalStaticData.deptName,
       addDevices: newPens,
     };
-    res = await processData(params);
-    pLoading.dismiss();
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      handleSave();
+    if (_.isEmpty(newPens)) {
+      // handleSave();
+      pLoading.dismiss();
+    } else {
+      res = await processData(params);
+      pLoading.dismiss();
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        onAloneCircleItem();
+        onReduction();
+        handleSave();
+      } else {
+        tMessage.error(res?.message ?? '请求错误');
+      }
+    }
+  };
+  const onAloneCircleItem = () => {
+    const pens = config?.topology?.data()?.pens ?? [];
+    const { delPens, newPens } = _onAloneCircleItem(pens);
+    config?.topology?.delete(delPens ?? []);
+    config?.topology?.addPens(newPens ?? []);
+  };
+  const onReduction = () => {
+    const pens = config?.topology?.data()?.pens ?? [];
+    for (const pen of pens) {
+      //@ts-ignore
+      if (pen?.activeTab && pen?.isUnit) {
+        //@ts-ignore
+        let data = { ...pen.data };
+        if (data.isUpdate) {
+          data = _.omit(data, ['isUpdate']);
+          if (data?.subDevice?.length) {
+            data.subDevice = data?.subDevice?.reduce((pre, acc) => {
+              return [...pre, _.omit(acc, ['isUpdate'])];
+            }, []);
+          }
+        }
+        config?.topology?.setValue({ id: pen.id, data: { ...data } });
+      }
     }
   };
   //钢笔

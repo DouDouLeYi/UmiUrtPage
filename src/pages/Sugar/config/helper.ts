@@ -7,13 +7,18 @@
  */
 
 import _ from 'lodash';
-import { queryListAssetPercentage, eamLedgerCu } from '@/services/sugar';
+import {
+  queryListAssetPercentage,
+  eamLedgerCu,
+  addOrUpdateDrawInfo,
+  queryListAssetPercentageByDeptNum,
+  processDeleteData,
+} from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts';
 import moment from 'moment';
 import { config } from '@/pages/Sugar/helper';
-import { addOrUpdateDrawInfo } from '@/services/sugar';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
-
+import pLoading from '#/components/PLoading';
 /**
  * 设备台账缓存信息
  */
@@ -79,7 +84,7 @@ export const saveAssetNumsData = async (pens) => {
     dataList = dataList.map((item) => {
       item = { ...item, ...(item.data ?? {}) };
       ['location', 'location_desc'].forEach((key) => {
-        item[key] = (item[key] ?? [])?.pop() ?? '';
+        item[key] = _.isArray(item[key]) ? (item[key] ?? [])?.pop() ?? '' : item[key];
       });
       Object.keys(item).forEach((key) => {
         if (strDateTime(item?.[key]) ?? '') {
@@ -137,25 +142,49 @@ export const newAddLedger = async (pens) => {
  * @param pens
  * @returns
  */
-export const onAssociatedLedger = (pens) => {
+export const onAssociatedLedger = async (pens) => {
   try {
     const ledgerPens = _.filter(pens, (v) => v?.name !== 'processCircle' && v?.data?.isLedger);
     let otherPens = _.filter(pens, (v) => !(v?.name !== 'processCircle' && v?.data?.isLedger));
-    const deepPens = _.cloneDeep(ledgerPens).reduce((pre, acc) => {
-      pre.push(acc);
+    let deepPens = [];
+    for await (const pen of ledgerPens) {
+      deepPens.push(pen);
       // 找到建立台站的组件 的数据
-      const findCirlePen = otherPens.find((v) => v?.data?.did === acc.id);
+      const findCirlePen = otherPens.find((v) => v?.data?.did === pen.id);
       let dataItem =
         assetNumsCacheData?.[
-          Object.keys(assetNumsCacheData)?.find((v) => v === acc?.data?.assetnum && acc?.isLedger)
+          Object.keys(assetNumsCacheData)?.find((v) => v === pen?.data?.assetnum && pen?.isLedger)
         ] ?? {};
       if (findCirlePen) {
         otherPens = _.filter(otherPens, (n) => n?.id !== findCirlePen?.id);
-        findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
-        pre.push(findCirlePen);
+        if (!findCirlePen?.data?.isLedger && findCirlePen?.data?.subDevice?.length) {
+          const result = await queryListAssetPercentageByDeptNum({
+            deptNum: [config?.globalStaticData?.deptNum],
+            locationCodes: _.filter(
+              [...findCirlePen.data.subDevice.map((v) => v?.locationCode ?? '')],
+              (o) => o,
+            ),
+            thirdclass: _.filter(
+              [...findCirlePen.data.subDevice.map((v) => v?.deviceType ?? '')],
+              (o) => o,
+            ),
+            currentPage: 1,
+            size: 50,
+          });
+          if (result?.statusCode === HttpCode.SUCCESS) {
+            const percentage = result.data?.reduce((sum, acc) => {
+              return sum + acc?.percentage ?? 0;
+            }, 0);
+            findCirlePen.data.value = Math.floor(percentage / result.data.length); // 设置进度
+            deepPens.push(findCirlePen);
+          }
+        } else {
+          findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
+          deepPens.push(findCirlePen);
+        }
       }
       // 找关联的文本 组件
-      let textPens = _.filter(otherPens, (v) => v?.data?.relId === acc?.data?.rid); // 找到相连台账的文本框
+      let textPens = _.filter(otherPens, (v) => v?.data?.relId === pen?.data?.rid); // 找到相连台账的文本框
       if (!_.isEmpty(textPens)) {
         otherPens = _.filter(otherPens, (n) => !textPens.map((o) => o.id).includes(n?.id));
         textPens = textPens.map((pen) => {
@@ -173,10 +202,9 @@ export const onAssociatedLedger = (pens) => {
           }
           return pen;
         });
-        return [...pre, ...textPens];
+        deepPens.concat(textPens);
       }
-      return pre;
-    }, []);
+    }
     return { pens: [...deepPens, ...otherPens], statusCode: HttpCode.SUCCESS };
   } catch (error) {
     return { statusCode: HttpCode.SYS_1001, message: '赋值错误' };
@@ -197,4 +225,38 @@ export const onSavePens = async () => {
     const res = await addOrUpdateDrawInfo(params);
     return resolve(res);
   });
+};
+
+/**
+ * @description: 删除接线图
+ * @return {*}
+ */
+export const onProcessDeleteData = async (pens) => {
+  pLoading.show('请求中...');
+  let locationCode = pens.reduce((pre, acc) => {
+    if (acc?.data?.locationCode) {
+      pre.push(acc.data.locationCode);
+    }
+    if (acc?.data?.subDevice?.length) {
+      acc?.data?.subDevice.forEach((v) => {
+        if (v?.locationCode) {
+          pre.push(v.locationCode);
+        }
+      });
+    }
+    return pre;
+  }, []);
+  locationCode = _.uniq(locationCode);
+  if (_.isEmpty(locationCode)) {
+    return pLoading.dismiss();
+  }
+  const params = {
+    udbelong: [config?.globalStaticData?.deptNum],
+    locationCode: locationCode,
+  };
+  const res = await processDeleteData(params);
+  pLoading.dismiss();
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    await onSavePens();
+  }
 };

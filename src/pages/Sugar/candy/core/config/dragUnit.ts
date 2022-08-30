@@ -171,17 +171,25 @@ const drapunitTabs = (pens: any[] = []) => [
             },
             {
               // type: 'text',
-              type: 'input',
+              type: 'trInput',
               label: '位置编码',
               id: 'locationCode',
               name: '位置编码',
               code: 'locationCode',
               defaultValue: true,
-              otherAttribute: {},
+              otherAttribute: {
+                rules: [{ required: true, message: '请输入位置编码' }],
+                setFixedFields: [
+                  {
+                    id: 'isUpdate',
+                    value: '1',
+                  },
+                ],
+              },
               width: 100,
             },
             {
-              type: 'input',
+              type: 'trInput',
               label: '位置名称',
               name: '位置名称',
               id: 'locationName',
@@ -189,8 +197,24 @@ const drapunitTabs = (pens: any[] = []) => [
               defaultValue: true,
               otherAttribute: {
                 rules: [{ required: true, message: '请输入位置名称' }],
+                setFixedFields: [
+                  {
+                    id: 'isUpdate',
+                    value: '1',
+                  },
+                ],
               },
               width: 100,
+            },
+            {
+              type: 'text',
+              label: '是否修改',
+              name: '是否修改',
+              id: 'isUpdate',
+              code: 'isUpdate',
+              otherAttribute: {
+                hidden: true,
+              },
             },
             {
               type: 'text',
@@ -534,18 +558,36 @@ const assSubDevices = {
       },
       columns: [
         {
-          type: 'input',
+          type: 'trInput',
           label: '位置编码',
           id: 'locationCode',
           name: '位置编码',
           code: 'locationCode',
           defaultValue: true,
-          otherAttribute: {},
+          otherAttribute: {
+            rules: [{ required: true, message: '请输入位置编码' }],
+            setFixedFields: [
+              {
+                id: 'isUpdate',
+                value: '1',
+              },
+            ],
+          },
           width: 120,
           disabled: true,
         },
         {
-          type: 'input',
+          type: 'text',
+          label: '是否修改',
+          name: '是否修改',
+          id: 'isUpdate',
+          code: 'isUpdate',
+          otherAttribute: {
+            hidden: true,
+          },
+        },
+        {
+          type: 'trInput',
           label: '位置名称',
           name: '位置名称',
           id: 'locationName',
@@ -553,6 +595,12 @@ const assSubDevices = {
           defaultValue: true,
           otherAttribute: {
             rules: [{ required: true, message: '请输入位置名称' }],
+            setFixedFields: [
+              {
+                id: 'isUpdate',
+                value: '1',
+              },
+            ],
           },
           width: 120,
           disabled: true,

@@ -365,3 +365,13 @@ export async function processData(data) {
     data,
   });
 }
+/**
+ * 一次接线图删除
+ * @returns
+ */
+export async function processDeleteData(data) {
+  return request(`/eam-ledger/asset/deleteData`, {
+    method: 'POST',
+    data,
+  });
+}

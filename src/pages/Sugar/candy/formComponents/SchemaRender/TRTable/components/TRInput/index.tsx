@@ -8,7 +8,15 @@ interface ImodalData {
 }
 
 const TRInput = (props) => {
-  const { otherAttribute = {}, label, value, field, otherParams = {}, modalId = '' } = props;
+  const {
+    otherAttribute = {},
+    label,
+    value,
+    field,
+    otherParams = {},
+    modalId = '',
+    onChange,
+  } = props;
   const onShowModal = () => {
     switch (otherParams?.onClickType) {
       case 'selectLocation':
@@ -65,8 +73,31 @@ const TRInput = (props) => {
     };
     props?.form?.setFieldsValue({ [modalId]: obj });
   };
+  const _handleChange = (e) => {
+    const value = e.target.value;
+    onChange?.(value);
+    if (!_.isEmpty(otherAttribute?.setFixedFields)) {
+      props.form.setFields(
+        otherAttribute?.setFixedFields?.reduce((pre, acc) => {
+          return [
+            ...pre,
+            {
+              name: [modalId, field.key, acc.id],
+              value: acc?.value ?? '',
+            },
+          ];
+        }, []),
+      );
+    }
+  };
   return (
-    <Input onClick={onShowModal} placeholder={`请输入${label}`} {...otherAttribute} value={value} />
+    <Input
+      onClick={onShowModal}
+      placeholder={`请输入${label}`}
+      {...otherAttribute}
+      value={value}
+      onChange={_handleChange}
+    />
   );
 };
 export default TRInput;

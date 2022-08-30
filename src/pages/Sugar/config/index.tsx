@@ -30,7 +30,7 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
-import { onLedgerText, onSavePens } from '@/pages/Sugar/config/helper';
+import { onLedgerText, onSavePens, onProcessDeleteData } from '@/pages/Sugar/config/helper';
 import pLoading from '#/components/PLoading';
 // import { HttpCode } from '#/utils/contacts';
 
@@ -202,6 +202,7 @@ export class UserConfig {
             //@ts-ignore
             this.ledgerPen = ledgerPen;
             res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+            if (res.index === 1) onProcessDeleteData(pens);
           }
           if (res.index === 0) {
             this.ledgerPen = {};
@@ -346,37 +347,35 @@ export class UserConfig {
   };
   onLedger = async (data) => {
     const pen = data.pen;
-    console.log(pen);
     //@ts-ignore
-    // if (pen?.isLedger && pen?.data?.assetnum) {
-    let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
-    console.log(res);
-    // if (res.index === 0) return;
-    // clearCacheData();
-    // const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
-    // const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
-    //   // @ts-ignore
-    //   (item) => item?.data?.relId === (pen?.data?.rid ?? findAssetPen?.data?.rid),
-    // );
-    // res = await onLedgerText(
-    //   _.filter([pen, findAssetPen ?? {}, findTekstkesto ?? {}], (o) => !_.isEmpty(o)),
-    // );
-    // pLoading.show('请求中...');
-    // for (const pen of res?.pens ?? []) {
-    //   this.topology?.setValue({
-    //     id: pen.id,
-    //     data: {
-    //       ...pen.data,
-    //     },
-    //     text: pen.text,
-    //   });
-    // }
-    // this.topology?.scale(1);
-    // this?.topology?.centerView();
-    // res = await onSavePens();
-    // this?.topology?.fitView(true, 10);
-    // pLoading.dismiss();
-    // }
+    if (pen?.isLedger && (pen?.data?.assetnum || pen?.data?.subDevice?.length)) {
+      let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
+      if (res.index === 0) return;
+      clearCacheData();
+      const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
+      const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
+        // @ts-ignore
+        (item) => item?.data?.relId === (pen?.data?.rid ?? findAssetPen?.data?.rid),
+      );
+      res = await onLedgerText(
+        _.filter([pen, findAssetPen ?? {}, findTekstkesto ?? {}], (o) => !_.isEmpty(o)),
+      );
+      pLoading.show('请求中...');
+      for (const pen of res?.pens ?? []) {
+        this.topology?.setValue({
+          id: pen.id,
+          data: {
+            ...pen.data,
+          },
+          text: pen.text,
+        });
+      }
+      this.topology?.scale(1);
+      this?.topology?.centerView();
+      res = await onSavePens();
+      this?.topology?.fitView(true, 10);
+      pLoading.dismiss();
+    }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
     switch (event) {

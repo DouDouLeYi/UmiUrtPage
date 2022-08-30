@@ -593,6 +593,21 @@ const unitCallBack = async (props) => {
     }) ?? [];
   // emitter.emit('onCancelModalRender');
   // _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
+  const isFinish = dragUnitPens.every((v) => {
+    if (v?.isUnit && v?.activeTab) {
+      if (!v?.data.locationName) {
+        return false;
+      }
+      return v?.data?.subDevice?.every((o) => {
+        if (!o?.locationName) {
+          return false;
+        }
+        return true;
+      });
+    }
+    return true;
+  });
+  if (!isFinish) return message.error('请输入子设备位置编码！');
   pLoading.show('请求中...');
   const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
   pLoading.dismiss();
@@ -649,7 +664,6 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
  * @returns
  */
 const onLedgerText = async (pens) => {
-  // console.log(pens, 'pens');
   return new Promise(async (resolve) => {
     let res: any = {};
     res = await saveAssetNumsData(pens);

@@ -33,6 +33,7 @@ import tAlert from '#/components/Alert';
 import { config } from '@/pages/Sugar/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
+import emitter from '#/utils/events.js';
 
 interface LedgerProps {
   onOk?: Function;
@@ -70,6 +71,15 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       buttonPermissions,
     ),
   );
+  useEffect(() => {
+    emitter.addListener('onRenewLedfer', onRenewLedfer);
+    return () => {
+      emitter.removeListener('onRenewLedfer', onRenewLedfer);
+    };
+  }, []);
+  const onRenewLedfer = () => {
+    feachData();
+  };
   useEffect(() => {
     setVisible(true);
     feachData();
@@ -170,7 +180,12 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
           (o) => o,
         ),
       };
-      setColumn(parentChildLayout(res.columns, params));
+      setColumn(
+        parentChildLayout(res.columns, params, {
+          formContext: 'edit',
+          assetnum: props.assetnum,
+        }),
+      );
       setInitialValue(res.initData);
     }
     if (props?.isLedger && !props?.subDevice?.length) {
@@ -182,14 +197,8 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     if (!props?.isLedger && props?.subDevice?.length) {
       const params = {
         deptNum: [config?.globalStaticData?.deptNum],
-        locationCodes: _.filter(
-          [props?.locationCode ?? '', ...props.subDevice.map((v) => v?.locationCode ?? '')],
-          (o) => o,
-        ),
-        thirdclass: _.filter(
-          [props?.deviceType ?? '', ...props.subDevice.map((v) => v?.deviceType ?? '')],
-          (o) => o,
-        ),
+        locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+        thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
       };
       setColumn(subLayout(params));
     }

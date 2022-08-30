@@ -509,7 +509,7 @@ const onDynamicData = (att, assetPer) => {
  * @param {*} props
  * @return {*}
  */
-export const parentChildLayout = (columns, subParams) => {
+export const parentChildLayout = (columns, subParams, otherParams) => {
   return [
     {
       type: 'tabs',
@@ -520,6 +520,10 @@ export const parentChildLayout = (columns, subParams) => {
       tabsType: 'line',
       conStyle: true,
       showExtra: ['device_details'],
+      otherAttribute: {
+        emitId: 'search_parts_76',
+        otherParams: otherParams,
+      },
       tabs: [
         {
           tab: '设备详情',

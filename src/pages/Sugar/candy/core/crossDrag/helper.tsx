@@ -399,3 +399,18 @@ export const _updateCircleData = (pens) => {
   });
   return newPens;
 };
+
+export const _onAloneCircleItem = (pens) => {
+  const delPens: any = [];
+  const newPens = pens.reduce((pre, acc) => {
+    if (
+      !acc?.isLedger &&
+      ((acc?.data?.isLedger && acc?.data?.assetnum) || acc?.data?.subDevice?.length)
+    ) {
+      delPens.push(acc);
+      return [...pre, ...circleItem(acc)]; //circleItem(acc)
+    }
+    return [...pre, acc];
+  }, []);
+  return { newPens, delPens: [] };
+};
