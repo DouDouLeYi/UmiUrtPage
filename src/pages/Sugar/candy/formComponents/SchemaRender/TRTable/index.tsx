@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
-import { Form, Input, Select } from 'antd';
+import { Form, Input, Select, Pagination } from 'antd';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import { s8 } from '@topology/core';
 import _ from 'lodash';
@@ -21,14 +21,17 @@ import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { InputNumberComp as TRInputNumber } from '../TRInputNumber';
-
+import { queryListAssetPercentageByDeptNum } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts.js';
 import TRInput from './components/TRInput';
+import TButton from './components/TRButton';
 
 interface ITRTableProps {
   pens: any[] | string;
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
   copyProperties: string[]; //复制的属性
+  isPagination?: boolean; //是否分页，默认不显示
 }
 interface PropsType extends Iprops {
   rowKey: string;
@@ -43,7 +46,7 @@ interface RecordType {
   column: {
     type: string;
     code: string;
-    otherAttribute: object;
+    otherAttribute: any;
     name: string;
     options: any[];
   };
@@ -66,8 +69,12 @@ const TRTable = (props: PropsType) => {
       staticParams: {},
     },
   } = props;
-  const { hideAction = false, hideOperationCol = false, copyProperties = [] } =
-    otherTableAttribute || {};
+  const {
+    hideAction = false,
+    hideOperationCol = false,
+    copyProperties = [],
+    isPagination = false,
+  } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
   const [visibility, setVisibility] = useState(true);
   const [pageProps, setPageProps] = useState<PropsType>(props);
@@ -75,6 +82,13 @@ const TRTable = (props: PropsType) => {
   const [spanProps] = useState<number>(props?.span || 24);
   const [tebleState, setTebleState] = useState({});
   const [customRules, setCustomRules] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [pagination, setPagination] = useState<any>({
+    currentPage: 1,
+    size: 10,
+    keyWord: '',
+    total: 0,
+  });
   const isView = formContext === 'preview';
   useEffect(() => {
     getSelectData();
@@ -93,10 +107,59 @@ const TRTable = (props: PropsType) => {
       case true:
         onGetPens();
         break;
+      case 'parts_information':
+        onPartsinformation({});
+        break;
       default:
         break;
     }
   };
+  /**
+   * @description: 部件信息
+   * @return {*}
+   */
+  const onPartsinformation = async (params: any) => {
+    setIsLoading(true);
+    const res = await queryListAssetPercentageByDeptNum({
+      ...(response?.otherParams ?? {}),
+      ...pagination,
+      currentPage: params?.page ?? pagination?.currentPage ?? 1,
+      size: params?.size ?? pagination?.size ?? 10,
+      keyWord: params?.keyWord ?? pagination?.keyWord ?? '',
+    });
+    setIsLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const data = (res?.data ?? []).map((v) => {
+        return {
+          ...v,
+          percentage: `${v.percentage}%`,
+        };
+      });
+      setDataList(data);
+      setPagination({
+        ...pagination,
+        total: res?.total ?? 0,
+        currentPage: res?.current ?? 1,
+        size: res?.size ?? 10,
+        keyWord: params?.keyWord ?? pagination.keyWord,
+      });
+      const obj = {
+        [props.id]: data,
+      };
+      setTebleState(obj);
+    }
+  };
+
+  const onPaginationChange = (page, pageSize) => {
+    onPartsinformation({ page, size: pageSize });
+  };
+  const onSerachParts = (emitId, value, isSearch = true) => {
+    if (props?.otherAttribute?.emitId === emitId) {
+      if (isSearch) onPartsinformation({ page: 1, size: 10, keyWord: value });
+      onPartsinformation({});
+    }
+  };
+
   // 拖拽单元
   const _onDrapUnit = () => {
     let pens: any = [];
@@ -237,9 +300,11 @@ const TRTable = (props: PropsType) => {
   React.useEffect(() => {
     emitter.addListener('globalHide', callback);
     emitter.addListener('isTableRequired', linkageCallback);
+    emitter.addListener('serachParts', onSerachParts);
     return () => {
       emitter.removeListener('globalHide', callback);
       emitter.addListener('isTableRequired', linkageCallback);
+      emitter.addListener('serachParts', onSerachParts);
     };
   }, []);
   React.useEffect(() => {
@@ -310,6 +375,19 @@ const TRTable = (props: PropsType) => {
         return (
           <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
         );
+      case 'buttons':
+        return column?.otherAttribute?.buttons.map((v, i) => {
+          return (
+            <TButton
+              {...v}
+              key={v.key}
+              form={props.form}
+              field={field}
+              modalId={props.id}
+              rightIcon={column?.otherAttribute?.buttons?.length !== i + 1}
+            />
+          );
+        });
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} />;
     }
@@ -386,6 +464,7 @@ const TRTable = (props: PropsType) => {
     }
     switch (column.type) {
       case 'treeSelect':
+      case 'buttons':
         return (
           <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
             {_renderComp(column, record.row.key, field)}
@@ -434,6 +513,7 @@ const TRTable = (props: PropsType) => {
     }
     return optionList;
   }
+
   return (
     <>
       {visibility ? (
@@ -458,7 +538,8 @@ const TRTable = (props: PropsType) => {
                     defaultColumnWidth={200}
                     pagination={false}
                     useVirtual={true}
-                    style={{ height: 200, overflow: 'auto' }}
+                    style={props?.otherAttribute?.styles ?? { height: 200, overflow: 'auto' }}
+                    isLoading={isLoading}
                     components={{
                       // @ts-ignore
                       Cell: (record: PropsWithChildren<RecordType>) => {
@@ -528,6 +609,20 @@ const TRTable = (props: PropsType) => {
                       </div>
                     </section>
                   )}
+                  {isPagination ? (
+                    <Pagination
+                      current={pagination.currentPage}
+                      defaultPageSize={pagination.size}
+                      total={pagination.total}
+                      showSizeChanger
+                      showQuickJumper
+                      size={'small'}
+                      onChange={onPaginationChange}
+                      style={{
+                        textAlign: 'right',
+                      }}
+                    />
+                  ) : null}
                 </section>
               );
             }}

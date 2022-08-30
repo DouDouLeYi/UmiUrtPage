@@ -197,12 +197,12 @@ export default function Header(props: IHeaderProps) {
     const { handleLoading, state } = props;
     if (state) {
       handleLoading(true);
-      const res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        config?.topology?.delete(res?.pens ?? []);
-        const pens = _onCircleItem(res.pens);
-        config?.topology?.addPens(pens);
-      }
+      // const res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
+      // if (res?.statusCode === HttpCode.SUCCESS) {
+      //   config?.topology?.delete(res?.pens ?? []);
+      //   const pens = _onCircleItem(res.pens);
+      //   config?.topology?.addPens(pens);
+      // }
       config?.getTopology()?.centerView();
       config.onChangeTopologyData('main', true);
       setTimeout(async () => {
@@ -302,13 +302,13 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          {/* <a
+          <a
             style={{ color: '#000000' }}
             className={classnames(styles.header_left_text)}
             onClick={onSynchronize}
           >
             同步设备/位置
-          </a> */}
+          </a>
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
               style={{ color: '#000000' }}

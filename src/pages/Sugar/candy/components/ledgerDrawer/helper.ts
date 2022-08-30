@@ -504,7 +504,12 @@ const onDynamicData = (att, assetPer) => {
   }
 };
 
-export const ledgerLayout = (props) => {
+/**
+ * @description: 父子设备布局
+ * @param {*} props
+ * @return {*}
+ */
+export const parentChildLayout = (columns, subParams) => {
   return [
     {
       type: 'tabs',
@@ -512,39 +517,166 @@ export const ledgerLayout = (props) => {
       label: '',
       span: 24,
       initKey: 'device_details',
-      tabs: drapunitTabs(props),
+      tabsType: 'line',
+      conStyle: true,
+      showExtra: ['device_details'],
+      tabs: [
+        {
+          tab: '设备详情',
+          key: 'device_details',
+          formComponent: {
+            columns: columns,
+          },
+        },
+        {
+          tab: '部件信息',
+          key: 'parts_information',
+          formComponent: {
+            columns: subLayout(subParams),
+          },
+        },
+      ],
     },
   ];
 };
 
-const drapunitTabs = (props) => {
+export const subLayout = (subParams) => {
   return [
     {
-      tab: '设备详情',
-      key: 'device_details',
-      formComponent: {
-        columns: columnLayout(props),
+      type: 'search',
+      label: '',
+      id: 'keyWord',
+      span: 8,
+      otherAttribute: {
+        emitId: 'search_parts_76',
+        allowClear: true,
+        styles: {
+          width: '300px',
+        },
       },
     },
     {
-      tab: '部件信息',
-      key: 'parts_information',
-      formComponent: {
-        columns: [
-          {
-            type: 'input',
-            label: '设备名称',
-            id: 'sghnn',
-            span: 8,
-            otherAttribute: {
-              reviseSpan: true,
-              rules: [{ required: true, message: '请输入设备名称' }],
-            },
-            otherParams: {},
-            defaultValue: true,
-          },
-        ],
+      type: 'divider',
+      label: '分割',
+      id: 'sub_divider',
+      span: 24,
+      otherAttribute: {
+        reviseSpan: true,
+        styles: {
+          margin: '12px 0 24px 0',
+        },
       },
+      otherParams: {},
+      defaultValue: true,
+    },
+    {
+      type: 'table',
+      id: 'parts_information',
+      label: '',
+      span: 24,
+      operation: 'partition',
+      response: {
+        dicTopology: 'parts_information',
+        otherParams: subParams,
+      },
+      otherAttribute: {
+        emitId: 'search_parts_76',
+        styles: {
+          height: 'auto',
+        },
+      },
+      otherTableAttribute: {
+        hideOperationCol: true,
+        hideAction: true,
+        isPagination: true,
+      },
+      columns: [
+        {
+          type: 'text',
+          name: '设备编码',
+          label: '设备编码',
+          code: 'assetnum',
+          id: 'assetnum',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '所属场站',
+          label: '所属场站',
+          code: 'udbelong_desc',
+          id: 'udbelong_desc',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '所属资产结构',
+          label: '所属资产结构',
+          code: 'location_desc',
+          id: 'location_desc',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '生产厂家',
+          label: '生产厂家',
+          code: 'manufacturer',
+          id: 'manufacturer',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '规则型号',
+          label: '规则型号',
+          code: 'unittype',
+          id: 'unittype',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '状态',
+          label: '状态',
+          code: 'status_desc',
+          id: 'status_desc',
+          otherAttribute: {},
+        },
+        {
+          type: 'text',
+          name: '完成度',
+          label: '完成度',
+          code: 'percentage',
+          id: 'percentage',
+          otherAttribute: {},
+        },
+        {
+          type: 'buttons',
+          name: '操作',
+          label: '操作',
+          code: 'action',
+          id: 'action',
+          otherAttribute: {
+            buttons: [
+              {
+                label: '查看',
+                key: 'look',
+                otherAttribute: {
+                  type: 'ledger',
+                  formContext: 'preview',
+                  emitId: 'search_parts_76',
+                },
+              },
+              {
+                label: '编辑',
+                key: 'edit',
+                otherAttribute: {
+                  type: 'ledger',
+                  formContext: 'edit',
+                  emitId: 'search_parts_76',
+                },
+              },
+            ],
+          },
+        },
+      ],
     },
   ];
 };

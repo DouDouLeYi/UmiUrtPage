@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Tabs, Col } from 'antd';
+import { Tabs, Col, Row } from 'antd';
 import styles from './index.less';
 import type { Iprops } from '../../helper';
 import type { SizeType } from 'antd/es/config-provider/SizeContext';
 import { Assembly_FILIATION } from '@/pages/Sugar/candy/formComponents/helper';
+import { FormOutlined } from '#/utils/antdIcons';
 const { TabPane } = Tabs;
 
 interface ITabsProps extends Iprops {
+  tabsType: string;
+  conStyle: any;
   staticParams: {};
   onChange?: Function;
   value?: string;
@@ -15,6 +18,7 @@ interface ITabsProps extends Iprops {
   tabs: TabsProps[];
   formRef: React.ReactNode;
   popupClassName: any;
+  showExtra: any;
 }
 interface TabsProps {
   tab: string;
@@ -33,7 +37,7 @@ const TRTabs = (props: ITabsProps) => {
   const { id, otherAttribute = {}, span, type = '', formContext, form, staticParams = {} } = props;
   const [activeKey, setActiveKey] = useState('');
   const [tabs, setTabs] = useState<TabsProps[]>([]);
-  if (props.formContext === 'preview') return null;
+  // if (props.formContext === 'preview') return null;
 
   useEffect(() => {
     setTabs(props.tabs);
@@ -61,6 +65,17 @@ const TRTabs = (props: ITabsProps) => {
     }
     return '';
   };
+  const onButtonPress = () => {
+    // console.log(2131);
+  };
+  const _onExtraContent = () => {
+    return (props?.showExtra ?? []).includes(activeKey) ? (
+      <a className={styles.tab_button} onClick={() => onButtonPress()}>
+        <FormOutlined />
+        <div className={styles.tab_button_text}>编辑</div>
+      </a>
+    ) : null;
+  };
   return (
     <Col
       key={id}
@@ -80,17 +95,20 @@ const TRTabs = (props: ITabsProps) => {
       <Tabs
         onChange={onActiveChange}
         activeKey={activeKey}
-        type="card"
-        className={styles.popupClassName}
+        type={props?.tabsType ?? 'card'}
+        className={props.conStyle ? '' : styles.popupClassName}
         size="small"
+        tabBarExtraContent={_onExtraContent()}
       >
         {tabs.map((n) => {
           return (
             <TabPane tab={n.tab} key={n.key} forceRender>
               <div className={styles.tabsWraps}>
-                {n?.formComponent?.columns?.map((m) => {
-                  return _onRenderSchema(m);
-                })}
+                <Row>
+                  {n?.formComponent?.columns?.map((m) => {
+                    return _onRenderSchema(m);
+                  })}
+                </Row>
               </div>
             </TabPane>
           );

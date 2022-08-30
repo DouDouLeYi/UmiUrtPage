@@ -26,7 +26,8 @@ import {
   onDynamicParameters,
   onfixedData,
   menuList,
-  ledgerLayout,
+  parentChildLayout,
+  subLayout,
 } from './helper';
 import tAlert from '#/components/Alert';
 import { config } from '@/pages/Sugar/helper';
@@ -39,6 +40,10 @@ interface LedgerProps {
   staticParams: Record<string, any>;
   assetnum: string;
   formContext: 'edit' | 'preview';
+  subDevice: any;
+  locationCode: any;
+  deviceType: any;
+  isLedger: any;
 }
 interface LedgerModalProps {
   onPress: Function;
@@ -54,6 +59,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [assetData, setAssetData] = useState<any>({});
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
+  const [showEdit, setShowEdit] = useState(false);
 
   const buttonPermissions = (
     getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
@@ -148,42 +154,85 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       return resolve(res);
     });
   };
+
   const feachData = async () => {
-    setLoading(true);
     await _onListCategories();
-    let res: any = await _onPercentage();
-    if (res?.statusCode != HttpCode.SUCCESS) {
-      setLoading(false);
-      return message.error(res?.message ?? '请求失败');
+    if (props?.isLedger && props?.subDevice?.length) {
+      const res = await feachFixedData();
+      const params = {
+        deptNum: [config?.globalStaticData?.deptNum],
+        locationCodes: _.filter(
+          [props?.locationCode ?? '', ...props.subDevice.map((v) => v?.locationCode ?? '')],
+          (o) => o,
+        ),
+        thirdclass: _.filter(
+          [props?.deviceType ?? '', ...props.subDevice.map((v) => v?.deviceType ?? '')],
+          (o) => o,
+        ),
+      };
+      setColumn(parentChildLayout(res.columns, params));
+      setInitialValue(res.initData);
     }
-    const dataList = res?.dataList?.[0] ?? {};
-    Object.keys(dataList).forEach((key) => {
-      if (['location_desc', 'location'].includes(key)) {
-        dataList[key] = _.isArray(dataList[key])
-          ? dataList[key].join('')
-            ? dataList[key]
-            : []
-          : dataList[key]
-          ? [dataList[key]]
-          : [];
+    if (props?.isLedger && !props?.subDevice?.length) {
+      setShowEdit(true);
+      const res = await feachFixedData();
+      setColumn(res?.columns ?? []);
+      setInitialValue(res.initData);
+    }
+    if (!props?.isLedger && props?.subDevice?.length) {
+      const params = {
+        deptNum: [config?.globalStaticData?.deptNum],
+        locationCodes: _.filter(
+          [props?.locationCode ?? '', ...props.subDevice.map((v) => v?.locationCode ?? '')],
+          (o) => o,
+        ),
+        thirdclass: _.filter(
+          [props?.deviceType ?? '', ...props.subDevice.map((v) => v?.deviceType ?? '')],
+          (o) => o,
+        ),
+      };
+      setColumn(subLayout(params));
+    }
+  };
+
+  /**
+   * @description: 请求父级设备
+   * @param {*} Promise
+   * @return {*}
+   */
+  const feachFixedData = async (): Promise<any> => {
+    return new Promise(async (resolve) => {
+      let res: any = await _onPercentage();
+      const dataList = res?.dataList?.[0] ?? {};
+      Object.keys(dataList).forEach((key) => {
+        if (['location_desc', 'location'].includes(key)) {
+          dataList[key] = _.isArray(dataList[key])
+            ? dataList[key].join('')
+              ? dataList[key]
+              : []
+            : dataList[key]
+            ? [dataList[key]]
+            : [];
+        }
+      });
+      setAssetData(dataList);
+      res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
+      let columns: any[] = [];
+      let initData: any = {};
+      try {
+        if (res?.statusCode != HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
+        columns = [...columnLayout(dataList), ...(attributeLayout(res?.data ?? []) ?? [])];
+        // setColumn(columns);
+      } finally {
+        const fixedData = onfixedData(dataList); //  固定值
+        const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []); // 动态值
+        initData = { ...fixedData, ...(dynamicData ?? {}) };
       }
+      return resolve({
+        columns,
+        initData,
+      });
     });
-    setAssetData(dataList);
-    res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
-    try {
-      if (res?.statusCode != HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
-      const columns: any[] = [
-        ...columnLayout(dataList),
-        ...(attributeLayout(res?.data ?? []) ?? []),
-      ];
-      // const columns: any[] = [...ledgerLayout(dataList)];
-      setColumn(columns);
-    } finally {
-      setLoading(false);
-      const fixedData = onfixedData(dataList); //  固定值
-      const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []); // 动态值
-      setInitialValue({ ...fixedData, ...(dynamicData ?? {}) }); // 处理初始值
-    }
   };
   const _onPercentage = async () => {
     return new Promise(async (resolve) => {
@@ -252,9 +301,11 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
           ) : (
             <>
               <Button onClick={onClose}>返回</Button>
-              <Button type="primary" onClick={onEdit} className={isEdit ? 'ds_disabled' : ''}>
-                编辑
-              </Button>
+              {showEdit ? (
+                <Button type="primary" onClick={onEdit} className={isEdit ? 'ds_disabled' : ''}>
+                  编辑
+                </Button>
+              ) : null}
             </>
           )}
         </div>
