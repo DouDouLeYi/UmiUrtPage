@@ -92,10 +92,19 @@ const Marquee = forwardRef((props = {}, ref) => {
     }
     CentralizedTrackEvent(`告警弹窗`);
     // 告警弹框
+    let other = {};
+    if (props.topActive) {
+      other = {
+        topActive: props.topActive,
+        title: '',
+        showTopTab: true,
+      };
+    }
     hocModal.show(
       {
         ...(modalInfo || {}),
         ...contextValue,
+        ...other,
       },
       () => {
         return TRContextBase(modal);

@@ -1,8 +1,56 @@
 import moment from 'moment';
 import styles from './index.less';
 import { WEIGHT_ENUM } from '@/pages/helper';
-
+import { Image } from 'antd';
 let typeObj = {};
+
+export const topTabType = {
+  device: 'device',
+  security: 'securityAlertPopup',
+};
+
+export const levelColor = {
+  level_one: {
+    background: '#F21821',
+    color: '#fff',
+  },
+  level_two: {
+    background: '#44372F',
+    color: '#FA752B',
+  },
+};
+
+export const typeKey = {
+  [topTabType.security]: 'data',
+};
+
+export const topTabTypeDesc = {
+  [topTabType.device]: '设备告警',
+  [topTabType.security]: '安全告警',
+};
+
+export const chooseLine1 = {
+  [topTabType.security]: '告警类型',
+};
+export const chooseLine2 = {
+  [topTabType.security]: '告警等级',
+};
+
+export const pageListHeader = {
+  [topTabType.security]: {
+    check: 'all',
+    id: '序号',
+    farmNumDesc: '场站名称',
+    warningTypeDesc: '告警类型',
+    warningLevelDesc: '告警等级',
+    discoveryTime: '发现时间',
+    stateDesc: '告警状态',
+    location: '位置',
+    eliminationTime: '消除时间',
+    eliminationName: '消除人',
+    thumbnail: '图片查看',
+  },
+};
 
 export function setTableColumnsType(obj = {}, type = '') {
   typeObj[type] = {
@@ -10,6 +58,101 @@ export function setTableColumnsType(obj = {}, type = '') {
     [obj?.code]: { ...obj },
   };
 }
+
+export const pageListColumn = {
+  [topTabType.security]: [
+    {
+      dataIndex: 'check',
+      title: '',
+      fixed: 'left',
+      width: 40,
+    },
+    {
+      dataIndex: 'id',
+      title: '序号',
+      width: 100,
+    },
+    {
+      dataIndex: 'farmNumDesc',
+      title: '场站名称',
+      width: 200,
+    },
+    {
+      dataIndex: 'warningTypeDesc',
+      title: '告警类型',
+      width: 150,
+    },
+    {
+      dataIndex: 'warningLevel',
+      title: '告警等级',
+      width: 130,
+      render: (text) => {
+        const cur = WEIGHT_ENUM[text] || {};
+        return (
+          <span
+            style={{ background: cur.background, color: cur.backgroundText || cur.color }}
+            className={styles.controlWarningLevelStyle}
+          >
+            {cur.val}
+          </span>
+        );
+      },
+    },
+    {
+      dataIndex: 'discoveryTime',
+      title: '发生时间',
+      width: 200,
+      render: (text) => {
+        return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
+      },
+    },
+    {
+      dataIndex: 'stateDesc',
+      title: '告警状态',
+      width: 200,
+    },
+    {
+      dataIndex: 'location',
+      title: '位置',
+      width: 200,
+    },
+    {
+      dataIndex: 'eliminationTime',
+      title: '消除时间',
+      width: 200,
+      render: (text) => {
+        return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
+      },
+    },
+    {
+      dataIndex: 'eliminationName',
+      title: '消除人',
+      width: 100,
+    },
+    {
+      dataIndex: 'thumbnail',
+      title: '图片查看',
+      width: 80,
+      render: (text) => {
+        if (!text) {
+          return <span>-</span>;
+        }
+        return (
+          <Image
+            width={20}
+            style={{ cursor: 'pointer' }}
+            src={require('@/pages/CentralizedControl/assets/imgLook.png')}
+            preview={{
+              src: 'data:image/png;base64,' + text,
+              mask: <div />,
+              maskClassName: styles.listEnlargeImageMask,
+            }}
+          />
+        );
+      },
+    },
+  ],
+};
 
 export const TABLE_HEADER = [
   {

@@ -2,14 +2,19 @@ import React, { Component } from 'react';
 import styles from './index.less';
 import message from '#/components/Message';
 import Empty from '#/components/Empty/index';
-import { HttpCode } from '#/utils/contacts';
+import { AlertResult, HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
+import cls from 'classnames';
 import { Button, ConfigProvider, Select, Spin, DatePicker, Checkbox } from 'antd';
 import {
   getAlertType,
   getDeptHeaderAlertData,
   getAlertExport,
   getAlertEdit,
+  getSecurityWarningMessageType,
+  getSecurityWarningMessageExport,
+  getSecurityWarningMessagePageList,
+  oneClickEliminate,
 } from '@/services/centralizedControl';
 import {
   TABLE_HEADER,
@@ -18,6 +23,14 @@ import {
   menuCodeSelectModal,
   menuCodeSelectDataModal,
   BTN_OBJ_ENUM,
+  typeKey,
+  topTabType,
+  topTabTypeDesc,
+  chooseLine1,
+  chooseLine2,
+  pageListHeader,
+  pageListColumn,
+  levelColor,
 } from './helper';
 import VMultiGrid from 'react-virtualized/dist/commonjs/MultiGrid';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
@@ -48,21 +61,9 @@ export default class AlertModal extends Component {
   constructor(props) {
     super(props);
     this.selectDeptList = Object.values(props?.selectDeptObj || {});
-    this.selectList = menuCodeSelectModal[props?.menuCode] || Object.values(SELECT_LIST_ENUM);
-    this.selectList = this.selectList.map((s) => {
-      let slide = { ...s };
-      if (s?.key === 'dept') {
-        this.selectDeptList?.forEach((d) => {
-          const deptSlide = {
-            label: d?.deptNum || '',
-            value: d?.deptName || d?.deptNum || '',
-            code: d?.deptNum || '',
-          };
-          slide.list.push(deptSlide);
-        });
-      }
-      return slide;
-    });
+    this.handleSelectList(props);
+    let otherActiveAlertInfo = this.handleInitActiveAlertInfo(props);
+
     this.state = {
       errorMessage: '',
       listMessage: '',
@@ -77,7 +78,7 @@ export default class AlertModal extends Component {
       alertType: {}, // 告警类型
       alertList: [], // 告警列表
       activeAlertInfo: {
-        ...(menuCodeSelectDataModal[props?.menuCode] || {}),
+        ...otherActiveAlertInfo,
         dept:
           this.selectDeptList?.length === 1
             ? {
@@ -97,9 +98,42 @@ export default class AlertModal extends Component {
       tableBoxSize: {},
       checkAll: false,
       indeterminate: false,
+      topActive: props.topActive || topTabType.device,
     };
     this._onResize = this.onResize.bind(this);
   }
+
+  handleInitActiveAlertInfo = (props) => {
+    if (props.topActive === topTabType.security) {
+      return { success: { code: '0', label: '0', value: '未消除' } };
+    }
+    return menuCodeSelectDataModal[props?.menuCode] || {};
+  };
+
+  handleSelectList = (props) => {
+    this.selectList = menuCodeSelectModal[props?.menuCode] || Object.values(SELECT_LIST_ENUM);
+    this.selectList = this.selectList.map((s) => {
+      let slide = { ...s };
+      if (s?.key === 'dept') {
+        this.selectDeptList?.forEach((d) => {
+          const deptSlide = {
+            label: d?.deptNum || '',
+            value: d?.deptName || d?.deptNum || '',
+            code: d?.deptNum || '',
+          };
+          slide.list.push(deptSlide);
+        });
+      }
+      if (props.topActive === topTabType.security && s?.key === 'success') {
+        slide.list = [
+          { code: '', label: 'whole', value: '全部' },
+          { code: '1', label: '1', value: '已消除' },
+          { code: '0', label: '0', value: '未消除' },
+        ];
+      }
+      return slide;
+    });
+  };
 
   async componentDidMount() {
     window.addEventListener('resize', this._onResize, false);
@@ -153,7 +187,7 @@ export default class AlertModal extends Component {
   // 系统告警类型
   getAlertType = async () => {
     const { menuCode, selectDeptObj = {} } = this.props;
-    const { activeAlertInfo = {} } = this.state;
+    let { activeAlertInfo = {}, topActive } = this.state;
     const params = {
       menuCode,
       currentPage: 1,
@@ -171,11 +205,26 @@ export default class AlertModal extends Component {
       confirmed: activeAlertInfo?.success?.code || '',
       thirdClass: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
-    let res = await getAlertType(params);
-    if (res?.statusCode === HttpCode.SUCCESS && res?.dataList?.length) {
+    let res = null;
+    let key = 'dataList';
+
+    if (topActive === topTabType.security) {
+      res = await getSecurityWarningMessageType({
+        ...params,
+        farmNums: params.deptNumList,
+        states: params.confirmed === '' ? [] : [Number(params.confirmed)],
+        startTime: params.beginTime,
+      });
+      key = typeKey[topTabType.security];
+      activeAlertInfo.alertType =
+        (levelColor[activeAlertInfo.alertType] && activeAlertInfo.alertType) || 'whole';
+    } else {
+      res = await getAlertType(params);
+    }
+    if (res && res?.statusCode === HttpCode.SUCCESS && res[key]?.length) {
       const whole = { code: 'whole', name: '全部', num: 0 };
       let obj = { system: { whole: { ...whole } }, alert: { whole: { whole: { ...whole } } } };
-      res?.dataList?.forEach((d) => {
+      res[key]?.forEach((d) => {
         const { alertTypes = [], ...rest } = d;
         setTableColumnsType(d, 'systemType');
         obj.system[d?.code] = { ...rest };
@@ -220,7 +269,8 @@ export default class AlertModal extends Component {
 
   getAlertList = async () => {
     const { selectDeptObj = {}, menuCode = '' } = this.props;
-    const { currentPage, pageSize, activeAlertInfo = {} } = this.state;
+    const { currentPage, pageSize, activeAlertInfo = {}, topActive } = this.state;
+    let key = 'alertInfoBodyList';
     const params = {
       deptNumList:
         activeAlertInfo?.dept?.label === 'whole'
@@ -236,10 +286,27 @@ export default class AlertModal extends Component {
       thirdClass: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
 
-    let res = await getDeptHeaderAlertData(params);
-    if (res?.statusCode === HttpCode.SUCCESS) {
+    let res = null;
+    if (topActive === topTabType.security) {
+      key = 'dataList';
+      res = await getSecurityWarningMessagePageList({
+        menuCode: params.menuCode,
+        farmNums: params.deptNumList,
+        levels: params.alertTypeList,
+        states: params.confirmed === '' ? [] : [Number(params.confirmed)],
+        endTime: params.endTime,
+        startTime: params.beginTime,
+        types: params.thirdClass ? [params.thirdClass] : [],
+        valid: true,
+        currentPage,
+        size: pageSize,
+      });
+    } else {
+      res = await getDeptHeaderAlertData(params);
+    }
+    if (res && res?.statusCode === HttpCode.SUCCESS) {
       let alertList = [
-        {
+        pageListHeader[topActive] || {
           check: 'all',
           id: '序号',
           deptName: '场站名称',
@@ -253,7 +320,7 @@ export default class AlertModal extends Component {
           updateTime: '确认时间',
         },
       ];
-      res?.alertInfoBodyList?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
+      res[key]?.forEach((a) => alertList.push({ ...a, key: a?.id || 0 }));
       this.setState(
         {
           listLoading: false,
@@ -288,7 +355,13 @@ export default class AlertModal extends Component {
 
   alertExport = async () => {
     const { menuCode, selectDeptObj = {} } = this.props;
-    const { activeAlertInfo = {}, selectedRowKeys = {} } = this.state;
+    const {
+      activeAlertInfo = {},
+      selectedRowKeys = {},
+      topActive,
+      pageSize,
+      currentPage,
+    } = this.state;
     if (Object.keys(selectedRowKeys)?.length > 10000) {
       Alert.show('您导出的数据超过10000条, 请重新导出');
       return;
@@ -303,8 +376,27 @@ export default class AlertModal extends Component {
       menuCode,
       systemType: activeAlertInfo?.system !== 'whole' ? activeAlertInfo?.system : '',
     };
-    let res = await getAlertExport(params);
-    if (res?.data && res?.data instanceof Blob) {
+    this.setState({ listLoading: true });
+    let res = null;
+    if (topActive === topTabType.security) {
+      res = await getSecurityWarningMessageExport({
+        ids: params.ids,
+        menuCode: params.menuCode,
+        farmNums: params.deptNums,
+        levels: params.alertTypes,
+        states: params.confirmed === '' ? [] : [Number(params.confirmed)],
+        endTime: params.endTime,
+        startTime: params.beginTime,
+        types: params.systemType ? [params.systemType] : [],
+        valid: true,
+        currentPage,
+        size: pageSize,
+      });
+    } else {
+      res = await getAlertExport(params);
+    }
+    this.setState({ listLoading: false });
+    if (res && res?.data && res?.data instanceof Blob) {
       const realFileName = res.response.headers.get('content-disposition').split('filename=')[1];
       downloadHandle(res?.data, decodeURI(realFileName));
     } else {
@@ -318,16 +410,33 @@ export default class AlertModal extends Component {
   };
 
   alertEdit = async (type = '') => {
-    const { selectedRowKeys = {} } = this.state;
+    const { selectDeptObj, menuCode } = this.props;
+    const { selectedRowKeys = {}, topActive, activeAlertInfo } = this.state;
     const params = {
       editType: type || '',
       ids: Object.keys(selectedRowKeys),
     };
-    let res = await getAlertEdit(params);
+    let res = null;
+    if (topActive === topTabType.security) {
+      res = await oneClickEliminate({
+        endTime: activeAlertInfo?.time?.endTime || null,
+        farmNums: Object.keys(selectDeptObj || {}),
+        ids: params.ids,
+        levels: activeAlertInfo?.alertType !== 'whole' ? [activeAlertInfo?.alertType] : [],
+        menuCode,
+        startTime: activeAlertInfo?.time?.beginTime,
+        states: [1],
+        types: activeAlertInfo?.system !== 'whole' ? [activeAlertInfo?.system] : [],
+      });
+    } else {
+      res = await getAlertEdit(params);
+    }
 
-    if (res?.statusCode === HttpCode.SUCCESS) {
+    if (res && res?.statusCode === HttpCode.SUCCESS) {
       await this.getAlertType();
-      await this.setConfirmedFun({ key: 'confirmed', type });
+      if (topActive !== topTabType.security) {
+        await this.setConfirmedFun({ key: 'confirmed', type });
+      }
     } else {
       message.error(res?.message || '请求接口失败');
     }
@@ -376,8 +485,12 @@ export default class AlertModal extends Component {
     });
   };
 
-  btnClick = async (type = '') => {
-    const { selectedRowKeys = {}, alertList = [] } = this.state;
+  btnClick = async (type = '', disable) => {
+    if (disable) {
+      return message.info('请联系管理员获取相关权限');
+    }
+
+    const { selectedRowKeys = {}, alertList = [], top } = this.state;
     switch (type) {
       case 'EDIT':
         if (!Object.keys(selectedRowKeys)?.length) return;
@@ -407,7 +520,16 @@ export default class AlertModal extends Component {
         await this.alertExport();
         break;
       case 'DEL':
-        if (!Object.keys(selectedRowKeys)?.length) return;
+        if (!Object.keys(selectedRowKeys)?.length) {
+          return message.info('请选择清除的告警数据');
+        }
+
+        if (this.state.topActive === topTabType.security) {
+          let res = await Alert.show('确认清除该告警?');
+          if (res.index !== AlertResult.SUCCESS) {
+            return;
+          }
+        }
         this.setState(
           {
             listLoading: true,
@@ -540,8 +662,11 @@ export default class AlertModal extends Component {
 
   cellRenderer = (obj = {}) => {
     const { columnIndex, key, rowIndex, parent, style } = obj;
-    const { alertList = [], selectedRowKeys = {}, indeterminate, checkAll } = this.state;
-    const columnSlide = TABLE_HEADER[columnIndex] || {},
+    const { alertList = [], selectedRowKeys = {}, indeterminate, checkAll, topActive } = this.state;
+    const columnSlide =
+        (pageListColumn[topActive] && pageListColumn[topActive][columnIndex]) ||
+        TABLE_HEADER[columnIndex] ||
+        {},
       dataSlide = alertList[rowIndex] || {};
     let columnList = [];
     if (!rowIndex) {
@@ -585,7 +710,9 @@ export default class AlertModal extends Component {
               lineHeight: `${style?.height || 0}px`,
               padding: !columnIndex ? '0 10px' : '0 4px',
               whiteSpace: 'nowrap',
-              color: WEIGHT_ENUM[dataSlide?.alertType]?.color || WEIGHT_ENUM.SLIGHT.color,
+              color:
+                WEIGHT_ENUM[dataSlide?.alertType || dataSlide?.warningLevel]?.color ||
+                WEIGHT_ENUM.SLIGHT.color,
               background: rowIndex % 2 ? '#3a3a3a' : '#313131',
             }}
           >
@@ -762,12 +889,18 @@ export default class AlertModal extends Component {
   };
 
   renderHeader = () => {
-    const { alertType = {}, activeAlertInfo = {} } = this.state;
+    const { buttonPermissions } = this.props;
+    const { alertType = {}, activeAlertInfo = {}, topActive } = this.state;
+    let webExport = false;
+    if (topActive === topTabType.security) {
+      webExport = !buttonPermissions?.filter((_b) => _b?.menuCode === 'SecurityWarningWebExport')
+        ?.length;
+    }
     return (
       <div className={styles.alertContainer_header}>
         <div className={styles.alertContainer_header_alert}>
           <div className={styles.aha_left}>
-            <div className={styles.aha_left_text}>系统</div>
+            <div className={styles.aha_left_text}>{chooseLine1[topActive] || '系统'}</div>
             <div className={styles.aha_left_list}>
               {Object.keys(alertType?.system || {})?.map((a) => {
                 const slide = alertType?.system[a] || {};
@@ -794,7 +927,7 @@ export default class AlertModal extends Component {
         </div>
         <div className={styles.alertContainer_header_alert}>
           <div className={styles.aha_left}>
-            <div className={styles.aha_left_text}>告警类型</div>
+            <div className={styles.aha_left_text}>{chooseLine2[topActive] || '告警类型'}</div>
             <div className={styles.aha_left_list}>
               {Object.keys(alertType?.alert[activeAlertInfo?.system] || {})?.map((a) => {
                 const slide = alertType?.alert[activeAlertInfo?.system][a] || {};
@@ -823,14 +956,55 @@ export default class AlertModal extends Component {
             </Button>
             <Button
               type="primary"
-              className={styles.asr_butCon_button}
-              onClick={() => this.btnClick('export')}
+              className={cls({
+                [styles.asr_butCon_button]: true,
+                [styles.webExportDis]: webExport,
+              })}
+              onClick={() => this.btnClick('export', webExport)}
             >
               导出
             </Button>
           </div>
         </div>
       </div>
+    );
+  };
+
+  handleTab = (topActive) => {
+    const { spinLoading, firstLoading, listLoading } = this.state;
+    if (spinLoading || firstLoading || listLoading) {
+      return;
+    }
+
+    this.handleSelectList({ ...this.props, topActive });
+
+    let otherActiveAlertInfo = this.handleInitActiveAlertInfo({ ...this.props, topActive });
+
+    this.setState(
+      {
+        topActive,
+        spinLoading: true,
+        firstLoading: true,
+        listLoading: true,
+        activeAlertInfo: {
+          ...this.state.activeAlertInfo,
+          ...otherActiveAlertInfo,
+          system: 'whole',
+          alertType: 'whole',
+          dept: {
+            label: 'whole',
+            value: '全部',
+            code: '',
+          },
+          time: {
+            beginTime: null,
+            endTime: null,
+          },
+        },
+      },
+      async () => {
+        await this._onInit();
+      },
     );
   };
 
@@ -842,8 +1016,9 @@ export default class AlertModal extends Component {
       btnType = '',
       confirmedObj = {},
       activeAlertInfo = {},
+      topActive,
     } = this.state;
-    const { menuCode = '', buttonPermissions = [] } = this.props;
+    const { menuCode = '', buttonPermissions = [], showTopTab } = this.props;
     if (spinLoading) {
       return <Spin className={styles.alert_spin} />;
     }
@@ -861,8 +1036,7 @@ export default class AlertModal extends Component {
     let confirmSum = isConfirmedTrue.reduce(function (prev, cur) {
       return prev?.num || 0 + cur?.num || 0;
     }, 0);
-
-    const clearJurisdiction =
+    let clearJurisdiction =
         !buttonPermissions?.filter(
           (_b) => _b?.menuCode === buttonPermissionsCodeModal[menuCode].clear,
         )?.length || activeAlertInfo?.success?.code === '2',
@@ -870,36 +1044,62 @@ export default class AlertModal extends Component {
         !this.props?.buttonPermissions?.filter(
           (_b) => _b?.menuCode === buttonPermissionsCodeModal[menuCode].success,
         )?.length || activeAlertInfo?.success?.code === '2';
+    if (topActive === topTabType.security) {
+      clearJurisdiction = !buttonPermissions?.filter(
+        (_b) => _b?.menuCode === 'SecurityWarningWebEliminate',
+      )?.length;
+    }
     return (
       <div className={styles.alertContainer}>
+        {showTopTab ? (
+          <div className={styles.alertContainer_topTab}>
+            {Object.keys(topTabType).map((tabItem) => {
+              return (
+                <span
+                  key={tabItem}
+                  onClick={() => this.handleTab(topTabType[tabItem])}
+                  className={cls({
+                    [styles.topTabItem]: true,
+                    [styles.topTabItemActive]: topActive === topTabType[tabItem],
+                  })}
+                >
+                  {topTabTypeDesc[topTabType[tabItem]]}
+                </span>
+              );
+            })}
+          </div>
+        ) : null}
+
         <div className={styles.alertContainer_auto}>
           {this.renderHeader()}
           <div className={styles.alertContainer_list}>{this.renderAlertList()}</div>
           <div className={styles.footer_btn}>
+            {topActive !== topTabType.security ? (
+              <Button
+                disabled={successJurisdiction}
+                type="primary"
+                ghost={true}
+                className={`${styles.asr_butCon_button} ${
+                  successJurisdiction ? styles.button_successNoClick : styles.button_noBack
+                }`}
+                onClick={() => this.btnClick('EDIT')}
+              >
+                确认
+              </Button>
+            ) : null}
+
             <Button
-              disabled={successJurisdiction}
-              type="primary"
-              ghost={true}
-              className={`${styles.asr_butCon_button} ${
-                successJurisdiction ? styles.button_successNoClick : styles.button_noBack
-              }`}
-              onClick={() => this.btnClick('EDIT')}
-            >
-              确认
-            </Button>
-            <Button
-              disabled={clearJurisdiction}
               type="primary"
               className={`${styles.asr_butCon_button} ${
                 clearJurisdiction ? styles.button_clearNoClick : ''
               }`}
-              onClick={() => this.btnClick('DEL')}
+              onClick={() => this.btnClick('DEL', clearJurisdiction)}
             >
               一键清除
             </Button>
           </div>
 
-          {confirmedMask ? (
+          {confirmedMask && topActive !== topTabType.security ? (
             <div className={styles.alert_mask}>
               {isConfirmedTrue?.length ? (
                 <div className={`${styles.alert_mask}`}>
