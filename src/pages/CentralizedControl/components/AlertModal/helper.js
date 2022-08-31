@@ -42,13 +42,13 @@ export const pageListHeader = {
     id: '序号',
     farmNumDesc: '场站名称',
     warningTypeDesc: '告警类型',
+    thumbnail: '图片查看',
     warningLevelDesc: '告警等级',
     discoveryTime: '发现时间',
-    stateDesc: '告警状态',
     location: '位置',
+    stateDesc: '告警状态',
     eliminationTime: '消除时间',
     eliminationName: '消除人',
-    thumbnail: '图片查看',
   },
 };
 
@@ -83,6 +83,28 @@ export const pageListColumn = {
       width: 150,
     },
     {
+      dataIndex: 'thumbnail',
+      title: '图片查看',
+      width: 70,
+      render: (text) => {
+        if (!text) {
+          return <span>-</span>;
+        }
+        return (
+          <Image
+            width={20}
+            style={{ cursor: 'pointer' }}
+            src={require('@/pages/CentralizedControl/assets/imgLook.png')}
+            preview={{
+              src: 'data:image/png;base64,' + text,
+              mask: <div />,
+              maskClassName: styles.listEnlargeImageMask,
+            }}
+          />
+        );
+      },
+    },
+    {
       dataIndex: 'warningLevel',
       title: '告警等级',
       width: 130,
@@ -107,14 +129,14 @@ export const pageListColumn = {
       },
     },
     {
-      dataIndex: 'stateDesc',
-      title: '告警状态',
-      width: 200,
-    },
-    {
       dataIndex: 'location',
       title: '位置',
       width: 200,
+    },
+    {
+      dataIndex: 'stateDesc',
+      title: '告警状态',
+      showWidth: 100,
     },
     {
       dataIndex: 'eliminationTime',
@@ -127,29 +149,7 @@ export const pageListColumn = {
     {
       dataIndex: 'eliminationName',
       title: '消除人',
-      width: 100,
-    },
-    {
-      dataIndex: 'thumbnail',
-      title: '图片查看',
-      width: 80,
-      render: (text) => {
-        if (!text) {
-          return <span>-</span>;
-        }
-        return (
-          <Image
-            width={20}
-            style={{ cursor: 'pointer' }}
-            src={require('@/pages/CentralizedControl/assets/imgLook.png')}
-            preview={{
-              src: 'data:image/png;base64,' + text,
-              mask: <div />,
-              maskClassName: styles.listEnlargeImageMask,
-            }}
-          />
-        );
-      },
+      width: 120,
     },
   ],
 };
