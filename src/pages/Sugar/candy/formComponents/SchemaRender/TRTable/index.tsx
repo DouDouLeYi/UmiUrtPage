@@ -25,6 +25,7 @@ import { queryListAssetPercentageByDeptNum } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import TRInput from './components/TRInput';
 import TButton from './components/TRButton';
+import classnames from 'classnames';
 
 interface ITRTableProps {
   pens: any[] | string;
@@ -173,12 +174,14 @@ const TRTable = (props: PropsType) => {
   };
   // 选择父级组件
   const _onSelectParent = () => {
-    const pens = config.getTopology()?.data()?.pens || [];
-    const activePen = config.getTopology()?.store?.active || [];
+    const pens: any = config.getTopology()?.data()?.pens || [];
+    const activePen: any = config.getTopology()?.store?.active || [];
     const activePenIds = activePen.map((pen) => pen.id);
     const filterPens = pens.filter((pen) => {
       return !activePenIds.includes(pen.id);
     });
+    // console.log(activePen, 'activePen');
+    //&& pen?.data?.pid !== activePen?.data?.sid;
     let deepPens: AssemblyItemProps[] = [];
     if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
       //@ts-ignore
@@ -248,6 +251,37 @@ const TRTable = (props: PropsType) => {
                   [v.label]:
                     onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.[v?.value] ?? '')
                       ?.title ?? undefined,
+                },
+              };
+            case 'otherDefault':
+              return {
+                ...s,
+                ...{
+                  [v.label]:
+                    pen?.data?.[v.value] ?? pen?.data?.[v.cValue] ?? v?.defaultValue ?? undefined,
+                },
+              };
+            case 'subDevice':
+              return {
+                ...s,
+                ...{
+                  [v.label]: pen?.data?.[v.value]?.reduce((pre, acc) => {
+                    const num = Number(acc.number);
+                    if (!isNaN(num) && num) {
+                      const numberArr = {
+                        ..._.omit(acc, 'number'),
+                        deviceType_desc:
+                          onAssetList(config?.tianrunObj?.assetList ?? [], acc?.deviceType ?? '')
+                            ?.title ?? '',
+                        locationName: acc?.locationName ?? acc?.deviceName ?? undefined,
+                      };
+                      for (let i = 0; i < num; i++) {
+                        pre.push(numberArr);
+                      }
+                      return pre;
+                    }
+                    return [...pre, acc];
+                  }, []),
                 },
               };
             default:
@@ -549,7 +583,10 @@ const TRTable = (props: PropsType) => {
               return (
                 <section>
                   <AntdBaseTable
-                    className={styles.table_list}
+                    className={classnames(
+                      styles.table_list,
+                      styles[props?.otherAttribute?.tableHeaderStyls ?? null],
+                    )}
                     columns={columns}
                     dataSource={fields ?? []}
                     defaultColumnWidth={200}

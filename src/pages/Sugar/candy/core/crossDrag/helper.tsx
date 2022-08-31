@@ -411,14 +411,10 @@ export const _onAloneCircleItem = (pens) => {
       ((pen?.data?.isLedger && pen?.data?.assetnum) || pen?.data?.subDevice?.length)
     ) {
       delPens.push(pen);
-      const pidPen = config.topology?.findOne(pen.id);
-      if (pidPen) {
-        delPens.push(pidPen);
-      }
       newPens = _.concat(newPens, circleItem(pen));
     } else {
       newPens.push(pen);
     }
   });
-  return { newPens, delPens: [] };
+  return { newPens, delPens };
 };

@@ -33,7 +33,7 @@ export default (pens = []) => {
       IOT_asocio: [],
     },
     staticParams: {
-      modalWidth: '1000px',
+      modalWidth: '1200px',
       emitId: 'drap-unit-18746',
       // isFooter: false,
       callBackOk: true,
@@ -46,7 +46,6 @@ export default (pens = []) => {
   };
 };
 const drapunitTabs = (pens: any[] = []) => {
-  console.log(config?.topology?.data());
   const deepPens: any = config?.topology?.data()?.pens;
   const locationCodes = deepPens.reduce((pre, acc) => {
     if (acc?.data?.locationCode) {
@@ -89,6 +88,8 @@ const drapunitTabs = (pens: any[] = []) => {
                   {
                     label: 'locationName', // 位置名称
                     value: 'locationName',
+                    cValue: 'deviceName',
+                    type: 'otherDefault',
                   },
                   {
                     label: 'isLedger', // 是建立台账
@@ -129,6 +130,7 @@ const drapunitTabs = (pens: any[] = []) => {
                   {
                     label: 'subDevice',
                     value: 'subDevice',
+                    type: 'subDevice',
                   },
                 ],
               },
@@ -138,6 +140,7 @@ const drapunitTabs = (pens: any[] = []) => {
               globalHide: true,
               reviseSpan: true, // span特殊处理
               TRCanvas_highlight: true, // 画笔高亮
+              tableHeaderStyls: 'device_information',
             },
             otherTableAttribute: {
               hideOperationCol: true,
@@ -151,7 +154,9 @@ const drapunitTabs = (pens: any[] = []) => {
                 // type: 'text',
                 type: 'input',
                 label: '设备名称',
-                otherAttribute: {},
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备名称' }],
+                },
                 id: 'deviceName',
                 width: 100,
               },
@@ -253,32 +258,67 @@ const drapunitTabs = (pens: any[] = []) => {
                 },
               },
               {
+                id: 'action',
+                code: 'action',
+                type: 'buttons',
+                name: '操作',
+                label: '操作',
+                otherAttribute: {
+                  buttons: [
+                    {
+                      label: '关联设备',
+                      key: 'description',
+                      otherAttribute: {
+                        type: 'dragUnit',
+                        id: 'description',
+                        styles: {
+                          border: '1px #d9d9d9 solid',
+                          color: '#262626',
+                          padding: '3px 7px',
+                          borderRadius: '2px',
+                        },
+                        otherParams: {
+                          onClickType: 'selectLocation',
+                          modalProps: {
+                            modal: selectLocation,
+                            emitId: 'drap-unit-18746',
+                          },
+                        },
+                      },
+                    },
+                    {
+                      label: '关联子设备',
+                      key: 'subDescription',
+                      otherAttribute: {
+                        type: 'dragUnit',
+                        id: 'subDescription',
+                        styles: {
+                          border: '1px #d9d9d9 solid',
+                          color: '#262626',
+                          padding: '3px 7px',
+                          borderRadius: '2px',
+                        },
+                        otherParams: {
+                          onClickType: 'assSubDevices',
+                          modalProps: {
+                            modal: assSubDevices(locationCodes),
+                            emitId: 'drap-unit-18746',
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+              {
                 id: 'description',
                 code: 'description',
                 type: 'button',
                 name: '操作',
                 label: '操作',
                 otherAttribute: {
-                  placeholder: '关联设备',
-                  emitId: 'drap-unit-18746',
-                  readOnly: true,
-                  noColon: true,
-                  bordered: false,
-                  suffixObj: {
-                    icon: 'FormOutlined',
-                    styles: {
-                      color: '#1890ff',
-                    },
-                  },
+                  hidden: true,
                 },
-                otherParams: {
-                  onClickType: 'selectLocation',
-                  modalProps: {
-                    modal: selectLocation,
-                    emitId: 'drap-unit-18746',
-                  },
-                },
-                defaultValue: true,
               },
               {
                 id: 'subDescription',
@@ -287,20 +327,8 @@ const drapunitTabs = (pens: any[] = []) => {
                 name: '操作',
                 label: '操作',
                 otherAttribute: {
-                  placeholder: '关联子设备',
-                  emitId: 'drap-unit-18746',
-                  readOnly: true,
-                  noColon: true,
-                  bordered: false,
+                  hidden: true,
                 },
-                otherParams: {
-                  onClickType: 'assSubDevices',
-                  modalProps: {
-                    modal: assSubDevices(locationCodes),
-                    emitId: 'drap-unit-18746',
-                  },
-                },
-                defaultValue: true,
               },
             ],
           },
@@ -309,7 +337,7 @@ const drapunitTabs = (pens: any[] = []) => {
           device_information: [],
         },
         staticParams: {
-          modalWidth: '1000px',
+          modalWidth: '1200px',
           emitId: 'drap-unit-18746',
           callBackOk: true,
         },
@@ -518,7 +546,7 @@ const assSubDevices = (locationCodes) => {
   return {
     initialValue: {},
     staticParams: {
-      modalWidth: '1000px',
+      modalWidth: '1200px',
       emitId: 'drap-unit-18746',
       callBackOk: true,
     },
@@ -569,6 +597,7 @@ const assSubDevices = (locationCodes) => {
         otherAttribute: {
           emitId: 'drap-unit-18746',
           globalHide: true,
+          tableHeaderStyls: 'subDevice',
         },
         otherTableAttribute: {
           hideOperationCol: true,
@@ -652,8 +681,8 @@ const assSubDevices = (locationCodes) => {
           },
           {
             type: 'text',
-            name: '设备编号',
-            label: '设备编号',
+            name: '子设备编号',
+            label: '子设备编号',
             code: 'subAssetnum',
             id: 'subAssetnum',
             otherAttribute: {
@@ -662,32 +691,46 @@ const assSubDevices = (locationCodes) => {
             width: 120,
           },
           {
-            id: 'subDescription',
-            code: 'subDescription',
-            type: 'trInput',
+            id: 'action',
+            code: 'action',
+            type: 'buttons',
             name: '操作',
             label: '操作',
             otherAttribute: {
-              placeholder: '关联子设备',
-              emitId: 'drap-unit-18746',
-              readOnly: true,
-              noColon: true,
-              bordered: false,
-              suffixObj: {
-                icon: 'FormOutlined',
-                styles: {
-                  color: '#1890ff',
+              buttons: [
+                {
+                  label: '关联子设备',
+                  key: 'subDescription',
+                  otherAttribute: {
+                    type: 'dragUnit',
+                    id: 'subDescription',
+                    styles: {
+                      border: '1px #d9d9d9 solid',
+                      color: '#262626',
+                      padding: '3px 7px',
+                      borderRadius: '2px',
+                    },
+                    otherParams: {
+                      onClickType: 'selectSubDevices',
+                      modalProps: {
+                        modal: selectSubDevice,
+                        emitId: 'drap-unit-18746',
+                      },
+                    },
+                  },
                 },
-              },
+              ],
             },
-            otherParams: {
-              onClickType: 'selectSubDevices',
-              modalProps: {
-                modal: selectSubDevice,
-                emitId: 'drap-unit-18746',
-              },
+          },
+          {
+            id: 'subDescription',
+            code: 'subDescription',
+            type: 'text',
+            name: '子设备',
+            label: '子设备',
+            otherAttribute: {
+              hidden: true,
             },
-            defaultValue: true,
           },
         ],
       },
