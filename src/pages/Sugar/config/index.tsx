@@ -201,6 +201,20 @@ export class UserConfig {
           if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
             //@ts-ignore
             this.ledgerPen = ledgerPen;
+            const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
+              if (acc?.data?.pid) {
+                pre.push(acc.data.pid);
+              }
+              return pre;
+            }, []);
+            const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+            if (isFater) {
+              res = tAlert.show('该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整');
+              if (res.index === 0) {
+                this.ledgerPen = {};
+                return false;
+              }
+            }
             res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
             if (res.index === 1) onProcessDeleteData(pens);
           }

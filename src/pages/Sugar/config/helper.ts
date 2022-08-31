@@ -175,7 +175,7 @@ export const onAssociatedLedger = async (pens) => {
             const percentage = result.data?.reduce((sum, acc) => {
               return sum + acc?.percentage ?? 0;
             }, 0);
-            findCirlePen.data.value = Math.floor(percentage / result.data.length); // 设置进度
+            findCirlePen.data.value = Math.floor(percentage / (result?.data?.length ?? 1)) ?? 0; // 设置进度
             deepPens.push(findCirlePen);
           }
         } else {

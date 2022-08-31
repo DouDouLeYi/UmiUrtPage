@@ -1,6 +1,7 @@
 import { Input } from 'antd';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import _ from 'lodash';
+import message from '#/components/Message/index';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识

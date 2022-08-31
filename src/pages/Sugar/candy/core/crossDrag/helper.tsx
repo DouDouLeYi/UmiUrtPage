@@ -366,7 +366,7 @@ const circleItem = (pen: any) => {
       width: pen.width / 2,
       height: pen.height / 2,
       data: {
-        ..._.omit(pen.data, ['isLedger', 'rid']),
+        ..._.omit(pen.data, ['rid', 'sid', 'pid']),
         value: 0,
         did: penId,
       },

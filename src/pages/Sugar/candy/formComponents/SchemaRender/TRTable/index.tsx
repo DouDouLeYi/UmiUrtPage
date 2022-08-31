@@ -444,6 +444,19 @@ const TRTable = (props: PropsType) => {
       );
     }
     if (!isFistItem && column.type && !isView) {
+      const rules = column?.otherAttribute?.rules ?? [];
+      if (column?.otherAttribute?.otherRules?.turnOn) {
+        if (rules?.length < 2) {
+          rules.push({
+            validator: (__, value, callback) => {
+              if (_.includes(column?.otherAttribute?.otherRules?.repeatList ?? [], value)) {
+                callback(column?.otherAttribute?.otherRules?.errorMessage ?? `位置编码重复`);
+              }
+              callback();
+            },
+          });
+        }
+      }
       return (
         <div className={styles.table_input}>
           {['iot'].includes(props?.otherAttribute?.customRules) ? (
@@ -455,7 +468,11 @@ const TRTable = (props: PropsType) => {
               {_renderComp(column, record.row.key, field)}
             </Form.Item>
           ) : (
-            <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
+            <Form.Item
+              name={[field.name, column.code]}
+              {..._.omit(_.cloneDeep(column.otherAttribute), ['rules'])}
+              rules={rules}
+            >
               {_renderComp(column, record.row.key, field)}
             </Form.Item>
           )}
