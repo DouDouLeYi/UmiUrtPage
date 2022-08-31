@@ -257,12 +257,20 @@ export default function Header(props: IHeaderProps) {
       }
     }
   };
+  /**
+   * @description: 为关联了设备更新进度条
+   * @return {*}
+   */
   const onAloneCircleItem = () => {
     const pens = config?.topology?.data()?.pens ?? [];
     const { delPens, newPens } = _onAloneCircleItem(pens);
     config?.topology?.delete(delPens ?? []);
     config?.topology?.addPens(newPens ?? []);
   };
+  /**
+   * @description: 更新数据后修改组件内的更新状态
+   * @return {*}
+   */
   const onReduction = () => {
     const pens = config?.topology?.data()?.pens ?? [];
     for (const pen of pens) {

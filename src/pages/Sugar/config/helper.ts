@@ -233,25 +233,25 @@ export const onSavePens = async () => {
  */
 export const onProcessDeleteData = async (pens) => {
   pLoading.show('请求中...');
-  let locationCode = pens.reduce((pre, acc) => {
+  let locationCode = [];
+  pens?.forEach((acc) => {
     if (acc?.data?.locationCode) {
-      pre.push(acc.data.locationCode);
+      locationCode.push(acc.data.locationCode);
     }
     if (acc?.data?.subDevice?.length) {
       acc?.data?.subDevice.forEach((v) => {
         if (v?.locationCode) {
-          pre.push(v.locationCode);
+          locationCode.push(v.locationCode);
         }
       });
     }
-    return pre;
-  }, []);
+  });
   locationCode = _.uniq(locationCode);
   if (_.isEmpty(locationCode)) {
     return pLoading.dismiss();
   }
   const params = {
-    udbelong: [config?.globalStaticData?.deptNum],
+    udbelong: config?.globalStaticData?.deptNum,
     locationCode: locationCode,
   };
   const res = await processDeleteData(params);

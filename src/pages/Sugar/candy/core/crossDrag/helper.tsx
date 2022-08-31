@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { config } from '@/pages/Sugar/helper';
-import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
 import { s8 } from '@topology/core';
 
 const titleConf = {
@@ -346,12 +345,15 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
  * @returns
  */
 export const _onCircleItem = (dragUnitPens) => {
-  return dragUnitPens.reduce((pre, acc) => {
-    if (acc?.data?.isLedger && acc?.data?.assetnum) {
-      return [...pre, ...circleItem(acc)]; //circleItem(acc)
+  let newPens: any = [];
+  dragUnitPens?.forEach((pen) => {
+    if (pen?.data?.isLedger && pen?.data?.assetnum) {
+      newPens = _.concat(newPens, circleItem(pen));
+    } else {
+      newPens.push(pen);
     }
-    return [...pre, acc];
   }, []);
+  return newPens;
 };
 const circleItem = (pen: any) => {
   const penId = s8();
@@ -402,15 +404,21 @@ export const _updateCircleData = (pens) => {
 
 export const _onAloneCircleItem = (pens) => {
   const delPens: any = [];
-  const newPens = pens.reduce((pre, acc) => {
+  let newPens: any = [];
+  pens?.forEach((pen) => {
     if (
-      !acc?.isLedger &&
-      ((acc?.data?.isLedger && acc?.data?.assetnum) || acc?.data?.subDevice?.length)
+      !pen?.isLedger &&
+      ((pen?.data?.isLedger && pen?.data?.assetnum) || pen?.data?.subDevice?.length)
     ) {
-      delPens.push(acc);
-      return [...pre, ...circleItem(acc)]; //circleItem(acc)
+      delPens.push(pen);
+      const pidPen = config.topology?.findOne(pen.id);
+      if (pidPen) {
+        delPens.push(pidPen);
+      }
+      newPens = _.concat(newPens, circleItem(pen));
+    } else {
+      newPens.push(pen);
     }
-    return [...pre, acc];
-  }, []);
+  });
   return { newPens, delPens: [] };
 };
