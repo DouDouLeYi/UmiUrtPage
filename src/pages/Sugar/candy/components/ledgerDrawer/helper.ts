@@ -552,6 +552,7 @@ export const subLayout = (subParams) => {
       id: 'keyWord',
       span: 8,
       otherAttribute: {
+        placeholder: '搜索',
         emitId: 'search_parts_76',
         allowClear: true,
         styles: {

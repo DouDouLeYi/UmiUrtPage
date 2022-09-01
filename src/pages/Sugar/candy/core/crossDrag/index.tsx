@@ -593,11 +593,13 @@ const unitCallBack = async (props) => {
     }) ?? [];
   // emitter.emit('onCancelModalRender');
   // _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
+  let isRepeat = false;
   const isFinish = dragUnitPens.every((v) => {
     if (v?.isUnit && v?.activeTab) {
       if (!v?.data.locationName) {
         return false;
       }
+      if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
       return v?.data?.subDevice?.every((o) => {
         if (!o?.locationName) {
           return false;
@@ -608,6 +610,7 @@ const unitCallBack = async (props) => {
     return true;
   });
   if (!isFinish) return message.error('请输入子设备位置编码！');
+  if (isRepeat) return message.error('子设备位置编码不能重复！');
   pLoading.show('请求中...');
   const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
   pLoading.dismiss();
@@ -619,6 +622,21 @@ const unitCallBack = async (props) => {
     message.error(res?.message ?? '请求错误');
   }
 };
+/**
+ * @description: 判断数组对象是否有相同值
+ * @param {*} arr
+ * @return {*}
+ */
+function isArrRepeat(arr) {
+  const _arr = arr.map((v) => v.locationCode);
+  let is_repeat = false;
+  _arr.map((item, index) => {
+    if (_arr.indexOf(item) != index) {
+      is_repeat = true;
+    }
+  });
+  return is_repeat;
+}
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   const movePens = deepClone(pens);

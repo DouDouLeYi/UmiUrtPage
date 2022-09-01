@@ -392,10 +392,10 @@ const circleItem = (pen: any) => {
 export const _updateCircleData = (pens) => {
   const newPens = _.cloneDeep([...pens]);
   newPens.forEach((pen) => {
-    if (pen.name === 'processCircle' && pen?.data?.isLedger) {
+    if (pen.name === 'processCircle') {
       const findLedgerPen = pens.find((v) => v?.data?.did == pen?.data?.did);
       if (findLedgerPen) {
-        pen.data = _.omit(findLedgerPen?.data ?? {}, ['did', 'rid']);
+        pen.data = _.omit(findLedgerPen?.data ?? {}, ['rid']);
       }
     }
   });

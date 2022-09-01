@@ -61,6 +61,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
   const [showEdit, setShowEdit] = useState(false);
+  const [isRevise, setIsRevise] = useState(0);
 
   const buttonPermissions = (
     getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
@@ -78,6 +79,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     };
   }, []);
   const onRenewLedfer = () => {
+    setIsRevise(1);
     feachData();
   };
   useEffect(() => {
@@ -86,13 +88,13 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   }, []);
   const onClose = async () => {
     setVisible(false);
-    onPress({ index: 0 });
+    onPress({ index: isRevise });
   };
   const onCancelEditing = async () => {
     const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
     setVisible(false);
-    onPress({ index: 0 });
+    onPress({ index: isRevise });
   };
   /**
    * @description: 编辑台账

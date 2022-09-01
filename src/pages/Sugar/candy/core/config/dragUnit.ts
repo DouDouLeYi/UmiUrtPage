@@ -45,21 +45,31 @@ export default (pens = []) => {
     },
   };
 };
-const drapunitTabs = (pens: any[] = []) => {
-  const deepPens: any = config?.topology?.data()?.pens;
-  const locationCodes = deepPens.reduce((pre, acc) => {
-    if (acc?.data?.locationCode) {
-      pre.push(acc?.data?.locationCode);
+const getLocationCodes = (arr) => {
+  const locationCodes: any = [];
+  arr?.forEach((pen) => {
+    if (pen?.data?.locationCode) {
+      locationCodes.push(pen?.data?.locationCode);
     }
-    if (acc?.data?.subDevice?.length) {
-      acc?.data?.subDevice?.forEach((v) => {
+    if (pen?.data?.subDevice?.length) {
+      pen?.data?.subDevice?.forEach((v) => {
         if (v?.data?.locationCode) {
-          pre.push(acc?.data?.locationCode);
+          locationCodes.push(pen?.data?.locationCode);
         }
       });
     }
-    return pre;
-  }, []);
+  });
+  return locationCodes;
+};
+const drapunitTabs = (pens: any[] = []) => {
+  const deepPens: any = config?.topology?.data()?.pens;
+
+  const acPens = config?.topology?.store?.active ?? [];
+  const acLocationCodes = getLocationCodes(acPens);
+  let locationCodes = getLocationCodes(deepPens);
+  locationCodes = locationCodes?.filter((v) => {
+    return !acLocationCodes.includes(v);
+  });
   return [
     {
       tab: '设备信息',
@@ -122,11 +132,11 @@ const drapunitTabs = (pens: any[] = []) => {
                     label: 'assetnum',
                     value: 'assetnum',
                   },
-                  {
-                    label: 'subDescription',
-                    value: 'subDescription',
-                    defaultValue: '关联子设备',
-                  },
+                  // {
+                  //   label: 'subDescription',
+                  //   value: 'subDescription',
+                  //   defaultValue: '关联子设备',
+                  // },
                   {
                     label: 'subDevice',
                     value: 'subDevice',
@@ -263,6 +273,7 @@ const drapunitTabs = (pens: any[] = []) => {
                 type: 'buttons',
                 name: '操作',
                 label: '操作',
+                width: 300,
                 otherAttribute: {
                   buttons: [
                     {
@@ -272,10 +283,10 @@ const drapunitTabs = (pens: any[] = []) => {
                         type: 'dragUnit',
                         id: 'description',
                         styles: {
-                          border: '1px #d9d9d9 solid',
                           color: '#262626',
-                          padding: '3px 7px',
-                          borderRadius: '2px',
+                        },
+                        checkStyle: {
+                          color: '#1890ff',
                         },
                         otherParams: {
                           onClickType: 'selectLocation',
@@ -287,17 +298,18 @@ const drapunitTabs = (pens: any[] = []) => {
                       },
                     },
                     {
-                      label: '关联子设备',
+                      label: '关联子级设备',
                       key: 'subDescription',
                       otherAttribute: {
                         type: 'dragUnit',
-                        id: 'subDescription',
+                        id: 'subDevice',
                         styles: {
-                          border: '1px #d9d9d9 solid',
                           color: '#262626',
-                          padding: '3px 7px',
-                          borderRadius: '2px',
                         },
+                        checkStyle: {
+                          color: '#1890ff',
+                        },
+                        valueType: 'subDevice',
                         otherParams: {
                           onClickType: 'assSubDevices',
                           modalProps: {
@@ -313,16 +325,6 @@ const drapunitTabs = (pens: any[] = []) => {
               {
                 id: 'description',
                 code: 'description',
-                type: 'button',
-                name: '操作',
-                label: '操作',
-                otherAttribute: {
-                  hidden: true,
-                },
-              },
-              {
-                id: 'subDescription',
-                code: 'subDescription',
                 type: 'button',
                 name: '操作',
                 label: '操作',
@@ -705,10 +707,10 @@ const assSubDevices = (locationCodes) => {
                     type: 'dragUnit',
                     id: 'subDescription',
                     styles: {
-                      border: '1px #d9d9d9 solid',
                       color: '#262626',
-                      padding: '3px 7px',
-                      borderRadius: '2px',
+                    },
+                    checkStyle: {
+                      color: '#1890ff',
                     },
                     otherParams: {
                       onClickType: 'selectSubDevices',

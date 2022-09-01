@@ -22,6 +22,7 @@ interface ModalRenderProps {
   modalWidth?: number | string;
   otherParams?: Record<string, any>;
   callBackFn?: Function;
+  __key__?: string;
 }
 function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
   const formRef = useRef();
@@ -54,13 +55,20 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
       props.onPress && props.onPress({ index: 1, data });
     }
   };
-  const onCancelModalRender = () => {
-    onCancel(true);
+  const onCancelModalRender = (key) => {
+    onCancel(true, key);
   };
-  const onCancel = async (isCloseDirectly = false) => {
+  const onCancel = async (isCloseDirectly = false, key = '') => {
     if (isCloseDirectly) {
-      setVisible(false);
-      props.onPress && props.onPress({ index: 0 });
+      if (key) {
+        if (key === props.__key__) {
+          setVisible(false);
+          props.onPress && props.onPress({ index: 0 });
+        }
+      } else {
+        setVisible(false);
+        props.onPress && props.onPress({ index: 0 });
+      }
     } else {
       const res =
         NODE_ENV === 'development'
@@ -162,16 +170,14 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
 class ModalRenderClass {
   __key__ = '';
   show = (params: ModalRenderProps) => {
-    // if (this.__key__ !== '') {
-    //   return;
-    // }
-    this.__key__ = String(Date.now());
+    this.__key__ = params?.__key__ ?? String(Date.now());
     return new Promise((resolve) => {
       TRNotification.add({
         key: this.__key__,
         content: (
           <ModalRender
             {...params}
+            __key__={this.__key__}
             onPress={(data: object) => {
               resolve(data);
               this.__key__ = '';

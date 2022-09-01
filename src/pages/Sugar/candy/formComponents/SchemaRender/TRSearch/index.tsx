@@ -20,7 +20,7 @@ const SearchComp = (props: Iprops) => {
     <div className={styles.dis_input}>
       <Search
         size={'small'}
-        placeholder={`请输入${label}`}
+        placeholder={otherAttribute?.placeholder ?? `请输入${label}`}
         value={value}
         onChange={_handleChange}
         onSearch={onSearch}

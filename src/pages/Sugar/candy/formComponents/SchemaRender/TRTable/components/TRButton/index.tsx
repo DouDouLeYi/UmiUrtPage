@@ -4,10 +4,10 @@ import classnames from 'classnames';
 import emitter from '#/utils/events.js';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import modalRender from '@/pages/Sugar/candy/components/modalRender';
-import { config } from '@/pages/Sugar/helper';
+import message from '#/components/Message';
 
 const TRButton = (props) => {
-  // const [value, setValue] = useState(null);
+  let __key__ = '';
   const { label, otherAttribute = {}, rightIcon, form, field, modalId } = props;
   const onShowModal = () => {
     switch (otherAttribute.type) {
@@ -66,19 +66,43 @@ const TRButton = (props) => {
       ...(otherParams?.modalProps?.modal?.initialValue ?? {}),
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };
-    const res: any = await modalRender.show({
+    __key__ = String(Date.now());
+    return modalRender.show({
       ...otherParams.modalProps.modal,
       initialValue,
+      callBackFn: onAssSuCallBack,
+      __key__: __key__,
     });
-    if (res.index === 0) return;
+  };
+  const onAssSuCallBack = (modelProps) => {
+    if (isArrRepeat(modelProps?.data?.subDevice ?? [])) {
+      return message.error('位置编码不能重复！');
+    }
+    // if (res.index === 0) return;
     const obj = props.form.getFieldsValue()[modalId] ?? {};
     obj[field.name] = {
       ...obj[field.name],
-      ...(res?.data ?? {}),
+      ...(modelProps?.data ?? {}),
     };
-    props?.form?.setFieldsValue({ [modalId]: obj });
-  };
 
+    props?.form?.setFieldsValue({ [modalId]: obj });
+    emitter.emit('onCancelModalRender', __key__);
+  };
+  /**
+   * @description: 判断数组对象是否有相同值
+   * @param {*} arr
+   * @return {*}
+   */
+  function isArrRepeat(arr) {
+    const _arr = arr.map((v) => v.locationCode);
+    let is_repeat = false;
+    _arr.map((item, index) => {
+      if (_arr.indexOf(item) != index) {
+        is_repeat = true;
+      }
+    });
+    return is_repeat;
+  }
   const onAssetList = (list, value) => {
     for (const o of list || []) {
       if (o.value == value) return o;
@@ -121,13 +145,31 @@ const TRButton = (props) => {
     if (res.index === 0) return;
     emitter.emit('serachParts', result?.emitId ?? '', '', false);
   };
-  const value = form.getFieldsValue()[modalId][field.name]?.[otherAttribute?.id] ?? null;
+  let value: any = undefined;
+  switch (otherAttribute?.valueType) {
+    case 'subDevice':
+      const leng =
+        form
+          .getFieldsValue()
+          [modalId][field.name]?.[otherAttribute?.id]?.filter((v) => v.subAssetnum)?.length ?? 0;
+      if (leng) {
+        value = `关联${leng}个子级设备`;
+      }
+      break;
+    default:
+      value = form.getFieldsValue()[modalId][field.name]?.[otherAttribute?.id] ?? null;
+      break;
+  }
   return (
     <a
       onClick={onShowModal}
       {...otherAttribute}
       className={rightIcon ? classnames(styles.a_right_parting, styles.a_button) : styles.a_button}
-      style={otherAttribute?.styles ?? {}}
+      style={
+        value
+          ? otherAttribute?.checkStyle ?? otherAttribute?.styles ?? {}
+          : otherAttribute?.styles ?? {}
+      }
     >
       {value ?? label}
     </a>
