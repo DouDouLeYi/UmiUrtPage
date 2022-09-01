@@ -8,8 +8,10 @@ import { FormOutlined } from '#/utils/antdIcons';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 const { TabPane } = Tabs;
 import emitter from '#/utils/events.js';
+import message from '#/components/Message/index';
 
 interface ITabsProps extends Iprops {
+  isHavePermission: any;
   tabsType: string;
   conStyle: any;
   staticParams: {};
@@ -40,7 +42,7 @@ const TRTabs = (props: ITabsProps) => {
   const [activeKey, setActiveKey] = useState('');
   const [tabs, setTabs] = useState<TabsProps[]>([]);
   // if (props.formContext === 'preview') return null;
-
+  let __key__ = '';
   useEffect(() => {
     setTabs(props.tabs);
     setActiveKey(props?.initKey ?? '');
@@ -68,20 +70,26 @@ const TRTabs = (props: ITabsProps) => {
     return '';
   };
   const onButtonPress = async () => {
-    const { otherParams } = props.otherAttribute;
+    if (props?.isHavePermission) return message.info('请联系管理员获取权限');
+    __key__ = String(Date.now());
+    const { otherParams } = props?.otherAttribute ?? {};
     const res: any = await LedgerDrawer.show({
       ...otherParams,
       isLedger: true,
       formContext: otherParams?.formContext ?? 'preview',
+      __key__,
     });
     if (res.index === 0) return;
-    emitter.emit('onRenewLedfer');
+    emitter.emit('onRenewLedfer', __key__);
   };
   const _onExtraContent = () => {
     return (props?.showExtra ?? []).includes(activeKey) ? (
-      <a className={styles.tab_button} onClick={() => onButtonPress()}>
+      <a
+        className={props?.isHavePermission ? styles.no_Permission_button : styles.tab_button}
+        onClick={() => onButtonPress()}
+      >
         <FormOutlined />
-        <div className={styles.tab_button_text}>编辑</div>
+        <div>编辑</div>
       </a>
     ) : null;
   };

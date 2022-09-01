@@ -1,5 +1,7 @@
 import moment from 'moment';
 import _ from 'lodash';
+import { getDvaApp } from 'umi';
+import { s8 } from '@topology/core';
 
 export const menuList = {
   preview: ['EAM', '可视化台账', '查看设备'],
@@ -510,6 +512,15 @@ const onDynamicData = (att, assetPer) => {
  * @return {*}
  */
 export const parentChildLayout = (columns, subParams, otherParams) => {
+  const buttonPermissions = (
+    getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
+  ).map((v) => v.menuCode);
+  const isHavePermission = _.isEmpty(
+    _.intersection(
+      ['StationMonitorAssetEdit', 'powerDistributionConfigAssetEdit', 'KeShiHuaTaiZhangWebEdit'],
+      buttonPermissions,
+    ),
+  );
   return [
     {
       type: 'tabs',
@@ -520,6 +531,7 @@ export const parentChildLayout = (columns, subParams, otherParams) => {
       tabsType: 'line',
       conStyle: true,
       showExtra: ['device_details'],
+      isHavePermission: isHavePermission,
       otherAttribute: {
         emitId: 'search_parts_76',
         otherParams: otherParams,
@@ -536,7 +548,7 @@ export const parentChildLayout = (columns, subParams, otherParams) => {
           tab: '部件信息',
           key: 'parts_information',
           formComponent: {
-            columns: subLayout(subParams),
+            columns: subLayout(subParams, isHavePermission),
           },
         },
       ],
@@ -544,7 +556,8 @@ export const parentChildLayout = (columns, subParams, otherParams) => {
   ];
 };
 
-export const subLayout = (subParams) => {
+export const subLayout = (subParams, isHavePermission = false) => {
+  const randomEmitId = s8();
   return [
     {
       type: 'search',
@@ -553,7 +566,7 @@ export const subLayout = (subParams) => {
       span: 8,
       otherAttribute: {
         placeholder: '搜索',
-        emitId: 'search_parts_76',
+        emitId: randomEmitId,
         allowClear: true,
         styles: {
           width: '300px',
@@ -585,7 +598,7 @@ export const subLayout = (subParams) => {
         otherParams: subParams,
       },
       otherAttribute: {
-        emitId: 'search_parts_76',
+        emitId: randomEmitId,
         styles: {
           height: 'auto',
         },
@@ -603,6 +616,16 @@ export const subLayout = (subParams) => {
           code: 'assetnum',
           id: 'assetnum',
           otherAttribute: {},
+          width: 120,
+        },
+        {
+          type: 'text',
+          name: '设备名称',
+          label: '设备名称',
+          code: 'description',
+          id: 'description',
+          otherAttribute: {},
+          width: 130,
         },
         {
           type: 'text',
@@ -611,6 +634,7 @@ export const subLayout = (subParams) => {
           code: 'udbelong_desc',
           id: 'udbelong_desc',
           otherAttribute: {},
+          width: 150,
         },
         {
           type: 'text',
@@ -619,6 +643,7 @@ export const subLayout = (subParams) => {
           code: 'location_desc',
           id: 'location_desc',
           otherAttribute: {},
+          width: 130,
         },
         {
           type: 'text',
@@ -627,6 +652,7 @@ export const subLayout = (subParams) => {
           code: 'manufacturer',
           id: 'manufacturer',
           otherAttribute: {},
+          width: 130,
         },
         {
           type: 'text',
@@ -635,6 +661,7 @@ export const subLayout = (subParams) => {
           code: 'unittype',
           id: 'unittype',
           otherAttribute: {},
+          width: 130,
         },
         {
           type: 'text',
@@ -643,6 +670,7 @@ export const subLayout = (subParams) => {
           code: 'status_desc',
           id: 'status_desc',
           otherAttribute: {},
+          width: 130,
         },
         {
           type: 'text',
@@ -651,6 +679,7 @@ export const subLayout = (subParams) => {
           code: 'percentage',
           id: 'percentage',
           otherAttribute: {},
+          width: 130,
         },
         {
           type: 'buttons',
@@ -658,6 +687,7 @@ export const subLayout = (subParams) => {
           label: '操作',
           code: 'action',
           id: 'action',
+          width: 130,
           otherAttribute: {
             buttons: [
               {
@@ -666,7 +696,7 @@ export const subLayout = (subParams) => {
                 otherAttribute: {
                   type: 'ledger',
                   formContext: 'preview',
-                  emitId: 'search_parts_76',
+                  emitId: randomEmitId,
                 },
               },
               {
@@ -675,7 +705,10 @@ export const subLayout = (subParams) => {
                 otherAttribute: {
                   type: 'ledger',
                   formContext: 'edit',
-                  emitId: 'search_parts_76',
+                  emitId: randomEmitId,
+                  isHavePermission: isHavePermission,
+                  infoMessage: '请联系管理员获取权限',
+                  styles: isHavePermission ? { color: '#b8b8b8', textShadow: 'none' } : {},
                 },
               },
             ],

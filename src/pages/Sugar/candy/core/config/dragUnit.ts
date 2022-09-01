@@ -1,5 +1,5 @@
 import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
-import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { config } from '@/pages/Sugar/helper';
 
 // 处理拖拽单元
 export default (pens = []) => {

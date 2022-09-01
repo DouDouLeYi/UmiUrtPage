@@ -10,6 +10,9 @@ const TRButton = (props) => {
   let __key__ = '';
   const { label, otherAttribute = {}, isLast, form, field, modalId, isFirst } = props;
   const onShowModal = () => {
+    if (otherAttribute?.isHavePermission) {
+      return message.info(otherAttribute?.infoMessage ?? '请联系管理员获取权限');
+    }
     switch (otherAttribute.type) {
       case 'ledger':
         onLedgerDrawer(otherAttribute);
@@ -135,6 +138,11 @@ const TRButton = (props) => {
     form?.setFieldsValue({ [modalId]: obj });
   };
 
+  /**
+   * @description: 编辑、查看子设备台账信息
+   * @param {*} result
+   * @return {*}
+   */
   const onLedgerDrawer = async (result) => {
     const data = form.getFieldsValue()[modalId][field.name] ?? {};
     const res: any = await LedgerDrawer.show({

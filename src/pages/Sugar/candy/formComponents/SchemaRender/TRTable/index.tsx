@@ -26,6 +26,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import TRInput from './components/TRInput';
 import TButton from './components/TRButton';
 import classnames from 'classnames';
+import { useDebounceFn } from 'ahooks';
 
 interface ITRTableProps {
   pens: any[] | string;
@@ -156,7 +157,7 @@ const TRTable = (props: PropsType) => {
   };
   const onSerachParts = (emitId, value, isSearch = true) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      if (isSearch) onPartsinformation({ page: 1, size: 10, keyWord: value });
+      if (isSearch) return onPartsinformation({ page: 1, size: 10, keyWord: value });
       onPartsinformation({});
     }
   };
@@ -341,6 +342,7 @@ const TRTable = (props: PropsType) => {
       emitter.addListener('serachParts', onSerachParts);
     };
   }, []);
+
   React.useEffect(() => {
     if (formContext === 'edit' && ['iot'].includes(props?.otherAttribute?.customRules)) {
       onCustomRules();

@@ -48,6 +48,7 @@ interface LedgerProps {
 }
 interface LedgerModalProps {
   onPress: Function;
+  __key__?: string;
 }
 
 const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
@@ -78,9 +79,11 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       emitter.removeListener('onRenewLedfer', onRenewLedfer);
     };
   }, []);
-  const onRenewLedfer = () => {
+  const onRenewLedfer = (key) => {
     setIsRevise(1);
-    feachData();
+    if (key === props.__key__) {
+      feachData();
+    }
   };
   useEffect(() => {
     setVisible(true);
@@ -107,6 +110,10 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     setVisible(false);
     onPress({ index: 1 });
   };
+  /**
+   * @description: 保存台账
+   * @return {*}
+   */
   const onSave = async () => {
     // @ts-ignore
     const { validate, getFormData } = formRef.current;
@@ -148,6 +155,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     res = await _onEamLedgerCu({ ...dataAfter, assetuid: assetData.assetuid });
     setLoading(false);
     if (res?.statusCode == HttpCode.SUCCESS) {
+      emitter.emit('onRenewLedfer');
       setVisible(false);
       props.onPress && props.onPress({ index: 1 });
     } else {
@@ -202,7 +210,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
         locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
         thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
       };
-      setColumn(subLayout(params));
+      setColumn(subLayout(params, isEdit));
     }
   };
 
@@ -329,14 +337,13 @@ class LedgerModal {
   __key__ = '';
   show = (params) => {
     return new Promise((resolve) => {
-      if (this.__key__ !== '') {
-        return;
-      }
+      this.__key__ = params?.__key__ ?? String(Date.now());
       TRNotification.add({
         key: this.__key__,
         content: (
           <LedgerDrawer
             {...params}
+            __key__={this.__key__}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';
