@@ -418,7 +418,8 @@ const TRTable = (props: PropsType) => {
               form={props.form}
               field={field}
               modalId={props.id}
-              rightIcon={column?.otherAttribute?.buttons?.length !== i + 1}
+              isFirst={i === 0}
+              isLast={column?.otherAttribute?.buttons?.length === i + 1}
             />
           );
         });

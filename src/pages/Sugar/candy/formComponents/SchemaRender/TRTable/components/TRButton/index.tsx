@@ -8,7 +8,7 @@ import message from '#/components/Message';
 
 const TRButton = (props) => {
   let __key__ = '';
-  const { label, otherAttribute = {}, rightIcon, form, field, modalId } = props;
+  const { label, otherAttribute = {}, isLast, form, field, modalId, isFirst } = props;
   const onShowModal = () => {
     switch (otherAttribute.type) {
       case 'ledger':
@@ -164,7 +164,11 @@ const TRButton = (props) => {
     <a
       onClick={onShowModal}
       {...otherAttribute}
-      className={rightIcon ? classnames(styles.a_right_parting, styles.a_button) : styles.a_button}
+      className={classnames(
+        styles.a_button,
+        isFirst ? styles.a_button_first : styles.a_button_notFirst,
+        isLast ? '' : styles.a_right_parting,
+      )}
       style={
         value
           ? otherAttribute?.checkStyle ?? otherAttribute?.styles ?? {}
