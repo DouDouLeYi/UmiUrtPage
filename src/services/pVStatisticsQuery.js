@@ -34,7 +34,11 @@ export async function getDeviceData(key) {
     }
     let dataObj = {};
     let canObj = {};
-    const array = onHandleData(res?.manageList?.[0]?.children ?? [], dataObj, canObj);
+    let tArr = res?.manageList ?? [];
+    if (tArr?.[0]?.label === '总部') {
+      tArr = res?.manageList?.[0]?.children;
+    }
+    const array = onHandleData(tArr, dataObj, canObj);
     return resolve(_.omit({ ...res, dataList: array, dataObj, canObj }, ['manageList']));
   });
 }
