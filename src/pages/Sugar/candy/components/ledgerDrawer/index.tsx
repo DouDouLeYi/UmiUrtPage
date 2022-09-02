@@ -91,12 +91,14 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   }, []);
   const onClose = async () => {
     setVisible(false);
+    //@ts-ignore
     onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   const onCancelEditing = async () => {
     const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
     setVisible(false);
+    //@ts-ignore
     onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   /**
@@ -108,6 +110,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     const res: any = await ledgerModal.show({ ...props, formContext: 'edit' });
     if (res.index === 0) return;
     setVisible(false);
+    //@ts-ignore
     onPress({ index: 1, data: formRef?.current?.getFormData() ?? {} });
   };
   /**
@@ -154,7 +157,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     setLoading(true);
     res = await _onEamLedgerCu({ ...dataAfter, assetuid: assetData.assetuid });
     setLoading(false);
-    if (res?.statusCode == HttpCode.SUCCESS) {
+    if (res?.statusCode === HttpCode.SUCCESS) {
       emitter.emit('onRenewLedfer');
       setVisible(false);
       props.onPress && props.onPress({ index: 1, data: dataAfter });
@@ -216,6 +219,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const feachFixedData = async (): Promise<any> => {
     return new Promise(async (resolve) => {
       let res: any = await _onPercentage();
+      // if (res?.statusCode !== HttpCode.SUCCESS) return;
       const dataList = res?.dataList?.[0] ?? {};
       Object.keys(dataList).forEach((key) => {
         if (['location_desc', 'location'].includes(key)) {
@@ -233,7 +237,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       let columns: any[] = [];
       let initData: any = {};
       try {
-        if (res?.statusCode != HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
+        if (res?.statusCode !== HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
         columns = [...columnLayout(dataList), ...(attributeLayout(res?.data ?? []) ?? [])];
         // setColumn(columns);
       } finally {
