@@ -586,7 +586,7 @@ const TRTable = (props: PropsType) => {
   }, []);
   const { run } = useThrottleFn(
     () => {
-      props?.form?.validateFields([props.id]);
+      props?.form?.validateFields();
     },
     { wait: 500 },
   );
