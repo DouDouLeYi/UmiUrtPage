@@ -1,0 +1,74 @@
+import React, { useEffect } from 'react';
+import { useReactive } from 'ahooks';
+import { URL_REQUEST_ENUM } from '@/pages/helper';
+import { getSecondaryInformation } from '@/services/monitoring';
+import MessageList from '@/components/List/MessageList';
+import { WIDGET_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
+import { HttpCode } from '#/utils/contacts';
+import PropTypes from 'prop-types';
+import { connect } from 'dva';
+import _ from 'lodash';
+import styles from './style.less';
+
+function PropertyMessageTwo(props) {
+  const { firstEquipment, equipmentData, tabType } = props;
+  const state = useReactive({
+    dataList: [],
+    loading: false,
+    errorMsg: '',
+  });
+
+  const request = async (obj) => {
+    state.loading = true;
+    const { assetNum, assetType } = obj;
+    const response = await getSecondaryInformation(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+      assetNum,
+      dataPositionEnum: 'SECONDARY_PAGE',
+      systemType: assetType,
+    });
+
+    if (response && response.statusCode === HttpCode.SUCCESS) {
+      const { modelInfo = [], assetInfo = [] } = response.data;
+      const _arr = _.reduce(
+        modelInfo,
+        (arr, { name, key }) => {
+          arr.push({ name, val: assetInfo[key] });
+          return arr;
+        },
+        [],
+      );
+      state.dataList = _arr;
+    } else {
+      state.errorMsg = response?.message || '';
+    }
+    state.loading = false;
+  };
+
+  useEffect(() => {
+    if (tabType === WIDGET_ENUM.WIDGET_PROP_MESG) {
+      request(Object.keys(equipmentData)?.length ? equipmentData : firstEquipment);
+    }
+  }, [equipmentData, tabType]);
+
+  return (
+    <div className={styles.propertyMessageTwoWrap}>
+      <MessageList
+        data={state.dataList}
+        isLoading={state.loading}
+        errorMsg={state.errorMsg}
+        leftWidth={70}
+        rightWidth={30}
+      />
+    </div>
+  );
+}
+
+PropertyMessageTwo.propTypes = {
+  equipmentData: PropTypes.object,
+  tabType: PropTypes.string,
+  firstEquipment: PropTypes.object,
+};
+
+export default connect(({ PhotovoltaicTVMqtt }) => ({
+  firstEquipment: PhotovoltaicTVMqtt.firstEquipment, //首页设备选中的数据
+}))(PropertyMessageTwo);

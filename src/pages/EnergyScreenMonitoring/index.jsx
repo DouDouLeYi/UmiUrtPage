@@ -3,7 +3,6 @@ import styles from './index.less';
 import _ from 'lodash';
 import Side from './Side';
 import message from '#/components/Message';
-import EnergyScreen from '@/pages/EnergyEquipment';
 import Marquee from '@/components/Marquee';
 import AlertModal from '@/components/AlertModal';
 import TControlMainBasePage from '@/base/TControlMainBasePage';
@@ -55,7 +54,7 @@ class ScreenMonitoring extends TControlMainBasePage {
     this.state.alertDeptObj = [];
     this.state.alertObj = new window.Map();
     this.state.alertLoading = true;
-    this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MAP_VIEW; //默认是大屏展示
+    this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW; //默认是大屏展示
   }
 
   componentWillUnmount() {
@@ -252,9 +251,6 @@ class ScreenMonitoring extends TControlMainBasePage {
       deptNum,
     } = this.state;
     //判断展示大屏
-    if (optionPageType === ENUM_OPERATE_CODE.OPERATE_MAP_VIEW) {
-      return <EnergyScreen handleOptionPageType={this.handleOptionPageType} />;
-    }
     if (spinLoading) {
       return this._onLoadingRender(false, true);
     }

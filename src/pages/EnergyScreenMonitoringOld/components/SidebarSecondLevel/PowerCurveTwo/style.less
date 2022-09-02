@@ -1,0 +1,119 @@
+.PowerCurve {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  .spinStyle {
+    position: absolute !important;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, 0);
+  }
+  &_chartBox {
+    display: flex;
+    width: 80%;
+    height: 60%;
+    margin: 0 auto;
+    .chart_wrap {
+      flex: 1;
+    }
+    .right_title {
+      width: 10%;
+      height: 100%;
+      > div {
+        float: right;
+        width: 80px;
+        margin-bottom: 30px;
+        cursor: pointer;
+      }
+      .greyColor {
+        div {
+          opacity: 0.5;
+        }
+      }
+      .title_wrap {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        color: #abacad;
+        font-size: 14px;
+        span {
+          display: block;
+          width: 7px;
+          height: 7px;
+          margin-right: 4px;
+          border-radius: 50%;
+        }
+        font {
+          zoom: 0.7;
+        }
+      }
+      .num_wrap {
+        color: white;
+        font-weight: 500;
+        font-size: 20px;
+      }
+    }
+  }
+  &_cut {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    margin-top: 5%;
+    .cut_wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 5%;
+      height: auto;
+      .cutStyle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #18a0fb;
+        font-weight: 800;
+        font-size: 25px;
+        :global {
+          .anticon[tabindex] {
+            cursor: default !important;
+          }
+        }
+      }
+      .disable {
+        // pointer-events: none;
+        cursor: not-allowed;
+        opacity: 0.2;
+      }
+    }
+    .carousel_wrap {
+      width: 90%;
+      height: auto;
+      .item_wrap {
+        width: 100%;
+        height: 75px;
+        .zzStyle {
+          opacity: 0.5;
+        }
+        .curve_wrap {
+          width: 95%;
+          height: 100%;
+          overflow: hidden;
+          background: linear-gradient(
+            180deg,
+            rgba(253, 255, 255, 0.06) 0%,
+            rgba(253, 255, 255, 0.06) 65%,
+            rgba(253, 133, 56, 0.5) 100%
+          );
+          border-radius: 6px;
+          canvas {
+            &:hover {
+              cursor: pointer;
+            }
+          }
+        }
+      }
+    }
+  }
+}
