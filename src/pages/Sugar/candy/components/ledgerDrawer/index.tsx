@@ -91,13 +91,13 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   }, []);
   const onClose = async () => {
     setVisible(false);
-    onPress({ index: isRevise });
+    onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   const onCancelEditing = async () => {
     const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
     setVisible(false);
-    onPress({ index: isRevise });
+    onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   /**
    * @description: 编辑台账
@@ -108,7 +108,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     const res: any = await ledgerModal.show({ ...props, formContext: 'edit' });
     if (res.index === 0) return;
     setVisible(false);
-    onPress({ index: 1 });
+    onPress({ index: 1, data: formRef?.current?.getFormData() ?? {} });
   };
   /**
    * @description: 保存台账
@@ -157,7 +157,7 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     if (res?.statusCode == HttpCode.SUCCESS) {
       emitter.emit('onRenewLedfer');
       setVisible(false);
-      props.onPress && props.onPress({ index: 1 });
+      props.onPress && props.onPress({ index: 1, data: dataAfter });
     } else {
       message.error(res?.message ?? '系统错误');
     }

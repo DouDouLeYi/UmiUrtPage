@@ -145,13 +145,15 @@ const TRButton = (props) => {
    */
   const onLedgerDrawer = async (result) => {
     const data = form.getFieldsValue()[modalId][field.name] ?? {};
+    const locations = form.getFieldsValue()[modalId]?.map((v) => v.location);
     const res: any = await LedgerDrawer.show({
       ...data,
       isLedger: true,
       formContext: result?.formContext ?? 'preview',
     });
     if (res.index === 0) return;
-    emitter.emit('serachParts', result?.emitId ?? '', '', false);
+    locations[field.name] = res?.data?.location?.pop() ?? '';
+    emitter.emit('serachParts', result?.emitId ?? '', '', false, locations);
   };
   let value: any = undefined;
   switch (otherAttribute?.valueType) {

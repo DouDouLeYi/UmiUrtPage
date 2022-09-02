@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
@@ -26,7 +26,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import TRInput from './components/TRInput';
 import TButton from './components/TRButton';
 import classnames from 'classnames';
-import { useDebounceFn } from 'ahooks';
+import { useThrottleFn } from 'ahooks';
 
 interface ITRTableProps {
   pens: any[] | string;
@@ -128,12 +128,17 @@ const TRTable = (props: PropsType) => {
       currentPage: params?.page ?? pagination?.currentPage ?? 1,
       size: params?.size ?? pagination?.size ?? 10,
       keyWord: params?.keyWord ?? pagination?.keyWord ?? '',
+      locationCodes: _.isEmpty(params.locations)
+        ? response?.otherParams?.locationCodes
+        : params.locations,
     });
     setIsLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       const data = (res?.data ?? []).map((v) => {
         return {
           ...v,
+          location_desc: v.location_desc,
+          location: v.location,
           percentage: `${v.percentage}%`,
         };
       });
@@ -155,10 +160,10 @@ const TRTable = (props: PropsType) => {
   const onPaginationChange = (page, pageSize) => {
     onPartsinformation({ page, size: pageSize });
   };
-  const onSerachParts = (emitId, value, isSearch = true) => {
+  const onSerachParts = (emitId, value, isSearch = true, locations = []) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      if (isSearch) return onPartsinformation({ page: 1, size: 10, keyWord: value });
-      onPartsinformation({});
+      if (isSearch) return onPartsinformation({ page: 1, size: 10, keyWord: value, locations });
+      onPartsinformation({ locations });
     }
   };
 
@@ -567,7 +572,24 @@ const TRTable = (props: PropsType) => {
     }
     return optionList;
   }
+  const baseRef = useRef(null);
 
+  useEffect(() => {
+    // @ts-ignore
+    const artTableWrapper = baseRef?.current?.domHelper?.artTableWrapper ?? null;
+    if (artTableWrapper) {
+      artTableWrapper.addEventListener('scroll', run);
+    }
+    return () => {
+      artTableWrapper.removeEventListener('scroll', run);
+    };
+  }, []);
+  const { run } = useThrottleFn(
+    () => {
+      props?.form?.validateFields([props.id]);
+    },
+    { wait: 500 },
+  );
   return (
     <>
       {visibility ? (
@@ -586,6 +608,7 @@ const TRTable = (props: PropsType) => {
               return (
                 <section>
                   <AntdBaseTable
+                    ref={baseRef}
                     className={classnames(
                       styles.table_list,
                       styles[props?.otherAttribute?.tableHeaderStyls ?? null],

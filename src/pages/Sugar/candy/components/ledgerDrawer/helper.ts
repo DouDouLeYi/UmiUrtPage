@@ -647,6 +647,16 @@ export const subLayout = (subParams, isHavePermission = false) => {
         },
         {
           type: 'text',
+          name: '所属资产结构',
+          label: '所属资产结构',
+          code: 'location',
+          id: 'location',
+          otherAttribute: {
+            hidden: true,
+          },
+        },
+        {
+          type: 'text',
           name: '生产厂家',
           label: '生产厂家',
           code: 'manufacturer',

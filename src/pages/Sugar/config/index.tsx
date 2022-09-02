@@ -386,6 +386,19 @@ export class UserConfig {
     if (pen?.isLedger && (pen?.data?.assetnum || pen?.data?.subDevice?.length)) {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
+      const oldData = { ...pen.data };
+      res?.data?.parts_information?.forEach((p, i) => {
+        if (p?.location) {
+          oldData.subDevice[i].locationCode = p?.location;
+          oldData.subDevice[i].locationName = p?.location;
+        }
+      });
+      this.topology?.setValue({
+        id: pen.id,
+        data: {
+          ...oldData,
+        },
+      });
       clearCacheData();
       const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
       const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(

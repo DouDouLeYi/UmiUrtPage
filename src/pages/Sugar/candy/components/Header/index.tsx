@@ -231,8 +231,12 @@ export default function Header(props: IHeaderProps) {
     const pens = config?.topology?.data()?.pens ?? [];
     const newPens = pens.reduce((pre: any, acc: any) => {
       if (acc?.activeTab) {
-        if (acc?.data?.isUpdate === '1' || acc?.data?.subDevice.some((o) => o.isUpdate === '1')) {
-          return [...pre, acc.data];
+        if (acc?.data?.isUpdate === '1' || acc?.data?.subDevice?.some((o) => o.isUpdate === '1')) {
+          const aData = { ...acc.data };
+          if (aData.isLedger) {
+            aData.isLedger = '1';
+          }
+          return [...pre, aData];
         }
       }
       return pre;

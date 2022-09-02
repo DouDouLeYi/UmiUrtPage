@@ -310,16 +310,18 @@ export default function (props: PropsWithChildren<PanelProps>) {
     let isRepeat = false;
     const isFinish = dragUnitPens.every((v) => {
       if (v?.isUnit && v?.activeTab) {
-        if (!v?.data.locationName) {
+        if (!v?.data?.locationName) {
           return false;
         }
         if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
-        return v?.data?.subDevice?.every((o) => {
-          if (!o?.locationName) {
-            return false;
-          }
-          return true;
-        });
+        if (v?.data?.subDevice?.length) {
+          return v?.data?.subDevice?.every((o) => {
+            if (!o?.locationName) {
+              return false;
+            }
+            return true;
+          });
+        }
       }
       return true;
     });
