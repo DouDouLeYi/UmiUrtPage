@@ -222,6 +222,23 @@ export class UserConfig {
               onProcessDeleteData(pens);
             }
           }
+          if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
+            const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
+              if (acc?.data?.pid) {
+                pre.push(acc.data.pid);
+              }
+              return pre;
+            }, []);
+            const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+            if (isFater) {
+              res = await tAlert.show(
+                '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+              );
+              if (res.index === 0) {
+                return false;
+              }
+            }
+          }
           if (res.index === 0) {
             this.ledgerPen = {};
             return false;
