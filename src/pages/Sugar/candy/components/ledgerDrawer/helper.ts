@@ -625,7 +625,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'description',
           id: 'description',
           otherAttribute: {},
-          width: 130,
+          width: 120,
         },
         {
           type: 'text',
@@ -634,7 +634,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'udbelong_desc',
           id: 'udbelong_desc',
           otherAttribute: {},
-          width: 150,
+          width: 120,
         },
         {
           type: 'text',
@@ -643,7 +643,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'location_desc',
           id: 'location_desc',
           otherAttribute: {},
-          width: 130,
+          width: 120,
         },
         {
           type: 'text',
@@ -652,7 +652,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'manufacturer',
           id: 'manufacturer',
           otherAttribute: {},
-          width: 130,
+          width: 120,
         },
         {
           type: 'text',
@@ -661,7 +661,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'unittype',
           id: 'unittype',
           otherAttribute: {},
-          width: 130,
+          width: 90,
         },
         {
           type: 'text',
@@ -670,7 +670,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'status_desc',
           id: 'status_desc',
           otherAttribute: {},
-          width: 130,
+          width: 50,
         },
         {
           type: 'text',
@@ -679,7 +679,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           code: 'percentage',
           id: 'percentage',
           otherAttribute: {},
-          width: 130,
+          width: 50,
         },
         {
           type: 'buttons',
@@ -687,7 +687,7 @@ export const subLayout = (subParams, isHavePermission = false) => {
           label: '操作',
           code: 'action',
           id: 'action',
-          width: 130,
+          width: 90,
           otherAttribute: {
             buttons: [
               {
