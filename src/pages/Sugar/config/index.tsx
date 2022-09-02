@@ -121,6 +121,7 @@ export class UserConfig {
   public cache: any = {};
   public bounding: any = {};
   public boundData: any = {};
+  public isSave: boolean = false;
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
   public onControlChange = (event) => {};
@@ -223,19 +224,43 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
-            const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
-              if (acc?.data?.pid) {
-                pre.push(acc.data.pid);
+            if (!this.isSave) {
+              const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
+                if (acc?.data?.pid) {
+                  pre.push(acc.data.pid);
+                }
+                return pre;
+              }, []);
+              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+              if (isFater) {
+                res = await tAlert.show(
+                  '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+                );
+                if (res.index === 0) {
+                  return false;
+                }
               }
-              return pre;
-            }, []);
-            const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
-            if (isFater) {
-              res = await tAlert.show(
-                '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
-              );
-              if (res.index === 0) {
-                return false;
+              let islocationCode = false;
+              this.topology?.data()?.pens?.forEach((v: any) => {
+                if (v?.data?.locationCode) {
+                  islocationCode = true;
+                }
+                v?.data?.subDevice?.forEach((o) => {
+                  if (o?.locationCode) {
+                    islocationCode = true;
+                  }
+                });
+              });
+              if (islocationCode) {
+                res = await tAlert.show('将删除设备台账及设备位置');
+                if (res.index === 0) {
+                  return false;
+                }
+              } else {
+                res = await tAlert.show('是否确认删除？');
+                if (res.index === 0) {
+                  return false;
+                }
               }
             }
           }
@@ -302,6 +327,7 @@ export class UserConfig {
     this.currentScale = 1;
     this.isImport = false;
     this.topologyData = {};
+    this.isSave = false;
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
