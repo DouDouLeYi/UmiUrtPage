@@ -677,6 +677,7 @@ const TRTable = (props: PropsType) => {
                       onChange={onPaginationChange}
                       style={{
                         textAlign: 'right',
+                        marginTop: '10px',
                       }}
                     />
                   ) : null}

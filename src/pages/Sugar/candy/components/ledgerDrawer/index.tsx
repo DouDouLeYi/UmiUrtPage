@@ -181,14 +181,8 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       const res = await feachFixedData();
       const params = {
         deptNum: [config?.globalStaticData?.deptNum],
-        locationCodes: _.filter(
-          [props?.locationCode ?? '', ...props.subDevice.map((v) => v?.locationCode ?? '')],
-          (o) => o,
-        ),
-        thirdclass: _.filter(
-          [props?.deviceType ?? '', ...props.subDevice.map((v) => v?.deviceType ?? '')],
-          (o) => o,
-        ),
+        locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+        thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
       };
       setColumn(
         parentChildLayout(res.columns, params, {
