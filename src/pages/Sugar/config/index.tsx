@@ -223,48 +223,49 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
-            if (!this.isOtherSave) {
-              if (!this.isSave) {
-                this.isSave = true;
-                const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
-                  if (acc?.data?.pid) {
-                    pre.push(acc.data.pid);
-                  }
-                  return pre;
-                }, []);
-                const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
-                if (isFater) {
-                  res = await tAlert.show(
-                    '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
-                  );
-                  if (res.index === 0) {
-                    return false;
-                  }
+            if (!this.isOtherSave && !this.isSave) {
+              this.isSave = true;
+              const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
+                if (acc?.data?.pid) {
+                  pre.push(acc.data.pid);
                 }
-                let islocationCode = false;
-                this.topology?.data()?.pens?.forEach((v: any) => {
-                  if (v?.data?.locationCode) {
+                return pre;
+              }, []);
+              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+              if (isFater) {
+                res = await tAlert.show(
+                  '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+                );
+                if (res.index === 0) {
+                  this.isSave = false;
+                  return false;
+                }
+              }
+              let islocationCode = false;
+              this.topology?.data()?.pens?.forEach((v: any) => {
+                if (v?.data?.locationCode) {
+                  islocationCode = true;
+                }
+                v?.data?.subDevice?.forEach((o) => {
+                  if (o?.locationCode) {
                     islocationCode = true;
                   }
-                  v?.data?.subDevice?.forEach((o) => {
-                    if (o?.locationCode) {
-                      islocationCode = true;
-                    }
-                  });
                 });
-                if (islocationCode) {
-                  res = await tAlert.show('将删除设备台账及设备位置');
-                  if (res.index === 0) {
-                    return false;
-                  }
-                } else {
-                  res = await tAlert.show('是否确认删除？');
-                  if (res.index === 0) {
-                    return false;
-                  }
+              });
+              if (islocationCode) {
+                res = await tAlert.show('将删除设备台账及设备位置');
+                if (res.index === 0) {
+                  this.isSave = false;
+                  return false;
                 }
-                unitRes = { index: 0 };
+              } else {
+                res = await tAlert.show('是否确认删除？');
+                if (res.index === 0) {
+                  this.isSave = false;
+                  return false;
+                }
               }
+              unitRes = { index: 0 };
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
