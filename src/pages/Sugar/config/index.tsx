@@ -189,6 +189,7 @@ export class UserConfig {
           }
           const cIds: string[] = pens.map((n) => n?.id ?? '').filter((v) => v);
           let res = { index: 1 };
+          let unitRes = { index: 0 };
           if (cIds.includes('main-select')) {
             res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
           }
@@ -260,6 +261,8 @@ export class UserConfig {
                   return false;
                 }
               }
+              unitRes = { index: 1 };
+              // this.isSave = false;
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
@@ -270,8 +273,10 @@ export class UserConfig {
           if (res.index === 0) {
             this.ledgerPen = {};
             this.isFater = true;
-            this.isSave = false;
             return false;
+          }
+          if (unitRes.index === 0) {
+            this.isSave = false;
           }
           return true;
         };
