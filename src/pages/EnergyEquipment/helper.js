@@ -296,8 +296,8 @@ export const TOTAL_OTHER_MESSAGE = {
 
 export const scrollTableConfig = [
   { label: '项目名称', id: 'deptName', width: 0.6 },
-  { label: '所在地', id: 'region' },
-  { label: '装机容量', id: 'capacity', toFixed: 2 },
+  { label: '所在地', id: 'wind_farm_location' },
+  { label: '装机容量', id: 'contract_capacity', toFixed: 2 },
   { label: '装机功率', id: 'power', toFixed: 2 },
   { label: '天气', id: 'weather' },
 ];

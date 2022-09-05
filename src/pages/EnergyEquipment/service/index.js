@@ -6,6 +6,14 @@ export async function energyStorageRequest(url, params) {
     method: 'POST',
     data: params,
   });
+  if (params.code === 'device_state' && res?.total) {
+    return {
+      message: '请求正常',
+      result: 'OK',
+      statusCode: HttpCode.SUCCESS,
+      data: res,
+    };
+  }
   if (params.code === 'station_information' && res?.statusCode === HttpCode.SUCCESS) {
     let list = [];
     let loadSideNum = 0,
@@ -27,7 +35,7 @@ export async function energyStorageRequest(url, params) {
       list.push({ ...m, type: m?.deptFlag === 'FH_STATION_CODE' });
     });
     total.power = loadSide.power + powerSide.power;
-    total.power = loadSide.capacity + powerSide.capacity;
+    total.capacity = loadSide.capacity + powerSide.capacity;
     return {
       message: '请求正常',
       result: 'OK',
