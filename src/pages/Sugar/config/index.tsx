@@ -248,6 +248,7 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
+            let isFater: any = false;
             const ledgerPen = _.find(pens, (e) => e?.isLedger);
             if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
               //@ts-ignore
@@ -262,16 +263,32 @@ export class UserConfig {
                 }
                 return pre;
               }, []);
-              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+              isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid)) ?? false;
               if (isFater) {
+                this.isOtherSave = true;
                 res = await tAlert.show(
                   '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
                 );
               }
             }
-            if (_.isEmpty(this.ledgerPen) && !this.isFater && !this.isOtherSave) {
+            if (_.isEmpty(this.ledgerPen) && !this.isFater && !this.isOtherSave && !isFater) {
               this.isOtherSave = true;
-              res = await tAlert.show('是否确认删除？');
+              let islocationCode = false;
+              pens?.forEach((v: any) => {
+                if (v?.data?.locationCode) {
+                  islocationCode = true;
+                }
+                v?.data?.subDevice?.forEach((o) => {
+                  if (o?.locationCode) {
+                    islocationCode = true;
+                  }
+                });
+              });
+              if (islocationCode) {
+                res = await tAlert.show('将删除设备台账及设备位置');
+              } else {
+                res = await tAlert.show('是否确认删除？');
+              }
             }
             if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
               onProcessDeleteData(pens);
@@ -282,11 +299,6 @@ export class UserConfig {
             this.isFater = true;
             this.isOtherSave = false;
             return false;
-          }
-          if (res.index === 1) {
-            setTimeout(() => {
-              this.isOtherSave = false;
-            }, 500);
           }
           if (unitRes.index === 1) {
             this.isSave = false;
