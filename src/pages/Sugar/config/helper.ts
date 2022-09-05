@@ -157,31 +157,31 @@ export const onAssociatedLedger = async (pens) => {
         ] ?? {};
       if (findCirlePen) {
         otherPens = _.filter(otherPens, (n) => n?.id !== findCirlePen?.id);
-        if (!findCirlePen?.data?.isLedger && findCirlePen?.data?.subDevice?.length) {
-          const result = await queryListAssetPercentageByDeptNum({
-            deptNum: [config?.globalStaticData?.deptNum],
-            locationCodes: _.filter(
-              [...findCirlePen.data.subDevice.map((v) => v?.locationCode ?? '')],
-              (o) => o,
-            ),
-            thirdclass: _.filter(
-              [...findCirlePen.data.subDevice.map((v) => v?.deviceType ?? '')],
-              (o) => o,
-            ),
-            currentPage: 1,
-            size: 50,
-          });
-          if (result?.statusCode === HttpCode.SUCCESS) {
-            const percentage = result.data?.reduce((sum, acc) => {
-              return sum + acc?.percentage ?? 0;
-            }, 0);
-            findCirlePen.data.value = Math.floor(percentage / (result?.data?.length ?? 1)) ?? 0; // 设置进度
-            deepPens.push(findCirlePen);
-          }
-        } else {
-          findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
-          deepPens.push(findCirlePen);
-        }
+        // if (!findCirlePen?.data?.isLedger && findCirlePen?.data?.subDevice?.length) {
+        // const result = await queryListAssetPercentageByDeptNum({
+        //   deptNum: [config?.globalStaticData?.deptNum],
+        //   locationCodes: _.filter(
+        //     [...findCirlePen.data.subDevice.map((v) => v?.locationCode ?? '')],
+        //     (o) => o,
+        //   ),
+        //   thirdclass: _.filter(
+        //     [...findCirlePen.data.subDevice.map((v) => v?.deviceType ?? '')],
+        //     (o) => o,
+        //   ),
+        //   currentPage: 1,
+        //   size: 50,
+        // });
+        // if (result?.statusCode === HttpCode.SUCCESS) {
+        //   const percentage = result.data?.reduce((sum, acc) => {
+        //     return sum + acc?.percentage ?? 0;
+        //   }, 0);
+        //   findCirlePen.data.value = Math.floor(percentage / (result?.data?.length ?? 1)) ?? 0; // 设置进度
+        //   deepPens.push(findCirlePen);
+        // }
+        // } else {
+        findCirlePen.data.value = dataItem?.percentage ?? 0; // 设置进度
+        deepPens.push(findCirlePen);
+        // }
       }
       // 找关联的文本 组件
       let textPens = _.filter(otherPens, (v) => v?.data?.relId === pen?.data?.rid); // 找到相连台账的文本框

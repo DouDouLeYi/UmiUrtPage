@@ -178,21 +178,21 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     if (_.isEmpty(deviceType)) {
       return;
     }
-    const params = {
-      currentPage: 1,
-      deptNum: [config.globalStaticData.deptNum],
-      keyWord: '',
-      thirdclass: [deviceType],
-      size: 9999,
-    };
-    setLoading(true);
-    const res: any = await queryListAssetPercentageByDeptNum(params);
-    setLoading(false);
-    if (res?.statusCode === HttpCode.SUCCESS) {
-      setSelectData(res?.data ?? []);
-    } else {
-      setSelectData([]);
-    }
+    // const params = {
+    //   currentPage: 1,
+    //   deptNum: [config.globalStaticData.deptNum],
+    //   keyWord: '',
+    //   thirdclass: [deviceType],
+    //   size: 9999,
+    // };
+    // setLoading(true);
+    // const res: any = await queryListAssetPercentageByDeptNum(params);
+    // setLoading(false);
+    // if (res?.statusCode === HttpCode.SUCCESS) {
+    //   setSelectData(res?.data ?? []);
+    // } else {
+    setSelectData([]);
+    // }
   };
   const getGlobalData = () => {
     setSelectData(config.tianrunObj[response.dicUrl] || []);

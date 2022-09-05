@@ -218,10 +218,10 @@ export class UserConfig {
                 return false;
               }
             }
-            res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
-            if (res.index === 1) {
-              onProcessDeleteData(pens);
-            }
+            // res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+            // if (res.index === 1) {
+            // onProcessDeleteData(pens);
+            // }
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
             if (!this.isSave) {
