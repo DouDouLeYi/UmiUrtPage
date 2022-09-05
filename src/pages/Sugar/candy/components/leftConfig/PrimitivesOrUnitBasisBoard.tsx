@@ -111,7 +111,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       formData.append('id', fileTempData?.memberObj?.id);
     }
     const res = await memberAddOrUpdate(formData);
-    config.isSave = true;
+    config.isOtherSave = true;
     pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
       emitter.emit('CancelNewFolder');
@@ -123,7 +123,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       config.topology?.render();
       message.success('保存成功');
       setTimeout(() => {
-        config.isSave = false;
+        config.isOtherSave = false;
       }, 500);
     } else {
       message.error(res?.message ?? '保存失败');
@@ -172,7 +172,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   const deleteFolder = async (delIds, parentId, memberId) => {
     const res = parentId ? await delMemberByIds({ delIds }) : await delFolderByIds({ delIds });
     if (res?.statusCode === HttpCode.SUCCESS) {
-      config.isSave = true;
+      config.isOtherSave = true;
       message.success('删除成功');
       if (memberId === fileTempData?.memberObj?.id) {
         config.topology?.delete(config.topology?.store?.data?.pens || [], true);
@@ -180,7 +180,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
         saveFileTempData(undefined);
         emitter.emit('TRQuitStuitState');
         setTimeout(() => {
-          config.isSave = false;
+          config.isOtherSave = false;
         }, 500);
       }
       if (parentId) {
@@ -224,11 +224,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
       return message.info(`此${MEMBER_TITLE?.[props.operationType] ?? '组件'}正在编辑状态！`);
     }
-    config.isSave = true;
+    config.isOtherSave = true;
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     // config.topology?.clear();
     setTimeout(() => {
-      config.isSave = false;
+      config.isOtherSave = false;
     }, 500);
     setTimeout(() => {
       if (type === 'edit') {

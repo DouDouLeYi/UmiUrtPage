@@ -122,6 +122,7 @@ export class UserConfig {
   public bounding: any = {};
   public boundData: any = {};
   public isSave: boolean = false;
+  public isOtherSave: boolean = false;
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
   public onControlChange = (event) => {};
@@ -189,7 +190,7 @@ export class UserConfig {
           }
           const cIds: string[] = pens.map((n) => n?.id ?? '').filter((v) => v);
           let res = { index: 1 };
-          let unitRes = { index: 0 };
+          let unitRes = { index: 1 };
           if (cIds.includes('main-select')) {
             res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
           }
@@ -222,47 +223,48 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
-            if (!this.isSave) {
-              this.isSave = true;
-              const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
-                if (acc?.data?.pid) {
-                  pre.push(acc.data.pid);
+            if (!this.isOtherSave) {
+              if (!this.isSave) {
+                this.isSave = true;
+                const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
+                  if (acc?.data?.pid) {
+                    pre.push(acc.data.pid);
+                  }
+                  return pre;
+                }, []);
+                const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+                if (isFater) {
+                  res = await tAlert.show(
+                    '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+                  );
+                  if (res.index === 0) {
+                    return false;
+                  }
                 }
-                return pre;
-              }, []);
-              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
-              if (isFater) {
-                res = await tAlert.show(
-                  '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
-                );
-                if (res.index === 0) {
-                  return false;
-                }
-              }
-              let islocationCode = false;
-              this.topology?.data()?.pens?.forEach((v: any) => {
-                if (v?.data?.locationCode) {
-                  islocationCode = true;
-                }
-                v?.data?.subDevice?.forEach((o) => {
-                  if (o?.locationCode) {
+                let islocationCode = false;
+                this.topology?.data()?.pens?.forEach((v: any) => {
+                  if (v?.data?.locationCode) {
                     islocationCode = true;
                   }
+                  v?.data?.subDevice?.forEach((o) => {
+                    if (o?.locationCode) {
+                      islocationCode = true;
+                    }
+                  });
                 });
-              });
-              if (islocationCode) {
-                res = await tAlert.show('将删除设备台账及设备位置');
-                if (res.index === 0) {
-                  return false;
+                if (islocationCode) {
+                  res = await tAlert.show('将删除设备台账及设备位置');
+                  if (res.index === 0) {
+                    return false;
+                  }
+                } else {
+                  res = await tAlert.show('是否确认删除？');
+                  if (res.index === 0) {
+                    return false;
+                  }
                 }
-              } else {
-                res = await tAlert.show('是否确认删除？');
-                if (res.index === 0) {
-                  return false;
-                }
+                unitRes = { index: 0 };
               }
-              unitRes = { index: 1 };
-              // this.isSave = false;
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
@@ -275,7 +277,7 @@ export class UserConfig {
             this.isFater = true;
             return false;
           }
-          if (unitRes.index === 0) {
+          if (unitRes.index === 1) {
             this.isSave = false;
           }
           return true;
@@ -337,6 +339,7 @@ export class UserConfig {
     this.currentScale = 1;
     this.isImport = false;
     this.isSave = false;
+    this.isOtherSave = false;
     this.topologyData = {};
   }
   onRegisterTopology = () => {
