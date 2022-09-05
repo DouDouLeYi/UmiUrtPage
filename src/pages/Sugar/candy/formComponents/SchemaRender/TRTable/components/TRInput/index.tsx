@@ -78,6 +78,8 @@ const TRInput = (props) => {
     const value = e.target.value;
     onChange?.(value);
     if (!_.isEmpty(otherAttribute?.setFixedFields)) {
+      const isUpdate = props.form.getFieldsValue()[modalId]?.isUpdate ?? undefined;
+      if (isUpdate === '1') return;
       props.form.setFields(
         otherAttribute?.setFixedFields?.reduce((pre, acc) => {
           return [

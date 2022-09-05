@@ -143,6 +143,7 @@ export class UserConfig {
     listDataInfoLine: [], // 设备点位信息
   };
   private ledgerPen: TrPen = {};
+  private isFater: boolean = true;
   setTianrunObj(obj: any = {}) {
     this.tianrunObj = { ...this.tianrunObj, ...deepClone(obj) };
   }
@@ -202,6 +203,10 @@ export class UserConfig {
           if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
             //@ts-ignore
             this.ledgerPen = ledgerPen;
+            res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+          }
+          if (this.isFater) {
+            this.isFater = false;
             const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
               if (acc?.data?.pid) {
                 pre.push(acc.data.pid);
@@ -213,15 +218,7 @@ export class UserConfig {
               res = await tAlert.show(
                 '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
               );
-              if (res.index === 0) {
-                this.ledgerPen = {};
-                return false;
-              }
             }
-            // res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
-            // if (res.index === 1) {
-            // onProcessDeleteData(pens);
-            // }
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
             if (!this.isSave) {
@@ -266,7 +263,13 @@ export class UserConfig {
           }
           if (res.index === 0) {
             this.ledgerPen = {};
+            this.isFater = true;
             return false;
+          }
+          if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
+            if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
+              onProcessDeleteData(pens);
+            }
           }
           return true;
         };

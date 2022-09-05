@@ -231,10 +231,12 @@ export default function Header(props: IHeaderProps) {
     const pens = config?.topology?.data()?.pens ?? [];
     const newPens = pens.reduce((pre: any, acc: any) => {
       if (acc?.activeTab) {
-        if (acc?.data?.isUpdate === '1' || acc?.data?.subDevice?.some((o) => o.isUpdate === '1')) {
+        if (acc?.data?.isUpdate || acc?.data?.subDevice?.some((o) => o.isUpdate)) {
           const aData = { ...acc.data };
           if (aData.isLedger) {
             aData.isLedger = '1';
+          } else {
+            aData.isLedger = '0';
           }
           return [...pre, aData];
         }
@@ -343,13 +345,13 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          {/* <a
+          <a
             style={{ color: '#000000' }}
             className={classnames(styles.header_left_text)}
             onClick={onSynchronize}
           >
             同步设备/位置
-          </a> */}
+          </a>
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
               style={{ color: '#000000' }}

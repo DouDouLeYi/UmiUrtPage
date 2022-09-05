@@ -180,35 +180,35 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
 
   const feachData = async () => {
     await _onListCategories();
-    // if (props?.isLedger && props?.subDevice?.length) {
-    //   const res = await feachFixedData();
-    //   const params = {
-    //     deptNum: [config?.globalStaticData?.deptNum],
-    //     locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
-    //     thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
-    //   };
-    //   setColumn(
-    //     parentChildLayout(res.columns, params, {
-    //       formContext: 'edit',
-    //       assetnum: props.assetnum,
-    //     }),
-    //   );
-    //   setInitialValue(res.initData);
-    // }
-    // if (props?.isLedger && !props?.subDevice?.length) {
-    setShowEdit(true);
-    const res = await feachFixedData();
-    setColumn(res?.columns ?? []);
-    setInitialValue(res.initData);
-    // }
-    // if (!props?.isLedger && props?.subDevice?.length) {
-    //   const params = {
-    //     deptNum: [config?.globalStaticData?.deptNum],
-    //     locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
-    //     thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
-    //   };
-    //   setColumn(subLayout(params, isEdit));
-    // }
+    if (props?.isLedger && props?.subDevice?.length) {
+      const res = await feachFixedData();
+      const params = {
+        deptNum: [config?.globalStaticData?.deptNum],
+        locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+        thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
+      };
+      setColumn(
+        parentChildLayout(res.columns, params, {
+          formContext: 'edit',
+          assetnum: props.assetnum,
+        }),
+      );
+      setInitialValue(res.initData);
+    }
+    if (props?.isLedger && !props?.subDevice?.length) {
+      setShowEdit(true);
+      const res = await feachFixedData();
+      setColumn(res?.columns ?? []);
+      setInitialValue(res.initData);
+    }
+    if (!props?.isLedger && props?.subDevice?.length) {
+      const params = {
+        deptNum: [config?.globalStaticData?.deptNum],
+        locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+        thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
+      };
+      setColumn(subLayout(params, isEdit));
+    }
   };
 
   /**

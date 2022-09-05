@@ -161,11 +161,16 @@ const drapunitTabs = (pens: any[] = []) => {
               {
                 name: '设备名称',
                 code: 'deviceName',
-                // type: 'text',
-                type: 'input',
+                type: 'trInput',
                 label: '设备名称',
                 otherAttribute: {
                   rules: [{ required: true, message: '请输入设备名称' }],
+                  setFixedFields: [
+                    {
+                      id: 'isUpdate',
+                      value: '0',
+                    },
+                  ],
                 },
                 id: 'deviceName',
                 width: 100,
