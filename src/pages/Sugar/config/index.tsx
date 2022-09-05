@@ -261,15 +261,17 @@ export class UserConfig {
               }
             }
           }
-          if (res.index === 0) {
-            this.ledgerPen = {};
-            this.isFater = true;
-            return false;
-          }
+          console.log(this.ledgerPen, 'this.ledgerPen');
+          console.log(this.isFater, 'this.isFater');
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
             if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
               onProcessDeleteData(pens);
             }
+          }
+          if (res.index === 0) {
+            this.ledgerPen = {};
+            this.isFater = true;
+            return false;
           }
           return true;
         };

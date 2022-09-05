@@ -19,6 +19,7 @@ import moment from 'moment';
 import { config } from '@/pages/Sugar/helper';
 import { _updateCircleData } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import pLoading from '#/components/PLoading';
+import { Debounce } from '#/utils/utils';
 /**
  * 设备台账缓存信息
  */
@@ -231,7 +232,7 @@ export const onSavePens = async () => {
  * @description: 删除接线图
  * @return {*}
  */
-export const onProcessDeleteData = async (pens) => {
+export const onProcessDeleteData = Debounce(async (pens) => {
   pLoading.show('请求中...');
   let locationCode = [];
   pens?.forEach((acc) => {
@@ -259,4 +260,4 @@ export const onProcessDeleteData = async (pens) => {
   if (res?.statusCode === HttpCode.SUCCESS) {
     await onSavePens();
   }
-};
+}, 500);
