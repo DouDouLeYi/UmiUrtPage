@@ -30,7 +30,7 @@ import {
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
-import { onLedgerText, onSavePens } from '@/pages/Sugar/config/helper';
+import { onLedgerText, onSavePens, onProcessDeleteData } from '@/pages/Sugar/config/helper';
 import pLoading from '#/components/PLoading';
 // import { HttpCode } from '#/utils/contacts';
 
@@ -121,6 +121,7 @@ export class UserConfig {
   public cache: any = {};
   public bounding: any = {};
   public boundData: any = {};
+  public isSave: boolean = false;
   public rightForceUpdate = () => {};
   public onForceUpdate = () => {};
   public onControlChange = (event) => {};
@@ -201,7 +202,67 @@ export class UserConfig {
           if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
             //@ts-ignore
             this.ledgerPen = ledgerPen;
-            res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+            const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
+              if (acc?.data?.pid) {
+                pre.push(acc.data.pid);
+              }
+              return pre;
+            }, []);
+            const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+            if (isFater) {
+              res = await tAlert.show(
+                '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+              );
+              if (res.index === 0) {
+                this.ledgerPen = {};
+                return false;
+              }
+            }
+            // res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+            // if (res.index === 1) {
+            // onProcessDeleteData(pens);
+            // }
+          }
+          if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
+            if (!this.isSave) {
+              const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
+                if (acc?.data?.pid) {
+                  pre.push(acc.data.pid);
+                }
+                return pre;
+              }, []);
+              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+              if (isFater) {
+                res = await tAlert.show(
+                  '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+                );
+                if (res.index === 0) {
+                  return false;
+                }
+              }
+              let islocationCode = false;
+              this.topology?.data()?.pens?.forEach((v: any) => {
+                if (v?.data?.locationCode) {
+                  islocationCode = true;
+                }
+                v?.data?.subDevice?.forEach((o) => {
+                  if (o?.locationCode) {
+                    islocationCode = true;
+                  }
+                });
+              });
+              if (islocationCode) {
+                res = await tAlert.show('将删除设备台账及设备位置');
+                if (res.index === 0) {
+                  return false;
+                }
+              } else {
+                res = await tAlert.show('是否确认删除？');
+                if (res.index === 0) {
+                  return false;
+                }
+              }
+            }
           }
           if (res.index === 0) {
             this.ledgerPen = {};
@@ -266,6 +327,7 @@ export class UserConfig {
     this.currentScale = 1;
     this.isImport = false;
     this.topologyData = {};
+    this.isSave = false;
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
@@ -347,9 +409,22 @@ export class UserConfig {
   onLedger = async (data) => {
     const pen = data.pen;
     //@ts-ignore
-    if (pen?.isLedger && pen?.data?.assetnum) {
+    if (pen?.isLedger && (pen?.data?.assetnum || pen?.data?.subDevice?.length)) {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
+      const oldData = { ...pen.data };
+      res?.data?.parts_information?.forEach((p, i) => {
+        if (p?.location) {
+          oldData.subDevice[i].locationCode = p?.location;
+          oldData.subDevice[i].locationName = p?.location;
+        }
+      });
+      this.topology?.setValue({
+        id: pen.id,
+        data: {
+          ...oldData,
+        },
+      });
       clearCacheData();
       const findAssetPen = this.topology?.findOne(pen.data.did) ?? {}; // 关联的台账组件的进度条组件
       const findTekstkesto = (this.topology?.store?.data?.pens ?? []).find(
@@ -658,7 +733,6 @@ export class UserConfig {
       if (this.context === 'preview') {
         array = array.filter((v: any) => v.id !== 'teabag');
       }
-      console.log(array, 'array');
       // @ts-ignore
       this.topology?.open({
         ...deepClone(
@@ -699,11 +773,11 @@ export class UserConfig {
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
     });
-    // Object.keys(topologyData).forEach((key) => {
-    //   if (['x', 'y'].includes(key)) {
-    //     topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
-    //   }
-    // });
+    Object.keys(topologyData).forEach((key) => {
+      if (['x', 'y'].includes(key)) {
+        topologyData[key] = isNaN(topologyData[key]) ? 0 : topologyData[key];
+      }
+    });
     // @ts-ignore
     return deepClone({
       ..._.omit(topologyData, ['pens']),

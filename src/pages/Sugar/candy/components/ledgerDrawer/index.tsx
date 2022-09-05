@@ -26,11 +26,14 @@ import {
   onDynamicParameters,
   onfixedData,
   menuList,
+  parentChildLayout,
+  subLayout,
 } from './helper';
 import tAlert from '#/components/Alert';
 import { config } from '@/pages/Sugar/helper';
 import _ from 'lodash';
 import { getDvaApp } from 'umi';
+import emitter from '#/utils/events.js';
 
 interface LedgerProps {
   onOk?: Function;
@@ -38,9 +41,14 @@ interface LedgerProps {
   staticParams: Record<string, any>;
   assetnum: string;
   formContext: 'edit' | 'preview';
+  subDevice: any;
+  locationCode: any;
+  deviceType: any;
+  isLedger: any;
 }
 interface LedgerModalProps {
   onPress: Function;
+  __key__?: string;
 }
 
 const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
@@ -53,6 +61,8 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
   const [assetData, setAssetData] = useState<any>({});
   const [column, setColumn] = useState<any[]>([]);
   const formRef = useRef();
+  const [showEdit, setShowEdit] = useState(false);
+  const [isRevise, setIsRevise] = useState(0);
 
   const buttonPermissions = (
     getDvaApp()?._store?.getState()?.global?.configure?.buttonPermissions ?? []
@@ -64,18 +74,32 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     ),
   );
   useEffect(() => {
+    emitter.addListener('onRenewLedfer', onRenewLedfer);
+    return () => {
+      emitter.removeListener('onRenewLedfer', onRenewLedfer);
+    };
+  }, []);
+  const onRenewLedfer = (key) => {
+    setIsRevise(1);
+    if (key === props.__key__) {
+      feachData();
+    }
+  };
+  useEffect(() => {
     setVisible(true);
     feachData();
   }, []);
   const onClose = async () => {
     setVisible(false);
-    onPress({ index: 0 });
+    //@ts-ignore
+    onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   const onCancelEditing = async () => {
     const res: any = await tAlert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
     setVisible(false);
-    onPress({ index: 0 });
+    //@ts-ignore
+    onPress({ index: isRevise, data: formRef?.current?.getFormData() ?? {} });
   };
   /**
    * @description: 编辑台账
@@ -86,8 +110,13 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     const res: any = await ledgerModal.show({ ...props, formContext: 'edit' });
     if (res.index === 0) return;
     setVisible(false);
-    onPress({ index: 1 });
+    //@ts-ignore
+    onPress({ index: 1, data: formRef?.current?.getFormData() ?? {} });
   };
+  /**
+   * @description: 保存台账
+   * @return {*}
+   */
   const onSave = async () => {
     // @ts-ignore
     const { validate, getFormData } = formRef.current;
@@ -128,9 +157,10 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
     setLoading(true);
     res = await _onEamLedgerCu({ ...dataAfter, assetuid: assetData.assetuid });
     setLoading(false);
-    if (res?.statusCode == HttpCode.SUCCESS) {
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      emitter.emit('onRenewLedfer');
       setVisible(false);
-      props.onPress && props.onPress({ index: 1 });
+      props.onPress && props.onPress({ index: 1, data: dataAfter });
     } else {
       message.error(res?.message ?? '系统错误');
     }
@@ -147,42 +177,79 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
       return resolve(res);
     });
   };
-  const feachData = async () => {
-    setLoading(true);
-    await _onListCategories();
-    let res: any = await _onPercentage();
-    if (res?.statusCode != HttpCode.SUCCESS) {
-      setLoading(false);
-      return message.error(res?.message ?? '请求失败');
-    }
-    const dataList = res?.dataList?.[0] ?? {};
-    Object.keys(dataList).forEach((key) => {
-      if (['location_desc', 'location'].includes(key)) {
-        dataList[key] = _.isArray(dataList[key])
-          ? dataList[key].join('')
-            ? dataList[key]
-            : []
-          : dataList[key]
-          ? [dataList[key]]
-          : [];
-      }
-    });
-    setAssetData(dataList);
-    res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
-    try {
-      if (res?.statusCode != HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
-      const columns: any[] = [
-        ...columnLayout(dataList),
-        ...(attributeLayout(res?.data ?? []) ?? []),
-      ];
 
-      setColumn(columns);
-    } finally {
-      setLoading(false);
-      const fixedData = onfixedData(dataList); //  固定值
-      const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []); // 动态值
-      setInitialValue({ ...fixedData, ...(dynamicData ?? {}) }); // 处理初始值
-    }
+  const feachData = async () => {
+    await _onListCategories();
+    // if (props?.isLedger && props?.subDevice?.length) {
+    //   const res = await feachFixedData();
+    //   const params = {
+    //     deptNum: [config?.globalStaticData?.deptNum],
+    //     locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+    //     thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
+    //   };
+    //   setColumn(
+    //     parentChildLayout(res.columns, params, {
+    //       formContext: 'edit',
+    //       assetnum: props.assetnum,
+    //     }),
+    //   );
+    //   setInitialValue(res.initData);
+    // }
+    // if (props?.isLedger && !props?.subDevice?.length) {
+    setShowEdit(true);
+    const res = await feachFixedData();
+    setColumn(res?.columns ?? []);
+    setInitialValue(res.initData);
+    // }
+    // if (!props?.isLedger && props?.subDevice?.length) {
+    //   const params = {
+    //     deptNum: [config?.globalStaticData?.deptNum],
+    //     locationCodes: _.filter([...props.subDevice.map((v) => v?.locationCode ?? '')], (o) => o),
+    //     thirdclass: _.filter([...props.subDevice.map((v) => v?.deviceType ?? '')], (o) => o),
+    //   };
+    //   setColumn(subLayout(params, isEdit));
+    // }
+  };
+
+  /**
+   * @description: 请求父级设备
+   * @param {*} Promise
+   * @return {*}
+   */
+  const feachFixedData = async (): Promise<any> => {
+    return new Promise(async (resolve) => {
+      let res: any = await _onPercentage();
+      // if (res?.statusCode !== HttpCode.SUCCESS) return;
+      const dataList = res?.dataList?.[0] ?? {};
+      Object.keys(dataList).forEach((key) => {
+        if (['location_desc', 'location'].includes(key)) {
+          dataList[key] = _.isArray(dataList[key])
+            ? dataList[key].join('')
+              ? dataList[key]
+              : []
+            : dataList[key]
+            ? [dataList[key]]
+            : [];
+        }
+      });
+      setAssetData(dataList);
+      res = await _onclassAttribute({ classNum: dataList.thirdclass, id: dataList.id });
+      let columns: any[] = [];
+      let initData: any = {};
+      try {
+        if (res?.statusCode !== HttpCode.SUCCESS) return message.error(res?.message ?? '请求失败');
+        columns = [...columnLayout(dataList), ...(attributeLayout(res?.data ?? []) ?? [])];
+        // setColumn(columns);
+      } finally {
+        const fixedData = onfixedData(dataList); //  固定值
+        const dynamicData = onDynamicParameters(dataList?.data ?? {}, res?.data ?? []); // 动态值
+        initData = { ...fixedData, ...(dynamicData ?? {}) };
+      }
+      return resolve({
+        columns,
+        initData,
+      });
+    });
   };
   const _onPercentage = async () => {
     return new Promise(async (resolve) => {
@@ -251,9 +318,11 @@ const LedgerDrawer: React.FC<LedgerProps & LedgerModalProps> = (
           ) : (
             <>
               <Button onClick={onClose}>返回</Button>
-              <Button type="primary" onClick={onEdit} className={isEdit ? 'ds_disabled' : ''}>
-                编辑
-              </Button>
+              {showEdit ? (
+                <Button type="primary" onClick={onEdit} className={isEdit ? 'ds_disabled' : ''}>
+                  编辑
+                </Button>
+              ) : null}
             </>
           )}
         </div>
@@ -266,14 +335,13 @@ class LedgerModal {
   __key__ = '';
   show = (params) => {
     return new Promise((resolve) => {
-      if (this.__key__ !== '') {
-        return;
-      }
+      this.__key__ = params?.__key__ ?? String(Date.now());
       TRNotification.add({
         key: this.__key__,
         content: (
           <LedgerDrawer
             {...params}
+            __key__={this.__key__}
             onPress={(reslt) => {
               TRNotification.remove(this.__key__);
               this.__key__ = '';

@@ -1,4 +1,5 @@
 import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
+import { config } from '@/pages/Sugar/helper';
 
 // 处理拖拽单元
 export default (pens = []) => {
@@ -32,7 +33,7 @@ export default (pens = []) => {
       IOT_asocio: [],
     },
     staticParams: {
-      modalWidth: '1000px',
+      modalWidth: '1200px',
       emitId: 'drap-unit-18746',
       // isFooter: false,
       callBackOk: true,
@@ -40,287 +41,387 @@ export default (pens = []) => {
     otherParams: {
       title: '编辑“Svg”组件',
       isTitleNode: true,
-      errorMessage: '请完善IOT关联信息!',
+      // errorMessage: '请完善IOT关联信息!',
     },
   };
 };
-const drapunitTabs = (pens: any[] = []) => [
-  {
-    tab: '设备信息',
-    key: 'DEVICE_INFORMATION',
-    formComponent: {
-      columns: [
-        {
-          type: 'table',
-          id: 'device_information',
-          label: '',
-          span: 24,
-          operation: 'partition',
-          hideAction: true,
-          response: {
-            dicTopology: 'drapUnit',
-            otherParams: {
-              memberType: 'PRIMITIVES',
-            },
-            staticParams: {
-              handleFunction: 'drapUnitList',
-              compileList: [
-                {
-                  label: 'locationCode', // 位置编码
-                  value: 'locationCode',
-                },
-                {
-                  label: 'isLedger', // 是建立台账
-                  value: 'isLedger',
-                  defaultValue: false,
-                },
-                {
-                  label: 'deviceName',
-                  value: 'deviceName',
-                },
-                {
-                  label: 'deviceType',
-                  value: 'deviceType',
-                },
-                {
-                  label: 'rid',
-                  value: 'rid',
-                },
-                {
-                  label: 'deviceType_desc',
-                  value: 'deviceType',
-                  type: 'onAssetList',
-                },
-                {
-                  label: 'description',
-                  value: 'description',
-                  defaultValue: '关联设备',
-                },
-                {
-                  label: 'assetnum',
-                  value: 'assetnum',
-                },
-              ],
-            },
-          },
-          otherAttribute: {
-            emitId: 'drap-unit-18746',
-            globalHide: true,
-            reviseSpan: true, // span特殊处理
-            TRCanvas_highlight: true, // 画笔高亮
-          },
-          otherTableAttribute: {
-            hideOperationCol: true,
+const getLocationCodes = (arr) => {
+  const locationCodes: any = [];
+  arr?.forEach((pen) => {
+    if (pen?.data?.locationCode) {
+      locationCodes.push(pen?.data?.locationCode);
+    }
+    if (pen?.data?.subDevice?.length) {
+      pen?.data?.subDevice?.forEach((v) => {
+        if (v?.data?.locationCode) {
+          locationCodes.push(pen?.data?.locationCode);
+        }
+      });
+    }
+  });
+  return locationCodes;
+};
+const drapunitTabs = (pens: any[] = []) => {
+  const deepPens: any = config?.topology?.data()?.pens;
+
+  const acPens = config?.topology?.store?.active ?? [];
+  const acLocationCodes = getLocationCodes(acPens);
+  let locationCodes = getLocationCodes(deepPens);
+  locationCodes = locationCodes?.filter((v) => {
+    return !acLocationCodes.includes(v);
+  });
+  return [
+    {
+      tab: '设备信息',
+      key: 'DEVICE_INFORMATION',
+      formComponent: {
+        columns: [
+          {
+            type: 'table',
+            id: 'device_information',
+            label: '',
+            span: 24,
+            operation: 'partition',
             hideAction: true,
-            pens: pens.filter((pen) => !['文本框', 'line'].includes(pen.name)),
-          },
-          columns: [
-            {
-              type: 'text',
-              label: '位置编码',
-              id: 'locationCode',
-              name: '位置编码',
-              code: 'locationCode',
-              defaultValue: true,
-              otherAttribute: {},
-              width: 100,
-            },
-            {
-              type: 'text',
-              typeFake: 'switch',
-              formContext: 'preview',
-              label: '是否建立设备台账',
-              id: 'isLedger',
-              name: '是否建立设备台账',
-              code: 'isLedger',
-              defaultValue: true,
-              otherAttribute: {},
-              width: 100,
-            },
-            {
-              name: '设备名称',
-              code: 'deviceName',
-              type: 'text',
-              label: '设备名称',
-              otherAttribute: {},
-              id: 'deviceName',
-              width: 100,
-            },
-            {
-              type: 'text',
-              name: '设备分类',
-              label: '设备分类',
-              code: 'deviceType',
-              id: 'deviceType',
-              otherAttribute: {
-                hidden: true,
+            response: {
+              dicTopology: 'drapUnit',
+              otherParams: {
+                memberType: 'PRIMITIVES',
               },
-              width: 100,
-            },
-            {
-              type: 'text',
-              name: '设备分类',
-              label: '设备分类',
-              code: 'deviceType_desc',
-              id: 'deviceType_desc',
-              otherAttribute: {},
-              width: 100,
-            },
-            {
-              type: 'text',
-              name: '关联组件rid',
-              label: '关联组件rid',
-              code: 'relId',
-              id: 'relId',
-              otherAttribute: {
-                hidden: true,
-              },
-              width: 100,
-            },
-            {
-              type: 'text',
-              name: '关联组件rid',
-              label: '关联组件rid',
-              code: 'relId',
-              id: 'relId',
-              otherAttribute: {
-                hidden: true,
-              },
-              width: 100,
-            },
-            {
-              id: 'assetnum',
-              code: 'assetnum',
-              type: 'input',
-              name: '设备编号',
-              label: '设备编号',
-              otherAttribute: {
-                hidden: true,
+              staticParams: {
+                handleFunction: 'drapUnitList',
+                compileList: [
+                  {
+                    label: 'locationCode', // 位置编码
+                    value: 'locationCode',
+                  },
+                  {
+                    label: 'locationName', // 位置名称
+                    value: 'locationName',
+                    cValue: 'deviceName',
+                    type: 'otherDefault',
+                  },
+                  {
+                    label: 'isLedger', // 是建立台账
+                    value: 'isLedger',
+                    defaultValue: false,
+                  },
+                  {
+                    label: 'deviceName',
+                    value: 'deviceName',
+                  },
+                  {
+                    label: 'deviceType',
+                    value: 'deviceType',
+                  },
+                  {
+                    label: 'rid',
+                    value: 'rid',
+                  },
+                  {
+                    label: 'deviceType_desc',
+                    value: 'deviceType',
+                    type: 'onAssetList',
+                  },
+                  {
+                    label: 'description',
+                    value: 'description',
+                    defaultValue: '关联设备',
+                  },
+                  {
+                    label: 'assetnum',
+                    value: 'assetnum',
+                  },
+                  // {
+                  //   label: 'subDescription',
+                  //   value: 'subDescription',
+                  //   defaultValue: '关联子设备',
+                  // },
+                  {
+                    label: 'subDevice',
+                    value: 'subDevice',
+                    type: 'subDevice',
+                  },
+                ],
               },
             },
-            {
-              id: 'description',
-              code: 'description',
-              type: 'button',
-              name: '操作',
-              label: '操作',
-              otherAttribute: {
-                placeholder: '关联设备',
-                emitId: 'drap-unit-18746',
-                readOnly: true,
-                noColon: true,
-                bordered: false,
-                suffixObj: {
-                  icon: 'FormOutlined',
-                  styles: {
-                    color: '#1890ff',
+            otherAttribute: {
+              emitId: 'drap-unit-18746',
+              globalHide: true,
+              reviseSpan: true, // span特殊处理
+              TRCanvas_highlight: true, // 画笔高亮
+              tableHeaderStyls: 'device_information',
+            },
+            otherTableAttribute: {
+              hideOperationCol: true,
+              hideAction: true,
+              pens: pens.filter((pen) => !['文本框', 'line'].includes(pen.name)),
+            },
+            columns: [
+              {
+                name: '设备名称',
+                code: 'deviceName',
+                // type: 'text',
+                type: 'input',
+                label: '设备名称',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入设备名称' }],
+                },
+                id: 'deviceName',
+                width: 100,
+              },
+              {
+                type: 'text',
+                name: '设备分类',
+                label: '设备分类',
+                code: 'deviceType',
+                id: 'deviceType',
+                otherAttribute: {
+                  hidden: true,
+                },
+              },
+              {
+                type: 'text',
+                name: '设备分类',
+                label: '设备分类',
+                code: 'deviceType_desc',
+                id: 'deviceType_desc',
+                otherAttribute: {},
+                width: 120,
+              },
+              {
+                type: 'text',
+                typeFake: 'switch',
+                formContext: 'preview',
+                label: '是否建立设备台账',
+                id: 'isLedger',
+                name: '是否建立设备台账',
+                code: 'isLedger',
+                defaultValue: true,
+                otherAttribute: {},
+                width: 120,
+              },
+              {
+                // type: 'text',
+                type: 'trInput',
+                label: '位置编码',
+                id: 'locationCode',
+                name: '位置编码',
+                code: 'locationCode',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入位置编码' }],
+                  setFixedFields: [
+                    {
+                      id: 'isUpdate',
+                      value: '1',
+                    },
+                  ],
+                  otherRules: {
+                    turnOn: true,
+                    repeatList: locationCodes,
+                    errorMessage: '位置编码重复',
                   },
                 },
+                width: 100,
               },
-              otherParams: {
-                onClickType: 'selectLocation',
-                modalProps: {
-                  modal: selectLocation,
-                  emitId: 'drap-unit-18746',
-                  assignKeys: ['assetnum', 'description'],
+              {
+                type: 'trInput',
+                label: '位置名称',
+                name: '位置名称',
+                id: 'locationName',
+                code: 'locationName',
+                defaultValue: true,
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入位置名称' }],
                 },
-                rightButton: {
-                  showValue: true,
-                  formId: 'properties',
-                  text: '编辑',
+                width: 100,
+              },
+              {
+                type: 'text',
+                label: '是否修改',
+                name: '是否修改',
+                id: 'isUpdate',
+                code: 'isUpdate',
+                otherAttribute: {
+                  hidden: true,
                 },
               },
-              defaultValue: true,
-            },
-          ],
+              {
+                type: 'text',
+                name: '关联组件rid',
+                label: '关联组件rid',
+                code: 'relId',
+                id: 'relId',
+                otherAttribute: {
+                  hidden: true,
+                },
+              },
+              {
+                id: 'assetnum',
+                code: 'assetnum',
+                type: 'input',
+                name: '设备编号',
+                label: '设备编号',
+                otherAttribute: {
+                  hidden: true,
+                },
+              },
+              {
+                id: 'action',
+                code: 'action',
+                type: 'buttons',
+                name: '操作',
+                label: '操作',
+                width: 300,
+                otherAttribute: {
+                  buttons: [
+                    {
+                      label: '关联设备',
+                      key: 'description',
+                      otherAttribute: {
+                        type: 'dragUnit',
+                        id: 'description',
+                        styles: {
+                          color: '#262626',
+                        },
+                        checkStyle: {
+                          color: '#1890ff',
+                        },
+                        otherParams: {
+                          onClickType: 'selectLocation',
+                          modalProps: {
+                            modal: selectLocation,
+                            emitId: 'drap-unit-18746',
+                          },
+                        },
+                      },
+                    },
+                    {
+                      label: '关联子级设备',
+                      key: 'subDescription',
+                      otherAttribute: {
+                        type: 'dragUnit',
+                        id: 'subDevice',
+                        styles: {
+                          color: '#262626',
+                        },
+                        checkStyle: {
+                          color: '#1890ff',
+                        },
+                        valueType: 'subDevice',
+                        otherParams: {
+                          onClickType: 'assSubDevices',
+                          modalProps: {
+                            modal: assSubDevices(locationCodes),
+                            emitId: 'drap-unit-18746',
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                id: 'description',
+                code: 'description',
+                type: 'button',
+                name: '操作',
+                label: '操作',
+                otherAttribute: {
+                  hidden: true,
+                },
+              },
+            ],
+          },
+        ],
+        initialValue: {
+          device_information: [],
         },
-      ],
-      initialValue: {
-        device_information: [],
+        staticParams: {
+          modalWidth: '1200px',
+          emitId: 'drap-unit-18746',
+          callBackOk: true,
+        },
+        otherParams: {
+          title: '单元配置',
+        },
+        span: 24,
       },
-      staticParams: {
-        modalWidth: '1000px',
-        emitId: 'drap-unit-18746',
-        callBackOk: true,
-      },
-      otherParams: {
-        title: '单元配置',
-      },
-      span: 24,
     },
-  },
-  {
-    tab: 'IOT关联',
-    key: 'IOT_ASOCIO',
-    formComponent: {
-      columns: [
-        {
-          type: 'table',
-          id: 'IOT_asocio',
-          label: '',
-          span: 24,
-          operation: 'partition',
-          hideAction: true,
-          response: {
-            dicTopology: 'drapUnit',
-            otherParams: {
-              memberType: 'PRIMITIVES',
-            },
-            staticParams: {
-              handleFunction: 'drapUnitList',
-              compileList: [
-                {
-                  label: 'tagName',
-                  value: 'tagName',
-                },
-                {
-                  label: 'deviceId',
-                  value: 'deviceId',
-                },
-                {
-                  label: 'defaultValue',
-                  value: 'defaultValue',
-                  defaultValue: '1',
-                },
-              ],
-            },
-          },
-          otherAttribute: {
-            emitId: 'drap-unit-18746',
-            globalHide: true,
-            reviseSpan: true, // 特殊处理
-            TRCanvas_highlight: true, // 是否开启切换画笔
-            customRules: 'iot',
-          },
-          otherTableAttribute: {
-            hideOperationCol: true,
+    {
+      tab: 'IOT关联',
+      key: 'IOT_ASOCIO',
+      formComponent: {
+        columns: [
+          {
+            type: 'table',
+            id: 'IOT_asocio',
+            label: '',
+            span: 24,
+            operation: 'partition',
             hideAction: true,
-            pens: pens.filter((pen) => !['文本框', 'line'].includes(pen.name)),
-          },
-          columns: [
-            ...commonAttr(
-              { name: '设备', placeholder: '请选择设备' },
-              { name: '测点', placeholder: '请选择测点' },
-            ),
-            {
-              name: '默认值',
-              code: 'defaultValue',
-              type: 'input',
-              label: '默认值',
-              otherAttribute: {
-                rules: [{ required: true, message: '请输入默认值' }],
+            response: {
+              dicTopology: 'drapUnit',
+              otherParams: {
+                memberType: 'PRIMITIVES',
               },
-              id: 'defaultValue',
-              defaultValue: true,
+              staticParams: {
+                handleFunction: 'drapUnitList',
+                compileList: [
+                  {
+                    label: 'tagName',
+                    value: 'tagName',
+                  },
+                  {
+                    label: 'deviceId',
+                    value: 'deviceId',
+                  },
+                  {
+                    label: 'defaultValue',
+                    value: 'defaultValue',
+                    defaultValue: '1',
+                  },
+                ],
+              },
             },
-          ],
-        },
-      ],
-      span: 24,
+            otherAttribute: {
+              emitId: 'drap-unit-18746',
+              globalHide: true,
+              reviseSpan: true, // 特殊处理
+              TRCanvas_highlight: true, // 是否开启切换画笔
+              customRules: 'iot',
+            },
+            otherTableAttribute: {
+              hideOperationCol: true,
+              hideAction: true,
+              pens: pens.filter((pen) => !['文本框', 'line'].includes(pen.name)),
+            },
+            columns: [
+              ...commonAttr(
+                { name: '设备', placeholder: '请选择设备' },
+                { name: '测点', placeholder: '请选择测点' },
+              ),
+              {
+                name: '默认值',
+                code: 'defaultValue',
+                type: 'input',
+                label: '默认值',
+                otherAttribute: {
+                  rules: [{ required: true, message: '请输入默认值' }],
+                },
+                id: 'defaultValue',
+                defaultValue: true,
+              },
+            ],
+          },
+        ],
+        span: 24,
+      },
     },
-  },
-];
-
+  ];
+};
+// 关联设备
 export const selectLocation = {
   initialValue: {},
   staticParams: {
@@ -379,4 +480,262 @@ export const selectLocation = {
       defaultValue: true,
     },
   ],
+};
+
+// 关联子设备
+export const selectSubDevice = {
+  initialValue: {},
+  staticParams: {
+    modalWidth: '600px',
+    emitId: 'drap-unit-18746',
+    callBackOk: true,
+  },
+  otherParams: {
+    title: '选择关联子设备',
+    isTitleNode: true,
+  },
+  column: [
+    {
+      type: 'input',
+      label: '设备关联设备值',
+      id: 'subDescription',
+      span: 24,
+      otherAttribute: {
+        hidden: true,
+      },
+      defaultValue: true,
+    },
+    {
+      type: 'select',
+      label: '关联子设备',
+      id: 'subAssetnum',
+      span: 24,
+      otherAttribute: {
+        placeholder: '关联子设备',
+        rules: [{ required: false, message: '请选择关联子设备' }],
+        noColon: true,
+        emitId: 'drap-unit-18746',
+        showSearch: true,
+        overload: true, // 加载过度
+        disDesc: {
+          isArray: true,
+          disDescArray: [
+            {
+              id: 'subDescription',
+              label: 'description',
+            },
+            {
+              id: 'subAssetnum',
+              label: 'assetnum',
+            },
+          ],
+        },
+      },
+      optionsField: {
+        cLabel: 'description',
+        cValue: 'assetnum',
+      },
+      response: {
+        getGlobal: 'getAssetPercentageByDeptNum',
+      },
+      defaultValue: true,
+    },
+  ],
+};
+
+// 关联子设备
+const assSubDevices = (locationCodes) => {
+  return {
+    initialValue: {},
+    staticParams: {
+      modalWidth: '1200px',
+      emitId: 'drap-unit-18746',
+      callBackOk: true,
+    },
+    otherParams: {
+      title: '关联子设备',
+      isTitleNode: true,
+    },
+    column: [
+      {
+        type: 'input',
+        label: '设备名称',
+        id: 'deviceName',
+        span: 12,
+        otherAttribute: { reviseSpan: true },
+        disabled: true,
+      },
+      {
+        type: 'switch',
+        label: '是否建立设备台账',
+        id: 'isLedger',
+        span: 12,
+        otherAttribute: { reviseSpan: true, valuePropName: 'checked' },
+        disabled: true,
+      },
+      {
+        type: 'input',
+        label: '位置编码',
+        id: 'locationCode',
+        otherAttribute: { reviseSpan: true },
+        span: 12,
+        disabled: true,
+      },
+      {
+        type: 'input',
+        label: '设备分类',
+        id: 'deviceType_desc',
+        span: 12,
+        otherAttribute: { reviseSpan: true },
+        disabled: true,
+      },
+      {
+        type: 'table',
+        id: 'subDevice',
+        label: '',
+        span: 24,
+        operation: 'partition',
+        hideAction: true,
+        otherAttribute: {
+          emitId: 'drap-unit-18746',
+          globalHide: true,
+          tableHeaderStyls: 'subDevice',
+        },
+        otherTableAttribute: {
+          hideOperationCol: true,
+          hideAction: true,
+        },
+        columns: [
+          {
+            type: 'trInput',
+            label: '位置编码',
+            id: 'locationCode',
+            name: '位置编码',
+            code: 'locationCode',
+            defaultValue: true,
+            otherAttribute: {
+              rules: [{ required: true, message: '请输入位置编码' }],
+              setFixedFields: [
+                {
+                  id: 'isUpdate',
+                  value: '1',
+                },
+              ],
+              otherRules: {
+                turnOn: true,
+                repeatList: locationCodes,
+                errorMessage: '位置编码重复',
+              },
+            },
+            width: 120,
+            disabled: true,
+          },
+          {
+            type: 'text',
+            label: '是否修改',
+            name: '是否修改',
+            id: 'isUpdate',
+            code: 'isUpdate',
+            otherAttribute: {
+              hidden: true,
+            },
+          },
+          {
+            type: 'trInput',
+            label: '位置名称',
+            name: '位置名称',
+            id: 'locationName',
+            code: 'locationName',
+            defaultValue: true,
+            otherAttribute: {
+              rules: [{ required: true, message: '请输入位置名称' }],
+            },
+            width: 120,
+            disabled: true,
+          },
+          {
+            name: '设备名称',
+            code: 'deviceName',
+            type: 'text',
+            label: '设备名称',
+            otherAttribute: {},
+            id: 'deviceName',
+            width: 120,
+          },
+          {
+            type: 'text',
+            name: '设备分类',
+            label: '设备分类',
+            code: 'deviceType',
+            id: 'deviceType',
+            otherAttribute: {
+              hidden: true,
+            },
+          },
+          {
+            type: 'text',
+            name: '设备分类',
+            label: '设备分类',
+            code: 'deviceType_desc',
+            id: 'deviceType_desc',
+            otherAttribute: {},
+            width: 120,
+          },
+          {
+            type: 'text',
+            name: '子设备编号',
+            label: '子设备编号',
+            code: 'subAssetnum',
+            id: 'subAssetnum',
+            otherAttribute: {
+              hidden: true,
+            },
+            width: 120,
+          },
+          {
+            id: 'action',
+            code: 'action',
+            type: 'buttons',
+            name: '操作',
+            label: '操作',
+            otherAttribute: {
+              buttons: [
+                {
+                  label: '关联子设备',
+                  key: 'subDescription',
+                  otherAttribute: {
+                    type: 'dragUnit',
+                    id: 'subDescription',
+                    styles: {
+                      color: '#262626',
+                    },
+                    checkStyle: {
+                      color: '#1890ff',
+                    },
+                    otherParams: {
+                      onClickType: 'selectSubDevices',
+                      modalProps: {
+                        modal: selectSubDevice,
+                        emitId: 'drap-unit-18746',
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'subDescription',
+            code: 'subDescription',
+            type: 'text',
+            name: '子设备',
+            label: '子设备',
+            otherAttribute: {
+              hidden: true,
+            },
+          },
+        ],
+      },
+    ],
+  };
 };

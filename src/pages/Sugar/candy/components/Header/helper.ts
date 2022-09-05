@@ -150,7 +150,7 @@ export function operation(name: string, otherPrams?: any) {
       }
       break;
     case operationType.saveJson:
-      const dataJson = topologyData || {};
+      const dataJson = config.onCacheData() ?? {};
       return JSON.stringify(dataJson);
     case operationType.empty:
       canvasTopology?.clear();

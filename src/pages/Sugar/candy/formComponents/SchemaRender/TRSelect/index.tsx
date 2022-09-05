@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Select } from 'antd';
 import Message from '#/components/Message';
 import type { Iprops } from '../../helper';
-import { getSelectOptionsApi, getAssetByThirdclass } from '@/services/sugar';
+import {
+  getSelectOptionsApi,
+  getAssetByThirdclass,
+  queryListAssetPercentageByDeptNum,
+} from '@/services/sugar';
 import BaseComponent from '../BaseComponent';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
@@ -103,6 +107,9 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
         case 'getAssetByThirdclass':
           _onGetAssetByThirdclass();
           break;
+        case 'getAssetPercentageByDeptNum':
+          _onGetAssetPercentageByDeptNum();
+          break;
         case true:
           getGlobalData();
           break;
@@ -165,6 +172,27 @@ export const SelectComp: React.FC<TRSelectType> = (props) => {
     } else {
       setSelectData([]);
     }
+  };
+  const _onGetAssetPercentageByDeptNum = async () => {
+    const deviceType = props?.otherAttribute?.deviceType ?? '';
+    if (_.isEmpty(deviceType)) {
+      return;
+    }
+    // const params = {
+    //   currentPage: 1,
+    //   deptNum: [config.globalStaticData.deptNum],
+    //   keyWord: '',
+    //   thirdclass: [deviceType],
+    //   size: 9999,
+    // };
+    // setLoading(true);
+    // const res: any = await queryListAssetPercentageByDeptNum(params);
+    // setLoading(false);
+    // if (res?.statusCode === HttpCode.SUCCESS) {
+    //   setSelectData(res?.data ?? []);
+    // } else {
+    setSelectData([]);
+    // }
   };
   const getGlobalData = () => {
     setSelectData(config.tianrunObj[response.dicUrl] || []);

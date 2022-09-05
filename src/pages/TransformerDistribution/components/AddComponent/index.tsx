@@ -2,10 +2,14 @@ import TRNotification from '#/utils/notification';
 import { Modal, Form, Input, Button, Select, ConfigProvider } from 'antd';
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { ACTION_TITLE } from './helper';
+import { ACTION_TITLE, emptyJson } from './helper';
 import { history } from 'umi';
 import styles from './index.less';
 import zhCN from 'antd/es/locale/zh_CN';
+import { addOrUpdateDrawInfo } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts.js';
+import message from '#/components/Message/index';
+import pLoading from '#/components/PLoading';
 
 const layout = {
   labelCol: { span: 6 },
@@ -28,19 +32,31 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
   const handleData = async () => {
     const { id } = details;
     const values = await form.validateFields();
-    try {
-      setVisible(false);
-      onPress({ index: 0 });
-      history.push(`/candy/draw`, {
+    if (action === 'add') {
+      const params = {
+        add: true,
         deptNum: values.deptNum,
-        deptName: values.deptName,
         description: values.description,
-        isLoading: action === 'edit',
-        action,
-        id,
-        add,
-      });
-    } catch (error) {}
+        jsonText: JSON.stringify(emptyJson({ deptName: values.deptName })),
+      };
+      pLoading.show('请求中...');
+      const res = await addOrUpdateDrawInfo(params);
+      pLoading.dismiss();
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        return message.error('该场站已存在');
+      }
+    }
+    setVisible(false);
+    onPress({ index: 0 });
+    history.push(`/candy/draw`, {
+      deptNum: values.deptNum,
+      deptName: values.deptName,
+      description: values.description,
+      isLoading: 'edit',
+      action: 'edit',
+      id,
+      add: false,
+    });
   };
 
   const _onChange = (_value, options) => {
@@ -106,7 +122,7 @@ const AddComponent = ({ onPress, action, details, dataList, add = false }) => {
           </Form.Item>
           <Form.Item label="接线图" name="description" initialValue={details?.description || ''}>
             <Button key="back" onClick={handleData} type="primary">
-              {action === 'edit' ? '编辑接线图' : '新增接线图'}
+              {action === 'edit' ? '编辑制图' : '新增制图'}
             </Button>
           </Form.Item>
         </Form>

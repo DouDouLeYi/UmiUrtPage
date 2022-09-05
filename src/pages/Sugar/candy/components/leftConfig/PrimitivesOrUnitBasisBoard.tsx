@@ -111,6 +111,7 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       formData.append('id', fileTempData?.memberObj?.id);
     }
     const res = await memberAddOrUpdate(formData);
+    config.isSave = true;
     pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
       emitter.emit('CancelNewFolder');
@@ -119,9 +120,11 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
       saveFileTempData(undefined);
       emitter.emit('TRQuitStuitState');
       config.topology?.delete(config.topology?.store?.data?.pens || [], true);
-      // config.topology?.clear();
       config.topology?.render();
       message.success('保存成功');
+      setTimeout(() => {
+        config.isSave = false;
+      }, 500);
     } else {
       message.error(res?.message ?? '保存失败');
     }
@@ -169,12 +172,16 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   const deleteFolder = async (delIds, parentId, memberId) => {
     const res = parentId ? await delMemberByIds({ delIds }) : await delFolderByIds({ delIds });
     if (res?.statusCode === HttpCode.SUCCESS) {
+      config.isSave = true;
       message.success('删除成功');
       if (memberId === fileTempData?.memberObj?.id) {
         config.topology?.delete(config.topology?.store?.data?.pens || [], true);
         config.topology?.clear();
         saveFileTempData(undefined);
         emitter.emit('TRQuitStuitState');
+        setTimeout(() => {
+          config.isSave = false;
+        }, 500);
       }
       if (parentId) {
         onFetchMemberList(parentId, undefined);
@@ -217,8 +224,12 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
     if (config.topology?.hasView() && !_.isEmpty(fileTempData)) {
       return message.info(`此${MEMBER_TITLE?.[props.operationType] ?? '组件'}正在编辑状态！`);
     }
+    config.isSave = true;
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
     // config.topology?.clear();
+    setTimeout(() => {
+      config.isSave = false;
+    }, 500);
     setTimeout(() => {
       if (type === 'edit') {
         config.topology?.addPens(deepClone(JSON.parse(member.pens)));
@@ -358,31 +369,81 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                         className={styles.custom_tabPane_group_list_item}
                         id={`member-${member.id}`}
                       >
-                        <Popover
-                          placement="right"
-                          title={''}
-                          content={() => imageContent(member)}
-                          overlayClassName={styles.imagePopover}
-                          destroyTooltipOnHide={true}
-                          trigger="contextMenu"
-                          visible={visiblePopover?.[member.id] ?? false}
-                          onVisibleChange={() => handleVisibleChange(false, member.id)}
-                        >
-                          <div className={styles.custom_tabPane_group_list_item_container}>
-                            <div
-                              className={styles.custom_tabPane_group_list_item_container_img}
-                              {...(isEdit ? {} : dragEventResolve(member))}
-                            >
-                              <img
-                                draggable="false"
-                                className={styles.custom_tabPane_group_list_item_container_img_url}
-                                src={imageUrlPrefix(member.fileId)}
-                              />
+                        <Tooltip title={member.memberName}>
+                          <Popover
+                            placement="right"
+                            title={''}
+                            content={() => imageContent(member)}
+                            overlayClassName={styles.imagePopover}
+                            destroyTooltipOnHide={true}
+                            trigger="contextMenu"
+                            visible={visiblePopover?.[member.id] ?? false}
+                            onVisibleChange={() => handleVisibleChange(false, member.id)}
+                          >
+                            <div className={styles.custom_tabPane_group_list_item_container}>
+                              <div
+                                className={styles.custom_tabPane_group_list_item_container_img}
+                                {...(isEdit ? {} : dragEventResolve(member))}
+                              >
+                                <img
+                                  draggable="false"
+                                  className={
+                                    styles.custom_tabPane_group_list_item_container_img_url
+                                  }
+                                  src={imageUrlPrefix(member.fileId)}
+                                />
+                              </div>
                             </div>
-                          </div>
-                          <div className={styles.custom_tabPane_group_list_item_icons}>
-                            {isEdit ? (
-                              <>
+                            <div className={styles.custom_tabPane_group_list_item_icons}>
+                              {isEdit ? (
+                                <>
+                                  <Tooltip
+                                    title={`查看${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                                  >
+                                    <EyeOutlined
+                                      style={{
+                                        color: '#2F80ED',
+                                      }}
+                                      onClick={() => {
+                                        handleVisibleChange(true, member.id);
+                                      }}
+                                    />
+                                  </Tooltip>
+                                  <Tooltip
+                                    title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                                  >
+                                    <FormOutlined
+                                      style={{
+                                        paddingLeft: '5px',
+                                        color: '#2F80ED',
+                                      }}
+                                      onClick={() => {
+                                        onCreateOrUpdateMember(m.id, member, 'edit');
+                                      }}
+                                    />
+                                  </Tooltip>
+                                  <Tooltip
+                                    title={`删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
+                                  >
+                                    <Popconfirm
+                                      placement="rightTop"
+                                      title="确定删除吗？"
+                                      onConfirm={() => {
+                                        deleteFolder([member.id], m.id, member.id);
+                                      }}
+                                      onCancel={(e) => {
+                                        (e as any).stopPropagation();
+                                      }}
+                                      okText="确定"
+                                      cancelText="取消"
+                                    >
+                                      <DeleteOutlined
+                                        style={{ paddingLeft: '5px', color: '#2F80ED' }}
+                                      />
+                                    </Popconfirm>
+                                  </Tooltip>
+                                </>
+                              ) : (
                                 <Tooltip
                                   title={`查看${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
                                 >
@@ -395,59 +456,13 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
                                     }}
                                   />
                                 </Tooltip>
-                                <Tooltip
-                                  title={`修改${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
-                                >
-                                  <FormOutlined
-                                    style={{
-                                      paddingLeft: '5px',
-                                      color: '#2F80ED',
-                                    }}
-                                    onClick={() => {
-                                      onCreateOrUpdateMember(m.id, member, 'edit');
-                                    }}
-                                  />
-                                </Tooltip>
-                                <Tooltip
-                                  title={`删除${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
-                                >
-                                  <Popconfirm
-                                    placement="rightTop"
-                                    title="确定删除吗？"
-                                    onConfirm={() => {
-                                      deleteFolder([member.id], m.id, member.id);
-                                    }}
-                                    onCancel={(e) => {
-                                      (e as any).stopPropagation();
-                                    }}
-                                    okText="确定"
-                                    cancelText="取消"
-                                  >
-                                    <DeleteOutlined
-                                      style={{ paddingLeft: '5px', color: '#2F80ED' }}
-                                    />
-                                  </Popconfirm>
-                                </Tooltip>
-                              </>
-                            ) : (
-                              <Tooltip
-                                title={`查看${MEMBER_TITLE?.[props.operationType] ?? '组件'}`}
-                              >
-                                <EyeOutlined
-                                  style={{
-                                    color: '#2F80ED',
-                                  }}
-                                  onClick={() => {
-                                    handleVisibleChange(true, member.id);
-                                  }}
-                                />
-                              </Tooltip>
-                            )}
-                          </div>
-                          <div className={styles.custom_tabPane_group_list_item_memberName}>
-                            {member.memberName}
-                          </div>
-                        </Popover>
+                              )}
+                            </div>
+                            <div className={styles.custom_tabPane_group_list_item_memberName}>
+                              {member.memberName}
+                            </div>
+                          </Popover>
+                        </Tooltip>
                       </div>
                     );
                   })}

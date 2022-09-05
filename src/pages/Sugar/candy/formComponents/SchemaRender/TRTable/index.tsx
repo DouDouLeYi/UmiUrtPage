@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from 'react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
-import { Form, Input, Select } from 'antd';
+import { Form, Input, Select, Pagination } from 'antd';
 import type { FormListFieldData, FormListOperation } from 'antd/lib/form/FormList';
 import { s8 } from '@topology/core';
 import _ from 'lodash';
@@ -21,14 +21,19 @@ import { config, OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import { InputNumberComp as TRInputNumber } from '../TRInputNumber';
-
+import { queryListAssetPercentageByDeptNum } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts.js';
 import TRInput from './components/TRInput';
+import TButton from './components/TRButton';
+import classnames from 'classnames';
+import { useThrottleFn } from 'ahooks';
 
 interface ITRTableProps {
   pens: any[] | string;
   hideAction?: boolean; //是否隐藏操作，默认显示
   hideOperationCol?: boolean; //是否隐藏操作，默认显示
   copyProperties: string[]; //复制的属性
+  isPagination?: boolean; //是否分页，默认不显示
 }
 interface PropsType extends Iprops {
   rowKey: string;
@@ -43,7 +48,7 @@ interface RecordType {
   column: {
     type: string;
     code: string;
-    otherAttribute: object;
+    otherAttribute: any;
     name: string;
     options: any[];
   };
@@ -66,8 +71,12 @@ const TRTable = (props: PropsType) => {
       staticParams: {},
     },
   } = props;
-  const { hideAction = false, hideOperationCol = false, copyProperties = [] } =
-    otherTableAttribute || {};
+  const {
+    hideAction = false,
+    hideOperationCol = false,
+    copyProperties = [],
+    isPagination = false,
+  } = otherTableAttribute || {};
   const [count, setCount] = useState(1);
   const [visibility, setVisibility] = useState(true);
   const [pageProps, setPageProps] = useState<PropsType>(props);
@@ -75,6 +84,13 @@ const TRTable = (props: PropsType) => {
   const [spanProps] = useState<number>(props?.span || 24);
   const [tebleState, setTebleState] = useState({});
   const [customRules, setCustomRules] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [pagination, setPagination] = useState<any>({
+    currentPage: 1,
+    size: 10,
+    keyWord: '',
+    total: 0,
+  });
   const isView = formContext === 'preview';
   useEffect(() => {
     getSelectData();
@@ -93,10 +109,64 @@ const TRTable = (props: PropsType) => {
       case true:
         onGetPens();
         break;
+      case 'parts_information':
+        onPartsinformation({});
+        break;
       default:
         break;
     }
   };
+  /**
+   * @description: 部件信息
+   * @return {*}
+   */
+  const onPartsinformation = async (params: any) => {
+    setIsLoading(true);
+    const res = await queryListAssetPercentageByDeptNum({
+      ...(response?.otherParams ?? {}),
+      ...pagination,
+      currentPage: params?.page ?? pagination?.currentPage ?? 1,
+      size: params?.size ?? pagination?.size ?? 10,
+      keyWord: params?.keyWord ?? pagination?.keyWord ?? '',
+      locationCodes: _.isEmpty(params.locations)
+        ? response?.otherParams?.locationCodes
+        : params.locations,
+    });
+    setIsLoading(false);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const data = (res?.data ?? []).map((v) => {
+        return {
+          ...v,
+          location_desc: v.location_desc,
+          location: v.location,
+          percentage: `${v.percentage}%`,
+        };
+      });
+      setDataList(data);
+      setPagination({
+        ...pagination,
+        total: res?.total ?? 0,
+        currentPage: res?.current ?? 1,
+        size: res?.size ?? 10,
+        keyWord: params?.keyWord ?? pagination.keyWord,
+      });
+      const obj = {
+        [props.id]: data,
+      };
+      setTebleState(obj);
+    }
+  };
+
+  const onPaginationChange = (page, pageSize) => {
+    onPartsinformation({ page, size: pageSize });
+  };
+  const onSerachParts = (emitId, value, isSearch = true, locations = []) => {
+    if (props?.otherAttribute?.emitId === emitId) {
+      if (isSearch) return onPartsinformation({ page: 1, size: 10, keyWord: value, locations });
+      onPartsinformation({ locations });
+    }
+  };
+
   // 拖拽单元
   const _onDrapUnit = () => {
     let pens: any = [];
@@ -110,12 +180,14 @@ const TRTable = (props: PropsType) => {
   };
   // 选择父级组件
   const _onSelectParent = () => {
-    const pens = config.getTopology()?.data()?.pens || [];
-    const activePen = config.getTopology()?.store?.active || [];
+    const pens: any = config.getTopology()?.data()?.pens || [];
+    const activePen: any = config.getTopology()?.store?.active || [];
     const activePenIds = activePen.map((pen) => pen.id);
     const filterPens = pens.filter((pen) => {
       return !activePenIds.includes(pen.id);
     });
+    // console.log(activePen, 'activePen');
+    //&& pen?.data?.pid !== activePen?.data?.sid;
     let deepPens: AssemblyItemProps[] = [];
     if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
       //@ts-ignore
@@ -187,6 +259,37 @@ const TRTable = (props: PropsType) => {
                       ?.title ?? undefined,
                 },
               };
+            case 'otherDefault':
+              return {
+                ...s,
+                ...{
+                  [v.label]:
+                    pen?.data?.[v.value] ?? pen?.data?.[v.cValue] ?? v?.defaultValue ?? undefined,
+                },
+              };
+            case 'subDevice':
+              return {
+                ...s,
+                ...{
+                  [v.label]: pen?.data?.[v.value]?.reduce((pre, acc) => {
+                    const num = Number(acc.number);
+                    if (!isNaN(num) && num) {
+                      const numberArr = {
+                        ..._.omit(acc, 'number'),
+                        deviceType_desc:
+                          onAssetList(config?.tianrunObj?.assetList ?? [], acc?.deviceType ?? '')
+                            ?.title ?? '',
+                        locationName: acc?.locationName ?? acc?.deviceName ?? undefined,
+                      };
+                      for (let i = 0; i < num; i++) {
+                        pre.push(numberArr);
+                      }
+                      return pre;
+                    }
+                    return [...pre, acc];
+                  }, []),
+                },
+              };
             default:
               return {
                 ...s,
@@ -237,11 +340,14 @@ const TRTable = (props: PropsType) => {
   React.useEffect(() => {
     emitter.addListener('globalHide', callback);
     emitter.addListener('isTableRequired', linkageCallback);
+    emitter.addListener('serachParts', onSerachParts);
     return () => {
       emitter.removeListener('globalHide', callback);
       emitter.addListener('isTableRequired', linkageCallback);
+      emitter.addListener('serachParts', onSerachParts);
     };
   }, []);
+
   React.useEffect(() => {
     if (formContext === 'edit' && ['iot'].includes(props?.otherAttribute?.customRules)) {
       onCustomRules();
@@ -285,7 +391,9 @@ const TRTable = (props: PropsType) => {
         );
       case 'text':
         // @ts-ignore
-        return <TRText size="small" {...column} />;
+        return (
+          <TRText size="small" {...column} form={props.form} field={field} modalId={props.id} />
+        );
       case 'inputNumber':
         // @ts-ignore
         return <TRInputNumber size="small" {...column} />;
@@ -308,6 +416,20 @@ const TRTable = (props: PropsType) => {
         return (
           <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
         );
+      case 'buttons':
+        return column?.otherAttribute?.buttons.map((v, i) => {
+          return (
+            <TButton
+              {...v}
+              key={v.key}
+              form={props.form}
+              field={field}
+              modalId={props.id}
+              isFirst={i === 0}
+              isLast={column?.otherAttribute?.buttons?.length === i + 1}
+            />
+          );
+        });
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} />;
     }
@@ -364,6 +486,19 @@ const TRTable = (props: PropsType) => {
       );
     }
     if (!isFistItem && column.type && !isView) {
+      const rules = column?.otherAttribute?.rules ?? [];
+      if (column?.otherAttribute?.otherRules?.turnOn) {
+        if (rules?.length < 2) {
+          rules.push({
+            validator: (__, value, callback) => {
+              if (_.includes(column?.otherAttribute?.otherRules?.repeatList ?? [], value)) {
+                callback(column?.otherAttribute?.otherRules?.errorMessage ?? `位置编码重复`);
+              }
+              callback();
+            },
+          });
+        }
+      }
       return (
         <div className={styles.table_input}>
           {['iot'].includes(props?.otherAttribute?.customRules) ? (
@@ -375,7 +510,11 @@ const TRTable = (props: PropsType) => {
               {_renderComp(column, record.row.key, field)}
             </Form.Item>
           ) : (
-            <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
+            <Form.Item
+              name={[field.name, column.code]}
+              {..._.omit(_.cloneDeep(column.otherAttribute), ['rules'])}
+              rules={rules}
+            >
               {_renderComp(column, record.row.key, field)}
             </Form.Item>
           )}
@@ -384,6 +523,7 @@ const TRTable = (props: PropsType) => {
     }
     switch (column.type) {
       case 'treeSelect':
+      case 'buttons':
         return (
           <Form.Item name={[field.name, column.code]} {...column.otherAttribute}>
             {_renderComp(column, record.row.key, field)}
@@ -432,6 +572,24 @@ const TRTable = (props: PropsType) => {
     }
     return optionList;
   }
+  const baseRef = useRef(null);
+
+  useEffect(() => {
+    // @ts-ignore
+    const artTableWrapper = baseRef?.current?.domHelper?.artTableWrapper ?? null;
+    if (artTableWrapper) {
+      artTableWrapper.addEventListener('scroll', run);
+    }
+    return () => {
+      artTableWrapper.removeEventListener('scroll', run);
+    };
+  }, []);
+  const { run } = useThrottleFn(
+    () => {
+      props?.form?.validateFields();
+    },
+    { wait: 500 },
+  );
   return (
     <>
       {visibility ? (
@@ -450,13 +608,18 @@ const TRTable = (props: PropsType) => {
               return (
                 <section>
                   <AntdBaseTable
-                    className={styles.table_list}
+                    ref={baseRef}
+                    className={classnames(
+                      styles.table_list,
+                      styles[props?.otherAttribute?.tableHeaderStyls ?? null],
+                    )}
                     columns={columns}
                     dataSource={fields ?? []}
                     defaultColumnWidth={200}
                     pagination={false}
                     useVirtual={true}
-                    style={{ height: 200, overflow: 'auto' }}
+                    style={props?.otherAttribute?.styles ?? { height: 200, overflow: 'auto' }}
+                    isLoading={isLoading}
                     components={{
                       // @ts-ignore
                       Cell: (record: PropsWithChildren<RecordType>) => {
@@ -526,6 +689,21 @@ const TRTable = (props: PropsType) => {
                       </div>
                     </section>
                   )}
+                  {isPagination ? (
+                    <Pagination
+                      current={pagination.currentPage}
+                      defaultPageSize={pagination.size}
+                      total={pagination.total}
+                      showSizeChanger
+                      showQuickJumper
+                      size={'small'}
+                      onChange={onPaginationChange}
+                      style={{
+                        textAlign: 'right',
+                        marginTop: '10px',
+                      }}
+                    />
+                  ) : null}
                 </section>
               );
             }}

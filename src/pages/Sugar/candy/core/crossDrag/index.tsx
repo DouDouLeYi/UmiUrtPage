@@ -23,10 +23,10 @@ import {
 import { history } from 'umi';
 import message from '#/components/Message';
 import { HttpCode } from '#/utils/contacts';
-import pLoading from '#/components/PLoading';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { saveAssetNumsData, onAssociatedLedger } from '@/pages/Sugar/config/helper';
 import emitter from '#/utils/events';
 import { _onDragUnit, tekstkestoLayout, primitivesLayout } from '../config/index';
+import pLoading from '#/components/PLoading';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -591,6 +591,28 @@ const unitCallBack = async (props) => {
         };
       }
     }) ?? [];
+  // emitter.emit('onCancelModalRender');
+  // _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
+  let isRepeat = false;
+  const isFinish = dragUnitPens.every((v) => {
+    if (v?.isUnit && v?.activeTab) {
+      if (!v?.data?.locationName) {
+        return false;
+      }
+      if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
+      if (v?.data?.subDevice?.length) {
+        return v?.data?.subDevice?.every((o) => {
+          if (!o?.locationName) {
+            return false;
+          }
+          return true;
+        });
+      }
+    }
+    return true;
+  });
+  if (!isFinish) return message.error('请输入子设备位置编码！');
+  if (isRepeat) return message.error('子设备位置编码不能重复！');
   pLoading.show('请求中...');
   const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
   pLoading.dismiss();
@@ -602,6 +624,21 @@ const unitCallBack = async (props) => {
     message.error(res?.message ?? '请求错误');
   }
 };
+/**
+ * @description: 判断数组对象是否有相同值
+ * @param {*} arr
+ * @return {*}
+ */
+function isArrRepeat(arr) {
+  const _arr = arr.map((v) => v.locationCode);
+  let is_repeat = false;
+  _arr.map((item, index) => {
+    if (_arr.indexOf(item) != index) {
+      is_repeat = true;
+    }
+  });
+  return is_repeat;
+}
 async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
   const canvas = getCanvas();
   const movePens = deepClone(pens);
@@ -624,10 +661,10 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
     if (['DIAGRAM'].includes(config?.operationType)) {
       //@ts-ignore
       _o = _.omit(_o, ['attributeList', 'markerText', 'staticParams']);
-      if (_o?.isUnit) {
-        //@ts-ignore
-        _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
-      }
+      // if (_o?.isUnit) {
+      //@ts-ignore
+      // _o = { ..._o, data: _.omit(_o.data, ['subDevice']) };
+      // }
     }
     return {
       ..._o,
@@ -647,17 +684,12 @@ async function _onMovePens(pens: AssemblyItemProps[], x: number, y: number) {
  * @returns
  */
 const onLedgerText = async (pens) => {
-  // return { statusCode: HttpCode.SUCCESS, pens };
   return new Promise(async (resolve) => {
     let res: any = {};
     res = await saveAssetNumsData(pens);
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    // res = await newAddLedger(pens);
-    // if (res?.statusCode !== HttpCode.SUCCESS) {
-    //   return resolve(res);
-    // }
     // 赋值前把 进度条放进去（进度条data数据才完整）
     res = onAssociatedLedger(_onCircleItem(pens));
     config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备

@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { config } from '@/pages/Sugar/helper';
-import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
 import { s8 } from '@topology/core';
 
 const titleConf = {
@@ -346,12 +345,15 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
  * @returns
  */
 export const _onCircleItem = (dragUnitPens) => {
-  return dragUnitPens.reduce((pre, acc) => {
-    if (acc?.data?.isLedger && acc?.data?.assetnum) {
-      return [...pre, ...circleItem(acc)]; //circleItem(acc)
+  let newPens: any = [];
+  dragUnitPens?.forEach((pen) => {
+    if (pen?.data?.isLedger && pen?.data?.assetnum) {
+      newPens = _.concat(newPens, circleItem(pen));
+    } else {
+      newPens.push(pen);
     }
-    return [...pre, acc];
   }, []);
+  return newPens;
 };
 const circleItem = (pen: any) => {
   const penId = s8();
@@ -362,11 +364,11 @@ const circleItem = (pen: any) => {
       id: circleId,
       isLedger: true,
       x: pen.x + pen.width,
-      y: pen.y + pen.height / 2 - 15,
-      width: 30,
-      height: 30,
+      y: pen.y + pen.height / 4,
+      width: pen.width / 2,
+      height: pen.height / 2,
       data: {
-        ..._.omit(pen.data, ['isLedger', 'rid']),
+        ..._.omit(pen.data, ['rid', 'sid', 'pid']),
         value: 0,
         did: penId,
       },
@@ -390,12 +392,29 @@ const circleItem = (pen: any) => {
 export const _updateCircleData = (pens) => {
   const newPens = _.cloneDeep([...pens]);
   newPens.forEach((pen) => {
-    if (pen.name === 'processCircle' && pen?.data?.isLedger) {
+    if (pen.name === 'processCircle') {
       const findLedgerPen = pens.find((v) => v?.data?.did == pen?.data?.did);
       if (findLedgerPen) {
-        pen.data = _.omit(findLedgerPen?.data ?? {}, ['did', 'rid']);
+        pen.data = _.omit(findLedgerPen?.data ?? {}, ['rid']);
       }
     }
   });
   return newPens;
+};
+
+export const _onAloneCircleItem = (pens) => {
+  const delPens: any = [];
+  let newPens: any = [];
+  pens?.forEach((pen) => {
+    if (
+      !pen?.isLedger &&
+      ((pen?.data?.isLedger && pen?.data?.assetnum) || pen?.data?.subDevice?.length)
+    ) {
+      delPens.push(pen);
+      newPens = _.concat(newPens, circleItem(pen));
+    } else {
+      newPens.push(pen);
+    }
+  });
+  return { newPens, delPens };
 };

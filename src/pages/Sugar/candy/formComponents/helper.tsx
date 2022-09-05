@@ -17,6 +17,7 @@ import {
   TRInputNumber,
   TRDatePicker,
   TRCascader,
+  TRSearch,
 } from './SchemaRender';
 import type { ReactNode } from 'react';
 import type { FormInstance } from 'antd';
@@ -41,6 +42,7 @@ export const Assembly_FILIATION = {
   inputNumber: TRInputNumber,
   datePicker: TRDatePicker,
   cascader: TRCascader,
+  search: TRSearch,
   // 自定义组件
 };
 

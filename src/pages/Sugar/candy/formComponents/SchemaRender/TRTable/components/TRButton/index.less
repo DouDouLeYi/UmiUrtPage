@@ -1,0 +1,19 @@
+.a_button {
+  position: relative;
+}
+.a_button_first {
+  margin-right: 10px;
+}
+.a_button_notFirst {
+  margin: 0 10px;
+}
+.a_right_parting {
+  &::after {
+    position: absolute;
+    top: 25%;
+    right: -10px;
+    height: 50%;
+    border-left: 1px solid #acb1c1;
+    content: '';
+  }
+}

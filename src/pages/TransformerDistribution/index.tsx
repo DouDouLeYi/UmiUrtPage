@@ -7,6 +7,7 @@ import { HttpCode } from '#/utils/contacts.js';
 import addComponent from './components/AddComponent';
 import { history } from 'umi';
 import SugarHoc from '@/pages/Sugar/SugarHoc';
+import classnames from 'classnames';
 
 const TransformerDistribution = () => {
   const staticState = useStaticState({
@@ -18,7 +19,7 @@ const TransformerDistribution = () => {
   const [tableLoading, setTableLoading] = useState(false);
   const [state, setState] = useState({
     currentPage: 1,
-    size: 10,
+    size: 15,
     total: 0,
   });
 
@@ -152,8 +153,14 @@ const TransformerDistribution = () => {
       width: 150,
       render: (row: any) => (
         <Fragment>
-          <Button
-            type="link"
+          <a
+            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
+            className={classnames(styles.a_button, styles.a_right_parting)}
+          >
+            维护
+          </a>
+          <a
+            className={styles.a_button}
             onClick={() =>
               handleData({
                 action: 'preview',
@@ -164,13 +171,7 @@ const TransformerDistribution = () => {
             }
           >
             预览
-          </Button>
-          <Button
-            type="link"
-            onClick={() => handleDescription({ action: 'edit', details: row, add: false })}
-          >
-            编辑
-          </Button>
+          </a>
         </Fragment>
       ),
     },
@@ -201,7 +202,6 @@ const TransformerDistribution = () => {
       <Table
         rowKey={'id'}
         size="small"
-        bordered={true}
         loading={tableLoading}
         columns={columns()}
         dataSource={dataSource}

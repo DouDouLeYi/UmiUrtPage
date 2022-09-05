@@ -15,7 +15,7 @@ import { HttpCode } from '#/utils/contacts';
 import pLoading from '#/components/PLoading';
 import emitter from '#/utils/events';
 import message from '#/components/Message';
-import { saveAssetNumsData, onAssociatedLedger, newAddLedger } from '@/pages/Sugar/config/helper';
+import { saveAssetNumsData, onAssociatedLedger } from '@/pages/Sugar/config/helper';
 import {
   tagUnitConfig,
   _onDragUnit,
@@ -307,12 +307,32 @@ export default function (props: PropsWithChildren<PanelProps>) {
         },
       ];
     }, []);
+    let isRepeat = false;
+    const isFinish = dragUnitPens.every((v) => {
+      if (v?.isUnit && v?.activeTab) {
+        if (!v?.data?.locationName) {
+          return false;
+        }
+        if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
+        if (v?.data?.subDevice?.length) {
+          return v?.data?.subDevice?.every((o) => {
+            if (!o?.locationName) {
+              return false;
+            }
+            return true;
+          });
+        }
+      }
+      return true;
+    });
+    if (!isFinish) return message.error('请输入子设备位置编码！');
+    if (isRepeat) return message.error('子设备位置编码不能重复！');
     const movePen = deepClone(dragUnitPens?.[0] ?? {});
     const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
       // @ts-ignore
       (item) => item?.data?.relId === movePen?.data?.rid,
     );
-    // @ts-ignore
+    //@ts-ignore
     const findCircle = props.config.getTopology()?.findOne(movePen?.data?.did ?? '');
     pLoading.show('请求中...');
     const res: any = await onLedgerText([movePen, findPen ?? {}, findCircle ?? {}]);
@@ -337,11 +357,27 @@ export default function (props: PropsWithChildren<PanelProps>) {
     }
   };
   /**
+   * @description: 判断数组对象是否有相同值
+   * @param {*} arr
+   * @return {*}
+   */
+  function isArrRepeat(arr) {
+    const _arr = arr.map((v) => v.locationCode);
+    let is_repeat = false;
+    _arr.map((item, index) => {
+      if (_arr.indexOf(item) != index) {
+        is_repeat = true;
+      }
+    });
+    return is_repeat;
+  }
+  /**
    * 台账相关的查详情、新增操作、绑定数据
    * @param 需要处理的接线图数组
    * @returns
    */
-  const onLedgerText = async (pens, isUpdata = true) => {
+  const onLedgerText = async (deepPens, isUpdata = true) => {
+    const pens = _.filter(deepPens, (v) => !_.isEmpty(v));
     // return { statusCode: HttpCode.SUCCESS, pens: pens };
     return new Promise(async (resolve) => {
       let res: any = {};
@@ -349,10 +385,6 @@ export default function (props: PropsWithChildren<PanelProps>) {
       if (res?.statusCode !== HttpCode.SUCCESS) {
         return resolve(res);
       }
-      // res = await newAddLedger(pens);
-      // if (res?.statusCode !== HttpCode.SUCCESS) {
-      //   return resolve(res);
-      // }
       // 赋值前把 更新进度条（进度条data数据才完整）
       if (isUpdata) {
         res = onAssociatedLedger(_updateCircleData(pens));

@@ -14,13 +14,16 @@ import {
 import type { UserConfig } from '@/pages/Sugar/config';
 import { arrowTypes, lineNames, LOCK_TYPE, operation, operationType } from './helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
+import { showLineStyle, addOrUpdateDrawInfo, processData } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
+import { newAddLedger, onAssociatedLedger } from '@/pages/Sugar/config/helper';
+import { _onCircleItem, _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import pLoading from '#/components/PLoading';
 
 interface IState {
   deptNum?: string | undefined;
@@ -209,13 +212,86 @@ export default function Header(props: IHeaderProps) {
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
           hasPens();
-          config.globalStaticData.add = false;
-          // history.push('/powerDistributionConfig');
           tMessage.success('保存成功');
         } else {
           tMessage.error(res.message || '保存失败');
         }
       }, 1000);
+    }
+  };
+  // 同步
+  const onSynchronize = async () => {
+    pLoading.show('请求中...');
+    let res: any = await newAddLedger(config?.topology?.data()?.pens ?? []);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      for (const pen of res.pens) {
+        config?.topology?.setValue({ id: pen.id, data: { ...pen.data } });
+      }
+    }
+    const pens = config?.topology?.data()?.pens ?? [];
+    const newPens = pens.reduce((pre: any, acc: any) => {
+      if (acc?.activeTab) {
+        if (acc?.data?.isUpdate === '1' || acc?.data?.subDevice?.some((o) => o.isUpdate === '1')) {
+          const aData = { ...acc.data };
+          if (aData.isLedger) {
+            aData.isLedger = '1';
+          }
+          return [...pre, aData];
+        }
+      }
+      return pre;
+    }, []);
+    const params = {
+      udbelong: config.globalStaticData.deptNum,
+      udbelong_desc: config.globalStaticData.deptName,
+      addDevices: newPens,
+    };
+    if (_.isEmpty(newPens)) {
+      // handleSave();
+      pLoading.dismiss();
+    } else {
+      res = await processData(params);
+      pLoading.dismiss();
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        onAloneCircleItem();
+        onReduction();
+        handleSave();
+      } else {
+        tMessage.error(res?.message ?? '请求错误');
+      }
+    }
+  };
+  /**
+   * @description: 为关联了设备更新进度条
+   * @return {*}
+   */
+  const onAloneCircleItem = () => {
+    const pens = config?.topology?.data()?.pens ?? [];
+    const { delPens, newPens } = _onAloneCircleItem(pens);
+    config?.topology?.delete(delPens ?? []);
+    config?.topology?.addPens(newPens ?? []);
+  };
+  /**
+   * @description: 更新数据后修改组件内的更新状态
+   * @return {*}
+   */
+  const onReduction = () => {
+    const pens = config?.topology?.data()?.pens ?? [];
+    for (const pen of pens) {
+      //@ts-ignore
+      if (pen?.activeTab && pen?.isUnit) {
+        //@ts-ignore
+        let data = { ...pen.data };
+        if (data.isUpdate) {
+          data = _.omit(data, ['isUpdate']);
+          if (data?.subDevice?.length) {
+            data.subDevice = data?.subDevice?.reduce((pre, acc) => {
+              return [...pre, _.omit(acc, ['isUpdate'])];
+            }, []);
+          }
+        }
+        config?.topology?.setValue({ id: pen.id, data: { ...data } });
+      }
     }
   };
   //钢笔
@@ -267,6 +343,13 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
+          {/* <a
+            style={{ color: '#000000' }}
+            className={classnames(styles.header_left_text)}
+            onClick={onSynchronize}
+          >
+            同步设备/位置
+          </a> */}
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
               style={{ color: '#000000' }}
