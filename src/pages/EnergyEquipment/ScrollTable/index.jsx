@@ -51,7 +51,7 @@ export default function ScrollTable({ headerColor, config = [], startIcon, data 
           >
             {startIcon ? <div className={style.startIcon} /> : ''}
             {config.map(({ id, width = '', toFixed }) => {
-              const str = item[id] ? (toFixed ? item[id].toFixed(toFixed) : item[id]) : '-';
+              const str = item[id] ? (toFixed ? Number(item[id]).toFixed(toFixed) : item[id]) : '-';
               return (
                 <div
                   className={style.scrollTable_item_column}

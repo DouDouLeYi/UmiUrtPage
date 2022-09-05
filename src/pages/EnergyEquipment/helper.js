@@ -228,14 +228,17 @@ export const REQUEST_ENUM = {
   deviceState: {
     code: 'device_state', // 台数总计
     name: 'deviceState',
+    url: '/energyStorage-monitor/chargeDischarge/queryDeviceStatus',
   },
   chargeDischargeCapacity: {
     code: 'charge_discharge_capacity_and_income', // 年充电量
     name: 'chargeDischargeCapacity',
+    url: '/energyStorage-monitor/chargeDischarge/queryChargeDischarge',
   },
   stationInformation: {
     code: 'station_information', // 资产概览
     name: 'stationInformation',
+    url: '/energyStorage-monitor/deptInfo/queryDeptInfo',
   },
 };
 export const TOTAL_MESSAGE = {
