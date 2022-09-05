@@ -69,10 +69,13 @@ export default function CandyHeader(props: IHeaderProps) {
   const quitEditing = async () => {
     const res = await Alert.show(`当前工作将不被保存，继续执行此操作？`);
     if (res.index === 0) return;
+    config.isSave = true;
     config.topology?.delete(config.topology?.store?.data?.pens || [], true);
-    // config.topology?.clear();
     saveFileTempData(undefined);
     setIsEditing(false);
+    setTimeout(() => {
+      config.isSave = false;
+    }, 500);
   };
   const arrowMenu = (type: string, title: string, array: string[]) => {
     return (

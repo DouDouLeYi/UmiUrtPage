@@ -222,6 +222,7 @@ export class UserConfig {
           }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
             if (!this.isSave) {
+              this.isSave = true;
               const pPens = this.topology?.data()?.pens.reduce((pre: any, acc: any) => {
                 if (acc?.data?.pid) {
                   pre.push(acc.data.pid);
@@ -261,8 +262,6 @@ export class UserConfig {
               }
             }
           }
-          console.log(this.ledgerPen, 'this.ledgerPen');
-          console.log(this.isFater, 'this.isFater');
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
             if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
               onProcessDeleteData(pens);
@@ -271,6 +270,7 @@ export class UserConfig {
           if (res.index === 0) {
             this.ledgerPen = {};
             this.isFater = true;
+            this.isSave = false;
             return false;
           }
           return true;
@@ -331,8 +331,8 @@ export class UserConfig {
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;
-    this.topologyData = {};
     this.isSave = false;
+    this.topologyData = {};
   }
   onRegisterTopology = () => {
     this.topology?.register(flowPens());
