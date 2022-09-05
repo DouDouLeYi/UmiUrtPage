@@ -201,27 +201,6 @@ export class UserConfig {
               res = await tAlert.show('删除组件会把相关分图内容删除,是否继续?');
             }
           }
-          const ledgerPen = _.find(pens, (e) => e?.isLedger);
-          if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
-            //@ts-ignore
-            this.ledgerPen = ledgerPen;
-            res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
-          }
-          if (this.isFater) {
-            this.isFater = false;
-            const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
-              if (acc?.data?.pid) {
-                pre.push(acc.data.pid);
-              }
-              return pre;
-            }, []);
-            const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
-            if (isFater) {
-              res = await tAlert.show(
-                '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
-              );
-            }
-          }
           if ([OPERATION_TYPE.UNIT].includes(this.operationType)) {
             if (!this.isOtherSave && !this.isSave) {
               this.isSave = true;
@@ -269,6 +248,31 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
+            const ledgerPen = _.find(pens, (e) => e?.isLedger);
+            if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {
+              //@ts-ignore
+              this.ledgerPen = ledgerPen;
+              res = await tAlert.show('删除组件会把台账组件删除,是否继续?');
+            }
+            if (this.isFater) {
+              this.isFater = false;
+              const pPens = this.topology?.data().pens.reduce((pre: any, acc: any) => {
+                if (acc?.data?.pid) {
+                  pre.push(acc.data.pid);
+                }
+                return pre;
+              }, []);
+              const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
+              if (isFater) {
+                res = await tAlert.show(
+                  '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
+                );
+              }
+            }
+            if (_.isEmpty(this.ledgerPen) && !this.isFater && !this.isOtherSave) {
+              this.isOtherSave = true;
+              res = await tAlert.show('是否确认删除？');
+            }
             if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
               onProcessDeleteData(pens);
             }
@@ -276,7 +280,13 @@ export class UserConfig {
           if (res.index === 0) {
             this.ledgerPen = {};
             this.isFater = true;
+            this.isOtherSave = false;
             return false;
+          }
+          if (res.index === 1) {
+            setTimeout(() => {
+              this.isOtherSave = false;
+            }, 500);
           }
           if (unitRes.index === 1) {
             this.isSave = false;

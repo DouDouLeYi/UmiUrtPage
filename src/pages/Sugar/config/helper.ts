@@ -258,6 +258,9 @@ export const onProcessDeleteData = Debounce(async (pens) => {
   const res = await processDeleteData(params);
   pLoading.dismiss();
   if (res?.statusCode === HttpCode.SUCCESS) {
+    config.isFater = true;
+    config.ledgerPen = {};
+    config.isOtherSave = false;
     await onSavePens();
   }
 }, 500);
