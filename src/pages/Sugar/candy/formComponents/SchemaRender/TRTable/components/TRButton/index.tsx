@@ -78,9 +78,9 @@ const TRButton = (props) => {
     });
   };
   const onAssSuCallBack = (modelProps) => {
-    if (isArrRepeat(modelProps?.data?.subDevice ?? [])) {
-      return message.error('位置编码不能重复！');
-    }
+    // if (isArrRepeat(modelProps?.data?.subDevice ?? [])) {
+    //   return message.error('位置编码不能重复！');
+    // }
     // if (res.index === 0) return;
     const obj = props.form.getFieldsValue()[modalId] ?? {};
     obj[field.name] = {

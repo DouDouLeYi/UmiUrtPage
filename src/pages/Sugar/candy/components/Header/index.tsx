@@ -270,8 +270,12 @@ export default function Header(props: IHeaderProps) {
   const onAloneCircleItem = () => {
     const pens = config?.topology?.data()?.pens ?? [];
     const { delPens, newPens } = _onAloneCircleItem(pens);
+    config.isSave = true;
     config?.topology?.delete(delPens ?? []);
     config?.topology?.addPens(newPens ?? []);
+    setTimeout(() => {
+      config.isSave = false;
+    }, 500);
   };
   /**
    * @description: 更新数据后修改组件内的更新状态

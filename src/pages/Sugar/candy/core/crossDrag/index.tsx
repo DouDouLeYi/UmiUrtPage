@@ -201,11 +201,7 @@ export const containerDragResolve = () => {
           if (currentDrag?.isNotComponent && history?.location?.query?.folderType)
             return message.error('改组件不能作为组合组件使用');
           //@ts-ignore
-          // if (deepClone(currentDrag)?.pens) {
-          //   resolveCutomDrop(deepClone(currentDrag), e, offsetX, offsetY);
-          // } else {
           resolveDrop(deepClone(currentDrag), e, offsetX, offsetY);
-          // }
         }
       }
       currentDrag = null;
@@ -213,176 +209,6 @@ export const containerDragResolve = () => {
     onDragEnd: () => {},
   };
 };
-
-async function resolveCutomDrop(
-  item: AssemblyItemProps,
-  _e: DragEvent<HTMLDivElement> | React.MouseEvent,
-  x: number,
-  y: number,
-  _dbclick: boolean = false,
-) {
-  const canvas = getCanvas();
-  //@ts-ignore
-  const deepPens: AssemblyItemProps[] = deepClone(item.pens);
-  const initialValue = deepPens.reduce((pre: any[], cur: AssemblyItemProps) => {
-    if (cur?.cType === 'tianrun')
-      return [...pre, { ...cur.initialValue, ...cur.data, type: 'input', pid: cur.id }];
-    return pre;
-  }, []);
-
-  const emitId = s8();
-  const customObj = {
-    column: [
-      {
-        type: 'trCanvas',
-        id: 'trCanvas',
-        label: 'IOT相关',
-        span: 8,
-        pens: deepPens,
-        canvasOptions: {},
-        otherAttribute: {
-          emitId: emitId,
-        },
-      },
-      {
-        type: 'table',
-        id: 'canvasTable',
-        label: 'IOT相关',
-        span: 16,
-        operation: 'partition',
-        hideAction: true,
-        otherAttribute: {
-          emitId: emitId,
-          globalHide: true,
-          reviseSpan: true, // 特殊处理
-        },
-        otherTableAttribute: {
-          hideOperationCol: true,
-          hideAction: true,
-        },
-        columns: config.tianrunObj.isDraw
-          ? [
-              {
-                type: 'select',
-                label: '设备编号',
-                id: 'deviceId',
-                name: '设备编号',
-                code: 'deviceId',
-                defaultValue: true,
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入设备编号' }],
-                  showSearch: true,
-                },
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'deviceId',
-                },
-              },
-              {
-                type: 'select',
-                label: '点位名称',
-                id: 'tagName',
-                name: '点位名称',
-                code: 'tagName',
-                defaultValue: true,
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入点位名称' }],
-                  showSearch: true,
-                },
-                response: {
-                  getGlobal: true,
-                  dicUrl: 'tagName',
-                },
-              },
-              {
-                name: '默认值',
-                code: 'defaultValue',
-                type: 'input',
-                label: '默认值',
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入默认值' }],
-                },
-                id: 'defaultValue',
-                defaultValue: true,
-              },
-            ]
-          : [
-              {
-                name: '设备编号',
-                code: 'deviceId',
-                type: 'input',
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入设备编号' }],
-                },
-              },
-              {
-                name: '点位名称',
-                code: 'tagName',
-                type: 'input',
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入点位名称' }],
-                },
-              },
-              {
-                name: '默认值',
-                code: 'defaultValue',
-                type: 'input',
-                label: '默认值',
-                otherAttribute: {
-                  rules: [{ required: true, message: '请输入默认值' }],
-                },
-                id: 'defaultValue',
-                defaultValue: true,
-              },
-            ],
-      },
-    ],
-    initialValue: {
-      canvasTable: initialValue,
-    },
-    staticParams: {
-      modalWidth: '800px',
-      emitId: emitId,
-    },
-  };
-
-  const res: any = await modalRender.show(customObj);
-  if (res.index === 0 && res.data.canvasTable) return;
-  const trPen = deepPens.map((v) => {
-    const pen = deepClone(v);
-    pen.data = {
-      ...pen.data,
-      ...res.data.canvasTable.find((v: { pid: any }) => v.pid === pen.id),
-    };
-    pen.attributeList = customObj.column.find((v) => v.id === 'canvasTable')?.columns || [];
-    return pen;
-  });
-
-  /**
-   * 思路：计算组件的宽高，计算组件的位置，计算组件的偏移量，计算组件的偏移量
-   */
-  const minX = Math.min(...deepPens.map((o) => o?.x || 0)); // 计算组件最小X轴位置
-  const minY = Math.min(...deepPens.map((o) => o?.y || 0)); // 计算组件最小Y轴位置
-  const maxX = Math.max(...deepPens.map((o) => o.x + o.width)); // 计算组件最大X轴位置
-  const maxY = Math.max(...deepPens.map((o) => o.y + o.height)); // 计算组件最大Y轴位置
-  const cutomWidth = maxX - minX; // 计算组件宽度
-  const cutomHeight = maxY - minY; // 计算组件高度
-  const xOffset = minX - x; // 计算组件X轴偏移量
-  const yOffset = minY - y; // 计算组件Y轴偏移量
-
-  const newPen = trPen.map((o) => {
-    delete o.id;
-    return {
-      ...o,
-      width: o.width * config.currentScale,
-      height: o.height * config.currentScale,
-      x: (o.x - xOffset) * config.currentScale - (cutomWidth * config.currentScale) / 2,
-      y: (o.y - yOffset) * config.currentScale - (cutomHeight * config.currentScale) / 2,
-    };
-  });
-  //@ts-ignore
-  canvas?.addPens(deepClone(newPen));
-}
 
 /**
  * @param res modal弹窗数据
@@ -527,7 +353,7 @@ const resolveUnitDrop = async (
     //@ts-ignore
     modalRender.show({
       // @ts-ignore
-      ..._onDragUnit(deepPens),
+      ..._onDragUnit(deepPens, true),
       // @ts-ignore
       deepPens,
       x,
@@ -537,7 +363,7 @@ const resolveUnitDrop = async (
     return;
   } else {
     // @ts-ignore
-    const res: ImodalData = await modalRender.show(_onDragUnit(deepPens));
+    const res: ImodalData = await modalRender.show(_onDragUnit(deepPens, true));
     if (res.index === 0) return;
     const _dragUnitPens = deepPens.map((item, index) => {
       // @ts-ignore
@@ -593,16 +419,16 @@ const unitCallBack = async (props) => {
     }) ?? [];
   // emitter.emit('onCancelModalRender');
   // _onMovePens(onPrefixIds(dragUnitPens), props?.model?.x ?? 0, props?.model?.y ?? 0);
-  let isRepeat = false;
+  // let isRepeat = false;
   const isFinish = dragUnitPens.every((v) => {
     if (v?.isUnit && v?.activeTab) {
-      if (!v?.data?.locationName) {
+      if (!v?.data?.locationCode && v?.data?.isLedger) {
         return false;
       }
-      if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
+      // if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
       if (v?.data?.subDevice?.length) {
         return v?.data?.subDevice?.every((o) => {
-          if (!o?.locationName) {
+          if (!o?.locationCode) {
             return false;
           }
           return true;
@@ -611,8 +437,8 @@ const unitCallBack = async (props) => {
     }
     return true;
   });
-  if (!isFinish) return message.error('请输入子设备位置编码！');
-  if (isRepeat) return message.error('子设备位置编码不能重复！');
+  if (!isFinish) return message.error('请输入位置编码！');
+  // if (isRepeat) return message.error('子设备位置编码不能重复！');
   pLoading.show('请求中...');
   const res: any = await onLedgerText(onPrefixIds(dragUnitPens));
   pLoading.dismiss();

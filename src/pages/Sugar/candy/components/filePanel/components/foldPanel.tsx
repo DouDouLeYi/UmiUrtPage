@@ -113,7 +113,7 @@ export default function FoldPanel(props: IFoldPanel) {
                       [item.id]: value,
                     });
                     props.updateValue({
-                      [item.id]: item?.joinCalc ? value * config.currentScale : value,
+                      [item.id]: value,
                     });
                   }}
                 />

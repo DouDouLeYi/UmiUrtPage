@@ -1,8 +1,8 @@
 import { commonAttr } from '@/pages/Sugar/candy/core/assembly/helper';
-import { config } from '@/pages/Sugar/helper';
+// import { config } from '@/pages/Sugar/helper';
 
 // 处理拖拽单元
-export default (pens = []) => {
+export default (pens = [], initState = false) => {
   return {
     column: [
       {
@@ -22,7 +22,7 @@ export default (pens = []) => {
         label: '',
         span: 18,
         initKey: 'DEVICE_INFORMATION',
-        tabs: drapunitTabs(pens),
+        tabs: drapunitTabs(pens, initState),
         otherAttribute: {
           reviseSpan: true, // span特殊处理
           emitId: 'drap-unit-18746',
@@ -45,7 +45,12 @@ export default (pens = []) => {
     },
   };
 };
-const getLocationCodes = (arr) => {
+/**
+ * @description: 当前页面有那些设备编码
+ * @param {*} arr
+ * @return {*}
+ */
+export const getLocationCodes = (arr) => {
   const locationCodes: any = [];
   arr?.forEach((pen) => {
     if (pen?.data?.locationCode) {
@@ -61,15 +66,15 @@ const getLocationCodes = (arr) => {
   });
   return locationCodes;
 };
-const drapunitTabs = (pens: any[] = []) => {
-  const deepPens: any = config?.topology?.data()?.pens;
-
-  const acPens = config?.topology?.store?.active ?? [];
-  const acLocationCodes = getLocationCodes(acPens);
-  let locationCodes = getLocationCodes(deepPens);
-  locationCodes = locationCodes?.filter((v) => {
-    return !acLocationCodes.includes(v);
-  });
+const drapunitTabs = (pens: any[] = [], initState = false) => {
+  // const deepPens: any = config?.topology?.data()?.pens;
+  // const acPens = config?.topology?.store?.active ?? [];
+  // const acLocationCodes = getLocationCodes(acPens);
+  // let locationCodes = getLocationCodes(deepPens);
+  // locationCodes = locationCodes?.filter((v) => {
+  //   return !acLocationCodes.includes(v);
+  // });
+  const locationCodes = [];
   return [
     {
       tab: '设备信息',
@@ -142,6 +147,12 @@ const drapunitTabs = (pens: any[] = []) => {
                     value: 'subDevice',
                     type: 'subDevice',
                   },
+                  {
+                    label: 'isUpdate',
+                    value: 'isUpdate',
+                    type: 'initState',
+                    default: initState ? '1' : undefined,
+                  },
                 ],
               },
             },
@@ -151,6 +162,7 @@ const drapunitTabs = (pens: any[] = []) => {
               reviseSpan: true, // span特殊处理
               TRCanvas_highlight: true, // 画笔高亮
               tableHeaderStyls: 'device_information',
+              initState,
             },
             otherTableAttribute: {
               hideOperationCol: true,
@@ -215,20 +227,20 @@ const drapunitTabs = (pens: any[] = []) => {
                 code: 'locationCode',
                 defaultValue: true,
                 otherAttribute: {
-                  rules: [{ required: true, message: '请输入位置编码' }],
+                  rules: [{ required: false, message: '请输入位置编码' }],
                   setFixedFields: [
                     {
                       id: 'isUpdate',
                       value: '1',
                     },
                   ],
-                  otherRules: {
-                    turnOn: true,
-                    repeatList: locationCodes,
-                    errorMessage: '位置编码重复',
-                  },
+                  // otherRules: {
+                  //   turnOn: true,
+                  //   repeatList: locationCodes,
+                  //   errorMessage: '位置编码重复',
+                  // },
                 },
-                width: 100,
+                width: 150,
               },
               {
                 type: 'trInput',
@@ -240,7 +252,7 @@ const drapunitTabs = (pens: any[] = []) => {
                 otherAttribute: {
                   rules: [{ required: true, message: '请输入位置名称' }],
                 },
-                width: 100,
+                width: 150,
               },
               {
                 type: 'text',
@@ -278,7 +290,7 @@ const drapunitTabs = (pens: any[] = []) => {
                 type: 'buttons',
                 name: '操作',
                 label: '操作',
-                width: 300,
+                width: 350,
                 otherAttribute: {
                   buttons: [
                     {
@@ -288,7 +300,7 @@ const drapunitTabs = (pens: any[] = []) => {
                         type: 'dragUnit',
                         id: 'description',
                         styles: {
-                          color: '#262626',
+                          color: '#1890ff',
                         },
                         checkStyle: {
                           color: '#1890ff',
@@ -309,7 +321,7 @@ const drapunitTabs = (pens: any[] = []) => {
                         type: 'dragUnit',
                         id: 'subDevice',
                         styles: {
-                          color: '#262626',
+                          color: '#1890ff',
                         },
                         checkStyle: {
                           color: '#1890ff',
@@ -626,11 +638,11 @@ const assSubDevices = (locationCodes) => {
                   value: '1',
                 },
               ],
-              otherRules: {
-                turnOn: true,
-                repeatList: locationCodes,
-                errorMessage: '位置编码重复',
-              },
+              // otherRules: {
+              //   turnOn: true,
+              //   repeatList: locationCodes,
+              //   errorMessage: '位置编码重复',
+              // },
             },
             width: 120,
             disabled: true,
@@ -661,9 +673,17 @@ const assSubDevices = (locationCodes) => {
           {
             name: '设备名称',
             code: 'deviceName',
-            type: 'text',
+            type: 'trInput',
             label: '设备名称',
-            otherAttribute: {},
+            otherAttribute: {
+              rules: [{ required: true, message: '请输入设备名称' }],
+              setFixedFields: [
+                {
+                  id: 'isUpdate',
+                  value: '0',
+                },
+              ],
+            },
             id: 'deviceName',
             width: 120,
           },
@@ -712,7 +732,7 @@ const assSubDevices = (locationCodes) => {
                     type: 'dragUnit',
                     id: 'subDescription',
                     styles: {
-                      color: '#262626',
+                      color: '#1890ff',
                     },
                     checkStyle: {
                       color: '#1890ff',

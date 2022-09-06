@@ -212,6 +212,7 @@ export class UserConfig {
               }, []);
               const isFater = _.find(pens, (v) => _.includes(pPens, v?.data?.sid));
               if (isFater) {
+                this.isFater = false;
                 res = await tAlert.show(
                   '该图元是其他图元的父级组件，请先将对应图元的父级组件进行调整',
                 );
@@ -248,6 +249,7 @@ export class UserConfig {
             }
           }
           if ([OPERATION_TYPE.DIAGRAM].includes(this.operationType)) {
+            if (this.isSave) return true;
             let isFater: any = false;
             const ledgerPen = _.find(pens, (e) => e?.isLedger);
             if (ledgerPen && !_.find(pens, (v) => v.id === this.ledgerPen.id)) {

@@ -307,16 +307,16 @@ export default function (props: PropsWithChildren<PanelProps>) {
         },
       ];
     }, []);
-    let isRepeat = false;
+    // let isRepeat = false;
     const isFinish = dragUnitPens.every((v) => {
       if (v?.isUnit && v?.activeTab) {
-        if (!v?.data?.locationName) {
+        if (v?.data?.isLedger && !v?.data?.locationCode) {
           return false;
         }
-        if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
+        // if (!isRepeat) isRepeat = isArrRepeat(v?.data?.subDevice ?? []);
         if (v?.data?.subDevice?.length) {
           return v?.data?.subDevice?.every((o) => {
-            if (!o?.locationName) {
+            if (!o?.locationCode) {
               return false;
             }
             return true;
@@ -325,8 +325,8 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
       return true;
     });
-    if (!isFinish) return message.error('请输入子设备位置编码！');
-    if (isRepeat) return message.error('子设备位置编码不能重复！');
+    if (!isFinish) return message.error('请输入位置编码！');
+    // if (isRepeat) return message.error('子设备位置编码不能重复！');
     const movePen = deepClone(dragUnitPens?.[0] ?? {});
     const findPen = (props.config.getTopology()?.store?.data?.pens ?? []).find(
       // @ts-ignore

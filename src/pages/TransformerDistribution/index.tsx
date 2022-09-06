@@ -192,7 +192,7 @@ const TransformerDistribution = () => {
           onSearch={onSearch}
           // style={{ width: 300 }}
           className={styles.searchIpt}
-          placeholder={'场站编码'}
+          placeholder={'场站名称'}
           allowClear
         />
         <Button type="primary" onClick={() => handleDescription({ action: 'add', add: true })}>

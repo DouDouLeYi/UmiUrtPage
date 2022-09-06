@@ -368,7 +368,16 @@ const circleItem = (pen: any) => {
       width: pen.width / 2,
       height: pen.height / 2,
       data: {
-        ..._.omit(pen.data, ['rid', 'sid', 'pid']),
+        ..._.omit(pen.data, [
+          'rid',
+          'sid',
+          'pid',
+          'model',
+          'deviceId',
+          'deviceId_desc',
+          'tagName',
+          'tagName_desc',
+        ]),
         value: 0,
         did: penId,
       },
@@ -395,7 +404,14 @@ export const _updateCircleData = (pens) => {
     if (pen.name === 'processCircle') {
       const findLedgerPen = pens.find((v) => v?.data?.did == pen?.data?.did);
       if (findLedgerPen) {
-        pen.data = _.omit(findLedgerPen?.data ?? {}, ['rid']);
+        pen.data = _.omit(findLedgerPen?.data ?? {}, [
+          'rid',
+          'model',
+          'deviceId',
+          'deviceId_desc',
+          'tagName',
+          'tagName_desc',
+        ]);
       }
     }
   });

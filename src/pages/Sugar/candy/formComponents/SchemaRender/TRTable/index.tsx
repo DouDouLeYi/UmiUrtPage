@@ -267,6 +267,13 @@ const TRTable = (props: PropsType) => {
                     pen?.data?.[v.value] ?? pen?.data?.[v.cValue] ?? v?.defaultValue ?? undefined,
                 },
               };
+            case 'initState':
+              return {
+                ...s,
+                ...{
+                  [v.label]: props?.otherAttribute?.initState ? '1' : pen?.data?.[v.value],
+                },
+              };
             case 'subDevice':
               return {
                 ...s,
@@ -280,6 +287,7 @@ const TRTable = (props: PropsType) => {
                           onAssetList(config?.tianrunObj?.assetList ?? [], acc?.deviceType ?? '')
                             ?.title ?? '',
                         locationName: acc?.locationName ?? acc?.deviceName ?? undefined,
+                        isUpdate: props?.otherAttribute?.initState ? '1' : acc?.isUpdate,
                       };
                       for (let i = 0; i < num; i++) {
                         pre.push(numberArr);
