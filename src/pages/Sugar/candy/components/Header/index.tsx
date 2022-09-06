@@ -233,6 +233,11 @@ export default function Header(props: IHeaderProps) {
       if (acc?.activeTab) {
         if (acc?.data?.isUpdate || acc?.data?.subDevice?.some((o) => o.isUpdate)) {
           const aData = { ...acc.data };
+          if (aData.isLedger) {
+            aData.isLedger = '1';
+          } else {
+            aData.isLedger = '0';
+          }
           return [...pre, aData];
         }
       }
