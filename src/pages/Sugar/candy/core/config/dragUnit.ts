@@ -291,6 +291,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                 name: '操作',
                 label: '操作',
                 width: 350,
+                align: 'center',
                 otherAttribute: {
                   buttons: [
                     {
