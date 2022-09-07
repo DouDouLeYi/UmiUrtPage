@@ -364,7 +364,7 @@ export const _onCircleItem = async (dragUnitPens) => {
  * @return {*}
  */
 const onListAssetPercentage = async (subDevice) => {
-  let percentage = 0;
+  let value = 0;
   const params = {
     deptNum: [config.globalStaticData.deptNum],
     locationCodes: subDevice.map((v) => v.locationCode),
@@ -376,11 +376,12 @@ const onListAssetPercentage = async (subDevice) => {
   };
   const res = await queryListAssetPercentageByDeptNum(params);
   if (res?.statusCode === HttpCode.SUCCESS) {
-    percentage = res?.data?.reduce((sum, acc) => {
+    const percentage = res?.data?.reduce((sum, acc) => {
       return sum + (acc?.percentage ?? 0);
     }, 0);
+    value = Math.floor(percentage / (res?.data?.length ?? 1)) ?? 0; // 设置进度
   }
-  return percentage;
+  return value;
 };
 const circleItem = async (pen: any) => {
   let value = 0;

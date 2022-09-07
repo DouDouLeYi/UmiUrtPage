@@ -249,12 +249,12 @@ export default function Header(props: IHeaderProps) {
       addDevices: newPens,
     };
     if (_.isEmpty(newPens)) {
-      // handleSave();
       pLoading.dismiss();
     } else {
       res = await processData(params);
       pLoading.dismiss();
       if (res?.statusCode === HttpCode.SUCCESS) {
+        config?.topology?.scale(1);
         onAloneCircleItem();
         onReduction();
         handleSave();
