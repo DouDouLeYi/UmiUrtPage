@@ -1,10 +1,11 @@
 import request from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
+import { getDrawData, getDrawJson } from '@/services/index';
 
 // 请求场站视图
 export async function stationInformation(url, deptNum) {
-  if (url.includes('energystorage/dept/getDeptView')) {
+  if (url.includes('/energystorage/dept/getDeptView')) {
     return new Promise(async (resolve) => {
       let res = await request(url + deptNum);
       if (res?.statusCode !== HttpCode.SUCCESS) {
@@ -27,10 +28,14 @@ export async function getDeptHeaderAlertData(url = '', params) {
   });
   let data = {},
     all = {};
-  _.map(res?.data || [], (_d) => {
-    data[_d?.deptNum] = { ..._d };
-    data[_d?.deptNum].list = [].concat(_d?.dataList);
-    all.list = [].concat(all?.list || [], _d?.dataList || []);
+  _.map(res?.alertInfoBodyList || [], (_d) => {
+    if (data[_d?.deptNum]) {
+      data[_d?.deptNum].list.push({ ..._d });
+      data[_d?.deptNum].dataList.push({ ..._d });
+    } else {
+      data[_d?.deptNum] = { deptNum: _d?.deptNum || '', list: [{ ..._d }], dataList: [{ ..._d }] };
+    }
+    all.list = [].concat(all?.list || [], [{ ..._d }]);
   });
   data.all = { ...(all || {}) };
   return {
@@ -46,12 +51,16 @@ export async function getDeptPartData(url = '', params) {
     method: 'POST',
     data: params,
   });
-  _.map(res?.data || [], (_d) => {
+  _.map(res?.dataList || [], (_d) => {
     dataObj[_d?.deptNum] = {};
-    _.map(_d?.dataList || [], (_l) => {
+    _.map(_d?.deptData || [], (_l) => {
       dataObj[_d?.deptNum][_l?.assetType] = { ..._l, status: {} };
       _.map(_l?.stateData || [], (_s) => {
-        dataObj[_d?.deptNum][_l?.assetType].status[_s?.status] = { ..._s };
+        dataObj[_d?.deptNum][_l?.assetType].status[_s?.manageStatus] = {
+          ..._s,
+          status: _s?.manageStatus || '',
+          statusDesc: _s?.manageStatus || '',
+        };
       });
     });
   });
@@ -67,28 +76,212 @@ export async function getDeptSiteData(url = '', params) {
     method: 'POST',
     data: params,
   });
-  let dataObj = {};
-  _.map(res?.data || [], (_d) => {
-    dataObj[_d?.deptNum] = { ..._d };
+  let dataObj = {},
+    dataList = [];
+  dataList = _.map(res?.dataList || [], (_d) => {
+    let slide = { ..._d },
+      deptDataList = [];
+    _d?.deptDataList?.forEach((d) => {
+      deptDataList.push({
+        ...d,
+        assetInfo: { ...(d?.deviceData || {}), status: d?.deviceData?.manageStatus || '' },
+      });
+    });
+    slide.deptDataList = [...deptDataList];
+    dataObj[_d?.deptNum] = { ...slide };
+    return slide;
   });
   return {
     ...res,
     data: { ...dataObj },
-    dataList: res?.data || [],
+    dataList,
   };
 }
 
 //场站右侧边栏
 export async function getStationSide(url, params) {
-  return request(`/${url}/dept/info`, {
-    method: 'POST',
-    data: params,
+  return new Promise(async (resolve) => {
+    const par = {
+      assetNumList: [],
+      deptNumList: params?.deptNums || [],
+      menuCode: params?.menuCode || '',
+    };
+    let [res, res1, res2] = await Promise.all([
+      getStationINFO({
+        modularCode: 'operationIndex',
+        ...par,
+      }),
+      getStationCFD({
+        modularCode: 'loadCurve',
+        ...par,
+      }),
+      getStationINFO({
+        modularCode: 'DeptMessage',
+        ...par,
+      }),
+    ]);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
+    }
+    if (res1?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res1.statusCode, message: res1.message || '发生未知错误' });
+    }
+    if (res2?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res1.statusCode, message: res1.message || '发生未知错误' });
+    }
+    let itemInformation = { assetInfo: {}, modelInfo: [] },
+      deptOperationIndex = [],
+      powerCurve = [];
+    res.dataList?.forEach((d) => {
+      let dataList = [];
+      d?.deptDataList?.forEach((s) => {
+        dataList.push({ ...s, code: s?.label || '', val: s?.value || '' });
+      });
+      deptOperationIndex.push({ ...d, dataList });
+    });
+    res1.dataList?.forEach((d) => {
+      let dataList = [],
+        nodeList = [];
+      d?.deptData?.curvelist?.forEach((c) => {
+        let list = [];
+        c?.curveNodeDataList?.forEach((t) => {
+          list.push({ ...t, time: t?.title || '' });
+        });
+        dataList.push({
+          ...c,
+          ...(c?.curveStyle || {}),
+          list,
+        });
+      });
+      d?.deptData?.nowNodeList?.forEach((c) => {
+        nodeList.push({
+          ...c,
+          ...(c?.curveStyle || {}),
+          key: c?.label || '',
+          val: c?.value || '',
+          unit: c?.unitName || '',
+        });
+      });
+      powerCurve.push({ ...d, dataList, nodeList });
+    });
+    const enumArrKey = ['deptArea'];
+    let modalInfo = {};
+    res2?.dataList?.forEach((d) => {
+      itemInformation.assetInfo.deptCount = itemInformation.assetInfo.deptCount || 0;
+      itemInformation.assetInfo.deptCount += 1;
+      d?.deptDataList?.forEach((dl) => {
+        if (!modalInfo[dl?.label]) {
+          modalInfo[dl?.label] = {
+            ...dl,
+            key: dl?.label || '',
+          };
+        }
+        if (enumArrKey?.includes(dl?.label)) {
+          itemInformation.assetInfo.deptName = itemInformation.assetInfo.deptName || [];
+          itemInformation.assetInfo.deptArea = itemInformation.assetInfo.location || [];
+          if (!itemInformation.assetInfo.deptArea?.includes(dl?.value)) {
+            itemInformation.assetInfo.deptArea.push(dl?.value || '');
+          }
+          itemInformation.assetInfo.deptName.push(dl?.description || '');
+        } else {
+          itemInformation.assetInfo[dl?.label] = itemInformation.assetInfo[dl?.label] || '0';
+          itemInformation.assetInfo[dl?.label] = (
+            Number(itemInformation.assetInfo[dl?.label]) + Number(dl?.value || '0')
+          ).toFixed(2);
+        }
+      });
+    });
+    itemInformation.modelInfo = Object.values(modalInfo);
+    return resolve({
+      statusCode: HttpCode.SUCCESS,
+      deptOperationIndex,
+      powerCurve,
+      itemInformation,
+    });
   });
 }
 
 //单个设备右侧边栏
 export async function getEquipmentSide(url, params) {
-  return request(`/${url}/asset/info`, {
+  return new Promise(async (resolve) => {
+    const par = {
+      assetNumList: params?.assetNum ? [params?.assetNum] : [],
+      deptNumList: [],
+      menuCode: params?.menuCode || '',
+    };
+    let [res, res1, res2] = await Promise.all([
+      getStationINFO({
+        modularCode: 'assetRealTimeData',
+        ...par,
+      }),
+      getAssetWorkTracking({
+        assetNum: params?.assetNum || '',
+        current: 1,
+        size: 0,
+        modularCode: '',
+        eventState: '',
+        assetType: '',
+        deptNum: '',
+        eventType: '',
+
+        confirmed: '',
+        beginTime: 0,
+        endTime: 0,
+      }),
+      getStationINFO({
+        modularCode: 'AssetMessage',
+        ...par,
+      }),
+    ]);
+    if (res?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res.statusCode, message: res.message || '发生未知错误' });
+    }
+    if (res1?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res1.statusCode, message: res1.message || '发生未知错误' });
+    }
+    if (res2?.statusCode !== HttpCode.SUCCESS) {
+      return resolve({ statusCode: res1.statusCode, message: res1.message || '发生未知错误' });
+    }
+    let properMsg = { assetInfo: {}, modelInfo: [] },
+      realTime = [],
+      powerCurve = [];
+    res.dataList?.forEach((d) => {
+      d?.deptDataList?.forEach((s) => {
+        realTime.push({ ...s, code: s?.label || '', val: s?.value || '' });
+      });
+    });
+    res2?.dataList?.forEach((d) => {
+      d?.deptDataList?.forEach((dl) => {
+        properMsg.assetInfo[dl?.label] = dl?.value || '';
+        properMsg.modelInfo.push({ ...dl, key: dl?.label || '' });
+      });
+    });
+    return resolve({
+      statusCode: HttpCode.SUCCESS,
+      realTime,
+      powerCurve,
+      properMsg,
+    });
+  });
+}
+
+//场站右侧运行指标
+export async function getStationINFO(params) {
+  return request(`/common-monitor/common/listCommonBusinessDatas`, {
+    method: 'POST',
+    data: params,
+  });
+}
+//场站右侧充放电功率
+export async function getStationCFD(params) {
+  return request(`/common-monitor/common/listLoadCurves`, {
+    method: 'POST',
+    data: params,
+  });
+}
+// 工作跟踪
+export async function getAssetWorkTracking(params) {
+  return request('/common-monitor/common/jobTracking/getAssetWorkTracking', {
     method: 'POST',
     data: params,
   });

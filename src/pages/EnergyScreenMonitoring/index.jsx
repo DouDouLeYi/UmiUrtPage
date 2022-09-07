@@ -72,6 +72,7 @@ class ScreenMonitoring extends TControlMainBasePage {
   componentDidMount() {
     let hisDeptNum = this.props.history?.location?.query?.qid || '';
     if (hisDeptNum) this.handleOptionPageType({ type: 'MatrixView', deptNum: hisDeptNum });
+    this.onInite('all');
     mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
@@ -100,12 +101,12 @@ class ScreenMonitoring extends TControlMainBasePage {
       async () => {
         const { checkDeptList } = this.state;
         let params = {
-          deptNums: checkDeptList || [],
+          confirmed: '0',
+          size: 100,
+          currentPage: 1,
+          deptNumList: checkDeptList || [],
         };
-        let res = await getDeptHeaderAlertData(
-          '/energystorage/alert/list/dept/asset/warning/message',
-          params,
-        );
+        let res = await getDeptHeaderAlertData('/common-monitor/common/alert/listAlerts', params);
         if (res?.statusCode === HttpCode.SUCCESS) {
           let alertObj = new window.Map();
           _.map(Object.keys(res?.data || {}), (_t) => {
@@ -138,12 +139,12 @@ class ScreenMonitoring extends TControlMainBasePage {
   getAlertList = async () => {
     const { checkDeptList } = this.state;
     let params = {
-      deptNums: checkDeptList || [],
+      confirmed: '0',
+      size: 100,
+      currentPage: 1,
+      deptNumList: checkDeptList || [],
     };
-    let res = await getDeptHeaderAlertData(
-      '/energystorage/alert/list/dept/asset/warning/message',
-      params,
-    );
+    let res = await getDeptHeaderAlertData('/common-monitor/common/alert/listAlerts', params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj = new window.Map();
       _.map(Object.keys(res?.data || {}), (_t) => {
@@ -266,7 +267,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         <div className={styles.mc_l}>
           {optionPageInfo?.deptViewType ? (
             <div className={styles.mc_l_header}>
-              <div className={styles.mlh_switch}>{this.renderContent()}</div>
+              <div className={styles.mlh_switch}>{this.renderContent(1)}</div>
               <div className={styles.mc_l_marquee}>
                 {!alertLoading ? (
                   <Marquee
@@ -304,13 +305,14 @@ class ScreenMonitoring extends TControlMainBasePage {
               optionPageInfo={optionPageInfo}
               deptOptionTabs={deptOptionTabs}
               isChoice={isChoice}
+              menuCode={this.props.menuCode}
               setOptionChoice={this.setOptionChoice.bind(this)}
               equipmentData={_.throttle(this.equipmentData.bind(this), 800)}
             />
           ) : null}
         </div>
         {optionPageInfo?.deptViewType && checkDeptList?.length ? (
-          <Side ref={this.sideRef} checkDeptList={checkDeptList} />
+          <Side ref={this.sideRef} checkDeptList={checkDeptList} menuCode={this.props.menuCode} />
         ) : null}
       </div>
     );

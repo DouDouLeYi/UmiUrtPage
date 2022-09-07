@@ -94,7 +94,7 @@ export const STATUS_ENUM = {
 };
 
 export const EQUIMENT_ENUM_IMG = {
-  ALL_IN_ONE: {
+  E1311: {
     src: require('@/assets/img/control/energy_icon_ytj.png'),
     style: {
       width: '45px',
@@ -102,7 +102,7 @@ export const EQUIMENT_ENUM_IMG = {
     },
     name: '一体机',
   },
-  BATTERY_SYSTEM: {
+  E1331: {
     src: require('@/assets/img/control/energy_icon_dc.png'),
     style: {
       width: '34px',
@@ -110,7 +110,7 @@ export const EQUIMENT_ENUM_IMG = {
     },
     name: '电池',
   },
-  BOX_CHANGE: {
+  E0231: {
     src: require('@/assets/img/control/energy_icon_xb.png'),
     style: {
       width: '38px',
@@ -118,7 +118,7 @@ export const EQUIMENT_ENUM_IMG = {
     },
     name: '箱变',
   },
-  PCS: {
+  E1321: {
     src: require('@/assets/img/control/energy_icon_pcs.png'),
     style: {
       width: '32px',

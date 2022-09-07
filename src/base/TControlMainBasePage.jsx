@@ -76,7 +76,7 @@ class TControlMainBasePage extends controlMainBasePage {
     this.checkType = checkType;
     this.isReset = isReset;
     // 获取场信息
-    await this._onGetStation(async () => {
+    await this._onGetDeptStation(async () => {
       let { deptList = [] } = this.state;
       const _list = [].concat(
         type === 'all' ? [_deptAll] : [],
@@ -200,7 +200,7 @@ class TControlMainBasePage extends controlMainBasePage {
     this._handelTabView(obj);
   };
 
-  renderContent = () => {
+  renderContent = (hiddenSwitchTabsBox = 0) => {
     let {
       optionPageType,
       deptOptionTabs,
@@ -229,6 +229,7 @@ class TControlMainBasePage extends controlMainBasePage {
         allDeptList={this.allDeptList}
         isReset={this.isReset}
         isShowSwitchTabs={this.isShowSwitchTabs}
+        hiddenSwitchTabsBox={!!hiddenSwitchTabsBox}
         upDataPage={this.upDataPage.bind(this)}
         handelTabView={this.handelTabView.bind(this)}
       />

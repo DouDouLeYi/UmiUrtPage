@@ -5,17 +5,17 @@ export const setSiteData = (data = {}, parts = {}, site = {}) => {
   let listObj = new window.Map(),
     dataObj = {};
   const isGroup = parts?.typeKey === 'GROUP_STRING';
-  _.map(Object.keys(data) || [], (_d) => {
+  _.forEach(Object.keys(data || {}), (_d) => {
     // 每个场
     let deptSlideList = [],
       tableData = [];
-    _.map(data[_d]?.dataList || [], (_l) => {
+    _.forEach(data[_d]?.deptDataList || [], (_l) => {
       // 每一期
       let tableColumns = [
           { title: '父级设备名称', code: 'assetName', lock: true, isClick: false, width: 150 },
         ],
         tableCode = 'current';
-      const { assetNum = '', assetType = '', status = 0 } = (isGroup ? _l : _l?.assetInfo) || {};
+      const { assetNum = '', status = 0 } = (isGroup ? _l : _l?.assetInfo) || {};
       deptSlideList.push(assetNum);
       if (isGroup) {
         // 组串
@@ -28,7 +28,7 @@ export const setSiteData = (data = {}, parts = {}, site = {}) => {
           };
         });
         let _groupSlide = { key: assetNum || '', assetName: _l?.assetName || '' };
-        _.map(_l?.assetList || [], (_t) => {
+        _.forEach(_l?.assetList || [], (_t) => {
           const _tableCode = _t?.assetInfo?.indexNum;
 
           dataObj[_t?.assetInfo?.assetNum] = { ...(_t || {}) }; // 所有数据
@@ -46,7 +46,8 @@ export const setSiteData = (data = {}, parts = {}, site = {}) => {
         listObj.set(_d, { [_d]: { tableColumns, tableData, ...(data[_d] || {}), isAway: true } });
       } else {
         // 其他
-        const isFilter = assetType === parts?.assetType && (site?.size ? site.has(status) : true);
+        const isFilter =
+          _l?.thirdClass === parts?.assetType && (site?.size ? site.has(status) : true);
         dataObj[assetNum] = { ..._l }; // 所有数据
         if (listObj.has(_d) && isFilter) {
           listObj.get(_d)[_d]?.list?.set(assetNum || '', assetNum || '');
@@ -64,7 +65,7 @@ export const setSiteData = (data = {}, parts = {}, site = {}) => {
     });
     if (deptSlideList?.length) {
       let _obj = {};
-      _.map([...(listObj.values() || [])], (_l) => {
+      _.forEach([...(listObj.values() || [])], (_l) => {
         const deptNumList = Object.keys(_l);
         if (deptNumList?.length) {
           _obj[deptNumList[0]] = { ...(_l[deptNumList[0]] || {}) };

@@ -122,18 +122,18 @@ const Equipment = forwardRef(
     useUnmount(() => {});
 
     const renderContent = () => {
-      const { listInfo = [], assetInfo = {} } = val;
+      const { listInfo = [], assetInfo = {}, thirdClass = '' } = val;
       const _listInfo = [{ key: 'assetName', sort: 0 }, ...(listInfo || [])].sort(
           (a, b) => a?.sort - b?.sort,
         ),
         isBoxChange = parts?.assetType !== PARTS_ENUM?.BOX_CHANGE?.assetType || '';
       return (
         <div className={styles.equipment_content}>
-          {isShowImg && EQUIMENT_ENUM_IMG[assetInfo?.assetType] ? (
+          {isShowImg && EQUIMENT_ENUM_IMG[thirdClass] ? (
             <div className={styles.equipment_content_img}>
               <img
-                style={EQUIMENT_ENUM_IMG[assetInfo?.assetType]?.style || {}}
-                src={EQUIMENT_ENUM_IMG[assetInfo?.assetType]?.src || ''}
+                style={EQUIMENT_ENUM_IMG[thirdClass]?.style || {}}
+                src={EQUIMENT_ENUM_IMG[thirdClass]?.src || ''}
               />
             </div>
           ) : null}

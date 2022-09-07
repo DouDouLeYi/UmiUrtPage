@@ -12,12 +12,6 @@ import styles from './style.less';
 import * as echarts from 'echarts';
 let myChart = null;
 
-const ENUM_TITLE = {
-  total_active_power: 'total_active_power', //功率曲线
-  daily_input_power: 'daily_input_power', //电量曲线
-  daily_output_power: 'daily_output_power', //电量曲线
-};
-
 /**
  *
  * @param data //初始化功率曲线数据
@@ -72,20 +66,13 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         });
         const { list } = state;
 
-        const _num1 = sumObj[ENUM_TITLE.total_active_power];
-        const _num2 = sumObj[ENUM_TITLE.daily_input_power];
-        const _num3 = sumObj[ENUM_TITLE.daily_output_power];
-        list[0].list.push({
-          time,
-          value: Number.isInteger(_num1) ? _num1 : Number(_num1).toFixed(2),
-        });
-        list[1].list.push({
-          time,
-          value: Number.isInteger(_num2) ? _num2 : Number(_num2).toFixed(2),
-        });
-        list[2].list.push({
-          time,
-          value: Number.isInteger(_num3) ? _num3 : Number(_num3).toFixed(2),
+        Object.keys(sumObj || {})?.forEach((s) => {
+          list?.forEach((l) => {
+            l?.list.push({
+              time,
+              value: Number.isInteger(sumObj[s]) ? sumObj[s] : Number(sumObj[s]).toFixed(2),
+            });
+          });
         });
         state.list = list;
       } else {
@@ -140,12 +127,11 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   useEffect(() => {
     _.forEach(data, (item) => {
       //初始化存储每个场站
-      item.nodeList?.length &&
+      item.nodeList?.forEach((n) => {
         mapObj.set(item.deptNum, {
-          [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
-          [item.nodeList[1].key || '']: item.nodeList[1] || '',
-          [item.nodeList[2].key || '']: item.nodeList[2] || '',
+          [n?.key || '']: n || '',
         });
+      });
     });
 
     //循环所有场站, 求标题总和
@@ -190,6 +176,11 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     );
 
     state.list = _lineTotal;
+    _lineTotal?.forEach((l, i) => {
+      if (!!i) {
+        state.selectResult = [l?.name || ''];
+      }
+    });
     myChart = echarts.init(chartRef.current);
     setEcharts();
     window.addEventListener('resize', _onResize, false);
@@ -216,12 +207,12 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
   }, [state.list]);
 
   const legendClick = (val) => {
-    let arr = [...state.selectResult];
-    if (arr.includes(val.name)) {
-      arr = arr.filter((bal) => bal != val.name);
-    } else {
-      arr.push(val.name);
-    }
+    let arr = [];
+    state.list?.forEach((l) => {
+      if (val?.name !== l?.name) {
+        arr.push(l?.name || '');
+      }
+    });
     state.selectResult = arr;
     setEcharts();
   };

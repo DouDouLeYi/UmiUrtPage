@@ -44,7 +44,6 @@ class Matrix extends React.Component {
     this.state = {
       siteRes: {},
       partRes: {},
-      deptSum: {},
       spinLoading: true,
       siteLoading: false,
       message: '',
@@ -178,12 +177,13 @@ class Matrix extends React.Component {
 
   // 请求场站筛选数据
   getPartRes = async () => {
-    const { deptNum, checkDeptList } = this.props;
+    const { deptNum, checkDeptList, menuCode } = this.props;
 
     const params = {
       deptNums: checkDeptList || [],
+      menuCode,
     };
-    let res = await getDeptPartData('/energystorage/dept/list/dept/asset/type/status', params);
+    let res = await getDeptPartData('/common-monitor/common/deviceStatus/deviceStatusInfo', params);
     let data = await setPartsNum(res?.data || {});
     if (res?.statusCode === HttpCode?.SUCCESS) {
       this.isMonitorMQTT = true;
@@ -211,31 +211,31 @@ class Matrix extends React.Component {
 
   // 请求场站列表数据
   getSiteRes = async () => {
+    const { menuCode } = this.props;
     const params = {
-      assetTypeList: this.state.filterObj?.typeKey || [],
+      deptNumList: this.props?.checkDeptList || [],
       currentPage: this.page || 1,
-      deptNums: this.props?.checkDeptList || [],
+      menuCode,
+      modularCode: 'assetMatrix',
       size: pageSize || 10,
-      states: this.state.filterObj?.states || [],
-      viewId: 2,
+      stateList: this.state.filterObj?.states || [],
+      thirdClassList: this.state.filterObj?.typeKey || [],
     };
     this.props?.setOptionChoice(false);
-    let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
+    let res = await getDeptSiteData('/common-monitor/common/listAssetBusinessDatas', params);
     if (res?.statusCode === HttpCode?.SUCCESS) {
       let siteSingleIds = {},
         siteSingleData = {};
       _.map(res?.dataList || [], (_t) => {
-        siteSingleIds[_t?.systemType] = {
-          latitude: _t?.latitude || 0,
-          longitude: _t?.longitude || 0,
+        siteSingleIds[_t?.deptNum] = {
           deptNum: _t?.deptNum || '',
-          systemType: _t?.systemType || '',
+          systemType: _t?.thirdClass || '',
           ids: [],
           isAway: true,
         };
-        _.map(_t?.dataList || [], (_s) => {
-          if (!siteSingleIds[_t?.systemType].ids.includes(_s?.assetInfo?.assetNum)) {
-            siteSingleIds[_t?.systemType].ids.push(_s?.assetInfo?.assetNum);
+        _.map(_t?.deptDataList || [], (_s) => {
+          if (!siteSingleIds[_t?.deptNum].ids.includes(_s?.assetInfo?.assetNum)) {
+            siteSingleIds[_t?.deptNum].ids.push(_s?.assetInfo?.assetNum);
           }
           siteSingleData[_s?.assetInfo?.assetNum] = { ...(_s || {}) };
         });
@@ -274,33 +274,18 @@ class Matrix extends React.Component {
     this.matrixRef?.current?.upScrollLoading(false);
   };
 
-  getSiteNumRes = async () => {
-    const params = {
-      deptNums: this.props?.checkDeptList || [],
-    };
-    let res = await getDeptNum(params),
-      deptSum = {};
-    if (res?.statusCode === HttpCode?.SUCCESS) {
-      _.map(res?.data || [], (_d) => {
-        deptSum[_d?.deptNum] = { ...(_d || {}) };
-      });
-    }
-    this.matrixRef?.current?.setDeptSum({ ...(deptSum || {}) });
-    this.setState({
-      deptSum,
-    });
-  };
-
   getAllSiteRes = async () => {
+    const { menuCode } = this.props;
     const params = {
-      assetTypeList: this.state.filterObj?.typeKey || [],
+      deptNumList: this.props?.checkDeptList || [],
       currentPage: this.page || 1,
-      deptNums: this.props?.checkDeptList || [],
+      menuCode,
+      modularCode: 'assetMatrix',
       size: pageSize || 10,
-      states: [],
-      viewId: 2,
+      stateList: [],
+      thirdClassList: this.state.filterObj?.typeKey || [],
     };
-    let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
+    let res = await getDeptSiteData('/common-monitor/common/listAssetBusinessDatas', params);
     if (res?.statusCode === HttpCode?.SUCCESS) {
       this.matrixRef?.current?.addDate({ ...(res || {}) });
     }
@@ -327,7 +312,6 @@ class Matrix extends React.Component {
       },
       () => {
         this.getSiteRes();
-        this.getSiteNumRes();
       },
     );
   };
@@ -342,7 +326,6 @@ class Matrix extends React.Component {
     this.matrixRef?.current?.upScrollLoading(true);
     this.getSiteRes();
     this.getAllSiteRes();
-    this.getSiteNumRes();
   };
 
   render() {
@@ -351,7 +334,6 @@ class Matrix extends React.Component {
       message,
       partRes,
       siteRes,
-      deptSum,
       siteLoading,
       isFullScreen,
       isShowFullScreen,
@@ -383,7 +365,6 @@ class Matrix extends React.Component {
     const response = {
       partsData: partRes,
       data: siteRes,
-      dataSum: deptSum,
       siteSingleIds: siteSingleIds,
       siteSingleData: siteSingleData,
     };

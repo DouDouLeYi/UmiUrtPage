@@ -10,7 +10,6 @@ import { Spin } from 'antd';
 import { connect } from 'dva';
 import { setSiteData } from './helper';
 import { ImageRes } from '@/assets/img/control/index';
-import { EQUIMENT_ENUM_IMG } from '@/components/MatrixView/Equipment/helper';
 import { useMount, useSize, useSetState, useHover, useDebounceFn } from 'ahooks';
 import { itemSize, EQUIPMENT_STATUS_INFO, STATION_URL_ENUM } from '@/pages/helper';
 import { getChildAsset } from '@/services/monitoring';
@@ -294,13 +293,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         : new window.Map(),
       allSiteIDObj = state?.allSiteIDObj?.size
         ? new window.Map([...state.allSiteIDObj])
-        : new window.Map();
+        : new window.Map(),
+      sumDeptCountObj = {};
     _.map(Object.keys(res?.data) || [], (_d) => {
       allSiteIDObj.set(_d, { ...(res?.data[_d] || {}) });
-      _.map(res?.data[_d]?.dataList || [], (_l) => {
+      sumDeptCountObj[_d] = { modalInfo: res?.data[_d]?.deptTotalValue || [] };
+      _.map(res?.data[_d]?.deptDataList || [], (_l) => {
         allSiteDataObj.set(_l?.assetInfo?.assetNum, { ...(_l || {}) });
       });
     });
+    setDeptSum(sumDeptCountObj);
     setState({
       allSiteDataObj,
       allSiteIDObj,
@@ -310,7 +312,6 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   useImperativeHandle(ref, () => {
     return {
       upData,
-      setDeptSum,
       upScrollLoading,
       // mqttMessage,
       upDataObj,
@@ -697,7 +698,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                         <span>
                           {_val?.assetType === 'G' && _slide?.status === 'run'
                             ? '发电运行'
-                            : _enums?.name || ''}{' '}
+                            : _slide?.description || ''}{' '}
                           {_slide?.count}
                         </span>
                       </div>
@@ -722,7 +723,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     const {
       isAway = true,
       list = new window.Map(),
-      deptNumDesc = '',
+      deptName = '',
       deptNum = '',
       tableColumns = [],
       tableData = [],
@@ -752,7 +753,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                     run(_slide);
                   }}
                 >
-                  {deptNumDesc || ''}
+                  {deptName || ''}
                 </span>
                 <span
                   className={styles.pss_header_away}
@@ -809,7 +810,19 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   />
                 ) : (
                   _.map([...(list.values() || [])] || [], (l, _i) => {
-                    const siteSlide = siteDataSet.get(l) || {};
+                    let siteSlide = siteDataSet.get(l) || {};
+                    siteSlide.listInfo = siteSlide.listInfo?.map((l) => {
+                      return {
+                        ...l,
+                        key: l?.label || '',
+                      };
+                    });
+                    siteSlide.modelInfo = siteSlide.modelInfo?.map((l) => {
+                      return {
+                        ...l,
+                        key: l?.label || '',
+                      };
+                    });
                     let itemData = {},
                       modelInfo = {};
                     if (siteSlide?.assetInfo?.assetType === 'G') {
@@ -987,95 +1000,13 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     );
   };
 
-  const renderSingleDept = (obj) => {
-    const { activeParts, checkData, sumObj, siteIDSet } = state;
-    const { siteSingleData } = _props?.response,
-      { index, key, parent, style } = obj,
-      _equipmentSlide = {
-        ...(state.siteSingleIds[Object.keys(state.siteSingleIds)[index]] || {}),
-        deptNumDesc: [...(siteIDSet.values() || [])][index]?.deptNumDesc || '',
-      },
-      { systemType, isAway, ids, longitude, latitude, deptNum } = _equipmentSlide,
-      { height, width } = itemSize({ ...(size || {}), oW: 210, ...(_props?.itemSize || {}) });
-    return (
-      <VCellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
-        {({ measure, registerChild }) => (
-          <div
-            className={styles.draughtWrap_siteCon_slide}
-            ref={registerChild}
-            style={style}
-            onLoad={measure}
-          >
-            <div className={styles.pss_header}>
-              <div className={styles.pss_header_left}>
-                <span className={styles.pss_header_title}>
-                  {EQUIMENT_ENUM_IMG[systemType]?.name || ''}
-                </span>
-                <span
-                  className={styles.pss_header_away}
-                  onClick={() => onSingleAway(_equipmentSlide, index)}
-                >
-                  <i
-                    className={`${isAway ? styles.pss_header_sq : styles.pss_header_zk} ${
-                      styles.pss_header_icon
-                    }`}
-                  />
-                  {isAway ? '收起' : '展开'}({ids?.length || 0})
-                </span>
-                <div className={styles.pss_header_sum}>
-                  {_.map(sumObj[deptNum]?.modelInfo || [], (_s) => {
-                    return (
-                      <span className={styles.phs_inner} key={_s?.key}>
-                        {_s?.name || ''}：
-                        <span className={styles.phs_inner_num}>
-                          {sumObj[deptNum]?.dataInfo[_s?.key] || '- -'}
-                        </span>
-                        {_s?.unit || ''}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-              {longitude && latitude && staticState.weatherInformationList.includes(deptNum) ? (
-                <div className={styles.weatherInformation}>
-                  <WeatherInformation stationInf={_equipmentSlide} />
-                </div>
-              ) : null}
-            </div>
-            {isAway ? (
-              <div className={styles.pss_siteCon}>
-                {_.map(ids || [], (l, _i) => {
-                  const siteSlide = siteSingleData[l] || {};
-                  return Object.keys({ ...(siteSlide || {}) })?.length ? (
-                    <Equipment
-                      key={_i}
-                      val={siteSlide}
-                      height={height}
-                      width={width}
-                      handelDoubleTab={handelDoubleTab}
-                      handelTab={handelTab}
-                      singelShow={checkData}
-                      dept={_equipmentSlide}
-                      parts={activeParts}
-                      {..._props}
-                    />
-                  ) : null;
-                })}
-              </div>
-            ) : null}
-          </div>
-        )}
-      </VCellMeasurer>
-    );
-  };
-
   return (
     <div className={styles.draughtWrap}>
       {renderParts()}
       <div ref={boxRef} className={styles.draughtWrap_siteCon} id={'tooltip'}>
         {_props?.siteLoading ? (
           <Spin className={styles.draughtWrap_siteCon_spin} />
-        ) : state.siteIDSet?.size || Object.keys(state?.siteSingleIds || {})?.length ? (
+        ) : Object.keys(state?.siteSingleIds || {})?.length ? (
           <VList
             overscanRowCount={3}
             className={styles.BodyGrid}
@@ -1084,30 +1015,12 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             ref={VListRef}
             rowHeight={cache.rowHeight}
             deferredMeasurementCache={cache}
-            rowCount={
-              _props?.isShowImg &&
-              _props?.disPlay !== 'all' &&
-              JSON.stringify(Object.keys(state.activeParts)) ===
-                JSON.stringify(Object.keys(state.partsDataSet))
-                ? Object.keys(_props?.response?.siteSingleIds)?.length
-                : state.siteIDSet?.size
-            }
-            rowRenderer={
-              _props?.deptInfo?.projectType === '风电'
-                ? renderJiDianXianLu
-                : _props?.isShowImg &&
-                  _props?.disPlay !== 'all' &&
-                  JSON.stringify(Object.keys(state.activeParts)) ===
-                    JSON.stringify(Object.keys(state.partsDataSet))
-                ? renderSingleDept
-                : renderRow
-            }
+            rowCount={Object.keys(state?.siteSingleIds || {})?.length}
+            rowRenderer={_props?.deptInfo?.projectType === '风电' ? renderJiDianXianLu : renderRow}
             onScroll={(obj) => {
               if (_props?.disPlay !== 'all' || obj?.scrollHeight < obj?.clientHeight) return;
               staticState.scrollObj = { ...(obj || {}) };
               scrollChange();
-              // if (JSON.stringify(obj) !== JSON.stringify(state.scrollObj)) {
-              // }
             }}
           />
         ) : (

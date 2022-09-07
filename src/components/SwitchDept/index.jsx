@@ -381,25 +381,25 @@ const SwitchDept = forwardRef((props, ref) => {
         style={{ width: hiddenSwitchTabsBox ? 'auto' : '320px' }}
       >
         {renderStation()}
-        {isShowSwitchTabs ? (
-          <div
-            className={`${styles.headerContainer_left_option} ${
-              !isChoice ? styles.headerContainer_left_cursor : ''
-            }`}
-            onClick={handelSwitchTabs}
-          >
-            <i className={styles.hlo_icon} />
-            {renderSwitchTab()}
-          </div>
-        ) : !hiddenSwitchTabsBox ? (
-          <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">
-            <div className={styles.headerContainer_left_option}>
-              <i className={styles.hlo_icon} />
-            </div>
-          </Tooltip>
-        ) : (
-          ''
-        )}
+        {/*{isShowSwitchTabs ? (*/}
+        {/*  <div*/}
+        {/*    className={`${styles.headerContainer_left_option} ${*/}
+        {/*      !isChoice ? styles.headerContainer_left_cursor : ''*/}
+        {/*    }`}*/}
+        {/*    onClick={handelSwitchTabs}*/}
+        {/*  >*/}
+        {/*    <i className={styles.hlo_icon} />*/}
+        {/*    {renderSwitchTab()}*/}
+        {/*  </div>*/}
+        {/*) : !hiddenSwitchTabsBox ? (*/}
+        {/*  <Tooltip placement="bottomLeft" title={'暂未开通'} color="#323539">*/}
+        {/*    <div className={styles.headerContainer_left_option}>*/}
+        {/*      <i className={styles.hlo_icon} />*/}
+        {/*    </div>*/}
+        {/*  </Tooltip>*/}
+        {/*) : (*/}
+        {/*  ''*/}
+        {/*)}*/}
       </div>
       {state.isShowTabs ? (
         <div

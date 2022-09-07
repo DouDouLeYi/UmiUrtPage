@@ -561,44 +561,43 @@ export const getOption = (
     },
     _xXaix = [];
 
-  if (nodeList?.length) {
+  if (data?.length) {
     _yXaix = {};
-    nodeList.forEach((val) => {
-      if (!_yXaix[val?.unit]) {
-        _yXaix[val?.unit] = {
-          type: 'value',
-          boundaryGap: false,
-          name: val?.unit || '',
-          nameTextStyle: {
-            fontSize: '12',
+    data.forEach((val) => {
+      const slide = nodeList?.filter((n) => n?.name === val?.name)[0] || {};
+      _yXaix[slide?.unit] = {
+        type: 'value',
+        boundaryGap: false,
+        name: slide?.unit || '',
+        nameTextStyle: {
+          fontSize: '12',
+          color: '#9DA0A6',
+          align: 'right',
+          padding: [0, 0, -3, 7],
+        },
+        nameLocation: 'end',
+        // 去掉y轴刻度值
+        splitLine: {
+          show: showTick,
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+        // 去掉 y轴数字
+        axisLine: {
+          show: showY,
+          lineStyle: {
+            color: '#3B414D',
+          },
+        },
+        axisLabel: {
+          show: showTick,
+          textStyle: {
             color: '#9DA0A6',
-            align: 'right',
-            padding: [0, 0, -3, 7],
           },
-          nameLocation: 'end',
-          // 去掉y轴刻度值
-          splitLine: {
-            show: showTick,
-            lineStyle: {
-              // 使用深浅的间隔色
-              color: ['#3B414D'],
-            },
-          },
-          // 去掉 y轴数字
-          axisLine: {
-            show: showY,
-            lineStyle: {
-              color: '#3B414D',
-            },
-          },
-          axisLabel: {
-            show: showTick,
-            textStyle: {
-              color: '#9DA0A6',
-            },
-          },
-        };
-      }
+        },
+      };
     });
   }
   let seriesData =

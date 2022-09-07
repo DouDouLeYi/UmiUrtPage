@@ -77,14 +77,15 @@ class ScreenMonitoring extends controlMainBasePage {
   getEquimentList = async () => {
     const { deptNum } = this.state;
     const params = {
-      assetTypeList: ['ALL_IN_ONE'],
-      deptNums: deptNum ? [deptNum] : [],
-      states: [],
+      thirdClassList: ['ALL_IN_ONE'],
+      deptNumList: deptNum ? [deptNum] : [],
       currentPage: 1,
+      menuCode: this.props.menuCode,
+      modularCode: 'assetMatrix',
       size: 1000,
-      viewId: 1,
+      stateList: [],
     };
-    let res = await getDeptSiteData('/energystorage/dept/list/dept/asset', params);
+    let res = await getDeptSiteData('/common-monitor/common/listAssetBusinessDatas', params);
     let equipmentList = _.map(res?.data[deptNum]?.dataList || [], (_t) => {
       return {
         ..._t,

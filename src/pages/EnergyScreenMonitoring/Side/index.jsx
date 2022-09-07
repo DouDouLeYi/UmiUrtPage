@@ -22,7 +22,7 @@ import { getStationSide, getEquipmentSide, getChildAsset } from '@/services/moni
 import styles from './style.less';
 
 const RightSidebar = forwardRef(
-  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType }, ref) => {
+  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType, menuCode }, ref) => {
     /**
      *
      * @param deptViewType //右侧边栏切换
@@ -137,6 +137,7 @@ const RightSidebar = forwardRef(
       if (response && response.statusCode === HttpCode.SUCCESS) {
         const _data = omit(response, ['message', 'result', 'statusCode']);
         state.requestData = _data;
+        // console.log(_data) TODO
       } else {
         state.errorMsg = response?.message || '';
       }
@@ -151,6 +152,7 @@ const RightSidebar = forwardRef(
           deptNums: checkDeptList,
           dataPositionEnum: 'FIRST_PAGE',
           disPlay: disPlay === 'all' ? 1 : '',
+          menuCode,
         }),
       );
       await monitorMqtt();
@@ -244,6 +246,7 @@ const RightSidebar = forwardRef(
             deptNums: checkDeptList,
             dataPositionEnum: 'FIRST_PAGE',
             disPlay: disPlay === 'all' ? 1 : '',
+            menuCode,
           }),
         );
       } else {
@@ -268,6 +271,7 @@ const RightSidebar = forwardRef(
             assetNum,
             systemType: assetType,
             dataPositionEnum: 'FIRST_PAGE',
+            menuCode,
           }),
         );
       }
