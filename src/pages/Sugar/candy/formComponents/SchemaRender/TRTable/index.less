@@ -59,17 +59,30 @@
           .art-table-header-cell:nth-child(1),
           .art-table-header-cell:nth-child(5) {
             position: relative;
+            padding-left: 17px;
             &::after {
               position: absolute;
               top: 5px;
-              left: 0;
+              left: 11px;
               color: red;
               content: '*';
             }
           }
+          .art-table-header-cell:nth-child(4) {
+            position: relative;
+            padding-left: 17px;
+          }
+          .art-table-header-cell:nth-child(6) {
+            padding-left: 15px;
+          }
         }
       }
     }
+  }
+  .buttons {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
   }
 }
 .subDevice {

@@ -425,19 +425,23 @@ const TRTable = (props: PropsType) => {
           <TRInput size="small" {...column} form={props.form} field={field} modalId={props.id} />
         );
       case 'buttons':
-        return column?.otherAttribute?.buttons.map((v, i) => {
-          return (
-            <TButton
-              {...v}
-              key={v.key}
-              form={props.form}
-              field={field}
-              modalId={props.id}
-              isFirst={i === 0}
-              isLast={column?.otherAttribute?.buttons?.length === i + 1}
-            />
-          );
-        });
+        return (
+          <div className={styles.buttons}>
+            {column?.otherAttribute?.buttons.map((v, i) => {
+              return (
+                <TButton
+                  {...v}
+                  key={v.key}
+                  form={props.form}
+                  field={field}
+                  modalId={props.id}
+                  isFirst={i === 0}
+                  isLast={column?.otherAttribute?.buttons?.length === i + 1}
+                />
+              );
+            })}
+          </div>
+        );
       default:
         return <Input size={'small'} placeholder={`请输入${name}`} />;
     }

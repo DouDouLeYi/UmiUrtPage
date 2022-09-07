@@ -33,7 +33,7 @@ export default (pens = [], initState = false) => {
       IOT_asocio: [],
     },
     staticParams: {
-      modalWidth: '1200px',
+      modalWidth: '1500px',
       emitId: 'drap-unit-18746',
       // isFooter: false,
       callBackOk: true,
@@ -240,7 +240,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                   //   errorMessage: '位置编码重复',
                   // },
                 },
-                width: 150,
+                width: 130,
               },
               {
                 type: 'trInput',
@@ -252,7 +252,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                 otherAttribute: {
                   rules: [{ required: true, message: '请输入位置名称' }],
                 },
-                width: 150,
+                width: 130,
               },
               {
                 type: 'text',
@@ -290,8 +290,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                 type: 'buttons',
                 name: '操作',
                 label: '操作',
-                width: 350,
-                align: 'center',
+                width: 200,
                 otherAttribute: {
                   buttons: [
                     {
@@ -357,7 +356,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
           device_information: [],
         },
         staticParams: {
-          modalWidth: '1200px',
+          modalWidth: '1500px',
           emitId: 'drap-unit-18746',
           callBackOk: true,
         },
@@ -566,7 +565,7 @@ const assSubDevices = (locationCodes) => {
   return {
     initialValue: {},
     staticParams: {
-      modalWidth: '1200px',
+      modalWidth: '1500px',
       emitId: 'drap-unit-18746',
       callBackOk: true,
     },
