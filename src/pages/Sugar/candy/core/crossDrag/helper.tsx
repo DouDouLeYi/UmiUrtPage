@@ -2,6 +2,8 @@ import _ from 'lodash';
 import type { AssemblyItemDataProps } from '../assembly';
 import { config } from '@/pages/Sugar/helper';
 import { s8 } from '@topology/core';
+import { queryListAssetPercentageByDeptNum } from '@/services/sugar';
+import { HttpCode } from '#/utils/contacts';
 
 const titleConf = {
   text: '',
@@ -344,18 +346,47 @@ export const _getTagUnit = (values, x: number, y: number, pdata: AssemblyItemDat
  * @param dragUnitPens
  * @returns
  */
-export const _onCircleItem = (dragUnitPens) => {
+export const _onCircleItem = async (dragUnitPens) => {
   let newPens: any = [];
-  dragUnitPens?.forEach((pen) => {
+  for await (const pen of dragUnitPens) {
     if (pen?.data?.isLedger && pen?.data?.assetnum) {
-      newPens = _.concat(newPens, circleItem(pen));
+      newPens = _.concat(newPens, await circleItem(pen));
     } else {
       newPens.push(pen);
     }
-  }, []);
+  }
   return newPens;
 };
-const circleItem = (pen: any) => {
+
+/**
+ * @description: 获取子设备完成年度平均值
+ * @param {*} subDevice
+ * @return {*}
+ */
+const onListAssetPercentage = async (subDevice) => {
+  let percentage = 0;
+  const params = {
+    deptNum: [config.globalStaticData.deptNum],
+    locationCodes: subDevice.map((v) => v.locationCode),
+    thirdclass: subDevice.map((v) => v.deviceType),
+    currentPage: 1,
+    size: 100,
+    keyWord: '',
+    total: 0,
+  };
+  const res = await queryListAssetPercentageByDeptNum(params);
+  if (res?.statusCode === HttpCode.SUCCESS) {
+    percentage = res?.data?.reduce((sum, acc) => {
+      return sum + (acc?.percentage ?? 0);
+    }, 0);
+  }
+  return percentage;
+};
+const circleItem = async (pen: any) => {
+  let value = 0;
+  if (!pen?.data?.isLedger && pen?.data?.subDevice?.length) {
+    value = await onListAssetPercentage(pen.data.subDevice);
+  }
   const penId = s8();
   const circleId = s8();
   return [
@@ -378,7 +409,7 @@ const circleItem = (pen: any) => {
           'tagName',
           'tagName_desc',
         ]),
-        value: 0,
+        value: value,
         did: penId,
       },
       disabled: true,
@@ -418,19 +449,19 @@ export const _updateCircleData = (pens) => {
   return newPens;
 };
 
-export const _onAloneCircleItem = (pens) => {
+export const _onAloneCircleItem = async (pens) => {
   const delPens: any = [];
   let newPens: any = [];
-  pens?.forEach((pen) => {
+  for await (const pen of pens) {
     if (
       !pen?.isLedger &&
       ((pen?.data?.isLedger && pen?.data?.assetnum) || pen?.data?.subDevice?.length)
     ) {
       delPens.push(pen);
-      newPens = _.concat(newPens, circleItem(pen));
+      newPens = _.concat(newPens, await circleItem(pen));
     } else {
       newPens.push(pen);
     }
-  });
+  }
   return { newPens, delPens };
 };

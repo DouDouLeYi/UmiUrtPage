@@ -517,7 +517,7 @@ const onLedgerText = async (pens) => {
       return resolve(res);
     }
     // 赋值前把 进度条放进去（进度条data数据才完整）
-    res = onAssociatedLedger(_onCircleItem(pens));
+    res = onAssociatedLedger(await _onCircleItem(pens));
     config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);

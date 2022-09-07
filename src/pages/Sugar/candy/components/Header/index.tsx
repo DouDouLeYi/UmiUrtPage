@@ -21,8 +21,8 @@ import tMessage from '#/components/Message/index.jsx';
 import alert from '@/pages/TransformerDistribution/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
-import { newAddLedger, onAssociatedLedger } from '@/pages/Sugar/config/helper';
-import { _onCircleItem, _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import { newAddLedger } from '@/pages/Sugar/config/helper';
+import { _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import pLoading from '#/components/PLoading';
 
 interface IState {
@@ -267,9 +267,9 @@ export default function Header(props: IHeaderProps) {
    * @description: 为关联了设备更新进度条
    * @return {*}
    */
-  const onAloneCircleItem = () => {
+  const onAloneCircleItem = async () => {
     const pens = config?.topology?.data()?.pens ?? [];
-    const { delPens, newPens } = _onAloneCircleItem(pens);
+    const { delPens, newPens } = await _onAloneCircleItem(pens);
     config.isSave = true;
     config?.topology?.delete(delPens ?? []);
     config?.topology?.addPens(newPens ?? []);

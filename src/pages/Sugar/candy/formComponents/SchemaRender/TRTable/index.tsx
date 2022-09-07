@@ -426,7 +426,7 @@ const TRTable = (props: PropsType) => {
         );
       case 'buttons':
         return (
-          <div className={styles.buttons}>
+          <div className={styles.buttons} style={{ display: 'flex' }}>
             {column?.otherAttribute?.buttons.map((v, i) => {
               return (
                 <TButton
