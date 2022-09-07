@@ -1,6 +1,6 @@
 import { Input, Button, Table, Tooltip } from 'antd';
 import { useState, useEffect, Fragment } from 'react';
-import { listDept, queryDeptDataPower } from '@/services/sugar.js';
+import { listDept } from '@/services/sugar';
 import { useStaticState } from '#/utils/trHooks';
 import styles from './index.less';
 import { HttpCode } from '#/utils/contacts.js';
@@ -30,21 +30,13 @@ const TransformerDistribution = () => {
   const feachData = async (currentPage?: number, pageSize?: number, keys?: string) => {
     setTableLoading(true);
     const params = {
-      currentPage: currentPage ? currentPage : state.currentPage,
-      size: pageSize ? pageSize : state.size,
-      deptNum: keys ?? search,
+      currentPage: currentPage ? currentPage : state.currentPage || 1,
+      size: pageSize ? pageSize : state.size || 15,
+      keyword: keys ?? search,
     };
-    const [res, res1] = await Promise.all([listDept(params), queryDeptDataPower()]);
+    const res = await listDept(params);
     setTableLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      staticState.stationList = res1?.dataList ?? [];
-      const obj = {};
-      staticState.stationList.forEach((m) => {
-        if (m.deptNum) {
-          obj[m.deptNum] = { ...m };
-        }
-      });
-      staticState.stationObj = obj;
       setDataSource(res.data || []);
       setState({
         currentPage: res.current,
@@ -89,7 +81,7 @@ const TransformerDistribution = () => {
     const res = await addComponent.show({
       action,
       dataList: staticState.stationList,
-      details: { ...details, deptName: staticState.stationObj[details.deptNum]?.deptName ?? '' },
+      details: { ...details },
       add,
     });
     if ((res as any).index === 1) {
@@ -109,17 +101,6 @@ const TransformerDistribution = () => {
       key: 'deptName',
       ellipsis: {
         showTitle: false,
-      },
-      render: (value: {} | null | undefined, row) => {
-        const tStr = staticState.stationObj[row.deptNum]?.deptName;
-        return (
-          <Tooltip
-            placement="topLeft"
-            title={() => <div style={{ whiteSpace: 'pre-line' }}>{tStr ?? ''}</div>}
-          >
-            {tStr ?? '-'}
-          </Tooltip>
-        );
       },
     },
     {
@@ -165,7 +146,7 @@ const TransformerDistribution = () => {
               handleData({
                 action: 'preview',
                 deptNum: row.deptNum,
-                deptName: staticState.stationObj[row.deptNum]?.deptName ?? '',
+                deptName: row.deptName,
                 id: row.id,
               })
             }

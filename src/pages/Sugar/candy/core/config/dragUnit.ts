@@ -305,6 +305,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                         checkStyle: {
                           color: '#1890ff',
                         },
+                        defaultClassName: 'a_button_ellipsis',
                         otherParams: {
                           onClickType: 'selectLocation',
                           modalProps: {
@@ -327,6 +328,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                           color: '#1890ff',
                         },
                         valueType: 'subDevice',
+                        defaultClassName: 'a_button_ellipsis',
                         otherParams: {
                           onClickType: 'assSubDevices',
                           modalProps: {

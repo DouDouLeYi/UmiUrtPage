@@ -175,7 +175,9 @@ const TRButton = (props) => {
       onClick={onShowModal}
       {...otherAttribute}
       className={classnames(
-        styles.a_button,
+        otherAttribute?.defaultClassName
+          ? styles[otherAttribute?.defaultClassName]
+          : styles.a_button,
         isFirst ? styles.a_button_first : styles.a_button_notFirst,
         isLast ? '' : styles.a_right_parting,
       )}

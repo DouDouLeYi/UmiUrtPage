@@ -451,11 +451,9 @@ export class UserConfig {
       let res: any = await LedgerDrawer.show({ ...pen.data, formContext: 'preview' });
       if (res.index === 0) return;
       const oldData = { ...pen.data };
-      res?.data?.parts_information?.forEach((p, i) => {
-        if (p?.location) {
-          oldData.subDevice[i].locationCode = p?.location;
-          oldData.subDevice[i].locationName = p?.location;
-        }
+      oldData?.subDevice?.forEach((p, i) => {
+        p.locationCode = res?.data?.parts_information?.[i].location ?? p.locationCode;
+        p.locationName = res?.data?.parts_information?.[i].location_desc ?? p.locationName;
       });
       this.topology?.setValue({
         id: pen.id,
@@ -483,10 +481,11 @@ export class UserConfig {
         });
       }
       this.topology?.scale(1);
-      this?.topology?.centerView();
-      res = await onSavePens();
-      this?.topology?.fitView(true, 10);
-      pLoading.dismiss();
+      setTimeout(async () => {
+        res = await onSavePens();
+        this?.topology?.fitView(true, 10);
+        pLoading.dismiss();
+      }, 500);
     }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
