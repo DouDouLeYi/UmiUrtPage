@@ -100,10 +100,10 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         let eventObj = {};
         const slide = data?.dataObj[_d] || {};
         (slide?.assetInfo?.eventInfo || []).forEach((_e) => {
-          if (eventObj[_e?.eventType]) {
-            eventObj[_e?.eventType][_e?.id] = { ...(_e || {}) };
+          if (eventObj[_e?.workType]) {
+            eventObj[_e?.workType][_e?.id] = { ...(_e || {}) };
           } else {
-            eventObj[_e?.eventType] = { [_e?.id]: { ...(_e || {}) } };
+            eventObj[_e?.workType] = { [_e?.id]: { ...(_e || {}) } };
           }
         });
         _siteDataSet.set(_d, { ...slide, eventObj });

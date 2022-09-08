@@ -61,7 +61,7 @@ const Equipment = forwardRef(
                         </span>
                         {Object.keys(eventSlide)?.length || 0}
                       </div>
-                      <div className={styles.tte_slide_content}>{newSlide?.content || ''}</div>
+                      <div className={styles.tte_slide_content}>{newSlide?.description || ''}</div>
                     </div>
                   );
                 })}

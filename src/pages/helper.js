@@ -188,6 +188,8 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_COMLOSS: 'comloss', // 通讯中断
   ENUM_STANDBY: 'standby', // 待机
   ENUM_FAULT: 'fault', // 故障
+  ENUM_INFORM: 'inform', // 告知
+  ENUM_REMIND: 'remind', // 运行提醒
   ENUM_LIMITPOWER: 'limitPower', // 限功率
   ENUM_DISPERSIONRATENORMAL: 'dispersionRateNormal', // 离散率正常
   ENUM_ZEROCURRENT: 'zeroCurrent', // 零电流
@@ -226,6 +228,26 @@ export const EQUIPMENT_STATUS_INFO = {
     modalOpacity: 80,
     url: '',
     type: EQUIPMENT_STATUS_ENUM.ENUM_SHUTDOWN,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_INFORM]: {
+    name: '告知',
+    color: '#18A0FB',
+    bgColor: '#18A0FB',
+    statusColor: '#18A0FB',
+    modalOpacity: 80,
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_INFORM,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_REMIND]: {
+    name: '运维提醒',
+    color: '#FF9C64',
+    bgColor: '#FF9C64',
+    statusColor: '#FF9C64',
+    modalOpacity: 80,
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_INFORM,
   },
   [EQUIPMENT_STATUS_ENUM.ENUM_ALERT]: {
     name: '告警',
