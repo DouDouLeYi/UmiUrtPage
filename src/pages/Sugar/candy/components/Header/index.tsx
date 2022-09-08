@@ -256,8 +256,7 @@ export default function Header(props: IHeaderProps) {
       pLoading.dismiss();
       if (res?.statusCode === HttpCode.SUCCESS) {
         config?.topology?.scale(1);
-        onAloneCircleItem();
-
+        await onAloneCircleItem();
         onReduction();
         handleSave();
       } else {
@@ -300,11 +299,14 @@ export default function Header(props: IHeaderProps) {
             }, []);
           }
         }
-        config?.topology?.setValue({ id: pen.id, data: { ...deepClone(penData) } });
+        config?.topology?.setValue(
+          { id: pen.id, data: { ...deepClone(penData) } },
+          { render: false },
+        );
       }
     }
-    config?.onForceUpdate();
     setForce((v) => v + 1);
+    config?.topology?.render();
   };
   //钢笔
   const handleCurve = () => {
