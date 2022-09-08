@@ -22,24 +22,23 @@ import {
   clearMqtt,
 } from '@/pages/helper';
 const ALERT_SHOW_ENUM = [
-    {
-      name: 'alertType',
-    },
-    {
-      name: 'deptName',
-      line: true,
-    },
-    {
-      name: 'description',
-      line: true,
-      ellipsis: true,
-    },
-    {
-      name: 'createTime',
-      line: true,
-    },
-  ],
-  prefix = 'screenMain';
+  {
+    name: 'alertType',
+  },
+  {
+    name: 'deptName',
+    line: true,
+  },
+  {
+    name: 'description',
+    line: true,
+    ellipsis: true,
+  },
+  {
+    name: 'createTime',
+    line: true,
+  },
+];
 
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
@@ -48,6 +47,8 @@ class ScreenMonitoring extends TControlMainBasePage {
   viewPagesRef = React.createRef();
   sideRef = React.createRef();
   marqueeRef = React.createRef();
+  prefix = 'screenMain';
+  mqttList = [];
 
   constructor(props) {
     super(props);
@@ -55,10 +56,11 @@ class ScreenMonitoring extends TControlMainBasePage {
     this.state.alertObj = new window.Map();
     this.state.alertLoading = true;
     this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW; //默认是大屏展示
+    this.state.alertCount = 0;
   }
 
   componentWillUnmount() {
-    clearMqtt({ list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix });
+    clearMqtt({ list: this.mqttList, prefix: this.prefix });
   }
 
   handleOptionPageType = ({ type, deptNum = '' }) => {
@@ -116,6 +118,7 @@ class ScreenMonitoring extends TControlMainBasePage {
           this.setState({
             alertDeptObj: res?.data || {},
             alertObj,
+            alertCount: res?.total || 0,
           });
         }
       },
@@ -123,11 +126,23 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   monitorMqtt = () => {
+    const mqttStaticObj = {
+      key: 'alertMessage',
+      side: 'web',
+      mqttType: 'common',
+    };
+    this.state.checkDeptList?.forEach((c) => {
+      this.mqttList.push({
+        ...mqttStaticObj,
+        value: '/alertMessage',
+        deptNum: c,
+      });
+    });
     clientMqtt({
-      list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
+      list: this.mqttList,
       callBack: (res) =>
         this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
-      prefix,
+      prefix: this.prefix,
     });
   };
 
@@ -136,7 +151,7 @@ class ScreenMonitoring extends TControlMainBasePage {
     const { checkDeptList } = this.state;
     let params = {
       confirmed: '0',
-      size: 100,
+      size: 10,
       currentPage: 1,
       deptNumList: checkDeptList || [],
     };
@@ -155,6 +170,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         alertDeptObj: res?.data || {},
         alertObj,
         alertLoading: false,
+        alertCount: res?.total || 0,
       });
     } else {
       const text = res?.message || '请求数据失败';
@@ -167,12 +183,14 @@ class ScreenMonitoring extends TControlMainBasePage {
 
   // 切换场站视图
   _upDataPage = async (obj = {}) => {
+    clearMqtt({ list: this.mqttList, prefix: this.prefix });
     this.setState(
       {
         alertLoading: true,
       },
-      () => {
-        this.getAlertList();
+      async () => {
+        await this.getAlertList();
+        await this.monitorMqtt();
       },
     );
     this.sideRef?.current?._onInit();
@@ -212,6 +230,7 @@ class ScreenMonitoring extends TControlMainBasePage {
       isChoice,
       checkDeptList,
       deptNum,
+      alertCount,
     } = this.state;
     //判断展示大屏
     if (spinLoading) {
@@ -238,6 +257,7 @@ class ScreenMonitoring extends TControlMainBasePage {
                     modal={AlertModal}
                     dataEnum={ALERT_SHOW_ENUM}
                     ref={this.marqueeRef}
+                    alertCount={alertCount}
                     requestObj={{
                       type: '/energystorage/alert/system/alert/type',
                       info: '/energystorage/alert/info',

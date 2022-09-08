@@ -216,17 +216,7 @@ export async function getEquipmentSide(url, params) {
       }),
       getAssetWorkTracking({
         assetNum: params?.assetNum || '',
-        current: 1,
-        size: 0,
-        modularCode: '',
-        eventState: '',
-        assetType: '',
-        deptNum: '',
-        eventType: '',
-
-        confirmed: '',
-        beginTime: 0,
-        endTime: 0,
+        eventState: 'notEliminated',
       }),
       getStationINFO({
         modularCode: 'AssetMessage',
@@ -244,11 +234,26 @@ export async function getEquipmentSide(url, params) {
     }
     let properMsg = { assetInfo: {}, modelInfo: [] },
       realTime = [],
-      powerCurve = [];
+      workFollow = {};
     res.dataList?.forEach((d) => {
       d?.deptDataList?.forEach((s) => {
         realTime.push({ ...s, code: s?.label || '', val: s?.value || '' });
       });
+    });
+    res1?.headers?.forEach((h) => {
+      if (h?.type === 'workType' && h?.codeOrder !== 1) {
+        workFollow[h?.code] = {
+          code: h?.code || '',
+          name: h?.desc || '',
+          num: 0,
+          assetNum: params?.assetNum || '',
+          dataList: [],
+        };
+      }
+    });
+    res1.data?.forEach((d) => {
+      workFollow[d?.workType].dataList.push({ ...d });
+      workFollow[d?.workType].num += 1;
     });
     res2?.dataList?.forEach((d) => {
       d?.deptDataList?.forEach((dl) => {
@@ -259,7 +264,7 @@ export async function getEquipmentSide(url, params) {
     return resolve({
       statusCode: HttpCode.SUCCESS,
       realTime,
-      powerCurve,
+      workFollow: Object.values(workFollow),
       properMsg,
     });
   });
