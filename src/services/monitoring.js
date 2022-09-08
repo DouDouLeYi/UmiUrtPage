@@ -399,3 +399,20 @@ export async function getSearchList(params, url = '/iot-history/historyData/dept
     data: params,
   });
 }
+
+export async function getDeviceList(params) {
+  return request(`/energyStorage-monitor/asset/childAsset/deviceList`, {
+    method: 'POST',
+    data: params,
+  });
+}
+/**
+ * @description: 二级页获取图片信息
+ * @param {*} assetNum 设备编码
+ * @return {*}
+ */
+export async function getFanImgAndAssetPart(assetNum) {
+  return request(`/station-monitor/partsAsset/getFanImgAndAssetPart/${assetNum}`, {
+    method: 'GET',
+  });
+}

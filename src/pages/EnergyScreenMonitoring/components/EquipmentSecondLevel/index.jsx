@@ -7,7 +7,7 @@ import WorkFollowTwo from './WorkFollowTwo';
 import PropertyMessageTwo from './PropertyMessageTwo';
 import { HttpCode } from '#/utils/contacts';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getChildAsset } from '@/services/monitoring';
+import { getChildAsset, getFanImgAndAssetPart } from '@/services/monitoring';
 import { getChildBatAsset, getChildAllOneAsset } from '@/services/energyStorageDeviceMonitoring';
 import { EQUIPMENT_STATUS_INFO, EQUIPMENT_STATUS_ENUM } from '@/pages/helper';
 import { connect } from 'dva';
@@ -186,6 +186,10 @@ function EquipmentSecondLevel({
   const prefix = 'mainChilDequipment',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
 
+  /**
+   * @description: 图片注释
+   * @return {*}
+   */
   const getTabStyle = () => {
     //如果有子设备列表
     state.tabStyle =
@@ -242,6 +246,16 @@ function EquipmentSecondLevel({
       });
       state.codeArr = _data;
     } else {
+      const res = await getFanImgAndAssetPart(assetNum);
+      // console.log(res, 'res---------二级页获取图片信息');
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        _.forEach(res.data[0]?.dataList || [], ({ assetInfo = {}, listInfo = [] }) => {
+          mapObj.set(assetInfo.assetNum, { assetInfo, listInfo });
+          state.codeArr.push(assetInfo.assetNum);
+        });
+        state.assetImgUrl = res?.data?.fanImgUrl ?? '';
+      }
+      // 请求图片 注释
       const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
         assetNum,
         systemType: assetType,
@@ -254,7 +268,7 @@ function EquipmentSecondLevel({
             state.codeArr.push(assetInfo.assetNum);
           });
         state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
-        state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
+        // state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
       }
     }
     getTabStyle();

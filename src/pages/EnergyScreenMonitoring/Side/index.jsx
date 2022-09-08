@@ -18,7 +18,12 @@ import { OPTION_LIST, WIDGET_SIDE, TITLE_ENUM, OPTION_ENUM } from './helper';
 import { POSITION_TYPE } from '@/pages/Centralized/components/SlideIn';
 import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { URL_REQUEST_ENUM, clientMqtt, clearMqtt, STATION_URL_ENUM } from '@/pages/helper';
-import { getStationSide, getEquipmentSide, getChildAsset } from '@/services/monitoring';
+import {
+  getStationSide,
+  getEquipmentSide,
+  getChildAsset,
+  getDeviceList,
+} from '@/services/monitoring';
 import styles from './style.less';
 
 const RightSidebar = forwardRef(
@@ -189,28 +194,35 @@ const RightSidebar = forwardRef(
         );
       } else {
         //设备侧边栏的二级弹窗
-        const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+        // const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+        //   assetNum: firstEquipment.assetNum,
+        //   systemType: firstEquipment.assetType,
+        //   viewId: 1,
+        // });
+
+        // const firstParent =
+        //   (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
+
+        // const crumbsArr = response.parentMessage?.length
+        //   ? _.map(response.parentMessage, (item) => ({
+        //       name: item.assetName,
+        //       id: item.assetNum,
+        //       data: item,
+        //     }))
+        //   : [];
+        const res = await getDeviceList({
           assetNum: firstEquipment.assetNum,
-          systemType: firstEquipment.assetType,
-          viewId: 1,
+          menuCode,
+          thirdClass: 'E1311',
+          deptNum: '01001053',
         });
-
-        const firstParent =
-          (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
-
-        const crumbsArr = response.parentMessage?.length
-          ? _.map(response.parentMessage, (item) => ({
-              name: item.assetName,
-              id: item.assetNum,
-              data: item,
-            }))
-          : [];
-
+        const crumbsArr = [];
         hocModal.show(
           {
-            title: `${state.modalTitle.deptName || ''}#${
-              firstParent || firstEquipment.assetName || ''
-            }`,
+            // title: `${state.modalTitle.deptName || ''}#${
+            //   firstParent || firstEquipment.assetName || ''
+            // }`,
+            title: `${state?.modalTitle?.deptName || ''}#${firstEquipment.assetName || ''}`,
             closeIcon: ImageRes.close,
             type,
             stationType: STATION_URL_ENUM[stationType],
