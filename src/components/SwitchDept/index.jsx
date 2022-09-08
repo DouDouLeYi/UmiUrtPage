@@ -8,7 +8,7 @@ import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW, MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
 import hocModal from '@/components/ModalHoc';
-import SearchPage from '@/components/SearchPage/newIndex';
+import SearchPage from '@/components/SearchPage/cindex';
 
 const { Option } = Select;
 
@@ -159,6 +159,7 @@ const SwitchDept = forwardRef((props, ref) => {
   const openSearch = () => {
     if (!isChoice) return;
     // 搜索弹框
+    const deptList = (props?.deptList ?? []).filter((n) => n.deptName !== '全部项目');
     hocModal.show(
       {
         title: '',
@@ -170,117 +171,35 @@ const SwitchDept = forwardRef((props, ref) => {
         ...(props || {}),
         closeModal: (obj = {}) => {
           const {
-            renderFilterList = [],
-            projectData = {},
-            classificationData = {},
-            classification = {},
-            classificationPreselectedType = {},
-            allProject = {},
-            projectListNum,
-            activeProjectType = {},
-            allDataObj = {},
+            cIds,
+            checkList, //选中的数据
+            selectFiltrate,
           } = obj;
-          let deptInfo = { ...(state.activeDept || {}) };
-
-          if (checkType === 'all') {
-            if (allProject?.deptNum === 'all') {
-              deptInfo = { ...(allProject || {}) };
-            } else {
-              deptInfo.deptName = '';
-              deptInfo.deptNum = [];
-              deptInfo.label = [];
-              if (Object.keys(classificationData)?.length || Object.keys(projectData)?.length > 1) {
-                deptInfo.disPlay = 'all';
-              } else {
-                deptInfo.disPlay = '';
-              }
-              _.forEach(Object.keys(classificationData || {}), (_c) => {
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${
-                  classificationData[_c]?.val || ''
-                }`;
-              });
-              _.forEach(Object.keys(projectData || {}), (_c) => {
-                const slide = projectData[_c];
-                deptInfo.deptName += `${deptInfo.deptName?.length ? '+' : ''}${
-                  slide?.val || slide?.deptName || ''
-                }`;
-                deptInfo.deptNum.push(slide?.code || slide?.deptNum || '');
-                deptInfo.label.push(slide?.code || slide?.deptNum || '');
-              });
-            }
-            if (!Object.keys(projectData)?.length) {
-              deptInfo.label = [...(renderFilterList || {})];
-              deptInfo.deptNum = [...(renderFilterList || {})];
-            }
-            let _deptList = [];
-            if (deptInfo?.deptNum === 'all' && deptList?.length === allDeptList?.length) {
-              _deptList = [].concat([{ ...(deptInfo || {}) }], deptList);
-            } else if (!deptInfo?.disPlay) {
-              _deptList = [].concat(
-                [deptAll],
-                deptList.filter((_d) => _d?.deptNum === deptInfo?.deptNum[0]),
-              );
-            } else {
-              _deptList = [].concat(
-                [
-                  {
-                    ...(deptInfo || {}),
-                    deptNum: deptInfo?.disPlay === 'all' ? 'all' : deptInfo?.deptNum[0] || '',
-                  },
-                ],
-                deptList.filter((_d) => _d?.deptNum !== 'all'),
-              );
-            }
-            upDataPage(deptInfo, deptList);
-          } else {
-            const _deptInfo = Object.values(projectData)[0];
-            let _deptAll = { ...deptAll, disPlay: '' };
-            if (state.activeDept?.deptNum !== _deptInfo?.code) {
-              deptInfo = {
-                ...(_deptInfo || {}),
-                deptNum: [_deptInfo?.code || ''],
-                label: [_deptInfo?.code || ''],
-                deptName: _deptInfo?.val || '',
-                fullName: _deptInfo?.val || '',
-                disPlay: '',
-              };
-              setState({
-                activeProjectType,
-              });
-            }
-            if (isReset && !Object.keys(projectData)?.length) {
-              _deptAll.deptNum = 'all';
-              _deptAll.label = 'all';
-              deptInfo = { ..._deptAll };
-            }
-            upDataPage(
-              isReset && !Object.keys(projectData)?.length ? _deptAll : deptInfo,
-              deptList,
-            );
+          let cs = [...cIds];
+          if (cs.length === 0) {
+            cs = deptList.map((n) => n.deptNum);
           }
+          let isAll = deptList.length === cs.length;
           setState({
-            activeDept: deptInfo,
-            renderFilterList,
-            projectData,
-            classificationData,
-            classification,
-            classificationPreselectedType,
-            allProject,
-            allDataObj,
-            projectListNum,
+            cIds: cIds,
+            selectFiltrate: selectFiltrate,
+            activeDept: {
+              deptName: cIds.length === 0 ? '全部项目' : checkList.map((n) => n.deptName).join('+'),
+            },
+          });
+          upDataPage({
+            label: cs,
+            deptNum: cs,
+            disPlay: cs.length > 1 ? 'all' : '',
+            key: '',
           });
           hocModal.dismiss();
         },
-        checkType: checkType || 'all',
-        renderFilterList: state.renderFilterList,
-        projectData: state.projectData,
-        classificationData: state.classificationData,
-        classification: state.classification,
-        classificationPreselectedType: state.classificationPreselectedType,
-        allProject: state.allProject,
-        projectListNum: state.projectListNum || deptList?.length,
-        allDataObj: state.allDataObj,
-        activeProjectType: state.activeProjectType,
+        cIds: state.cIds,
+        deptList: deptList,
+        selectFiltrate: state.selectFiltrate,
+        isMultiple: true,
+        isAll: true,
         isReset,
         requestAddress: {
           data: '/energystorage/historyData/item/show',
