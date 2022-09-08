@@ -142,18 +142,22 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const childRender = () => {
     const { selectCode } = state;
     let arr = mapObj.get(selectCode)?.dataList || [];
-    arr = arr.filter((item) => item.confirmed === '0');
 
     return arr?.length ? (
       arr.map((val, index) => {
-        const { createTime = '', description = '', alertType = '' } = val;
+        const { createTime = '', description = '' } = val;
+        const tempTime = moment.duration(moment().diff(moment(createTime)));
+        const tempDays = tempTime.days(),
+          tempHours = tempTime.hours(),
+          tempMinutes = tempTime.minutes(),
+          tempStr = `${tempDays ? tempDays : ''}${tempDays ? '天' : ''}${
+            tempHours ? tempHours : ''
+          }${tempHours ? '小时' : ''}${tempMinutes ? tempMinutes : ''}${tempMinutes ? '分' : ''}`;
         return (
           <div className={styles.cenItem} key={index} onClick={() => historyShow('0')}>
             <div className={styles.lastItem}>
               <div>{description}</div>
-              <div className={styles[GRADE_ENUM[alertType].style]}>
-                {GRADE_ENUM[alertType].text}
-              </div>
+              <div style={{ fontSize: '12px' }}>用时:{tempStr}</div>
             </div>
             <div className={styles.lastItem}>
               {isTRDate(Number(createTime)) ? moment(Number(createTime)).format(TIME_FORMAT) : '-'}

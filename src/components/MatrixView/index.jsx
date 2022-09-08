@@ -770,7 +770,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   {isAway ? '收起' : '展开'}({(isGroup ? tableData?.length : list?.size) || 0})
                 </span>
                 <div className={styles.pss_header_sum}>
-                  {_.map(sumObj[deptNum]?.modelInfo || [], (_s) => {
+                  {_.map(sumObj[deptNum]?.modalInfo || [], (_s) => {
                     return (
                       <span className={styles.phs_inner} key={_s?.key}>
                         {_s?.name || ''}：
@@ -779,9 +779,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                             _props?.pagesType === 'energyScreen' ? styles.phs_inner_screennum : ''
                           }`}
                         >
-                          {sumObj[deptNum]?.dataInfo[_s?.key] || '- -'}
+                          {_s?.val || '- -'}
                         </span>
-                        {_s?.unit || ''}
+                        {_s?.unitName || ''}
                       </span>
                     );
                   })}
