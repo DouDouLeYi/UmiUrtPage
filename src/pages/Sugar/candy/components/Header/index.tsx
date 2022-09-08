@@ -24,6 +24,7 @@ import classnames from 'classnames';
 import { newAddLedger } from '@/pages/Sugar/config/helper';
 import { _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import pLoading from '#/components/PLoading';
+import { deepClone } from '@topology/core';
 
 interface IState {
   deptNum?: string | undefined;
@@ -256,6 +257,7 @@ export default function Header(props: IHeaderProps) {
       if (res?.statusCode === HttpCode.SUCCESS) {
         config?.topology?.scale(1);
         onAloneCircleItem();
+
         onReduction();
         handleSave();
       } else {
@@ -276,6 +278,8 @@ export default function Header(props: IHeaderProps) {
     setTimeout(() => {
       config.isSave = false;
     }, 500);
+    config?.onForceUpdate();
+    setForce((v) => v + 1);
   };
   /**
    * @description: 更新数据后修改组件内的更新状态
@@ -287,18 +291,20 @@ export default function Header(props: IHeaderProps) {
       //@ts-ignore
       if (pen?.activeTab && pen?.isUnit) {
         //@ts-ignore
-        let data = { ...pen.data };
-        if (data.isUpdate) {
-          data = _.omit(data, ['isUpdate']);
-          if (data?.subDevice?.length) {
-            data.subDevice = data?.subDevice?.reduce((pre, acc) => {
+        let penData = { ...pen.data };
+        if (penData.isUpdate) {
+          penData = _.omit(penData, ['isUpdate', 'initState']);
+          if (penData?.subDevice?.length) {
+            penData.subDevice = penData?.subDevice?.reduce((pre, acc) => {
               return [...pre, _.omit(acc, ['isUpdate'])];
             }, []);
           }
         }
-        config?.topology?.setValue({ id: pen.id, data: { ...data } });
+        config?.topology?.setValue({ id: pen.id, data: { ...deepClone(penData) } });
       }
     }
+    config?.onForceUpdate();
+    setForce((v) => v + 1);
   };
   //钢笔
   const handleCurve = () => {

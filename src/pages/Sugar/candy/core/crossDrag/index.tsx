@@ -408,6 +408,7 @@ const unitCallBack = async (props) => {
             ..._pen.data,
             ...(findUnit ?? {}),
             ...(IOT_asocio?.[findUnitIndex] ?? {}),
+            initState: true,
           },
         };
       } else {

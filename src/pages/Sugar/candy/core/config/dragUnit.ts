@@ -332,7 +332,7 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                         otherParams: {
                           onClickType: 'assSubDevices',
                           modalProps: {
-                            modal: assSubDevices(locationCodes),
+                            modal: assSubDevices(locationCodes, initState),
                             emitId: 'drap-unit-18746',
                           },
                         },
@@ -563,7 +563,7 @@ export const selectSubDevice = {
 };
 
 // 关联子设备
-const assSubDevices = (locationCodes) => {
+const assSubDevices = (locationCodes, initState = false) => {
   return {
     initialValue: {},
     staticParams: {
@@ -618,7 +618,7 @@ const assSubDevices = (locationCodes) => {
         otherAttribute: {
           emitId: 'drap-unit-18746',
           globalHide: true,
-          tableHeaderStyls: 'subDevice',
+          tableHeaderStyls: initState ? 'subDevice' : '',
         },
         otherTableAttribute: {
           hideOperationCol: true,
@@ -626,7 +626,7 @@ const assSubDevices = (locationCodes) => {
         },
         columns: [
           {
-            type: 'trInput',
+            type: initState ? 'trInput' : 'text',
             label: '位置编码',
             id: 'locationCode',
             name: '位置编码',
@@ -660,7 +660,7 @@ const assSubDevices = (locationCodes) => {
             },
           },
           {
-            type: 'trInput',
+            type: initState ? 'trInput' : 'text',
             label: '位置名称',
             name: '位置名称',
             id: 'locationName',
@@ -673,9 +673,9 @@ const assSubDevices = (locationCodes) => {
             disabled: true,
           },
           {
+            type: initState ? 'trInput' : 'text',
             name: '设备名称',
             code: 'deviceName',
-            type: 'trInput',
             label: '设备名称',
             otherAttribute: {
               rules: [{ required: true, message: '请输入设备名称' }],

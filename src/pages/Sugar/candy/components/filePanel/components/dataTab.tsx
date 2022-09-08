@@ -133,7 +133,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         modalRender.show({
           // @ts-ignore
-          ..._onDragUnit([activePen]),
+          ..._onDragUnit([activePen], activePen?.data?.initState ?? false),
           // @ts-ignore
           pens: [activePen],
           callBackFn: unitCallBack,

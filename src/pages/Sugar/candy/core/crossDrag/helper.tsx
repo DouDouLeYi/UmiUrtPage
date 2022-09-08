@@ -460,8 +460,6 @@ export const _onAloneCircleItem = async (pens) => {
     ) {
       delPens.push(pen);
       newPens = _.concat(newPens, await circleItem(pen));
-    } else {
-      newPens.push(pen);
     }
   }
   return { newPens, delPens };
