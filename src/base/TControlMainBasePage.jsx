@@ -178,12 +178,7 @@ class TControlMainBasePage extends controlMainBasePage {
   };
 
   // 切换场站更新视图
-  upDataPage = async (obj = {}, dList = []) => {
-    if (dList?.length) {
-      this.setState({
-        deptList: dList,
-      });
-    }
+  upDataPage = async (obj = {}) => {
     await this.setDeptNumAndId(obj?.label || [], obj?.key || 0, obj?.disPlay || '');
     this._upDataPage(this.state.optionPageInfo);
   };
