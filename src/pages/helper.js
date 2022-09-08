@@ -198,9 +198,9 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_DISPERSIONRATEBAD: 'dispersionRateBad', // 离散率差
   ENUM_NORMAL: 'normal', // 正常
   ENUM_DATAEXCEPTION: 'dataException', // 数据异常
-  ENUM_CHARGE: '1', // 充电
-  ENUM_DISCHARGE: '2', // 放电
-  ENUM_KAILU: '3', // 放电
+  ENUM_CHARGE: '充电', // 充电
+  ENUM_DISCHARGE: '放电', // 放电
+  ENUM_KAILU: '非充非放', // 放电
   ENUM_UNNORMAL: 'unnormal', // 放电
   ENUM_FAN_STATUS_RUN: 'run',
   ENUM_FAN_STATUS_PLAN_SHUT_DOWN: 'planShutdown',

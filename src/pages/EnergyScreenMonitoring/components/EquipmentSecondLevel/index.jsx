@@ -59,7 +59,7 @@ function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
               color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0]?.key]?.chargestatus]?.color,
             }}
           >
-            {assetInfo[listInfo[0].key]?.chargeStatusDesc || ''}
+            {assetInfo[listInfo[0].key]?.battary_run || ''}
           </span>
         </div>
       </div>
@@ -294,13 +294,11 @@ function EquipmentSecondLevel({
                 },
                 listInfo: mapObj.get(assetNum).listInfo,
               });
-            } else if (code === 'chargestatus') {
+            } else if (code === 'battary_run') {
               mapObj.set(assetNum, {
                 assetInfo: {
                   ...mapObj.get(assetNum).assetInfo,
                   [code]: value,
-                  chargeStatusDesc: description,
-                  chargeStatusTag: { status: value, statusDesc: description },
                 },
                 listInfo: mapObj.get(assetNum).listInfo,
               });
@@ -337,14 +335,13 @@ function EquipmentSecondLevel({
                 changeCrumbs([...state.crumbsArr]);
               }
             }
-            if (code === 'chargestatus') {
+            if (code === 'battary_run') {
               //首先判断推送过来是状态
               if (assetNum === state.titleEquipment.assetNum) {
                 //更改左上角父级设备状态
                 state.titleEquipment = {
                   ...state.titleEquipment,
-                  chargestatus: value,
-                  chargeStatusDesc: description,
+                  battary_run: value,
                 };
               } else {
                 //更改面包屑数组父级设备状态
@@ -353,7 +350,7 @@ function EquipmentSecondLevel({
                   if (item.id === assetNum) {
                     _item = {
                       ...item,
-                      data: { ...item.data, chargestatus: value, chargeStatusDesc: description },
+                      data: { ...item.data, battary_run: value },
                     };
                   }
                   return _item;
@@ -692,7 +689,7 @@ function EquipmentSecondLevel({
                 ]?.color,
             }}
           >
-            {state.titleEquipment?.chargeStatusTag?.chargeStatusDesc || ''}
+            {state.titleEquipment?.chargeStatusTag?.battary_run || ''}
           </font>
         </div>
       </div>

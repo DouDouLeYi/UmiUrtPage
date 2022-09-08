@@ -207,11 +207,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
               _slideAssetInfo.statusDesc = _deptSlide?.description || '';
               _slideAssetInfo.statusTag.statusDesc = _deptSlide?.description || '';
               _slideAssetInfo.statusTag.status = _deptSlide?.value || '';
-            } else if (_deptSlide?.code === 'chargestatus') {
+            } else if (_deptSlide?.code === 'battary_run') {
               let _slideAssetInfo = _siteDataSet?.get(_deptSlide?.assetNum)?.assetInfo || {};
-              _slideAssetInfo.chargeStatusDesc = _deptSlide?.description || '';
-              _slideAssetInfo.chargeStatusTag.chargeStatusDesc = _deptSlide?.description || '';
-              _slideAssetInfo.chargeStatusTag.chargestatus = _deptSlide?.value || '';
+              _slideAssetInfo.battary_run = _deptSlide?.value || '';
             }
           } else if (
             allSiteDataObj?.has(_deptSlide?.assetNum) &&
