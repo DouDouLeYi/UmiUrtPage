@@ -108,7 +108,7 @@ export default class AlertModal extends Component {
           lxAll = { name: '全部', code: 'all', num: 0 };
         setTableColumnsType(_d, 'systemType');
         _.map(_d?.alertTypes || [], (_a) => {
-          setTableColumnsType(_a, 'alertTypes');
+          setTableColumnsType(_a, 'alertType');
           lxAll.num += Number(_a?.num || 0);
           if (djAlertType[_a?.code]) {
             djAlertType[_a?.code].num += Number(_a?.num || 0);
@@ -169,10 +169,11 @@ export default class AlertModal extends Component {
   getAlertList = async () => {
     const { filterObj, pageSize, currentPage, requestObj } = this.state;
     const params = {
-      alertTypeList: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
+      alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
       beginTime: filterObj?.time?.beginTime || null,
       confirmed: filterObj?.success?.code,
       currentPage: currentPage,
+      menuCode: this.props.menuCode,
       endTime: filterObj?.time?.endTime || null,
       size: pageSize,
       thirdClass: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
@@ -334,12 +335,13 @@ export default class AlertModal extends Component {
       }
       const params = {
         ids: [...selectedRowKeys],
-        alertTypeList: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
+        alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
         beginTime: filterObj?.time?.beginTime || null,
         confirmed: filterObj?.success?.code || '',
+        menuCode: this.props.menuCode,
         endTime: filterObj?.time?.endTime || null,
-        thirdClass: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
-        deptNumList:
+        systemType: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
+        deptNums:
           filterObj?.dept?.label === 'all'
             ? this.props.allDeptList || []
             : [filterObj?.dept?.label],
