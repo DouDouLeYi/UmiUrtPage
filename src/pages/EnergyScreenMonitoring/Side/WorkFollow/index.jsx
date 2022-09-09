@@ -15,6 +15,7 @@ import { getChildAsset } from '@/services/monitoring';
 import PropTypes from 'prop-types';
 import _ from 'lodash';
 import styles from './style.less';
+import { useStaticState } from '#/utils/trHooks';
 
 /**
  *
@@ -33,46 +34,58 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   } = equipmentData;
 
   const TIME_FORMAT = 'YYYY.MM.DD HH:mm:ss';
-  const prefix = 'sideWorkFollow',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
   const state = useReactive({
     selectCode: 'fault',
+  });
+  const staticData = useStaticState({
+    prefix: 'sideWorkFollow',
+    mqttList: [],
   });
 
   const [mapObj, setMapObj] = useState(new window.Map());
 
   const setMqtt = (mqttData) => {
     _.forEach(mqttData, (minfo) => {
-      if (checkDeptList.includes(minfo?.deptNum)) {
-        //先判断是否在当前这个场站
-        _.forEach(minfo?.dataList, (val) => {
-          const { workType = '', assetNum = '' } = val;
-          if (assetNum === assetInfo?.assetNum) {
-            //在判断是否在当前这个设备
-            const newEquipmentArr = mapObj.get(workType)?.dataList || []; //获取当前这个设备的所有故障信息
-            if (val?.confirmed === '1') {
-              //在判断这条故障消除还是未消除
-              newEquipmentArr.splice(
-                newEquipmentArr.findIndex((_val) => _val.id === val.id),
-                1,
-              );
-            } else {
-              newEquipmentArr.push(val);
-            }
-            const sortArr = _.cloneDeep(newEquipmentArr).sort((x, y) => {
-              return y.createTime - x.createTime;
-            });
-            mapObj.set(workType, { ...mapObj.get(workType), dataList: sortArr });
-            setMapObj(new window.Map([...mapObj]));
+      const { workType = '', assetNum = '', deptNum = '', eliminateStatus = '', id = '' } = minfo;
+      if (workType === 'limitRun') return;
+      if (checkDeptList.includes(deptNum)) {
+        if (assetNum === assetInfo?.assetNum) {
+          //在判断是否在当前这个设备
+          const newEquipmentArr = mapObj.get(workType)?.dataList || []; //获取当前这个设备的所有故障信息
+          if (eliminateStatus === 'eliminate') {
+            //在判断这条故障消除还是未消除
+            newEquipmentArr.splice(
+              newEquipmentArr.findIndex((_val) => _val.id === id),
+              1,
+            );
+          } else {
+            newEquipmentArr.push(minfo);
           }
-        });
+          const sortArr = _.cloneDeep(newEquipmentArr).sort((x, y) => {
+            return y.createTime - x.createTime;
+          });
+          mapObj.set(workType, { ...mapObj.get(workType), dataList: sortArr });
+          setMapObj(new window.Map([...mapObj]));
+        }
       }
     });
   };
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/alertMessage',
+        deptNum: c,
+        key: `${c}sideWorkFollowAlertMessage`,
+      });
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
@@ -82,8 +95,10 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     });
     setMapObj(new window.Map([...mapObj]));
     return () => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`);
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
+      mqttCentre.unsubscribeReconnect(
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`,
+      );
     };
   }, []);
 

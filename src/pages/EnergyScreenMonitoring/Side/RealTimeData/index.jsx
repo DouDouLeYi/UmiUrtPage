@@ -9,8 +9,9 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import styles from './style.less';
 import { Fragment } from 'react';
+import { useStaticState } from '#/utils/trHooks';
 const CODE_ENUM = {
-  ENUM_STATUS: 'status', //状态
+  ENUM_STATUS: 'manageStatus', //状态
   ENUM_CHARGESTATUS: 'chargestatus', //状态
   ENUM_CURRENT: 'current', //电流
   ENUM_VOLTAGE: 'voltage', //电压
@@ -27,30 +28,27 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
     codeArr: [],
     dataList: [],
   });
-
-  const prefix = 'sideRealTime',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
+  const staticData = useStaticState({
+    prefix: 'sideRealTime',
+    mqttList: [],
+  });
 
   const setMqtt = (mqttData) => {
-    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
-      if (checkDeptList.includes(deptNum)) {
-        _.forEach(dataList, (val) => {
-          const { code = '', assetNum = '', value = '', description = '' } = val;
-          if (assetNum === assetInfo?.assetNum) {
-            //判断是否在选中的场站和选中的设备
-            const oldObject = mapObj.get(code);
-            if (code === CODE_ENUM.ENUM_STATUS) {
-              //推状态的时候，描述也会改变
-              dispatch({
-                type: 'PhotovoltaicTVMqtt/onChangeData',
-                payload: {
-                  equipmentStatus: { status: value, desc: description },
-                },
-              });
-            }
-            mapObj.set(code, { ...oldObject, val: value, desc: description || '' });
-          }
-        });
+    _.forEach(mqttData, (val) => {
+      const { label = '', assetNum = '', value = '', description = '' } = val;
+      if (assetNum === assetInfo?.assetNum) {
+        //判断是否在选中的场站和选中的设备
+        const oldObject = mapObj.get(label);
+        if (label === CODE_ENUM.ENUM_STATUS) {
+          //推状态的时候，描述也会改变
+          dispatch({
+            type: 'PhotovoltaicTVMqtt/onChangeData',
+            payload: {
+              equipmentStatus: { status: value, desc: description },
+            },
+          });
+        }
+        mapObj.set(label, { ...oldObject, val: value, desc: description || '' });
       }
     });
     setMapObj(new window.Map([...mapObj]));
@@ -58,7 +56,19 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/assetMessage',
+        deptNum: c,
+        key: `${c}realTimeAssetMessage`,
+      });
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
@@ -69,8 +79,10 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
     });
 
     return () => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
+      mqttCentre.unsubscribeReconnect(
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`,
+      );
     };
   }, []);
 

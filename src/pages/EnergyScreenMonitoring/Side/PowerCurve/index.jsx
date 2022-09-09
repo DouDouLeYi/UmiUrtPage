@@ -10,6 +10,7 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import styles from './style.less';
 import * as echarts from 'echarts';
+import { useStaticState } from '#/utils/trHooks';
 let myChart = null;
 
 /**
@@ -30,8 +31,15 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
 
   const [titleMapObj, setTitleMapObj] = useState(new window.Map()); //曲线标题总和
   const [mapObj] = useMap(); //存储标题结构
-  const prefix = 'sidePowerCurve',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE, MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE];
+  const staticData = useStaticState({
+    prefix: 'sidePowerLoad',
+    mqttList: [],
+    loadCureObj: {},
+    loadCureTime: null,
+    loadTitleSuccess: false,
+    loadTitleTime: null,
+    loadTitleMqttData: {},
+  });
 
   const setEcharts = () => {
     const { list = [] } = state;
@@ -47,90 +55,151 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     myChart && myChart.resize();
   };
 
-  const setMqtt = (mqttData, key) => {
-    if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE.key}`) {
-      //mqtt推来的曲线
-      const time = mqttData[0]?.time || '';
-      if (deptNum === 'all') {
-        //如果当前是所有场站
-        const sumObj = {};
-        _.forEach(mqttData, ({ list = [] }) => {
-          _.forEach(list, (item) => {
-            const _code = item.code;
-            if (sumObj[_code]) {
-              sumObj[_code] += item.value * 1; //求每个场的和
-            } else {
-              sumObj[_code] = item.value * 1;
+  const setMqtt = (res, key, topic) => {
+    if (topic === 'loadCurve') {
+      if (staticData.loadCureTime) {
+        clearTimeout(staticData.loadCureTime);
+        staticData.loadCureTime = null;
+      }
+      res?.forEach((m) => {
+        if (!m?.deptNum) return;
+        if (staticData.loadCureObj[m?.deptNum]) {
+          staticData.loadCureObj[m?.deptNum].list.push({
+            code: m?.label || '',
+            value: m?.value || '',
+          });
+        } else {
+          staticData.loadCureObj[m?.deptNum] = {
+            deptNum: m?.deptNum || '',
+            time: m?.title || '',
+            list: [{ code: m?.label || '', value: m?.value || '' }],
+          };
+        }
+      });
+      staticData.loadCureTime = setTimeout(() => {
+        const mqttLoadCureData = Object.values(staticData.loadCureObj);
+        //mqtt推来的曲线
+        const time = mqttLoadCureData[0]?.time || '';
+
+        if (deptNum === 'all') {
+          //如果当前是所有场站
+          const sumObj = {};
+          _.forEach(mqttLoadCureData, ({ list = [] }) => {
+            _.forEach(list, (item) => {
+              const _code = item.code;
+              if (sumObj[_code]) {
+                sumObj[_code] += item.value * 1; //求每个场的和
+              } else {
+                sumObj[_code] = item.value * 1;
+              }
+            });
+          });
+
+          let list = _.cloneDeep(state.list);
+          list?.forEach((l) => {
+            Object.keys(sumObj || {})?.forEach((s) => {
+              if (l?.label === s) {
+                l?.list.push({
+                  time,
+                  value: Number.isInteger(sumObj[s]) ? sumObj[s] : Number(sumObj[s]).toFixed(2),
+                });
+              }
+            });
+          });
+
+          state.list = list;
+        } else {
+          //单个场站
+          _.forEach(mqttLoadCureData, (mqttSlide) => {
+            if (checkDeptList.includes(mqttSlide?.deptNum)) {
+              //先判断是否在当前场站
+              _.forEach(mqttSlide?.list || [], (item, index) => {
+                state.list[index].list.push({ time: mqttSlide?.time || '', value: item.value });
+              });
             }
           });
-        });
-        const { list } = state;
-
-        Object.keys(sumObj || {})?.forEach((s) => {
-          list?.forEach((l) => {
-            l?.list.push({
-              time,
-              value: Number.isInteger(sumObj[s]) ? sumObj[s] : Number(sumObj[s]).toFixed(2),
-            });
-          });
-        });
-        state.list = list;
-      } else {
-        //单个场站
-        _.forEach(mqttData, (mqttSlide) => {
-          if (checkDeptList.includes(mqttSlide?.deptNum)) {
-            //先判断是否在当前场站
-            _.forEach(mqttSlide?.list || [], (item, index) => {
-              state.list[index].list.push({ time: mqttSlide?.time || '', value: item.value });
-            });
-          }
-        });
-      }
-      setEcharts();
+        }
+        setEcharts();
+        staticData.loadCureObj = {};
+        clearTimeout(staticData.loadCureTime);
+        staticData.loadCureTime = null;
+      }, 10000);
     } else {
       //mqtt推来的标题
-      if (deptNum === 'all') {
-        //如果当前是所有场站
-        _.forEach(mqttData, (mqttSlide) => {
-          const _old = mapObj.get(mqttSlide?.deptNum);
-          if (_old) {
-            _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
-              mapObj.set(mqttSlide?.deptNum, {
-                ...mapObj.get(mqttSlide?.deptNum),
-                [code]: { ...mapObj.get(mqttSlide?.deptNum)[code], val: value },
-              }); //初始化每个场重新赋值
-              const _new = titleMapObj.get(code).val - (_old[code]?.val || 0) * 1 + value * 1;
-              titleMapObj.set(code, { ...titleMapObj.get(code), val: _new });
-            });
-          }
-        });
-        setTitleMapObj(new window.Map([...titleMapObj]));
-      } else {
-        //单个场站
-        _.forEach(mqttData, (mqttSlide) => {
-          if (checkDeptList.includes(mqttSlide?.deptNum)) {
-            //先判断是否在当前场站
-            _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
-              titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
-            });
-            setTitleMapObj(new window.Map([...titleMapObj]));
-          }
-        });
+      res?.forEach((m) => {
+        if (!m?.deptNum) return;
+        staticData.loadTitleMqttData[`${m?.deptNum}${m?.label}`] = { ...m, code: m?.label || '' };
+      });
+      if (staticData.loadTitleSuccess) {
+        return;
       }
+      staticData.loadTitleSuccess = true;
+      staticData.loadTitleTime = setTimeout(() => {
+        if (deptNum === 'all') {
+          //如果当前是所有场站
+          _.forEach(Object.values(staticData.loadTitleMqttData), (mqttSlide) => {
+            const { code = '', deptNum = '', value = '' } = mqttSlide;
+            let _old = mapObj.get(deptNum);
+            if (_old?.[code]) {
+              const _new = titleMapObj.get(code).val - (_old[code]?.val || 0) * 1 + value * 1;
+              _old[code].value = value;
+              _old[code].val = value;
+              mapObj.set(deptNum, _old); //初始化每个场重新赋值
+              titleMapObj.set(code, { ...titleMapObj.get(code), val: _new });
+            }
+          });
+          setTitleMapObj(new window.Map([...titleMapObj]));
+        } else {
+          //单个场站
+          _.forEach(Object.values(staticData.loadTitleMqttData), (mqttSlide) => {
+            const { code = '', deptNum = '', value = '' } = mqttSlide;
+            if (checkDeptList.includes(deptNum)) {
+              //先判断是否在当前场站
+              titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
+              setTitleMapObj(new window.Map([...titleMapObj]));
+            }
+          });
+        }
+        staticData.loadTitleSuccess = false;
+        clearTimeout(staticData.loadTitleTime);
+        staticData.loadTitleTime = null;
+        staticData.loadTitleMqttData = {};
+      }, 500);
     }
   };
 
   const monitorMqtt = () => {
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push(
+        {
+          ...mqttStaticObj,
+          value: '/loadCurve',
+          deptNum: c,
+          key: `${c}SideLoadCurve`,
+        },
+        {
+          ...mqttStaticObj,
+          value: '/assetMessage',
+          deptNum: c,
+          key: `${c}SideLoadTitle`,
+        },
+      );
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
     _.forEach(data, (item) => {
+      mapObj.set(item.deptNum, {});
+      let obj = {};
       //初始化存储每个场站
       item.nodeList?.forEach((n) => {
-        mapObj.set(item.deptNum, {
-          [n?.key || '']: n || '',
-        });
+        obj[n?.key] = n || '';
+        mapObj.set(item.deptNum, obj);
       });
     });
 
@@ -187,7 +256,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     monitorMqtt();
     return () => {
       window.removeEventListener('resize', _onResize, false);
-      clearMqtt({ list: MQTT_LIST, prefix });
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
       mqttCentre.unsubscribeReconnect(
         `${prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE.key}Reconnect`,
       );

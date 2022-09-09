@@ -1,10 +1,17 @@
+/*
+ * @Description: 二级页面 - 故障告警提醒
+ * @Autor: zhangzhihao
+ * @Date: 2022-03-29 13:33:15
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-09 00:07:59
+ */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
 import { WIDGET_ENUM } from '@/pages/EnergyScreenMonitoring/Side/helper';
 import { useReactive } from 'ahooks';
 import SelectList from '@/components/SelectList';
 import { onOptionDataList } from '@/components/SelectList/helper';
-import { getWorkFlow } from '@/services/monitoring';
+import { getWorkFlow, getAssetWorkTracking } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
 import JKEmpty from '@/components/JKEmpty';
@@ -23,12 +30,13 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? paramData
-      : { eventState: '0', eventType: 'fault' }, //下拉框选中的类型
+      : { thirdClass: 'all', workType: 'fault', eliminateStatus: '0' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
-  const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
+  // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
+  const [displaySelectList] = useState(['workType', 'thirdClass', 'eliminateStatus', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
@@ -38,14 +46,16 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     deptNum = '',
     eventState = 0,
     eventType = 'fault',
+    eliminateStatus = 'all',
   }) => {
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
-    const response = await getWorkFlow(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+    const res = await getAssetWorkTracking({
       assetNum,
       assetType,
       beginTime,
+      confirmed: eliminateStatus, //消除eliminate，未消除notEliminated
       current: state.current,
       deptNum,
       endTime,
@@ -53,25 +63,49 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       eventType,
       size: state.pageSize,
     });
-
-    if (response && response.statusCode === HttpCode.SUCCESS) {
+    if (res?.statusCode === HttpCode.SUCCESS) {
       const { array, dataObj } = onOptionDataList(
-        response?.headers,
+        res?.headers,
         displaySelectList,
         state.isUnit,
-        false,
+        'SORT_LIST_DATA',
       );
-      state.dataSource = [...response?.data] || [];
-      setHeaderList([...array]);
+      state.dataSource = [...res?.data] || [];
+      setHeaderList([...array]); // 筛选头部数据
       setHeaderDataObj({ ...dataObj });
     } else {
-      state.errorMsg = response?.message || '';
+      state.errorMsg = res?.message || '';
     }
+    // const response = await getWorkFlow(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+    //   assetNum,
+    //   assetType,
+    //   beginTime,
+    //   current: state.current,
+    //   deptNum,
+    //   endTime,
+    //   eventState,
+    //   eventType,
+    //   size: state.pageSize,
+    // });
+
+    // if (response && response.statusCode === HttpCode.SUCCESS) {
+    //   const { array, dataObj } = onOptionDataList(
+    //     response?.headers,
+    //     displaySelectList,
+    //     state.isUnit,
+    //     false,
+    //   );
+    //   state.dataSource = [...response?.data] || [];
+    //   setHeaderList([...array]);
+    //   setHeaderDataObj({ ...dataObj });
+    // } else {
+    //   state.errorMsg = response?.message || '';
+    // }
     state.loading = false;
   };
 
   useEffect(() => {
-    const { eventState = '0', eventType = 'fault' } = state.selectData;
+    const { eventState = '0', eventType = 'fault', eliminateStatus = 'all' } = state.selectData;
     if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
       request({
         beginTime: '',
@@ -79,12 +113,21 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
         deptNum: '',
         eventState,
         eventType,
+        eliminateStatus,
       });
     }
   }, [equipmentData, tabType]);
 
   const changeUpdata = (event = {}) => {
-    const { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event;
+    // console.log(event, '------event');
+    // const { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event;
+    const {
+      beginTime = '',
+      endTime = '',
+      eliminateStatus,
+      eventType = 'fault',
+      eventState,
+    } = event;
 
     state.selectData = event;
     request({
@@ -93,6 +136,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       deptNum: '',
       eventState,
       eventType,
+      eliminateStatus,
     });
   };
 
@@ -108,6 +152,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       endTime = '',
       eventState = '0',
       eventType = 'fault',
+      eliminateStatus = 'all',
     } = state.selectData;
     request({
       beginTime,
@@ -115,6 +160,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       deptNum: '',
       eventState,
       eventType,
+      eliminateStatus,
     });
   };
 

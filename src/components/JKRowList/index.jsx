@@ -6,7 +6,7 @@ import styles from './style.less';
 
 const CODE_ENUM = {
   ENUM_STATUS: 'status', //状态
-  ENUM_CHARGESTATUS: 'chargestatus', //状态
+  ENUM_CHARGESTATUS: 'battary_run', //状态
   ENUM_CURRENT: 'current', //电流
   ENUM_VOLTAGE: 'voltage', //电压
 };
@@ -100,7 +100,7 @@ export default function JKRowList(props) {
         <div
           style={{
             color:
-              code === 'status' || code === 'chargestatus'
+              code === 'status' || code === 'battary_run'
                 ? EQUIPMENT_STATUS_INFO[val]?.statusColor
                 : '#6CF9F9',
           }}

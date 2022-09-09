@@ -136,6 +136,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         ...mqttStaticObj,
         value: '/alertMessage',
         deptNum: c,
+        key: `${c}mainAlertMessage`,
       });
     });
     clientMqtt({

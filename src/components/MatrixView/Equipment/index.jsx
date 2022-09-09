@@ -146,10 +146,10 @@ const Equipment = forwardRef(
                   fontSize = '12px';
                   inner = assetInfo[_l?.key] || emptyText;
                   break;
-                case 'chargeStatusTag':
-                  code = assetInfo.chargestatus;
+                case 'battary_run':
+                  code = assetInfo.battary_run;
                   fontSize = '12px';
-                  inner = assetInfo[_l?.key]?.chargeStatusDesc || emptyText;
+                  inner = assetInfo[_l?.key] || emptyText;
                   break;
                 default:
                   inner = _l?.key && (assetInfo[_l?.key] || emptyText);

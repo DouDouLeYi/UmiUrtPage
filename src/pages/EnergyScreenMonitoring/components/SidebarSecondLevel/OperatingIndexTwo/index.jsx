@@ -1,3 +1,10 @@
+/*
+ * @Description: 运行指标
+ * @Autor: zhangzhihao
+ * @Date: 2022-03-29 13:33:15
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-08 23:32:48
+ */
 import React, { useEffect, memo, useState } from 'react';
 import { useReactive, useMap } from 'ahooks';
 import { Spin } from 'antd';
@@ -13,6 +20,7 @@ import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
+import { getDvaApp } from 'umi';
 
 function OperatingIndexTwo({ checkDeptList }) {
   /**
@@ -22,7 +30,7 @@ function OperatingIndexTwo({ checkDeptList }) {
    * @param prTendencyTotal //pr趋势数组总和
    *
    */
-
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const state = useReactive({
     codeArr: [],
     loading: true,
@@ -39,6 +47,7 @@ function OperatingIndexTwo({ checkDeptList }) {
     const response = await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
       deptNums: checkDeptList,
       dataPositionEnum: 'SECONDARY_PAGE',
+      menuCode,
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
       let codeTotal = {}; //所有设备值总和
