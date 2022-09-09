@@ -259,8 +259,8 @@ class ScreenMonitoring extends TControlMainBasePage {
                     ref={this.marqueeRef}
                     alertCount={alertCount}
                     requestObj={{
-                      type: '/energystorage/alert/system/alert/type',
-                      info: '/energystorage/alert/info',
+                      type: '/common-monitor/common/alert/system/alert/type',
+                      info: '/common-monitor/common/alert/listAlerts',
                       edit: '/energystorage/alert/batch/edit',
                       export: '/energystorage/alert/export',
                     }}
