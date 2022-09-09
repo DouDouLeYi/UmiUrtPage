@@ -341,7 +341,7 @@ export default class AlertModal extends Component {
         menuCode: this.props.menuCode,
         endTime: filterObj?.time?.endTime || null,
         systemType: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
-        deptNumList:
+        deptNums:
           filterObj?.dept?.label === 'all'
             ? this.props.allDeptList || []
             : [filterObj?.dept?.label],
