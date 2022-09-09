@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-08 22:25:23
+ * @LastEditTime: 2022-09-09 12:59:52
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -190,11 +190,12 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
         };
       });
       dataList =
-        curvelist?.map((v) => {
+        curvelist?.map((v, i) => {
           return {
             color: v.curveStyle.color,
             name: v.name,
-            unit: 'KW',
+            unit: nowNodeList[i].unitName,
+            yAxisIndex: nowNodeList[i].curveStyle.yAxisIndex,
             list:
               v?.curveNodeDataList?.map((c) => {
                 return {
@@ -205,7 +206,6 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
           };
         }) ?? [];
       state.list = [...dataList];
-
       state.titleMapObj = { ...(_titleMapObj || {}) };
     } else {
       state.errorMsg = res?.message ?? res1?.message ?? '';

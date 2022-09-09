@@ -181,6 +181,7 @@ const RightSidebar = forwardRef(
     };
 
     const enterSecondLevel = async (type) => {
+      // console.log(firstEquipment, 'firstEquipment');
       //箭头点击显示二级页面
       if (state.deptViewType === OPTION_ENUM.ENUM_ENERGY) {
         hocModal.show(
@@ -210,12 +211,12 @@ const RightSidebar = forwardRef(
         //       data: item,
         //     }))
         //   : [];
-        const res = await getDeviceList({
-          assetNum: firstEquipment.assetNum,
-          menuCode,
-          thirdClass: 'E1311',
-          deptNum: '01001053',
-        });
+        // const res = await getDeviceList({
+        //   assetNum: firstEquipment.assetNum,
+        //   menuCode,
+        //   thirdClass: 'E1311',
+        //   deptNum: '01001053',
+        // });
         const crumbsArr = [];
         hocModal.show(
           {
@@ -275,7 +276,7 @@ const RightSidebar = forwardRef(
         dispatch({
           type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
           payload: {
-            firstEquipment: assetInfo,
+            firstEquipment: { ...assetInfo, thirdClass: obj?.slide?.thirdClass || '' }, // TODO thirdClass
           },
         });
         getData(

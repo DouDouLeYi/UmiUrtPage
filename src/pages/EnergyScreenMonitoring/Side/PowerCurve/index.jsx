@@ -258,10 +258,10 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       window.removeEventListener('resize', _onResize, false);
       clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
       mqttCentre.unsubscribeReconnect(
-        `${prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE.key}Reconnect`,
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE.key}Reconnect`,
       );
       mqttCentre.unsubscribeReconnect(
-        `${prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE.key}Reconnect`,
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE.key}Reconnect`,
       );
     };
   }, []);

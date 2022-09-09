@@ -32,11 +32,7 @@ class Matrix extends React.Component {
 
   page = 1;
   prefix = 'screenMatrix';
-  MQTT_LIST = [
-    MQTT_ENUM.ENUM_MAIN_STATUS_COUNT,
-    MQTT_ENUM.ENUM_MAIN_DEPT_NUM,
-    MQTT_ENUM.ENUM_MAIN_ASSET_INFO,
-  ];
+  mqttList = [];
   isMonitorMQTT = false;
   MQTTDataObj = {};
   constructor(props) {
@@ -60,7 +56,7 @@ class Matrix extends React.Component {
   }
 
   componentWillUnmount() {
-    clearMqtt({ list: this.MQTT_LIST, prefix: this.prefix });
+    clearMqtt({ list: this.mqttList, prefix: this.prefix });
   }
 
   _upData = () => {
@@ -110,50 +106,105 @@ class Matrix extends React.Component {
   };
 
   monitorMqtt = () => {
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    this.props.checkDeptList?.forEach((c) => {
+      this.mqttList.push(
+        {
+          ...mqttStaticObj,
+          value: '/manageStatus',
+          deptNum: c,
+          key: `${c}MatrixManageStatus`,
+        },
+        {
+          ...mqttStaticObj,
+          value: '/assetMessage',
+          deptNum: c,
+          key: `${c}MatrixAssetMessage`,
+        },
+      );
+    });
     clientMqtt({
-      list: this.MQTT_LIST,
+      list: this.mqttList,
       callBack: this._clientMessage.bind(this),
       prefix: this.prefix,
     });
   };
 
-  _clientMessage = (res, key = '') => {
+  _clientMessage = (res, key = '', topic = '') => {
     if (!this.isMonitorMQTT) return;
-    const obj = {
-      res,
-      key,
-      prefix: this.prefix,
-    };
-    this.mqttMessage(obj);
+    if (topic === 'manageStatus') {
+      Object.keys(res)?.forEach((r) => {
+        let data = {},
+          topicKey = '';
+        res[r]?.forEach((d) => {
+          if (r === 'pushMqttStatusList') {
+            topicKey = `${this.prefix}AssetMessage`;
+            data[d?.assetNum] = { ...d, code: d?.label || '' };
+          } else {
+            topicKey = `${this.prefix}StatusCount`;
+            data[d?.deptNum] = { ...d, assetType: d?.thirdClass || '' };
+          }
+        });
+
+        const obj = {
+          res: Object.values(data),
+          key: topicKey,
+          topic,
+          prefix: this.prefix,
+        };
+        this.mqttMessage(obj);
+      });
+    } else {
+      let data = { deptData: [], assetData: [] },
+        topicKey = '';
+      res?.forEach((r) => {
+        if (r?.deptNum) {
+          data.deptData.push({ ...r, code: r?.label });
+          topicKey = `${this.prefix}DeptMessage`;
+        } else if (r?.assetNum) {
+          data.assetData.push({ ...r, code: r?.label });
+          topicKey = `${this.prefix}AssetMessage`;
+        }
+      });
+
+      Object.values(data)?.forEach((d) => {
+        const obj = {
+          res: d,
+          key: topicKey,
+          topic,
+          prefix: this.prefix,
+        };
+        this.mqttMessage(obj);
+      });
+    }
   };
 
   mqttMessage = (obj = {}) => {
     const { prefix = '', key = '', res = [] } = obj;
-    this.MQTTDeptMessageKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}`;
-    this.MQTTStatusCountKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_STATUS_COUNT.key}`;
-    this.MQTTDeptSumKey = `${prefix}${MQTT_ENUM.ENUM_MAIN_DEPT_NUM.key}`;
+    this.MQTTDeptMessageKey = `${prefix}AssetMessage`;
+    this.MQTTStatusCountKey = `${prefix}StatusCount`;
+    this.MQTTDeptSumKey = `${prefix}DeptMessage`;
     this.MQTTDataObj[key] = { ...(this.MQTTDataObj[key] || {}) };
-    _.map(res || [], (_d) => {
-      if ((this.props.checkDeptList || []).includes(_d?.deptNum)) {
-        _.map(_d?.dataList || [], (_l) => {
-          let _code = '';
-          switch (key) {
-            case this.MQTTDeptMessageKey:
-              _code = `${_l?.assetNum}${_l?.code}`;
-              break;
-            case this.MQTTStatusCountKey:
-              _code = _l?.assetType || '';
-              break;
-            case this.MQTTDeptSumKey:
-              _code = `${_l?.deptNum}${_l?.code}`;
-              break;
-            default:
-              _code = `${_l?.assetNum}${_l?.code}`;
-              break;
-          }
-          this.MQTTDataObj[key][_code] = { ...(_l || {}), deptNum: _d?.deptNum || '' };
-        });
+    _.map(res || [], (_l) => {
+      let _code = '';
+      switch (key) {
+        case this.MQTTDeptMessageKey:
+          _code = `${_l?.assetNum}${_l?.code}`;
+          break;
+        case this.MQTTStatusCountKey:
+          _code = _l?.assetType || '';
+          break;
+        case this.MQTTDeptSumKey:
+          _code = `${_l?.deptNum}${_l?.code}`;
+          break;
+        default:
+          _code = `${_l?.assetNum}${_l?.code}`;
+          break;
       }
+      this.MQTTDataObj[key][_code] = { ...(_l || {}), deptNum: _l?.deptNum || '' };
     });
     if (this.MQTTRunning) {
       return;

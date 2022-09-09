@@ -7,7 +7,7 @@ import WorkFollowTwo from './WorkFollowTwo';
 import PropertyMessageTwo from './PropertyMessageTwo';
 import { HttpCode } from '#/utils/contacts';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getChildAsset, getFanImgAndAssetPart } from '@/services/monitoring';
+import { getChildAsset, getFanImgAndAssetPart, getDeviceList } from '@/services/monitoring';
 import { getChildBatAsset, getChildAllOneAsset } from '@/services/energyStorageDeviceMonitoring';
 import { EQUIPMENT_STATUS_INFO, EQUIPMENT_STATUS_ENUM } from '@/pages/helper';
 import { connect } from 'dva';
@@ -28,6 +28,7 @@ import { energyIconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
 import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
+import { getDvaApp } from 'umi';
 
 //子设备列表单个组件
 function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
@@ -56,15 +57,17 @@ function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
         >
           <span
             style={{
-              color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0]?.key]?.chargestatus]?.color,
+              // color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0]?.key]?.chargestatus]?.color,
+              color: '#30D485',
             }}
           >
-            {assetInfo[listInfo[0].key]?.battary_run || ''}
+            {/* {assetInfo[listInfo[0].key]?.battary_run || ''} */}
+            {'运行'}
           </span>
         </div>
       </div>
       <div className={styles.alone_wrap_botm}>
-        {listInfo.slice(1).map((item, index) => {
+        {listInfo?.slice(1)?.map((item, index) => {
           return (
             <div key={index}>
               <p>
@@ -134,6 +137,7 @@ function EquipmentSecondLevel({
   crumbsArr = [],
   paramData,
 }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const DATA_LIST = [
     {
       name: '实时数据',
@@ -209,6 +213,51 @@ function EquipmentSecondLevel({
           };
   };
 
+  const newRrquest = async (obj, isLoading = true) => {
+    state.loading = isLoading;
+    state.imgLoading = isLoading ? false : true;
+    state.selectIndex = null;
+    state.codeArr = []; //清空之前子设备列表
+    mapObj.clear(); //清空之前子设备列表
+    state.batteryCodeArr = []; //清空之前电芯设备code码
+    batteryMap.clear(); //清空之前子电芯设备列表
+    const { assetNum, assetType } = obj;
+    let res = await getFanImgAndAssetPart(assetNum);
+    // console.log(res, 'res---------二级页获取图片信息');
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const _data = res?.data?.partList ?? [];
+      state.all_in_oneArr = _data;
+      state.all_in_oneChildren = _.map(_data, (item) => {
+        return item.assetType;
+      });
+      // state.codeArr = _data;
+      state.assetImgUrl = res?.data?.fanImgUrl || '';
+    }
+    const res1 = await getDeviceList({
+      assetNum,
+      menuCode,
+      thirdClass: 'E1311',
+      deptNum: '01001053',
+    });
+
+    if (res1?.statusCode === HttpCode.SUCCESS) {
+      const dataList = res1?.dataList?.[0]?.data ?? [];
+      // console.log(dataList, '----dataList');
+      _.forEach(dataList ?? [], ({ deviceData = {}, listInfo = [] }) => {
+        mapObj.set(deviceData.assetNum, {
+          assetInfo: { ...deviceData, status: deviceData.manageStatus },
+          listInfo,
+        });
+        state.codeArr.push(deviceData.assetNum);
+      });
+      state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
+    }
+
+    getTabStyle();
+    state.loading = false;
+    state.imgLoading = false;
+  };
+
   const request = async (obj, isLoading = true) => {
     state.loading = isLoading;
     state.imgLoading = isLoading ? false : true;
@@ -246,15 +295,6 @@ function EquipmentSecondLevel({
       });
       state.codeArr = _data;
     } else {
-      const res = await getFanImgAndAssetPart(assetNum);
-      // console.log(res, 'res---------二级页获取图片信息');
-      if (res?.statusCode === HttpCode.SUCCESS) {
-        _.forEach(res.data[0]?.dataList || [], ({ assetInfo = {}, listInfo = [] }) => {
-          mapObj.set(assetInfo.assetNum, { assetInfo, listInfo });
-          state.codeArr.push(assetInfo.assetNum);
-        });
-        state.assetImgUrl = res?.data?.fanImgUrl ?? '';
-      }
       // 请求图片 注释
       const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
         assetNum,
@@ -268,7 +308,7 @@ function EquipmentSecondLevel({
             state.codeArr.push(assetInfo.assetNum);
           });
         state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
-        // state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
+        state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
       }
     }
     getTabStyle();
@@ -384,7 +424,8 @@ function EquipmentSecondLevel({
   };
 
   useEffect(() => {
-    request(state.equipmentData);
+    // request(state.equipmentData);
+    newRrquest(state.equipmentData);
     monitorMqtt();
     return () => {
       clearMqtt({ list: MQTT_LIST, prefix });
@@ -409,7 +450,8 @@ function EquipmentSecondLevel({
       state.equipmentData = { ...data }; //回填父级设备数据
       state.getChildEquipment = { ...data }; //回填父级设备数据
       mapObj.clear();
-      request({ ...data });
+      // request({ ...data });
+      newRrquest({ ...data });
     }
   }, [crumbsItem]);
 
@@ -424,7 +466,8 @@ function EquipmentSecondLevel({
       state.getChildEquipment = { ...titleData?.firstEquipment }; //回填首页父级设备
       state.titleEquipment = { ...titleData?.firstEquipment }; //左上角设备是首页父级设备
       mapObj.clear();
-      request({ ...titleData?.firstEquipment });
+      // request({ ...titleData?.firstEquipment });
+      newRrquest({ ...titleData?.firstEquipment });
     }
   }, [titleData]);
 
@@ -455,7 +498,8 @@ function EquipmentSecondLevel({
     }
     changeCrumbs([..._crumbsArr]);
     getTabStyle();
-    request(data);
+    // request(data);
+    newRrquest(data);
   };
 
   const equipmentClick = (data) => {
@@ -526,7 +570,8 @@ function EquipmentSecondLevel({
       state.equipmentData = { deptNum: state.equipmentData?.deptNum || '', ...data };
     }
     if (data.assetType === 'ALL_IN_ONE_BATTERY') {
-      request(data, false);
+      // request(data, false);
+      newRrquest(data, false);
     }
   };
 
@@ -590,6 +635,8 @@ function EquipmentSecondLevel({
   const handleGetComponent = () => {
     //处理子设备列表结构
     const { assetType } = state.getChildEquipment;
+    // console.log(assetType, '-----------assetType');
+    // console.log(EQUIPMENT_ENUM, '-----------EQUIPMENT_ENUM');
     switch (assetType) {
       case EQUIPMENT_ENUM.pcs: //电池系统设备列表
         return (
