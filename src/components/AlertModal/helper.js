@@ -50,7 +50,7 @@ export const TABLE_HEADER = [
             color: `${text !== WEIGHT_ENUM.SERIOUS.code ? WEIGHT_ENUM[text]?.color : '#FFFFFF'}`,
           }}
         >
-          {typeObj?.alertType[text]?.name || ''}
+          {typeObj?.alertType?.[text]?.name || ''}
         </span>
       );
     },
@@ -70,19 +70,6 @@ export const TABLE_HEADER = [
   {
     dataIndex: 'description',
     title: '描述',
-  },
-  {
-    dataIndex: 'personName',
-    title: '确认人',
-    width: 100,
-  },
-  {
-    dataIndex: 'updateTime',
-    title: '确认时间',
-    width: 180,
-    render: (text) => {
-      return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
-    },
   },
 ];
 

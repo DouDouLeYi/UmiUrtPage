@@ -48,7 +48,7 @@ export default [
       }, // 储能历史记录
       {
         path: '/EnergyStorageDeviceMonitoring',
-        component: '@/pages/EnergyScreenMonitoring/index',
+        component: '@/pages/EnergyScreenMonitoringOld/index',
         title: '储能设备监控',
       }, // 储能设备监控
       {
