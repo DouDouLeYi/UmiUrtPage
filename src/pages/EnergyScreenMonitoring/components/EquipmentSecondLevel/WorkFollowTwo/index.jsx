@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-09 00:07:59
+ * @LastEditTime: 2022-09-09 18:13:05
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -51,6 +51,13 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
+    if (assetType) {
+      state.dataSource = [];
+      setHeaderList(); // 筛选头部数据
+      setHeaderDataObj();
+      state.loading = false;
+      return;
+    }
     const res = await getAssetWorkTracking({
       assetNum,
       assetType,
@@ -76,6 +83,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     } else {
       state.errorMsg = res?.message || '';
     }
+    state.loading = false;
     // const response = await getWorkFlow(URL_REQUEST_ENUM.ENERGYSTORAGE, {
     //   assetNum,
     //   assetType,
@@ -101,7 +109,6 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     // } else {
     //   state.errorMsg = response?.message || '';
     // }
-    state.loading = false;
   };
 
   useEffect(() => {

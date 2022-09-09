@@ -143,6 +143,12 @@ const RightSidebar = forwardRef(
         const _data = omit(response, ['message', 'result', 'statusCode']);
         state.requestData = _data;
         // console.log(_data) TODO
+        dispatch({
+          type: 'PhotovoltaicTVMqtt/onChangefirstEquipment', //dva存进首页选中的设备数据
+          payload: {
+            deptNum: response?.deptNum ?? '',
+          }, // TODO thirdClass
+        });
       } else {
         state.errorMsg = response?.message || '';
       }
@@ -181,7 +187,6 @@ const RightSidebar = forwardRef(
     };
 
     const enterSecondLevel = async (type) => {
-      // console.log(firstEquipment, 'firstEquipment');
       //箭头点击显示二级页面
       if (state.deptViewType === OPTION_ENUM.ENUM_ENERGY) {
         hocModal.show(
@@ -276,17 +281,22 @@ const RightSidebar = forwardRef(
         dispatch({
           type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
           payload: {
-            firstEquipment: { ...assetInfo, thirdClass: obj?.slide?.thirdClass || '' }, // TODO thirdClass
+            firstEquipment: {
+              ...assetInfo,
+              thirdClass: obj?.slide?.thirdClass || '',
+            }, // TODO thirdClass
+          },
+          successCallback: async () => {
+            getData(
+              await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+                assetNum,
+                systemType: assetType,
+                dataPositionEnum: 'FIRST_PAGE',
+                menuCode,
+              }),
+            );
           },
         });
-        getData(
-          await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-            assetNum,
-            systemType: assetType,
-            dataPositionEnum: 'FIRST_PAGE',
-            menuCode,
-          }),
-        );
       }
       state.loading = false;
     };

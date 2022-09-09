@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-09 12:59:52
+ * @LastEditTime: 2022-09-09 19:46:00
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -28,6 +28,7 @@ import _ from 'lodash';
 import styles from './style.less';
 import * as echarts from 'echarts';
 import { getDvaApp } from 'umi';
+import { DEVICE_MODEL_MODULAR_CODE } from '../helper';
 
 const cache = new VCellMeasurerCache({
     defaultHeight: 50,
@@ -144,25 +145,30 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = state.selectEquipment;
+    // console.log(state.selectEquipment, '实时数据开始------------------');
     const [res, res1] = await Promise.all([
       getStationINFO({
-        modularCode: 'secondPageAssetRealTimeData', // 二级页设备实时数据信息
+        modularCode: assetType
+          ? DEVICE_MODEL_MODULAR_CODE?.[assetType]?.realData ?? ''
+          : 'secondPageAssetRealTimeData', // 二级页设备实时数据信息
         assetNumList: [assetNum],
         deptNumList: [],
         menuCode,
       }),
       getStationCFD({
-        modularCode: 'assetLoadCurve',
+        modularCode: assetType
+          ? DEVICE_MODEL_MODULAR_CODE?.[assetType]?.lineChart ?? ''
+          : 'assetLoadCurve',
         deptNumList: [],
         assetNumList: [assetNum],
         menuCode,
       }),
     ]);
-    if (res?.statusCode === HttpCode.SUCCESS && res1?.statusCode === HttpCode.SUCCESS) {
-      const { deptDataList = [] } = res?.dataList?.[0] ?? {};
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const { deptDataList = [] } = res?.dataList?.[0] ?? { deptDataList: [] };
       const {
         deptData: { curvelist = [], nowNodeList = [] },
-      } = res1?.dataList?.[0] ?? {};
+      } = res1?.dataList?.[0] ?? { curvelist: [], nowNodeList: [] };
       state.titleCodeArr = [];
       state.list = [];
       _titleMapObj = {};

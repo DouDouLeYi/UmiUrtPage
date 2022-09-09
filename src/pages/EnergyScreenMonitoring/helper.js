@@ -58,6 +58,16 @@ export const EQUIPMENT_ENUM = {
   all_in_one_pcs: 'ALL_IN_ONE_PCS', //一体机pcs
 };
 
+export const THIRD_CLASS = {
+  fire: 'E0911', //  消防  E0911
+  RTU: 'E0831', //  RTU  E0831
+  air_conditioner: 'E1322', //空调系统  E1322
+  all_in_one: 'E1311', //一体机  E1311
+  PCS: 'E1321', //PCS   E1321
+  battery_system: 'E1331', //电池系统  E1331
+  all_in_one_battery_1: 'E1341', //一体机电池1   E1341
+};
+
 //电芯设备枚举
 export const BATTERIES_ENUM = {
   VOLTAGE: { code: 'voltage', text: '电压(v)' },

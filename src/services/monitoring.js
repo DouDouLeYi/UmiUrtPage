@@ -266,6 +266,7 @@ export async function getEquipmentSide(url, params) {
       realTime,
       workFollow: Object.values(workFollow),
       properMsg,
+      deptNum: res2?.dataList?.[0]?.deptNum ?? '',
     });
   });
 }

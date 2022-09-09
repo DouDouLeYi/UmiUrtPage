@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-08 22:25:33
+ * @LastEditTime: 2022-09-09 18:16:38
  */
 import React, { useEffect } from 'react';
 import { useReactive } from 'ahooks';
@@ -17,6 +17,7 @@ import { connect } from 'dva';
 import _ from 'lodash';
 import styles from './style.less';
 import { getDvaApp } from 'umi';
+import { DEVICE_MODEL_MODULAR_CODE } from '../helper';
 
 function PropertyMessageTwo(props) {
   const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
@@ -30,8 +31,17 @@ function PropertyMessageTwo(props) {
   const request = async (obj) => {
     state.loading = true;
     const { assetNum, assetType } = obj;
+    //二级页设备资产信息
+    const modularCode = assetType
+      ? DEVICE_MODEL_MODULAR_CODE?.[assetType]?.assets ?? ''
+      : 'E1311secondPageAssetMessage';
+    if (!modularCode) {
+      state.dataList = [];
+      state.loading = false;
+      return;
+    }
     const res = await getStationINFO({
-      modularCode: 'E1311secondPageAssetMessage', //二级页设备资产信息
+      modularCode, //二级页设备资产信息
       assetNumList: [assetNum],
       deptNumList: [],
       menuCode,

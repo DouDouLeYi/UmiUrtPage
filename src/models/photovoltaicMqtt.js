@@ -13,10 +13,20 @@ const PhotovoltaicTVMqttModels = {
       });
       successCallback && successCallback();
     },
+    *onChangefirstEquipment({ payload, successCallback }, { put }) {
+      yield put({
+        type: 'onSavefirstEquipment',
+        payload,
+      });
+      successCallback && successCallback();
+    },
   },
   reducers: {
     onSaveData(state, { payload }) {
       return { ...state, ...payload };
+    },
+    onSavefirstEquipment(state, { payload }) {
+      return { ...state, firstEquipment: { ...state.firstEquipment, ...payload } };
     },
   },
 };
