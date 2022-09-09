@@ -7,8 +7,10 @@ import { getStationSide } from '@/services/monitoring';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
+import { getDvaApp } from 'umi';
 
 function ItemInformationTwo({ checkDeptList, disPlay }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const state = useReactive({
     dataList: [],
     errorMsg: '',
@@ -20,6 +22,7 @@ function ItemInformationTwo({ checkDeptList, disPlay }) {
       deptNums: checkDeptList,
       dataPositionEnum: 'FIRST_PAGE',
       disPlay: disPlay === 'all' ? 1 : '',
+      menuCode,
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
       const { modelInfo = [], assetInfo = {} } = response.itemInformation;

@@ -1,4 +1,4 @@
-import request from '#/utils/request';
+import request, { exportRequest } from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
 import { getDrawData, getDrawJson } from '@/services/index';
@@ -350,12 +350,13 @@ export async function AlertListEdit(url, params) {
 
 // 二级告警导出
 export async function AlertExport(url, params) {
-  return request(url, {
-    method: 'POST',
-    data: params,
-    responseType: 'blob',
-    getResponse: true,
-  });
+  return exportRequest(
+    url,
+    {
+      data: params,
+    },
+    { isDownload: true },
+  );
 }
 
 // 搜索记录
@@ -397,5 +398,22 @@ export async function getSearchList(params, url = '/iot-history/historyData/dept
   return request(url, {
     method: 'POST',
     data: params,
+  });
+}
+
+export async function getDeviceList(params) {
+  return request(`/energyStorage-monitor/asset/childAsset/deviceList`, {
+    method: 'POST',
+    data: params,
+  });
+}
+/**
+ * @description: 二级页获取图片信息
+ * @param {*} assetNum 设备编码
+ * @return {*}
+ */
+export async function getFanImgAndAssetPart(assetNum) {
+  return request(`/station-monitor/partsAsset/getFanImgAndAssetPart/${assetNum}`, {
+    method: 'GET',
   });
 }

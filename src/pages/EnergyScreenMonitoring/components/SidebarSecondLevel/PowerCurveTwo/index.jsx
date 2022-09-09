@@ -19,6 +19,7 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 import * as echarts from 'echarts';
 let myChart = null;
+import { getDvaApp } from 'umi';
 
 const ENUM_TITLE = {
   TOTAL_ACTIVE_POWER: 'total_active_power', //实际功率
@@ -76,6 +77,7 @@ CurveEcharts.propTypes = {
 };
 
 function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const chartRef = useRef('');
   const carouselRef = useRef(null);
 
@@ -191,6 +193,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     const response = await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
       deptNums: checkDeptList,
       dataPositionEnum: 'SECONDARY_PAGE',
+      menuCode,
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
       const data = [...response?.powerCurve] || [];

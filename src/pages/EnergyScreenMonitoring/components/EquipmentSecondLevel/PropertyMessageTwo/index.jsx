@@ -1,7 +1,14 @@
+/*
+ * @Description: 二级页面 - 资产信息
+ * @Autor: zhangzhihao
+ * @Date: 2022-03-29 13:33:15
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-08 22:25:33
+ */
 import React, { useEffect } from 'react';
 import { useReactive } from 'ahooks';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getSecondaryInformation } from '@/services/monitoring';
+import { getSecondaryInformation, getStationINFO } from '@/services/monitoring';
 import MessageList from '@/components/List/MessageList';
 import { WIDGET_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
 import { HttpCode } from '#/utils/contacts';
@@ -9,8 +16,10 @@ import PropTypes from 'prop-types';
 import { connect } from 'dva';
 import _ from 'lodash';
 import styles from './style.less';
+import { getDvaApp } from 'umi';
 
 function PropertyMessageTwo(props) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const { firstEquipment, equipmentData, tabType } = props;
   const state = useReactive({
     dataList: [],
@@ -21,18 +30,18 @@ function PropertyMessageTwo(props) {
   const request = async (obj) => {
     state.loading = true;
     const { assetNum, assetType } = obj;
-    const response = await getSecondaryInformation(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-      assetNum,
-      dataPositionEnum: 'SECONDARY_PAGE',
-      systemType: assetType,
+    const res = await getStationINFO({
+      modularCode: 'E1311secondPageAssetMessage', //二级页设备资产信息
+      assetNumList: [assetNum],
+      deptNumList: [],
+      menuCode,
     });
-
-    if (response && response.statusCode === HttpCode.SUCCESS) {
-      const { modelInfo = [], assetInfo = [] } = response.data;
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const { deptDataList = [] } = res?.dataList?.[0] ?? {};
       const _arr = _.reduce(
-        modelInfo,
-        (arr, { name, key }) => {
-          arr.push({ name, val: assetInfo[key] });
+        deptDataList,
+        (arr, { name, value }) => {
+          arr.push({ name, val: value });
           return arr;
         },
         [],
@@ -42,6 +51,27 @@ function PropertyMessageTwo(props) {
       state.errorMsg = response?.message || '';
     }
     state.loading = false;
+    //   const response = await getSecondaryInformation(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+    //     assetNum,
+    //     dataPositionEnum: 'SECONDARY_PAGE',
+    //     systemType: assetType,
+    //   });
+
+    //   if (response && response.statusCode === HttpCode.SUCCESS) {
+    //     const { modelInfo = [], assetInfo = [] } = response.data;
+    //     const _arr = _.reduce(
+    //       modelInfo,
+    //       (arr, { name, key }) => {
+    //         arr.push({ name, val: assetInfo[key] });
+    //         return arr;
+    //       },
+    //       [],
+    //     );
+    //     state.dataList = _arr;
+    //   } else {
+    //     state.errorMsg = response?.message || '';
+    //   }
+    //   state.loading = false;
   };
 
   useEffect(() => {
