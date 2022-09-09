@@ -166,7 +166,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         const _deptSlide = obj[_d][_t] || {},
           assetSlide = _siteDataSet.get(_deptSlide?.assetNum) || {},
           MQTTSlide = !activeStatus?.size ? true : activeStatus?.has(_deptSlide?.value);
-        if (!staticState.partData[_deptSlide.deptNum]) return;
+        // if (!staticState.partData[_deptSlide.deptNum]) return;
         if (_d === objKey?.MQTTDeptMessageKey) {
           if (_siteDataSet?.has(_deptSlide?.assetNum)) {
             const ALL_ENUM = {
@@ -191,7 +191,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             }
             _siteDataSet.get(_deptSlide?.assetNum).assetInfo[_deptSlide?.code] =
               _deptSlide?.value || '';
-            if (_deptSlide?.code === 'status') {
+            if (_deptSlide?.code === 'manageStatus') {
               let defaultSlide = _siteIDSet?.get(_deptSlide?.deptNum)?.list?.size
                   ? _siteIDSet?.get(_deptSlide?.deptNum)?.list
                   : new window.Map(),
@@ -205,15 +205,14 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                 }
               }
               _slideAssetInfo.statusDesc = _deptSlide?.description || '';
-              _slideAssetInfo.statusTag.statusDesc = _deptSlide?.description || '';
-              _slideAssetInfo.statusTag.status = _deptSlide?.value || '';
+              _siteDataSet.get(_deptSlide?.assetNum).assetInfo.status = _deptSlide?.value || '';
             } else if (_deptSlide?.code === 'battary_run') {
               let _slideAssetInfo = _siteDataSet?.get(_deptSlide?.assetNum)?.assetInfo || {};
               _slideAssetInfo.battary_run = _deptSlide?.value || '';
             }
           } else if (
             allSiteDataObj?.has(_deptSlide?.assetNum) &&
-            _deptSlide?.code === 'status' &&
+            _deptSlide?.code === 'manageStatus' &&
             MQTTSlide &&
             allSiteDataObj?.has(_deptSlide?.assetNum)?.assetInfo?.assetType ===
               activeParts?.assetType
@@ -252,22 +251,26 @@ const MatrixView = forwardRef((_props = {}, ref) => {
               staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_sd].count = 0;
             },
           );
-          _.map(_deptSlide?.stateData || [], (_s) => {
-            if (_partsSlide.status[_s?.status] === undefined) {
-              _partsSlide.status[_s?.status] = { count: 0, status: _s?.status };
+          _.map(_deptSlide?.dataList || [], (_s) => {
+            if (_partsSlide.status[_s?.statusCode] === undefined) {
+              _partsSlide.status[_s?.statusCode] = { count: 0, status: _s?.statusCode };
             }
             if (
-              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] ===
-              undefined
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[
+                _s.statusCode
+              ] === undefined
             ) {
-              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status] = {
+              staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[
+                _s.statusCode
+              ] = {
                 count: 0,
-                status: _s?.status,
+                status: _s?.statusCode,
               };
             }
-            _partsSlide.status[_s?.status].count += _s?.count || 0;
-            staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[_s.status].count =
-              _s?.count || 0;
+            _partsSlide.status[_s?.statusCode].count += _s?.count || 0;
+            staticState.partData[_deptSlide.deptNum][_deptSlide.assetType].status[
+              _s.statusCode
+            ].count = _s?.count || 0;
           });
         } else if (_d === objKey?.MQTTDeptSumKey) {
           if (_sumObj[_deptSlide?.deptNum]) {
@@ -295,7 +298,14 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       sumDeptCountObj = {};
     _.map(Object.keys(res?.data) || [], (_d) => {
       allSiteIDObj.set(_d, { ...(res?.data[_d] || {}) });
-      sumDeptCountObj[_d] = { modalInfo: res?.data[_d]?.deptTotalValue || [] };
+      let slideDataInfo = {};
+      res?.data[_d]?.deptTotalValue?.forEach((sd) => {
+        slideDataInfo[sd?.label] = sd?.val || '';
+      });
+      sumDeptCountObj[_d] = {
+        modalInfo: res?.data[_d]?.deptTotalValue || [],
+        dataInfo: slideDataInfo,
+      };
       _.map(res?.data[_d]?.deptDataList || [], (_l) => {
         allSiteDataObj.set(_l?.assetInfo?.assetNum, { ...(_l || {}) });
       });
@@ -777,7 +787,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                             _props?.pagesType === 'energyScreen' ? styles.phs_inner_screennum : ''
                           }`}
                         >
-                          {_s?.val || '- -'}
+                          {sumObj[deptNum]?.dataInfo[_s?.label] || '- -'}
                         </span>
                         {_s?.unitName || ''}
                       </span>

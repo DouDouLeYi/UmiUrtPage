@@ -263,7 +263,7 @@ const RightSidebar = forwardRef(
         dispatch({
           type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
           payload: {
-            firstEquipment: assetInfo,
+            firstEquipment: { ...assetInfo, thirdClass: obj?.slide?.thirdClass || '' }, // TODO thirdClass
           },
         });
         getData(
