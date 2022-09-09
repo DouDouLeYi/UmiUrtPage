@@ -262,8 +262,8 @@ class ScreenMonitoring extends TControlMainBasePage {
                     requestObj={{
                       type: '/common-monitor/common/alert/system/alert/type',
                       info: '/common-monitor/common/alert/listAlerts',
-                      edit: '/energystorage/alert/batch/edit',
-                      export: '/energystorage/alert/export',
+                      edit: '/common-monitor/common/alert/batch/edit',
+                      export: '/common-monitor/common/alert/export',
                     }}
                     buttonPermissions={{
                       success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
