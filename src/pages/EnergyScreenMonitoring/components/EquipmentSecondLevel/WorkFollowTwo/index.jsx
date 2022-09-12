@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-09 18:13:05
+ * @LastEditTime: 2022-09-12 22:30:48
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -30,24 +30,24 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? paramData
-      : { thirdClass: 'all', workType: 'fault', eliminateStatus: '0' }, //下拉框选中的类型
+      : { thirdClass: 'all', eliminateStatus: '0', workType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
   // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [displaySelectList] = useState(['workType', 'thirdClass', 'eliminateStatus', 'time']);
+  const [displaySelectList] = useState(['workType', 'eliminateStatus', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
-  const request = async ({
-    beginTime = '',
-    endTime = '',
-    deptNum = '',
-    eventState = 0,
-    eventType = 'fault',
-    eliminateStatus = 'all',
-  }) => {
+  const request = async (params) => {
+    const {
+      beginTime = '',
+      endTime = '',
+      deptNum = '',
+      workType = 'all',
+      eliminateStatus,
+    } = params;
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
@@ -62,12 +62,11 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       assetNum,
       assetType,
       beginTime,
-      confirmed: eliminateStatus, //消除eliminate，未消除notEliminated
+      eventType: workType, //消除eliminate，未消除notEliminated
       current: state.current,
       deptNum,
       endTime,
-      eventState,
-      eventType,
+      eventState: eliminateStatus,
       size: state.pageSize,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
@@ -126,16 +125,15 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   }, [equipmentData, tabType]);
 
   const changeUpdata = (event = {}) => {
-    // console.log(event, '------event');
-    // const { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event;
     const {
       beginTime = '',
       endTime = '',
       eliminateStatus,
       eventType = 'fault',
       eventState,
+      thirdClass,
+      workType,
     } = event;
-
     state.selectData = event;
     request({
       beginTime,
@@ -144,6 +142,8 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       eventState,
       eventType,
       eliminateStatus,
+      thirdClass,
+      workType,
     });
   };
 

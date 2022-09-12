@@ -531,7 +531,11 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       _props.dispatch({
         type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
         payload: {
-          firstEquipment: assetInfo,
+          firstEquipment: {
+            ...assetInfo,
+            thirdClass: obj?.slide?.thirdClass ?? '',
+            deptNum: obj?.deptInfo?.deptNum ?? '',
+          },
         },
       });
     }

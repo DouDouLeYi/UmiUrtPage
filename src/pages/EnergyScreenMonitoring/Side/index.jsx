@@ -142,12 +142,11 @@ const RightSidebar = forwardRef(
       if (response && response.statusCode === HttpCode.SUCCESS) {
         const _data = omit(response, ['message', 'result', 'statusCode']);
         state.requestData = _data;
-        // console.log(_data) TODO
         dispatch({
           type: 'PhotovoltaicTVMqtt/onChangefirstEquipment', //dva存进首页选中的设备数据
           payload: {
             deptNum: response?.deptNum ?? '',
-          }, // TODO thirdClass
+          },
         });
       } else {
         state.errorMsg = response?.message || '';

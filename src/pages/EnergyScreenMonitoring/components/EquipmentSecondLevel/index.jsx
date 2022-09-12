@@ -30,6 +30,7 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 import { getDvaApp } from 'umi';
+import { DEVICE_MODEL } from './helper';
 
 //子设备列表单个组件
 function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
@@ -566,18 +567,54 @@ function EquipmentSecondLevel({
     }
   };
 
-  const handle_all_in_one = (data) => {
+  const handle_all_in_one = async (data) => {
     //一体机子设备点击
     if (state.select_all_in_one === data.assetType) {
       state.select_all_in_one = '';
       state.equipmentData = { ...state.firstEquipment };
     } else {
       state.select_all_in_one = data.assetType;
-      state.equipmentData = { deptNum: state.equipmentData?.deptNum || '', ...data };
+      state.equipmentData = {
+        deptNum: state.equipmentData?.deptNum || '',
+        ...data,
+        homeAssetNum: state?.firstEquipment?.assetNum ?? '',
+      };
     }
-    if (data.assetType === 'TCCNV1_ALL_IN_ONE_BATTERY_SYSTEM') {
+    if ([DEVICE_MODEL.BATTERY_SYSTEM].includes(data.assetType)) {
       // request(data, false);
-      newRrquest(data, false);
+      // newRrquest(data, false);
+      state.batteryCodeArr = []; //清空之前电芯设备code码
+      const res = await getDeviceList({
+        assetNum: data.assetNum,
+        menuCode,
+        thirdClass: data.partCode,
+        deptNum: state.equipmentData?.deptNum || '',
+      });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        const data = res?.dataList?.[0]?.data ?? [];
+        _.forEach(data, (item) => {
+          _.forEach(Object.values(BATTERIES_ENUM), (v) => {
+            batteryMap.set(item.deviceData.assetNum, {
+              ...(batteryMap.get(item.deviceData.assetNum) ?? {}),
+              ...{
+                ...item.deviceData,
+                code: v.code,
+                name: v.name,
+                voltage: item?.deviceData?.[v.code] ?? null,
+                status: item.deviceData.manageStatus,
+              },
+            });
+            state.batteryArr.push({
+              ...item.deviceData,
+              code: v.code,
+              name: v.name,
+              voltage: item?.deviceData?.[v.code] ?? null,
+              status: item.deviceData.manageStatus,
+            });
+          });
+          state.batteryCodeArr.push(item.deviceData.assetNum);
+        });
+      }
     }
   };
 
@@ -823,7 +860,7 @@ function EquipmentSecondLevel({
         <Fragment>
           <div className={styles.second_level_botm}>
             {(
-              state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ||
+              state.equipmentData?.assetType === DEVICE_MODEL.BATTERY_SYSTEM ||
               state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one
                 ? true
                 : state.codeArr?.length || state.batteryCodeArr?.length
@@ -832,7 +869,7 @@ function EquipmentSecondLevel({
                 {handleGetComponent()}
                 {state.imgLoading ? (
                   <Spin spinning={state.imgLoading} className={styles.spin_wrap} />
-                ) : state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ? (
+                ) : state.equipmentData?.assetType === DEVICE_MODEL.BATTERY_SYSTEM ? (
                   renderBatterySystem(false)
                 ) : null}
               </div>
