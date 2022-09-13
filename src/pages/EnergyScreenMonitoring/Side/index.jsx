@@ -142,12 +142,6 @@ const RightSidebar = forwardRef(
       if (response && response.statusCode === HttpCode.SUCCESS) {
         const _data = omit(response, ['message', 'result', 'statusCode']);
         state.requestData = _data;
-        dispatch({
-          type: 'PhotovoltaicTVMqtt/onChangefirstEquipment', //dva存进首页选中的设备数据
-          payload: {
-            deptNum: response?.deptNum ?? '',
-          },
-        });
       } else {
         state.errorMsg = response?.message || '';
       }
@@ -283,19 +277,18 @@ const RightSidebar = forwardRef(
             firstEquipment: {
               ...assetInfo,
               thirdClass: obj?.slide?.thirdClass || '',
+              deptNum: obj?.slide?.deptNum || '',
             },
           },
-          successCallback: async () => {
-            getData(
-              await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-                assetNum,
-                systemType: assetType,
-                dataPositionEnum: 'FIRST_PAGE',
-                menuCode,
-              }),
-            );
-          },
         });
+        getData(
+          await getEquipmentSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+            assetNum,
+            systemType: assetType,
+            dataPositionEnum: 'FIRST_PAGE',
+            menuCode,
+          }),
+        );
       }
       state.loading = false;
     };
