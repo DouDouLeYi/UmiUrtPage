@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-13 12:10:55
+ * @LastEditTime: 2022-09-13 17:26:38
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -30,13 +30,13 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? paramData
-      : { thirdClass: 'all', eventState: '0', workType: 'all', eventType: '2' }, //下拉框选中的类型
+      : { thirdClass: 'all', eliminateStatus: 'notEliminated', workType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
   // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [displaySelectList] = useState(['workType', 'eventState', 'time']);
+  const [displaySelectList] = useState(['workType', 'thirdClass', 'eliminateStatus', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
@@ -44,44 +44,27 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     beginTime = '',
     endTime = '',
     deptNum = '',
-    workType = 'all',
-    eventState = '0',
+    eliminateStatus = 'all',
+    workType = '0',
+    thirdClass = 'G0001',
   }) => {
     state.loading = true;
     state.codeArr = [];
-    const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
-    if (assetType) {
-      state.dataSource = [];
-      setHeaderList(); // 筛选头部数据
-      setHeaderDataObj();
-      state.loading = false;
-      return;
-    }
+    const { assetNum } = equipmentData; //获取设备编码和设备类型
     const res = await getAssetWorkTracking({
-      assetNum,
-      assetType,
-      beginTime,
-      eventType: workType, //消除eliminate，未消除notEliminated
+      modularCode: 'CommonJobTrackingTwoPagesEvent',
       current: state.current,
+      size: state.pageSize,
+      beginTime,
       deptNum,
       endTime,
-      eventState,
-      size: state.pageSize,
+      assetNum,
+      assetType: thirdClass,
+      eventState: eliminateStatus, //消除eliminate，未消除notEliminated
+      eventType: workType,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
       const headers = res?.headers ?? [];
-
-      headers.forEach((v) => {
-        if (v.type === 'eliminateStatus' && v.code !== '1') {
-          v.type = 'eventState';
-          if (v.code === '0') {
-            v.desc = '未清除';
-          }
-          if (v.code === '2') {
-            v.desc = '清除';
-          }
-        }
-      });
       const { array, dataObj } = onOptionDataList(
         headers,
         displaySelectList,
@@ -123,37 +106,29 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   };
 
   useEffect(() => {
-    const { eventState = '0', eventType = 'fault', thirdClass } = state.selectData;
+    const { workType = '0', eliminateStatus = 'fault', thirdClass } = state.selectData;
     if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
       request({
         beginTime: '',
         endTime: '',
         deptNum: '',
-        eventState,
-        eventType,
+        workType,
+        eliminateStatus,
         thirdClass,
       });
     }
   }, [equipmentData, tabType]);
 
   const changeUpdata = (event = {}) => {
-    const {
-      beginTime = '',
-      endTime = '',
-      eventType = 'fault',
-      eventState,
-      thirdClass,
-      workType,
-    } = event;
+    const { beginTime = '', endTime = '', workType = 'fault', thirdClass, eliminateStatus } = event;
     state.selectData = event;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      eventState,
-      eventType,
-      thirdClass,
       workType,
+      thirdClass,
+      eliminateStatus,
     });
   };
 
@@ -167,19 +142,17 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     const {
       beginTime = '',
       endTime = '',
-      eventState = '0',
-      eventType = 'fault',
+      workType = '0',
       eliminateStatus = 'all',
-      workType = 'all',
+      thirdClass = 'all',
     } = state.selectData;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      eventType,
       eliminateStatus,
+      thirdClass,
       workType,
-      eventState,
     });
   };
 

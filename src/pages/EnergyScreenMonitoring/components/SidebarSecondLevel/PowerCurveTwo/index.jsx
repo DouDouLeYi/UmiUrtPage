@@ -30,10 +30,14 @@ const ENUM_TITLE = {
 function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate, nodeList }) {
   const curveRef = useRef('');
   let myCurve = null;
-
+  const dataList = [];
+  nodeList.forEach((item) => {
+    const isEchar = [...(data?.dataList ?? [])].find((v) => v.name === item.name);
+    isEchar && dataList.push(isEchar);
+  });
   const getOptionFun = async () => {
     myCurve = echarts.init(curveRef.current);
-    let option = getSwiperEcharts([...data.dataList], nodeList, -30, 5, -30, true, false, name);
+    let option = getSwiperEcharts(dataList, nodeList, -30, 5, -30, true, false, name);
     myCurve.setOption(option);
   };
   const _onResize = () => {
@@ -200,16 +204,21 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
       if (data?.length) {
         state.data = [{ dataList: lineList, deptNum: 'all', nodeList: [] }, ...data]; //存储所有场站的功率曲线
       }
-
       _.forEach(data, (item) => {
         //初始化存储每个场站标题
-        item.nodeList?.length &&
-          mapObj.set(item.deptNum, {
-            [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
-            [item.nodeList[1].key || '']: item.nodeList[1] || '',
+        // item.nodeList?.length &&
+        //   mapObj.set(item.deptNum, {
+        //     [item?.nodeList?.[0]?.key ?? '']: item?.nodeList?.[0] ?? '',
+        //     [item?.nodeList?.[1]?.key ?? '']: item?.nodeList?.[1] ?? '',
+        //   });
+        if (item.nodeList?.length) {
+          const newObj = _.pickBy({
+            [item?.nodeList?.[0]?.key ?? '']: item?.nodeList?.[0] ?? '',
+            [item?.nodeList?.[1]?.key ?? '']: item?.nodeList?.[1] ?? '',
           });
+          mapObj.set(item.deptNum, newObj);
+        }
       });
-
       // 循环所有场站, 求标题总和
       const _titleTotal = _.reduce(
         data,
@@ -218,14 +227,16 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
             //如果选中的是一个场站的话不执行
             nodeList?.length &&
               _.forEach(nodeList, (item, _index) => {
-                arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
+                // apm 有点场站没有推数据
+                if (arr[_index]) {
+                  arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
+                }
               });
           }
           return arr;
         },
-        _.cloneDeep(data[0]?.nodeList || []),
+        _.cloneDeep(data?.[0]?.nodeList ?? []),
       );
-
       _.forEach(_titleTotal, (item) => {
         //map 格式存储
         state.codeArr.push(item.key);

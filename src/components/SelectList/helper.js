@@ -14,10 +14,9 @@ const KEYS_TYPE = {
   workType: 'workType',
   thirdClass: 'thirdClass',
   eliminateStatus: 'eliminateStatus',
-  eventState: 'eventState',
 };
 
-const SORT_LIST_DATA = ['workType', 'thirdClass', 'eliminateStatus', 'eventState'];
+const SORT_LIST_DATA = ['workType', 'thirdClass', 'eliminateStatus'];
 
 const onOptionDataList = (data = [], keys = [], isUnit = false, arrType = 'SORT_LIST') => {
   let dataObj = {};
@@ -38,7 +37,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false, arrType = 'SORT_
                 title: m.desc,
                 nType: 'all',
                 codeOrder: m.codeOrder,
-                isNumber: m.type === 'eventState',
+                isNumber: m.type === 'eliminateStatus',
                 parent: data
                   .filter((q) => q.type == m.type && q.code !== 'all')
                   .map((_n) => _n.code),
@@ -49,7 +48,7 @@ const onOptionDataList = (data = [], keys = [], isUnit = false, arrType = 'SORT_
               title: m.desc,
               nType: m.code,
               codeOrder: m.codeOrder,
-              isNumber: m.type === 'eventState',
+              isNumber: m.type === 'eliminateStatus',
             };
           }),
       };
