@@ -210,8 +210,14 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         if (index) {
           //如果选中的是一个场站的话不执行
           nodeList?.length &&
-            _.forEach(nodeList, (item, _index) => {
-              arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
+            _.map(nodeList, (item, _index) => {
+              if (arr?.filter((af) => af?.key === item?.key)?.length) {
+                arr[_index].val = String(
+                  Number(arr[_index]?.val || '0') + Number(item?.val || '0'),
+                );
+              } else {
+                arr.push({ ...item });
+              }
             });
         }
         return arr;
@@ -230,13 +236,17 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       data,
       (arr, item, index) => {
         if (index) {
-          _.forEach(item.dataList, (_item, _index) => {
-            _.forEach(_item.list, (val, i) => {
-              if (i < arr[_index].list.length) {
-                const _sum = arr[_index].list[i]?.value * 1 + val?.value * 1;
-                arr[_index].list[i].value = Number.isInteger(_sum) ? _sum : _sum.toFixed(2);
-              }
-            });
+          _.map(item.dataList, (_item, _index) => {
+            if (arr?.filter((af) => af?.label === _item?.label)?.length) {
+              _.map(_item.list, (val, i) => {
+                if (i < arr[_index]?.list?.length) {
+                  const _sum = arr[_index].list[i]?.value * 1 + val?.value * 1;
+                  arr[_index].list[i].value = Number.isInteger(_sum) ? _sum : _sum.toFixed(2);
+                }
+              });
+            } else {
+              arr.push({ ..._item });
+            }
           });
         }
         return arr;
