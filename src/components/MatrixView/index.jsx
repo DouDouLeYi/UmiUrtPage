@@ -496,7 +496,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     });
     _props?.equipmentData &&
       _props?.equipmentData({
-        slide: !_assetNum ? { ..._slide } : {},
+        slide: !_assetNum ? { ..._slide, deptNum: obj?.deptInfo?.deptNum ?? '' } : {},
         deptInfo:
           Object.keys(state.sumObj || {})?.length === 1
             ? state.sumObj[slide?.assetInfo?.deptNum] || {}
