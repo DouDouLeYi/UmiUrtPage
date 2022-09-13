@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-12 22:30:48
+ * @LastEditTime: 2022-09-13 12:10:55
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -30,24 +30,23 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? paramData
-      : { thirdClass: 'all', eliminateStatus: '0', workType: 'all' }, //下拉框选中的类型
+      : { thirdClass: 'all', eventState: '0', workType: 'all', eventType: '2' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
   // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [displaySelectList] = useState(['workType', 'eliminateStatus', 'time']);
+  const [displaySelectList] = useState(['workType', 'eventState', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
-  const request = async (params) => {
-    const {
-      beginTime = '',
-      endTime = '',
-      deptNum = '',
-      workType = 'all',
-      eliminateStatus,
-    } = params;
+  const request = async ({
+    beginTime = '',
+    endTime = '',
+    deptNum = '',
+    workType = 'all',
+    eventState = '0',
+  }) => {
     state.loading = true;
     state.codeArr = [];
     const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
@@ -66,12 +65,25 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       current: state.current,
       deptNum,
       endTime,
-      eventState: eliminateStatus,
+      eventState,
       size: state.pageSize,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
+      const headers = res?.headers ?? [];
+
+      headers.forEach((v) => {
+        if (v.type === 'eliminateStatus' && v.code !== '1') {
+          v.type = 'eventState';
+          if (v.code === '0') {
+            v.desc = '未清除';
+          }
+          if (v.code === '2') {
+            v.desc = '清除';
+          }
+        }
+      });
       const { array, dataObj } = onOptionDataList(
-        res?.headers,
+        headers,
         displaySelectList,
         state.isUnit,
         'SORT_LIST_DATA',
@@ -111,7 +123,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   };
 
   useEffect(() => {
-    const { eventState = '0', eventType = 'fault', eliminateStatus = 'all' } = state.selectData;
+    const { eventState = '0', eventType = 'fault', thirdClass } = state.selectData;
     if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
       request({
         beginTime: '',
@@ -119,7 +131,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
         deptNum: '',
         eventState,
         eventType,
-        eliminateStatus,
+        thirdClass,
       });
     }
   }, [equipmentData, tabType]);
@@ -128,7 +140,6 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     const {
       beginTime = '',
       endTime = '',
-      eliminateStatus,
       eventType = 'fault',
       eventState,
       thirdClass,
@@ -141,7 +152,6 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       deptNum: '',
       eventState,
       eventType,
-      eliminateStatus,
       thirdClass,
       workType,
     });
@@ -160,14 +170,16 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       eventState = '0',
       eventType = 'fault',
       eliminateStatus = 'all',
+      workType = 'all',
     } = state.selectData;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      eventState,
       eventType,
       eliminateStatus,
+      workType,
+      eventState,
     });
   };
 

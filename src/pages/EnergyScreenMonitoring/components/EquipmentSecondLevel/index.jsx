@@ -31,6 +31,7 @@ const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 import { getDvaApp } from 'umi';
 import { DEVICE_MODEL } from './helper';
+import { useState } from 'react';
 
 //子设备列表单个组件
 function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
@@ -139,6 +140,7 @@ function EquipmentSecondLevel({
   crumbsArr = [],
   paramData,
 }) {
+  const [batteriesLoading, setBatteriesLoading] = useState(false);
   const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const DATA_LIST = [
     {
@@ -591,29 +593,33 @@ function EquipmentSecondLevel({
         deptNum: state.equipmentData?.deptNum || '',
       });
       if (res?.statusCode === HttpCode.SUCCESS) {
+        state.batteryArr = [];
+        state.batteryCodeArr = [];
+        batteryMap.clear();
+        setBatteriesLoading(true);
         const data = res?.dataList?.[0]?.data ?? [];
-        _.forEach(data, (item) => {
-          _.forEach(Object.values(BATTERIES_ENUM), (v) => {
-            batteryMap.set(item.deviceData.assetNum, {
-              ...(batteryMap.get(item.deviceData.assetNum) ?? {}),
-              ...{
-                ...item.deviceData,
-                code: v.code,
-                name: v.name,
-                voltage: item?.deviceData?.[v.code] ?? null,
-                status: item.deviceData.manageStatus,
-              },
-            });
-            state.batteryArr.push({
-              ...item.deviceData,
-              code: v.code,
-              name: v.name,
-              voltage: item?.deviceData?.[v.code] ?? null,
-              status: item.deviceData.manageStatus,
-            });
-          });
-          state.batteryCodeArr.push(item.deviceData.assetNum);
-        });
+        const BATTERIES_ENUM_values = Object.values(BATTERIES_ENUM) ?? [];
+        for (let i = 0; i < data.length; i++) {
+          for (let j = 0; j < BATTERIES_ENUM_values.length; j++) {
+            const pData = {
+              ...data[i].deviceData,
+              code: BATTERIES_ENUM_values[j].code,
+              name: BATTERIES_ENUM_values[j].name,
+              voltage: data[i]?.deviceData?.[BATTERIES_ENUM_values[j].code] ?? null,
+              status: data[i].deviceData.manageStatus,
+            };
+            if (data[i]?.deviceData?.[BATTERIES_ENUM_values[j].code]) {
+              new Promise((resolve) => setTimeout(resolve));
+              batteryMap.set(data[i].deviceData.assetNum, {
+                ...(batteryMap.get(data[i].deviceData.assetNum) ?? {}),
+                ...pData,
+              });
+              state.batteryArr.push(pData);
+            }
+          }
+          state.batteryCodeArr.push(data[i].deviceData.assetNum);
+        }
+        setBatteriesLoading(false);
       }
     }
   };
@@ -651,17 +657,21 @@ function EquipmentSecondLevel({
               ))}
             </ul>
           </div>
-          <div className={styles.leftList_wrap_batteriesWrap_content}>
-            {state.batteryCodeArr.map((item, index) => (
-              <Fragment key={index}>
-                <BatteriesCom
-                  type={state.batteriesType}
-                  data={batteryMap?.get(item) || {}}
-                  batteryType={state.batteryType}
-                />
-              </Fragment>
-            ))}
-          </div>
+          <Spin spinning={batteriesLoading}>
+            {batteriesLoading ? null : (
+              <div className={styles.leftList_wrap_batteriesWrap_content}>
+                {state.batteryCodeArr.map((item, index) => (
+                  <Fragment key={index}>
+                    <BatteriesCom
+                      type={state.batteriesType}
+                      data={batteryMap?.get(item) || {}}
+                      batteryType={state.batteryType}
+                    />
+                  </Fragment>
+                ))}
+              </div>
+            )}
+          </Spin>
           <ul>
             {Object.values(BATTERIES_STATUS_ENUM).map((item, index) => (
               <li key={index}>

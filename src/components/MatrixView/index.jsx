@@ -535,6 +535,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
             ...assetInfo,
             thirdClass: obj?.slide?.thirdClass ?? '',
             deptNum: obj?.deptInfo?.deptNum ?? '',
+            deptName: obj?.deptInfo?.deptName ?? '',
           },
         },
       });
