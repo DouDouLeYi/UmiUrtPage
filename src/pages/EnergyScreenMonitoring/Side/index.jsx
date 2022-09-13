@@ -283,7 +283,7 @@ const RightSidebar = forwardRef(
             firstEquipment: {
               ...assetInfo,
               thirdClass: obj?.slide?.thirdClass || '',
-            }, // TODO thirdClass
+            },
           },
           successCallback: async () => {
             getData(

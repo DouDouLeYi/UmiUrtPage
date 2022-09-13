@@ -25,7 +25,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   const [mapObj, setMapObj] = useState(new window.Map());
   const { assetInfo } = equipmentData;
   const state = useReactive({
-    codeArr: [],
+    codeArr: ['assetName'],
     dataList: [],
   });
   const staticData = useStaticState({
@@ -72,9 +72,21 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   };
 
   useEffect(() => {
+    mapObj.set('assetName', {
+      code: 'status',
+      name: equipmentData?.assetInfo?.assetName || '',
+      status: equipmentData?.assetInfo?.status || '',
+      desc: equipmentData?.assetInfo?.statusDesc || '',
+    });
     monitorMqtt();
     _.forEach(data, (item) => {
-      mapObj.set(item.code, { ...item });
+      mapObj.set(item.code, {
+        ...item,
+        val:
+          item?.label === 'charge_discharge_status'
+            ? equipmentData?.assetInfo?.battary_run || ''
+            : item?.val || '',
+      });
       state.codeArr.push(item.code);
     });
 
