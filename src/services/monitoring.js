@@ -171,7 +171,7 @@ export async function getStationSide(url, params) {
       itemInformation.assetInfo.deptCount = String(Number(itemInformation.assetInfo.deptCount) + 1);
       d?.deptDataList?.forEach((dl) => {
         if (!modalInfo[dl?.label]) {
-          if (dl?.label === 'deptArea') {
+          if (dl?.label === 'deptArea' && params?.disPlay === 1) {
             modalInfo.deptCount = {
               ...dl,
               key: 'deptCount',

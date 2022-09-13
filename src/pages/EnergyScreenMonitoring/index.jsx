@@ -232,6 +232,7 @@ class ScreenMonitoring extends TControlMainBasePage {
       checkDeptList,
       deptNum,
       alertCount,
+      disPlay,
     } = this.state;
     //判断展示大屏
     if (spinLoading) {
@@ -295,7 +296,12 @@ class ScreenMonitoring extends TControlMainBasePage {
           ) : null}
         </div>
         {optionPageInfo?.deptViewType && checkDeptList?.length ? (
-          <Side ref={this.sideRef} checkDeptList={checkDeptList} menuCode={this.props.menuCode} />
+          <Side
+            ref={this.sideRef}
+            checkDeptList={checkDeptList}
+            menuCode={this.props.menuCode}
+            initDis={this.state.disPlay}
+          />
         ) : null}
       </div>
     );

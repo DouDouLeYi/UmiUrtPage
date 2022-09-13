@@ -85,14 +85,20 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   // 筛选页面展示的数据
   const setFilterData = async (res = {}) => {
     let data = await setSiteData(res?.data || {}, state.activeParts, state.activeStatus);
-    let { siteIDSet, siteDataSet } = state,
+    let { siteIDSet, siteDataSet, siteSingleIds } = state,
       _siteIDSet = siteIDSet?.size ? new window.Map([...siteIDSet]) : new window.Map(),
       _siteDataSet = siteDataSet?.size ? new window.Map([...siteDataSet]) : new window.Map(),
+      _siteSingleIds = _.cloneDeep(siteSingleIds),
       selectDept = data?.listObj?.get(_props?.disPlay || 'all') || {};
 
     _.map(Object.keys(selectDept) || [], (_dn) => {
       if (!_siteIDSet.has(_dn)) {
         _siteIDSet.set(_dn, { ...(selectDept[_dn] || {}) });
+        _siteSingleIds[_dn] = {
+          deptNum: _dn,
+          isAway: true,
+          ids: [...selectDept[_dn]?.list?.values()],
+        };
       }
     });
     _.map(Object.keys(data?.dataObj) || [], (_d) => {
@@ -113,6 +119,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     setState({
       siteIDSet: _siteIDSet,
       siteDataSet: _siteDataSet,
+      siteSingleIds: _siteSingleIds,
     });
   };
 

@@ -27,7 +27,10 @@ import {
 import styles from './style.less';
 
 const RightSidebar = forwardRef(
-  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType, menuCode }, ref) => {
+  (
+    { checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType, menuCode, initDis },
+    ref,
+  ) => {
     /**
      *
      * @param deptViewType //右侧边栏切换
@@ -155,7 +158,7 @@ const RightSidebar = forwardRef(
         await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
           deptNums: checkDeptList,
           dataPositionEnum: 'FIRST_PAGE',
-          disPlay: disPlay === 'all' ? 1 : '',
+          disPlay: (disPlay || initDis) === 'all' ? 1 : '',
           menuCode,
         }),
       );
@@ -256,7 +259,7 @@ const RightSidebar = forwardRef(
           await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
             deptNums: checkDeptList,
             dataPositionEnum: 'FIRST_PAGE',
-            disPlay: disPlay === 'all' ? 1 : '',
+            disPlay: (disPlay || initDis) === 'all' ? 1 : '',
             menuCode,
           }),
         );
