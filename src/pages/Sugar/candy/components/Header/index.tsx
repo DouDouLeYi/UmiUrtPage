@@ -357,13 +357,14 @@ export default function Header(props: IHeaderProps) {
           >
             保存
           </a>
-          <a
+          {/* 屏蔽新建台账 */}
+          {/* <a
             style={{ color: '#000000' }}
             className={classnames(styles.header_left_text)}
             onClick={onSynchronize}
           >
             同步设备/位置
-          </a>
+          </a> */}
           {pageState === PAGE_TYPE.EDIT && props?.state ? (
             <a
               style={{ color: '#000000' }}

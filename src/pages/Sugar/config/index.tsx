@@ -277,14 +277,16 @@ export class UserConfig {
               this.isOtherSave = true;
               let islocationCode = false;
               pens?.forEach((v: any) => {
-                if (v?.data?.locationCode) {
-                  islocationCode = true;
-                }
-                v?.data?.subDevice?.forEach((o) => {
-                  if (o?.locationCode) {
+                if (v?.isLedger) {
+                  if (v?.data?.locationCode) {
                     islocationCode = true;
                   }
-                });
+                  v?.data?.subDevice?.forEach((o) => {
+                    if (o?.locationCode) {
+                      islocationCode = true;
+                    }
+                  });
+                }
               });
               if (islocationCode) {
                 res = await tAlert.show('将删除设备台账及设备位置');
@@ -293,7 +295,8 @@ export class UserConfig {
               }
             }
             if (res.index === 1 && (!_.isEmpty(this.ledgerPen) || !this.isFater)) {
-              onProcessDeleteData(pens);
+              const ledgetPens = pens.filter((v) => v?.isLedger);
+              onProcessDeleteData(ledgetPens);
             }
           }
           if (res.index === 0) {
