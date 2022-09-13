@@ -85,14 +85,20 @@ const MatrixView = forwardRef((_props = {}, ref) => {
   // 筛选页面展示的数据
   const setFilterData = async (res = {}) => {
     let data = await setSiteData(res?.data || {}, state.activeParts, state.activeStatus);
-    let { siteIDSet, siteDataSet } = state,
+    let { siteIDSet, siteDataSet, siteSingleIds } = state,
       _siteIDSet = siteIDSet?.size ? new window.Map([...siteIDSet]) : new window.Map(),
       _siteDataSet = siteDataSet?.size ? new window.Map([...siteDataSet]) : new window.Map(),
+      _siteSingleIds = _.cloneDeep(siteSingleIds),
       selectDept = data?.listObj?.get(_props?.disPlay || 'all') || {};
 
     _.map(Object.keys(selectDept) || [], (_dn) => {
       if (!_siteIDSet.has(_dn)) {
         _siteIDSet.set(_dn, { ...(selectDept[_dn] || {}) });
+        _siteSingleIds[_dn] = {
+          deptNum: _dn,
+          isAway: true,
+          ids: [...selectDept[_dn]?.list?.values()],
+        };
       }
     });
     _.map(Object.keys(data?.dataObj) || [], (_d) => {
@@ -113,6 +119,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     setState({
       siteIDSet: _siteIDSet,
       siteDataSet: _siteDataSet,
+      siteSingleIds: _siteSingleIds,
     });
   };
 
@@ -170,9 +177,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         if (_d === objKey?.MQTTDeptMessageKey) {
           if (_siteDataSet?.has(_deptSlide?.assetNum)) {
             const ALL_ENUM = {
-              active_power: 'total_active_power',
-              daily_power: 'total_daily_power',
-              reactive_power: 'total_reactive_power',
+              active_power: 'Dept_P',
+              daily_power: 'Charge_day',
+              reactive_power: 'Discharge_day',
             };
             if (
               Object.keys(ALL_ENUM)?.includes(_deptSlide?.code) &&
@@ -295,7 +302,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
       allSiteIDObj = state?.allSiteIDObj?.size
         ? new window.Map([...state.allSiteIDObj])
         : new window.Map(),
-      sumDeptCountObj = {};
+      sumDeptCountObj = _.cloneDeep(state.sumObj);
     _.map(Object.keys(res?.data) || [], (_d) => {
       allSiteIDObj.set(_d, { ...(res?.data[_d] || {}) });
       let slideDataInfo = {};
@@ -336,17 +343,18 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     const { activeParts, activeStatus, checkData } = state;
     const partsDataSet = _props?.response?.partsData || {};
     let activePartsObj = {};
-    if (
-      _props?.isShowImg &&
-      _props?.disPlay !== 'all' &&
-      (activeParts?.assetType === obj?.assetType ||
-        (!obj?.assetType &&
-          JSON.stringify(Object.keys(obj)) === JSON.stringify(Object.keys(partsDataSet))))
-    ) {
-      activePartsObj = { ...(partsDataSet || {}) };
-    } else {
-      activePartsObj = { ...(obj || {}) };
-    }
+    // if (
+    //   _props?.isShowImg &&
+    //   _props?.disPlay !== 'all' &&
+    //   (activeParts?.assetType === obj?.assetType ||
+    //     (!obj?.assetType &&
+    //       JSON.stringify(Object.keys(obj)) === JSON.stringify(Object.keys(partsDataSet))))
+    // ) {
+    //   activePartsObj = { ...(partsDataSet || {}) };
+    // } else {
+    //   activePartsObj = { ...(obj || {}) };
+    // }
+    activePartsObj = { ...(obj || {}) };
     setState({
       activeParts: activePartsObj || {},
     });
@@ -377,7 +385,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
 
     if (_props?.isShowImg && _props?.disPlay !== 'all') {
       _.map(partsDataSet || [], (_t) => {
-        activeParts[_t?.code] = { ...(_t || {}) };
+        activeParts = { ...(_t || {}) };
       });
     } else {
       activeParts = { ...(partsDataSet[0] || {}) };

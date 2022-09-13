@@ -167,14 +167,24 @@ export async function getStationSide(url, params) {
     const enumArrKey = ['deptArea'];
     let modalInfo = {};
     res2?.dataList?.forEach((d) => {
-      itemInformation.assetInfo.deptCount = itemInformation.assetInfo.deptCount || 0;
-      itemInformation.assetInfo.deptCount += 1;
+      itemInformation.assetInfo.deptCount = itemInformation.assetInfo.deptCount || '0';
+      itemInformation.assetInfo.deptCount = String(Number(itemInformation.assetInfo.deptCount) + 1);
       d?.deptDataList?.forEach((dl) => {
         if (!modalInfo[dl?.label]) {
-          modalInfo[dl?.label] = {
-            ...dl,
-            key: dl?.label || '',
-          };
+          if (dl?.label === 'deptArea' && params?.disPlay === 1) {
+            modalInfo.deptCount = {
+              ...dl,
+              key: 'deptCount',
+              label: 'deptCount',
+              description: '总项目数',
+              name: '总项目数',
+            };
+          } else {
+            modalInfo[dl?.label] = {
+              ...dl,
+              key: dl?.label || '',
+            };
+          }
         }
         if (enumArrKey?.includes(dl?.label)) {
           itemInformation.assetInfo.deptName = itemInformation.assetInfo.deptName || [];

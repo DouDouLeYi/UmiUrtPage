@@ -71,6 +71,19 @@ export const TABLE_HEADER = [
     dataIndex: 'description',
     title: '描述',
   },
+  {
+    dataIndex: 'personName',
+    title: '确认人',
+    width: 100,
+  },
+  {
+    dataIndex: 'updateTime',
+    title: '确认时间',
+    width: 180,
+    render: (text) => {
+      return <span>{text ? moment(text).format('YYYY.MM.DD HH:mm:ss') : ''}</span>;
+    },
+  },
 ];
 
 export const SELECT_SUCCESS_LIST_ENUM = [

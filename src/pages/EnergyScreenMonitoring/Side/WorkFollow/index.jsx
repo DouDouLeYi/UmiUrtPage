@@ -108,7 +108,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
 
   const historyShow = async (eventState = '1') => {
     //历史消息点击,已确认
-    const response = await getParentLevel(assetInfo.assetNum, assetType);
+    const response = await getParentLevel(assetInfo.assetNum, equipmentData?.thirdClass || '');
     const firstParent =
       (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
 
@@ -123,7 +123,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
     hocModal.show(
       {
-        title: `${_nowDept.deptName || ''}#${firstParent || assetName || ''}`,
+        title: `${_nowDept?.deptName || ''}#${firstParent || assetName || ''}`,
         closeIcon: ImageRes.close,
         type: WIDGET_ENUM.WIDGET_WORK_FOLLOW, //tabs选中项是故障告警
         paramData: { eventState, eventType: state.selectCode }, //
