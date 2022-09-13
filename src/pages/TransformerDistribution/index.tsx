@@ -1,6 +1,6 @@
 import { Input, Button, Table, Tooltip } from 'antd';
 import { useState, useEffect, Fragment } from 'react';
-import { listDept } from '@/services/sugar';
+import { listDept, queryDeptDataPower } from '@/services/sugar';
 import { useStaticState } from '#/utils/trHooks';
 import styles from './index.less';
 import { HttpCode } from '#/utils/contacts.js';
@@ -34,10 +34,18 @@ const TransformerDistribution = () => {
       size: pageSize ? pageSize : state.size || 15,
       keyword: keys ?? search,
     };
-    const res = await listDept(params);
+    const [res, res1] = await Promise.all([listDept(params), queryDeptDataPower()]);
     setTableLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
-      setDataSource(res.data || []);
+      staticState.stationList = res1?.dataList ?? [];
+      const obj = {};
+      staticState.stationList.forEach((m) => {
+        if (m.deptNum) {
+          obj[m.deptNum] = { ...m };
+        }
+      });
+      staticState.stationObj = obj;
+      setDataSource(res?.data || []);
       setState({
         currentPage: res.current,
         size: res.size,
@@ -186,14 +194,18 @@ const TransformerDistribution = () => {
         loading={tableLoading}
         columns={columns()}
         dataSource={dataSource}
-        pagination={{
-          total: state.total,
-          current: state.currentPage,
-          pageSize: state.size,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          onChange: onChange,
-        }}
+        pagination={
+          dataSource?.length
+            ? {
+                total: state.total,
+                current: state.currentPage,
+                pageSize: state.size,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                onChange: onChange,
+              }
+            : false
+        }
       />
     </div>
   );
