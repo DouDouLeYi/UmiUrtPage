@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-14 16:11:39
+ * @LastEditTime: 2022-09-14 19:02:12
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -28,7 +28,7 @@ import _ from 'lodash';
 import styles from './style.less';
 import * as echarts from 'echarts';
 import { getDvaApp } from 'umi';
-import { DEVICE_MODEL_MODULAR_CODE, DEVICE_MODEL } from '../helper';
+import { DEVICE_MODEL_MODULAR_CODE } from '../helper';
 
 const cache = new VCellMeasurerCache({
     defaultHeight: 50,
@@ -144,11 +144,11 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     let dataList = [];
     state.loading = true;
     state.codeArr = [];
-    const { assetNum, assetType, homeAssetNum = '' } = state.selectEquipment;
+    const { assetNum, assetType, homeAssetNum = '', assetName } = state.selectEquipment;
     const [res, res1] = await Promise.all([
       getStationINFO({
         modularCode: assetType
-          ? DEVICE_MODEL_MODULAR_CODE?.[assetType]?.realData ?? ''
+          ? DEVICE_MODEL_MODULAR_CODE?.[assetName]?.realData ?? ''
           : 'secondPageAssetRealTimeData', // 二级页设备实时数据信息
         assetNumList: [assetNum],
         deptNumList: [],
@@ -156,10 +156,10 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       }),
       getStationCFD({
         modularCode: assetType
-          ? DEVICE_MODEL_MODULAR_CODE?.[assetType]?.lineChart ?? ''
+          ? DEVICE_MODEL_MODULAR_CODE?.[assetName]?.lineChart ?? ''
           : 'assetLoadCurve',
         deptNumList: [],
-        assetNumList: [DEVICE_MODEL.PCS].includes(assetType) ? [homeAssetNum] : [assetNum],
+        assetNumList: ['PCS'].includes(assetName) ? [homeAssetNum] : [assetNum],
         menuCode,
       }),
     ]);

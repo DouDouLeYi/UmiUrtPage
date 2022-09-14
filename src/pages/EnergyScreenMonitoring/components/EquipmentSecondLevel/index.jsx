@@ -30,7 +30,7 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 import { getDvaApp } from 'umi';
-import { DEVICE_MODEL } from './helper';
+import { getDeviceModel } from './helper';
 import { useState } from 'react';
 
 //子设备列表单个组件
@@ -237,7 +237,7 @@ function EquipmentSecondLevel({
     ]);
     if (res?.statusCode === HttpCode.SUCCESS && res1?.statusCode === HttpCode.SUCCESS) {
       state.assetImgUrl = res?.data?.fanImgUrl ?? '';
-      const dataList = res1?.dataList?.[0]?.data ?? [];
+      const dataList = [...(res1?.dataList?.[0]?.data ?? [])];
       // console.log(dataList, '----dataList');
       _.forEach(dataList ?? [], ({ deviceData = {}, listInfo = [] }) => {
         mapObj.set(deviceData.assetNum, {
@@ -245,13 +245,15 @@ function EquipmentSecondLevel({
           listInfo,
         });
       });
-      const _data = (res?.data?.partList ?? []).map((v) => {
-        const data = dataList?.find((o) => o?.deviceData?.thirdclass === v.partCode) ?? {};
+      const _data = dataList.map((v) => {
+        const data = (res?.data?.partList ?? []).find(
+          (o) => o.partCode === v.deviceData.thirdclass,
+        );
         return {
-          ...v,
-          assetName: v.partName,
-          assetNum: data?.deviceData?.assetNum ?? '',
-          assetType: data?.deviceData?.deviceModel ?? '',
+          ...(data ?? {}),
+          ...(v.deviceData ?? {}),
+          assetType: v?.deviceData?.deviceModel ?? '',
+          assetName: data.partName,
         };
       });
       state.all_in_oneArr = _data;
@@ -582,9 +584,7 @@ function EquipmentSecondLevel({
         homeAssetNum: state?.firstEquipment?.assetNum ?? '',
       };
     }
-    if ([DEVICE_MODEL.BATTERY_SYSTEM].includes(data.assetType)) {
-      // request(data, false);
-      // newRrquest(data, false);
+    if (_.includes(['电池系统'], data.assetName)) {
       state.batteryCodeArr = []; //清空之前电芯设备code码
       const res = await getDeviceList({
         assetNum: data.assetNum,
@@ -868,7 +868,7 @@ function EquipmentSecondLevel({
         <Fragment>
           <div className={styles.second_level_botm}>
             {(
-              state.equipmentData?.assetType === DEVICE_MODEL.BATTERY_SYSTEM ||
+              state.equipmentData?.assetName === '电池系统' ||
               state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one
                 ? true
                 : state.codeArr?.length || state.batteryCodeArr?.length
@@ -877,7 +877,7 @@ function EquipmentSecondLevel({
                 {handleGetComponent()}
                 {state.imgLoading ? (
                   <Spin spinning={state.imgLoading} className={styles.spin_wrap} />
-                ) : state.equipmentData?.assetType === DEVICE_MODEL.BATTERY_SYSTEM ? (
+                ) : state.equipmentData?.assetName === '电池系统' ? (
                   renderBatterySystem(false)
                 ) : null}
               </div>
