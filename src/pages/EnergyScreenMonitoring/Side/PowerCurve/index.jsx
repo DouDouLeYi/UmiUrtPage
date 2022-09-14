@@ -204,29 +204,21 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     });
 
     //循环所有场站, 求标题总和
-    const _titleTotal = _.reduce(
-      data,
-      (arr, { nodeList }, index) => {
-        if (index) {
-          //如果选中的是一个场站的话不执行
-          nodeList?.length &&
-            _.map(nodeList, (item, _index) => {
-              if (arr?.filter((af) => af?.key === item?.key)?.length) {
-                arr[_index].val = String(
-                  Number(arr[_index]?.val || '0') + Number(item?.val || '0'),
-                );
-              } else {
-                arr.push({ ...item });
-              }
-            });
+    let _newTitleTotal = {};
+    data?.forEach((d) => {
+      d?.nodeList?.forEach((ds) => {
+        if (_newTitleTotal[ds?.label]) {
+          _newTitleTotal[ds?.label].val = String(
+            Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
+          );
+        } else {
+          _newTitleTotal[ds?.label] = { ...ds };
         }
-        return arr;
-      },
-      _.cloneDeep(data[0]?.nodeList || []),
-    );
+      });
+    });
 
     _.forEach(
-      _titleTotal?.sort((a, b) => b?.sort - a?.sort),
+      Object.values(_newTitleTotal)?.sort((a, b) => b?.sort - a?.sort),
       (item, index) => {
         state.codeArr.push(item.key);
         titleMapObj.set(item.key, { ...item });
@@ -238,29 +230,31 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     setTitleMapObj(new window.Map([...titleMapObj]));
 
     //循环所有场站，求曲线总和
-    const _lineTotal = _.reduce(
-      data,
-      (arr, item, index) => {
-        if (index) {
-          _.map(item.dataList, (_item, _index) => {
-            if (arr?.filter((af) => af?.label === _item?.label)?.length) {
-              _.map(_item.list, (val, i) => {
-                if (i < arr[_index]?.list?.length) {
-                  const _sum = arr[_index].list[i]?.value * 1 + val?.value * 1;
-                  arr[_index].list[i].value = Number.isInteger(_sum) ? _sum : _sum.toFixed(2);
-                }
-              });
-            } else {
-              arr.push({ ..._item });
+    let _newLineTotal = {};
+    data?.forEach((d) => {
+      d?.dataList?.forEach((ds) => {
+        if (_newLineTotal[ds?.label]) {
+          let newDataArr = _.cloneDeep(ds?.list || []),
+            oldDataArr = _.cloneDeep(_newLineTotal[ds?.label]?.list || []);
+          newDataArr?.forEach((nd) => {
+            let newNd = { ...nd };
+            const oldNd = oldDataArr?.filter((od) => od?.title === newNd?.title);
+            if (oldNd?.length) {
+              newNd.value = String(Number(newNd?.value || '0') + Number(oldNd[0]?.value || '0'));
+              oldDataArr = _.cloneDeep(oldDataArr?.filter((od) => od?.title !== newNd?.title));
             }
+            oldDataArr.push({ ...newNd });
           });
+          _newLineTotal[ds?.label].list = _.cloneDeep(
+            oldDataArr?.sort((a, b) => a.title - b?.title),
+          );
+        } else {
+          _newLineTotal[ds?.label] = _.cloneDeep(ds);
         }
-        return arr;
-      },
-      _.cloneDeep(data[0]?.dataList || []),
-    );
+      });
+    });
 
-    state.list = _lineTotal;
+    state.list = Object.values(_newLineTotal);
     myChart = echarts.init(chartRef.current);
     setEcharts();
     window.addEventListener('resize', _onResize, false);
