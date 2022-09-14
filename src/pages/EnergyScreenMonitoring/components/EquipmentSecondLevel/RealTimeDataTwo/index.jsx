@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-09 21:44:14
+ * @LastEditTime: 2022-09-14 10:35:41
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -83,7 +83,6 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     } = state;
     const _deptNum = selectEquipment?.deptNum;
     let _titleMapObj = { ...(state.titleMapObj || {}) };
-
     if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_ASSETPOWERCURVE.key}`) {
       //mqtt推来的曲线
       _.forEach(mqttData, (mqttVal = {}) => {
@@ -182,16 +181,16 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
         });
         state.codeArr.push(item.label);
       });
-      _.forEach(nowNodeList ?? [], (item) => {
+      _.forEach(nowNodeList ?? [], (item, index) => {
         state.titleCodeArr.push(item.label);
-        _titleMapObj[item.key] = {
+        _titleMapObj[item.label] = {
           key: item.label,
           val: item.value,
           color: item.curveStyle.color,
-          sort: item.curveStyle.coloryAxisIndex,
+          sort: index,
           unit: item.unitName,
           name: item.name,
-          dataType: null,
+          dataType: item.label,
         };
       });
       dataList =

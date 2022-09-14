@@ -11,12 +11,12 @@ const KEYS_TYPE = {
   SecondaryHeadState: 'eventState',
   EventType: 'eventType',
   SheBei: 'assetNum',
-  workType: 'workType',
+  energyStoragWorkType: 'energyStoragWorkType',
   thirdClass: 'thirdClass',
   eliminateStatus: 'eliminateStatus',
 };
 
-const SORT_LIST_DATA = ['workType', 'thirdClass', 'eliminateStatus'];
+const SORT_LIST_DATA = ['energyStoragWorkType', 'thirdClass', 'eliminateStatus'];
 
 const onOptionDataList = (data = [], keys = [], isUnit = false, arrType = 'SORT_LIST') => {
   let dataObj = {};

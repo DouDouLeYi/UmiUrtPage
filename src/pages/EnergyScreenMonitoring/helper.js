@@ -42,7 +42,7 @@ export const MQTT_ENUM = {
     mqttType: 'energy',
   }, // 充放电功率标签
   ENUM_MAIN_ASSETPOWERCURVE: {
-    key: 'assetPowerCurve',
+    key: 'assetPowerCurve', // loadCurve
     value: '/chuneng/assetPowerCurve',
     side: 'web',
     mqttType: 'energy',

@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-13 17:26:38
+ * @LastEditTime: 2022-09-14 10:44:20
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -30,13 +30,18 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? paramData
-      : { thirdClass: 'all', eliminateStatus: 'notEliminated', workType: 'all' }, //下拉框选中的类型
+      : { thirdClass: 'all', eliminateStatus: 'notEliminated', energyStoragWorkType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
   // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [displaySelectList] = useState(['workType', 'thirdClass', 'eliminateStatus', 'time']);
+  const [displaySelectList] = useState([
+    'energyStoragWorkType',
+    'thirdClass',
+    'eliminateStatus',
+    'time',
+  ]);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
@@ -44,15 +49,16 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     beginTime = '',
     endTime = '',
     deptNum = '',
-    eliminateStatus = 'all',
-    workType = '0',
-    thirdClass = 'G0001',
+    eliminateStatus = 'notEliminated',
+    energyStoragWorkType = 'all',
+    thirdClass = 'all',
   }) => {
     state.loading = true;
     state.codeArr = [];
     const { assetNum } = equipmentData; //获取设备编码和设备类型
     const res = await getAssetWorkTracking({
-      modularCode: 'CommonJobTrackingTwoPagesEvent',
+      menuCode: 'EnergyStorageMonitor',
+      modularCode: 'CommonJobTrackingTwo',
       current: state.current,
       size: state.pageSize,
       beginTime,
@@ -61,7 +67,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       assetNum,
       assetType: thirdClass,
       eventState: eliminateStatus, //消除eliminate，未消除notEliminated
-      eventType: workType,
+      eventType: energyStoragWorkType,
     });
     if (res?.statusCode === HttpCode.SUCCESS) {
       const headers = res?.headers ?? [];
@@ -106,13 +112,17 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   };
 
   useEffect(() => {
-    const { workType = '0', eliminateStatus = 'fault', thirdClass } = state.selectData;
+    const {
+      energyStoragWorkType = 'all',
+      eliminateStatus = 'notEliminated',
+      thirdClass = 'all',
+    } = state.selectData;
     if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
       request({
         beginTime: '',
         endTime: '',
         deptNum: '',
-        workType,
+        energyStoragWorkType,
         eliminateStatus,
         thirdClass,
       });
@@ -120,13 +130,19 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
   }, [equipmentData, tabType]);
 
   const changeUpdata = (event = {}) => {
-    const { beginTime = '', endTime = '', workType = 'fault', thirdClass, eliminateStatus } = event;
+    const {
+      beginTime = '',
+      endTime = '',
+      energyStoragWorkType = 'all',
+      thirdClass = 'all',
+      eliminateStatus = 'notEliminated',
+    } = event;
     state.selectData = event;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      workType,
+      energyStoragWorkType,
       thirdClass,
       eliminateStatus,
     });
@@ -142,8 +158,8 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     const {
       beginTime = '',
       endTime = '',
-      workType = '0',
-      eliminateStatus = 'all',
+      energyStoragWorkType = 'all',
+      eliminateStatus = 'notEliminated',
       thirdClass = 'all',
     } = state.selectData;
     request({
@@ -152,7 +168,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
       deptNum: '',
       eliminateStatus,
       thirdClass,
-      workType,
+      energyStoragWorkType,
     });
   };
 
