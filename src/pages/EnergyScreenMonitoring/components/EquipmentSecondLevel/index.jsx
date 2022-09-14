@@ -597,6 +597,8 @@ function EquipmentSecondLevel({
         state.batteryCodeArr = [];
         batteryMap.clear();
         setBatteriesLoading(true);
+        let staticBatterArr = [],
+          staticBatterCodeArr = [];
         const data = res?.dataList?.[0]?.data ?? [];
         const BATTERIES_ENUM_values = Object.values(BATTERIES_ENUM) ?? [];
         for (let i = 0; i < data.length; i++) {
@@ -604,21 +606,20 @@ function EquipmentSecondLevel({
             const pData = {
               ...data[i].deviceData,
               code: BATTERIES_ENUM_values[j].code,
-              name: BATTERIES_ENUM_values[j].name,
-              voltage: data[i]?.deviceData?.[BATTERIES_ENUM_values[j].code] ?? null,
               status: data[i].deviceData.manageStatus,
             };
             if (data[i]?.deviceData?.[BATTERIES_ENUM_values[j].code]) {
-              new Promise((resolve) => setTimeout(resolve));
               batteryMap.set(data[i].deviceData.assetNum, {
                 ...(batteryMap.get(data[i].deviceData.assetNum) ?? {}),
                 ...pData,
               });
-              state.batteryArr.push(pData);
+              staticBatterArr.push(pData);
             }
           }
-          state.batteryCodeArr.push(data[i].deviceData.assetNum);
+          staticBatterCodeArr.push(data[i].deviceData.assetNum);
         }
+        state.batteryArr = _.cloneDeep(staticBatterArr);
+        state.batteryCodeArr = _.cloneDeep(staticBatterCodeArr);
         setBatteriesLoading(false);
       }
     }

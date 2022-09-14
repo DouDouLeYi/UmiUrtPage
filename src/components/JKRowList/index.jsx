@@ -44,7 +44,7 @@ export default function JKRowList(props) {
     color: `${rightColor}`,
   };
   // const isShow = [CODE_ENUM.ENUM_CURRENT, CODE_ENUM.ENUM_VOLTAGE].includes(code); //如果是电流或者电压,显示进度条
-  const isStatus = code === CODE_ENUM.ENUM_STATUS || code === CODE_ENUM.ENUM_CHARGESTATUS; //判断字段是否是状态
+  const isStatus = code === CODE_ENUM.ENUM_STATUS; //判断字段是否是状态
 
   const isEmpty = (v) => {
     return v === '' || v == null ? '--' : v;
@@ -100,7 +100,7 @@ export default function JKRowList(props) {
         <div
           style={{
             color:
-              code === 'status' || code === 'battary_run'
+              code === 'status' || code === 'charge_discharge_status' //'battary_run'
                 ? EQUIPMENT_STATUS_INFO[val]?.statusColor
                 : '#6CF9F9',
           }}
