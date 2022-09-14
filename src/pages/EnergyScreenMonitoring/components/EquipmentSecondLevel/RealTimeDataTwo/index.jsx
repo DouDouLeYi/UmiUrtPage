@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-14 10:35:41
+ * @LastEditTime: 2022-09-14 16:11:39
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -95,7 +95,8 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
           });
         }
       });
-      setEcharts([...(Object.values(titleMapObj) || [])]);
+      // setEcharts([...(Object.values(titleMapObj) || [])]);
+      setEcharts([...(state.list ?? [])]);
     } else {
       _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
         if (deptNum === _deptNum) {
