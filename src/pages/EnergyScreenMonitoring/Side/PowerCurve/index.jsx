@@ -225,10 +225,16 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       _.cloneDeep(data[0]?.nodeList || []),
     );
 
-    _.forEach(_titleTotal, (item) => {
-      state.codeArr.push(item.key);
-      titleMapObj.set(item.key, { ...item });
-    });
+    _.forEach(
+      _titleTotal?.sort((a, b) => b?.sort - a?.sort),
+      (item, index) => {
+        state.codeArr.push(item.key);
+        titleMapObj.set(item.key, { ...item });
+        if (!!index) {
+          state.selectResult = [item?.name || ''];
+        }
+      },
+    );
     setTitleMapObj(new window.Map([...titleMapObj]));
 
     //循环所有场站，求曲线总和
@@ -255,11 +261,6 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     );
 
     state.list = _lineTotal;
-    _lineTotal?.forEach((l, i) => {
-      if (!!i) {
-        state.selectResult = [l?.name || ''];
-      }
-    });
     myChart = echarts.init(chartRef.current);
     setEcharts();
     window.addEventListener('resize', _onResize, false);
