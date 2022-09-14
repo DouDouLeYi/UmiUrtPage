@@ -519,7 +519,7 @@ const MatrixView = forwardRef((_props = {}, ref) => {
     const { slide, deptInfo = {} } = obj;
     const { checkData } = state,
       assetInfo = slide?.assetInfo ? slide?.assetInfo || {} : obj?.assetInfo || {},
-      { assetName = '', assetType = '', assetNum = '' } = assetInfo;
+      { assetName = '', assetNum = '' } = assetInfo;
     let _assetNum = checkData?.assetInfo?.assetNum === assetNum;
     let _slide = _assetNum ? {} : slide || {};
     if (!_assetNum) {
@@ -548,38 +548,16 @@ const MatrixView = forwardRef((_props = {}, ref) => {
         },
       });
     }
-    let crumbsArr, firstParent;
-    if (!_assetNum) {
-      //根据场站类型获取url接口前缀
-      const response = await getChildAsset(STATION_URL_ENUM[_props.stationType], {
-        assetNum,
-        systemType: assetType,
-        viewId: 1,
-      });
-      firstParent = (response?.parentMessage?.length && response?.parentMessage[0].assetName) || ''; //第一个父级
-
-      crumbsArr = response?.parentMessage?.length
-        ? _.map(response?.parentMessage, (item) => ({
-            name: item.assetName,
-            id: item.assetNum,
-            data: item,
-          }))
-        : [];
-    }
     hocModal.show(
       {
-        title: `${deptInfo?.deptNumDesc || ''}#${firstParent || assetName}`,
+        title: `${deptInfo?.deptName || ''}#${assetName}`,
         closeIcon: ImageRes.close,
         crumbsColor: _props.crumbsColor || '',
         type: 'realTime',
         paramData: {},
         stationType: STATION_URL_ENUM[_props.stationType],
-        firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
-        crumbsArr: !crumbsArr?.length
-          ? []
-          : crumbsArr?.length > 2
-          ? crumbsArr.slice(1)
-          : crumbsArr.slice(crumbsArr.length - 1) || [],
+        firstEquipment: assetInfo,
+        crumbsArr: [],
         fanSlide: {
           deviceKey: 'equipmentFan',
           fanId: assetNum,

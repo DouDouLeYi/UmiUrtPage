@@ -8,10 +8,9 @@ import { SECONDARY_HEAD_STATE } from '@/pages/Centralized/AirForce/components/Ev
 import EquipmentSecondLevel from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
-import { WIDGET_ENUM, GRADE_ENUM } from '../helper';
+import { WIDGET_ENUM } from '../helper';
 import { connect } from 'dva';
-import { URL_REQUEST_ENUM, clientMqtt, clearMqtt } from '@/pages/helper';
-import { getChildAsset } from '@/services/monitoring';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
 import PropTypes from 'prop-types';
 import _ from 'lodash';
 import styles from './style.less';
@@ -30,7 +29,7 @@ import { useStaticState } from '#/utils/trHooks';
 function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalParam }) {
   const {
     assetInfo,
-    assetInfo: { assetName = '', assetType = '', deptNum = '' },
+    assetInfo: { assetName = '' },
   } = equipmentData;
 
   const TIME_FORMAT = 'YYYY.MM.DD HH:mm:ss';
@@ -102,34 +101,17 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     };
   }, []);
 
-  //接口获取父级设备
-  const getParentLevel = (assetNum, systemType) =>
-    getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, { assetNum, systemType, viewId: 1 });
-
   const historyShow = async (eventState = '1') => {
     //历史消息点击,已确认
-    const response = await getParentLevel(assetInfo.assetNum, equipmentData?.thirdClass || '');
-    const firstParent =
-      (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
-
-    const crumbsArr = response.parentMessage?.length
-      ? _.map(response.parentMessage, (item) => ({
-          name: item.assetName,
-          id: item.assetNum,
-          data: item,
-        }))
-      : [];
-
-    const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
+    const _nowDept = _.find(deptList, (item) => item.deptNum === equipmentData?.deptNum);
     hocModal.show(
       {
-        title: `${_nowDept?.deptName || ''}#${firstParent || assetName || ''}`,
+        title: `${_nowDept?.deptName || ''}#${assetName || ''}`,
         closeIcon: ImageRes.close,
         type: WIDGET_ENUM.WIDGET_WORK_FOLLOW, //tabs选中项是故障告警
         paramData: { eventState, eventType: state.selectCode }, //
-        firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
-        crumbsArr:
-          crumbsArr?.length > 2 ? crumbsArr.slice(1) : crumbsArr.slice(crumbsArr.length - 1) || [],
+        firstEquipment: assetInfo,
+        crumbsArr: [],
       },
       EquipmentSecondLevel,
     );
@@ -200,15 +182,13 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       <div className={styles.cenTop}>
         {data &&
           data.map((val, index) => {
-            let num =
-              mapObj.get(val?.code)?.dataList.filter((item) => item.confirmed === '0')?.length || 0;
             return (
               <div
                 className={state.selectCode == val.code ? styles.checkBlue : null}
                 key={index}
                 onClick={() => tabsChange(val)}
               >
-                {val.name}({num})
+                {val.name}({val?.num || 0})
               </div>
             );
           })}

@@ -854,13 +854,10 @@ function EquipmentSecondLevel({
         >
           <font
             style={{
-              color:
-                EQUIPMENT_STATUS_INFO[
-                  state.titleEquipment?.chargeStatusTag?.chargestatus || 'charge'
-                ]?.color,
+              color: EQUIPMENT_STATUS_INFO[state.titleEquipment?.battary_run || 'charge']?.color,
             }}
           >
-            {state.titleEquipment?.chargeStatusTag?.battary_run || ''}
+            {state.titleEquipment?.battary_run || ''}
           </font>
         </div>
       </div>
