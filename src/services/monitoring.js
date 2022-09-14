@@ -227,6 +227,7 @@ export async function getEquipmentSide(url, params) {
       getAssetWorkTracking({
         assetNum: params?.assetNum || '',
         eventState: 'notEliminated',
+        menuCode: 'EnergyStorageMonitor',
       }),
       getStationINFO({
         modularCode: 'AssetMessage',
@@ -251,11 +252,12 @@ export async function getEquipmentSide(url, params) {
       });
     });
     res1?.headers?.forEach((h) => {
-      if (h?.type === 'workType' && h?.codeOrder !== 1) {
+      if (h?.type === 'energyStoragWorkType' && h?.codeOrder !== 1) {
         workFollow[h?.code] = {
           code: h?.code || '',
           name: h?.desc || '',
           num: 0,
+          codeOrder: h?.codeOrder,
           assetNum: params?.assetNum || '',
           dataList: [],
         };
@@ -274,7 +276,7 @@ export async function getEquipmentSide(url, params) {
     return resolve({
       statusCode: HttpCode.SUCCESS,
       realTime,
-      workFollow: Object.values(workFollow),
+      workFollow: Object.values(workFollow)?.sort((a, b) => a?.codeOrder - b?.codeOrder),
       properMsg,
       deptNum: res2?.dataList?.[0]?.deptNum ?? '',
     });

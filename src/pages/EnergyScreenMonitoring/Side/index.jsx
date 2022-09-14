@@ -218,23 +218,18 @@ const RightSidebar = forwardRef(
         //   thirdClass: 'E1311',
         //   deptNum: '01001053',
         // });
-        const crumbsArr = [];
+
+        const _nowDept = _.find(deptList, (item) => item.deptNum === firstEquipment?.deptNum);
         hocModal.show(
           {
-            // title: `${state.modalTitle.deptName || ''}#${
-            //   firstParent || firstEquipment.assetName || ''
-            // }`,
-            title: `${state?.modalTitle?.deptName || ''}#${firstEquipment.assetName || ''}`,
+            title: `${_nowDept?.deptName || ''}#${firstEquipment.assetName || ''}`,
             closeIcon: ImageRes.close,
             type,
             stationType: STATION_URL_ENUM[stationType],
             crumbsColor: '#6CF9F9',
             paramData: state.paramData,
-            firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : firstEquipment,
-            crumbsArr:
-              crumbsArr?.length > 2
-                ? crumbsArr.slice(1)
-                : crumbsArr.slice(crumbsArr.length - 1) || [],
+            firstEquipment: firstEquipment,
+            crumbsArr: [],
           },
           EquipmentSecondLevel,
         );

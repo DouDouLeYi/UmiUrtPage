@@ -75,7 +75,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
     mapObj.set('assetName', {
       code: 'status',
       name: equipmentData?.assetInfo?.assetName || '',
-      status: equipmentData?.assetInfo?.status || '',
+      val: equipmentData?.assetInfo?.status || '',
       desc: equipmentData?.assetInfo?.statusDesc || '',
     });
     monitorMqtt();
