@@ -223,7 +223,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         state.codeArr.push(item.key);
         titleMapObj.set(item.key, { ...item });
         if (!!index) {
-          state.selectResult = [item?.name || ''];
+          state.selectResult.push(item?.name || '');
         }
       },
     );
