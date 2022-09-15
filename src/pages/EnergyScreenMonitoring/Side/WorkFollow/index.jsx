@@ -177,7 +177,10 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const tabsChange = (val) => {
     //选项卡tabs切换
     state.selectCode = val?.code || '';
-    setModalParam({ eventState: SECONDARY_HEAD_STATE.zero, eventType: val?.code || '' }); //给二级工作跟踪传选中的事件类型和故障类型
+    setModalParam({
+      eliminateStatus: SECONDARY_HEAD_STATE.notEliminated,
+      energyStoragWorkType: val?.code || '',
+    }); //给二级工作跟踪传选中的事件类型和故障类型
   };
 
   return (
@@ -200,7 +203,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       {/* 故障列表 */}
       <div className={styles.scrollBottom}>{childRender()}</div>
       <p className={styles.history}>
-        <span onClick={() => historyShow()}>查看历史消息</span>
+        <span onClick={() => historyShow('eliminate')}>查看历史消息</span>
       </p>
     </div>
   );
