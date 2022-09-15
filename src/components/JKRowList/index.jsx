@@ -25,7 +25,7 @@ const LAMP_SRC = {
 
 export default function JKRowList(props) {
   const { data = {}, style = {}, rowKey = 0 } = props;
-  const { val = '', unit = '', code = '', name = '', desc = '', objectType = '' } = data;
+  const { val = '', unitName = '', code = '', name = '', desc = '', objectType = '' } = data;
   const {
     showBorder = false,
     rowHeight = 16,
@@ -85,7 +85,7 @@ export default function JKRowList(props) {
         }}
       >
         <p>{isEmpty(name)}</p>
-        {unit ? <font>({unit})</font> : null}
+        {unitName ? <font>({unitName})</font> : null}
       </div>
       <div
         className={styles.ItemRowWrap_right}
@@ -100,7 +100,7 @@ export default function JKRowList(props) {
         <div
           style={{
             color:
-              code === 'status' || code === 'charge_discharge_status' //'battary_run'
+              code === 'status' || code === 'battary_run'
                 ? EQUIPMENT_STATUS_INFO[val]?.statusColor
                 : '#6CF9F9',
           }}

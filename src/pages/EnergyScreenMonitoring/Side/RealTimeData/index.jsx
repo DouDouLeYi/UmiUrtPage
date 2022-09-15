@@ -25,7 +25,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   const [mapObj, setMapObj] = useState(new window.Map());
   const { assetInfo } = equipmentData;
   const state = useReactive({
-    codeArr: ['assetName'],
+    codeArr: ['assetName', 'battary_run'],
     dataList: [],
   });
   const staticData = useStaticState({
@@ -33,13 +33,23 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
     mqttList: [],
   });
 
-  const setMqtt = (mqttData) => {
-    _.forEach(mqttData, (val) => {
-      const { label = '', assetNum = '', value = '', description = '' } = val;
-      if (assetNum === assetInfo?.assetNum) {
-        //判断是否在选中的场站和选中的设备
-        const oldObject = mapObj.get(label);
-        if (label === CODE_ENUM.ENUM_STATUS) {
+  const setMqtt = (mqttData, key, topic = '') => {
+    if (topic === 'assetMessage') {
+      _.forEach(mqttData, (val) => {
+        const { label = '', assetNum = '', value = '', description = '' } = val;
+        if (assetNum === assetInfo?.assetNum) {
+          //判断是否在选中的场站和选中的设备
+          const oldObject = mapObj.get(label);
+          mapObj.set(label, { ...oldObject, val: value, desc: description || '' });
+        }
+      });
+    } else {
+      mqttData.pushMqttStatusList?.forEach((p) => {
+        if (p?.assetNum === equipmentData?.assetInfo?.assetNum) {
+          const { value = '', description = '' } = p;
+          const oldObject = mapObj.get('assetName');
+          mapObj.set('assetName', { ...oldObject, val: value ?? '', desc: description ?? '' });
+
           //推状态的时候，描述也会改变
           dispatch({
             type: 'PhotovoltaicTVMqtt/onChangeData',
@@ -48,9 +58,8 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
             },
           });
         }
-        mapObj.set(label, { ...oldObject, val: value, desc: description || '' });
-      }
-    });
+      });
+    }
     setMapObj(new window.Map([...mapObj]));
   };
 
@@ -67,6 +76,12 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
         deptNum: c,
         key: `${c}realTimeAssetMessage`,
       });
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/manageStatus',
+        deptNum: c,
+        key: `${c}realTimeManageStatus`,
+      });
     });
     clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
@@ -78,14 +93,20 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
       val: equipmentData?.assetInfo?.status || '',
       desc: equipmentData?.assetInfo?.statusDesc || '',
     });
+    mapObj.set('battary_run', {
+      code: 'battary_run',
+      name: '充放电状态',
+      display: 1,
+      dataType: 'double',
+      val: equipmentData?.assetInfo?.battary_run || '',
+      assetNum: equipmentData?.assetInfo?.assetNum || '',
+    });
     monitorMqtt();
     _.forEach(data, (item) => {
+      if (item?.code === 'charge_discharge_status') return;
       mapObj.set(item.code, {
         ...item,
-        val:
-          item?.label === 'charge_discharge_status'
-            ? equipmentData?.assetInfo?.battary_run || ''
-            : item?.val || '',
+        val: item?.val || '',
       });
       state.codeArr.push(item.code);
     });

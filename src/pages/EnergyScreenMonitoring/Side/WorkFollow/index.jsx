@@ -101,7 +101,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     };
   }, []);
 
-  const historyShow = async (eventState = '1') => {
+  const historyShow = async (eventState = 'notEliminated') => {
     //历史消息点击,已确认
     const _nowDept = _.find(deptList, (item) => item.deptNum === equipmentData?.deptNum);
     hocModal.show(
@@ -109,7 +109,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
         title: `${_nowDept?.deptName || ''}#${assetName || ''}`,
         closeIcon: ImageRes.close,
         type: WIDGET_ENUM.WIDGET_WORK_FOLLOW, //tabs选中项是故障告警
-        paramData: { eventState, eventType: state.selectCode }, //
+        paramData: { eliminateStatus: eventState, energyStoragWorkType: state.selectCode }, //
         firstEquipment: assetInfo,
         crumbsArr: [],
       },
@@ -142,7 +142,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
 
     return arr?.length ? (
       arr.map((val, index) => {
-        const { createTime = '', description = '' } = val;
+        const { createTime = '', description = '', eliminateStatus = '' } = val;
         const tempTime = moment.duration(moment().diff(moment(createTime)));
         const tempDays = tempTime.days(),
           tempHours = tempTime.hours(),
@@ -151,7 +151,11 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
             tempHours ? tempHours : ''
           }${tempHours ? '小时' : ''}${tempMinutes ? tempMinutes : ''}${tempMinutes ? '分' : ''}`;
         return (
-          <div className={styles.cenItem} key={index} onClick={() => historyShow('0')}>
+          <div
+            className={styles.cenItem}
+            key={index}
+            onClick={() => historyShow(eliminateStatus ?? '')}
+          >
             <div className={styles.lastItem}>
               <div>{description}</div>
               <div style={{ fontSize: '12px' }}>用时:{tempStr}</div>
