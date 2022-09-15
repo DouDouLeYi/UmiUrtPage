@@ -607,13 +607,11 @@ function EquipmentSecondLevel({
               code: BATTERIES_ENUM_values[j].code,
               status: data[i].deviceData.manageStatus,
             };
-            if (data[i]?.deviceData?.[BATTERIES_ENUM_values[j].code]) {
-              batteryMap.set(data[i].deviceData.assetNum, {
-                ...(batteryMap.get(data[i].deviceData.assetNum) ?? {}),
-                ...pData,
-              });
-              staticBatterArr.push(pData);
-            }
+            batteryMap.set(data[i].deviceData.assetNum, {
+              ...(batteryMap.get(data[i].deviceData.assetNum) ?? {}),
+              ...pData,
+            });
+            staticBatterArr.push(pData);
           }
           staticBatterCodeArr.push(data[i].deviceData.assetNum);
         }
