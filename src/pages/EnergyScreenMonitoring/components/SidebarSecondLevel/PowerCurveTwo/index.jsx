@@ -206,11 +206,6 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
       }
       _.forEach(data, (item) => {
         //初始化存储每个场站标题
-        // item.nodeList?.length &&
-        //   mapObj.set(item.deptNum, {
-        //     [item?.nodeList?.[0]?.key ?? '']: item?.nodeList?.[0] ?? '',
-        //     [item?.nodeList?.[1]?.key ?? '']: item?.nodeList?.[1] ?? '',
-        //   });
         if (item.nodeList?.length) {
           const newObj = _.pickBy({
             [item?.nodeList?.[0]?.key ?? '']: item?.nodeList?.[0] ?? '',
@@ -235,7 +230,9 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
           }
           return arr;
         },
-        _.cloneDeep(data?.[0]?.nodeList ?? []),
+        _.cloneDeep(
+          data.find((v) => v?.nodeList?.length === 2)?.nodeList ?? data?.[0]?.nodeList ?? [],
+        ),
       );
       _.forEach(_titleTotal, (item) => {
         //map 格式存储
@@ -249,7 +246,11 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     if (chartRef.current) {
       myChart = echarts.init(chartRef.current);
     }
-    setEcharts(response?.powerCurve[0]?.nodeList || []);
+    const nodeListRef =
+      (response.powerCurve ?? []).find((v) => v?.nodeList?.length === 2)?.nodeList ??
+      response?.powerCurve[0]?.nodeList ??
+      [];
+    setEcharts(nodeListRef);
     monitorMqtt();
   };
 

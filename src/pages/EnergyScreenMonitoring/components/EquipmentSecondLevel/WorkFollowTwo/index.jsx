@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-14 10:44:20
+ * @LastEditTime: 2022-09-15 14:11:28
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -29,19 +29,14 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     pageSize: 10,
     current: 1,
     selectData: Object.values(paramData)?.length
-      ? paramData
+      ? { ...paramData }
       : { thirdClass: 'all', eliminateStatus: 'notEliminated', energyStoragWorkType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
   // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
-  const [displaySelectList] = useState([
-    'energyStoragWorkType',
-    'thirdClass',
-    'eliminateStatus',
-    'time',
-  ]);
+  const [displaySelectList] = useState(['energyStoragWorkType', 'eliminateStatus', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
