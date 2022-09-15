@@ -30,7 +30,6 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 import { getDvaApp } from 'umi';
-import { getDeviceModel } from './helper';
 import { useState } from 'react';
 
 //子设备列表单个组件
@@ -99,14 +98,14 @@ function BatteriesCom({ type, data, batteryType }) {
       <Tooltip placement="top" title={data?.assetName || ''}>
         {type === '数值' ? (
           <div
-            style={{ backgroundColor: BATTERIES_STATUS_ENUM[data.status].color }}
+            style={{ backgroundColor: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null }}
             className={styles.numCom}
           />
         ) : (
           <div
             style={{
-              color: BATTERIES_STATUS_ENUM[data.status].color,
-              borderColor: BATTERIES_STATUS_ENUM[data.status].color,
+              color: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null,
+              borderColor: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null,
             }}
             className={styles.viewCom}
           >
