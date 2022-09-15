@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-15 14:11:28
+ * @LastEditTime: 2022-09-15 17:49:01
  */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
@@ -13,7 +13,7 @@ import SelectList from '@/components/SelectList';
 import { onOptionDataList } from '@/components/SelectList/helper';
 import { getWorkFlow, getAssetWorkTracking } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
-import { URL_REQUEST_ENUM } from '@/pages/helper';
+import { WEIGHT_ENUM } from '@/pages/helper';
 import JKEmpty from '@/components/JKEmpty';
 import { ImageRes } from '@/assets/img/control/index';
 import PropTypes from 'prop-types';
@@ -30,7 +30,7 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     current: 1,
     selectData: Object.values(paramData)?.length
       ? { ...paramData }
-      : { thirdClass: 'all', eliminateStatus: 'notEliminated', energyStoragWorkType: 'all' }, //下拉框选中的类型
+      : { eliminateStatus: 'notEliminated', energyStoragWorkType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
@@ -208,7 +208,9 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
                   },
                 }}
                 rowClassName={(record) =>
-                  `${styles[record?.alertType?.code] || styles.SLIGHT} ${styles.table_row}`
+                  `${styles[WEIGHT_ENUM[record?.alertType]?.code] || styles.SLIGHT} ${
+                    styles.table_row
+                  }`
                 }
                 scroll={{ x: 'max-content' }}
               />

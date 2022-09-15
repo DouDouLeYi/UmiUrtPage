@@ -30,7 +30,6 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
 import { getDvaApp } from 'umi';
-import { useState } from 'react';
 
 //子设备列表单个组件
 function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
@@ -139,7 +138,6 @@ function EquipmentSecondLevel({
   crumbsArr = [],
   paramData,
 }) {
-  const [batteriesLoading, setBatteriesLoading] = useState(false);
   const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const DATA_LIST = [
     {
@@ -595,7 +593,6 @@ function EquipmentSecondLevel({
         state.batteryArr = [];
         state.batteryCodeArr = [];
         batteryMap.clear();
-        setBatteriesLoading(true);
         let staticBatterArr = [],
           staticBatterCodeArr = [];
         const data = res?.dataList?.[0]?.data ?? [];
@@ -617,7 +614,6 @@ function EquipmentSecondLevel({
         }
         state.batteryArr = _.cloneDeep(staticBatterArr);
         state.batteryCodeArr = _.cloneDeep(staticBatterCodeArr);
-        setBatteriesLoading(false);
       }
     }
   };
@@ -655,21 +651,17 @@ function EquipmentSecondLevel({
               ))}
             </ul>
           </div>
-          <Spin spinning={batteriesLoading}>
-            {batteriesLoading ? null : (
-              <div className={styles.leftList_wrap_batteriesWrap_content}>
-                {state.batteryCodeArr.map((item, index) => (
-                  <Fragment key={index}>
-                    <BatteriesCom
-                      type={state.batteriesType}
-                      data={batteryMap?.get(item) || {}}
-                      batteryType={state.batteryType}
-                    />
-                  </Fragment>
-                ))}
-              </div>
-            )}
-          </Spin>
+          <div className={styles.leftList_wrap_batteriesWrap_content}>
+            {state.batteryCodeArr.map((item, index) => (
+              <Fragment key={index}>
+                <BatteriesCom
+                  type={state.batteriesType}
+                  data={batteryMap?.get(item) || {}}
+                  batteryType={state.batteryType}
+                />
+              </Fragment>
+            ))}
+          </div>
           <ul>
             {Object.values(BATTERIES_STATUS_ENUM).map((item, index) => (
               <li key={index}>
