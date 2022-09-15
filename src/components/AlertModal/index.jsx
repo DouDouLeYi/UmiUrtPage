@@ -199,7 +199,11 @@ export default class AlertModal extends Component {
         dataObj: obj || {},
         total: res?.total || 0,
         filterList: _.map(res?.alertInfoBodyList || [], (_d) => {
-          return { ..._d, key: _d?.id || 0 };
+          return {
+            ..._d,
+            key: _d?.id || 0,
+            description: `${_d?.description ?? ''}${Number(_d?.actived) ? '动作' : '复归'}`,
+          };
         }),
         searchLoading: false,
       });
