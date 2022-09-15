@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-15 09:41:51
+ * @LastEditTime: 2022-09-15 15:58:25
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -144,11 +144,11 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     let dataList = [];
     state.loading = true;
     state.codeArr = [];
-    const { assetNum, assetType, homeAssetNum = '', assetName } = state.selectEquipment;
+    const { assetNum, assetType, homeAssetNum = '', thirdclass } = state.selectEquipment;
     const [res, res1] = await Promise.all([
       getStationINFO({
         modularCode: assetType
-          ? DEVICE_MODEL_MODULAR_CODE?.[assetName]?.realData ?? ''
+          ? DEVICE_MODEL_MODULAR_CODE?.[thirdclass]?.realData ?? ''
           : 'secondPageAssetRealTimeData', // 二级页设备实时数据信息
         assetNumList: [assetNum],
         deptNumList: [],
@@ -156,10 +156,10 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
       }),
       getStationCFD({
         modularCode: assetType
-          ? DEVICE_MODEL_MODULAR_CODE?.[assetName]?.lineChart ?? ''
+          ? DEVICE_MODEL_MODULAR_CODE?.[thirdclass]?.lineChart ?? ''
           : 'assetLoadCurve',
         deptNumList: [],
-        assetNumList: ['PCS'].includes(assetName) ? [homeAssetNum] : [assetNum],
+        assetNumList: ['E1321'].includes(thirdclass) ? [homeAssetNum] : [assetNum], // PCS 使用主页面的
         menuCode,
       }),
     ]);

@@ -694,7 +694,7 @@ function EquipmentSecondLevel({
             {state.all_in_oneArr.map((item) => {
               return (
                 <div
-                  className={styles[item.assetType]}
+                  className={styles[item.thirdclass]}
                   key={item.assetNum}
                   style={{
                     top: item?.topDistance ?? null,

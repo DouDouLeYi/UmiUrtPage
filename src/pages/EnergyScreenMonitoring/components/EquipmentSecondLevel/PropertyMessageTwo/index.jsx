@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-14 18:06:13
+ * @LastEditTime: 2022-09-15 15:57:45
  */
 import React, { useEffect } from 'react';
 import { useReactive } from 'ahooks';
@@ -30,10 +30,10 @@ function PropertyMessageTwo(props) {
 
   const request = async (obj) => {
     state.loading = true;
-    const { assetNum, assetType, assetName } = obj;
+    const { assetNum, assetType, thirdclass } = obj;
     //二级页设备资产信息
     const modularCode = assetType
-      ? DEVICE_MODEL_MODULAR_CODE?.[assetName]?.assets ?? ''
+      ? DEVICE_MODEL_MODULAR_CODE?.[thirdclass]?.assets ?? ''
       : 'E1311secondPageAssetMessage';
     if (!modularCode) {
       state.dataList = [];
