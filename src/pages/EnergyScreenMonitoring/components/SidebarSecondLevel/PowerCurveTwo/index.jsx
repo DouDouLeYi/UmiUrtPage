@@ -265,12 +265,12 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
 
   const legendClick = (val) => {
     //图标点击
-    let arr = [...state.selectResult];
-    if (arr.includes(val.name)) {
-      arr = arr.filter((bal) => bal != val.name);
-    } else {
-      arr.push(val.name);
-    }
+    const arr = [];
+    [...(titleMapObj.values() || [])].forEach((l) => {
+      if (val?.name !== l?.name) {
+        arr.push(l?.name || '');
+      }
+    });
     state.selectResult = arr;
     setEcharts([...(titleMapObj.values() || [])]);
   };
