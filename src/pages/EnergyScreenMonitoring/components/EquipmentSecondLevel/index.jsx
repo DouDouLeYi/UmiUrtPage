@@ -214,7 +214,7 @@ function EquipmentSecondLevel({
           };
   };
 
-  const newRrquest = async (obj, isLoading = true) => {
+  const request = async (obj, isLoading = true) => {
     state.loading = isLoading;
     state.imgLoading = isLoading ? false : true;
     state.selectIndex = null;
@@ -235,7 +235,6 @@ function EquipmentSecondLevel({
     if (res?.statusCode === HttpCode.SUCCESS && res1?.statusCode === HttpCode.SUCCESS) {
       state.assetImgUrl = res?.data?.fanImgUrl ?? '';
       const dataList = [...(res1?.dataList?.[0]?.data ?? [])];
-      // console.log(dataList, '----dataList');
       _.forEach(dataList ?? [], ({ deviceData = {}, listInfo = [] }) => {
         mapObj.set(deviceData.assetNum, {
           assetInfo: { ...deviceData, status: deviceData.manageStatus },
@@ -266,63 +265,6 @@ function EquipmentSecondLevel({
     state.imgLoading = false;
   };
 
-  const request = async (obj, isLoading = true) => {
-    state.loading = isLoading;
-    state.imgLoading = isLoading ? false : true;
-    state.selectIndex = null;
-    state.codeArr = []; //清空之前子设备列表
-    mapObj.clear(); //清空之前子设备列表
-    state.batteryCodeArr = []; //清空之前电芯设备code码
-    batteryMap.clear(); //清空之前子电芯设备列表
-    const { assetNum, assetType } = obj;
-    if (assetType === EQUIPMENT_ENUM.battery_system || assetType === 'ALL_IN_ONE_BATTERY') {
-      //电池系统
-      const response = await getChildBatAsset({
-        assetNum,
-        systemType: assetType,
-        viewId: 2,
-      });
-      _.forEach(response?.data || [], (item) => {
-        batteryMap.set(item.assetNum, { ...(batteryMap.get(item.assetNum) || {}), ...item });
-        if (item.code === state.batteryType) {
-          state.batteryCodeArr.push(item.assetNum);
-        }
-      });
-      state.batteryArr = [...(response?.data || [])]; //用于电芯状态进行筛选
-    } else if (assetType === EQUIPMENT_ENUM.all_in_one) {
-      //一体机
-      const response = await getChildAllOneAsset({
-        assetNum,
-        systemType: assetType,
-        viewId: 2,
-      });
-      const _data = response?.data || [];
-      state.all_in_oneArr = _data;
-      state.all_in_oneChildren = _.map(_data, (item) => {
-        return item.assetType;
-      });
-      state.codeArr = _data;
-    } else {
-      // 请求图片 注释
-      const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-        assetNum,
-        systemType: assetType,
-        viewId: 2,
-      });
-      if (response?.statusCode === HttpCode.SUCCESS) {
-        response.data &&
-          _.forEach(response.data[0]?.dataList || [], ({ assetInfo = {}, listInfo = [] }) => {
-            mapObj.set(assetInfo.assetNum, { assetInfo, listInfo });
-            state.codeArr.push(assetInfo.assetNum);
-          });
-        state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
-        state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
-      }
-    }
-    getTabStyle();
-    state.loading = false;
-    state.imgLoading = false;
-  };
   const setMqtt = (mqttData) => {
     const { equipmentData } = state;
     _.forEach(mqttData, ({ dataList = [], deptNum = '' }) => {
@@ -432,8 +374,7 @@ function EquipmentSecondLevel({
   };
 
   useEffect(() => {
-    // request(state.equipmentData);
-    newRrquest(state.equipmentData);
+    request(state.equipmentData);
     monitorMqtt();
     return () => {
       clearMqtt({ list: MQTT_LIST, prefix });
@@ -458,8 +399,7 @@ function EquipmentSecondLevel({
       state.equipmentData = { ...data }; //回填父级设备数据
       state.getChildEquipment = { ...data }; //回填父级设备数据
       mapObj.clear();
-      // request({ ...data });
-      newRrquest({ ...data });
+      request({ ...data });
     }
   }, [crumbsItem]);
 
@@ -474,8 +414,7 @@ function EquipmentSecondLevel({
       state.getChildEquipment = { ...titleData?.firstEquipment }; //回填首页父级设备
       state.titleEquipment = { ...titleData?.firstEquipment }; //左上角设备是首页父级设备
       mapObj.clear();
-      // request({ ...titleData?.firstEquipment });
-      newRrquest({ ...titleData?.firstEquipment });
+      request({ ...titleData?.firstEquipment });
     }
   }, [titleData]);
 
@@ -506,8 +445,7 @@ function EquipmentSecondLevel({
     }
     changeCrumbs([..._crumbsArr]);
     getTabStyle();
-    // request(data);
-    newRrquest(data);
+    request(data);
   };
 
   const equipmentClick = (data) => {
@@ -678,7 +616,6 @@ function EquipmentSecondLevel({
   const handleGetComponent = () => {
     //处理子设备列表结构
     const { thirdClass } = state.getChildEquipment;
-    // console.log(EQUIPMENT_ENUM, '-----------EQUIPMENT_ENUM');
     switch (thirdClass) {
       case THIRD_CLASS.all_in_one: //一体机
         return (
@@ -694,13 +631,31 @@ function EquipmentSecondLevel({
                     left: item?.leftDistance ?? null,
                   }}
                 >
-                  <p
-                    className={item.assetType === state.select_all_in_one ? styles.selectStyle : ''}
-                    onClick={() => handle_all_in_one(item)}
-                  >
-                    {item?.assetName || ''}
-                  </p>
-                  <div />
+                  {['E0911'].includes(item.thirdclass) ? (
+                    <Fragment>
+                      <div />
+                      <p
+                        className={
+                          item.assetType === state.select_all_in_one ? styles.selectStyle : ''
+                        }
+                        onClick={() => handle_all_in_one(item)}
+                      >
+                        {item?.assetName || ''}
+                      </p>
+                    </Fragment>
+                  ) : (
+                    <Fragment>
+                      <p
+                        className={
+                          item.assetType === state.select_all_in_one ? styles.selectStyle : ''
+                        }
+                        onClick={() => handle_all_in_one(item)}
+                      >
+                        {item?.assetName || ''}
+                      </p>
+                      <div />
+                    </Fragment>
+                  )}
                 </div>
               );
             })}
