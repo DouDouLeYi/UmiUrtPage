@@ -16,15 +16,10 @@ import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
 import { OPTION_LIST, WIDGET_SIDE, TITLE_ENUM, OPTION_ENUM } from './helper';
 import { POSITION_TYPE } from '@/pages/Centralized/components/SlideIn';
-import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { URL_REQUEST_ENUM, clientMqtt, clearMqtt, STATION_URL_ENUM } from '@/pages/helper';
-import {
-  getStationSide,
-  getEquipmentSide,
-  getChildAsset,
-  getDeviceList,
-} from '@/services/monitoring';
+import { getStationSide, getEquipmentSide } from '@/services/monitoring';
 import styles from './style.less';
+import { useStaticState } from '#/utils/trHooks';
 
 const RightSidebar = forwardRef(
   (
@@ -54,8 +49,10 @@ const RightSidebar = forwardRef(
       faultModal: true,
     });
 
-    const prefix = 'screenSide',
-      MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
+    const staticData = useStaticState({
+      prefix: 'screenSideAlert',
+      mqttList: [],
+    });
 
     const changeFaultModal = () => {
       SlideInModal.dismiss();
@@ -101,26 +98,35 @@ const RightSidebar = forwardRef(
     };
 
     const voiceStr = (n) => {
-      return `${moment(n?.createTime || '').format('YYYY-MM-DD HH:mm:ss')} ${n?.description || ''}`;
+      return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')} ${
+        n?.assetName ?? ''
+      }：${n?.description ?? ''}${Number(n?.actived) ? '动作' : '复归'}`;
     };
 
     // mqtt数据
-    const _clientMessage = async (res, key = '') => {
+    const _clientMessage = async (res, key = '', topic = '') => {
       let obj = { ...(state.faultObj || {}) },
         voiceArr = [];
       // 故障弹框
-      if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}` && res instanceof Array) {
+      if (topic === 'alertMessage' && res instanceof Array) {
         _.map(res || [], (_d) => {
+          if (Number(_d?.popup ?? 0) === 0) return;
           if (checkDeptList.includes(_d?.deptNum)) {
-            _.map(_d?.dataList || [], (_l) => {
-              const { alertClassify = '', id = '', confirmed } = _l,
-                classifyList = ['故障'],
-                isConfirmed = Number(confirmed);
-              if (!isConfirmed && classifyList.includes(alertClassify)) {
-                obj[id] = { ..._l };
-                voiceArr.push({ text: voiceStr(_l), id: id });
-              }
-            });
+            const {
+              id = '',
+              createTime = '',
+              assetName = '',
+              updateTime = '',
+              eliminateStatus = '',
+            } = _d;
+            obj[id] = {
+              ..._d,
+              createAt: createTime,
+              updateAt: updateTime,
+              name: assetName,
+              eventState: eliminateStatus,
+            };
+            voiceArr.push({ text: voiceStr(_d), id: id });
           }
         });
 
@@ -135,7 +141,23 @@ const RightSidebar = forwardRef(
     };
 
     const monitorMqtt = () => {
-      clientMqtt({ list: MQTT_LIST, callBack: _clientMessage, prefix });
+      const mqttStaticObj = {
+        side: 'web',
+        mqttType: 'common',
+      };
+      checkDeptList?.forEach((c) => {
+        staticData.mqttList.push({
+          ...mqttStaticObj,
+          value: '/alertMessage',
+          deptNum: c,
+          key: `${c}MatrixAlertMessageModal`,
+        });
+      });
+      clientMqtt({
+        list: staticData.mqttList,
+        callBack: _clientMessage,
+        prefix: staticData.prefix,
+      });
     };
 
     const getData = (response) => {
@@ -173,7 +195,7 @@ const RightSidebar = forwardRef(
     useUnmount(() => {
       SlideInModal.dismiss();
       hocModal.dismiss();
-      clearMqtt({ list: MQTT_LIST, prefix });
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
       voice.destory();
     });
 

@@ -9,8 +9,6 @@ import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
 import { iconUrl } from '@/pages/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
-import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
-import { getDeptNum } from '@/services/energyStorageDeviceMonitoring';
 import { clientMqtt, clearMqtt, setPartsNum, setParts } from '@/pages/helper';
 import EquipmentSecondLevel from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel';
 import { getDeptPartData, getDeptSiteData } from '@/services/monitoring';
