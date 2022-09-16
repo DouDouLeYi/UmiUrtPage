@@ -150,9 +150,9 @@ export default class AlertModal extends Component {
     let filterObj = { ...(this.state.filterObj || {}) },
       selectFilterObj = { ...(this.state.selectFilterObj || {}) };
     filterObj.xtCode = partsList[0]?.code || '';
-    filterObj.typeCode = partsList[0]?.alertTypes[0]?.code || '';
+    filterObj.typeCode = partsList[0]?.alertTypes[1]?.code || '';
     selectFilterObj.xtCode = partsList[0]?.code || '';
-    selectFilterObj.typeCode = partsList[0]?.alertTypes[0]?.code || '';
+    selectFilterObj.typeCode = partsList[0]?.alertTypes[1]?.code || '';
 
     this.setState(
       {

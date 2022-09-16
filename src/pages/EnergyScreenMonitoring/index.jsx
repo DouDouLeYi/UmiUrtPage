@@ -111,7 +111,10 @@ class ScreenMonitoring extends TControlMainBasePage {
             const deptSlide = res?.data[_t] || {};
             _.map(deptSlide?.list || [], (_s) => {
               if (!alertObj.has(_s?.id)) {
-                alertObj.set(_s?.id, { ...(_s || {}) });
+                alertObj.set(_s?.id, {
+                  ...(_s || {}),
+                  description: `${_s?.description ?? ''}${Number(_s?.actived) ? '动作' : '复归'}`,
+                });
               }
             });
           });
@@ -163,7 +166,10 @@ class ScreenMonitoring extends TControlMainBasePage {
         const deptSlide = res?.data[_t] || {};
         _.map(deptSlide?.list || [], (_s) => {
           if (!alertObj.has(_s?.id)) {
-            alertObj.set(_s?.id, { ...(_s || {}) });
+            alertObj.set(_s?.id, {
+              ...(_s || {}),
+              description: `${_s?.description ?? ''}${Number(_s?.actived) ? '动作' : '复归'}`,
+            });
           }
         });
       });
