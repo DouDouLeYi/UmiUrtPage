@@ -195,9 +195,9 @@ export async function getStationSide(url, params) {
           itemInformation.assetInfo.deptName.push(dl?.description || '');
         } else {
           itemInformation.assetInfo[dl?.label] = itemInformation.assetInfo[dl?.label] || '0';
-          itemInformation.assetInfo[dl?.label] = (
-            Number(itemInformation.assetInfo[dl?.label]) + Number(dl?.value || '0')
-          ).toFixed(2);
+          itemInformation.assetInfo[dl?.label] = String(
+            Number(itemInformation.assetInfo[dl?.label]) + Number(dl?.value || '0'),
+          );
         }
       });
     });
