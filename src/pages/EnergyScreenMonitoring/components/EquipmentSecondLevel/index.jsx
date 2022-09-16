@@ -250,7 +250,7 @@ function EquipmentSecondLevel({
           ...(data ?? {}),
           ...(v.deviceData ?? {}),
           assetType: v?.deviceData?.deviceModel ?? '',
-          assetName: data.partName,
+          assetName: data?.partName ?? '',
         };
       });
       state.all_in_oneArr = _data;
