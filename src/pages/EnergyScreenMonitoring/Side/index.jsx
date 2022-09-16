@@ -44,7 +44,7 @@ const RightSidebar = forwardRef(
     const state = useReactive({
       deptViewType: OPTION_ENUM.ENUM_ENERGY,
       modalTitle: '',
-      paramData: {},
+      paramData: { energyStoragWorkType: 'fault', eliminateStatus: 'notEliminated' },
       requestData: {},
       loading: true,
       equipmentData: {},
@@ -244,7 +244,7 @@ const RightSidebar = forwardRef(
     const _upDataOption = async (obj = {}) => {
       //单个设备点击方法
       state.loading = true;
-      state.paramData = {};
+      state.paramData = { energyStoragWorkType: 'fault', eliminateStatus: 'notEliminated' };
       const { deptViewType } = obj;
       state.deptViewType = deptViewType;
       if (deptViewType === OPTION_ENUM.ENUM_ENERGY) {
