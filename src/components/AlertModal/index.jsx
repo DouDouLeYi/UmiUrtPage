@@ -169,7 +169,7 @@ export default class AlertModal extends Component {
   getAlertList = async () => {
     const { filterObj, pageSize, currentPage, requestObj } = this.state;
     const params = {
-      alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
+      alertTypeList: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
       beginTime: filterObj?.time?.beginTime || null,
       confirmed: filterObj?.success?.code,
       currentPage: currentPage,
