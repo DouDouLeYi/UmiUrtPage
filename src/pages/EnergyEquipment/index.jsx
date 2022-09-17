@@ -100,7 +100,7 @@ export default function EnergyEquipment(props) {
     OnHistory({
       path: '/EnergyStorageMonitor',
       params: {
-        deptNum: data?.deptNum || '',
+        qid: data?.deptNum || '',
       },
       openType: 0,
     });

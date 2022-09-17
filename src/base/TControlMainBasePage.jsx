@@ -93,9 +93,9 @@ class TControlMainBasePage extends controlMainBasePage {
           },
         );
 
-        let deptNum = _list[0]?.deptNum || '',
-          selectDeptId = _list[0]?.deptId || 0;
-        await this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum !== 'all' ? '' : 'all');
+        let deptNum = obj?.deptNum === 'all' ? _list[0]?.deptNum || '' : '',
+          selectDeptId = obj?.deptNum === 'all' ? _list[0]?.deptId || 0 : 0;
+        await this.setDeptNumAndId(deptNum, selectDeptId, obj?.deptNum || 'all');
       } else {
         this.setState({
           deptList: [],
@@ -112,16 +112,19 @@ class TControlMainBasePage extends controlMainBasePage {
    * @param deptId 场id
    */
   setDeptNumAndId = async (deptNum, deptId = 0, disPlay = '') => {
-    let checkDeptList = Array.isArray(deptNum) ? [...(deptNum || [])] : [deptNum];
-    if (deptNum === 'all') {
-      checkDeptList = [];
-      _.map(this.state.deptList || [], (_d) => {
-        if (_d?.deptNum === 'all') return;
-        checkDeptList.push(_d?.deptNum || '');
-        this.allDeptList.push(_d?.deptNum || '');
-      });
+    let checkDeptList = Array.isArray(deptNum) ? [...(deptNum || [])] : [deptNum || disPlay],
+      deptS = {};
+    if (disPlay === 'all') {
+      if (!Array.isArray(deptNum)) {
+        checkDeptList = [];
+        _.map(this.state.deptList || [], (_d) => {
+          if (_d?.deptNum === 'all') return;
+          checkDeptList.push(_d?.deptNum || '');
+          this.allDeptList.push(_d?.deptNum || '');
+        });
+      }
     } else {
-      let deptS = _.filter(this.state.deptList || [], (_d) => _d?.deptNum === checkDeptList[0])[0];
+      deptS = _.filter(this.state.deptList || [], (_d) => _d?.deptNum === checkDeptList[0])[0];
       this.props.dispatch({
         type: 'centralized/onChangeData',
         payload: {
@@ -133,9 +136,9 @@ class TControlMainBasePage extends controlMainBasePage {
 
     this.setState({
       deptNum: this.hrefUrlDeptNum ? this.hrefUrlDeptNum : 'all',
-      deptId,
+      deptId: deptId || deptS?.deptId,
       checkDeptList,
-      disPlay,
+      disPlay: disPlay === 'all' ? 'all' : '',
       spinLoading: false,
     });
     // if (this.isShowSwitchTabs) {
@@ -179,6 +182,7 @@ class TControlMainBasePage extends controlMainBasePage {
 
   // 切换场站更新视图
   upDataPage = async (obj = {}) => {
+    this.hrefUrlDeptNum = obj?.label?.length > 1 ? 'all' : obj?.label[0];
     await this.setDeptNumAndId(obj?.label || [], obj?.key || 0, obj?.disPlay || '');
     this._upDataPage(this.state.optionPageInfo);
   };

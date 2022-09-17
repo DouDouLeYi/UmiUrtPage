@@ -69,9 +69,8 @@ class ScreenMonitoring extends TControlMainBasePage {
 
   componentDidMount() {
     let hisDeptNum = this.props.history?.location?.query?.qid || '';
-    let hisDeptN = this.props.history?.location?.query?.deptNum || '';
     if (hisDeptNum) this.handleOptionPageType({ type: 'MatrixView', deptNum: hisDeptNum });
-    this.onInite(hisDeptN || 'all');
+    this.onInite('all', hisDeptNum);
     mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
@@ -81,7 +80,7 @@ class ScreenMonitoring extends TControlMainBasePage {
     });
   }
 
-  onInite = (deptNum = '') => {
+  onInite = (deptNum = '', qid = '') => {
     this._onInite(
       async () => {
         await this.getAlertList();
@@ -92,7 +91,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         deptOptionTabIndex: 1,
         deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SEARCH,
         type: deptNum !== 'all' ? '' : 'all',
-        deptNum,
+        deptNum: qid || deptNum,
       },
     );
     mqttCentre.subscribeReconnect(
