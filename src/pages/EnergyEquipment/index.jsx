@@ -102,7 +102,7 @@ export default function EnergyEquipment(props) {
       params: {
         qid: data?.deptNum || '',
       },
-      openType: 0,
+      openType: 1,
     });
     props.handleOptionPageType &&
       props.handleOptionPageType({ type: 'MatrixView', deptNum: data?.deptNum || '' });

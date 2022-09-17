@@ -4,6 +4,7 @@ import styles from './index.less';
 import QueueAnim from 'rc-queue-anim';
 import { connect } from 'dva';
 import { Select, Tooltip } from 'antd';
+import { history } from 'umi';
 import { useSetState } from 'ahooks';
 import { ImageRes } from '@/assets/img/control/index';
 import { ENUM_OPERATE_VIEW, MAIN_DEPT_SWITCH_ENUM } from '@/pages/helper';
@@ -64,6 +65,7 @@ const SwitchDept = forwardRef((props, ref) => {
     projectListNum: 0,
     allDataObj: {},
     activeProjectType: {},
+    cIds: history?.location?.query?.qid ? [history?.location?.query?.qid] : [],
   });
   const headerRef = useRef();
 
