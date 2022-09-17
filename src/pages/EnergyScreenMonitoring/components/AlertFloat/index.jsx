@@ -24,10 +24,10 @@ class AlertFloat extends FaultModal {
         _otherParams: { deptNum: '' },
         _props: {
           requestObj: {
-            type: '/energystorage/alert/system/alert/type',
-            info: '/energystorage/alert/info',
-            edit: '/energystorage/alert/batch/edit',
-            export: '/energystorage/alert/export',
+            type: '/common-monitor/common/alert/system/alert/type',
+            info: '/common-monitor/common/alert/listAlerts',
+            edit: '/common-monitor/common/alert/batch/edit',
+            export: '/common-monitor/common/alert/export',
           },
           buttonPermissions: {
             success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
