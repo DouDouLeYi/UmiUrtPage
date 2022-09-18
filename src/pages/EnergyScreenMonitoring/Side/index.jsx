@@ -110,7 +110,7 @@ const RightSidebar = forwardRef(
       // 故障弹框
       if (topic === 'alertMessage' && res instanceof Array) {
         _.map(res || [], (_d) => {
-          if (Number(_d?.popup ?? 0) === 0) return;
+          if (Number(_d?.popup ?? 0) === 0 || _d?.eliminateStatus === 'eliminate') return;
           if (checkDeptList.includes(_d?.deptNum)) {
             const {
               id = '',
