@@ -7,7 +7,7 @@ import { useStaticState } from '#/utils/trHooks';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { isFullscreen, toggleFull } from '#/utils/useFullscreen';
 import { energyStorageRequest } from './service';
-import { queryDataPower } from '@/services/user';
+import { queryDeptDataPower } from '@/services/user';
 import { useResize } from '#/utils/trHooks';
 import { OnHistory } from '#/utils/interactive';
 
@@ -111,16 +111,11 @@ export default function EnergyEquipment(props) {
     if (staticState.deptList.length > 0) {
       onInit();
     } else {
-      let res = await queryDataPower(getDvaApp()?._store?.getState()?.global?.configure?.menuCode);
+      let res = await queryDeptDataPower(
+        getDvaApp()?._store?.getState()?.global?.configure?.menuCode,
+      );
       if (res?.statusCode === HttpCode.SUCCESS) {
-        let powerObj = {};
-        Object.keys(powersDataType).forEach((item) => {
-          const array = res.powers.filter((n) => n.type === powersDataType[item]);
-          if (array.length > 0) {
-            powerObj[item] = array[0].json || [];
-          }
-        });
-        staticState.deptList = powerObj?.dept?.manageList ?? [];
+        staticState.deptList = res?.commonDeptConfigBody ?? [];
         onInit();
       }
     }
@@ -146,7 +141,7 @@ export default function EnergyEquipment(props) {
         }
         setState({
           [_r?.name]: res,
-          subComponents: _subComponents,
+          subComponents: _.cloneDeep(_subComponents),
         });
       }
     });

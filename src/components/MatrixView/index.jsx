@@ -4,7 +4,7 @@ import styles from './index.less';
 import hocModal from '@/components/ModalHoc';
 import StringTable from './String';
 import Equipment from './Equipment';
-import WeatherInformation from '@/pages/Centralized/components/Header/weatherInformation';
+import WeatherInformation from '@/pages/CentralizedControl/components/Weather/weatherInformation';
 import Empty from '#/components/Empty/index';
 import { Spin } from 'antd';
 import { connect } from 'dva';
@@ -12,7 +12,6 @@ import { setSiteData } from './helper';
 import { ImageRes } from '@/assets/img/control/index';
 import { useMount, useSize, useSetState, useHover, useDebounceFn } from 'ahooks';
 import { itemSize, EQUIPMENT_STATUS_INFO, STATION_URL_ENUM } from '@/pages/helper';
-import { getChildAsset } from '@/services/monitoring';
 import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
@@ -786,11 +785,9 @@ const MatrixView = forwardRef((_props = {}, ref) => {
                   })}
                 </div>
               </div>
-              {_slide?.longitude &&
-              _slide?.latitude &&
-              staticState.weatherInformationList.includes(deptNum) ? (
+              {deptNum ? (
                 <div className={styles.weatherInformation}>
-                  <WeatherInformation stationInf={_slide} />
+                  <WeatherInformation stationInf={{ deptNum }} />
                 </div>
               ) : null}
             </div>
