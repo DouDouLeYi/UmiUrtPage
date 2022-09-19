@@ -46,7 +46,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
     const { selectResult } = state;
     let resultData = list.filter((val) => !selectResult.includes(val.name));
     let option = myChart
-      ? getOption([...resultData], data[0]?.nodeList || [], true, 30, 10, 35)
+      ? getOption([...resultData], [...titleMapObj.values()], true, 30, 10, 35)
       : {};
     myChart && myChart.setOption(option, true);
   };
