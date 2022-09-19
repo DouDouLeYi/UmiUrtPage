@@ -194,7 +194,6 @@ const TRTable = (props: PropsType) => {
     }, []);
     const clonePens: any = filterPens?.filter((pen) => !pids.includes(pen?.data?.sid));
 
-    // console.log(activePen, 'activePen');
     //&& pen?.data?.pid !== activePen?.data?.sid;
     let deepPens: AssemblyItemProps[] = [];
     if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
@@ -210,7 +209,7 @@ const TRTable = (props: PropsType) => {
           //@ts-ignore
           (!(item?.isTekstkesto ?? false) ?? false) &&
           //@ts-ignore
-          item?.data?.sid
+          item?.data?.deviceName
         );
       });
     }

@@ -20,6 +20,20 @@ import { activityDiagram } from '@topology/activity-diagram';
 import { classPens } from '@topology/class-diagram';
 import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
 import { highlightPen, onAddTopologyPens, onReduce, onPlus, canvasOptions } from './helper';
+import {
+  AntdSelect,
+  ControlHandle,
+  DeviceCommunistatus,
+  ProcessCircle,
+  ReturnButton,
+  SingleItem,
+  DeviceInformation,
+  UnitValue,
+  Beeline,
+  TagUnit,
+  DynamicRighk,
+} from '@/pages/Sugar/candy/registerComp/index';
+import registerNode, { clearNodes } from '@/pages/Sugar/candy/plugs/registerNode';
 
 interface ITRCanvasProps {
   otherAttribute: any;
@@ -96,14 +110,34 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       topology?.register(classPens());
       topology?.register(sequencePens());
       topology?.registerCanvasDraw(sequencePensbyCtx());
-
+      topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
+      topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
+      topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
+      topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
+      topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
+      topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
+      topology?.register({
+        // @ts-ignore
+        antdSelect: registerNode(AntdSelect),
+        // @ts-ignore
+        returnButton: registerNode(ReturnButton),
+        // @ts-ignore
+        singleitem: registerNode(SingleItem),
+        // @ts-ignore
+        deviceStatus: registerNode(DeviceCommunistatus),
+        // @ts-ignore
+        controlHandle: registerNode(ControlHandle),
+      });
       // 打开文件
       topology.open({ locked: 1, pens: props?.pens ?? [] });
       topology?.on('scale', scaleChange);
       topology.fitView();
     }
     return () => {
+      clearNodes();
       topology?.off('scale', scaleChange);
+      topology?.clear();
+      topology?.destroy();
     };
   }, []);
   return (
