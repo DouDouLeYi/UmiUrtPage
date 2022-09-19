@@ -69,7 +69,7 @@ const PVPanel = forwardRef((props, ref) => {
     staticState.dataList = [
       ...staticState.dataList,
       ...res.map((r) => {
-        return { ...r, value: Math.floor(r?.value * 100000) / 100000 };
+        return { ...r, value: String(Math.floor(r?.value * 100000) / 100000) };
       }),
     ];
     setState({
