@@ -40,6 +40,8 @@ const ALERT_SHOW_ENUM = [
   },
 ];
 
+const { CLIENT_ENV } = process.env;
+
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
 }))
@@ -71,7 +73,14 @@ class ScreenMonitoring extends TControlMainBasePage {
     let hisDeptNum = this.props.history?.location?.query?.qid || '';
     if (hisDeptNum) this.handleOptionPageType({ type: 'MatrixView', deptNum: hisDeptNum });
     this.onInite('all', hisDeptNum);
-    mqttCentre.connect();
+    mqttCentre.connect(
+      undefined,
+      undefined,
+      CLIENT_ENV === 'release' ? 'wss://aout.gw-greenenergy.com:8083' : undefined,
+      {
+        clean: true,
+      },
+    );
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
       payload: {
