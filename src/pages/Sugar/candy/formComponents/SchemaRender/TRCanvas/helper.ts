@@ -1,131 +1,66 @@
-// import { config } from '@/layouts/BasicLayout';
-// import type UserConfig from '@/pages/Sugar/config';
-
 /*
- * @Author leecmm
- * @Date 2022-02-21 15:34:17
- * @FilePath /Users/yangli/topology-react/src/config/index.tsx
+ * @Autor: zhangzhihao
+ * @Date: 2022-09-19 15:45:56
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-19 16:49:28
+ * @FilePath: /src/pages/Sugar/candy/formComponents/SchemaRender/TRCanvas/helper.ts
+ * @Description: topology组件方法
  */
-import type { Options, TopologyData, LockState, Pen } from '@topology/core';
-import { Topology, deepClone } from '@topology/core';
-import { flowPens } from '@topology/flow-diagram';
-import { activityDiagram } from '@topology/activity-diagram';
-import { classPens } from '@topology/class-diagram';
-import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
-import _ from 'lodash';
+import { deepClone } from '@topology/core';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
+import type { Options, LockState, Pen } from '@topology/core';
+import _ from 'lodash';
 
-export class UserConfig {
-  public topology: Topology | null = null;
-  public current: HTMLElement | null = null;
-  public translate: { x: number; y: number; locked?: number } = { x: 0, y: 0 };
-  public canvasOptions: Options = {
-    background: '#fff',
-  };
-  public topologyData: Record<string | number, any> = { locked: 1 };
-  public pens: AssemblyItemProps[] = [];
-  public scaleTimer: any = null;
-  getTopology() {
-    return this.topology;
-  }
-  getContainer() {
-    return this.current;
-  }
-  updateValue(pen: AssemblyItemProps, obj: object) {
-    // this.topology?.updateValue(pen as Pen, obj);
-    this.topology?.setValue({ id: pen?.id as string, ...obj });
-    this.topology?.render(Infinity);
-  }
-  onInitTopology(ref: HTMLElement, options: Options, pens: AssemblyItemProps[]) {
-    if (!this.topology) {
-      this.topology = new Topology(ref, { ...this.canvasOptions, ...options });
-      this.current = ref;
-      this.onRegisterTopology();
-      this.onInitTopologyData(pens);
-    }
-  }
-  onDestroyTopology() {
-    this.translate = { x: 0, y: 0 };
-    this.topology = null;
-    this.current = null;
-  }
-  onClearTopology() {
-    this.topology?.clear();
-  }
-  onAddTopologyPens(pens: AssemblyItemProps[], locked: LockState = 1) {
-    let deepPens = deepClone(pens);
-    if (!_.isArray(pens)) deepPens = [pens];
-    this.topology?.addPens(deepPens as Pen[]);
-    this.topology?.lock(locked);
-    this.onCenterView();
-  }
-  // 注册
-  onRegisterTopology = () => {
-    this.topology?.register(flowPens());
-    this.topology?.register(activityDiagram());
-    this.topology?.register(classPens());
-    this.topology?.register(sequencePens());
-    this.topology?.registerCanvasDraw(sequencePensbyCtx());
-  };
+export const canvasOptions: Options = {
+  background: '#fff',
+};
 
-  setOptions(obj: any = {}) {
-    this.topology?.setOptions(obj);
-    this.topology?.resize();
-  }
-  onInitTopologyData(pens: AssemblyItemProps[]) {
-    // @ts-ignore
-    this.topology?.open({ ...this.topologyData, pens: deepClone(pens) } as TopologyData);
-    this.topology?.fitView(true, 10);
-    this.topology?.render(Infinity);
-  }
-  // 居中
-  onCenterView() {
-    this.topology?.centerView();
-  }
-  // 自适应
-  onFitView() {
-    this.topology?.fitView(true, 10);
-  }
-  // 缩小
-  onReduce() {
-    const scale = this.topology?.store.data.scale ?? 1;
-    this.topology?.scale(scale - 0.1);
-  }
-  // 放大
-  onPlus() {
-    const scale = this.topology?.store.data.scale ?? 1;
-    this.topology?.scale(scale + 0.1);
-  }
-  highlightPen(pen: AssemblyItemProps | undefined) {
-    const scale = this.topology?.data()?.scale ?? 1;
-    const tx = (pen?.x ?? 0) - 25 * scale;
-    const ty = (pen?.y ?? 0) - 25 * scale;
-    const tw = (pen?.width ?? 0) + 50 * scale;
-    const th = (pen?.height ?? 0) + 50 * scale;
-    return {
-      color: '#1890ff',
-      text: '',
-      rect: {
-        width: tw,
-        height: th,
-      },
-      id: 'trCanvasId',
-      // background: '#1890ff3b',
-      // lineDash: [5, 5],
-      paddingLeft: 10,
-      paddingRight: 10,
-      paddingTop: 10,
-      paddingBottom: 10,
-      name: 'square',
+export const highlightPen = (topology, pen) => {
+  const scale = topology?.data()?.scale ?? 1;
+  const tx = (pen?.x ?? 0) - 25 * scale;
+  const ty = (pen?.y ?? 0) - 25 * scale;
+  const tw = (pen?.width ?? 0) + 50 * scale;
+  const th = (pen?.height ?? 0) + 50 * scale;
+  return {
+    color: '#1890ff',
+    text: '',
+    rect: {
       width: tw,
       height: th,
-      x: tx,
-      y: ty,
-      data: {},
-      lineWidth: 1,
-      fontSize: 12,
-      lineHeight: 1.5,
-      rotate: 0,
-    };
-  }
-}
+    },
+    id: 'trCanvasId',
+    // background: '#1890ff3b',
+    // lineDash: [5, 5],
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingTop: 10,
+    paddingBottom: 10,
+    name: 'square',
+    width: tw,
+    height: th,
+    x: tx,
+    y: ty,
+    data: {},
+    lineWidth: 1,
+    fontSize: 12,
+    lineHeight: 1.5,
+    rotate: 0,
+  };
+};
+export const onAddTopologyPens = (topology, pens: AssemblyItemProps[], locked: LockState = 1) => {
+  let deepPens = deepClone(pens);
+  if (!_.isArray(pens)) deepPens = [pens];
+  topology?.addPens(deepPens as Pen[]);
+  topology?.lock(locked);
+  topology?.centerView();
+};
+// 缩小
+export const onReduce = (topology) => {
+  const scale = topology?.store.data.scale ?? 1;
+  topology?.scale(scale - 0.1);
+};
+// 放大
+export const onPlus = (topology) => {
+  const scale = topology?.store.data.scale ?? 1;
+  topology?.scale(scale + 0.1);
+};

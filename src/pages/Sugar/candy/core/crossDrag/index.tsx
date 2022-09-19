@@ -1,7 +1,7 @@
 /*
  * @Author leecmm
  * @Date 2022-02-21 16:08:40
- * @FilePath /Users/yangli/topology-react/src/sugar/core/crossDrag/index.tsx
+ * @FilePath: /src/pages/Sugar/candy/core/crossDrag/index.tsx
  */
 
 import type { DragEvent } from 'react';
@@ -346,7 +346,12 @@ const resolveUnitDrop = async (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _dbclick: boolean = false,
 ) => {
-  const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]'));
+  const deepPens: AssemblyItemProps[] = deepClone(JSON.parse(item.pens || '[]')).map((v) => {
+    if (!v?.data?.sid && v.data) {
+      v.data.sid = s8();
+    }
+    return v;
+  });
   // const unitPens = deepClone(deepPens).filter((pen) => !['文本框', 'line'].includes(pen.name));
   // const hidePens = deepClone(deepPens).filter((pen) => ['文本框', 'line'].includes(pen.name));
   if (['DIAGRAM'].includes(config?.operationType)) {
