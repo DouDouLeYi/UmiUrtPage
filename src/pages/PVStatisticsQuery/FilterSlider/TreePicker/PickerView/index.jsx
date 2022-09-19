@@ -227,7 +227,7 @@ const PickerView = forwardRef((props, ref) => {
                     />
                   ) : null}
                   <span
-                    style={{ zIndex: 99, position: 'absolute' }}
+                    style={{ zIndex: 99 }} // TODO 解决储能数据查询树形不占位问题  和本地部署项目不一样
                     onClick={() => childClick(obj, !props?.isCheck)}
                   >{`${nData.title}${nData?.unitName ? `(${nData?.unitName})` : ''}`}</span>
                 </span>

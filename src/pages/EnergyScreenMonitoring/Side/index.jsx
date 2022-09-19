@@ -16,13 +16,16 @@ import { HttpCode } from '#/utils/contacts';
 import { ImageRes } from '@/assets/img/control/index';
 import { OPTION_LIST, WIDGET_SIDE, TITLE_ENUM, OPTION_ENUM } from './helper';
 import { POSITION_TYPE } from '@/pages/Centralized/components/SlideIn';
-import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import { URL_REQUEST_ENUM, clientMqtt, clearMqtt, STATION_URL_ENUM } from '@/pages/helper';
-import { getStationSide, getEquipmentSide, getChildAsset } from '@/services/monitoring';
+import { getStationSide, getEquipmentSide } from '@/services/monitoring';
 import styles from './style.less';
+import { useStaticState } from '#/utils/trHooks';
 
 const RightSidebar = forwardRef(
-  ({ checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType }, ref) => {
+  (
+    { checkDeptList, dispatch, firstEquipment, deptList, disPlay, stationType, menuCode, initDis },
+    ref,
+  ) => {
     /**
      *
      * @param deptViewType //右侧边栏切换
@@ -36,7 +39,7 @@ const RightSidebar = forwardRef(
     const state = useReactive({
       deptViewType: OPTION_ENUM.ENUM_ENERGY,
       modalTitle: '',
-      paramData: {},
+      paramData: { energyStoragWorkType: 'fault', eliminateStatus: 'notEliminated' },
       requestData: {},
       loading: true,
       equipmentData: {},
@@ -46,8 +49,10 @@ const RightSidebar = forwardRef(
       faultModal: true,
     });
 
-    const prefix = 'screenSide',
-      MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
+    const staticData = useStaticState({
+      prefix: 'screenSideAlert',
+      mqttList: [],
+    });
 
     const changeFaultModal = () => {
       SlideInModal.dismiss();
@@ -93,26 +98,35 @@ const RightSidebar = forwardRef(
     };
 
     const voiceStr = (n) => {
-      return `${moment(n?.createTime || '').format('YYYY-MM-DD HH:mm:ss')} ${n?.description || ''}`;
+      return `${moment(n?.createTime || moment().valueOf).format('YYYY-MM-DD HH:mm:ss')} ${
+        n?.assetName ?? ''
+      }：${n?.description ?? ''}${Number(n?.actived) ? '动作' : '复归'}`;
     };
 
     // mqtt数据
-    const _clientMessage = async (res, key = '') => {
+    const _clientMessage = async (res, key = '', topic = '') => {
       let obj = { ...(state.faultObj || {}) },
         voiceArr = [];
       // 故障弹框
-      if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}` && res instanceof Array) {
+      if (topic === 'alertMessage' && res instanceof Array) {
         _.map(res || [], (_d) => {
+          if (Number(_d?.popup ?? 0) === 0 || _d?.eliminateStatus === 'eliminate') return;
           if (checkDeptList.includes(_d?.deptNum)) {
-            _.map(_d?.dataList || [], (_l) => {
-              const { alertClassify = '', id = '', confirmed } = _l,
-                classifyList = ['故障'],
-                isConfirmed = Number(confirmed);
-              if (!isConfirmed && classifyList.includes(alertClassify)) {
-                obj[id] = { ..._l };
-                voiceArr.push({ text: voiceStr(_l), id: id });
-              }
-            });
+            const {
+              id = '',
+              createTime = '',
+              assetName = '',
+              updateTime = '',
+              eliminateStatus = '',
+            } = _d;
+            obj[id] = {
+              ..._d,
+              createAt: createTime,
+              updateAt: updateTime,
+              name: assetName,
+              eventState: eliminateStatus,
+            };
+            voiceArr.push({ text: voiceStr(_d), id: id });
           }
         });
 
@@ -127,7 +141,23 @@ const RightSidebar = forwardRef(
     };
 
     const monitorMqtt = () => {
-      clientMqtt({ list: MQTT_LIST, callBack: _clientMessage, prefix });
+      const mqttStaticObj = {
+        side: 'web',
+        mqttType: 'common',
+      };
+      checkDeptList?.forEach((c) => {
+        staticData.mqttList.push({
+          ...mqttStaticObj,
+          value: '/alertMessage',
+          deptNum: c,
+          key: `${c}MatrixAlertMessageModal`,
+        });
+      });
+      clientMqtt({
+        list: staticData.mqttList,
+        callBack: _clientMessage,
+        prefix: staticData.prefix,
+      });
     };
 
     const getData = (response) => {
@@ -150,7 +180,8 @@ const RightSidebar = forwardRef(
         await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
           deptNums: checkDeptList,
           dataPositionEnum: 'FIRST_PAGE',
-          disPlay: disPlay === 'all' ? 1 : '',
+          disPlay: (disPlay || initDis) === 'all' ? 1 : '',
+          menuCode,
         }),
       );
       await monitorMqtt();
@@ -164,7 +195,7 @@ const RightSidebar = forwardRef(
     useUnmount(() => {
       SlideInModal.dismiss();
       hocModal.dismiss();
-      clearMqtt({ list: MQTT_LIST, prefix });
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
       voice.destory();
     });
 
@@ -187,38 +218,40 @@ const RightSidebar = forwardRef(
         );
       } else {
         //设备侧边栏的二级弹窗
-        const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-          assetNum: firstEquipment.assetNum,
-          systemType: firstEquipment.assetType,
-          viewId: 1,
-        });
+        // const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+        //   assetNum: firstEquipment.assetNum,
+        //   systemType: firstEquipment.assetType,
+        //   viewId: 1,
+        // });
 
-        const firstParent =
-          (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
+        // const firstParent =
+        //   (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
 
-        const crumbsArr = response.parentMessage?.length
-          ? _.map(response.parentMessage, (item) => ({
-              name: item.assetName,
-              id: item.assetNum,
-              data: item,
-            }))
-          : [];
+        // const crumbsArr = response.parentMessage?.length
+        //   ? _.map(response.parentMessage, (item) => ({
+        //       name: item.assetName,
+        //       id: item.assetNum,
+        //       data: item,
+        //     }))
+        //   : [];
+        // const res = await getDeviceList({
+        //   assetNum: firstEquipment.assetNum,
+        //   menuCode,
+        //   thirdClass: 'E1311',
+        //   deptNum: '01001053',
+        // });
 
+        const _nowDept = _.find(deptList, (item) => item.deptNum === firstEquipment?.deptNum);
         hocModal.show(
           {
-            title: `${state.modalTitle.deptName || ''}#${
-              firstParent || firstEquipment.assetName || ''
-            }`,
+            title: `${_nowDept?.deptName || ''}#${firstEquipment.assetName || ''}`,
             closeIcon: ImageRes.close,
             type,
             stationType: STATION_URL_ENUM[stationType],
             crumbsColor: '#6CF9F9',
             paramData: state.paramData,
-            firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : firstEquipment,
-            crumbsArr:
-              crumbsArr?.length > 2
-                ? crumbsArr.slice(1)
-                : crumbsArr.slice(crumbsArr.length - 1) || [],
+            firstEquipment: firstEquipment,
+            crumbsArr: [],
           },
           EquipmentSecondLevel,
         );
@@ -233,7 +266,7 @@ const RightSidebar = forwardRef(
     const _upDataOption = async (obj = {}) => {
       //单个设备点击方法
       state.loading = true;
-      state.paramData = {};
+      state.paramData = { energyStoragWorkType: 'fault', eliminateStatus: 'notEliminated' };
       const { deptViewType } = obj;
       state.deptViewType = deptViewType;
       if (deptViewType === OPTION_ENUM.ENUM_ENERGY) {
@@ -243,7 +276,8 @@ const RightSidebar = forwardRef(
           await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
             deptNums: checkDeptList,
             dataPositionEnum: 'FIRST_PAGE',
-            disPlay: disPlay === 'all' ? 1 : '',
+            disPlay: (disPlay || initDis) === 'all' ? 1 : '',
+            menuCode,
           }),
         );
       } else {
@@ -260,7 +294,11 @@ const RightSidebar = forwardRef(
         dispatch({
           type: 'PhotovoltaicTVMqtt/onChangeData', //dva存进首页选中的设备数据
           payload: {
-            firstEquipment: assetInfo,
+            firstEquipment: {
+              ...assetInfo,
+              thirdClass: obj?.slide?.thirdClass || '',
+              deptNum: obj?.slide?.deptNum || '',
+            },
           },
         });
         getData(
@@ -268,6 +306,7 @@ const RightSidebar = forwardRef(
             assetNum,
             systemType: assetType,
             dataPositionEnum: 'FIRST_PAGE',
+            menuCode,
           }),
         );
       }

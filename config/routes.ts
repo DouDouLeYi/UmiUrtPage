@@ -48,7 +48,7 @@ export default [
       }, // 储能历史记录
       {
         path: '/EnergyStorageDeviceMonitoring',
-        component: '@/pages/EnergyScreenMonitoring/index',
+        component: '@/pages/EnergyScreenMonitoringOld/index',
         title: '储能设备监控',
       }, // 储能设备监控
       {
@@ -124,6 +124,16 @@ export default [
         path: '/pvStatisticsQuery/BoosterStationControl',
         title: '升压站控制',
         component: '@/pages/PVDataControl',
+      },
+      {
+        path: '/EnergyStorageScreenMonitor',
+        title: '储能大屏监控',
+        component: '@/pages/EnergyEquipment',
+      },
+      {
+        path: '/EnergyStorageMonitor',
+        title: '储能设备',
+        component: '@/pages/EnergyScreenMonitoring',
       },
       { path: '/404', component: './404' },
     ],

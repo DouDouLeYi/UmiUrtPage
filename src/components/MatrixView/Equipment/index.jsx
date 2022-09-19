@@ -61,7 +61,7 @@ const Equipment = forwardRef(
                         </span>
                         {Object.keys(eventSlide)?.length || 0}
                       </div>
-                      <div className={styles.tte_slide_content}>{newSlide?.content || ''}</div>
+                      <div className={styles.tte_slide_content}>{newSlide?.description || ''}</div>
                     </div>
                   );
                 })}
@@ -90,7 +90,7 @@ const Equipment = forwardRef(
                   <span>{_m?.name || ''}:</span>
                   <span>
                     {val?.assetInfo[_m?.key] ? val?.assetInfo[_m?.key] : '--'}
-                    {_m?.unit || ''}
+                    {_m?.unitName || ''}
                   </span>
                 </div>
               );
@@ -122,18 +122,16 @@ const Equipment = forwardRef(
     useUnmount(() => {});
 
     const renderContent = () => {
-      const { listInfo = [], assetInfo = {} } = val;
-      const _listInfo = [{ key: 'assetName', sort: 0 }, ...(listInfo || [])].sort(
-          (a, b) => a?.sort - b?.sort,
-        ),
+      const { listInfo = [], assetInfo = {}, thirdClass = '' } = val;
+      const _listInfo = [...(listInfo || [])].sort((a, b) => a?.sort - b?.sort),
         isBoxChange = parts?.assetType !== PARTS_ENUM?.BOX_CHANGE?.assetType || '';
       return (
         <div className={styles.equipment_content}>
-          {isShowImg && EQUIMENT_ENUM_IMG[assetInfo?.assetType] ? (
+          {isShowImg && EQUIMENT_ENUM_IMG[thirdClass] ? (
             <div className={styles.equipment_content_img}>
               <img
-                style={EQUIMENT_ENUM_IMG[assetInfo?.assetType]?.style || {}}
-                src={EQUIMENT_ENUM_IMG[assetInfo?.assetType]?.src || ''}
+                style={EQUIMENT_ENUM_IMG[thirdClass]?.style || {}}
+                src={EQUIMENT_ENUM_IMG[thirdClass]?.src || ''}
               />
             </div>
           ) : null}
@@ -143,20 +141,20 @@ const Equipment = forwardRef(
                 fontSize = '14px',
                 code = '';
               switch (_l?.key) {
-                case 'statusTag':
-                  code = assetInfo.status;
+                case 'statusDesc':
+                  code = assetInfo.manageStatus;
                   fontSize = '12px';
-                  inner = assetInfo[_l?.key]?.statusDesc || emptyText;
+                  inner = assetInfo[_l?.key] || emptyText;
                   break;
-                case 'chargeStatusTag':
-                  code = assetInfo.chargestatus;
+                case 'battary_run':
+                  code = assetInfo.battary_run;
                   fontSize = '12px';
-                  inner = assetInfo[_l?.key]?.chargeStatusDesc || emptyText;
+                  inner = assetInfo[_l?.key] || emptyText;
                   break;
                 default:
                   inner = _l?.key && (assetInfo[_l?.key] || emptyText);
               }
-              const isStateusTag = _l?.key === 'statusTag',
+              const isStateusTag = _l?.key === 'statusDesc',
                 bgColor =
                   isStateusTag && isBoxChange
                     ? EQUIPMENT_STATUS_INFO[code]?.bgColor || EQUIPMENT_STATUS_INFO.run.bgColor
@@ -199,7 +197,7 @@ const Equipment = forwardRef(
                         : parts?.assetType === PARTS_ENUM?.ENVIRONMENTAL_TESTER?.code && !_l?.key
                         ? ''
                         : inner}
-                      <span className={styles.eci_text_unit}>{_l?.unit || ''}</span>
+                      <span className={styles.eci_text_unit}>{_l?.unitName || ''}</span>
                     </span>
                   )}
                 </div>

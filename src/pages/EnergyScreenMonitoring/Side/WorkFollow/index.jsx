@@ -8,13 +8,13 @@ import { SECONDARY_HEAD_STATE } from '@/pages/Centralized/AirForce/components/Ev
 import EquipmentSecondLevel from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel';
 import { mqttCentre } from '#/utils/mqttCentre';
 import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
-import { WIDGET_ENUM, GRADE_ENUM } from '../helper';
+import { WIDGET_ENUM } from '../helper';
 import { connect } from 'dva';
-import { URL_REQUEST_ENUM, clientMqtt, clearMqtt } from '@/pages/helper';
-import { getChildAsset } from '@/services/monitoring';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
 import PropTypes from 'prop-types';
 import _ from 'lodash';
 import styles from './style.less';
+import { useStaticState } from '#/utils/trHooks';
 
 /**
  *
@@ -29,50 +29,62 @@ import styles from './style.less';
 function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalParam }) {
   const {
     assetInfo,
-    assetInfo: { assetName = '', assetType = '', deptNum = '' },
+    assetInfo: { assetName = '' },
   } = equipmentData;
 
   const TIME_FORMAT = 'YYYY.MM.DD HH:mm:ss';
-  const prefix = 'sideWorkFollow',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT];
   const state = useReactive({
     selectCode: 'fault',
+  });
+  const staticData = useStaticState({
+    prefix: 'sideWorkFollow',
+    mqttList: [],
   });
 
   const [mapObj, setMapObj] = useState(new window.Map());
 
   const setMqtt = (mqttData) => {
     _.forEach(mqttData, (minfo) => {
-      if (checkDeptList.includes(minfo?.deptNum)) {
-        //先判断是否在当前这个场站
-        _.forEach(minfo?.dataList, (val) => {
-          const { workType = '', assetNum = '' } = val;
-          if (assetNum === assetInfo?.assetNum) {
-            //在判断是否在当前这个设备
-            const newEquipmentArr = mapObj.get(workType)?.dataList || []; //获取当前这个设备的所有故障信息
-            if (val?.confirmed === '1') {
-              //在判断这条故障消除还是未消除
-              newEquipmentArr.splice(
-                newEquipmentArr.findIndex((_val) => _val.id === val.id),
-                1,
-              );
-            } else {
-              newEquipmentArr.push(val);
-            }
-            const sortArr = _.cloneDeep(newEquipmentArr).sort((x, y) => {
-              return y.createTime - x.createTime;
-            });
-            mapObj.set(workType, { ...mapObj.get(workType), dataList: sortArr });
-            setMapObj(new window.Map([...mapObj]));
+      const { workType = '', assetNum = '', deptNum = '', eliminateStatus = '', id = '' } = minfo;
+      if (workType === 'limitRun') return;
+      if (checkDeptList.includes(deptNum)) {
+        if (assetNum === assetInfo?.assetNum) {
+          //在判断是否在当前这个设备
+          const newEquipmentArr = mapObj.get(workType)?.dataList || []; //获取当前这个设备的所有故障信息
+          if (eliminateStatus === 'eliminate') {
+            //在判断这条故障消除还是未消除
+            newEquipmentArr.splice(
+              newEquipmentArr.findIndex((_val) => _val.id === id),
+              1,
+            );
+          } else {
+            newEquipmentArr.push(minfo);
           }
-        });
+          const sortArr = _.cloneDeep(newEquipmentArr).sort((x, y) => {
+            return y.createTime - x.createTime;
+          });
+          mapObj.set(workType, { ...mapObj.get(workType), dataList: sortArr });
+          setMapObj(new window.Map([...mapObj]));
+        }
       }
     });
   };
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/alertMessage',
+        deptNum: c,
+        key: `${c}sideWorkFollowAlertMessage`,
+      });
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
@@ -82,39 +94,24 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
     });
     setMapObj(new window.Map([...mapObj]));
     return () => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`);
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
+      mqttCentre.unsubscribeReconnect(
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_HEADER_ALERT.key}Reconnect`,
+      );
     };
   }, []);
 
-  //接口获取父级设备
-  const getParentLevel = (assetNum, systemType) =>
-    getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, { assetNum, systemType, viewId: 1 });
-
-  const historyShow = async (eventState = '1') => {
+  const historyShow = async (eventState = 'notEliminated') => {
     //历史消息点击,已确认
-    const response = await getParentLevel(assetInfo.assetNum, assetType);
-    const firstParent =
-      (response.parentMessage?.length && response.parentMessage[0].assetName) || ''; //第一个父级
-
-    const crumbsArr = response.parentMessage?.length
-      ? _.map(response.parentMessage, (item) => ({
-          name: item.assetName,
-          id: item.assetNum,
-          data: item,
-        }))
-      : [];
-
-    const _nowDept = _.find(deptList, (item) => item.deptNum === deptNum);
+    const _nowDept = _.find(deptList, (item) => item.deptNum === equipmentData?.deptNum);
     hocModal.show(
       {
-        title: `${_nowDept.deptName || ''}#${firstParent || assetName || ''}`,
+        title: `${_nowDept?.deptName || ''}#${assetName || ''}`,
         closeIcon: ImageRes.close,
         type: WIDGET_ENUM.WIDGET_WORK_FOLLOW, //tabs选中项是故障告警
-        paramData: { eventState, eventType: state.selectCode }, //
-        firstEquipment: crumbsArr?.length > 1 ? crumbsArr[0]?.data : assetInfo,
-        crumbsArr:
-          crumbsArr?.length > 2 ? crumbsArr.slice(1) : crumbsArr.slice(crumbsArr.length - 1) || [],
+        paramData: { eliminateStatus: eventState, energyStoragWorkType: state.selectCode }, //
+        firstEquipment: assetInfo,
+        crumbsArr: [],
       },
       EquipmentSecondLevel,
     );
@@ -142,18 +139,26 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const childRender = () => {
     const { selectCode } = state;
     let arr = mapObj.get(selectCode)?.dataList || [];
-    arr = arr.filter((item) => item.confirmed === '0');
 
     return arr?.length ? (
       arr.map((val, index) => {
-        const { createTime = '', description = '', alertType = '' } = val;
+        const { createTime = '', description = '', eliminateStatus = '' } = val;
+        const tempTime = moment.duration(moment().diff(moment(createTime)));
+        const tempDays = tempTime.days(),
+          tempHours = tempTime.hours(),
+          tempMinutes = tempTime.minutes(),
+          tempStr = `${tempDays ? tempDays : ''}${tempDays ? '天' : ''}${
+            tempHours ? tempHours : ''
+          }${tempHours ? '小时' : ''}${tempMinutes ? tempMinutes : ''}${tempMinutes ? '分' : ''}`;
         return (
-          <div className={styles.cenItem} key={index} onClick={() => historyShow('0')}>
+          <div
+            className={styles.cenItem}
+            key={index}
+            onClick={() => historyShow(eliminateStatus ?? '')}
+          >
             <div className={styles.lastItem}>
               <div>{description}</div>
-              <div className={styles[GRADE_ENUM[alertType].style]}>
-                {GRADE_ENUM[alertType].text}
-              </div>
+              <div style={{ fontSize: '12px' }}>用时:{tempStr}</div>
             </div>
             <div className={styles.lastItem}>
               {isTRDate(Number(createTime)) ? moment(Number(createTime)).format(TIME_FORMAT) : '-'}
@@ -172,7 +177,10 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
   const tabsChange = (val) => {
     //选项卡tabs切换
     state.selectCode = val?.code || '';
-    setModalParam({ eventState: SECONDARY_HEAD_STATE.zero, eventType: val?.code || '' }); //给二级工作跟踪传选中的事件类型和故障类型
+    setModalParam({
+      eliminateStatus: SECONDARY_HEAD_STATE.notEliminated,
+      energyStoragWorkType: val?.code || '',
+    }); //给二级工作跟踪传选中的事件类型和故障类型
   };
 
   return (
@@ -181,15 +189,13 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       <div className={styles.cenTop}>
         {data &&
           data.map((val, index) => {
-            let num =
-              mapObj.get(val?.code)?.dataList.filter((item) => item.confirmed === '0')?.length || 0;
             return (
               <div
                 className={state.selectCode == val.code ? styles.checkBlue : null}
                 key={index}
                 onClick={() => tabsChange(val)}
               >
-                {val.name}({num})
+                {val.name}({val?.num || 0})
               </div>
             );
           })}
@@ -197,7 +203,7 @@ function WorkFollow({ data, equipmentData, checkDeptList, deptList, setModalPara
       {/* 故障列表 */}
       <div className={styles.scrollBottom}>{childRender()}</div>
       <p className={styles.history}>
-        <span onClick={() => historyShow()}>查看历史消息</span>
+        <span onClick={() => historyShow('eliminate')}>查看历史消息</span>
       </p>
     </div>
   );

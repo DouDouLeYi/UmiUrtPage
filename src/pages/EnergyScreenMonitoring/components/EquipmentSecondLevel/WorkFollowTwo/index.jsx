@@ -1,12 +1,19 @@
+/*
+ * @Description: 二级页面 - 故障告警提醒
+ * @Autor: zhangzhihao
+ * @Date: 2022-03-29 13:33:15
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-15 17:49:01
+ */
 import React, { useEffect, memo, useRef, useState, Fragment } from 'react';
 import { Spin, Table } from 'antd';
 import { WIDGET_ENUM } from '@/pages/EnergyScreenMonitoring/Side/helper';
 import { useReactive } from 'ahooks';
 import SelectList from '@/components/SelectList';
 import { onOptionDataList } from '@/components/SelectList/helper';
-import { getWorkFlow } from '@/services/monitoring';
+import { getWorkFlow, getAssetWorkTracking } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
-import { URL_REQUEST_ENUM } from '@/pages/helper';
+import { WEIGHT_ENUM } from '@/pages/helper';
 import JKEmpty from '@/components/JKEmpty';
 import { ImageRes } from '@/assets/img/control/index';
 import PropTypes from 'prop-types';
@@ -22,13 +29,14 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     pageSize: 10,
     current: 1,
     selectData: Object.values(paramData)?.length
-      ? paramData
-      : { eventState: '0', eventType: 'fault' }, //下拉框选中的类型
+      ? { ...paramData }
+      : { eliminateStatus: 'notEliminated', energyStoragWorkType: 'all' }, //下拉框选中的类型
     dataSource: [], //表格数据
     total: 0,
   });
 
-  const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
+  // const [displaySelectList] = useState(['EventType', 'SecondaryHeadState', 'time']);
+  const [displaySelectList] = useState(['energyStoragWorkType', 'eliminateStatus', 'time']);
   const [headerDataObj, setHeaderDataObj] = useState({});
   const [headerList, setHeaderList] = useState([]);
 
@@ -36,63 +44,102 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     beginTime = '',
     endTime = '',
     deptNum = '',
-    eventState = 0,
-    eventType = 'fault',
+    eliminateStatus = 'notEliminated',
+    energyStoragWorkType = 'all',
+    thirdClass = 'all',
   }) => {
     state.loading = true;
     state.codeArr = [];
-    const { assetNum, assetType } = equipmentData; //获取设备编码和设备类型
-    const response = await getWorkFlow(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-      assetNum,
-      assetType,
-      beginTime,
+    const { assetNum } = equipmentData; //获取设备编码和设备类型
+    const res = await getAssetWorkTracking({
+      menuCode: 'EnergyStorageMonitor',
+      modularCode: 'CommonJobTrackingTwo',
       current: state.current,
+      size: state.pageSize,
+      beginTime,
       deptNum,
       endTime,
-      eventState,
-      eventType,
-      size: state.pageSize,
+      assetNum,
+      assetType: thirdClass,
+      eventState: eliminateStatus, //消除eliminate，未消除notEliminated
+      eventType: energyStoragWorkType,
     });
-
-    if (response && response.statusCode === HttpCode.SUCCESS) {
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const headers = res?.headers ?? [];
       const { array, dataObj } = onOptionDataList(
-        response?.headers,
+        headers,
         displaySelectList,
         state.isUnit,
-        false,
+        'SORT_LIST_DATA',
       );
-      state.dataSource = [...response?.data] || [];
-      setHeaderList([...array]);
+      state.dataSource = [...res?.data] || [];
+      setHeaderList([...array]); // 筛选头部数据
       setHeaderDataObj({ ...dataObj });
     } else {
-      state.errorMsg = response?.message || '';
+      state.errorMsg = res?.message || '';
     }
     state.loading = false;
+    // const response = await getWorkFlow(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+    //   assetNum,
+    //   assetType,
+    //   beginTime,
+    //   current: state.current,
+    //   deptNum,
+    //   endTime,
+    //   eventState,
+    //   eventType,
+    //   size: state.pageSize,
+    // });
+
+    // if (response && response.statusCode === HttpCode.SUCCESS) {
+    //   const { array, dataObj } = onOptionDataList(
+    //     response?.headers,
+    //     displaySelectList,
+    //     state.isUnit,
+    //     false,
+    //   );
+    //   state.dataSource = [...response?.data] || [];
+    //   setHeaderList([...array]);
+    //   setHeaderDataObj({ ...dataObj });
+    // } else {
+    //   state.errorMsg = response?.message || '';
+    // }
   };
 
   useEffect(() => {
-    const { eventState = '0', eventType = 'fault' } = state.selectData;
+    const {
+      energyStoragWorkType = 'all',
+      eliminateStatus = 'notEliminated',
+      thirdClass = 'all',
+    } = state.selectData;
     if (tabType === WIDGET_ENUM.WIDGET_WORK_FOLLOW) {
       request({
         beginTime: '',
         endTime: '',
         deptNum: '',
-        eventState,
-        eventType,
+        energyStoragWorkType,
+        eliminateStatus,
+        thirdClass,
       });
     }
   }, [equipmentData, tabType]);
 
   const changeUpdata = (event = {}) => {
-    const { beginTime = '', endTime = '', eventState = '0', eventType = 'fault' } = event;
-
+    const {
+      beginTime = '',
+      endTime = '',
+      energyStoragWorkType = 'all',
+      thirdClass = 'all',
+      eliminateStatus = 'notEliminated',
+    } = event;
     state.selectData = event;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      eventState,
-      eventType,
+      energyStoragWorkType,
+      thirdClass,
+      eliminateStatus,
     });
   };
 
@@ -106,15 +153,17 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
     const {
       beginTime = '',
       endTime = '',
-      eventState = '0',
-      eventType = 'fault',
+      energyStoragWorkType = 'all',
+      eliminateStatus = 'notEliminated',
+      thirdClass = 'all',
     } = state.selectData;
     request({
       beginTime,
       endTime,
       deptNum: '',
-      eventState,
-      eventType,
+      eliminateStatus,
+      thirdClass,
+      energyStoragWorkType,
     });
   };
 
@@ -159,7 +208,9 @@ function WorkFollowTwo({ equipmentData, tabType, paramData = {} }) {
                   },
                 }}
                 rowClassName={(record) =>
-                  `${styles[record?.alertType?.code] || styles.SLIGHT} ${styles.table_row}`
+                  `${styles[WEIGHT_ENUM[record?.alertType]?.code] || styles.SLIGHT} ${
+                    styles.table_row
+                  }`
                 }
                 scroll={{ x: 'max-content' }}
               />

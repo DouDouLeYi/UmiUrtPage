@@ -8,42 +8,54 @@ import JKRowList from '@/components/JKRowList';
 import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
+import { useStaticState } from '#/utils/trHooks';
 
 function OperatingIndex({ data, checkDeptList }) {
   const state = useReactive({
     codeArr: [],
     dataList: [],
   });
-
+  const staticData = useStaticState({
+    prefix: 'OperationalIndicatorsCode',
+    mqttList: [],
+  });
   const [mapObj, setMapObj] = useState(new window.Map()); //以设备值code为key值，存储所有设备值总和
   const [originalObj] = useMap(); //存储 初始化 的运行指标
-  const prefix = 'sideOperatingIndex',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_OPERATIONAL];
 
   const setMqtt = (mqttData) => {
-    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
+    _.forEach(mqttData, (_item) => {
+      const { deptNum = '', label = '' } = _item;
       if (checkDeptList.includes(deptNum)) {
         //先判断是否在当前场站
         const oldObj = originalObj.get(deptNum); //获取mqtt推送的这个场站之前的数据
-        _.forEach(dataList, (_item) => {
-          const _code = _item?.code; //改变的code
-          let allCode = mapObj.get(_code)?.val * 1; //获取这个code总值
-          const oldValue = oldObj[_code]?.val; //推过来这个code的旧值
-          const newValue = _item?.value; //推过来这个code的新值
-          originalObj.set(deptNum, {
-            ...oldObj,
-            [_code]: { ...originalObj.get(deptNum)[_code], val: newValue },
-          }); //更新 初始化 的运行指标
-          allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
-          mapObj.set(_code, { ...mapObj.get(_code), val: String(allCode) });
-        });
+        let allCode = mapObj.get(label)?.val * 1; //获取这个code总值
+        const oldValue = oldObj?.[label]?.val || 0, //推过来这个code的旧值
+          newValue = _item?.value; //推过来这个code的新值
+        originalObj.set(deptNum, {
+          ...oldObj,
+          [label]: { ...(originalObj.get(deptNum)?.[label] || {}), val: newValue },
+        }); //更新 初始化 的运行指标
+        allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
+        mapObj.set(label, { ...mapObj.get(label), val: String(allCode) });
       }
     });
     setMapObj(new window.Map([...mapObj]));
   };
 
   const monitorMqtt = () => {
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/assetMessage',
+        deptNum: c,
+        key: `${c}operaDeptMessage`,
+      });
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
@@ -72,8 +84,10 @@ function OperatingIndex({ data, checkDeptList }) {
 
     monitorMqtt();
     return () => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_OPERATIONAL.key}Reconnect`);
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
+      mqttCentre.unsubscribeReconnect(
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_OPERATIONAL.key}Reconnect`,
+      );
     };
   }, []);
 

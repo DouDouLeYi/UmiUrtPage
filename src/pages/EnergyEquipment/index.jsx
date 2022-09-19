@@ -3,10 +3,13 @@ import useRem from './useRem';
 import style from './index.less';
 import VisualMap from '#/components/VisualMap';
 import { useSetState, useInterval } from 'ahooks';
+import { useStaticState } from '#/utils/trHooks';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { isFullscreen, toggleFull } from '#/utils/useFullscreen';
-import { getData } from './service';
+import { energyStorageRequest } from './service';
+import { queryDeptDataPower } from '@/services/user';
 import { useResize } from '#/utils/trHooks';
+import { OnHistory } from '#/utils/interactive';
 
 import { PlusOutlined, MinusOutlined } from '#/utils/antdIcons';
 import {
@@ -27,6 +30,9 @@ import {
 import ReactEcharts from 'echarts-for-react';
 import Decoration2 from '@jiaminghi/data-view-react/es/decoration2';
 import ScrollTable from './ScrollTable';
+import { getDvaApp } from 'umi';
+import { HttpCode } from '#/utils/contacts';
+import { powersDataType } from '#/utils/userHelper';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 
 const LeftTitle = ({ title, other }) => {
@@ -45,6 +51,9 @@ const LeftTitle = ({ title, other }) => {
 export default function EnergyEquipment(props) {
   useRem(1920);
   const VisualMapRef = useRef(null);
+  const staticState = useStaticState({
+    deptList: [],
+  });
   const [state, setState] = useSetState({
     isFullScreen: false,
     subComponents: {
@@ -88,33 +97,58 @@ export default function EnergyEquipment(props) {
   };
 
   const pushAllAsset = (data = {}) => {
+    OnHistory({
+      path: '/EnergyStorageMonitor',
+      params: {
+        qid: data?.deptNum || '',
+      },
+      openType: 1,
+    });
     props.handleOptionPageType &&
       props.handleOptionPageType({ type: 'MatrixView', deptNum: data?.deptNum || '' });
   };
-
+  const onFetchPower = async () => {
+    if (staticState.deptList.length > 0) {
+      onInit();
+    } else {
+      let res = await queryDeptDataPower(
+        getDvaApp()?._store?.getState()?.global?.configure?.menuCode,
+      );
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        staticState.deptList = res?.commonDeptConfigBody ?? [];
+        onInit();
+      }
+    }
+  };
   const onInit = () => {
     let _subComponents = { ...(state.subComponents || {}) };
+    const deptList = staticState.deptList.map((n) => n.deptNum);
     Object.values(REQUEST_ENUM).forEach(async (_r) => {
-      let res = await getData({ 'route-path': _r?.code });
-      if (_r?.name === REQUEST_ENUM.stationInformation.name) {
-        _subComponents.markersAttribute = {
-          name: 'markersAttribute',
-          data: res?.data?.stations || [],
-          render: _renderMarkerContent,
-          maskInfoRender: _renderMarkerInfo,
-          pushAllAsset: pushAllAsset,
-        };
-        VisualMapRef?.current?.upDataMarkers(_subComponents?.markersAttribute || {});
-      }
-      setState({
-        [_r?.name]: res,
-        subComponents: _subComponents,
+      let res = await energyStorageRequest(_r.url, {
+        code: _r.code,
+        deptInfoList: deptList,
       });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        if (_r?.name === REQUEST_ENUM.stationInformation.name) {
+          _subComponents.markersAttribute = {
+            name: 'markersAttribute',
+            data: res?.data?.stations || [],
+            render: _renderMarkerContent,
+            maskInfoRender: _renderMarkerInfo,
+            pushAllAsset: pushAllAsset,
+          };
+          VisualMapRef?.current?.upDataMarkers(_subComponents?.markersAttribute || {});
+        }
+        setState({
+          [_r?.name]: res,
+          subComponents: _.cloneDeep(_subComponents),
+        });
+      }
     });
   };
   useInterval(() => {
-    onInit();
-  }, 15000);
+    onFetchPower();
+  }, 20000);
 
   useEffect(() => {
     const mapRef = VisualMapRef.current?.getVisualMapRef();
@@ -125,7 +159,7 @@ export default function EnergyEquipment(props) {
   }, [state.subComponents]);
 
   useEffect(() => {
-    onInit();
+    onFetchPower();
     setFullscreen();
     FS_CHANGE.forEach((item) => {
       window.addEventListener(item, setFullscreen);
@@ -143,7 +177,7 @@ export default function EnergyEquipment(props) {
         <div className={style.cbr_top}>
           {Object.keys(ELECTRIC_QUANTITY_ENUM).map((_t) => {
             const slide = ELECTRIC_QUANTITY_ENUM[_t] || {};
-            const slideD = state.chargeDischargeCapacity?.data[_t] || null;
+            const slideD = state.chargeDischargeCapacity?.[_t] ?? null;
             return (
               <div key={_t} className={style.cbr_top_slide}>
                 <img src={slide?.src || ''} className={style.cts_img} />
@@ -195,9 +229,6 @@ export default function EnergyEquipment(props) {
                 </p>
               );
             })}
-            <p className={style.can_btn} onClick={() => pushAllAsset()}>
-              点击进入全部项目
-            </p>
           </div>
         </div>
       </div>
@@ -270,7 +301,7 @@ export default function EnergyEquipment(props) {
           <LeftTitle title={'近12个月充放电量'} other={'12 Months electric quantity'} />
           <div style={{ height: '25%' }}>
             <ReactEcharts
-              option={getOption(state?.chargeDischargeCapacity?.data || {})}
+              option={getOption(state?.chargeDischargeCapacity || {})}
               style={{ height: '100%', marginTop: 10 }}
             />
           </div>

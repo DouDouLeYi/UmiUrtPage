@@ -188,6 +188,8 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_COMLOSS: 'comloss', // 通讯中断
   ENUM_STANDBY: 'standby', // 待机
   ENUM_FAULT: 'fault', // 故障
+  ENUM_INFORM: 'inform', // 告知
+  ENUM_REMIND: 'remind', // 运行提醒
   ENUM_LIMITPOWER: 'limitPower', // 限功率
   ENUM_DISPERSIONRATENORMAL: 'dispersionRateNormal', // 离散率正常
   ENUM_ZEROCURRENT: 'zeroCurrent', // 零电流
@@ -196,9 +198,9 @@ export const EQUIPMENT_STATUS_ENUM = {
   ENUM_DISPERSIONRATEBAD: 'dispersionRateBad', // 离散率差
   ENUM_NORMAL: 'normal', // 正常
   ENUM_DATAEXCEPTION: 'dataException', // 数据异常
-  ENUM_CHARGE: '1', // 充电
-  ENUM_DISCHARGE: '2', // 放电
-  ENUM_KAILU: '3', // 放电
+  ENUM_CHARGE: '充电', // 充电
+  ENUM_DISCHARGE: '放电', // 放电
+  ENUM_KAILU: '非充非放', // 放电
   ENUM_UNNORMAL: 'unnormal', // 放电
   ENUM_FAN_STATUS_RUN: 'run',
   ENUM_FAN_STATUS_PLAN_SHUT_DOWN: 'planShutdown',
@@ -226,6 +228,26 @@ export const EQUIPMENT_STATUS_INFO = {
     modalOpacity: 80,
     url: '',
     type: EQUIPMENT_STATUS_ENUM.ENUM_SHUTDOWN,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_INFORM]: {
+    name: '告知',
+    color: '#18A0FB',
+    bgColor: '#18A0FB',
+    statusColor: '#18A0FB',
+    modalOpacity: 80,
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_INFORM,
+  },
+  [EQUIPMENT_STATUS_ENUM.ENUM_REMIND]: {
+    name: '运维提醒',
+    color: '#FF9C64',
+    bgColor: '#FF9C64',
+    statusColor: '#FF9C64',
+    modalOpacity: 80,
+    opacity: 20,
+    url: '',
+    type: EQUIPMENT_STATUS_ENUM.ENUM_INFORM,
   },
   [EQUIPMENT_STATUS_ENUM.ENUM_ALERT]: {
     name: '告警',
@@ -561,44 +583,43 @@ export const getOption = (
     },
     _xXaix = [];
 
-  if (nodeList?.length) {
+  if (data?.length) {
     _yXaix = {};
-    nodeList.forEach((val) => {
-      if (!_yXaix[val?.unit]) {
-        _yXaix[val?.unit] = {
-          type: 'value',
-          boundaryGap: false,
-          name: val?.unit || '',
-          nameTextStyle: {
-            fontSize: '12',
+    data.forEach((val) => {
+      const slide = nodeList?.filter((n) => n?.name === val?.name)[0] || {};
+      _yXaix[slide?.unit] = {
+        type: 'value',
+        boundaryGap: false,
+        name: slide?.unit || '',
+        nameTextStyle: {
+          fontSize: '12',
+          color: '#9DA0A6',
+          align: 'right',
+          padding: [0, 0, -3, 7],
+        },
+        nameLocation: 'end',
+        // 去掉y轴刻度值
+        splitLine: {
+          show: showTick,
+          lineStyle: {
+            // 使用深浅的间隔色
+            color: ['#3B414D'],
+          },
+        },
+        // 去掉 y轴数字
+        axisLine: {
+          show: showY,
+          lineStyle: {
+            color: '#3B414D',
+          },
+        },
+        axisLabel: {
+          show: showTick,
+          textStyle: {
             color: '#9DA0A6',
-            align: 'right',
-            padding: [0, 0, -3, 7],
           },
-          nameLocation: 'end',
-          // 去掉y轴刻度值
-          splitLine: {
-            show: showTick,
-            lineStyle: {
-              // 使用深浅的间隔色
-              color: ['#3B414D'],
-            },
-          },
-          // 去掉 y轴数字
-          axisLine: {
-            show: showY,
-            lineStyle: {
-              color: '#3B414D',
-            },
-          },
-          axisLabel: {
-            show: showTick,
-            textStyle: {
-              color: '#9DA0A6',
-            },
-          },
-        };
-      }
+        },
+      };
     });
   }
   let seriesData =

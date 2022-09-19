@@ -1,3 +1,10 @@
+/*
+ * @Description: 二级页面 - 实时数据
+ * @Autor: zhangzhihao
+ * @Date: 2022-08-26 10:47:03
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-09-15 15:58:25
+ */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
 import { Spin } from 'antd';
@@ -6,7 +13,7 @@ import VCellMeasurer from 'react-virtualized/dist/commonjs/CellMeasurer';
 import VCellMeasurerCache from 'react-virtualized/dist/commonjs/CellMeasurer/CellMeasurerCache';
 import VList from 'react-virtualized/dist/commonjs/List';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getRealTimeData } from '@/services/monitoring';
+import { getRealTimeData, getStationINFO, getStationCFD } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import { WIDGET_ENUM } from '@/pages/PhotovoltaicPV/Side/helper';
 import JKEmpty from '@/components/JKEmpty';
@@ -20,6 +27,8 @@ import { getOption, clientMqtt, clearMqtt } from '@/pages/helper';
 import _ from 'lodash';
 import styles from './style.less';
 import * as echarts from 'echarts';
+import { getDvaApp } from 'umi';
+import { DEVICE_MODEL_MODULAR_CODE } from '../helper';
 
 const cache = new VCellMeasurerCache({
     defaultHeight: 50,
@@ -39,6 +48,7 @@ let myChart = null;
  *
  */
 function RealTimeDataTwo({ equipmentData, tabType }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const chartRef = useRef('');
   const [mapObj] = useMap(); //存储数据结构
   const state = useReactive({
@@ -73,7 +83,6 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
     } = state;
     const _deptNum = selectEquipment?.deptNum;
     let _titleMapObj = { ...(state.titleMapObj || {}) };
-
     if (key === `${prefix}${MQTT_ENUM.ENUM_MAIN_ASSETPOWERCURVE.key}`) {
       //mqtt推来的曲线
       _.forEach(mqttData, (mqttVal = {}) => {
@@ -86,7 +95,8 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
           });
         }
       });
-      setEcharts([...(Object.values(titleMapObj) || [])]);
+      // setEcharts([...(Object.values(titleMapObj) || [])]);
+      setEcharts([...(state.list ?? [])]);
     } else {
       _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
         if (deptNum === _deptNum) {
@@ -131,38 +141,108 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
 
   const request = async () => {
     let _titleMapObj = { ...(state.titleMapObj || {}) };
+    let dataList = [];
     state.loading = true;
     state.codeArr = [];
-    const { assetNum, assetType } = state.selectEquipment;
-    const response = await getRealTimeData(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-      assetNum,
-      dataPositionEnum: 'SECONDARY_PAGE',
-      systemType: assetType,
-    });
-    if (response && response.statusCode === HttpCode.SUCCESS) {
-      const { realdata = [], realdataLine } = response;
+    const { assetNum, assetType, homeAssetNum = '', thirdclass } = state.selectEquipment;
+    const [res, res1] = await Promise.all([
+      getStationINFO({
+        modularCode: assetType
+          ? DEVICE_MODEL_MODULAR_CODE?.[thirdclass]?.realData ?? ''
+          : 'secondPageAssetRealTimeData', // 二级页设备实时数据信息
+        assetNumList: [assetNum],
+        deptNumList: [],
+        menuCode,
+      }),
+      getStationCFD({
+        modularCode: assetType
+          ? DEVICE_MODEL_MODULAR_CODE?.[thirdclass]?.lineChart ?? ''
+          : 'assetLoadCurve',
+        deptNumList: [],
+        assetNumList: ['E1321'].includes(thirdclass) ? [homeAssetNum] : [assetNum], // PCS 使用主页面的
+        menuCode,
+      }),
+    ]);
+    if (res?.statusCode === HttpCode.SUCCESS) {
+      const { deptDataList = [] } = res?.dataList?.[0] ?? { deptDataList: [] };
+      const {
+        deptData: { curvelist = [], nowNodeList = [] },
+      } = res1?.dataList?.[0] ?? { deptData: { curvelist: [], nowNodeList: [] } };
       state.titleCodeArr = [];
       state.list = [];
       _titleMapObj = {};
-      _.forEach(realdata, (item) => {
-        mapObj.set(item.code, { ...item });
-        state.codeArr.push(item.code);
+      _.forEach(deptDataList, (item) => {
+        mapObj.set(item.label, {
+          ...item,
+          val: item.value,
+          unit: item.unitName,
+          code: item.label,
+          desc: item.description,
+          objectType: item.dataType,
+        });
+        state.codeArr.push(item.label);
       });
-      _.forEach(realdataLine?.nodeList || [], (item) => {
-        state.titleCodeArr.push(item.key);
-        _titleMapObj[item.key] = { ...(item || {}) };
+      _.forEach(nowNodeList ?? [], (item, index) => {
+        state.titleCodeArr.push(item.label);
+        _titleMapObj[item.label] = {
+          key: item.label,
+          val: item.value,
+          color: item.curveStyle.color,
+          sort: index,
+          unit: item.unitName,
+          name: item.name,
+          dataType: item.label,
+        };
       });
-      state.list = realdataLine?.dataList || [];
+      dataList =
+        curvelist?.map((v, i) => {
+          return {
+            color: v.curveStyle.color,
+            name: v.name,
+            unit: nowNodeList[i].unitName,
+            yAxisIndex: nowNodeList[i].curveStyle.yAxisIndex,
+            list:
+              v?.curveNodeDataList?.map((c) => {
+                return {
+                  time: c.title,
+                  value: c.value,
+                };
+              }) ?? [],
+          };
+        }) ?? [];
+      state.list = [...dataList];
       state.titleMapObj = { ...(_titleMapObj || {}) };
     } else {
-      state.errorMsg = response?.message || '';
+      state.errorMsg = res?.message ?? res1?.message ?? '';
     }
+    // const response = await getRealTimeData(URL_REQUEST_ENUM.ENERGYSTORAGE, {
+    //   assetNum,
+    //   dataPositionEnum: 'SECONDARY_PAGE',
+    //   systemType: assetType,
+    // });
+    // if (response && response.statusCode === HttpCode.SUCCESS) {
+    //   const { realdata = [], realdataLine } = response;
+    //   state.titleCodeArr = [];
+    //   state.list = [];
+    //   _titleMapObj = {};
+    //   _.forEach(realdata, (item) => {
+    //     mapObj.set(item.code, { ...item });
+    //     state.codeArr.push(item.code);
+    //   });
+    //   _.forEach(realdataLine?.nodeList || [], (item) => {
+    //     state.titleCodeArr.push(item.key);
+    //     _titleMapObj[item.key] = { ...(item || {}) };
+    //   });
+    //   state.list = realdataLine?.dataList || [];
+    //   state.titleMapObj = { ...(_titleMapObj || {}) };
+    // } else {
+    //   state.errorMsg = response?.message || '';
+    // }
     state.loading = false;
     if (chartRef?.current) {
       myChart = echarts?.init(chartRef?.current);
     }
-
-    setEcharts(response?.realdataLine?.nodeList || []);
+    setEcharts(dataList ?? []);
   };
 
   useEffect(() => {

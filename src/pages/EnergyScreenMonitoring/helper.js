@@ -42,7 +42,7 @@ export const MQTT_ENUM = {
     mqttType: 'energy',
   }, // 充放电功率标签
   ENUM_MAIN_ASSETPOWERCURVE: {
-    key: 'assetPowerCurve',
+    key: 'assetPowerCurve', // loadCurve
     value: '/chuneng/assetPowerCurve',
     side: 'web',
     mqttType: 'energy',
@@ -58,12 +58,26 @@ export const EQUIPMENT_ENUM = {
   all_in_one_pcs: 'ALL_IN_ONE_PCS', //一体机pcs
 };
 
+export const THIRD_CLASS = {
+  fire: 'E0911', //  消防  E0911
+  RTU: 'E0831', //  RTU  E0831
+  air_conditioner: 'E1322', //空调系统  E1322
+  all_in_one: 'E1311', //一体机  E1311
+  PCS: 'E1321', //PCS   E1321
+  battery_system: 'E1331', //电池系统  E1331
+  all_in_one_battery_1: 'E1341', //一体机电池1   E1341
+};
+
 //电芯设备枚举
 export const BATTERIES_ENUM = {
-  VOLTAGE: { code: 'voltage', text: '电压(v)' },
-  SOC: { code: 'soc', text: 'SOC' },
-  SOH: { code: 'soh', text: 'SOH' },
-  TEMPERATURE: { code: 'temperature', text: '温度' },
+  // VOLTAGE: { code: 'voltage', text: '电压(v)' },
+  // SOC: { code: 'soc', text: 'SOC' },
+  // SOH: { code: 'soh', text: 'SOH' },
+  // TEMPERATURE: { code: 'temperature', text: '温度' },
+  VOLTAGE: { code: 'one_voltage_inform', text: '电压(v)' },
+  SOC: { code: 'one_battary_SOC', text: 'SOC' },
+  SOH: { code: 'one_battary_SOH', text: 'SOH' },
+  TEMPERATURE: { code: 'one_temp_inform', text: '温度' },
 };
 
 //电芯设备状态

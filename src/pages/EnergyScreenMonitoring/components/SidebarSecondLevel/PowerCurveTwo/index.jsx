@@ -19,6 +19,7 @@ import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: iconUrl });
 import * as echarts from 'echarts';
 let myChart = null;
+import { getDvaApp } from 'umi';
 
 const ENUM_TITLE = {
   TOTAL_ACTIVE_POWER: 'total_active_power', //实际功率
@@ -29,10 +30,14 @@ const ENUM_TITLE = {
 function CurveEcharts({ changeEcharts, data, id, activeKey, name = '', isUpdate, nodeList }) {
   const curveRef = useRef('');
   let myCurve = null;
-
+  const dataList = [];
+  nodeList.forEach((item) => {
+    const isEchar = [...(data?.dataList ?? [])].find((v) => v.name === item.name);
+    isEchar && dataList.push(isEchar);
+  });
   const getOptionFun = async () => {
     myCurve = echarts.init(curveRef.current);
-    let option = getSwiperEcharts([...data.dataList], nodeList, -30, 5, -30, true, false, name);
+    let option = getSwiperEcharts(dataList, nodeList, -30, 5, -30, true, false, name);
     myCurve.setOption(option);
   };
   const _onResize = () => {
@@ -76,6 +81,7 @@ CurveEcharts.propTypes = {
 };
 
 function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const chartRef = useRef('');
   const carouselRef = useRef(null);
 
@@ -94,13 +100,17 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
   const [titleMapObj, setTitleMapObj] = useState(new window.Map()); //渲染总场站标题
   const [totalTitle] = useMap(); //总场站存储标题结构
   const [mapObj] = useMap(); //所有场站存储标题结构
+  const [titleMap] = useMap(); //
+  const [copyArr, setCopyArr] = useState([]);
 
   const prefix = 'secondPowerCurve',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_POWERCURVE_LINE, MQTT_ENUM.ENUM_MAIN_POWERCURVE_TITLE];
 
   const setEcharts = (nodeList = []) => {
-    const { selectResult } = state;
-    let resultData = state.lineList.filter((val) => !selectResult.includes(val.name));
+    const { selectResult, lineList } = state;
+    let resultData = lineList.filter((val) => {
+      return !selectResult.includes(val.name);
+    });
     //传入辐照度场站个数，求辐照度平均
     let option = myChart
       ? getOption([...resultData], nodeList, true, 30, 10, 35, false, true, false)
@@ -191,51 +201,52 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
     const response = await getStationSide(URL_REQUEST_ENUM.ENERGYSTORAGE, {
       deptNums: checkDeptList,
       dataPositionEnum: 'SECONDARY_PAGE',
+      menuCode,
     });
     if (response?.statusCode === HttpCode.SUCCESS) {
       const data = [...response?.powerCurve] || [];
       if (data?.length) {
         state.data = [{ dataList: lineList, deptNum: 'all', nodeList: [] }, ...data]; //存储所有场站的功率曲线
       }
-
-      _.forEach(data, (item) => {
-        //初始化存储每个场站标题
-        item.nodeList?.length &&
-          mapObj.set(item.deptNum, {
-            [item.nodeList[0]?.key || '']: item.nodeList[0] || '',
-            [item.nodeList[1].key || '']: item.nodeList[1] || '',
-          });
-      });
-
-      // 循环所有场站, 求标题总和
-      const _titleTotal = _.reduce(
-        data,
-        (arr, { nodeList }, index) => {
-          if (index) {
-            //如果选中的是一个场站的话不执行
-            nodeList?.length &&
-              _.forEach(nodeList, (item, _index) => {
-                arr[_index].val = String(arr[_index]?.val * 1 + item?.val * 1);
-              });
+      //循环所有场站, 求标题总和
+      let _newTitleTotal = {};
+      data?.forEach((d) => {
+        d?.nodeList?.forEach((ds) => {
+          if (_newTitleTotal[ds?.label]) {
+            _newTitleTotal[ds?.label].val = String(
+              Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
+            );
+          } else {
+            _newTitleTotal[ds?.label] = { ...ds };
           }
-          return arr;
-        },
-        _.cloneDeep(data[0]?.nodeList || []),
-      );
-
-      _.forEach(_titleTotal, (item) => {
-        //map 格式存储
-        state.codeArr.push(item.key);
-        titleMapObj.set(item.key, { ...item }); //总场站标题 Map格式存储
-        totalTitle.set(item.key, { ...item });
+        });
+        mapObj.set(d.deptNum, [...(d?.nodeList ?? [])]);
       });
+      const copyArray = [];
+      _.forEach(
+        Object.values(_newTitleTotal)?.sort((a, b) => b?.sort - a?.sort),
+        (item, index) => {
+          copyArray.push(item);
+          state.codeArr.push(item.key);
+          titleMapObj.set(item.key, { ...item });
+          totalTitle.set(item.key, { ...item });
+          if (!!index) {
+            state.selectResult.push(item?.name || '');
+          }
+        },
+      );
+      setCopyArr([...copyArray]);
       setTitleMapObj(new window.Map([...titleMapObj]));
     }
     state.loading = false;
     if (chartRef.current) {
       myChart = echarts.init(chartRef.current);
     }
-    setEcharts(response?.powerCurve[0]?.nodeList || []);
+    const nodeListRef =
+      (response.powerCurve ?? []).find((v) => v?.nodeList?.length === 2)?.nodeList ??
+      response?.powerCurve[0]?.nodeList ??
+      [];
+    setEcharts(nodeListRef);
     monitorMqtt();
   };
 
@@ -254,32 +265,49 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
 
   const legendClick = (val) => {
     //图标点击
-    let arr = [...state.selectResult];
-    if (arr.includes(val.name)) {
-      arr = arr.filter((bal) => bal != val.name);
-    } else {
-      arr.push(val.name);
-    }
+    const arr = [];
+    [...(titleMapObj.values() || [])].forEach((l) => {
+      if (val?.name !== l?.name) {
+        arr.push(l?.name || '');
+      }
+    });
     state.selectResult = arr;
     setEcharts([...(titleMapObj.values() || [])]);
   };
 
   const changeEcharts = (_deptNum) => {
+    state.loading = true;
     //轮播点击
     const _data = _.find(state.data, (item) => item.deptNum === _deptNum);
     state.activeKey = _deptNum;
     state.lineList = _data.dataList; //切换曲线
-    setEcharts([...(titleMapObj.values() || [])]);
-
-    //切换标题
+    titleMap.clear();
+    const codeArray = [],
+      selectResultArray = [];
     if (_deptNum === 'all') {
       setTitleMapObj(new window.Map([...totalTitle]));
+      _.forEach(copyArr, (item, index) => {
+        codeArray.push(item.key);
+        if (!!index) {
+          selectResultArray.push(item.name);
+        }
+      });
     } else {
       _.forEach(mapObj.get(_deptNum), (item) => {
-        titleMapObj.set(item.key, { ...item });
+        titleMap.set(item.key, { ...item });
       });
-      setTitleMapObj(new window.Map([...titleMapObj]));
+      setTitleMapObj(new window.Map([...titleMap]));
+      _.forEach(mapObj.get(_deptNum), (item, index) => {
+        codeArray.push(item.key);
+        if (!!index) {
+          selectResultArray.push(item.name);
+        }
+      });
     }
+    state.codeArr = _.cloneDeep([...codeArray]);
+    state.selectResult = _.cloneDeep([...selectResultArray]);
+    state.loading = false;
+    setEcharts([...(_data.nodeList || [])]);
   };
 
   return (

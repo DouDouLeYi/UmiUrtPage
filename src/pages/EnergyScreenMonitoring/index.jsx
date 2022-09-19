@@ -3,7 +3,6 @@ import styles from './index.less';
 import _ from 'lodash';
 import Side from './Side';
 import message from '#/components/Message';
-import EnergyScreen from '@/pages/EnergyEquipment';
 import Marquee from '@/components/Marquee';
 import AlertModal from '@/components/AlertModal';
 import TControlMainBasePage from '@/base/TControlMainBasePage';
@@ -23,24 +22,23 @@ import {
   clearMqtt,
 } from '@/pages/helper';
 const ALERT_SHOW_ENUM = [
-    {
-      name: 'alertType',
-    },
-    {
-      name: 'deptName',
-      line: true,
-    },
-    {
-      name: 'description',
-      line: true,
-      ellipsis: true,
-    },
-    {
-      name: 'createTime',
-      line: true,
-    },
-  ],
-  prefix = 'screenMain';
+  {
+    name: 'alertType',
+  },
+  {
+    name: 'deptName',
+    line: true,
+  },
+  {
+    name: 'description',
+    line: true,
+    ellipsis: true,
+  },
+  {
+    name: 'createTime',
+    line: true,
+  },
+];
 
 @connect(({ global }) => ({
   menuCode: global?.configure?.menuCode || '',
@@ -49,30 +47,30 @@ class ScreenMonitoring extends TControlMainBasePage {
   viewPagesRef = React.createRef();
   sideRef = React.createRef();
   marqueeRef = React.createRef();
+  prefix = 'screenMain';
+  mqttList = [];
 
   constructor(props) {
     super(props);
     this.state.alertDeptObj = [];
     this.state.alertObj = new window.Map();
     this.state.alertLoading = true;
-    this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MAP_VIEW; //默认是大屏展示
+    this.state.optionPageType = ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW; //默认是大屏展示
+    this.state.alertCount = 0;
   }
 
   componentWillUnmount() {
-    clearMqtt({ list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT], prefix });
+    clearMqtt({ list: this.mqttList, prefix: this.prefix });
   }
 
   handleOptionPageType = ({ type, deptNum = '' }) => {
-    this.setState({ optionPageType: type }, () => {
-      this.enterHome({
-        data: { value: type, deptNum },
-      });
-    });
+    this.setState({ optionPageType: type }, () => {});
   };
 
   componentDidMount() {
     let hisDeptNum = this.props.history?.location?.query?.qid || '';
     if (hisDeptNum) this.handleOptionPageType({ type: 'MatrixView', deptNum: hisDeptNum });
+    this.onInite('all', hisDeptNum);
     mqttCentre.connect();
     this.props.dispatch({
       type: 'PhotovoltaicTV/onChangeData', //dva存入场站类型
@@ -82,7 +80,7 @@ class ScreenMonitoring extends TControlMainBasePage {
     });
   }
 
-  onInite = (deptNum = '') => {
+  onInite = (deptNum = '', qid = '') => {
     this._onInite(
       async () => {
         await this.getAlertList();
@@ -93,7 +91,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         deptOptionTabIndex: 1,
         deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SEARCH,
         type: deptNum !== 'all' ? '' : 'all',
-        deptNum,
+        deptNum: qid || deptNum,
       },
     );
     mqttCentre.subscribeReconnect(
@@ -101,25 +99,29 @@ class ScreenMonitoring extends TControlMainBasePage {
       async () => {
         const { checkDeptList } = this.state;
         let params = {
-          deptNums: checkDeptList || [],
+          confirmed: '0',
+          size: 100,
+          currentPage: 1,
+          deptNumList: checkDeptList || [],
         };
-        let res = await getDeptHeaderAlertData(
-          '/energystorage/alert/list/dept/asset/warning/message',
-          params,
-        );
+        let res = await getDeptHeaderAlertData('/common-monitor/common/alert/listAlerts', params);
         if (res?.statusCode === HttpCode.SUCCESS) {
           let alertObj = new window.Map();
           _.map(Object.keys(res?.data || {}), (_t) => {
             const deptSlide = res?.data[_t] || {};
             _.map(deptSlide?.list || [], (_s) => {
               if (!alertObj.has(_s?.id)) {
-                alertObj.set(_s?.id, { ...(_s || {}) });
+                alertObj.set(_s?.id, {
+                  ...(_s || {}),
+                  description: `${_s?.description ?? ''}${Number(_s?.actived) ? '动作' : '复归'}`,
+                });
               }
             });
           });
           this.setState({
             alertDeptObj: res?.data || {},
             alertObj,
+            alertCount: res?.total || 0,
           });
         }
       },
@@ -127,11 +129,24 @@ class ScreenMonitoring extends TControlMainBasePage {
   };
 
   monitorMqtt = () => {
+    const mqttStaticObj = {
+      key: 'alertMessage',
+      side: 'web',
+      mqttType: 'common',
+    };
+    this.state.checkDeptList?.forEach((c) => {
+      this.mqttList.push({
+        ...mqttStaticObj,
+        value: '/alertMessage',
+        deptNum: c,
+        key: `${c}mainAlertMessage`,
+      });
+    });
     clientMqtt({
-      list: [MQTT_ENUM.ENUM_MAIN_HEADER_ALERT],
+      list: this.mqttList,
       callBack: (res) =>
         this.marqueeRef?.current?.mqttMessage && this.marqueeRef?.current?.mqttMessage(res),
-      prefix,
+      prefix: this.prefix,
     });
   };
 
@@ -139,19 +154,22 @@ class ScreenMonitoring extends TControlMainBasePage {
   getAlertList = async () => {
     const { checkDeptList } = this.state;
     let params = {
-      deptNums: checkDeptList || [],
+      confirmed: '0',
+      size: 10,
+      currentPage: 1,
+      deptNumList: checkDeptList || [],
     };
-    let res = await getDeptHeaderAlertData(
-      '/energystorage/alert/list/dept/asset/warning/message',
-      params,
-    );
+    let res = await getDeptHeaderAlertData('/common-monitor/common/alert/listAlerts', params);
     if (res?.statusCode === HttpCode.SUCCESS) {
       let alertObj = new window.Map();
       _.map(Object.keys(res?.data || {}), (_t) => {
         const deptSlide = res?.data[_t] || {};
         _.map(deptSlide?.list || [], (_s) => {
           if (!alertObj.has(_s?.id)) {
-            alertObj.set(_s?.id, { ...(_s || {}) });
+            alertObj.set(_s?.id, {
+              ...(_s || {}),
+              description: `${_s?.description ?? ''}${Number(_s?.actived) ? '动作' : '复归'}`,
+            });
           }
         });
       });
@@ -159,6 +177,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         alertDeptObj: res?.data || {},
         alertObj,
         alertLoading: false,
+        alertCount: res?.total || 0,
       });
     } else {
       const text = res?.message || '请求数据失败';
@@ -171,12 +190,14 @@ class ScreenMonitoring extends TControlMainBasePage {
 
   // 切换场站视图
   _upDataPage = async (obj = {}) => {
+    clearMqtt({ list: this.mqttList, prefix: this.prefix });
     this.setState(
       {
         alertLoading: true,
       },
-      () => {
-        this.getAlertList();
+      async () => {
+        await this.getAlertList();
+        await this.monitorMqtt();
       },
     );
     this.sideRef?.current?._onInit();
@@ -202,40 +223,6 @@ class ScreenMonitoring extends TControlMainBasePage {
     };
     this.sideRef?.current?._upDataOption(_param);
   };
-
-  enterHome = ({ data }) => {
-    let _deptList = [...(this.state.deptList || [])],
-      _deptNum = data?.deptNum || data?.data?.deptNum,
-      checkDeptList = [...(this.state.checkDeptList || [])],
-      _disPlay = this.state.disPlay;
-    if (_deptNum) {
-      _deptList = _deptList.filter((_d) => _d?.deptNum === _deptNum);
-      _disPlay = '';
-    } else {
-      checkDeptList = [];
-      _.forEach(_deptList || [], (_d) => {
-        if (_d?.deptNum === 'all') return;
-        checkDeptList.push(_d?.deptNum || '');
-      });
-      _disPlay = 'all';
-    }
-    //大屏进入矩阵页面事件
-    this.setState(
-      {
-        deptNum: data?.deptNum || data?.data?.deptNum || 'all',
-        deptList: _deptList,
-        disPlay: _disPlay,
-        checkDeptList,
-        alertLoading: true,
-        spinLoading: true,
-      },
-      () => {
-        if (this.state.optionPageType === ENUM_OPERATE_CODE.OPERATE_MATRIX_VIEW) {
-          this.onInite(data?.deptNum || data?.data?.deptNum || 'all');
-        }
-      },
-    );
-  };
   render() {
     let {
       errorMsg,
@@ -250,11 +237,10 @@ class ScreenMonitoring extends TControlMainBasePage {
       isChoice,
       checkDeptList,
       deptNum,
+      alertCount,
+      disPlay,
     } = this.state;
     //判断展示大屏
-    if (optionPageType === ENUM_OPERATE_CODE.OPERATE_MAP_VIEW) {
-      return <EnergyScreen handleOptionPageType={this.handleOptionPageType} />;
-    }
     if (spinLoading) {
       return this._onLoadingRender(false, true);
     }
@@ -270,7 +256,7 @@ class ScreenMonitoring extends TControlMainBasePage {
         <div className={styles.mc_l}>
           {optionPageInfo?.deptViewType ? (
             <div className={styles.mc_l_header}>
-              <div className={styles.mlh_switch}>{this.renderContent()}</div>
+              <div className={styles.mlh_switch}>{this.renderContent(1)}</div>
               <div className={styles.mc_l_marquee}>
                 {!alertLoading ? (
                   <Marquee
@@ -279,11 +265,12 @@ class ScreenMonitoring extends TControlMainBasePage {
                     modal={AlertModal}
                     dataEnum={ALERT_SHOW_ENUM}
                     ref={this.marqueeRef}
+                    alertCount={alertCount}
                     requestObj={{
-                      type: '/energystorage/alert/system/alert/type',
-                      info: '/energystorage/alert/info',
-                      edit: '/energystorage/alert/batch/edit',
-                      export: '/energystorage/alert/export',
+                      type: '/common-monitor/common/alert/system/alert/type',
+                      info: '/common-monitor/common/alert/listAlerts',
+                      edit: '/common-monitor/common/alert/batch/edit',
+                      export: '/common-monitor/common/alert/export',
                     }}
                     buttonPermissions={{
                       success: 'EnergyStorageDeviceMonitoringAlertConfirmed',
@@ -308,13 +295,19 @@ class ScreenMonitoring extends TControlMainBasePage {
               optionPageInfo={optionPageInfo}
               deptOptionTabs={deptOptionTabs}
               isChoice={isChoice}
+              menuCode={this.props.menuCode}
               setOptionChoice={this.setOptionChoice.bind(this)}
               equipmentData={_.throttle(this.equipmentData.bind(this), 800)}
             />
           ) : null}
         </div>
         {optionPageInfo?.deptViewType && checkDeptList?.length ? (
-          <Side ref={this.sideRef} checkDeptList={checkDeptList} />
+          <Side
+            ref={this.sideRef}
+            checkDeptList={checkDeptList}
+            menuCode={this.props.menuCode}
+            initDis={this.state.disPlay}
+          />
         ) : null}
       </div>
     );

@@ -6,7 +6,7 @@ import styles from './style.less';
 
 const CODE_ENUM = {
   ENUM_STATUS: 'status', //状态
-  ENUM_CHARGESTATUS: 'chargestatus', //状态
+  ENUM_CHARGESTATUS: 'battary_run', //状态
   ENUM_CURRENT: 'current', //电流
   ENUM_VOLTAGE: 'voltage', //电压
 };
@@ -25,7 +25,7 @@ const LAMP_SRC = {
 
 export default function JKRowList(props) {
   const { data = {}, style = {}, rowKey = 0 } = props;
-  const { val = '', unit = '', code = '', name = '', desc = '', objectType = '' } = data;
+  const { val = '', unitName = '', code = '', name = '', desc = '', objectType = '' } = data;
   const {
     showBorder = false,
     rowHeight = 16,
@@ -44,7 +44,7 @@ export default function JKRowList(props) {
     color: `${rightColor}`,
   };
   // const isShow = [CODE_ENUM.ENUM_CURRENT, CODE_ENUM.ENUM_VOLTAGE].includes(code); //如果是电流或者电压,显示进度条
-  const isStatus = code === CODE_ENUM.ENUM_STATUS || code === CODE_ENUM.ENUM_CHARGESTATUS; //判断字段是否是状态
+  const isStatus = code === CODE_ENUM.ENUM_STATUS; //判断字段是否是状态
 
   const isEmpty = (v) => {
     return v === '' || v == null ? '--' : v;
@@ -85,7 +85,7 @@ export default function JKRowList(props) {
         }}
       >
         <p>{isEmpty(name)}</p>
-        {unit ? <font>({unit})</font> : null}
+        {unitName ? <font>({unitName})</font> : null}
       </div>
       <div
         className={styles.ItemRowWrap_right}
@@ -100,7 +100,7 @@ export default function JKRowList(props) {
         <div
           style={{
             color:
-              code === 'status' || code === 'chargestatus'
+              code === 'status' || code === 'battary_run'
                 ? EQUIPMENT_STATUS_INFO[val]?.statusColor
                 : '#6CF9F9',
           }}

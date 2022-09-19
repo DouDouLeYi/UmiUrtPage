@@ -13,28 +13,33 @@ const Marquee = forwardRef((props = {}, ref) => {
   const [state, setState] = useSetState({
     showIndex: 0,
     data: props?.data?.size ? props?.data : new window.Map(),
+    alertCount: props?.alertCount || 0,
   });
 
   // mqtt更新
   const mqttMessage = (res = {}) => {
     if (!res?.length) return;
     const { data } = state;
-    let _dataObj = data?.size ? new window.Map([...data]) : new window.Map();
-    _.map(res || [], (_d) => {
-      if (props?.checkDeptList?.includes(_d?.deptNum)) {
-        _.map(_d?.dataList || [], (_l) => {
-          const { confirmed = '', id = '' } = _l,
-            isConfirmed = Number(confirmed);
-          if (data.get(id) && isConfirmed) {
-            _dataObj.delete(id);
-          } else if (!isConfirmed) {
-            _dataObj.set(id, { ..._l });
-          }
-        });
+    let _dataObj = data?.size ? new window.Map([...data]) : new window.Map(),
+      _alertCount = state.alertCount;
+    _.map(res || [], (_l) => {
+      const { confirmed, id = '', deptNum = '', workType = '' } = _l;
+      if (workType === 'limitRun') return;
+      const isConfirmed = Number(confirmed);
+      if (props?.checkDeptList?.includes(deptNum)) {
+        if (data.get(id) && isConfirmed) {
+          _dataObj.delete(id);
+          _alertCount -= 1;
+        } else if (!isConfirmed) {
+          _dataObj.set(id, { ..._l });
+          _alertCount += 1;
+        }
       }
     });
+
     setState({
       data: _dataObj.size ? new window.Map([..._dataObj]) : new window.Map(),
+      alertCount: _alertCount,
     });
   };
 
@@ -157,7 +162,7 @@ const Marquee = forwardRef((props = {}, ref) => {
   };
 
   const renderAlertInner = () => {
-    const { data, showIndex } = state;
+    const { data, showIndex, alertCount } = state;
     let aniDom = null;
     if (data?.size) {
       aniDom = renderQueueAnim([...data?.values()][showIndex]);
@@ -165,7 +170,7 @@ const Marquee = forwardRef((props = {}, ref) => {
 
     return (
       <div className={styles.marquee_alert}>
-        <div className={styles.marquee_alert_num}>告警 {data?.size || 0}</div>
+        <div className={styles.marquee_alert_num}>告警 {alertCount || 0}</div>
         {data?.size ? renderLiseSlide(aniDom) : null}
       </div>
     );

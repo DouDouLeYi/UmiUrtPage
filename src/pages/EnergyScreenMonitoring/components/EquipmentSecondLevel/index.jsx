@@ -7,7 +7,7 @@ import WorkFollowTwo from './WorkFollowTwo';
 import PropertyMessageTwo from './PropertyMessageTwo';
 import { HttpCode } from '#/utils/contacts';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
-import { getChildAsset } from '@/services/monitoring';
+import { getChildAsset, getFanImgAndAssetPart, getDeviceList } from '@/services/monitoring';
 import { getChildBatAsset, getChildAllOneAsset } from '@/services/energyStorageDeviceMonitoring';
 import { EQUIPMENT_STATUS_INFO, EQUIPMENT_STATUS_ENUM } from '@/pages/helper';
 import { connect } from 'dva';
@@ -22,12 +22,14 @@ import {
   BATTERIES_ENUM,
   BATTERIES_STATUS_ENUM,
   BREAKER_STATUS_ENUM,
+  THIRD_CLASS,
 } from '@/pages/EnergyScreenMonitoring/helper';
 import { createFromIconfontCN } from '#/utils/antdIcons';
 import { energyIconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
 import styles from './style.less';
 const MyIcon = createFromIconfontCN({ scriptUrl: energyIconUrl });
 const { TabPane } = Tabs;
+import { getDvaApp } from 'umi';
 
 //子设备列表单个组件
 function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
@@ -57,14 +59,16 @@ function ListAloneCom({ assetInfo, listInfo, equipmentClick, selectIndex }) {
           <span
             style={{
               color: EQUIPMENT_STATUS_INFO[assetInfo[listInfo[0]?.key]?.chargestatus]?.color,
+              // color: '#30D485',
             }}
           >
-            {assetInfo[listInfo[0].key]?.chargeStatusDesc || ''}
+            {assetInfo[listInfo[0].key]?.battary_run || ''}
+            {/* {'运行'} */}
           </span>
         </div>
       </div>
       <div className={styles.alone_wrap_botm}>
-        {listInfo.slice(1).map((item, index) => {
+        {listInfo?.slice(1)?.map((item, index) => {
           return (
             <div key={index}>
               <p>
@@ -93,14 +97,14 @@ function BatteriesCom({ type, data, batteryType }) {
       <Tooltip placement="top" title={data?.assetName || ''}>
         {type === '数值' ? (
           <div
-            style={{ backgroundColor: BATTERIES_STATUS_ENUM[data.status].color }}
+            style={{ backgroundColor: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null }}
             className={styles.numCom}
           />
         ) : (
           <div
             style={{
-              color: BATTERIES_STATUS_ENUM[data.status].color,
-              borderColor: BATTERIES_STATUS_ENUM[data.status].color,
+              color: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null,
+              borderColor: BATTERIES_STATUS_ENUM?.[data?.status]?.color ?? null,
             }}
             className={styles.viewCom}
           >
@@ -134,6 +138,7 @@ function EquipmentSecondLevel({
   crumbsArr = [],
   paramData,
 }) {
+  const menuCode = getDvaApp()?._store?.getState()?.global?.configure?.menuCode ?? '';
   const DATA_LIST = [
     {
       name: '实时数据',
@@ -186,6 +191,10 @@ function EquipmentSecondLevel({
   const prefix = 'mainChilDequipment',
     MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
 
+  /**
+   * @description: 图片注释
+   * @return {*}
+   */
   const getTabStyle = () => {
     //如果有子设备列表
     state.tabStyle =
@@ -213,54 +222,49 @@ function EquipmentSecondLevel({
     mapObj.clear(); //清空之前子设备列表
     state.batteryCodeArr = []; //清空之前电芯设备code码
     batteryMap.clear(); //清空之前子电芯设备列表
-    const { assetNum, assetType } = obj;
-    if (assetType === EQUIPMENT_ENUM.battery_system || assetType === 'ALL_IN_ONE_BATTERY') {
-      //电池系统
-      const response = await getChildBatAsset({
+    const { assetNum, thirdClass, deptNum } = obj;
+    const [res, res1] = await Promise.all([
+      getFanImgAndAssetPart(assetNum),
+      getDeviceList({
         assetNum,
-        systemType: assetType,
-        viewId: 2,
+        menuCode,
+        thirdClass,
+        deptNum,
+      }),
+    ]);
+    if (res?.statusCode === HttpCode.SUCCESS && res1?.statusCode === HttpCode.SUCCESS) {
+      state.assetImgUrl = res?.data?.fanImgUrl ?? '';
+      const dataList = [...(res1?.dataList?.[0]?.data ?? [])];
+      _.forEach(dataList ?? [], ({ deviceData = {}, listInfo = [] }) => {
+        mapObj.set(deviceData.assetNum, {
+          assetInfo: { ...deviceData, status: deviceData.manageStatus },
+          listInfo,
+        });
       });
-      _.forEach(response?.data || [], (item) => {
-        batteryMap.set(item.assetNum, { ...(batteryMap.get(item.assetNum) || {}), ...item });
-        if (item.code === state.batteryType) {
-          state.batteryCodeArr.push(item.assetNum);
-        }
+      const _data = dataList.map((v) => {
+        const data = (res?.data?.partList ?? []).find(
+          (o) => o.partCode === v.deviceData.thirdclass,
+        );
+        return {
+          ...(data ?? {}),
+          ...(v.deviceData ?? {}),
+          assetType: v?.deviceData?.deviceModel ?? '',
+          assetName: data?.partName ?? '',
+        };
       });
-      state.batteryArr = [...(response?.data || [])]; //用于电芯状态进行筛选
-    } else if (assetType === EQUIPMENT_ENUM.all_in_one) {
-      //一体机
-      const response = await getChildAllOneAsset({
-        assetNum,
-        systemType: assetType,
-        viewId: 2,
-      });
-      const _data = response?.data || [];
       state.all_in_oneArr = _data;
       state.all_in_oneChildren = _.map(_data, (item) => {
         return item.assetType;
       });
       state.codeArr = _data;
-    } else {
-      const response = await getChildAsset(URL_REQUEST_ENUM.ENERGYSTORAGE, {
-        assetNum,
-        systemType: assetType,
-        viewId: 2,
-      });
-      if (response?.statusCode === HttpCode.SUCCESS) {
-        response.data &&
-          _.forEach(response.data[0]?.dataList || [], ({ assetInfo = {}, listInfo = [] }) => {
-            mapObj.set(assetInfo.assetNum, { assetInfo, listInfo });
-            state.codeArr.push(assetInfo.assetNum);
-          });
-        state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
-        state.assetImgUrl = response?.data[0]?.assetImgUrl || '';
-      }
+      state.tabStyle = { width: '70%', marginLeft: 0, marginRight: 0 };
     }
+
     getTabStyle();
     state.loading = false;
     state.imgLoading = false;
   };
+
   const setMqtt = (mqttData) => {
     const { equipmentData } = state;
     _.forEach(mqttData, ({ dataList = [], deptNum = '' }) => {
@@ -294,13 +298,11 @@ function EquipmentSecondLevel({
                 },
                 listInfo: mapObj.get(assetNum).listInfo,
               });
-            } else if (code === 'chargestatus') {
+            } else if (code === 'battary_run') {
               mapObj.set(assetNum, {
                 assetInfo: {
                   ...mapObj.get(assetNum).assetInfo,
                   [code]: value,
-                  chargeStatusDesc: description,
-                  chargeStatusTag: { status: value, statusDesc: description },
                 },
                 listInfo: mapObj.get(assetNum).listInfo,
               });
@@ -337,14 +339,13 @@ function EquipmentSecondLevel({
                 changeCrumbs([...state.crumbsArr]);
               }
             }
-            if (code === 'chargestatus') {
+            if (code === 'battary_run') {
               //首先判断推送过来是状态
               if (assetNum === state.titleEquipment.assetNum) {
                 //更改左上角父级设备状态
                 state.titleEquipment = {
                   ...state.titleEquipment,
-                  chargestatus: value,
-                  chargeStatusDesc: description,
+                  battary_run: value,
                 };
               } else {
                 //更改面包屑数组父级设备状态
@@ -353,7 +354,7 @@ function EquipmentSecondLevel({
                   if (item.id === assetNum) {
                     _item = {
                       ...item,
-                      data: { ...item.data, chargestatus: value, chargeStatusDesc: description },
+                      data: { ...item.data, battary_run: value },
                     };
                   }
                   return _item;
@@ -505,17 +506,53 @@ function EquipmentSecondLevel({
     }
   };
 
-  const handle_all_in_one = (data) => {
+  const handle_all_in_one = async (data) => {
     //一体机子设备点击
     if (state.select_all_in_one === data.assetType) {
       state.select_all_in_one = '';
-      state.equipmentData = state.firstEquipment;
+      state.equipmentData = { ...state.firstEquipment };
     } else {
       state.select_all_in_one = data.assetType;
-      state.equipmentData = { deptNum: state.equipmentData?.deptNum || '', ...data };
+      state.equipmentData = {
+        deptNum: state.equipmentData?.deptNum || '',
+        ...data,
+        homeAssetNum: state?.firstEquipment?.assetNum ?? '',
+      };
     }
-    if (data.assetType === 'ALL_IN_ONE_BATTERY') {
-      request(data, false);
+    if (_.includes(['电池系统'], data.assetName)) {
+      state.batteryCodeArr = []; //清空之前电芯设备code码
+      const res = await getDeviceList({
+        assetNum: data.assetNum,
+        menuCode,
+        thirdClass: data.partCode,
+        deptNum: state.equipmentData?.deptNum || '',
+      });
+      if (res?.statusCode === HttpCode.SUCCESS) {
+        state.batteryArr = [];
+        state.batteryCodeArr = [];
+        batteryMap.clear();
+        let staticBatterArr = [],
+          staticBatterCodeArr = [];
+        const data = res?.dataList?.[0]?.data ?? [];
+        const BATTERIES_ENUM_values = Object.values(BATTERIES_ENUM) ?? [];
+        for (let i = 0; i < data.length; i++) {
+          for (let j = 0; j < BATTERIES_ENUM_values.length; j++) {
+            const pData = {
+              ...data[i].deviceData,
+              code: BATTERIES_ENUM_values[j].code,
+              status: data[i].deviceData.manageStatus,
+            };
+            batteryMap.set(data[i].deviceData.assetNum, {
+              ...(batteryMap.get(data[i].deviceData.assetNum) ?? {}),
+              ...pData,
+            });
+            staticBatterArr.push(pData);
+          }
+          staticBatterCodeArr.push(data[i].deviceData.assetNum);
+        }
+        state.batteryArr = _.cloneDeep(staticBatterArr);
+        state.batteryCodeArr = _.cloneDeep(staticBatterCodeArr);
+      }
     }
   };
 
@@ -578,46 +615,47 @@ function EquipmentSecondLevel({
 
   const handleGetComponent = () => {
     //处理子设备列表结构
-    const { assetType } = state.getChildEquipment;
-    switch (assetType) {
-      case EQUIPMENT_ENUM.pcs: //电池系统设备列表
-        return (
-          <Fragment>
-            <div className={styles.equipment_photo}>
-              <img src={state.assetImgUrl} />
-            </div>
-            <div className={styles.leftList_wrap_botm}>
-              {state.codeArr.map((item, index) => {
-                const { assetInfo, listInfo } = mapObj.get(item);
-                return (
-                  <Fragment key={index}>
-                    <ListAloneCom
-                      assetInfo={assetInfo}
-                      listInfo={listInfo}
-                      equipmentClick={equipmentClick}
-                      selectIndex={state.selectIndex}
-                    />
-                  </Fragment>
-                );
-              })}
-            </div>
-          </Fragment>
-        );
-      case EQUIPMENT_ENUM.battery_system: //电芯设备列表
-        renderBatterySystem();
-      case EQUIPMENT_ENUM.all_in_one: //一体机
+    const { thirdClass } = state.getChildEquipment;
+    switch (thirdClass) {
+      case THIRD_CLASS.all_in_one: //一体机
         return (
           <div className={styles.all_in_one_wrap}>
             {state.all_in_oneArr.map((item) => {
               return (
-                <div className={styles[item.assetType]} key={item.assetNum}>
-                  <p
-                    className={item.assetType === state.select_all_in_one ? styles.selectStyle : ''}
-                    onClick={() => handle_all_in_one(item)}
-                  >
-                    {item?.assetName || ''}
-                  </p>
-                  <div />
+                <div
+                  className={styles[item.thirdclass]}
+                  key={item.assetNum}
+                  style={{
+                    top: item?.topDistance ?? null,
+                    bottom: item?.bottomDistance ?? null,
+                    left: item?.leftDistance ?? null,
+                  }}
+                >
+                  {['E0911'].includes(item.thirdclass) ? (
+                    <Fragment>
+                      <div />
+                      <p
+                        className={
+                          item.assetType === state.select_all_in_one ? styles.selectStyle : ''
+                        }
+                        onClick={() => handle_all_in_one(item)}
+                      >
+                        {item?.assetName || ''}
+                      </p>
+                    </Fragment>
+                  ) : (
+                    <Fragment>
+                      <p
+                        className={
+                          item.assetType === state.select_all_in_one ? styles.selectStyle : ''
+                        }
+                        onClick={() => handle_all_in_one(item)}
+                      >
+                        {item?.assetName || ''}
+                      </p>
+                      <div />
+                    </Fragment>
+                  )}
                 </div>
               );
             })}
@@ -654,6 +692,81 @@ function EquipmentSecondLevel({
           </Fragment>
         );
     }
+    // switch (assetType) {
+    //   case EQUIPMENT_ENUM.pcs: //电池系统设备列表
+    //     return (
+    //       <Fragment>
+    //         <div className={styles.equipment_photo}>
+    //           <img src={state.assetImgUrl} />
+    //         </div>
+    //         <div className={styles.leftList_wrap_botm}>
+    //           {state.codeArr.map((item, index) => {
+    //             const { assetInfo, listInfo } = mapObj.get(item);
+    //             return (
+    //               <Fragment key={index}>
+    //                 <ListAloneCom
+    //                   assetInfo={assetInfo}
+    //                   listInfo={listInfo}
+    //                   equipmentClick={equipmentClick}
+    //                   selectIndex={state.selectIndex}
+    //                 />
+    //               </Fragment>
+    //             );
+    //           })}
+    //         </div>
+    //       </Fragment>
+    //     );
+    //   case EQUIPMENT_ENUM.battery_system: //电芯设备列表
+    //     renderBatterySystem();
+    //   case EQUIPMENT_ENUM.all_in_one: //一体机
+    //     return (
+    //       <div className={styles.all_in_one_wrap}>
+    //         {state.all_in_oneArr.map((item) => {
+    //           return (
+    //             <div className={styles[item.assetType]} key={item.assetNum}>
+    //               <p
+    //                 className={item.assetType === state.select_all_in_one ? styles.selectStyle : ''}
+    //                 onClick={() => handle_all_in_one(item)}
+    //               >
+    //                 {item?.assetName || ''}
+    //               </p>
+    //               <div />
+    //             </div>
+    //           );
+    //         })}
+    //         <img src={ImageRes.all_in_onemachine} />
+    //       </div>
+    //     );
+    //   default:
+    //     //pcs设备列表
+    //     return (
+    //       <Fragment>
+    //         <h1>
+    //           <font>{state.equipmentData?.assetName || ''}</font>
+    //           <p>
+    //             {(state.firstEquipment?.childAssetList || []).map((item, index) => (
+    //               <span key={index} style={{ backgroundColor: BREAKER_STATUS_ENUM[item.status] }} />
+    //             ))}
+    //           </p>
+    //         </h1>
+    //         <div className={`${styles.leftList_wrap_botm} ${styles.normal}`}>
+    //           {state.codeArr.map((item, index) => {
+    //             const { assetInfo = {}, listInfo } = mapObj.get(item) || {};
+    //             return (
+    //               <Fragment key={index}>
+    //                 <ListAloneCom
+    //                   assetInfo={assetInfo}
+    //                   listInfo={listInfo}
+    //                   equipmentClick={equipmentClick}
+    //                   selectIndex={state.selectIndex}
+    //                 />
+    //               </Fragment>
+    //             );
+    //           })}
+    //         </div>
+    //       </Fragment>
+    //     );
+    // }
   };
 
   const tabsChange = (_type) => {
@@ -686,13 +799,10 @@ function EquipmentSecondLevel({
         >
           <font
             style={{
-              color:
-                EQUIPMENT_STATUS_INFO[
-                  state.titleEquipment?.chargeStatusTag?.chargestatus || 'charge'
-                ]?.color,
+              color: EQUIPMENT_STATUS_INFO[state.titleEquipment?.battary_run || 'charge']?.color,
             }}
           >
-            {state.titleEquipment?.chargeStatusTag?.chargeStatusDesc || ''}
+            {state.titleEquipment?.battary_run || ''}
           </font>
         </div>
       </div>
@@ -702,7 +812,7 @@ function EquipmentSecondLevel({
         <Fragment>
           <div className={styles.second_level_botm}>
             {(
-              state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ||
+              state.equipmentData?.assetName === '电池系统' ||
               state.equipmentData?.assetType === EQUIPMENT_ENUM.all_in_one
                 ? true
                 : state.codeArr?.length || state.batteryCodeArr?.length
@@ -711,7 +821,7 @@ function EquipmentSecondLevel({
                 {handleGetComponent()}
                 {state.imgLoading ? (
                   <Spin spinning={state.imgLoading} className={styles.spin_wrap} />
-                ) : state.equipmentData?.assetType === 'ALL_IN_ONE_BATTERY' ? (
+                ) : state.equipmentData?.assetName === '电池系统' ? (
                   renderBatterySystem(false)
                 ) : null}
               </div>

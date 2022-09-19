@@ -23,10 +23,10 @@ export const TABLE_HEADER = [
     title: '场站名称',
   },
   {
-    dataIndex: 'systemType',
+    dataIndex: 'thirdclassDesc',
     title: '系统',
     render: (text) => {
-      return <span>{typeObj?.systemType[text]?.name || ''}</span>;
+      return <span>{text || ''}</span>;
     },
   },
   {
@@ -50,7 +50,7 @@ export const TABLE_HEADER = [
             color: `${text !== WEIGHT_ENUM.SERIOUS.code ? WEIGHT_ENUM[text]?.color : '#FFFFFF'}`,
           }}
         >
-          {typeObj?.alertType[text]?.name || ''}
+          {typeObj?.alertType?.[text]?.name || ''}
         </span>
       );
     },

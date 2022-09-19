@@ -11,35 +11,48 @@ const KEYS_TYPE = {
   SecondaryHeadState: 'eventState',
   EventType: 'eventType',
   SheBei: 'assetNum',
+  energyStoragWorkType: 'energyStoragWorkType',
+  thirdClass: 'thirdClass',
+  eliminateStatus: 'eliminateStatus',
 };
 
-const onOptionDataList = (data = [], keys = [], isUnit = false) => {
+const SORT_LIST_DATA = ['energyStoragWorkType', 'thirdClass', 'eliminateStatus'];
+
+const onOptionDataList = (data = [], keys = [], isUnit = false, arrType = 'SORT_LIST') => {
   let dataObj = {};
-  let array = SORT_LIST.filter((y) => keys.includes(y)).map((n) => {
-    return {
-      code: KEYS_TYPE[n],
-      list: data
-        .filter((f) => f.type === n)
-        .map((m) => {
-          if (m.code === 'all') {
+  let arr = [...SORT_LIST];
+  if (arrType === 'SORT_LIST_DATA') {
+    arr = [...SORT_LIST_DATA];
+  }
+  let array = arr
+    .filter((y) => keys.includes(y))
+    .map((n) => {
+      return {
+        code: KEYS_TYPE[n],
+        list: data
+          .filter((f) => f.type === n)
+          .map((m) => {
+            if (m.code === 'all') {
+              return {
+                title: m.desc,
+                nType: 'all',
+                codeOrder: m.codeOrder,
+                isNumber: m.type === 'eliminateStatus',
+                parent: data
+                  .filter((q) => q.type == m.type && q.code !== 'all')
+                  .map((_n) => _n.code),
+              };
+            }
+            dataObj[m.code] = isUnit ? 0 : Number(m.count);
             return {
               title: m.desc,
-              nType: 'all',
+              nType: m.code,
               codeOrder: m.codeOrder,
-              isNumber: m.type === 'SecondaryHeadState',
-              parent: data.filter((q) => q.type == m.type && q.code !== 'all').map((_n) => _n.code),
+              isNumber: m.type === 'eliminateStatus',
             };
-          }
-          dataObj[m.code] = isUnit ? 0 : Number(m.count);
-          return {
-            title: m.desc,
-            nType: m.code,
-            codeOrder: m.codeOrder,
-            isNumber: m.type === 'SecondaryHeadState',
-          };
-        }),
-    };
-  });
+          }),
+      };
+    });
   return { array, dataObj };
 };
 

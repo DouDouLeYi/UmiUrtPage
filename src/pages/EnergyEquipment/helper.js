@@ -228,14 +228,17 @@ export const REQUEST_ENUM = {
   deviceState: {
     code: 'device_state', // 台数总计
     name: 'deviceState',
+    url: '/energyStorage-monitor/chargeDischarge/queryDeviceStatus',
   },
   chargeDischargeCapacity: {
     code: 'charge_discharge_capacity_and_income', // 年充电量
     name: 'chargeDischargeCapacity',
+    url: '/energyStorage-monitor/chargeDischarge/queryChargeDischarge',
   },
   stationInformation: {
     code: 'station_information', // 资产概览
     name: 'stationInformation',
+    url: '/energyStorage-monitor/deptInfo/queryDeptInfo',
   },
 };
 export const TOTAL_MESSAGE = {
@@ -293,8 +296,8 @@ export const TOTAL_OTHER_MESSAGE = {
 
 export const scrollTableConfig = [
   { label: '项目名称', id: 'deptName', width: 0.6 },
-  { label: '所在地', id: 'region' },
-  { label: '装机容量', id: 'capacity', toFixed: 2 },
+  { label: '所在地', id: 'wind_farm_location' },
+  { label: '装机容量', id: 'contract_capacity', toFixed: 2 },
   { label: '装机功率', id: 'power', toFixed: 2 },
   { label: '天气', id: 'weather' },
 ];

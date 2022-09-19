@@ -8,7 +8,6 @@ import Empty from '#/components/Empty/index';
 import Pagination from '@/components/Pagination';
 import { connect } from 'dva';
 import { HttpCode } from '#/utils/contacts';
-import { downloadHandle } from '#/utils/utils';
 import { ImageRes } from '@/assets/img/control/index';
 import { Table, Button, Select, DatePicker, Spin, ConfigProvider, message } from 'antd';
 import {
@@ -29,6 +28,7 @@ const { Option } = Select;
   }),
   checkDeptList: PhotovoltaicTV?.checkDeptList || [],
   allDeptList: PhotovoltaicTV?.allDeptList || [],
+  menuCode: global?.configure?.menuCode || '',
   buttonPermissions: global?.configure?.buttonPermissions,
   disPlay: PhotovoltaicTV?.disPlay || '',
 }))
@@ -89,19 +89,21 @@ export default class AlertModal extends Component {
     const params = {
       beginTime: filterObj?.time?.beginTime || null,
       confirmed: filterObj?.success?.code || null,
-      deptNums:
+      menuCode: this.props.menuCode,
+      deptNumList:
         filterObj?.dept?.label === 'all' ? this.props.allDeptList || [] : [filterObj?.dept?.label],
       endTime: filterObj?.time?.endTime || null,
-      alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
+      alertTypes:
+        filterObj?.typeCode === 'all' ? null : filterObj?.typeCode ? [filterObj?.typeCode] : [],
       currentPage: currentPage,
       size: pageSize,
-      systemType: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
+      thirdClass: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
     };
     let res = await AlertType(requestObj?.type || '', params);
-    if (res?.statusCode === HttpCode.SUCCESS && (res?.data?.length || false)) {
+    if (res?.statusCode === HttpCode.SUCCESS && (res?.dataList?.length || false)) {
       let all = { code: 'all', name: '全部', num: 0, alertTypes: [] },
         allAlertType = {};
-      _.map(res?.data || [], (_d) => {
+      _.map(res?.dataList || [], (_d) => {
         let djAlertType = {},
           lxAll = { name: '全部', code: 'all', num: 0 };
         setTableColumnsType(_d, 'systemType');
@@ -127,7 +129,7 @@ export default class AlertModal extends Component {
         all.alertTypes = Object.values(allAlertType) || [];
         all.num += Number(_d?.num || 0);
       });
-      const _partsList = [].concat([{ ...(all || {}) }], res?.data || []);
+      const _partsList = [].concat([{ ...(all || {}) }], res?.dataList || []);
 
       this.setState({
         partsList: _partsList,
@@ -148,9 +150,9 @@ export default class AlertModal extends Component {
     let filterObj = { ...(this.state.filterObj || {}) },
       selectFilterObj = { ...(this.state.selectFilterObj || {}) };
     filterObj.xtCode = partsList[0]?.code || '';
-    filterObj.typeCode = partsList[0]?.alertTypes[0]?.code || '';
+    filterObj.typeCode = partsList[0]?.alertTypes[1]?.code || '';
     selectFilterObj.xtCode = partsList[0]?.code || '';
-    selectFilterObj.typeCode = partsList[0]?.alertTypes[0]?.code || '';
+    selectFilterObj.typeCode = partsList[0]?.alertTypes[1]?.code || '';
 
     this.setState(
       {
@@ -167,14 +169,15 @@ export default class AlertModal extends Component {
   getAlertList = async () => {
     const { filterObj, pageSize, currentPage, requestObj } = this.state;
     const params = {
-      alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
+      alertTypeList: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
       beginTime: filterObj?.time?.beginTime || null,
       confirmed: filterObj?.success?.code,
       currentPage: currentPage,
+      menuCode: this.props.menuCode,
       endTime: filterObj?.time?.endTime || null,
       size: pageSize,
-      systemType: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
-      deptNums:
+      thirdClass: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
+      deptNumList:
         filterObj?.dept?.label === 'all' ? this.props?.allDeptList || [] : [filterObj?.dept?.label],
     };
     let obj = {};
@@ -188,15 +191,19 @@ export default class AlertModal extends Component {
     //   return;
     // }
     if (res?.statusCode === HttpCode.SUCCESS) {
-      _.map(res?.data || [], (_d) => {
+      _.map(res?.alertInfoBodyList || [], (_d) => {
         obj[_d?.id] = { ..._d };
       });
       this.setState({
         spinLoading: false,
         dataObj: obj || {},
         total: res?.total || 0,
-        filterList: _.map(res?.data || [], (_d) => {
-          return { ..._d, key: _d?.id || 0 };
+        filterList: _.map(res?.alertInfoBodyList || [], (_d) => {
+          return {
+            ..._d,
+            key: _d?.id || 0,
+            description: `${_d?.description ?? ''}${Number(_d?.actived) ? '动作' : '复归'}`,
+          };
         }),
         searchLoading: false,
       });
@@ -335,6 +342,7 @@ export default class AlertModal extends Component {
         alertTypes: filterObj?.typeCode === 'all' ? null : [filterObj?.typeCode],
         beginTime: filterObj?.time?.beginTime || null,
         confirmed: filterObj?.success?.code || '',
+        menuCode: this.props.menuCode,
         endTime: filterObj?.time?.endTime || null,
         systemType: filterObj?.xtCode === 'all' ? null : filterObj?.xtCode,
         deptNums:
@@ -343,11 +351,8 @@ export default class AlertModal extends Component {
             : [filterObj?.dept?.label],
       };
       let res = await AlertExport(requestObj?.export || '', params);
-      if (res?.data && res?.data instanceof Blob) {
-        const realFileName = res.response.headers.get('content-disposition').split('filename=')[1];
-        downloadHandle(res?.data, decodeURI(realFileName));
-      } else {
-        message.warning('导出失败');
+      if (res?.statusCode !== HttpCode.SUCCESS) {
+        message.warning(res?.message ?? '导出失败');
       }
     }
     if (typeList.includes(type)) {

@@ -9,8 +9,9 @@ import { clientMqtt, clearMqtt } from '@/pages/helper';
 import { connect } from 'dva';
 import styles from './style.less';
 import { Fragment } from 'react';
+import { useStaticState } from '#/utils/trHooks';
 const CODE_ENUM = {
-  ENUM_STATUS: 'status', //状态
+  ENUM_STATUS: 'manageStatus', //状态
   ENUM_CHARGESTATUS: 'chargestatus', //状态
   ENUM_CURRENT: 'current', //电流
   ENUM_VOLTAGE: 'voltage', //电压
@@ -24,53 +25,97 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
   const [mapObj, setMapObj] = useState(new window.Map());
   const { assetInfo } = equipmentData;
   const state = useReactive({
-    codeArr: [],
+    codeArr: ['assetName', 'battary_run'],
     dataList: [],
   });
+  const staticData = useStaticState({
+    prefix: 'sideRealTime',
+    mqttList: [],
+  });
 
-  const prefix = 'sideRealTime',
-    MQTT_LIST = [MQTT_ENUM.ENUM_MAIN_ASSET_INFO];
+  const setMqtt = (mqttData, key, topic = '') => {
+    if (topic === 'assetMessage') {
+      _.forEach(mqttData, (val) => {
+        const { label = '', assetNum = '', value = '', description = '' } = val;
+        if (assetNum === assetInfo?.assetNum) {
+          //判断是否在选中的场站和选中的设备
+          const oldObject = mapObj.get(label);
+          mapObj.set(label, { ...oldObject, val: value, desc: description || '' });
+        }
+      });
+    } else {
+      mqttData.pushMqttStatusList?.forEach((p) => {
+        if (p?.assetNum === equipmentData?.assetInfo?.assetNum) {
+          const { value = '', description = '' } = p;
+          const oldObject = mapObj.get('assetName');
+          mapObj.set('assetName', { ...oldObject, val: value ?? '', desc: description ?? '' });
 
-  const setMqtt = (mqttData) => {
-    _.forEach(mqttData, ({ deptNum = '', dataList = [] }) => {
-      if (checkDeptList.includes(deptNum)) {
-        _.forEach(dataList, (val) => {
-          const { code = '', assetNum = '', value = '', description = '' } = val;
-          if (assetNum === assetInfo?.assetNum) {
-            //判断是否在选中的场站和选中的设备
-            const oldObject = mapObj.get(code);
-            if (code === CODE_ENUM.ENUM_STATUS) {
-              //推状态的时候，描述也会改变
-              dispatch({
-                type: 'PhotovoltaicTVMqtt/onChangeData',
-                payload: {
-                  equipmentStatus: { status: value, desc: description },
-                },
-              });
-            }
-            mapObj.set(code, { ...oldObject, val: value, desc: description || '' });
-          }
-        });
-      }
-    });
+          //推状态的时候，描述也会改变
+          dispatch({
+            type: 'PhotovoltaicTVMqtt/onChangeData',
+            payload: {
+              equipmentStatus: { status: value, desc: description },
+            },
+          });
+        }
+      });
+    }
     setMapObj(new window.Map([...mapObj]));
   };
 
   const monitorMqtt = () => {
     //监听mqtt
-    clientMqtt({ list: MQTT_LIST, callBack: setMqtt, prefix });
+    const mqttStaticObj = {
+      side: 'web',
+      mqttType: 'common',
+    };
+    checkDeptList?.forEach((c) => {
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/assetMessage',
+        deptNum: c,
+        key: `${c}realTimeAssetMessage`,
+      });
+      staticData.mqttList.push({
+        ...mqttStaticObj,
+        value: '/manageStatus',
+        deptNum: c,
+        key: `${c}realTimeManageStatus`,
+      });
+    });
+    clientMqtt({ list: staticData.mqttList, callBack: setMqtt, prefix: staticData.prefix });
   };
 
   useEffect(() => {
+    mapObj.set('assetName', {
+      code: 'status',
+      name: equipmentData?.assetInfo?.assetName || '',
+      val: equipmentData?.assetInfo?.status || '',
+      desc: equipmentData?.assetInfo?.statusDesc || '',
+    });
+    mapObj.set('battary_run', {
+      code: 'battary_run',
+      name: '充放电状态',
+      display: 1,
+      dataType: 'double',
+      val: equipmentData?.assetInfo?.battary_run || '',
+      assetNum: equipmentData?.assetInfo?.assetNum || '',
+    });
     monitorMqtt();
     _.forEach(data, (item) => {
-      mapObj.set(item.code, { ...item });
+      if (item?.code === 'charge_discharge_status') return;
+      mapObj.set(item.code, {
+        ...item,
+        val: item?.val || '',
+      });
       state.codeArr.push(item.code);
     });
 
     return () => {
-      clearMqtt({ list: MQTT_LIST, prefix });
-      mqttCentre.unsubscribeReconnect(`${prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`);
+      clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
+      mqttCentre.unsubscribeReconnect(
+        `${staticData.prefix}${MQTT_ENUM.ENUM_MAIN_ASSET_INFO.key}Reconnect`,
+      );
     };
   }, []);
 

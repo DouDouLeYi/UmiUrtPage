@@ -122,6 +122,7 @@ html[data-type-color='dark'] {
             box-sizing: border-box;
             width: 80px;
             height: 35px;
+            color: #fff;
             font-weight: 500;
             border: 1px solid #fff;
             border-radius: 90px;
@@ -135,9 +136,10 @@ html[data-type-color='dark'] {
             border-top: none;
           }
         }
-        .ALL_IN_ONE_AC {
-          right: 92%;
-          bottom: 90%;
+        // 空调
+        .E1322 {
+          // right: 92%;
+          // bottom: 90%;
           display: flex;
           align-items: flex-end;
           width: 110px;
@@ -152,9 +154,10 @@ html[data-type-color='dark'] {
             margin-bottom: -16px;
           }
         }
-        .ALL_IN_ONE_PCS {
-          bottom: 54%;
-          left: 96%;
+        // PCS
+        .E1321 {
+          // bottom: 54%;
+          // left: 96%;
           div {
             border-left: none;
           }
@@ -162,12 +165,42 @@ html[data-type-color='dark'] {
             margin-left: 24px;
           }
         }
-        .ALL_IN_ONE_BATTERY {
-          right: 89%;
-          bottom: 21%;
+        // 电池系统
+        .E1331 {
+          // right: 89%;
+          // bottom: 21%;
           div {
             margin-left: 40px;
             border-right: none;
+          }
+        }
+        // 消防
+        .E0911 {
+          // bottom: 85%;
+          // left: 86%;
+          display: flex;
+          align-items: flex-end;
+          width: 110px;
+          div {
+            flex-shrink: 0;
+            width: 40px;
+            border-right: none;
+            border-left: none;
+          }
+          p {
+            flex-shrink: 0;
+            margin-bottom: -16px;
+          }
+        }
+        // RTU
+        .E0831 {
+          // bottom: 22%;
+          // left: 93%;
+          div {
+            border-left: none;
+          }
+          p {
+            margin-left: 24px;
           }
         }
         img {
@@ -185,6 +218,7 @@ html[data-type-color='dark'] {
         .wrap_style();
 
         flex-direction: column;
+        max-height: 400px;
         font-size: 12px;
         &_screen_box {
           display: flex;

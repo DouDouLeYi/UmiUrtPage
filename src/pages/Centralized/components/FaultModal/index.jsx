@@ -73,6 +73,7 @@ class FaultModal extends Component {
   };
   changeFaultModal = (e) => {
     e.stopPropagation();
+    voice.destory('', true);
     this.props.changeFaultModal();
   };
 
@@ -126,11 +127,7 @@ class FaultModal extends Component {
               {curObj.name || ''}
               {showName ? '：' : ''}
               {curObj.content}
-              {curObj?.disPlay !== '1'
-                ? `状态：${
-                    curObj.eventState === SECONDARY_HEAD_STATE.notEliminated ? '动作' : '复归'
-                  }`
-                : ''}
+              {Number(curObj?.actived) ? '动作' : '复归'}
             </div>
           </div>
         </div>

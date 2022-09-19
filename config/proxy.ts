@@ -18,7 +18,8 @@ const DQ_PROXY_ARRAY = [
   '/eam-ledger',
   '/datainfo',
   '/data-common',
-  '/asset-control'
+  '/asset-control',
+  '/energyStorage-monitor'
 ];
 
 const DQ_PROXY = function () {
