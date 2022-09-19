@@ -209,7 +209,8 @@ const TRTable = (props: PropsType) => {
           //@ts-ignore
           (!(item?.isTekstkesto ?? false) ?? false) &&
           //@ts-ignore
-          item?.data?.deviceName
+          item?.data?.deviceName &&
+          item?.name !== 'processCircle'
         );
       });
     }
