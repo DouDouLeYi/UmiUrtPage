@@ -133,7 +133,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
         // @ts-ignore
         modalRender.show({
           // @ts-ignore
-          ..._onDragUnit([activePen], activePen?.data?.initState ?? false),
+          ..._onDragUnit(deepClone([activePen]), activePen?.data?.initState ?? false),
           // @ts-ignore
           pens: [activePen],
           callBackFn: unitCallBack,
@@ -350,6 +350,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
           text: pen.text,
         });
       }
+      props.config.getTopology()?.render();
       props.config.onForceUpdate();
       setReFresh((v) => v + 1);
     } else {
@@ -387,9 +388,9 @@ export default function (props: PropsWithChildren<PanelProps>) {
       }
       // 赋值前把 更新进度条（进度条data数据才完整）
       if (isUpdata) {
-        res = onAssociatedLedger(_updateCircleData(pens));
+        res = await onAssociatedLedger(_updateCircleData(pens));
       } else {
-        res = onAssociatedLedger(pens);
+        res = await onAssociatedLedger(pens);
       }
       // config.setTianrunObj({ assetByThirdclass: {} }); // 清空设备
       if (res?.statusCode !== HttpCode.SUCCESS) {

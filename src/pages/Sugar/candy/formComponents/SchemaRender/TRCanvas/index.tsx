@@ -9,15 +9,31 @@ import {
 import styles from './index.less';
 import emitter from '#/utils/events.js';
 import { Menu, Dropdown } from 'antd';
-import { UserConfig } from './helper';
-import type { Options } from '@topology/core';
 import BaseComponent from '../BaseComponent';
 import type { Iprops } from '../../helper';
 import { useDebounceFn } from 'ahooks';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
-import { config as sugarConfig } from '@/pages/Sugar/helper';
-
-const config = new UserConfig();
+import type { Options } from '@topology/core';
+import { Topology } from '@topology/core';
+import { flowPens } from '@topology/flow-diagram';
+import { activityDiagram } from '@topology/activity-diagram';
+import { classPens } from '@topology/class-diagram';
+import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
+import { highlightPen, onAddTopologyPens, onReduce, onPlus, canvasOptions } from './helper';
+import {
+  AntdSelect,
+  ControlHandle,
+  DeviceCommunistatus,
+  ProcessCircle,
+  ReturnButton,
+  SingleItem,
+  DeviceInformation,
+  UnitValue,
+  Beeline,
+  TagUnit,
+  DynamicRighk,
+} from '@/pages/Sugar/candy/registerComp/index';
+import registerNode, { clearNodes } from '@/pages/Sugar/candy/plugs/registerNode';
 
 interface ITRCanvasProps {
   otherAttribute: any;
@@ -27,6 +43,8 @@ interface ITRCanvasProps {
 }
 
 export default function TRCanvas(props: Iprops & ITRCanvasProps) {
+  let topology: any = null;
+  const cRef = useRef<HTMLDivElement>(null);
   const [scaleNum, setScaleNum] = useState(1);
   const [visibility, setVisibility] = useState(false);
   const [pageProps, setPageProps] = useState<Iprops & ITRCanvasProps>(props);
@@ -36,8 +54,8 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
 
   const { run } = useDebounceFn(
     () => {
-      config?.topology?.resize();
-      config.onCenterView();
+      topology?.resize();
+      topology?.centerView();
     },
     { wait: 500 },
   );
@@ -51,12 +69,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   }, []);
   const callback = (record: any, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      const topology = config.getTopology();
-      topology?.delete([config.highlightPen(undefined)]);
+      topology?.delete([highlightPen(topology, undefined, emitId)]);
       const pens = topology?.data()?.pens;
       pens?.forEach((pen) => {
         if (record?.id === pen?.id) {
-          topology?.addPen(config.highlightPen(pen as AssemblyItemProps));
+          topology?.addPen(highlightPen(topology, pen as AssemblyItemProps, emitId));
         }
       });
       topology?.render(Infinity);
@@ -64,22 +81,13 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   };
   const penCallback = (pen, emitId) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      config.onClearTopology();
-      config.onAddTopologyPens(pen);
+      topology?.clear();
+      onAddTopologyPens(topology, pen);
     }
   };
-  useEffect(() => {
-    const topology = config.getTopology();
-    if (topology) {
-      topology?.on('scale', scaleChange);
-    }
-    return () => {
-      topology?.off('scale', scaleChange);
-    };
-  }, [config.topology]);
 
   const scaleChange = () => {
-    const scaleData = config.getTopology()?.data()?.scale || 1;
+    const scaleData = topology?.data()?.scale ?? 1;
     setScaleNum(scaleData);
   };
 
@@ -87,35 +95,49 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
     return (
       <Menu>
         <Menu.Item>
-          <a onClick={() => config.onCenterView()}>居中</a>
+          <a onClick={() => topology?.centerView()}>居中</a>
         </Menu.Item>
       </Menu>
     );
   };
-  const cRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (cRef.current) {
-      let pens: any = [];
-      if (props?.pens === 'actionPen') {
-        pens = sugarConfig.getTopology()?.store?.active ?? [];
-      } else {
-        pens = props?.pens ?? [];
-      }
-      config.onInitTopology(cRef.current as HTMLElement, props?.canvasOptions ?? {}, pens);
-    } else {
-      config.onDestroyTopology();
+      topology = new Topology(cRef.current, { ...canvasOptions, ...props });
+      topology?.register(flowPens());
+      topology?.register(activityDiagram());
+      topology?.register(classPens());
+      topology?.register(sequencePens());
+      topology?.registerCanvasDraw(sequencePensbyCtx());
+      topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
+      topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
+      topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
+      topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
+      topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
+      topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
+      topology?.register({
+        // @ts-ignore
+        antdSelect: registerNode(AntdSelect),
+        // @ts-ignore
+        returnButton: registerNode(ReturnButton),
+        // @ts-ignore
+        singleitem: registerNode(SingleItem),
+        // @ts-ignore
+        deviceStatus: registerNode(DeviceCommunistatus),
+        // @ts-ignore
+        controlHandle: registerNode(ControlHandle),
+      });
+      // 打开文件
+      topology.open({ locked: 1, pens: props?.pens ?? [] });
+      topology?.on('scale', scaleChange);
+      topology.fitView();
     }
-    return () => {
-      config.onDestroyTopology();
-    };
   }, []);
   return (
     <BaseComponent {...pageProps}>
       <div className={styles.container}>
         <div
           ref={cRef}
-          id="canvasContainer"
           className={styles.canvasContainer}
           style={{ width: `100%`, height: 'calc(100% - 45px)' }}
         />
@@ -139,13 +161,13 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
           <MinusOutlined
             style={{ cursor: 'pointer' }}
             onClick={() => {
-              config.onReduce();
+              onReduce(topology);
             }}
           />
           <PlusOutlined
             style={{ cursor: 'pointer' }}
             onClick={() => {
-              config.onPlus();
+              onPlus(topology);
             }}
           />
           <span style={{ width: '35px' }}>{(scaleNum * 100).toFixed()}%</span>

@@ -1,7 +1,6 @@
 import type { Iprops } from '../../helper';
 import { Button } from 'antd';
 import emitter from '#/utils/events.js';
-import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import _ from 'lodash';
 
 export const ButtonComp = (props) => {
