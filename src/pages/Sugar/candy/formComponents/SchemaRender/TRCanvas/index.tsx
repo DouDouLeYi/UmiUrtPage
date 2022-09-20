@@ -69,11 +69,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   }, []);
   const callback = (record: any, emitId: string) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      topology?.delete([highlightPen(topology, undefined)]);
+      topology?.delete([highlightPen(topology, undefined, emitId)]);
       const pens = topology?.data()?.pens;
       pens?.forEach((pen) => {
         if (record?.id === pen?.id) {
-          topology?.addPen(highlightPen(topology, pen as AssemblyItemProps));
+          topology?.addPen(highlightPen(topology, pen as AssemblyItemProps, emitId));
         }
       });
       topology?.render(Infinity);
@@ -104,7 +104,6 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   useEffect(() => {
     if (cRef.current) {
       topology = new Topology(cRef.current, { ...canvasOptions, ...props });
-
       topology?.register(flowPens());
       topology?.register(activityDiagram());
       topology?.register(classPens());
@@ -133,12 +132,6 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       topology?.on('scale', scaleChange);
       topology.fitView();
     }
-    return () => {
-      clearNodes();
-      topology?.off('scale', scaleChange);
-      topology?.clear();
-      topology?.destroy();
-    };
   }, []);
   return (
     <BaseComponent {...pageProps}>

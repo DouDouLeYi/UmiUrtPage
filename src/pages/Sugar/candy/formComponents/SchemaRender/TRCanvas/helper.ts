@@ -2,7 +2,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-09-19 15:45:56
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-19 16:49:28
+ * @LastEditTime: 2022-09-20 10:02:54
  * @FilePath: /src/pages/Sugar/candy/formComponents/SchemaRender/TRCanvas/helper.ts
  * @Description: topology组件方法
  */
@@ -15,7 +15,7 @@ export const canvasOptions: Options = {
   background: '#fff',
 };
 
-export const highlightPen = (topology, pen) => {
+export const highlightPen = (topology, pen, emitId = 'trCanvasId') => {
   const scale = topology?.data()?.scale ?? 1;
   const tx = (pen?.x ?? 0) - 25 * scale;
   const ty = (pen?.y ?? 0) - 25 * scale;
@@ -28,7 +28,7 @@ export const highlightPen = (topology, pen) => {
       width: tw,
       height: th,
     },
-    id: 'trCanvasId',
+    id: emitId,
     // background: '#1890ff3b',
     // lineDash: [5, 5],
     paddingLeft: 10,
