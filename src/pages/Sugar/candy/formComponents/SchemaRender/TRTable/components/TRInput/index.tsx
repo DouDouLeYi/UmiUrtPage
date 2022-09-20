@@ -41,20 +41,6 @@ const TRInput = (props) => {
    */
   const _onselectParent = async () => {
     const pens = config.getTopology()?.data()?.pens || [];
-    // const activePen = config.getTopology()?.store?.active || [];
-    // const activePenIds = activePen.map((pen) => pen.id);
-    // const filterPens = pens.filter((pen) => {
-    //   return !activePenIds.includes(pen.id);
-    // });
-    // const deepPens: any = deepClone(filterPens)?.filter((pen: any) => pen?.isUnit ?? false);
-    // const pids = deepPens?.reduce((pre, pen) => {
-    //   if (pen?.data?.pid) {
-    //     pre.push(pen.data.pid);
-    //   }
-    //   return pre;
-    // }, []);
-    // const clonePens: any = deepPens?.filter((pen) => !pids.includes(pen?.data?.sid));
-
     const initialValue = {
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };

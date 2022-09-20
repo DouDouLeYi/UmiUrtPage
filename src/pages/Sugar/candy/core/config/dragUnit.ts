@@ -137,11 +137,6 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                     label: 'assetnum',
                     value: 'assetnum',
                   },
-                  // {
-                  //   label: 'subDescription',
-                  //   value: 'subDescription',
-                  //   defaultValue: '关联子设备',
-                  // },
                   {
                     label: 'subDevice',
                     value: 'subDevice',
@@ -152,6 +147,14 @@ const drapunitTabs = (pens: any[] = [], initState = false) => {
                     value: 'isUpdate',
                     type: 'initState',
                     default: initState ? '1' : undefined,
+                  },
+                  {
+                    label: 'pDeviceName',
+                    value: 'pDeviceName',
+                  },
+                  {
+                    label: 'pid',
+                    value: 'pid',
                   },
                 ],
               },
