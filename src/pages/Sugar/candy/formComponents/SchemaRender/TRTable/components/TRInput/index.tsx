@@ -3,7 +3,7 @@ import modalRender from '@/pages/Sugar/candy/components/modalRender';
 import { selectParentModel } from '@/pages/Sugar/candy/core/config/dragUnit';
 import _ from 'lodash';
 import { config } from '@/pages/Sugar/helper';
-import { deepClone, s8 } from '@topology/core';
+import { deepClone } from '@topology/core';
 
 interface ImodalData {
   index: 0 | 1; // modal状态返回标识
@@ -40,12 +40,21 @@ const TRInput = (props) => {
    * @return {*}
    */
   const _onselectParent = async () => {
-    const pens = config.getTopology()?.data()?.pens || [];
+    const pens: any[] = config.getTopology()?.data()?.pens || [];
+    const newPens = deepClone(pens).map((pen) => {
+      return {
+        ...pen,
+        x: pen.x / config.currentScale,
+        y: pen.y / config.currentScale,
+        width: pen.width / config.currentScale,
+        height: pen.height / config.currentScale,
+      };
+    });
     const initialValue = {
       ...(_.pickBy(props.form.getFieldsValue()[modalId][field.name]) ?? {}),
     };
     const res: any = await modalRender.show({
-      ...(selectParentModel(pens) ?? {}),
+      ...(selectParentModel(newPens) ?? {}),
       initialValue,
     });
     if (res.index === 0) return;

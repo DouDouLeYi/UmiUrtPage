@@ -1,7 +1,7 @@
 /*
  * @Author leecmm
  * @Date 2022-02-21 15:34:17
- * @FilePath /Users/yangli/topology-react/src/config/index.tsx
+ * @FilePath: /src/pages/Sugar/config/index.tsx
  */
 import { deepClone, Options, Pen, Topology, globalStore } from '@topology/core';
 import { EventType, Handler } from 'mitt';

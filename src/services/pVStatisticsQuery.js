@@ -1,6 +1,6 @@
 import request from '#/utils/request';
 import { HttpCode } from '#/utils/contacts';
-import {getDvaApp} from 'umi';
+import { getDvaApp } from 'umi';
 import _ from 'lodash';
 
 // 设备类型
@@ -12,7 +12,8 @@ export async function getDeviceClassify() {
     if (res?.statusCode !== HttpCode.SUCCESS) {
       return resolve(res);
     }
-    const isChuNen = getDvaApp()?._store?.getState()?.global?.configure?.appMenuName==='储能智控平台';
+    const isChuNen =
+      getDvaApp()?._store?.getState()?.global?.configure?.appMenuName === '储能智控平台';
     let array = (res?.dictionaryValueBodies ?? []).map((m) => {
       return _.omit({ ...m, deviceId: m.value, title: m.description }, [
         'id',
@@ -21,16 +22,18 @@ export async function getDeviceClassify() {
         'description',
       ]);
     });
-    if(isChuNen){
+    if (isChuNen) {
       let arr = [];
       let last = [];
-      array.forEach(m=>{
-        if (m.deviceId==='E0231'){
-          last.push(m)
-        }else if (!['G0001','E02I1','E02I2','SYZ01','E02L1','E0691','E02J1'].includes(m.deviceId)){
+      array.forEach((m) => {
+        if (m.deviceId === 'E0231') {
+          last.push(m);
+        } else if (
+          !['G0001', 'E02I1', 'E02I2', 'SYZ01', 'E02L1', 'E0691', 'E02J1'].includes(m.deviceId)
+        ) {
           arr.push(m);
         }
-      })
+      });
       array = arr.concat(last);
     }
     return resolve(_.omit({ ...res, dataList: array }, ['dictionaryValueBodies']));

@@ -34,6 +34,7 @@ import {
   DynamicRighk,
 } from '@/pages/Sugar/candy/registerComp/index';
 import registerNode, { clearNodes } from '@/pages/Sugar/candy/plugs/registerNode';
+import { config } from '@/pages/Sugar/helper';
 
 interface ITRCanvasProps {
   otherAttribute: any;
@@ -45,7 +46,7 @@ interface ITRCanvasProps {
 export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   let topology: any = null;
   const cRef = useRef<HTMLDivElement>(null);
-  const [scaleNum, setScaleNum] = useState(1);
+  const [scaleNum, setScaleNum] = useState(config?.currentScale ?? 1);
   const [visibility, setVisibility] = useState(false);
   const [pageProps, setPageProps] = useState<Iprops & ITRCanvasProps>(props);
   const [spanProps] = useState<number>(props?.span || 24);
@@ -62,9 +63,11 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   useEffect(() => {
     emitter.addListener('TRCanvas_highlight', callback);
     emitter.addListener('changePens', penCallback);
+    emitter.addListener('tRCanvasResetScale', onScale);
     return () => {
       emitter.removeListener('TRCanvas_highlight', callback);
       emitter.removeListener('changePens', penCallback);
+      emitter.removeListener('tRCanvasResetScale', onScale);
     };
   }, []);
   const callback = (record: any, emitId: string) => {
@@ -130,9 +133,15 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       // 打开文件
       topology.open({ locked: 1, pens: props?.pens ?? [] });
       topology?.on('scale', scaleChange);
-      topology.fitView();
+      topology?.fitView();
     }
   }, []);
+
+  const onScale = (scale = 1) => {
+    topology?.scale(scale);
+    topology?.centerView();
+  };
+
   return (
     <BaseComponent {...pageProps}>
       <div className={styles.container}>
