@@ -69,14 +69,12 @@ function ModalRender(props: PropsWithChildren<ModalRenderProps>) {
         setVisible(false);
         props.onPress && props.onPress({ index: 0 });
       }
-      emitter.emit('tRCanvasResetScale');
     } else {
       const res =
         NODE_ENV === 'development'
           ? { index: 1 }
           : await alert.show('当前工作将不被保存，继续执行此操作？');
       if (res?.index === 1) {
-        emitter.emit('tRCanvasResetScale');
         setVisible(false);
         props.onPress && props.onPress({ index: 0 });
       }

@@ -46,7 +46,7 @@ interface ITRCanvasProps {
 export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   let topology: any = null;
   const cRef = useRef<HTMLDivElement>(null);
-  const [scaleNum, setScaleNum] = useState(config?.currentScale ?? 1);
+  const [scaleNum, setScaleNum] = useState(1);
   const [visibility, setVisibility] = useState(false);
   const [pageProps, setPageProps] = useState<Iprops & ITRCanvasProps>(props);
   const [spanProps] = useState<number>(props?.span || 24);
