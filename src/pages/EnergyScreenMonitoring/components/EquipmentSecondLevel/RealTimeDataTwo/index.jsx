@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-15 15:58:25
+ * @LastEditTime: 2022-09-21 16:11:58
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -310,6 +310,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
                                   data={rowData}
                                   style={{ rowHeight: 100, showBorder: true }}
                                   showBorder={true}
+                                  showDecimals={true}
                                 />
                               </div>
                             );
@@ -350,9 +351,7 @@ function RealTimeDataTwo({ equipmentData, tabType }) {
                         }
                         onClick={() => legendClick(titleData)}
                       >
-                        <div className={styles.num_wrap}>
-                          {Number(titleData?.val || '').toFixed(2)}
-                        </div>
+                        <div className={styles.num_wrap}>{titleData?.val || ''}</div>
                         <div className={styles.title_wrap}>
                           <span style={{ backgroundColor: titleData?.color || '' }} />
                           {titleData?.name || ''}

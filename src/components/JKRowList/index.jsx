@@ -24,7 +24,7 @@ const LAMP_SRC = {
 };
 
 export default function JKRowList(props) {
-  const { data = {}, style = {}, rowKey = 0 } = props;
+  const { data = {}, style = {}, rowKey = 0, showDecimals = false } = props;
   const { val = '', unitName = '', code = '', name = '', desc = '', objectType = '' } = data;
   const {
     showBorder = false,
@@ -52,6 +52,7 @@ export default function JKRowList(props) {
 
   //value展示
   const showValue = () => {
+    if (showDecimals) return data.value ?? data.val ?? isEmptyString(data);
     const _value = isEmptyString(data) * 1;
     return !isNaN(_value) ? _value.toFixed(2) : isEmptyString(data);
   };
