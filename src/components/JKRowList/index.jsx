@@ -52,7 +52,7 @@ export default function JKRowList(props) {
 
   //value展示
   const showValue = () => {
-    if (showDecimals) return data.value ?? data.val ?? isEmptyString(data);
+    if (showDecimals) return data.value ?? data.val ?? isEmptyString(data, true);
     const _value = isEmptyString(data) * 1;
     return !isNaN(_value) ? _value.toFixed(2) : isEmptyString(data);
   };

@@ -17,23 +17,26 @@ function MessageList({
   errorMsg = '',
   showPointer = true,
   listHeight = 12.5,
+  showDecimals = false, // 是否展示原始数据
 }) {
   const onRender = (val, index) => {
     if ((index + 1) % 2 === 0) {
       return (
         <dl style={{ width: `${rightWidth}%` }} key={index}>
           <dt style={{ textAlign: textRight ? 'right' : null, fontSize: `${titleSize}px` }}>
-            {isEmptyString(val).length > 9 && showPointer ? (
+            {isEmptyString(val, showDecimals).length > 9 && showPointer ? (
               <Tooltip
                 placement="left"
-                title={isEmptyString(val)}
+                title={isEmptyString(val, showDecimals)}
                 color="#434343"
                 overlayStyle={{ fontSize: '12px' }}
               >
-                <span style={{ cursor: 'pointer' }}>{isEmptyString(val)}</span>
+                <span style={{ cursor: 'pointer' }}>{isEmptyString(val, showDecimals)}</span>
               </Tooltip>
             ) : (
-              <span style={{ cursor: showPointer ? 'pointer' : null }}>{isEmptyString(val)}</span>
+              <span style={{ cursor: showPointer ? 'pointer' : null }}>
+                {isEmptyString(val, showDecimals)}
+              </span>
             )}
           </dt>
           <dd style={{ textAlign: textRight ? 'right' : null, fontSize: `${describeiSize}px` }}>
@@ -45,20 +48,22 @@ function MessageList({
       return (
         <div style={{ width: `${leftWidth}%`, height: `${listHeight}%` }} key={index}>
           <dl style={{ width: '60%', height: '100%' }}>
-            {isEmptyString(val).length > 13 && showPointer ? (
+            {isEmptyString(val, showDecimals).length > 13 && showPointer ? (
               <Tooltip
                 placement="right"
-                title={isEmptyString(val)}
+                title={isEmptyString(val, showDecimals)}
                 color="#434343"
                 overlayStyle={{ fontSize: '12px' }}
               >
                 <dt style={{ fontSize: `${titleSize}px` }}>
-                  <span style={{ cursor: 'pointer' }}>{isEmptyString(val)}</span>
+                  <span style={{ cursor: 'pointer' }}>{isEmptyString(val, showDecimals)}</span>
                 </dt>
               </Tooltip>
             ) : (
               <dt style={{ fontSize: `${titleSize}px` }}>
-                <span style={{ cursor: showPointer ? 'pointer' : null }}>{isEmptyString(val)}</span>
+                <span style={{ cursor: showPointer ? 'pointer' : null }}>
+                  {isEmptyString(val, showDecimals)}
+                </span>
               </dt>
             )}
             <dd style={{ fontSize: `${describeiSize}px` }}>{val.name}</dd>

@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-08-26 10:47:03
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-21 16:11:58
+ * @LastEditTime: 2022-09-22 13:20:42
  */
 import React, { useEffect, useRef } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -23,12 +23,12 @@ import { MQTT_ENUM } from '@/pages/EnergyScreenMonitoring/helper';
 import JKRowList from '@/components/JKRowList';
 import PropTypes from 'prop-types';
 import NowTime from '@/components/NowTime';
-import { getOption, clientMqtt, clearMqtt } from '@/pages/helper';
+import { clientMqtt, clearMqtt } from '@/pages/helper';
 import _ from 'lodash';
 import styles from './style.less';
 import * as echarts from 'echarts';
 import { getDvaApp } from 'umi';
-import { DEVICE_MODEL_MODULAR_CODE } from '../helper';
+import { DEVICE_MODEL_MODULAR_CODE, getOption } from '../helper';
 
 const cache = new VCellMeasurerCache({
     defaultHeight: 50,
