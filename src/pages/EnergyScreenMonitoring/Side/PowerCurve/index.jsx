@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, memo } from 'react';
 import { useReactive, useMap, useUpdateEffect } from 'ahooks';
-import { getOption } from '@/pages/helper';
+import { getOption } from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel/helper';
 import NowTime from '@/components/NowTime';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -12,6 +12,7 @@ import styles from './style.less';
 import * as echarts from 'echarts';
 import { useStaticState } from '#/utils/trHooks';
 let myChart = null;
+import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 /**
  *
@@ -209,7 +210,8 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
       d?.nodeList?.forEach((ds) => {
         if (_newTitleTotal[ds?.label]) {
           _newTitleTotal[ds?.label].val = String(
-            Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
+            numAdd(ds?.val || '0', _newTitleTotal[ds?.label]?.val || '0'),
+            // Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
           );
         } else {
           _newTitleTotal[ds?.label] = { ...ds };
@@ -240,7 +242,8 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
             let newNd = { ...nd };
             const oldNd = oldDataArr?.filter((od) => od?.title === newNd?.title);
             if (oldNd?.length) {
-              newNd.value = String(Number(newNd?.value || '0') + Number(oldNd[0]?.value || '0'));
+              // newNd.value = String(Number(newNd?.value || '0') + Number(oldNd[0]?.value || '0'));
+              newNd.value = numAdd(newNd?.value || '0', oldNd[0]?.value || '0');
               oldDataArr = _.cloneDeep(oldDataArr?.filter((od) => od?.title !== newNd?.title));
             }
             oldDataArr.push({ ...newNd });
@@ -253,7 +256,6 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
         }
       });
     });
-
     state.list = Object.values(_newLineTotal);
     myChart = echarts.init(chartRef.current);
     setEcharts();
@@ -307,7 +309,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
                 className={state.selectResult.includes(name) ? styles.greyColor : null}
                 onClick={() => legendClick(titleData)}
               >
-                <div className={styles.num_wrap}>{Number(val).toFixed(2)}</div>
+                <div className={styles.num_wrap}>{val}</div>
                 <div className={styles.title_wrap}>
                   <span style={{ backgroundColor: color }} />
                   {name || ''}

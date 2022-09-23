@@ -195,13 +195,18 @@ export const SWITCH_VIEW_NAME = {
   [OPERATE_ENUM.OPERATE_DIAGRAM]: '一次接线图',
   [OPERATE_ENUM.OPERATE_FAN_MATRIX]: '风机矩阵',
 };
-export const isEmptyString = (val) => {
-  let result =
-    val.objectType == 'DATE' && val.val
-      ? Number(val.val)
-      : val.val || val.val == '' || val.val == null
-      ? val.val
-      : val.value;
+export const isEmptyString = (val, showDecimals = false) => {
+  let result = '';
+  if (showDecimals) {
+    result = val.objectType == 'DATE' && val.val ? Number(val.val) : val.val ?? val.value ?? null;
+  } else {
+    result =
+      val.objectType == 'DATE' && val.val
+        ? Number(val.val)
+        : val.val || val.val == '' || val.val == null
+        ? val.val
+        : val.value;
+  }
   result = isTRDate(result) ? moment(result).format('YYYY.MM.DD') : result;
   return result == '' || result == null ? '--' : result;
 };

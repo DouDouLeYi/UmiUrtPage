@@ -34,6 +34,7 @@ function ItemInformation({ data: { modelInfo = [], assetInfo = {} } }) {
         rightWidth={40}
         titleSize={17}
         listHeight={33.3}
+        showDecimals={true}
       />
     </div>
   );

@@ -9,6 +9,7 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 import { useStaticState } from '#/utils/trHooks';
+import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 function OperatingIndex({ data, checkDeptList }) {
   const state = useReactive({
@@ -65,12 +66,13 @@ function OperatingIndex({ data, checkDeptList }) {
       _.forEach(item.dataList, (_item) => {
         codeObj[_item?.code] = { ..._item };
         if (_item?.code in codeTotal) {
-          codeTotal[_item?.code] = String(
-            codeTotal[_item?.code] * 1 + (_item.val * 1).toFixed(2) * 1,
-          );
+          codeTotal[_item?.code] = numAdd(codeTotal[_item?.code], _item.val);
+          // String(
+          //   codeTotal[_item?.code] * 1 + (_item.val * 1).toFixed(2) * 1,
+          // );
         } else {
           mapObj.set(_item.code, { ..._item });
-          codeTotal[_item?.code] = String((_item.val * 1).toFixed(2) * 1);
+          codeTotal[_item?.code] = _item.val; //  String((_item.val * 1).toFixed(2) * 1);
         }
       });
       originalObj.set(item?.deptNum, codeObj);
@@ -79,7 +81,6 @@ function OperatingIndex({ data, checkDeptList }) {
       state.codeArr.push(index);
       mapObj.set(index, { ...mapObj.get(index), val });
     });
-
     setMapObj(new window.Map([...mapObj]));
 
     monitorMqtt();
@@ -103,6 +104,7 @@ function OperatingIndex({ data, checkDeptList }) {
                   data={rowData}
                   rowKey={index}
                   style={{ rightColor: '#6CF9F9', bgColro: 'rgba(50, 62, 86, 0.5)' }}
+                  showDecimals={true}
                 />
               </Fragment>
             );

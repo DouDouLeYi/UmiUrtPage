@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-08 23:32:48
+ * @LastEditTime: 2022-09-22 16:35:01
  */
 import React, { useEffect, memo, useState } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -70,7 +70,6 @@ function OperatingIndexTwo({ checkDeptList }) {
         state.codeArr.push(index);
         mapObj.set(index, { ...mapObj.get(index), val });
       });
-
       setMapObj(new window.Map([...mapObj]));
     } else {
       state.errorMsg = response?.message || '暂无数据';
@@ -123,6 +122,7 @@ function OperatingIndexTwo({ checkDeptList }) {
             key={index}
             data={mapObj.get(item)}
             style={{ rowHeight: 10, showBorder: true, rightColor: '#6CF9F9' }}
+            showDecimals={true}
           />
         ))
       ) : (

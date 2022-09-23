@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-15 15:57:45
+ * @LastEditTime: 2022-09-22 17:13:47
  */
 import React, { useEffect } from 'react';
 import { useReactive } from 'ahooks';
@@ -98,6 +98,7 @@ function PropertyMessageTwo(props) {
         errorMsg={state.errorMsg}
         leftWidth={70}
         rightWidth={30}
+        showDecimals={true}
       />
     </div>
   );

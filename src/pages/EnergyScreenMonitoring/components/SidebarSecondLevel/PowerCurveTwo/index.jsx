@@ -4,8 +4,8 @@ import { Carousel, Spin } from 'antd';
 import { URL_REQUEST_ENUM } from '@/pages/helper';
 import { getStationSide } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
-import { getOption } from '@/pages/helper';
-import { getSwiperEcharts } from './helper';
+import { getOption } from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel/helper';
+import { getSwiperEcharts, numAdd } from './helper';
 import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
 import NowTime from '@/components/NowTime';
 import { iconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
@@ -214,7 +214,8 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
         d?.nodeList?.forEach((ds) => {
           if (_newTitleTotal[ds?.label]) {
             _newTitleTotal[ds?.label].val = String(
-              Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
+              // Number(ds?.val || '0') + Number(_newTitleTotal[ds?.label]?.val || '0'),
+              numAdd(ds?.val || '0', _newTitleTotal[ds?.label]?.val || '0'),
             );
           } else {
             _newTitleTotal[ds?.label] = { ...ds };
@@ -331,7 +332,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
                           className={state.selectResult.includes(name) ? styles.greyColor : null}
                           onClick={() => legendClick(titleData)}
                         >
-                          <div className={styles.num_wrap}>{Number(val).toFixed(2)}</div>
+                          <div className={styles.num_wrap}>{val}</div>
                           <div className={styles.title_wrap}>
                             <span style={{ backgroundColor: color }} />
                             {name || ''}

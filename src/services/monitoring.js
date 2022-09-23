@@ -1,7 +1,6 @@
 import request, { exportRequest } from '#/utils/request';
 import _ from 'lodash';
 import { HttpCode } from '#/utils/contacts';
-import { getDrawData, getDrawJson } from '@/services/index';
 
 // 请求场站视图
 export async function stationInformation(url, deptNum) {

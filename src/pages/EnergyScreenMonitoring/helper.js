@@ -70,14 +70,10 @@ export const THIRD_CLASS = {
 
 //电芯设备枚举
 export const BATTERIES_ENUM = {
-  // VOLTAGE: { code: 'voltage', text: '电压(v)' },
-  // SOC: { code: 'soc', text: 'SOC' },
-  // SOH: { code: 'soh', text: 'SOH' },
-  // TEMPERATURE: { code: 'temperature', text: '温度' },
   VOLTAGE: { code: 'one_voltage_inform', text: '电压(v)' },
+  TEMPERATURE: { code: 'one_temp_inform', text: '温度' },
   SOC: { code: 'one_battary_SOC', text: 'SOC' },
   SOH: { code: 'one_battary_SOH', text: 'SOH' },
-  TEMPERATURE: { code: 'one_temp_inform', text: '温度' },
 };
 
 //电芯设备状态
