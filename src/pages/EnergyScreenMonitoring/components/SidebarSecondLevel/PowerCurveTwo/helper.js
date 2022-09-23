@@ -167,24 +167,15 @@ export const getSwiperEcharts = (
  * @return {*}
  */
 export function numAdd(a1, a2) {
-  const num1 = Number(a1);
-  const num2 = Number(a2);
+  let num1 = Number(a1);
+  let num2 = Number(a2);
   if (isNaN(num1) || isNaN(num2)) {
     return null;
   }
-  let baseNum = null,
-    baseNum1 = null,
-    baseNum2 = null;
-  try {
-    baseNum1 = num1.toString().split('.')[1].length;
-  } catch (e) {
-    baseNum1 = 0;
-  }
-  try {
-    baseNum2 = num2.toString().split('.')[1].length;
-  } catch (e) {
-    baseNum2 = 0;
-  }
-  baseNum = Math.pow(10, Math.max(baseNum1, baseNum2));
-  return (num1 * baseNum + num2 * baseNum) / baseNum;
+  const num1Digits = (num1.toString().split('.')[1] || '').length;
+  const num2Digits = (num2.toString().split('.')[1] || '').length;
+  const baseNum = Math.pow(10, Math.max(num1Digits, num2Digits));
+  let n = (num1 * baseNum + num2 * baseNum) / baseNum;
+  n = n.toString().split('.')?.[1]?.length ?? 0 > 4 ? Number(n.toFixed(4)) : n;
+  return n;
 }

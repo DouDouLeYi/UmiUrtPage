@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-22 16:35:01
+ * @LastEditTime: 2022-09-23 15:09:59
  */
 import React, { useEffect, memo, useState } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -21,6 +21,7 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 import { getDvaApp } from 'umi';
+import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 function OperatingIndexTwo({ checkDeptList }) {
   /**
@@ -56,12 +57,13 @@ function OperatingIndexTwo({ checkDeptList }) {
         _.forEach(item.dataList, (_item) => {
           codeObj[_item?.code] = { ..._item };
           if (codeTotal[_item?.code]) {
-            codeTotal[_item?.code] = String(
-              codeTotal[_item?.code] * 1 + (_item.val * 1).toFixed(2) * 1,
-            );
+            // codeTotal[_item?.code] = String(
+            //   codeTotal[_item?.code] * 1 + (_item.val * 1).toFixed(2) * 1,
+            // );
+            codeTotal[_item?.code] = numAdd(codeTotal[_item?.code], _item.val);
           } else {
             mapObj.set(_item.code, { ..._item });
-            codeTotal[_item?.code] = String((_item.val * 1).toFixed(2) * 1);
+            codeTotal[_item?.code] = _item.val; // String((_item.val * 1).toFixed(2) * 1);
           }
         });
         originalObj.set(item?.deptNum, codeObj);

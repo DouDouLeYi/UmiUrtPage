@@ -118,7 +118,6 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
       );
     };
   }, []);
-
   return (
     <div className={styles.realTimeData}>
       <div>
@@ -130,6 +129,7 @@ function RealTimeData({ data, checkDeptList, equipmentData, dispatch }) {
                 data={rowData}
                 rowKey={index}
                 style={{ rightColor: '#6CF9F9', bgColro: 'rgba(50, 62, 86, 0.5)' }}
+                showDecimals={true}
               />
             </Fragment>
           );
