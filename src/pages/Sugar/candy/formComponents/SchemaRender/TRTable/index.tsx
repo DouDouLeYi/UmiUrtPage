@@ -186,25 +186,25 @@ const TRTable = (props: PropsType) => {
     const filterPens = pens.filter((pen) => {
       return !activePenIds.includes(pen.id);
     });
-    const pids = filterPens?.reduce((pre, pen) => {
-      if (pen?.data?.pid) {
-        pre.push(pen.data.pid);
-      }
-      return pre;
-    }, []);
-    const clonePens: any = filterPens?.filter((pen) => !pids.includes(pen?.data?.sid));
+    // const pids = filterPens?.reduce((pre, pen) => {
+    //   if (pen?.data?.pid) {
+    //     pre.push(pen.data.pid);
+    //   }
+    //   return pre;
+    // }, []);
+    // const clonePens: any = filterPens?.filter((pen) => !pids.includes(pen?.data?.sid));
 
     //&& pen?.data?.pid !== activePen?.data?.sid;
     let deepPens: AssemblyItemProps[] = [];
     if ([OPERATION_TYPE.UNIT].includes(config.operationType)) {
       //@ts-ignore
-      deepPens = deepClone(clonePens)?.filter(
+      deepPens = deepClone(filterPens)?.filter(
         //@ts-ignore
         (item) => !(item?.isTekstkesto ?? false) ?? false,
       );
     } else {
       //@ts-ignore
-      deepPens = deepClone(clonePens)?.filter((item) => {
+      deepPens = deepClone(filterPens)?.filter((item) => {
         return (
           //@ts-ignore
           (!(item?.isTekstkesto ?? false) ?? false) &&
