@@ -47,11 +47,6 @@ export default [
         title: '储能历史记录',
       }, // 储能历史记录
       {
-        path: '/EnergyStorageDeviceMonitoring',
-        component: '@/pages/EnergyScreenMonitoringOld/index',
-        title: '储能设备监控',
-      }, // 储能设备监控
-      {
         path: '/EnergyStorageRemoteControl',
         component: '@/pages/EnergyRemoteControl/index',
         title: '储能远程控制',

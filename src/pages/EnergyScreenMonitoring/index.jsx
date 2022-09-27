@@ -98,7 +98,8 @@ class ScreenMonitoring extends TControlMainBasePage {
       {
         deptResUrl: '/energystorage/dept/getDeptView',
         deptOptionTabIndex: 1,
-        deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SEARCH,
+        deptSwitchType: MAIN_DEPT_SWITCH_ENUM.ENUM_SELECT,
+        showSearch: true,
         type: deptNum !== 'all' ? '' : 'all',
         deptNum: qid || deptNum,
       },

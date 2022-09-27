@@ -50,6 +50,7 @@ const SwitchDept = forwardRef((props, ref) => {
     deptAll,
     checkType,
     isReset,
+    showSearch,
     hiddenSwitchTabsBox,
   } = props;
   const [state, setState] = useSetState({
@@ -260,11 +261,22 @@ const SwitchDept = forwardRef((props, ref) => {
       <div className={styles.hl_deptSelect}>
         {deptSwitchType === MAIN_DEPT_SWITCH_ENUM.ENUM_SELECT ? (
           <Select
+            showSearch={showSearch}
             defaultValue={`${getStionLable(options, deptNum)}`}
             dropdownClassName={styles.select_dropDown}
             bordered={false}
             onChange={(a, b) => {
-              upDataPage(b);
+              if(b?.key === "0" && b?.label === "all") {
+                const cs = options.map(n => n.value);
+                upDataPage({
+                  label: cs,
+                  deptNum: cs,
+                  disPlay: cs.length > 1 ? 'all' : '',
+                  key: '',
+                });
+              } else {
+                upDataPage(b);
+              }
             }}
             disabled={!isChoice}
           >

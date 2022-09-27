@@ -68,6 +68,7 @@ class TControlMainBasePage extends controlMainBasePage {
       deptSwitchType,
       checkType = 'all',
       isReset,
+      showSearch
     } = obj;
     this.hrefUrlDeptNum = obj?.deptNum === 'all' ? '' : obj?.deptNum;
     this.isShowSwitchTabs = isShowSwitchTabs;
@@ -87,6 +88,7 @@ class TControlMainBasePage extends controlMainBasePage {
           {
             deptList: _list,
             deptSwitchType,
+            showSearch
           },
           () => {
             callback && callback();
@@ -210,10 +212,12 @@ class TControlMainBasePage extends controlMainBasePage {
       isChoice,
       deptSwitchType,
       disPlay,
+      showSearch
     } = this.state;
     return optionPageType && checkDeptList?.length ? (
       <SwitchDept
         ref={this.headerRef}
+        showSearch={showSearch}
         deptSwitchType={deptSwitchType}
         deptResUrl={optionPageType}
         deptOptionTabs={deptOptionTabs}
