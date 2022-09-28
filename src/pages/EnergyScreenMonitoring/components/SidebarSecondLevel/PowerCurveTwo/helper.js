@@ -176,6 +176,20 @@ export function numAdd(a1, a2) {
   const num2Digits = (num2.toString().split('.')[1] || '').length;
   const baseNum = Math.pow(10, Math.max(num1Digits, num2Digits));
   let n = (num1 * baseNum + num2 * baseNum) / baseNum;
-  n = n.toString().split('.')?.[1]?.length ?? 0 > 4 ? Number(n.toFixed(4)) : n;
+  n = n.toString().split('.')?.[1]?.length ?? 0 > 2 ? Number(n.toFixed(2)) : n;
   return n;
+}
+/**
+ * @description: 保留2位数字
+ * @param {*} arg
+ * @return {*}
+ */
+export function onFourReserved(arg) {
+  let num = arg;
+  if (typeof arg === 'number') {
+    num = num.toString().split('.')?.[1]?.length ?? 0 > 2 ? num.toFixed(2) : num;
+  } else if (typeof arg === 'string') {
+    num = num.split('.')?.[1]?.length ?? 0 > 2 ? num.toFixed(2) : Number(num);
+  }
+  return num;
 }

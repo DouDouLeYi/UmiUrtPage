@@ -12,7 +12,10 @@ import styles from './style.less';
 import * as echarts from 'echarts';
 import { useStaticState } from '#/utils/trHooks';
 let myChart = null;
-import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
+import {
+  numAdd,
+  onFourReserved,
+} from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 /**
  *
@@ -146,7 +149,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
               _old[code].value = value;
               _old[code].val = value;
               mapObj.set(deptNum, _old); //初始化每个场重新赋值
-              titleMapObj.set(code, { ...titleMapObj.get(code), val: _new });
+              titleMapObj.set(code, { ...titleMapObj.get(code), val: onFourReserved(_new) });
             }
           });
           setTitleMapObj(new window.Map([...titleMapObj]));
@@ -156,7 +159,7 @@ function PowerCurve({ data, deptNum, checkDeptList, dispatch }) {
             const { code = '', deptNum = '', value = '' } = mqttSlide;
             if (checkDeptList.includes(deptNum)) {
               //先判断是否在当前场站
-              titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
+              titleMapObj.set(code, { ...titleMapObj.get(code), val: onFourReserved(value) });
               setTitleMapObj(new window.Map([...titleMapObj]));
             }
           });

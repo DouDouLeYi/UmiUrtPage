@@ -5,7 +5,7 @@ import { URL_REQUEST_ENUM } from '@/pages/helper';
 import { getStationSide } from '@/services/monitoring';
 import { HttpCode } from '#/utils/contacts';
 import { getOption } from '@/pages/EnergyScreenMonitoring/components/EquipmentSecondLevel/helper';
-import { getSwiperEcharts, numAdd } from './helper';
+import { getSwiperEcharts, numAdd, onFourReserved } from './helper';
 import { MQTT_ENUM } from '@/pages/PhotovoltaicPV/helper';
 import NowTime from '@/components/NowTime';
 import { iconUrl, clientMqtt, clearMqtt } from '@/pages/helper';
@@ -161,7 +161,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
               const _new =
                 (totalTitle.get(code)?.val || 0) - (_old[code]?.val || 0) * 1 + value * 1; //总值-旧值+新值
 
-              totalTitle.set(code, { ...totalTitle.get(code), val: _new }); //总场站辐照度和功率曲线从新求和
+              totalTitle.set(code, { ...totalTitle.get(code), val: onFourReserved(_new) }); //总场站辐照度和功率曲线从新求和
             });
           }
         });
@@ -182,7 +182,7 @@ function PowerCurveTwo({ checkDeptList, lineList, deptNum, deptList, disPlay }) 
           if (checkDeptList.includes(mqttSlide?.deptNum)) {
             //先判断是否在当前场站
             _.forEach(mqttSlide?.dataList || [], ({ code, value }) => {
-              titleMapObj.set(code, { ...titleMapObj.get(code), val: value });
+              titleMapObj.set(code, { ...titleMapObj.get(code), val: onFourReserved(value) });
             });
             setTitleMapObj(new window.Map([...titleMapObj]));
           }

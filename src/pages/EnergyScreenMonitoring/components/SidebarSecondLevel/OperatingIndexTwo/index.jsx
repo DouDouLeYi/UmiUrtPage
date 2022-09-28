@@ -3,7 +3,7 @@
  * @Autor: zhangzhihao
  * @Date: 2022-03-29 13:33:15
  * @LastEditors: zhangzhihao
- * @LastEditTime: 2022-09-23 15:09:59
+ * @LastEditTime: 2022-09-28 11:00:52
  */
 import React, { useEffect, memo, useState } from 'react';
 import { useReactive, useMap } from 'ahooks';
@@ -21,7 +21,10 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 import { getDvaApp } from 'umi';
-import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
+import {
+  numAdd,
+  onFourReserved,
+} from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 function OperatingIndexTwo({ checkDeptList }) {
   /**
@@ -91,10 +94,10 @@ function OperatingIndexTwo({ checkDeptList }) {
           const newValue = _item?.value; //推过来这个code的新值
           originalObj.set(deptNum, {
             ...oldObj,
-            [_code]: { ...originalObj.get(deptNum)[_code], val: newValue },
+            [_code]: { ...originalObj.get(deptNum)[_code], val: onFourReserved(newValue) },
           }); //更新 初始化 的运行指标
           allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
-          mapObj.set(_code, { ...mapObj.get(_code), val: String(allCode) });
+          mapObj.set(_code, { ...mapObj.get(_code), val: onFourReserved(allCode) });
         });
       }
     });

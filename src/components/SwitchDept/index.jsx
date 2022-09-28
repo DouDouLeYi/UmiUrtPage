@@ -266,8 +266,8 @@ const SwitchDept = forwardRef((props, ref) => {
             dropdownClassName={styles.select_dropDown}
             bordered={false}
             onChange={(a, b) => {
-              if(b?.key === "0" && b?.label === "all") {
-                const cs = options.map(n => n.value);
+              if (b?.key === '0' && b?.label === 'all') {
+                const cs = options.map((n) => n.value);
                 upDataPage({
                   label: cs,
                   deptNum: cs,

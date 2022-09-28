@@ -9,7 +9,10 @@ import _ from 'lodash';
 import { connect } from 'dva';
 import styles from './style.less';
 import { useStaticState } from '#/utils/trHooks';
-import { numAdd } from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
+import {
+  numAdd,
+  onFourReserved,
+} from '@/pages/EnergyScreenMonitoring/components/SidebarSecondLevel/PowerCurveTwo/helper';
 
 function OperatingIndex({ data, checkDeptList }) {
   const state = useReactive({
@@ -37,7 +40,7 @@ function OperatingIndex({ data, checkDeptList }) {
           [label]: { ...(originalObj.get(deptNum)?.[label] || {}), val: newValue },
         }); //更新 初始化 的运行指标
         allCode = allCode - oldValue * 1 + newValue * 1; //减去旧值加上新值
-        mapObj.set(label, { ...mapObj.get(label), val: String(allCode) });
+        mapObj.set(label, { ...mapObj.get(label), val: onFourReserved(allCode) });
       }
     });
     setMapObj(new window.Map([...mapObj]));
@@ -82,7 +85,6 @@ function OperatingIndex({ data, checkDeptList }) {
       mapObj.set(index, { ...mapObj.get(index), val });
     });
     setMapObj(new window.Map([...mapObj]));
-
     monitorMqtt();
     return () => {
       clearMqtt({ list: staticData.mqttList, prefix: staticData.prefix });
