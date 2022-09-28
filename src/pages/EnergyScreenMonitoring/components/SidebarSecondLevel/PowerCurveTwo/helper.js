@@ -185,11 +185,11 @@ export function numAdd(a1, a2) {
  * @return {*}
  */
 export function onFourReserved(arg) {
-  let num = arg;
-  if (typeof arg === 'number') {
+  let num = Number(arg);
+  if (!isNaN(num)) {
     num = num.toString().split('.')?.[1]?.length ?? 0 > 2 ? num.toFixed(2) : num;
-  } else if (typeof arg === 'string') {
-    num = num.split('.')?.[1]?.length ?? 0 > 2 ? num.toFixed(2) : Number(num);
+    return num;
+  } else {
+    return arg;
   }
-  return num;
 }
