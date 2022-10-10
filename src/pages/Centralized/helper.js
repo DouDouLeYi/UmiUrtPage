@@ -207,8 +207,8 @@ export const isEmptyString = (val, showDecimals = false) => {
         ? val.val
         : val.value;
   }
-  result = isTRDate(result) ? moment(result).format('YYYY.MM.DD') : result;
-  return result == '' || result == null ? '--' : result;
+  result = isTRDate(result) && result ? moment(result).format('YYYY.MM.DD') : result;
+  return result === '' || result === null ? '--' : result;
 };
 
 export const removeResizeWindowFn = () => {
