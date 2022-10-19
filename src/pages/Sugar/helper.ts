@@ -100,6 +100,7 @@ export enum OPERATION_TYPE {
   PRIMITIVES = 'PRIMITIVES',
   UNIT = 'UNIT',
   DIAGRAM = 'DIAGRAM',
+  CONTROL = 'CONTROL',
 }
 export const config = new UserConfig();
 export const ConfigContext = React.createContext<UserConfig>(config);

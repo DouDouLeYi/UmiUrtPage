@@ -26,6 +26,8 @@ import {
   Beeline,
   TagUnit,
   DynamicRighk,
+  Battery,
+  BatterySheet,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
@@ -383,6 +385,8 @@ export class UserConfig {
     this.topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
     this.topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
     this.topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
+    this.topology?.registerCanvasDraw({ battery: Battery }); // 电池
+    this.topology?.registerCanvasDraw({ batterySheet: BatterySheet }); // 电池表格
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),

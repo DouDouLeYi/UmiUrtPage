@@ -1,0 +1,166 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  //height: 40px;
+  border-bottom: 1px solid #ccc;
+  &_left {
+    display: flex;
+    &_text {
+      margin: 0 22px 0 2px;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    &_active {
+      &::after {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background-color: #f43c24;
+        border-radius: 3px;
+        content: '';
+      }
+    }
+  }
+  &_right {
+    display: flex;
+    height: 100%;
+    > div {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      border-right: 1px solid #ccc;
+    }
+    &_viewdrowp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      &_box {
+        width: 40px;
+        white-space: nowrap;
+        text-align: left;
+      }
+    }
+    &_viewdrowp:hover {
+      color: #1890ff;
+    }
+    &_preview {
+      cursor: pointer;
+    }
+    &_preview:hover {
+      color: #1890ff;
+    }
+    &_lock {
+      cursor: pointer;
+      .unlock {
+        font-size: 18px;
+      }
+      .unlock:hover {
+        color: #1890ff;
+      }
+      .lock {
+        color: #b81c1c;
+        font-size: 18px;
+      }
+    }
+    &_icon {
+      cursor: pointer;
+      &_item {
+        font-size: 18px;
+      }
+    }
+    &_icon:hover {
+      color: #1890ff;
+    }
+  }
+}
+.viewContent {
+  .scaleMenu {
+    font-size: 16px;
+    &_icon {
+      cursor: pointer;
+    }
+    &_icon:hover {
+      color: #1890ff;
+    }
+    &_text {
+      padding: 0 20px;
+    }
+  }
+  .reset {
+    margin-left: 15px;
+    cursor: pointer;
+  }
+  .reset:hover {
+    color: #1890ff;
+  }
+}
+
+.header_dropdown {
+  top: 35px !important;
+  color: #000000d9;
+  background-color: #fff;
+  border-radius: 0.04rem;
+  box-shadow: 0 2px 8px #00000026;
+  .fileMenu {
+    width: 180px;
+  }
+  .editMenu {
+    width: 180px;
+  }
+  .menuItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    margin: 10px 0;
+    padding: 15px 30px;
+    cursor: pointer;
+    &:hover {
+      color: #fff;
+      background-color: #1890ff;
+      div {
+        color: #fff;
+      }
+    }
+  }
+  .menuUploadItem {
+    display: flex;
+    margin: 10px 0;
+    padding: 4px 30px;
+    cursor: pointer;
+    &:hover {
+      color: #fff;
+      background-color: #1890ff;
+      span {
+        color: #fff;
+      }
+    }
+    :global {
+      div[class~='ant-upload'] {
+        width: 100%;
+        span[class~='ant-upload'] {
+          display: block;
+          width: 100%;
+        }
+      }
+    }
+  }
+  .arrowMenu {
+    display: flex;
+    flex-direction: column;
+    i {
+      padding: 0 18px;
+      font-size: 25px;
+    }
+    i:hover {
+      background: #1890ff;
+    }
+  }
+  &_text {
+    padding: 10px 18px;
+  }
+}

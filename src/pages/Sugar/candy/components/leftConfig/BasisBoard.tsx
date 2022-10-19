@@ -13,22 +13,17 @@ import type { UserConfig } from '@/pages/Sugar/config';
 export interface BasisBoardProps {
   operationType: OPERATION_TYPE;
   config: UserConfig;
+  dragEventMethod?: Function;
 }
 
 function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
-  const { operationType, config } = props;
+  const { operationType, dragEventMethod } = props;
   const staticData = useStaticState({
     filterList: {
-      [OPERATION_TYPE.PRIMITIVES]: [
-        'tianrun',
-        'dianqi',
-        'dianwangtuyuan',
-        'dianwang',
-        'process',
-        'control',
-      ],
+      [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwangtuyuan', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
       [OPERATION_TYPE.DIAGRAM]: ['basis'],
+      [OPERATION_TYPE.CONTROL]: ['control', 'process'],
     },
   });
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
@@ -71,7 +66,12 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
   };
   return (
     <div className={styles.ly_left_render}>
-      <BasisPanel assetList={assetList} expandObj={expandObj} onExpandClick={onExpandClick} />
+      <BasisPanel
+        assetList={assetList}
+        expandObj={expandObj}
+        onExpandClick={onExpandClick}
+        dragEventMethod={dragEventMethod}
+      />
       <div style={{ height: '60px' }} />
     </div>
   );
@@ -79,7 +79,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
 
 export default React.memo(BasisBoard);
 
-export function BasisPanel({ assetList, onExpandClick, expandObj }) {
+export function BasisPanel({ assetList, onExpandClick, expandObj, dragEventMethod }) {
   return (
     <React.Fragment>
       {assetList.map((m) => {
@@ -106,7 +106,9 @@ export function BasisPanel({ assetList, onExpandClick, expandObj }) {
                       <div
                         key={n.icon}
                         // @ts-ignore
-                        {...dragEventResolve(n)}
+                        {...(dragEventMethod
+                          ? { ...dragEventMethod(n) }
+                          : { ...dragEventResolve(n) })}
                         className={styles.ly_left_render_group_list_item}
                       >
                         <div className={styles.ly_left_render_group_list_item_box}>

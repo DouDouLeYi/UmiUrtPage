@@ -9,3 +9,5 @@ export { default as UnitValue } from './UnitValue';
 export { default as Beeline } from './Beeline';
 export { default as TagUnit } from './TagUnit';
 export { default as DynamicRighk } from './DynamicRighk';
+export { default as Battery } from './Battery';
+export { default as BatterySheet } from './BatterySheet';

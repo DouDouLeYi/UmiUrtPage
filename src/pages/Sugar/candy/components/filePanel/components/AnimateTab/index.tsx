@@ -70,6 +70,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   };
   const isAnimateReverse = (checked: boolean) => {
     const values = form.getFieldsValue();
+
     props.config.getTopology()?.setValue({
       id: activePen.id,
       ...values,

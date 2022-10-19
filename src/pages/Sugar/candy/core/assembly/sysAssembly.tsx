@@ -793,6 +793,105 @@ const SysAssems = [
       },
     ],
   },
+  {
+    name: '集控图标',
+    code: 'control',
+    list: [
+      {
+        name: 'text',
+        icon: 'icon-text',
+        data: {
+          text: '天润',
+          rect: {
+            width: 160,
+            height: 30,
+          },
+          name: 'text',
+        },
+      },
+      {
+        name: '电池',
+        icon: 'icon-line',
+        data: {
+          disableInput: true,
+          text: '',
+          rect: {
+            width: 50,
+            height: 200,
+          },
+          name: 'battery',
+        },
+      },
+      {
+        name: '表格',
+        icon: 'icon-list',
+        iconFamily: 'schemaform',
+        data: {
+          disableInput: true,
+          text: '',
+          rect: {
+            width: 300,
+            height: 300,
+          },
+          name: 'batterySheet',
+          data: {
+            title: '并网',
+          },
+        },
+      },
+      {
+        name: '风机',
+        icon: 'dianwang-fengji',
+        type: 'tianrun',
+        iconFamily: 'dw',
+        data: {
+          icon: String.fromCharCode(+`0xe7e0`),
+          iconFamily: 'dw',
+          iconColor: '#808080',
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: '风机',
+        },
+      },
+      {
+        name: '运行地热电厂',
+        icon: 'dianwang-yunhangdiredianchang',
+        type: 'tianrun',
+        iconFamily: 'dw',
+        data: {
+          icon: String.fromCharCode(+`0xe7b1`),
+          iconFamily: 'dw',
+          iconColor: '#808080',
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: '运行地热电厂',
+        },
+      },
+      {
+        name: '负荷开关（分）',
+        icon: 'dianwang-a-fuhekaiguanfen',
+        type: 'tianrun',
+        iconFamily: 'dw',
+        data: {
+          icon: String.fromCharCode(+`0xe6f9`),
+          iconFamily: 'dw',
+          iconColor: '#808080',
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: '负荷开关（分）',
+        },
+      },
+    ],
+  },
 ];
 
 const GOV_TYPE = {

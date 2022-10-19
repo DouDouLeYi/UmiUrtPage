@@ -1,7 +1,7 @@
 /*
  * @Author leecmm
  * @Date 2022-02-21 13:14:50
- * @FilePath /Users/yangli/topology-react/src/sugar/components/container.tsx
+ * @FilePath: /src/pages/Sugar/candy/components/container.tsx
  */
 import type { PropsWithChildren, CSSProperties } from 'react';
 import React, { useEffect, useRef } from 'react';
@@ -23,9 +23,10 @@ interface ContainerProps {
   previewContainerStyle?: CSSProperties;
   otherTopologyOpts?: Options;
   operationType: OPERATION_TYPE;
+  dragMethod?: Function;
 }
 function Container(props: PropsWithChildren<ContainerProps>) {
-  const { editContainerStyle, previewContainerStyle, config } = props;
+  const { editContainerStyle, previewContainerStyle, config, dragMethod } = props;
   const cRef = useRef<HTMLDivElement>(null);
   const size = useSize(cRef);
   useEffect(() => {
@@ -78,7 +79,7 @@ function Container(props: PropsWithChildren<ContainerProps>) {
           id={'sugarContainer'}
           data-mark={'noMove'}
           className={styles.container_mark}
-          {...containerDragResolve()}
+          {...(dragMethod ? { ...dragMethod() } : { ...containerDragResolve() })}
         />
         <PreviewFloat config={config} />
       </div>

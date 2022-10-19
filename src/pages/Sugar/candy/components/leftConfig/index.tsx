@@ -1,7 +1,7 @@
 /*
  * @Author leecmm
  * @Date 2022-02-21 12:52:05
- * @FilePath /Users/yangli/topology-react/src/sugar/components/index.tsx
+ * @FilePath: /src/pages/Sugar/candy/components/leftConfig/index.tsx
  */
 import React from 'react';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
@@ -30,10 +30,11 @@ interface ILeftConfigProps {
   operationType: OPERATION_TYPE;
   config: UserConfig;
   state: IState | null | undefined;
+  dragEventMethod?: Function;
 }
 
 function Index(props: ILeftConfigProps) {
-  const { operationType } = props;
+  const { operationType, dragEventMethod } = props;
   const [activeKey, setActiveKey] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
   const [formTab, setFormTab] = React.useState<string>(OPERATION_TYPE.PRIMITIVES);
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
@@ -60,6 +61,9 @@ function Index(props: ILeftConfigProps) {
           hasBasis: false,
         },
         { code: 'basis', label: '系统组件' },
+      ],
+      [OPERATION_TYPE.CONTROL]: [
+        { code: 'basis', label: '系统组件', isForm: true, frontPage: true },
       ],
     },
   });
@@ -110,7 +114,13 @@ function Index(props: ILeftConfigProps) {
     hasBasis?: boolean;
   }) => {
     if (n.code === 'basis') {
-      return <BasisBoard operationType={operationType} config={props.config} />;
+      return (
+        <BasisBoard
+          operationType={operationType}
+          config={props.config}
+          dragEventMethod={dragEventMethod}
+        />
+      );
     }
     return (
       <PrimitivesOrUnitBasisBoard
