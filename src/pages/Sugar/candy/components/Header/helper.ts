@@ -37,6 +37,7 @@ export const operationType = {
   importString: 'importString', //导入
   saveJson: 'saveJson', //返回json
   empty: 'empty', // 清空
+  downLoadScaleJSON: 'downLoadScaleJSON', // 下载json
 };
 export function operation(name: string, otherPrams?: any) {
   const canvasTopology = getCanvas();
@@ -48,6 +49,13 @@ export function operation(name: string, otherPrams?: any) {
       // @ts-ignore
       const name = (data?.name || 'data') + '.json';
       downloadHandle(new Blob([JSON.stringify(data)]), name);
+      break;
+    case operationType.downLoadScaleJSON:
+      config?.topology?.scale(1);
+      const dataforJson = topologyData || {};
+      // @ts-ignore
+      const nameSuffix = (data?.name || 'data') + '.json';
+      downloadHandle(new Blob([JSON.stringify(dataforJson)]), nameSuffix);
       break;
     case operationType.importFile:
       if (otherPrams) {
