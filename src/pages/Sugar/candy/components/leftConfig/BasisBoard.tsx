@@ -31,6 +31,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
         'dianwang',
         'control',
         'process',
+        'basis',
       ],
     },
   });
