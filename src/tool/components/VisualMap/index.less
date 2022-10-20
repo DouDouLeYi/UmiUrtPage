@@ -1,0 +1,61 @@
+.visualMap {
+  width: 100%;
+  height: 100%;
+  :global {
+    .amap-maps {
+      background: #141218 !important; // 解决初始化闪白
+    }
+    .amap-logo,
+    .amap-copyright {
+      display: none !important;
+    }
+  }
+}
+.basicsVisualMap {
+  background: transparent !important;
+  :global {
+    .amap-maps {
+      background: transparent !important;
+    }
+  }
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  &_refresh {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    color: #18a0fb !important;
+    border-color: #18a0fb !important;
+    &_icon {
+      width: 13px;
+      height: 13px;
+      margin-left: 4px;
+      background-repeat: no-repeat;
+
+      /* background: url( @/pages/Control/assets/images/no_AMap.png ); */
+      background-size: 100% 100%;
+    }
+  }
+}
+
+.marker_container {
+  position: relative;
+  &_icon {
+    position: absolute;
+    bottom: 0;
+    width: 20px;
+    height: 20px;
+  }
+  &_inner {
+    position: absolute;
+    bottom: 24px;
+    width: max-content;
+    color: #fff;
+  }
+}

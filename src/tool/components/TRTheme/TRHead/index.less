@@ -1,0 +1,50 @@
+.tr_head {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 13px;
+  .tr_cascader {
+    height: 32px;
+    :global {
+      .ant-cascader-picker-label {
+        overflow: visible;
+        font-weight: 500;
+        font-size: 22px;
+        font-family: 'PingFang SC';
+        font-style: normal;
+      }
+      .ant-input.ant-cascader-input {
+        border: none;
+      }
+    }
+  }
+  .tr_cascader_menus {
+    :global {
+      .ant-cascader-menu-item .ant-cascader-menu-item-keyword {
+        color: #1e7ce8;
+      }
+    }
+  }
+  .suffixIcon {
+    color: #373e48;
+    font-size: 16px;
+    transition: all 0.3s ease-out;
+  }
+}
+
+html[data-type-color='dark'] {
+  .tr_head {
+    color: #fff;
+    background: #272829;
+    .suffixIcon {
+      color: #fff;
+    }
+  }
+  .tr_cascader_menus {
+    :global {
+      .ant-cascader-menu-item .ant-cascader-menu-item-keyword {
+        color: #1e7ce8;
+      }
+    }
+  }
+}

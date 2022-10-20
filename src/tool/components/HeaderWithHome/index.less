@@ -1,0 +1,57 @@
+@bgColor: #222629;
+@borderRadius: 5px;
+
+.homeHeader {
+  display: flex;
+  width: 100%;
+  margin-bottom: 6px;
+  &_right {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    margin-left: 6px;
+    background: @bgColor;
+    border-radius: @borderRadius;
+  }
+}
+
+.timeWrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 68px;
+  padding: 0 24px 0;
+  font-weight: 400;
+  font-size: 16px;
+  background: @bgColor;
+  border-radius: @borderRadius;
+  .time {
+    color: #fff;
+  }
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .weatherDesc {
+    margin-left: 8px;
+    color: #ced0d3;
+  }
+}
+
+.homeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  background: @bgColor;
+  border-radius: @borderRadius;
+  cursor: pointer;
+  img {
+    width: 22px;
+    height: 20px;
+  }
+}
