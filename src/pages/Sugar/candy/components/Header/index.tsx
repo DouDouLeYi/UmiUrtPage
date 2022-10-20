@@ -18,7 +18,7 @@ import { showLineStyle, addOrUpdateDrawInfo, processData } from '@/services/suga
 import { HttpCode } from '#/utils/contacts.js';
 import { history } from 'umi';
 import tMessage from '#/components/Message/index.jsx';
-import alert from '@/pages/TransformerDistribution/components/Alert';
+import alert from '#/components/Alert';
 import _ from 'lodash';
 import classnames from 'classnames';
 import { newAddLedger } from '@/pages/Sugar/config/helper';

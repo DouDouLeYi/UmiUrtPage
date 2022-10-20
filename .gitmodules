@@ -1,3 +1,0 @@
-[submodule "src/tool"]
-	path = src/tool
-	url = http://git.ziguan.dev/ziguan/front-web-tool.git

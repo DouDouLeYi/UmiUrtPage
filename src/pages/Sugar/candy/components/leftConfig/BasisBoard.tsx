@@ -9,6 +9,7 @@ import styles from '@/pages/Sugar/candy/components/index.less';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { useStaticState } from '#/utils/trHooks';
 import type { UserConfig } from '@/pages/Sugar/config';
+import iconDianWangL from './iconDianWang';
 
 export interface BasisBoardProps {
   operationType: OPERATION_TYPE;
@@ -23,7 +24,14 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
       [OPERATION_TYPE.PRIMITIVES]: ['tianrun', 'dianqi', 'dianwangtuyuan', 'dianwang', 'process'],
       [OPERATION_TYPE.UNIT]: [],
       [OPERATION_TYPE.DIAGRAM]: ['basis'],
-      [OPERATION_TYPE.CONTROL]: ['control', 'process'],
+      [OPERATION_TYPE.CONTROL]: [
+        'tianrun',
+        'dianqi',
+        'dianwangtuyuan',
+        'dianwang',
+        'control',
+        'process',
+      ],
     },
   });
   const [assetList, setAssetList] = useState<any>(_.cloneDeep([...SysAssembly]));
@@ -32,7 +40,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
     onFetchConfig();
   }, []);
   const onFetchConfig = async () => {
-    const iconConfig = await iconDianWang();
+    const iconConfig = iconDianWangL;
     const fList = staticData.filterList[operationType] ?? [];
     const array = assetList
       .filter((m) => fList.includes(m.code))

@@ -1,0 +1,27 @@
+.biomassHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 26px 78px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  .headerItem {
+    &_top {
+      margin-bottom: 20px;
+      color: #8c8c8c;
+      font-size: 14px;
+      line-height: 14px;
+    }
+    &_bottom {
+      display: flex;
+      align-items: baseline;
+      color: #fff;
+      font-size: 30px;
+      line-height: 24px;
+      [data-unit] {
+        margin-left: 6px;
+        font-size: 15px;
+      }
+    }
+  }
+}
