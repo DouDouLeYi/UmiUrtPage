@@ -48,6 +48,11 @@ export default [
         title: '封装单元',
         component: '@/pages/Sugar/candyPackage',
       },
+      {
+        path: '/Journal',
+        component: '@/pages/Journal',
+        title: '页面自定义',
+      },
       { path: '/404', component: './404' },
     ],
   },

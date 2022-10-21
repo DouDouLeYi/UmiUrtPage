@@ -1,0 +1,76 @@
+@base: #18a0fb; // 主色
+// 一级文本
+@text1: #acb1c1;
+@text1_dark: #d8d8d8;
+
+.overtoop .ant-tooltip-arrow-content {
+  background-color: #fff;
+}
+.overtoop .ant-tooltip-inner {
+  color: #373e48;
+  font-size: 12px;
+  background: #fff;
+}
+.tabledelet .ant-modal-confirm-btns {
+  margin-top: 8px !important;
+}
+.over_hidden_draw .ant-drawer-body {
+  overflow: hidden;
+}
+.modalWraps .ant-modal-content {
+  border-radius: 2px;
+}
+.modalWraps .ant-modal-body {
+  padding: 10px 24px 0;
+}
+.modalWraps .ant-modal-footer {
+  padding: 24px 24px 20px;
+  border-top: 0;
+}
+.modalWraps .ant-modal-footer .ant-btn {
+  width: 80px;
+  margin-left: 16px;
+}
+
+.ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled),
+.ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover {
+  font-weight: 500;
+  background-color: rgba(30, 124, 232, 0.1);
+}
+.ant-cascader-menu-item-expand .ant-cascader-menu-item-expand-icon {
+  color: @text1;
+}
+
+html[data-type-color='dark'] {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 10px;
+    background: #202225;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2f2f2f;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    border-radius: 6px;
+  }
+  .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled),
+  .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled):hover {
+    background-color: @base;
+  }
+  .ant-cascader-menu-item-expand .ant-cascader-menu-item-expand-icon {
+    color: @text1_dark;
+  }
+  .ant-input-affix-wrapper {
+    border-color: #757575;
+  }
+  .ant-tree-checkbox-checked .ant-tree-checkbox-inner {
+    background: #18a0fb !important;
+  }
+  .ant-checkbox-inner,
+  .ant-tree-checkbox-inner,
+  .ant-checkbox-indeterminate .ant-checkbox-inner {
+    background: #2b2d30;
+    border-color: #fff;
+  }
+}

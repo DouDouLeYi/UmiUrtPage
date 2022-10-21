@@ -1,0 +1,86 @@
+.container {
+  position: relative;
+  flex: 1 1;
+  margin-right: 8px;
+  overflow: auto;
+  border: 3px dashed #64686b;
+  border-radius: 5px;
+  &_panle {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    overflow: visible;
+  }
+  &_empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .item {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    padding: 8px;
+    &_content {
+      position: relative;
+      flex: 1 1;
+      height: 100%;
+      background: #222629;
+      border-radius: 5px;
+    }
+    &_contentSelect {
+      &::before {
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        bottom: -1px;
+        left: -1px;
+        border: 2px dashed #2196f3;
+        content: '';
+      }
+    }
+  }
+  .edit {
+    .item_content:hover {
+      cursor: move;
+      &::before {
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        bottom: -1px;
+        left: -1px;
+        border: 2px dashed #2196f3;
+        content: '';
+      }
+    }
+  }
+  .deleteIcon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+  }
+  .resizePoint {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: #2196f3;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .resizePoint[point='r'] {
+    top: calc(50% - 4px);
+    right: -4px;
+    &:hover {
+      cursor: e-resize;
+    }
+  }
+  .resizePoint[point='b'] {
+    bottom: -4px;
+    left: calc(50% - 4px);
+    &:hover {
+      cursor: s-resize;
+    }
+  }
+}

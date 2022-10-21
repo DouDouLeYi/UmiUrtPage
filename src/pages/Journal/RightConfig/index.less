@@ -1,0 +1,23 @@
+.rightConfig {
+  flex: 0 0 260px;
+  padding: 8px 12px;
+  background: #222629;
+  border-radius: 5px;
+  [class~='ant-tabs'] {
+    height: 100%;
+    overflow: auto !important;
+  }
+  &_line {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    padding: 0 6px;
+    & > span {
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+  }
+  &_line:first-child {
+    margin-top: 0;
+  }
+}
