@@ -21,7 +21,7 @@ export default [
       { path: '/', component: './Dashboard' },
       {
         path: '/powerDistributionConfig',
-        title: '变配电配置',
+        title: '接线图配置',
         component: '@/pages/Diagram/index',
       },
       {
@@ -30,23 +30,8 @@ export default [
         component: '@/pages/BiomassPowerTopology',
       },
       {
-        path: '/candy/draw',
-        title: '画图',
-        component: '@/pages/Sugar/index',
-      },
-      {
         path: '/candy/preview',
         component: '@/pages/Sugar/preview',
-      },
-      {
-        path: '/candy/primitives',
-        title: '封装图元',
-        component: '@/pages/Sugar/candyPackage',
-      },
-      {
-        path: '/candy/unit',
-        title: '封装单元',
-        component: '@/pages/Sugar/candyPackage',
       },
       {
         path: '/Journal',

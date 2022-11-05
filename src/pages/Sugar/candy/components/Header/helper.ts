@@ -1,6 +1,10 @@
 import { downloadHandle, getCanvas } from '../../utils';
 import { config } from '@/pages/Sugar/helper';
-import { message } from 'antd';
+import { parseSvg } from '@topology/svg';
+import { deepClone } from '@topology/core';
+import message from '#/components/Message';
+import _ from 'lodash';
+import { Debounce } from '#/utils/utils';
 
 export const arrowTypes = [
   '',
@@ -36,10 +40,12 @@ export const operationType = {
   reset: 'reset', //重置
   importString: 'importString', //导入
   saveJson: 'saveJson', //返回json
+  saveControlJson: 'saveControlJson', //返回集控json
   empty: 'empty', // 清空
   downLoadScaleJSON: 'downLoadScaleJSON', // 下载json
 };
-export function operation(name: string, otherPrams?: any) {
+
+export const operation = (name: string, otherPrams?: any) => {
   const canvasTopology = getCanvas();
   const topologyData = config.onCacheData();
   const scale = topologyData?.scale || 1;
@@ -58,30 +64,8 @@ export function operation(name: string, otherPrams?: any) {
       downloadHandle(new Blob([JSON.stringify(dataforJson)]), nameSuffix);
       break;
     case operationType.importFile:
-      if (otherPrams) {
-        const file = (otherPrams as any).file.originFileObj;
-        if (file) {
-          const reader = new FileReader();
-          reader.addEventListener('loadend', function () {
-            try {
-              config.isImport = true;
-              config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
-              canvasTopology?.clear();
-              canvasTopology?.translate(0, 0);
-              config.onClearTopology();
-              const res = JSON.parse(reader.result as string);
-              setTimeout(() => {
-                config.onInitTopologyData(res);
-                config.isImport = false;
-                config?.topology?.resize();
-              }, 800);
-            } catch {
-              message.error('json解析格式有误');
-            }
-          });
-          reader.readAsText(file);
-        }
-      }
+      // @ts-ignore
+      onImportFile(name, otherPrams);
       break;
     case operationType.addFile:
       config.isImport = true;
@@ -160,11 +144,87 @@ export function operation(name: string, otherPrams?: any) {
     case operationType.saveJson:
       const dataJson = config.onCacheData() ?? {};
       return JSON.stringify(dataJson);
+    case operationType.saveControlJson:
+      const dataControlJson = config.onCacheData() ?? {};
+      const controlPens = [...(dataControlJson.topologyData.main || [])];
+      controlPens.forEach((item) => {
+        if (item.name === 'battery') {
+          const connectedBattery = [...(item.connectedLines || [])];
+          const data = { ...item.data };
+          data.deviceList[0].targetId = [];
+          controlPens.forEach((v) => {
+            if (v.name === 'terminal') {
+              const connectedLoad = [...(v.connectedLines || [])];
+              if (
+                !_.isEmpty(
+                  _.intersection(
+                    connectedBattery.map((s) => s.lineId),
+                    connectedLoad.map((s) => s.lineId),
+                  ),
+                )
+              ) {
+                data.deviceList.forEach((d) => {
+                  if (d.type === 'status') {
+                    d.targetId = _.cloneDeep(
+                      _.uniq([...(d?.targetId || []), v?.data?.deviceId ?? '']),
+                    );
+                    data.assetType = d.tagName;
+                  }
+                });
+              }
+            }
+          });
+          item.data = { ...data };
+        }
+      });
+      dataControlJson.topologyData.main = controlPens;
+      return JSON.stringify(dataControlJson);
     case operationType.empty:
       canvasTopology?.clear();
       break;
   }
-}
+};
+
+const onImportFile = Debounce((name: string, otherPrams?: any) => {
+  if (otherPrams) {
+    const file = (otherPrams as any).file.originFileObj;
+    if (file) {
+      const canvasTopology = getCanvas();
+      const reader = new FileReader();
+      reader.addEventListener('loadend', function (e) {
+        try {
+          // @ts-ignore
+          if (reader.result.indexOf('<svg') === 0) {
+            // @ts-ignore
+            const pens = parseSvg(reader.result);
+            // @ts-ignore
+            if (config.topology.canvas) {
+              // @ts-ignore
+              config.topology.canvas.addCaches = deepClone(pens);
+              message.success('svg转换成功，请点击画布决定放置位置');
+            }
+          } else {
+            config.isImport = true;
+            config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
+            canvasTopology?.clear();
+            canvasTopology?.translate(0, 0);
+            config.onClearTopology();
+            const res = JSON.parse(reader.result as string);
+
+            setTimeout(() => {
+              config.onInitTopologyData(res);
+              config.isImport = false;
+              config?.topology?.resize();
+            }, 800);
+          }
+        } catch {
+          message.error('json解析格式有误');
+        }
+      });
+      reader.readAsText(file);
+    }
+  }
+}, 300);
 
 const handleTopologyData = (obj: any) => {
   // const canvasTopology = getCanvas();

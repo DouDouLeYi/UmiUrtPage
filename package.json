@@ -45,6 +45,7 @@
     "@topology/form-diagram": "1.1.29",
     "@topology/layout": "0.3.0",
     "@topology/sequence-diagram": "1.1.0",
+    "@topology/svg": "1.1.36",
     "@umijs/plugin-qiankun": "^2.34.1",
     "ahooks": "^3.1.9",
     "ali-react-table": "2.6.1",

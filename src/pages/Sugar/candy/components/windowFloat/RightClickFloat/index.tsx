@@ -67,7 +67,9 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
 
       floatArr.map((f: FloatMenuProps) => {
         f.noDrop = false;
-        if (f?.id === FLOAT_ID_ENUM.combine) f.left = activeChildrenL ? '取消组合' : '组合';
+        // @ts-ignore
+        if (f?.id === FLOAT_ID_ENUM.combine || f?.name === FLOAT_ID_ENUM.combine)
+          f.left = activeChildrenL ? '取消组合' : '组合';
         if (activeLen && f?.id === FLOAT_ID_ENUM.lock)
           f.left = activeArr[0]?.locked ? '解锁' : '锁定';
         if (
