@@ -9,6 +9,7 @@ import ColorPicker from './components/colorpicker';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import { TabPan } from './penPanel';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { useUpdate } from 'ahooks';
 
 export interface IState {
   deptNum?: string | undefined;
@@ -42,6 +43,7 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
     { title: '外观', type: TAB_TYPE.PANEL },
     { title: '结构', type: TAB_TYPE.STRUCT },
   ];
+  const update = useUpdate();
   // @ts-ignore
   const { name, division } = topology.data() || {};
   return (
@@ -85,7 +87,7 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
                 // topology.store.data.background = c;
                 topology.setBackgroundColor(c);
                 topology.resize();
-                setForce((v) => v + 1);
+                update();
               }}
             />
           </div>
