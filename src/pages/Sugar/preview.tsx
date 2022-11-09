@@ -43,7 +43,10 @@ function PreviewPage(props: IPageProps) {
 
   const changePageState = () => {
     if ((props as any)?.history?.location?.state?.action !== 'edit') {
-      props.history.goBack();
+      props?.history.push(`/powerDistributionConfig`, {
+        ...config.globalStaticData,
+        isLoading: false,
+      });
     } else {
       props?.history.push(`/candy/draw`, {
         ...config.globalStaticData,
