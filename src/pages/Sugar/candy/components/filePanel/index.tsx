@@ -80,9 +80,11 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
           <div className={styles.cell}>
             <label>{`背景颜色：`}</label>
             <ColorPicker
-              color={topology?.getOptions().background || '#fff'}
+              color={topology.store.data.background || '#fff'}
               onChange={(c: string) => {
-                props.config.setOptions({ background: c });
+                topology.store.data.background = c;
+                topology.resize();
+                setForce((v) => v + 1);
               }}
             />
           </div>
