@@ -82,7 +82,8 @@ export default function FilePanel(props: PropsWithChildren<PanelProps>) {
             <ColorPicker
               color={topology.store.data.background || '#fff'}
               onChange={(c: string) => {
-                topology.store.data.background = c;
+                // topology.store.data.background = c;
+                topology.setBackgroundColor(c);
                 topology.resize();
                 setForce((v) => v + 1);
               }}
