@@ -1,7 +1,7 @@
 import { downloadHandle, getCanvas } from '../../utils';
 import { config } from '@/pages/Sugar/helper';
 import { parseSvg } from '@topology/svg';
-import { deepClone } from '@topology/core';
+import { deepClone, s8 } from '@topology/core';
 import message from '#/components/Message';
 import _ from 'lodash';
 import { Debounce } from '#/utils/utils';
@@ -210,7 +210,14 @@ const onImportFile = Debounce((name: string, otherPrams?: any) => {
             canvasTopology?.translate(0, 0);
             config.onClearTopology();
             const res = JSON.parse(reader.result as string);
-
+            // 处理pen 无 id 数据对象
+            if (res?.topologyData?.main) {
+              res?.topologyData?.main?.forEach((item) => {
+                if (!item.id) {
+                  item.id = s8();
+                }
+              });
+            }
             setTimeout(() => {
               config.onInitTopologyData(res);
               config.isImport = false;

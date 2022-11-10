@@ -62,6 +62,32 @@ export default defineConfig({
       charset: 'utf-8',
       href: 'https://static.gw-greenenergy.com/typeface/style/topology/iconfont.css',
     },
+    /* 
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_1331132_g7tv7fmj6c9.css', //    <!-- 通用图标 -->
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/c/font_2030495_fvd79jmq3oi.css', // <!-- topology-2d -->
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/c/font_2395018_eww633n0bbm.css', //  <!-- 国家电网 -->
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'https://at.alicdn.com/t/font_2073009_teagntehxt.css', //  <!-- 电气 -->
+    },
+    */
     {
       rel: 'stylesheet',
       type: 'text/css',
@@ -104,18 +130,24 @@ export default defineConfig({
   esbuild: {},
   outputPath: `/${packageName}`,
   // chainWebpack:webpackPlugin
-  externals:IS_PRODUCTION?{
-    'jspdf':'jspdf',
-    'echarts':'echarts'
-  }:{},
-  scripts:IS_PRODUCTION?["var isHasEchart= false;" +
-  "document.getElementsByTagName(\"script\")." +
-  "forEach(m=>{if(m.src===\"https://static-pre.gw-greenenergy.com/echarts.min.js\")" +
-  "{isHasEchart=true;}});" +
-  "if(!isHasEchart){" +
-  "    const script = document.createElement('script');\n" +
-  "    script.src = \"https://static-pre.gw-greenenergy.com/echarts.min.js\"\n" +
-  "    script.type = 'text/javascript';\n" +
-  "    document.body.appendChild(script);\n" +
-  "}"]:[]
+  externals: IS_PRODUCTION
+    ? {
+        jspdf: 'jspdf',
+        echarts: 'echarts',
+      }
+    : {},
+  scripts: IS_PRODUCTION
+    ? [
+        'var isHasEchart= false;' +
+          'document.getElementsByTagName("script").' +
+          'forEach(m=>{if(m.src==="https://static-pre.gw-greenenergy.com/echarts.min.js")' +
+          '{isHasEchart=true;}});' +
+          'if(!isHasEchart){' +
+          "    const script = document.createElement('script');\n" +
+          '    script.src = "https://static-pre.gw-greenenergy.com/echarts.min.js"\n' +
+          "    script.type = 'text/javascript';\n" +
+          '    document.body.appendChild(script);\n' +
+          '}',
+      ]
+    : [],
 });

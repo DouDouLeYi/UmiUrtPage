@@ -804,11 +804,14 @@ export class UserConfig {
       obj[ckey] = obj[ckey]
         .filter((n) => {
           // @ts-ignore
-          if (isNaN(n.x) || _.isUndefined(n.x)) return false;
+          // if (isNaN(n.x) || _.isUndefined(n.x)) return false;
           return !(n?.data?.isOverall ?? false);
         })
         .map((n) => {
           // @ts-ignore
+          if (_.isNil(n.x) || !n.x) {
+            return { name: n.name || '', data: n.data ?? {}, id: n.id };
+          }
           return { ...n, data: _.omit(n.data ?? {}, [n?.statusKey ?? 'status']) };
         });
     });
