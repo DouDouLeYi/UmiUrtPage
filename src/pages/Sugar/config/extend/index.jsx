@@ -1,0 +1,1 @@
+export { onPasteHandle } from './penHandle';

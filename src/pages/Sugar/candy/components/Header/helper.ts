@@ -72,7 +72,7 @@ export const operation = (name: string, otherPrams?: any) => {
       config.topology?.delete(Object.values(config.topology?.store?.pens ?? []), true);
       canvasTopology?.clear();
       canvasTopology?.translate(0, 0);
-      config.onClearTopology();
+      config.onClearTopology(false);
       config.rightForceUpdate();
       setTimeout(() => {
         config.isImport = false;
@@ -208,7 +208,7 @@ const onImportFile = Debounce((name: string, otherPrams?: any) => {
             config.topology?.delete(Object.values(config.topology?.store?.pens || {}), true);
             canvasTopology?.clear();
             canvasTopology?.translate(0, 0);
-            config.onClearTopology();
+            config.onClearTopology(false);
             const res = JSON.parse(reader.result as string);
             // 处理pen 无 id 数据对象
             if (res?.topologyData?.main) {

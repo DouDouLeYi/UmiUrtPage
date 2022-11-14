@@ -30,6 +30,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   useImperativeHandle(ref, () => {
     return {
       renderIcon,
+      renderAllPens,
     };
   });
 
@@ -37,6 +38,11 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
   const renderIcon = (data: object[] = []) => {
     staticData.dataList = _.uniqBy([].concat(data, staticData.dataList), 'id');
     wiringMqttCall(config?.topology, data, staticData.relationObj, 'render');
+  };
+
+  // 修改pens属性
+  const renderAllPens = (data: object[] = []) => {
+    wiringMqttCall(config?.topology, data, {}, 'renderAll', true);
   };
 
   // 创建canvas
@@ -71,7 +77,7 @@ const NewWiringCom = forwardRef((props: IPageProps, ref) => {
     createCanvas(props?.response || {});
   }, []);
   return (
-    <div style={{ width: '100%', height: '100%' }}>
+    <div style={{ width: '100%', height: '100%' }} data-container={props.menuCode}>
       <Container
         config={config}
         context={PAGE_TYPE.PREVIEW}

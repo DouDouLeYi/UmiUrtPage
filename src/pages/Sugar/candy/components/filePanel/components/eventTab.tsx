@@ -12,6 +12,7 @@ import { config } from '@/pages/Sugar/helper';
 const { TextArea } = Input;
 import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import message from '#/components/Message';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 export default function (props: PropsWithChildren<PanelProps>) {
   const activePen: Pen = props.config.getTopology()?.store?.active?.[0] ?? {};
@@ -38,6 +39,7 @@ export default function (props: PropsWithChildren<PanelProps>) {
     newData[index][key] = value;
     setEvents(newData);
   };
+  if (OPERATION_TYPE.CONTROL === props.operationType) return null;
   return (
     <div className={styles.eventTab}>
       {events?.length < 1 ? (

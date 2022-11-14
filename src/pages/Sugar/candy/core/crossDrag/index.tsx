@@ -544,9 +544,11 @@ const onPrefixIds = (pens) => {
     const arr = _.intersection(Object.keys(v?.data ?? {}), prefixIds);
     let obj = {};
     arr?.forEach((b) => {
-      obj = { ...obj, [b]: `${uid}-${v.data[b]}` };
+      if (v.data[b] && !v.data[b].includes('-')) {
+        obj = { ...obj, [b]: `${uid}-${v.data[b]}` };
+      }
     });
-    v.data = { ...v.data, ...obj };
+    v.data = _.omitBy({ ...v.data, ...obj }, _.isUndefined);
     return v;
   });
 };

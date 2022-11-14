@@ -18,6 +18,12 @@ export function getFont({
   return `${fontStyle} ${textDecoration} ${fontWeight} ${fontSize}px/${lineHeight} ${fontFamily}`;
 }
 
+/**
+ * @description: 倍率
+ * @param {any} a1
+ * @param {any} a2
+ * @return {*}
+ */
 export function numberMultiplication(a1: any, a2: any) {
   const v1: number = Number(a1);
   const v2: number = Number(a2);
@@ -70,3 +76,17 @@ export function numberMultiplication(a1: any, a2: any) {
     return _.multiply(v1, v2);
   }
 }
+
+/**
+ * @description: 保留小数点
+ * @param {*} value
+ * @param {*} precision
+ * @return {*}
+ */
+export const handlePrecision = (value, precision) => {
+  const val = Number(value);
+  if (isNaN(val) || isNaN(precision)) {
+    return value;
+  }
+  return _.round(val, precision);
+};

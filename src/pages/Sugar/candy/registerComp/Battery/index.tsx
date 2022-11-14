@@ -1,72 +1,158 @@
-// @ts-nocheck
+import styles from './index.less';
+import React, { useEffect } from 'react';
+import { useReactive, useSize } from 'ahooks';
 import _ from 'lodash';
-import type { Pen } from '@topology/core';
-import { getFont } from '../helper';
+import type { batteryType } from './helper';
+import { BATTERY_TYPE, BATTERY_TYPE_DEV } from './helper';
+import { useStaticState } from '#/utils/trHooks';
+import { createFromIconfontCN } from '#/utils/antdIcons';
 
-export default function Battery(ctx: CanvasRenderingContext2D, pen: Pen): void {
-  const { height = 30, width = 150, x, y, text } = pen;
-  ctx.save();
-  ctx.fillStyle = 'transparent';
-  ctx.strokeRect(x, y, width, height); //绘制描边矩形
-  ctx.fillRect(x, y, width, height); //绘制填充矩形
-  ctx.stroke();
-  ctx.restore();
-  drawBg(ctx, pen); // 添加背景
-  drawIcon(ctx, pen); //添加图标
-}
-
-function drawIcon(ctx: CanvasRenderingContext2D, pen: Pen) {
-  const { x, y, width, height } = pen;
-  ctx.save();
-  ctx.shadowColor = '';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  const ex = x + width / 2;
-  const ey = y + height / 2;
-
-  const fontWeight = pen?.iconWeight ?? 'normal';
-  const fontSize: number = pen?.fontSize ?? 18;
-  const fontFamily = pen?.iconFamily ?? 'sugar';
-
-  ctx.font = getFont({
-    fontSize,
-    fontWeight,
-    fontFamily,
+const Battery = (props: batteryType) => {
+  const batteryRef = React.useRef(null);
+  const batterySize = useSize(batteryRef);
+  const { value = 50, status = '放电' } = props;
+  const staticState = useStaticState({
+    timer: null,
+    MyIcon: createFromIconfontCN({
+      scriptUrl: '//at.alicdn.com/t/c/font_2411184_0jobflxi6jd.js', // 在 iconfont.cn 上生成
+    }),
+    cellH: 0,
   });
-  ctx.fillStyle = pen?.iconColor || pen?.textColor || '#808080';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  // if (pen?.iconRotate) {
-  //   ctx.translate(x + width / 2, y + height / 2);
-  //   ctx.rotate((pen.iconRotate * Math.PI) / 180);
-  //   ctx.translate(-(x + width / 2), -(y + height / 2));
-  // }
-  ctx.beginPath();
-  ctx.fillText(String.fromCharCode(+`0xe650`), ex, ey);
-  ctx.restore();
-}
+  const state = useReactive({
+    battColor: '#ffffff',
+    batteryPower: 0, // 电池剩余电量取整
+    disBatteryPower: 100, // 电池需要充电的电量
+    powerScale: 0, // 电量刻度
+    disPowerScale: 10, // 未充的刻度
+    animationScale: 0,
+  });
 
-function drawBg(ctx: CanvasRenderingContext2D, pen: Pen) {
-  const { x, y, width, height } = pen;
+  useEffect(() => {
+    onNoN();
+    onStyle();
+    if (['充电', '放电'].includes(status)) {
+      onTimeout();
+    }
+    () => {
+      clearInterval(staticState.timer);
+    };
+  }, [value, status]);
 
-  ctx.shadowColor = '';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  const mx = x + width;
-  const my = y + height;
-  const sigeH = height / 10;
-  const gapY = sigeH / 10; // 缝隙Y轴
-  const gapX = width / 10; // 缝隙X轴
-  const conut = 0;
-  for (let i = conut; i < 5; i++) {
-    ctx.save();
-    ctx.fillStyle = 'green';
-    // ctx.strokeRect(x + 5, my - sigeH * (i + 1) + 3, width - 10, sigeH - 6); //绘制描边矩形
-    ctx.fillRect(x + gapX, my - sigeH * (i + 1) + gapY, width - gapX * 2, sigeH - gapY * 2); //绘制填充矩形
-    // sigeH = sigeH + sigeH;
-    ctx.stroke();
-    ctx.restore();
+  const onTimeout = () => {
+    staticState.timer = setInterval(() => {
+      if (status === '充电') {
+        onCharge();
+      } else if (status === '放电') {
+        onDischarge();
+      } else {
+        onNoN();
+      }
+    }, 1000);
+  };
+  // 充电
+  const onCharge = () => {
+    const scale = state.animationScale + 1;
+    if (scale > state.disPowerScale) {
+      state.animationScale = 0;
+    } else {
+      state.animationScale = scale;
+    }
+  };
+  // 放电
+  const onDischarge = () => {
+    const scale = state.animationScale + 1;
+    if (scale > 1) {
+      state.animationScale = 0;
+    } else {
+      state.animationScale = scale;
+    }
+  };
+  // 非充非放
+  const onNoN = () => {
+    clearInterval(staticState.timer);
+  };
+  const onStyle = () => {
+    let batteryPower = _.multiply(_.floor(_.divide(Number(value), 10)), 10); // 电池剩余电量取整
+    let disBatteryPower = _.subtract(100, batteryPower); // 电池需要充电的电量
+    let powerScale = _.floor(_.divide(Number(value), 10)); // 电量刻度
+    let disPowerScale = _.subtract(10, _.floor(_.divide(Number(value), 10))); // 未充的刻度
+    if (status === '放电') {
+      batteryPower = batteryPower < 10 ? batteryPower : batteryPower - 10;
+      disBatteryPower = disBatteryPower > 90 ? disBatteryPower : disBatteryPower + 10;
+      powerScale = powerScale < 1 ? powerScale : powerScale - 1;
+      disPowerScale = disPowerScale > 9 ? disPowerScale : disPowerScale + 1;
+    }
+
+    state.battColor =
+      BATTERY_TYPE?.[status]?.batteryColor ?? BATTERY_TYPE?.[status]?.color ?? '#ffffff';
+    state.batteryPower = batteryPower;
+    state.disBatteryPower = disBatteryPower;
+    state.powerScale = powerScale;
+    state.disPowerScale = disPowerScale;
+    state.animationScale = 0;
+  };
+  const styleObj: any = {};
+  if (batterySize) {
+    let mHeight = Math.floor(Math.max(batterySize.height, 40));
+    if (Math.floor(mHeight / 1.45) > batterySize.width) {
+      mHeight = batterySize.width * 1.45;
+    }
+    staticState.cellH = Math.max(2, Math.floor((mHeight - 25) / 10));
+    mHeight = staticState.cellH * 10 + 30;
+    styleObj.width = `${Math.floor(mHeight / 1.45)}px`;
+    styleObj.height = `${mHeight}px`;
+    styleObj.cWidth = Math.floor(mHeight / 1.45);
+    styleObj.border = `${
+      BATTERY_TYPE_DEV?.[status]?.statusBorder ?? BATTERY_TYPE_DEV?.['放电'].statusBorder
+    } `;
   }
-}
+
+  return (
+    <div ref={batteryRef} className={styles.contain}>
+      <div className={styles.contain_battery} style={{ ...styleObj }}>
+        <div style={{ flex: 1 }} />
+        {_.times(10).map((v, index) => {
+          const chargeStyle = { backgroundColor: `${state.battColor}` };
+          if (index < state.disPowerScale) {
+            chargeStyle.backgroundColor = 'transparent';
+          }
+          return (
+            <React.Fragment key={`animation-${v}`}>
+              <div
+                className={styles.animation_charge}
+                style={{
+                  width: '80%',
+                  height: `${staticState.cellH}px`,
+                  ...chargeStyle,
+                  ...(index < state.disPowerScale &&
+                  index + state.animationScale >= state.disPowerScale
+                    ? {
+                        ...(BATTERY_TYPE_DEV?.[status] ?? BATTERY_TYPE_DEV?.['放电']),
+                      }
+                    : {}),
+                }}
+              />
+
+              <div style={{ height: '2px' }} />
+            </React.Fragment>
+          );
+        })}
+        <div className={styles.battery_mark} />
+        <div className={styles.my_icon}>
+          <staticState.MyIcon
+            type="icon-lightning"
+            style={{
+              fontSize: `${styleObj.cWidth ? Math.floor(styleObj.cWidth / 2.3) : 17}px`,
+              color: `${
+                BATTERY_TYPE_DEV?.[status]?.statusColor ?? BATTERY_TYPE_DEV['放电'].statusColor
+              }`,
+            }}
+            className={styles.vector}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Battery;

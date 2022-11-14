@@ -1,16 +1,20 @@
 import type { PropsWithChildren } from 'react';
-import { useMemo, useState, useRef } from 'react';
+import { useMemo, useState } from 'react';
 import { floatEnum, FLOAT_ID_ENUM } from './helper';
 import type { FloatMenuProps } from './helper';
 import type { PanelProps } from '../../filePanel';
 import styles from './index.less';
 import { deepClone } from '@topology/core';
 import { useClickAway } from 'ahooks';
+import { OnHistory } from '#/utils/interactive';
+import emitter from '#/utils/events';
+import { listBusinessValues } from '@/services/centralizedControl';
 
 function PreviewFloat(props: PropsWithChildren<PanelProps>) {
   const [isShow, setShow] = useState(false);
   const [bounds, setBounds] = useState<any>({});
   const [boundData, setBoundData] = useState<any>({});
+  const [activeData, setActiveData] = useState<any>({});
   const [float, setFloat] = useState([]);
 
   useMemo(() => {
@@ -19,14 +23,18 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
       let floatArr: any = [];
       // @ts-ignore
       const activeData = config?.boundData ?? {};
-      switch (activeData.govType) {
-        case 'breaker':
-          // @ts-ignore
-          floatArr = floatEnum(activeData?.govType, activeData?.iconColor);
-          break;
-        default:
-          return;
+      // @ts-ignore
+      setActiveData(deepClone(config?.boundData ?? {}));
+      if (activeData.govType === 'breaker') {
+        // @ts-ignore
+        floatArr = floatEnum(activeData?.govType, activeData?.iconColor);
+      } else if (['battery', 'terminal'].includes(activeData?.name)) {
+        // @ts-ignore
+        floatArr = floatEnum(activeData?.name);
+      } else {
+        return;
       }
+
       floatArr = floatArr?.filter((d) => !!d?.noDrop);
       setFloat(floatArr);
       setBounds(deepClone(config?.bounding?.e ?? {}));
@@ -53,13 +61,55 @@ function PreviewFloat(props: PropsWithChildren<PanelProps>) {
     }
   };
 
-  const menuClick = (slide) => {
+  const menuClick = async (slide) => {
     const { config } = props;
+    let res: any = {};
     const topology: any = config?.topology;
+    const deptNum = config.globalStaticData.deptNum;
     switch (slide?.id) {
       case FLOAT_ID_ENUM.opening:
       case FLOAT_ID_ENUM.closing:
         onPenHandle(slide, 'single').then();
+        break;
+      case FLOAT_ID_ENUM.checkDetail:
+        res = await listBusinessValues({
+          assetNumList: [activeData?.data?.deviceList?.[0]?.deviceId ?? ''],
+          deptNumList: [],
+          menuCode: 'EnergyStorageMonitor',
+          modularCode: 'status',
+        });
+        const assInfo = res?.dataList
+          ?.find((v) => v.deptNum === deptNum)
+          ?.deptDataList?.find((d) => d.assetNum === activeData?.data?.deviceList?.[0]?.deviceId);
+        emitter.emit('topologyOfsideContainer', {
+          deptNum: config.globalStaticData.deptNum,
+          deptName: config.globalStaticData.deptName,
+          assetName: activeData?.data?.deviceList?.[0]?.deviceId_desc ?? '',
+          assetNum: activeData?.data?.deviceList?.[0]?.deviceId ?? '',
+          battary_run: activeData?.data?.status ?? '非充非放',
+          // thirdClass: 'E1311',
+          status: assInfo?.value ?? '',
+          statusDesc: assInfo?.description ?? '',
+        });
+        break;
+      case FLOAT_ID_ENUM.dataQuery:
+        if (activeData?.data?.deviceId || activeData?.data?.isHandle) {
+          const deviceId_desc = activeData?.data?.isHandle
+            ? activeData?.data?.deviceList[0]?.deviceId_desc
+            : activeData?.data?.deviceId_desc;
+          OnHistory({
+            path: `/EnergyStorageHistoryDataQuery`,
+            params: {
+              deptNum: config.globalStaticData.deptNum,
+              deviceId_desc: encodeURIComponent(deviceId_desc),
+              thirdClass: activeData?.data?.isHandle ? 'E1311' : 'E0371',
+              deviceId: activeData?.data?.isHandle
+                ? activeData?.data?.deviceList[0]?.deviceId
+                : activeData?.data?.deviceId,
+            },
+            openType: 1,
+          });
+        }
         break;
       default:
         break;

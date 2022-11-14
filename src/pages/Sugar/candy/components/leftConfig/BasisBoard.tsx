@@ -14,7 +14,7 @@ import iconDianWangL from './iconDianWang';
 export interface BasisBoardProps {
   operationType: OPERATION_TYPE;
   config: UserConfig;
-  dragEventMethod?: Function;
+  dragEventMethod: Function;
 }
 
 function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
@@ -110,10 +110,10 @@ export function BasisPanel({ assetList, onExpandClick, expandObj, dragEventMetho
             </div>
             <div className={styles.ly_left_render_group_list}>
               {true === isExpand
-                ? m?.list.map((n: AssemblyItemProps) => {
+                ? m?.list.map((n: AssemblyItemProps, cIndex) => {
                     return (
                       <div
-                        key={n.icon}
+                        key={`${cIndex}${n.icon}`}
                         // @ts-ignore
                         {...(dragEventMethod
                           ? { ...dragEventMethod(n) }

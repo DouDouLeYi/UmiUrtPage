@@ -25,6 +25,9 @@ import { newAddLedger } from '@/pages/Sugar/config/helper';
 import { _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
 import pLoading from '#/components/PLoading';
 import { deepClone } from '@topology/core';
+import chartModal from '../relationalTree';
+import { useStaticState } from '#/utils/trHooks';
+import type { Handler } from 'mitt';
 
 interface IState {
   deptNum?: string | undefined;
@@ -44,6 +47,11 @@ interface IHeaderProps {
 
 export default function Header(props: IHeaderProps) {
   const { config, changePageState, HeaderHeight, pageState } = props;
+  const staticState = useStaticState({
+    cEventList: ['scaleFn', 'hasPens', 'isRevise'],
+    wEventList: ['keyup'],
+  });
+
   const [showMagnifier, setShowMagnifier] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [scaleNum, setScaleNum] = useState(1);
@@ -58,7 +66,9 @@ export default function Header(props: IHeaderProps) {
   useEffect(() => {
     const topology = getCanvas();
     if (topology) {
-      topology?.on('scaleFn', scaleChange);
+      staticState.cEventList.forEach((k) => {
+        topology?.on(k, onCEventHandle as Handler);
+      });
       const option = topology?.getOptions();
       setStartArrow(option?.fromArrow || '');
       setEndArrow(option?.toArrow || '');
@@ -68,17 +78,27 @@ export default function Header(props: IHeaderProps) {
         setLock(true);
       }
     }
-    topology?.on('hasPens', hasPens);
-    topology?.on('isRevise', onRevise);
-    hasPens();
-  }, [config.topology]);
-  useEffect(() => {
-    window.addEventListener('keyup', onKeyUpHandle);
+    if (staticState.cEventList.includes('hasPens')) {
+      onCEventHandle(undefined, 'hasPens');
+    }
     return () => {
       const topology = getCanvas();
-      topology?.off('scaleFn', scaleChange);
-      window.removeEventListener('keyup', onKeyUpHandle);
-      topology?.off('isRevise', onRevise);
+      staticState.cEventList.forEach((k) => {
+        topology?.off(k, onCEventHandle as Handler);
+      });
+    };
+  }, [config.topology]);
+  useEffect(() => {
+    staticState.wEventList.forEach((j) => {
+      window.addEventListener(j, onWindowHandle);
+    });
+    if (props?.state?.isLoading) {
+      feachDetail(props.state.deptNum);
+    }
+    return () => {
+      staticState.wEventList.forEach((j) => {
+        window.removeEventListener(j, onWindowHandle);
+      });
     };
   }, []);
   useMemo(() => {
@@ -86,20 +106,22 @@ export default function Header(props: IHeaderProps) {
       setForce((v) => v + 1);
     };
   }, [config]);
-  const onKeyUpHandle = (event) => {
+  const onWindowHandle = (event) => {
     if (event.code === 'Escape') {
       setIsDrawingPen(false);
     }
   };
-  const scaleChange = () => {
-    const scaleData = getCanvas()?.data()?.scale || 1;
-    setScaleNum(scaleData);
-  };
-  useEffect(() => {
-    if (props?.state?.isLoading) {
-      feachDetail(props.state.deptNum);
+  const onCEventHandle = (data, eventType) => {
+    if (eventType === 'hasPens') {
+      const topology = getCanvas();
+      setIsHasPen(topology?.hasView() ?? false);
+    } else if (eventType === 'isRevise') {
+      if (!isRevise) setIsRevise(data ?? false);
+    } else if (eventType === 'scaleFn') {
+      const scaleData = getCanvas()?.data()?.scale || 1;
+      setScaleNum(scaleData);
     }
-  }, []);
+  };
   const feachDetail = async (deptNum?: string) => {
     const { handleLoading } = props;
     handleLoading(true);
@@ -107,17 +129,10 @@ export default function Header(props: IHeaderProps) {
     handleLoading(false);
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
-      hasPens();
+      onCEventHandle(undefined, 'hasPens');
     } else {
       tMessage.error(res?.message ?? '请求失败');
     }
-  };
-  const hasPens = () => {
-    const topology = getCanvas();
-    setIsHasPen(topology?.hasView() ?? false);
-  };
-  const onRevise = (revise = false) => {
-    if (!isRevise) setIsRevise(revise);
   };
   const fileMenu = (
     <div className={styles.fileMenu}>
@@ -190,7 +205,9 @@ export default function Header(props: IHeaderProps) {
     if (isRevise) obj = await alert.show('当前工作将不被保存，继续执行此操作？');
     if ((obj as any).index === 1) {
       operation(operationType.empty);
-      history.push('/powerDistributionConfig');
+      history.push('/powerDistributionConfig', {
+        currentPage: config.globalStaticData.currentPage ?? 1,
+      });
     }
   };
   // 保存
@@ -212,7 +229,7 @@ export default function Header(props: IHeaderProps) {
         handleLoading(false);
         if (res?.statusCode === HttpCode.SUCCESS) {
           setIsRevise(false);
-          hasPens();
+          onCEventHandle(undefined, 'hasPens');
           tMessage.success('保存成功');
         } else {
           tMessage.error(res.message || '保存失败');
@@ -340,6 +357,11 @@ export default function Header(props: IHeaderProps) {
       </span>
     </div>
   );
+  // 设备关系图
+  const onRelationChart = async () => {
+    const pens = config.topology?.data()?.pens;
+    chartModal.show({ pens });
+  };
   return (
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
@@ -405,6 +427,11 @@ export default function Header(props: IHeaderProps) {
                 );
               })}
             </Select>
+          </div>
+        ) : null}
+        {pageState === PAGE_TYPE.EDIT ? (
+          <div className={styles.header_right_preview} onClick={onRelationChart}>
+            设备关系图
           </div>
         ) : null}
         <div className={styles.header_right_preview} onClick={handlePreview}>

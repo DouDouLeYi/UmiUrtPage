@@ -48,7 +48,7 @@ function PreviewPage(props: IPageProps) {
         isLoading: false,
       });
     } else {
-      props?.history.push(`/candy/draw`, {
+      props?.history.push(`${(props as any)?.history?.location?.state?.backUrl ?? '/candy/draw'}`, {
         ...config.globalStaticData,
         isLoading: false,
       });

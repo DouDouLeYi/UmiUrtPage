@@ -1,6 +1,14 @@
+/*
+ * @Autor: zhangzhihao
+ * @Date: 2022-10-24 10:00:20
+ * @LastEditors: zhangzhihao
+ * @LastEditTime: 2022-10-26 15:38:54
+ * @FilePath: /src/pages/Diagram/components/header/index.tsx
+ * @Description: 储能、光伏 接线图 头部栏
+ */
 import { useEffect, useMemo, useState } from 'react';
 import styles from './index.less';
-import { Divider, Dropdown, Select, Upload, Popover } from 'antd';
+import { Divider, Dropdown, Upload, Popover } from 'antd';
 import { getCanvas } from '@/pages/Sugar/candy/utils';
 import {
   EnvironmentOutlined,
@@ -20,11 +28,15 @@ import {
   operationType,
 } from '@/pages/Sugar/candy/components/Header/helper';
 import { PAGE_TYPE } from '@/pages/Sugar/helper';
-import { showLineStyle } from '@/services/sugar';
+import { showLineStyle, addOrUpdateDrawInfo } from '@/services/sugar';
 import { HttpCode } from '#/utils/contacts.js';
 import tMessage from '#/components/Message/index.jsx';
 import _ from 'lodash';
 import { _onAloneCircleItem } from '@/pages/Sugar/candy/core/crossDrag/helper';
+import classnames from 'classnames';
+import alert from '#/components/Alert';
+import { history } from 'umi';
+import pLoading from '#/components/PLoading';
 
 interface IState {
   deptNum?: string | undefined;
@@ -39,7 +51,6 @@ interface IHeaderProps {
   changePageState: Function;
   pageState?: PAGE_TYPE;
   state: IState | null | undefined;
-  handleLoading: Function;
 }
 
 export default function Header(props: IHeaderProps) {
@@ -101,10 +112,9 @@ export default function Header(props: IHeaderProps) {
     }
   }, []);
   const feachDetail = async (deptNum?: string) => {
-    const { handleLoading } = props;
-    handleLoading(true);
+    pLoading.show('请求中...');
     const res = await showLineStyle({ deptNum });
-    handleLoading(false);
+    pLoading.dismiss();
     if (res?.statusCode === HttpCode.SUCCESS) {
       operation(operationType.importString, res.data.jsonText);
       hasPens();
@@ -196,6 +206,43 @@ export default function Header(props: IHeaderProps) {
       topology?.drawLine();
     }
   };
+  // 保存
+  const handleSave = () => {
+    const { state } = props;
+    if (state) {
+      pLoading.show('请求中...');
+      config?.getTopology()?.centerView();
+      config.onChangeTopologyData('main', true);
+      setTimeout(async () => {
+        const jsonText = operation(operationType.saveControlJson);
+        const params = {
+          deptNum: config.globalStaticData?.deptNum ?? '',
+          jsonText,
+          description: config.globalStaticData?.description ?? '',
+          add: config.globalStaticData?.add ?? false,
+          projectType: config.globalStaticData?.projectType ?? '',
+        };
+        const res = await addOrUpdateDrawInfo(params);
+        pLoading.dismiss();
+        if (res?.statusCode === HttpCode.SUCCESS) {
+          setIsRevise(false);
+          hasPens();
+          tMessage.success('保存成功');
+        } else {
+          tMessage.error(res.message || '保存失败');
+        }
+      }, 1000);
+    }
+  };
+  // 返回列表
+  const handleCB = async () => {
+    let obj: any = { index: 1 };
+    if (isRevise) obj = await alert.show('当前工作将不被保存，继续执行此操作？');
+    if ((obj as any).index === 1) {
+      operation(operationType.empty);
+      history.push('/powerDistributionConfig');
+    }
+  };
   const viewContent = (
     <div onClick={() => operation(operationType.center)} className={styles.viewContent}>
       <PlusOutlined
@@ -216,6 +263,7 @@ export default function Header(props: IHeaderProps) {
       </span>
     </div>
   );
+  const isAutoAnchor = config?.topology?.store?.options?.autoAnchor ?? false;
   return (
     <div className={styles.header} style={{ height: HeaderHeight }}>
       {pageState === PAGE_TYPE.EDIT ? (
@@ -223,6 +271,22 @@ export default function Header(props: IHeaderProps) {
           <Dropdown overlay={fileMenu} overlayClassName={styles.header_dropdown}>
             <span className={styles.header_left_text}>文件</span>
           </Dropdown>
+          <a
+            style={{ color: '#000000' }}
+            className={classnames(styles.header_left_text)}
+            onClick={handleSave}
+          >
+            保存
+          </a>
+          {pageState === PAGE_TYPE.EDIT && props?.state ? (
+            <a
+              style={{ color: '#000000' }}
+              className={classnames(styles.header_left_text)}
+              onClick={handleCB}
+            >
+              返回
+            </a>
+          ) : null}
         </div>
       ) : (
         <div />
@@ -240,6 +304,18 @@ export default function Header(props: IHeaderProps) {
             钢笔
           </div>
         ) : null}
+        <div
+          className={styles.header_right_preview}
+          onClick={() => {
+            if (config?.topology?.store.options.autoAnchor !== undefined) {
+              config.topology.store.options.autoAnchor = !isAutoAnchor;
+              setForce((v) => v + 1);
+            }
+          }}
+          style={isAutoAnchor ? { color: '#1890ff' } : undefined}
+        >
+          切换自动锚点
+        </div>
         {pageState === PAGE_TYPE.EDIT ? (
           <div
             className={styles.header_right_icon}

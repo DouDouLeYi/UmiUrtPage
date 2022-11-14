@@ -4,6 +4,8 @@ import { config } from '@/pages/Sugar/helper';
 import { deepClone } from '@topology/core';
 import { getCanvas, getContainer } from '@/pages/Sugar/candy/utils';
 import _ from 'lodash';
+import modalRender from '@/pages/Sugar/candy/components/modalRender';
+import { overallLayout } from './layout';
 
 let currentDrag: AssemblyItemProps | null = null;
 
@@ -69,21 +71,25 @@ async function resolveDrop(
 ) {
   const canvas = getCanvas();
   const { width = 100, height = 100 } = item.data.rect;
-  // attributeList 组件配置列表项
-  // initialValue  默认数据值
-  // staticParams 静态数据项 组件类型等固定判断属性
-  // handelType 组件状态配置
   // @ts-ignore
-
+  let obj = { ...(item?.data?.data ?? {}) };
+  const layout = item.type ? { ...overallLayout(item.data) } : {};
+  if (!_.isEmpty(layout)) {
+    // @ts-ignore
+    const res: any = await modalRender.show({ ...layout });
+    if (res?.index === 0) return;
+    obj = { ...(res?.data || {}) };
+  }
   const trPen = deepClone({
     ..._.omit(item?.data),
     width: width * config.currentScale,
     height: height * config.currentScale,
     x: x - (width * config.currentScale) / 2,
     y: y - (height * config.currentScale) / 2,
-    ...(item.data?.staticParams ?? {}),
+    data: {
+      ...obj,
+    },
   });
-  // 特殊处理
   //@ts-ignore
   canvas?.addPen(trPen);
 }

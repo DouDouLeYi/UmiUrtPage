@@ -7,6 +7,7 @@ import EventTab from '@/pages/Sugar/candy/components/filePanel/components/eventT
 import StyleTab from '@/pages/Sugar/candy/components/filePanel/components/styleTab';
 import StructTab from '@/pages/Sugar/candy/components/filePanel/components/structTab';
 import AnimateTab from '@/pages/Sugar/candy/components/filePanel/components/AnimateTab';
+import PropertyTab from '@/pages/Diagram/components/propertyTab/index';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 
 const TAB_TYPE = {
@@ -22,6 +23,7 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
   const tabData = (operationType: undefined | OPERATION_TYPE) => {
     switch (operationType) {
       case OPERATION_TYPE.DIAGRAM:
+      case OPERATION_TYPE.CONTROL:
         return [
           { title: '外观', type: TAB_TYPE.STYLE },
           { title: '属性', type: TAB_TYPE.DATA },
@@ -36,26 +38,46 @@ export default function PenPanel(props: PropsWithChildren<PanelProps>) {
         ];
     }
   };
-  return (
-    <Fragment>
-      {(props?.operationType as OPERATION_TYPE) in OPERATION_TYPE ? (
-        <div className={styles.container}>
+
+  const container = () => {
+    if (
+      [OPERATION_TYPE.PRIMITIVES, OPERATION_TYPE.UNIT].includes(
+        props.operationType as OPERATION_TYPE,
+      )
+    ) {
+      return (
+        <Fragment>
           <TabPan tabData={tabData(undefined)} active={active} setActive={setActive} />
           {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
           {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
-        </div>
-      ) : (
-        <div className={styles.container}>
+        </Fragment>
+      );
+    } else if ([OPERATION_TYPE.CONTROL].includes(props.operationType as OPERATION_TYPE)) {
+      return (
+        <Fragment>
+          <TabPan tabData={tabData(OPERATION_TYPE.CONTROL)} active={active} setActive={setActive} />
+          {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
+          {active === TAB_TYPE.DATA ? <PropertyTab {...props} state={props.state} /> : null}
+          {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
+          {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
+          {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
+        </Fragment>
+      );
+    } else {
+      return (
+        <Fragment>
           <TabPan tabData={tabData(OPERATION_TYPE.DIAGRAM)} active={active} setActive={setActive} />
           {active === TAB_TYPE.STYLE ? <StyleTab {...props} /> : null}
           {active === TAB_TYPE.DATA ? <DataTab {...props} state={props.state} /> : null}
           {active === TAB_TYPE.EVENT ? <EventTab {...props} /> : null}
           {active === TAB_TYPE.ANIMATE ? <AnimateTab {...props} /> : null}
           {active === TAB_TYPE.STRUCT ? <StructTab {...props} /> : null}
-        </div>
-      )}
-    </Fragment>
-  );
+        </Fragment>
+      );
+    }
+  };
+
+  return <Fragment>{container()}</Fragment>;
 }
 
 export interface TabPanProps {

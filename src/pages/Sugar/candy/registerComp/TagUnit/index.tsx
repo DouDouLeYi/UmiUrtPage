@@ -1,7 +1,7 @@
 // @ts-nocheck
 import _ from 'lodash';
 import type { Pen } from '@topology/core';
-import { getFont, numberMultiplication } from '../helper';
+import { getFont, numberMultiplication, handlePrecision } from '../helper';
 
 export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   const {
@@ -18,12 +18,18 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       justifyType,
       chooseLayout,
       staticText,
+      isStaticText = true,
+      precision,
     },
   } = pen;
   const colonText = ' : ';
   const colonWidth = ctx.measureText(colonText).width;
   const fontSize = height * 0.45 > 16 ? 16 : height * 0.45;
-  const multiplierValue = numberMultiplication(value, multiplier) ?? value;
+
+  const multiplierValue = handlePrecision(
+    numberMultiplication(value, multiplier) ?? value,
+    precision,
+  );
 
   // ------------------- 边框 ---------------------------
   ctx.save();
@@ -50,13 +56,18 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
   switch (chooseLayout) {
     case 'tag_:_value_unit':
     case undefined:
-      const tagName_text = staticText || tagName_desc;
+      let tagName_text = staticText || tagName_desc;
+      let jType = justifyType;
+      if (!isStaticText) {
+        jType = 'start';
+        tagName_text = '';
+      }
       // -------------- 点位名称 -------------
       ctx.save();
       commonSettings(ctx, pen, fontSize);
       ctx.textAlign = 'left';
       // ctx.textBaseline = pen.textBaseline ?? 'middle';
-      switch (justifyType) {
+      switch (jType) {
         case undefined:
         case 'center':
           ctx.fillText(
@@ -71,25 +82,27 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
           break;
       }
       ctx.restore();
-      // -------------- 冒号 -------------
-      ctx.save();
-      commonSettings(ctx, pen, fontSize);
-      ctx.textAlign = 'left';
-      switch (justifyType) {
-        case 'center':
-        case 'space-between':
-        case undefined:
-          ctx.fillText(colonText, x + width / 2 - colonWidth / 2, y + height / 2);
-          break;
-        case 'start':
-          ctx.fillText(colonText, x + ctx.measureText(tagName_text).width, y + height / 2);
-          break;
+      if (tagName_text.length > 0) {
+        // -------------- 冒号 -------------
+        ctx.save();
+        commonSettings(ctx, pen, fontSize);
+        ctx.textAlign = 'left';
+        switch (jType) {
+          case 'center':
+          case 'space-between':
+          case undefined:
+            ctx.fillText(colonText, x + width / 2 - colonWidth / 2, y + height / 2);
+            break;
+          case 'start':
+            ctx.fillText(colonText, x + ctx.measureText(tagName_text).width, y + height / 2);
+            break;
+        }
+        ctx.restore();
       }
-      ctx.restore();
       // -------------- 数值 -------------
       ctx.save();
       commonSettings(ctx, pen, fontSize);
-      switch (justifyType) {
+      switch (jType) {
         case 'center':
         case undefined:
           ctx.fillText(multiplierValue, x + width / 2 + colonWidth, y + height / 2);
@@ -113,7 +126,7 @@ export default function TagUnit(ctx: CanvasRenderingContext2D, pen: Pen): void {
       // -------------- 单位 -------------
       ctx.save();
       commonSettings(ctx, pen, fontSize);
-      switch (justifyType) {
+      switch (jType) {
         case 'center':
         case undefined:
           ctx.fillText(

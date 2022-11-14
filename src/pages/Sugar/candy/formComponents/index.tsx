@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Col, Form, Row } from 'antd';
+import _ from 'lodash';
 import styles from './index.less';
 import { Assembly_FILIATION } from './helper';
 import emitter from '#/utils/events.js';
@@ -53,7 +54,7 @@ const FormComponents = React.forwardRef(
             return form.validateFields();
           },
           getFormData: () => {
-            return form.getFieldsValue();
+            return onHandleData(form.getFieldsValue());
           },
           getOtherFormData: () => {
             return formRef.current ?? {};
@@ -75,6 +76,7 @@ const FormComponents = React.forwardRef(
             span={props.span}
             {...n}
             {...props.staticParams}
+            key={n.id}
             formContext={props.formContext}
             // @ts-ignore
             otherData={formRef.current ? formRef.current[n.id] : {}}
@@ -100,3 +102,30 @@ const FormComponents = React.forwardRef(
   },
 );
 export default FormComponents;
+
+const onHandleData = (obj = {}) => {
+  const result = {};
+  Object.keys(obj).forEach((val) => {
+    if (_.isArray(obj[val])) {
+      const arr = [];
+      (obj[val] ?? []).forEach((j) => {
+        const res = onHandleData(j);
+        if (!_.isEmpty(res)) {
+          // @ts-ignore
+          arr.push(res);
+        }
+      });
+      if (arr.length > 0) {
+        result[val] = arr;
+      }
+    } else if (_.isObject(obj[val])) {
+      const res = onHandleData(obj[val]);
+      if (!_.isEmpty(res)) {
+        result[val] = res;
+      }
+    } else if (obj[val] || _.includes([0, false], obj[val])) {
+      result[val] = obj[val];
+    }
+  });
+  return result;
+};

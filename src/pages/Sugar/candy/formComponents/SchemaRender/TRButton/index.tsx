@@ -4,11 +4,15 @@ import emitter from '#/utils/events.js';
 import _ from 'lodash';
 
 export const ButtonComp = (props) => {
-  const { form, id = '', value, field, otherParams = {}, modalId = '' } = props;
+  const { form, id = '', value, field, otherParams = {}, modalId = '', onParentClick } = props;
   const valueStr = form?.getFieldValue(id) ?? '';
   const handleOK = () => {
     if (props.otherAttribute.callBackOk) {
-      emitter.emit('callBackOk', props.penData, props.emitId);
+      if (onParentClick) {
+        onParentClick();
+      } else {
+        emitter.emit('callBackOk', props.penData, props.emitId);
+      }
     }
   };
 

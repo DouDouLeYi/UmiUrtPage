@@ -31,7 +31,9 @@ const registerNode = (Comp) => (pen) => {
     div.style.top = '-9999px';
     div.style.width = worldRect.width + 'px';
     div.style.height = worldRect.height + 'px';
-    div.style.overflow = 'hidden';
+    if (!['battery'].includes(pen.name)) {
+      div.style.overflow = 'hidden';
+    }
     div.id = pen.id;
     document.body.appendChild(div);
     reactNodesData[penId] = {

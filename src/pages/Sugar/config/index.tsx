@@ -1,3 +1,8 @@
+/*
+ * @Author leecmm
+ * @Date 2022-02-21 15:34:17
+ * @FilePath: /src/pages/Sugar/config/index.tsx
+ */
 import { deepClone, Options, Pen, Topology, globalStore } from '@topology/core';
 import { EventType, Handler } from 'mitt';
 import { flowPens } from '@topology/flow-diagram';
@@ -22,14 +27,20 @@ import {
   TagUnit,
   DynamicRighk,
   Battery,
-  BatterySheet,
+  Terminal,
+  WindTurbine,
+  Load,
+  SwitchGrid,
+  GridConnectionPoint,
+  PhotovoltaicIcon,
+  ConditionerIcon,
 } from '../candy/registerComp';
 import emitter from '#/utils/events';
 import LedgerDrawer from '@/pages/Sugar/candy/components/ledgerDrawer';
 import { clearCacheData } from './helper';
 import { onLedgerText, onSavePens, onProcessDeleteData } from '@/pages/Sugar/config/helper';
 import pLoading from '#/components/PLoading';
-// import { HttpCode } from '#/utils/contacts';
+import { onPasteHandle } from './extend';
 
 // 设置部分
 export interface InitConfig {
@@ -63,6 +74,8 @@ interface PartitionItemProps {
 export class UserConfig {
   public topology: Topology | null = null;
   public context: ContextProps = 'edit';
+  public isCopyFlag: boolean = false;
+  public isControlCopyFlag: boolean = false;
   public isMqtt: boolean = false;
   public isControl: boolean = false;
   public operationType: OPERATION_TYPE = OPERATION_TYPE.DIAGRAM;
@@ -85,10 +98,12 @@ export class UserConfig {
   public currentScale: number = 1;
   public isFistFlag: boolean = true;
   public pensData: CacheProps = {}; //分图的数据
+  public isKeyControl: boolean = false;
   public globalStaticData: any = {}; //静态全局数据
   public globalData: CacheProps = {}; // data 属性为 isOverall 为 true 全局对象
   public partitionData: Record<string, PartitionItemProps> = {}; // 编辑时候的分图列表属性对象
   public currentId: string = 'main';
+  public otherAttribute: Record<string, any> = {};
   public canvasOptions: Options = {
     color: '#808080',
     hoverColor: '#e3e3e3',
@@ -180,6 +195,9 @@ export class UserConfig {
         ...(initTopologyOpts ?? {}),
       });
       if (this.context === 'edit') {
+        document.addEventListener('paste', this.onPaste.bind(this));
+        document.addEventListener('keydown', this.onKeyDown.bind(this));
+        document.addEventListener('keyup', this.onKeyUp.bind(this));
         this.topology.on('*', (this.onHandlerTopology as unknown) as Handler);
         this.topology.beforeRemovePens = async (pens: TrPen[]) => {
           if (this.isImport) {
@@ -307,6 +325,16 @@ export class UserConfig {
           }
           return true;
         };
+        this.topology.beforeAddPens = async (pens: TrPen[]) => {
+          if (this.isCopyFlag || this.isControlCopyFlag) {
+            let flag = this.isControlCopyFlag;
+            this.isCopyFlag = false;
+            this.isControlCopyFlag = false;
+            return onPasteHandle(pens, flag);
+          }
+          this.isCopyFlag = false;
+          return true;
+        };
       } else {
         this.topology.on('*', (this.onPreviewHandlerTopology as unknown) as Handler);
         Object.keys(EMIT_TYPE).forEach((key) => {
@@ -326,17 +354,35 @@ export class UserConfig {
       }, 300);
     }
   }
+  onPaste() {
+    this.isCopyFlag = true;
+  }
+  onKeyDown(e) {
+    if ([17, 91].includes(e.keyCode)) {
+      this.isKeyControl = true;
+    }
+  }
+  onKeyUp(e) {
+    if ([17, 91].includes(e.keyCode)) {
+      this.isKeyControl = false;
+    }
+  }
   onDestroyTopology() {
     this.topology?.clear();
     this.topology?.destroy(true);
     if (this.context === 'edit') {
       this.topology?.off('*', (this.onHandlerTopology as unknown) as Handler);
+      document.removeEventListener('paste', this.onPaste.bind(this));
+      document.removeEventListener('keydown', this.onKeyDown.bind(this));
+      document.removeEventListener('keyup', this.onKeyUp.bind(this));
     } else {
       this.topology?.off('*', (this.onPreviewHandlerTopology as unknown) as Handler);
     }
     this.onClearTopology();
     globalStore.canvasDraws = {};
     this.topology = null;
+    this.isKeyControl = false;
+    this.isControlCopyFlag = false;
     this.current = null;
     this.tianrunObj = {};
     this.operationType = OPERATION_TYPE.DIAGRAM;
@@ -348,7 +394,7 @@ export class UserConfig {
       });
     });
   }
-  onClearTopology() {
+  onClearTopology(partEmpty: boolean = true) {
     this.translate = { x: 0, y: 0 };
     this.mainReact = { x: 0, y: 0, width: 0, height: 0 };
     this.pensData = {};
@@ -359,7 +405,10 @@ export class UserConfig {
     this.cache = {};
     this.bounding = {};
     this.globalData = {};
-    this.globalStaticData = {};
+    // 部分清空、默认全部
+    if (partEmpty) {
+      this.globalStaticData = {};
+    }
     this.partitionData = {};
     this.currentScale = 1;
     this.isImport = false;
@@ -380,8 +429,6 @@ export class UserConfig {
     this.topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
     this.topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
     this.topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
-    this.topology?.registerCanvasDraw({ battery: Battery }); // 电池
-    this.topology?.registerCanvasDraw({ batterySheet: BatterySheet }); // 电池表格
     this.topology?.register({
       // @ts-ignore
       antdSelect: registerNode(AntdSelect),
@@ -393,6 +440,22 @@ export class UserConfig {
       deviceStatus: registerNode(DeviceCommunistatus),
       // @ts-ignore
       controlHandle: registerNode(ControlHandle),
+      // @ts-ignore
+      battery: registerNode(Battery), // 电池
+      // @ts-ignore
+      terminal: registerNode(Terminal), // 终端
+      // @ts-ignore
+      windTurbine: registerNode(WindTurbine), // 风机
+      // @ts-ignore
+      load: registerNode(Load), // 负荷
+      // @ts-ignore
+      switchGrid: registerNode(SwitchGrid), // 开关/并网
+      // @ts-ignore
+      photovoltaicIcon: registerNode(PhotovoltaicIcon), // 光伏图标
+      // @ts-ignore
+      gridConnectionPoint: registerNode(GridConnectionPoint), // 并网点
+      // @ts-ignore
+      conditioner: registerNode(ConditionerIcon), // 空调图标
     });
   };
   onCustomizeHandler = async (event: string, data: any) => {
@@ -491,6 +554,7 @@ export class UserConfig {
     }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
+    console.log(event, data);
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         let key = new Date().getTime() + '';
@@ -501,7 +565,7 @@ export class UserConfig {
         clearTimeout(this.scaleTimer);
         this.scaleTimer = setTimeout(() => {
           if (this.scaleTimer) {
-            this.topology?.emit('scaleFn', { a: 1 });
+            this.topology?.emit('scaleFn', { a: 1 }, 'scaleFn');
           }
           this.scaleTimer = null;
         }, 300);
@@ -520,6 +584,9 @@ export class UserConfig {
       case 'add':
         this.onHasPens();
         this.isRevise();
+        if (this.operationType === OPERATION_TYPE.CONTROL) {
+          this.onLineAnimation(data);
+        }
         break;
       case 'contextmenu':
         this.bounding = data;
@@ -533,6 +600,12 @@ export class UserConfig {
         this.translate = data;
         break;
       case 'translatePens':
+        if (this.isKeyControl) {
+          this.isControlCopyFlag = true;
+        }
+        this.rightForceUpdate();
+        this.isRevise();
+        break;
       case 'resizePens':
       case 'rotatePens':
         this.rightForceUpdate();
@@ -560,17 +633,51 @@ export class UserConfig {
         this.onDeleteGlobalItem(deepData.map((m) => m.id));
         //@ts-ignore
         this.pensData = _.omit(this.pensData, dIds);
-        this.topology?.delete(array, true);
+        if (array.length > 0 && !_.isEqual(array, data)) {
+          this.topology?.delete(array, true);
+        }
         break;
       default:
         break;
     }
   };
+  onLineAnimation(pens: Pen[]) {
+    const lineItem = pens[0];
+    const anchors =
+      lineItem?.anchors?.filter((j) => {
+        return j.connectTo !== undefined;
+      }) ?? [];
+    if (anchors.length === 2) {
+      const fistPen = this.topology?.find(anchors[0]?.connectTo ?? '')?.[0],
+        secondPen = this.topology?.find(anchors[1]?.connectTo ?? '')?.[0];
+      if (fistPen && secondPen && fistPen.name !== secondPen.name) {
+        const fList = [fistPen, secondPen].filter((n) =>
+          ['terminal', 'battery'].includes(n?.name ?? ''),
+        );
+        if (fList.length === 2) {
+          this.topology?.setValue({
+            id: lineItem.id,
+            animateCycle: Infinity,
+            animateColor: '#30d485',
+            animateLineDash: [5, 5],
+            animateReverse: fistPen.name === 'terminal',
+            animateSpan: 1,
+            autoPlay: true,
+            keepAnimateState: false,
+            lineAnimateType: 1,
+            lineWidth: 2,
+            color: 'transparent',
+          });
+          this.topology?.startAnimate(lineItem.id);
+        }
+      }
+    }
+  }
   onHasPens = () => {
     clearTimeout(this.addTimer);
     this.addTimer = setTimeout(() => {
       if (this.addTimer) {
-        this.topology?.emit('hasPens', 1);
+        this.topology?.emit('hasPens', 1, 'hasPens');
         emitter.emit('TRQuitStuitState');
       }
       this.addTimer = null;
@@ -581,7 +688,7 @@ export class UserConfig {
     clearTimeout(this.reviseTimer);
     this.reviseTimer = setTimeout(() => {
       if (this.reviseTimer) {
-        this.topology?.emit('isRevise', true);
+        this.topology?.emit('isRevise', true, 'isRevise');
       }
       this.reviseTimer = null;
     }, 300);
@@ -772,12 +879,23 @@ export class UserConfig {
       if (this.context === 'preview') {
         array = array.filter((v: any) => v.id !== 'teabag');
       }
+      let lPens = _.unionBy(_.concat(array, this.pensData[id] ?? []), 'id');
+      if (this.context === 'preview') {
+        lPens = lPens.map((j) => {
+          let obj: Record<string, any> = {};
+          if (j.name === 'line') {
+            obj.locked = 10;
+          }
+          return { ...j, ...obj };
+        });
+      }
       // @ts-ignore
       this.topology?.open({
         ...deepClone(
           this.context === 'preview' || this.isFistFlag ? this.topologyData : this.topology?.data(),
         ),
-        pens: deepClone(_.unionBy(_.concat(array, this.pensData[id] ?? []), 'id')),
+        ...(this.isFistFlag ? this.otherAttribute : {}),
+        pens: deepClone(lPens),
       });
       if (this.currentId === 'main' && this.mainReact.width === 0) {
         // @ts-ignore

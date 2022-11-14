@@ -27,7 +27,6 @@ import NewFolder from '@/pages/Sugar/candy/components/newFolder';
 import { fileTempData, saveFileTempData } from '@/pages/Sugar/helper';
 import type { UserConfig } from '@/pages/Sugar/config';
 import message from '#/components/Message';
-// import Alert from '#/components/Alert';
 import { Popconfirm, Spin, Tooltip, Popover } from 'antd';
 import { dragEventResolve } from '@/pages/Sugar/candy/core/crossDrag';
 import { Candy } from '@/pages/Sugar/candy/core/assembly';
@@ -35,7 +34,7 @@ import type { Pen, Topology } from '@topology/core';
 import { deepClone } from '@topology/core';
 import _ from 'lodash';
 import { dataURLtoFile } from '@/pages/Sugar/candy/components/Header/helper';
-import { formatPadding, calcExy, isShowChild, renderPenRaw, renderPen } from '@topology/core';
+import { formatPadding, isShowChild, renderPenRaw, renderPen } from '@topology/core';
 
 interface CategoryItemProps {
   title: string;
@@ -270,7 +269,12 @@ function PrimitivesOrUnitBasisBoard(props: PrimitivesOrUnitBasisBoardProps) {
   return (
     <Spin spinning={state.isLoading}>
       {props.hasBasis ? (
-        <BasisPanel assetList={Candy} expandObj={undefined} onExpandClick={null} />
+        <BasisPanel
+          assetList={Candy}
+          expandObj={undefined}
+          onExpandClick={null}
+          dragEventMethod={null}
+        />
       ) : null}
       <div className={styles.ly_left_render}>
         {isEdit ? (

@@ -134,6 +134,9 @@ function RightClickFloat(props: PropsWithChildren<PanelProps>) {
         }
       }
     } else {
+      if (type === FLOAT_ID_ENUM.paste) {
+        config.isCopyFlag = true;
+      }
       topology[type]();
     }
   };

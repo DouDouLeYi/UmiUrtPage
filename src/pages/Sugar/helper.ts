@@ -24,6 +24,7 @@ export interface IPageProps {
   globalData?: any;
   onControlChange?: (params: any) => void;
   getData: (params: any) => void;
+  menuCode?: string;
 }
 interface IPensDataProps {
   typeName: string;
@@ -41,7 +42,6 @@ export interface IPensSlideProps {
 export let previewData: undefined | Record<any, any> = undefined;
 export const savePreviewData = (data: undefined | object) => {
   previewData = data;
-  window.previewData = data;
 };
 
 export let fileTempData: undefined | Record<any, any> = undefined;

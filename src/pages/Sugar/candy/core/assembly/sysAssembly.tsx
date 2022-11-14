@@ -3,6 +3,8 @@ import TianRunList from './tianrun';
 // import resistance from '@/assets/img/Sugar/resistance.png';
 // import capacitor from '@/assets/img/Sugar/capacitor.png';
 // import circuit from '@/assets/img/Sugar/circuit.png';
+import { OPERATION_TYPE } from '@/pages/Sugar/helper';
+import { commonAttr, layoutOptions, borderLayoutOptions, justifyContentOptions } from './helper';
 
 const SysAssems = [
   {
@@ -798,6 +800,43 @@ const SysAssems = [
     code: 'control',
     list: [
       {
+        name: '横线',
+        icon: 'icon-line',
+        data: {
+          text: '',
+          color: '#6CF9F9',
+          lineWidth: 2,
+          anchors: [
+            { x: 0, y: 0.5 },
+            { x: 1, y: 0.5 },
+          ],
+          rect: {
+            width: 200,
+            height: 60,
+          },
+          name: 'line',
+        },
+      },
+      {
+        name: '竖线',
+        icon: 'icon-fork-v',
+        data: {
+          text: '',
+          color: '#6CF9F9',
+          lineWidth: 2,
+          rotate: 90,
+          anchors: [
+            { x: 0, y: 0.5 },
+            { x: 1, y: 0.5 },
+          ],
+          rect: {
+            width: 200,
+            height: 60,
+          },
+          name: 'line',
+        },
+      },
+      {
         name: 'text',
         icon: 'icon-text',
         data: {
@@ -806,88 +845,164 @@ const SysAssems = [
             width: 160,
             height: 30,
           },
-          name: 'text',
+          name: 'control-text',
+        },
+      },
+      {
+        name: '点位单位',
+        icon: 'icon-list',
+        type: 'tagUnitList',
+        iconFamily: 'schemaform',
+        isNotComponent: true,
+        memberType: OPERATION_TYPE.DIAGRAM,
+        data: {
+          span: 6,
+          disableInput: true,
+          disableAnchor: true,
+          lineWidth: 0,
+          text: '',
+          rect: {
+            width: 100,
+            height: 30,
+          },
+          name: 'tagUnit',
+          data: {
+            defaultValue: '1',
+          },
         },
       },
       {
         name: '电池',
-        icon: 'icon-line',
+        icon: 'icon-a-Vector1',
+        type: 'control',
+        iconFamily: 'schemaform',
         data: {
+          iconFamily: 'schemaform',
           disableInput: true,
+          disableAnchor: true,
           text: '',
           rect: {
             width: 50,
             height: 200,
           },
+          lineWidth: 2,
+          color: 'transparent',
           name: 'battery',
+          data: {
+            deviceList: [
+              {
+                type: 'status',
+                defaultValue: '1',
+              },
+              {
+                type: 'power',
+                defaultValue: '1',
+              },
+            ],
+            assetType: 'battery',
+            isHandle: true,
+            value: 50,
+            status: '充电',
+          },
         },
       },
       {
-        name: '表格',
-        icon: 'icon-list',
+        name: '终端',
+        icon: 'icon-a-Group427318920',
+        type: 'control',
         iconFamily: 'schemaform',
         data: {
-          disableInput: true,
           text: '',
           rect: {
-            width: 300,
-            height: 300,
+            width: 50,
+            height: 50,
           },
-          name: 'batterySheet',
-          data: {
-            title: '并网',
-          },
+          name: 'terminal',
+          color: 'transparent',
         },
       },
       {
         name: '风机',
-        icon: 'dianwang-fengji',
-        type: 'tianrun',
-        iconFamily: 'dw',
+        icon: 'icon-Vector',
+        iconFamily: 'schemaform',
         data: {
-          icon: String.fromCharCode(+`0xe7e0`),
-          iconFamily: 'dw',
-          iconColor: '#808080',
           text: '',
           rect: {
             width: 50,
             height: 50,
           },
-          name: '风机',
+          color: 'transparent',
+          name: 'windTurbine',
         },
       },
       {
-        name: '运行地热电厂',
-        icon: 'dianwang-yunhangdiredianchang',
-        type: 'tianrun',
-        iconFamily: 'dw',
+        name: '光伏',
+        icon: 'icon-photovoltaicIcon',
+        iconFamily: 'schemaform',
         data: {
-          icon: String.fromCharCode(+`0xe7b1`),
-          iconFamily: 'dw',
-          iconColor: '#808080',
           text: '',
           rect: {
             width: 50,
             height: 50,
           },
-          name: '运行地热电厂',
+          color: 'transparent',
+          name: 'photovoltaicIcon',
         },
       },
       {
-        name: '负荷开关（分）',
+        name: '空调',
+        icon: 'icon-conditioner',
+        iconFamily: 'schemaform',
+        data: {
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          color: 'transparent',
+          name: 'conditioner',
+        },
+      },
+      {
+        name: '负荷',
+        icon: 'icon-load',
+        iconFamily: 'schemaform',
+        data: {
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: 'load',
+          color: 'transparent',
+        },
+      },
+      {
+        name: '开关/并网',
         icon: 'dianwang-a-fuhekaiguanfen',
-        type: 'tianrun',
         iconFamily: 'dw',
         data: {
-          icon: String.fromCharCode(+`0xe6f9`),
-          iconFamily: 'dw',
-          iconColor: '#808080',
           text: '',
           rect: {
             width: 50,
             height: 50,
           },
-          name: '负荷开关（分）',
+          name: 'switchGrid',
+          color: 'transparent',
+        },
+      },
+      {
+        name: '并网点',
+        icon: 'dianwang-a-fuhekaiguanfen',
+        iconFamily: 'dw',
+        data: {
+          text: '',
+          rect: {
+            width: 50,
+            height: 50,
+          },
+          name: 'gridConnectionPoint',
+          color: 'transparent',
         },
       },
     ],

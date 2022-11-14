@@ -1,8 +1,9 @@
 import type { IPensSlideProps } from '@/pages/Sugar/helper';
 import { ICON_COLOR_ENUM, ICON_ENUM } from '@/pages/Sugar/helper';
 import _ from 'lodash';
+import { BATTERY_TYPE } from '@/pages/Sugar/candy/registerComp/Battery/helper';
 
-export default function (canvas, data, relationObj, type) {
+export default function (canvas, data, relationObj, type, isMqtt = false) {
   switch (type) {
     case 'render':
       data.forEach((item: IPensSlideProps) => {
@@ -23,27 +24,80 @@ export default function (canvas, data, relationObj, type) {
       });
       const pens = canvas?.store?.data?.pens ?? [];
       pens?.forEach((pen: IPensSlideProps) => {
-        const relId = `${pen?.data?.deviceId ?? ''}${pen?.data?.tagName ?? ''}`;
-        if (relationObj[relId]) {
-          relationObj[relId] = _.uniq([...relationObj[relId], pen.id]);
+        if (['battery'].includes(pen.name)) {
+          pen?.data?.deviceList?.forEach((v) => {
+            const batteryId = `${v?.deviceId ?? ''}${v?.tagName ?? ''}`;
+            if (!_.isEmpty(dataObj[batteryId]) || !isMqtt)
+              onHandlePen(canvas, pen, dataObj[batteryId]);
+          });
         } else {
-          relationObj[relId] = [pen.id];
+          const relId = `${pen?.data?.deviceId ?? ''}${pen?.data?.tagName ?? ''}`;
+          if (relationObj[relId]) {
+            relationObj[relId] = _.uniq([...relationObj[relId], pen.id]);
+          } else {
+            relationObj[relId] = [pen.id];
+          }
+          if (!_.isEmpty(dataObj[relId]) || !isMqtt) onHandlePen(canvas, pen, dataObj[relId]);
         }
-        onHandlePen(canvas, pen, dataObj[relId]);
       });
       break;
   }
 }
-function onHandlePen(canvas, pen, item = {}) {
-  const params: any = {};
-
+function onHandlePen(canvas, pen, item = {}, isLine = false) {
+  let params: any = {};
   if (pen.name === 'text' && pen?.data?.tagName) {
     params.text = pen.text.split('：')[0] + `：${item.value || 0}`;
+  } else if (pen.name === 'control-text' && pen?.data?.tagName) {
+    params.text = `${item.value ?? '-'}`;
+  } else if (pen.name === 'conch-text' && pen?.data?.tagName) {
+    const { precision = 0 } = pen?.data || {};
+    params.text = _.isNil(item.value) ? '-' : _.round(item.value, precision);
   } else if (['unitValue', 'tagUnit'].includes(pen.name)) {
     params.data = {
       ...(pen?.data ?? {}),
       value: `${item.value || 0}`,
     };
+  } else if (['battery'].includes(pen.name)) {
+    if (item.tagName === item.assetType) {
+      let lineIds = [];
+      const targetId = pen?.data?.deviceList?.[0].targetId || [];
+      (canvas?.store?.data?.pens || [])?.forEach((s) => {
+        if (s.name === 'terminal' && targetId.includes(s?.data?.deviceId)) {
+          const lines = _.intersection(
+            s.connectedLines.map((s) => s.lineId),
+            pen.connectedLines.map((s) => s.lineId),
+          );
+          if (!_.isEmpty(lines)) {
+            lineIds = [...lines];
+          }
+        }
+      });
+      if (!_.isEmpty(lineIds)) {
+        lineIds.forEach((lid) => {
+          // onHandlePen(canvas, canvas.findOne(lid), BATTERY_TYPE?.[item.value] || {}, true);
+          canvas?.setValue({
+            id: lid,
+            ...(BATTERY_TYPE?.[item.value] || BATTERY_TYPE['非充非放']),
+          });
+          if (['充电', '放电'].includes(item.value)) {
+            canvas.startAnimate(lid);
+          } else {
+            canvas.stopAnimate(lid);
+          }
+        });
+      }
+      params.data = {
+        ...(pen?.data ?? {}),
+        status: `${item.value || '非充非放'}`,
+      };
+    } else {
+      params.data = {
+        ...(pen?.data ?? {}),
+        value: `${item.value || 0}`,
+      };
+    }
+  } else if (pen.name === 'line' && isLine) {
+    params = { ...params, ...item };
   } else {
     let currentValue = String(Number(item.value));
     if (pen?.data?.defaultValue) {
@@ -99,4 +153,5 @@ function onHandlePen(canvas, pen, item = {}) {
     id: pen.id,
     ...params,
   });
+  // canvas.startAnimate(pen.id);
 }

@@ -13,14 +13,22 @@ const LeftConfig = lazy(() => import('@/pages/Sugar/candy/components/leftConfig'
 import { history } from 'umi';
 import { containerDragResolve, dragEventResolve } from './crossDrag/index';
 import emitter from '#/utils/events.js';
+import _ from 'lodash';
 
 export const HeaderHeight = '40px';
 
-const Diagram = () => {
+const Diagram = (props) => {
   const config = useContext(ConfigContext);
   const [__, setForce] = useState(0);
   config.setContext('edit');
+  if (_.isEmpty(config.globalStaticData)) {
+    config.globalStaticData = { ...(props?.history?.location?.state ?? {}) };
+  }
   useMemo(() => {
+    config.otherAttribute = {
+      lineWidth: 2,
+      color: '#6CF9F9',
+    };
     config.onForceUpdate = () => {
       setForce((v) => v + 1);
     };
@@ -37,6 +45,7 @@ const Diagram = () => {
     history.push('/candy/preview', {
       ...config.globalStaticData,
       isLoading: false,
+      backUrl: '/wiringDiagram/draw',
     });
   };
   // 禁用默认右键事件
@@ -66,7 +75,6 @@ const Diagram = () => {
         pageState={PAGE_TYPE.EDIT}
         changePageState={changePageState}
         state={config.globalStaticData}
-        handleLoading={() => {}}
       />
       <div className={styles.container_diagram} style={{ height: `calc(100vh - ${HeaderHeight})` }}>
         <Suspense fallback={null}>
@@ -84,8 +92,15 @@ const Diagram = () => {
           editContainerStyle={{ width: `calc(100% - 500px)` }}
           operationType={OPERATION_TYPE.CONTROL}
           dragMethod={containerDragResolve}
+          otherTopologyOpts={{
+            disableAnchor: false,
+          }}
         />
-        <RightConfig config={config} state={config.globalStaticData} />
+        <RightConfig
+          config={config}
+          state={config.globalStaticData}
+          operationType={OPERATION_TYPE.CONTROL}
+        />
       </div>
     </div>
   );

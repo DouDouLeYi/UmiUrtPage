@@ -30,6 +30,11 @@ export default [
         component: '@/pages/BiomassPowerTopology',
       },
       {
+        path: '/WasteToEnergy',
+        title: '垃圾发电',
+        component: '@/pages/BiomassPowerTopology',
+      },
+      {
         path: '/candy/preview',
         component: '@/pages/Sugar/preview',
       },

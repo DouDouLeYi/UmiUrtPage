@@ -819,6 +819,7 @@ export const selectParentModel = (pens: any[] = []) => {
         label: '',
         span: 18,
         operation: 'partition',
+        haSearch: true,
         hideAction: true,
         response: {
           dicTopology: 'selectParent',

@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 import React, { useState, useEffect, useRef } from 'react';
 // @ts-ignore
 import { AntdBaseTable } from '@/base/TBaseTable';
+import { useStaticState } from '#/utils/trHooks';
 import { MinusCircleOutlined, PlusCircleOutlined } from '#/utils/antdIcons';
 import type { Iprops } from '../../helper';
 import { Form, Input, Select, Pagination } from 'antd';
@@ -37,6 +38,7 @@ interface ITRTableProps {
 }
 interface PropsType extends Iprops {
   rowKey: string;
+  haSearch?: boolean;
   otherData: Record<string, any>;
   otherTableAttribute: ITRTableProps;
   onChangeOtherData: (param: Record<string, any>) => void;
@@ -63,6 +65,7 @@ const TRTable = (props: PropsType) => {
     operation,
     otherTableAttribute,
     formContext,
+    haSearch = false,
     response = {
       dicTopology: false,
       dicMethod: 'GET',
@@ -77,6 +80,10 @@ const TRTable = (props: PropsType) => {
     copyProperties = [],
     isPagination = false,
   } = otherTableAttribute || {};
+  const staticData = useStaticState({
+    origList: undefined,
+  });
+
   const [count, setCount] = useState(1);
   const [visibility, setVisibility] = useState(true);
   const [pageProps, setPageProps] = useState<PropsType>(props);
@@ -332,6 +339,7 @@ const TRTable = (props: PropsType) => {
           onAssetList(config?.tianrunObj?.assetList ?? [], pen?.data?.deviceType ?? '')?.title ??
           '',
         active: '选中关联',
+        id: pen.id,
       });
       return pre;
     }, []);
@@ -380,6 +388,7 @@ const TRTable = (props: PropsType) => {
       onCustomRules();
     }
   };
+
   const _renderComp = (column: RecordType['column'], key, field) => {
     const { type, name = '' } = column;
     switch (type) {
@@ -426,6 +435,17 @@ const TRTable = (props: PropsType) => {
           penData: dataList[key],
           emitId: props?.otherAttribute?.emitId || '',
         });
+        if (response.dicTopology === 'selectParent') {
+          // @ts-ignore
+          obj.onParentClick = () => {
+            const dList = props.form?.getFieldValue(props.id) ?? [];
+            // @ts-ignore
+            const fList = dataList.filter((n) => n.id === dList[key]?.id);
+            if (fList.length > 0) {
+              emitter.emit('callBackOk', fList[0], props?.otherAttribute?.emitId || '');
+            }
+          };
+        }
         // @ts-ignore
         return <TRButton {...obj} form={props.form} field={field} modalId={props.id} />;
       case 'trInput':
@@ -627,6 +647,35 @@ const TRTable = (props: PropsType) => {
               }
               return (
                 <section>
+                  {haSearch ? (
+                    <div className={styles.table_search}>
+                      <Input.Search
+                        size={'small'}
+                        allowClear={true}
+                        placeholder={'请输入内容'}
+                        onChange={(e) => {
+                          if (staticData.origList === undefined) {
+                            staticData.origList = props.form?.getFieldValue(props.id) ?? [];
+                          }
+                          if (e.target.value.length === 0) {
+                            props.form?.setFieldsValue({ [props.id]: staticData.origList });
+                          } else {
+                            const aL = e.target.value.split(' ').map((q) => {
+                              return { 是: 'true', 否: 'false' }[q] ?? q;
+                            });
+                            const fL = staticData.origList.filter((m) => {
+                              const str = Object.values(m).join('');
+                              return aL.filter((j) => str.includes(j)).length === aL.length;
+                            });
+                            props.form?.setFieldsValue({ [props.id]: fL });
+                          }
+                        }}
+                      />
+                      <div className={styles.table_search_tips}>
+                        *支持分词（用空格分开筛选条件递增）
+                      </div>
+                    </div>
+                  ) : null}
                   <AntdBaseTable
                     ref={baseRef}
                     className={classnames(
@@ -650,6 +699,7 @@ const TRTable = (props: PropsType) => {
                         );
                       },
                       Row: ({ rowIndex, trProps }) => {
+                        const dList = props.form?.getFieldValue(props.id) ?? [];
                         return (
                           <tr
                             // @ts-ignore
@@ -658,14 +708,14 @@ const TRTable = (props: PropsType) => {
                               if (props?.otherAttribute?.TRCanvas_highlight) {
                                 emitter.emit(
                                   'TRCanvas_highlight',
-                                  dataList?.[rowIndex] || [],
+                                  dList?.[rowIndex] || [],
                                   props?.otherAttribute?.emitId || '',
                                 );
                               }
                               if (props?.otherAttribute?.changePens) {
                                 emitter.emit(
                                   'changePens',
-                                  dataList?.[rowIndex] || [],
+                                  dList?.[rowIndex] || [],
                                   props?.otherAttribute?.emitId || '',
                                 );
                               }

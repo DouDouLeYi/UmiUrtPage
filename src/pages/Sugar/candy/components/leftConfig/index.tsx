@@ -30,7 +30,7 @@ interface ILeftConfigProps {
   operationType: OPERATION_TYPE;
   config: UserConfig;
   state: IState | null | undefined;
-  dragEventMethod?: Function;
+  dragEventMethod: Function;
 }
 
 function Index(props: ILeftConfigProps) {
@@ -99,6 +99,15 @@ function Index(props: ILeftConfigProps) {
         isDraw: true,
       });
     }
+    // else if ([OPERATION_TYPE.CONTROL].includes(operationType)) {
+    //   const [res1] = await Promise.all([
+    //     listDataInfoLine({ deptNum: props?.state?.deptNum || '' }),
+    //   ]);
+    //   props.config.setTianrunObj({
+    //     listDataInfoLine: res1?.data ?? [], // 设备点位信息
+    //     isDraw: true,
+    //   });
+    // }
     setIsLoading(false);
   };
   const arrayTabs = staticData.operationTabs[operationType] ?? [];

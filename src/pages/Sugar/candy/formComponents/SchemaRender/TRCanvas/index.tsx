@@ -14,27 +14,8 @@ import type { Iprops } from '../../helper';
 import { useDebounceFn } from 'ahooks';
 import type { AssemblyItemProps } from '@/pages/Sugar/candy/core/assembly';
 import type { Options } from '@topology/core';
-import { Topology } from '@topology/core';
-import { flowPens } from '@topology/flow-diagram';
-import { activityDiagram } from '@topology/activity-diagram';
-import { classPens } from '@topology/class-diagram';
-import { sequencePens, sequencePensbyCtx } from '@topology/sequence-diagram';
+import { Topology, globalStore } from '@topology/core';
 import { highlightPen, onAddTopologyPens, onReduce, onPlus, canvasOptions } from './helper';
-import {
-  AntdSelect,
-  ControlHandle,
-  DeviceCommunistatus,
-  ProcessCircle,
-  ReturnButton,
-  SingleItem,
-  DeviceInformation,
-  UnitValue,
-  Beeline,
-  TagUnit,
-  DynamicRighk,
-} from '@/pages/Sugar/candy/registerComp/index';
-import registerNode, { clearNodes } from '@/pages/Sugar/candy/plugs/registerNode';
-import { config } from '@/pages/Sugar/helper';
 
 interface ITRCanvasProps {
   otherAttribute: any;
@@ -68,6 +49,10 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
       emitter.removeListener('TRCanvas_highlight', callback);
       emitter.removeListener('changePens', penCallback);
       emitter.removeListener('tRCanvasResetScale', onScale);
+      topology?.clear();
+      topology?.store.emitter.all.clear(); // 内存释放
+      topology?.canvas.destroy();
+      globalStore[topology.store.id] = undefined;
     };
   }, []);
   const callback = (record: any, emitId: string) => {
@@ -84,7 +69,6 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   };
   const penCallback = (pen, emitId) => {
     if (props?.otherAttribute?.emitId === emitId) {
-      topology?.clear();
       onAddTopologyPens(topology, pen);
     }
   };
@@ -107,29 +91,6 @@ export default function TRCanvas(props: Iprops & ITRCanvasProps) {
   useEffect(() => {
     if (cRef.current) {
       topology = new Topology(cRef.current, { ...canvasOptions, ...props });
-      topology?.register(flowPens());
-      topology?.register(activityDiagram());
-      topology?.register(classPens());
-      topology?.register(sequencePens());
-      topology?.registerCanvasDraw(sequencePensbyCtx());
-      topology?.registerCanvasDraw({ processCircle: ProcessCircle }); // canvas组件
-      topology?.registerCanvasDraw({ deviceInformation: DeviceInformation }); // canvas组件
-      topology?.registerCanvasDraw({ unitValue: UnitValue }); // 单位数值 canvas组件
-      topology?.registerCanvasDraw({ beeline: Beeline }); // 直线
-      topology?.registerCanvasDraw({ tagUnit: TagUnit }); // 直线
-      topology?.registerCanvasDraw({ dynamicRighk: DynamicRighk }); // 右键可控icon组件
-      topology?.register({
-        // @ts-ignore
-        antdSelect: registerNode(AntdSelect),
-        // @ts-ignore
-        returnButton: registerNode(ReturnButton),
-        // @ts-ignore
-        singleitem: registerNode(SingleItem),
-        // @ts-ignore
-        deviceStatus: registerNode(DeviceCommunistatus),
-        // @ts-ignore
-        controlHandle: registerNode(ControlHandle),
-      });
       // 打开文件
       topology.open({ locked: 1, pens: props?.pens ?? [] });
       topology?.on('scale', scaleChange);

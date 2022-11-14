@@ -9,7 +9,7 @@ export interface TrPen extends Pen {
 export interface selectAnimateType {
   value: string;
   label: string;
-  time?: string | number;
+  showDuration?: string | number;
   animate?: any[];
 }
 const bob = [
@@ -88,14 +88,14 @@ const error = [
   },
 ];
 export const selectData: selectAnimateType[] = [
-  { value: 'none', label: '无', time: '', animate: undefined },
-  { value: 'bob', label: '上下跳动', time: 400, animate: bob },
-  { value: 'leftRightBeat', label: '左右跳动', time: 300, animate: leftRightBeat },
-  { value: 'heartbeat', label: '心跳', time: 500, animate: heartbeat },
+  { value: 'none', label: '无', showDuration: '', animate: undefined },
+  { value: 'bob', label: '上下跳动', showDuration: 400, animate: bob },
+  { value: 'leftRightBeat', label: '左右跳动', showDuration: 300, animate: leftRightBeat },
+  { value: 'heartbeat', label: '心跳', showDuration: 500, animate: heartbeat },
   { value: 'success', label: '成功', animate: success },
   { value: 'warning', label: '警告', animate: warning },
   { value: 'error', label: '错误', animate: error },
-  { value: 'parade', label: '炫耀', time: 300, animate: parade },
+  { value: 'parade', label: '炫耀', showDuration: 300, animate: parade },
   // { value: 'custom', label: '自定义', time: 1100 },
 ];
 export const lineAnimateTypeSelectData = [

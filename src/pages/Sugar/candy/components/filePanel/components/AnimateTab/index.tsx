@@ -25,33 +25,35 @@ const { Option } = Select;
 
 const AnimateTab: React.FC<PanelProps> = (props) => {
   const [form] = Form.useForm();
+  const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   const [currentSelect, setCurrentSelect] = useState<selectAnimateType>(selectData[0]);
-  const [lineSelect, setLineSelect] = useState<number>(0);
+  const [lineSelect, setLineSelect] = useState<number>(activePen.lineAnimateType ?? 0);
   const [customAnimateVisible, setCustomAnimateVisible] = useState(false);
   const [customAnimateFrames, setCustomAnimateFrames] = useState<any>({});
   const customAnimateFormRef = useRef<any>();
-
-  const activePen: TrPen = props.config.getTopology()?.store?.active?.[0] ?? {};
   useEffect(() => {
-    const preValue = JSON.parse(sessionStorage.getItem('animateValue') ?? '{}');
-    form.setFieldsValue(preValue);
-    if (preValue.type) {
-      const preSelect = selectData.filter((item) => item.value === preValue.type)[0];
-      setCurrentSelect(preSelect);
+    const obj: Record<string, any> = {};
+    if (activePen.name === 'line') {
+      obj.animateReverse = activePen.animateReverse ?? false;
+      obj.keepAnimateState = activePen?.keepAnimateState ?? true;
     }
-    if (preValue.lineAnimateType) {
-      setLineSelect(preValue.lineAnimateType);
-    }
+    form.setFieldsValue({
+      animateSpan: activePen.animateSpan,
+      autoPlay: activePen.autoPlay ?? false,
+      ...obj,
+    });
   }, []);
-  useEffect(() => {
-    sessionStorage.removeItem('animateValue');
-  }, [activePen]);
   const onValuesChange = (changedValues: Object, allValues: Object) => {
-    sessionStorage.setItem('animateValue', JSON.stringify(allValues));
+    props.config.getTopology()?.setValue({
+      id: activePen.id,
+      ...changedValues,
+    });
   };
   const animateChange = (value: string) => {
     const newselectData = selectData.filter((item) => item.value === value)[0];
-    setCurrentSelect(newselectData);
+    if (newselectData) {
+      setCurrentSelect(newselectData);
+    }
   };
   const autoPlayChange = async (checked: boolean) => {
     const values = form.getFieldsValue();
@@ -68,15 +70,7 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const lineAnimateChange = (value: number) => {
     setLineSelect(value);
   };
-  const isAnimateReverse = (checked: boolean) => {
-    const values = form.getFieldsValue();
 
-    props.config.getTopology()?.setValue({
-      id: activePen.id,
-      ...values,
-      animateReverse: checked,
-    });
-  };
   const playAnimate = () => {
     const values = form.getFieldsValue();
     if (activePen.name !== 'line') {
@@ -161,7 +155,6 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
   const stopAnimate = () => {
     props.config.getTopology()?.stopAnimate(activePen.id);
   };
-
   const drawerClose = () => {
     setCustomAnimateVisible(false);
     const values = customAnimateFormRef.current?.getFormValues();
@@ -216,23 +209,27 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
             </Form.Item>
           )}
           <Form.Item label="动画颜色" name="animateColor">
-            <Colorpicker color={'#ee3f4d'} inputWidth={'100%'} onChange={(c: string) => {}} />
+            <Colorpicker
+              color={activePen.animateColor ?? 'transparent'}
+              inputWidth={'100%'}
+              onChange={(c: string) => {}}
+            />
           </Form.Item>
           <Form.Item label="动画速度" name="animateSpan">
             <Slider defaultValue={1} max={5} />
           </Form.Item>
           <Form.Item label="反向流动" name="animateReverse" valuePropName="checked">
-            <Switch onChange={isAnimateReverse} />
+            <Switch />
           </Form.Item>
         </>
       );
     } else {
       return (
         <>
-          <Form.Item label="时长" name="time">
-            <span>{currentSelect.time}</span>
+          <Form.Item label="时长" name="showDuration">
+            <span>{currentSelect.showDuration}</span>
           </Form.Item>
-          <Form.Item label="动画效果" name="type">
+          <Form.Item label="动画效果" name="animateType">
             <Select style={{ width: '100%' }} onChange={animateChange}>
               {selectData.map((item) => (
                 <Option value={item.value} key={item.value}>
@@ -287,9 +284,9 @@ const AnimateTab: React.FC<PanelProps> = (props) => {
           <Input placeholder="id" style={{ width: '100%' }} />
         </Form.Item>
         <Form.Item label="自动播放" name="autoPlay" valuePropName="checked">
-          <Switch onChange={autoPlayChange} />
+          <Switch checked={activePen.autoPlay ?? false} onChange={autoPlayChange} />
         </Form.Item>
-        <Form.Item label="保持动画状态" valuePropName="checked" name="stayPlay">
+        <Form.Item label="保持动画状态" valuePropName="checked" name="keepAnimateState">
           <Switch />
         </Form.Item>
         <Form.Item label="线性播放" valuePropName="checked" name="linePlay">
