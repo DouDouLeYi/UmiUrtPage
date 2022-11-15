@@ -1,0 +1,29 @@
+[class='amap-markers'] {
+  z-index: 180 !important;
+  [class='amap-marker-label'] {
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 5px;
+    [classname='info'] {
+      padding: 3px;
+      font-size: 12px;
+      border-radius: 5px;
+      &[data-item-show='true'] {
+        display: '';
+      }
+      &[data-item-show='false'] {
+        display: none;
+      }
+      &[data-project-key='1'] {
+        box-shadow: rgb(48 212 133) 0 0 4px;
+      }
+      &[data-project-key='2'] {
+        box-shadow: rgba(255, 0, 0, 0.7) 0 0 4px;
+      }
+      &[data-project-key='3'] {
+        box-shadow: rgba(198, 198, 198, 0.7) 0 0 4px;
+      }
+    }
+  }
+}

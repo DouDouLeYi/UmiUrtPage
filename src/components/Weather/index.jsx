@@ -5,7 +5,6 @@ import { Button } from 'antd';
 import { HttpCode } from '#/utils/contacts';
 import { RightOutlined } from '#/utils/antdIcons';
 import { getBackstageWeather } from '@/services/weather';
-import weatherIcons from '../../Centralized/components/Header/weather/data';
 import styles from './index.less';
 
 let Interval = null;
@@ -69,8 +68,7 @@ function Weather({ nums = [], minutes = 10 }) {
       wind_dir = '',
       wind_spd = '',
     } = state.weatherData;
-    const imgIcon = weatherIcons?.[`Icon${cond_code}`];
-    const weatherStyle = imgIcon ? { backgroundImage: `url(${imgIcon})` } : {};
+    const weatherStyle = false ? { backgroundImage: `url(${imgIcon})` } : {};
     return (
       <div className={styles.weatherWrap} style={{ ...weatherStyle }}>
         <div>

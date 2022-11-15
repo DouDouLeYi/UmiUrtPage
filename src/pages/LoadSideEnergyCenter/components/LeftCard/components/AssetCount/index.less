@@ -1,0 +1,112 @@
+.assetCount {
+  padding: 38px 20px 20px;
+  .assetCount_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px 0 12px;
+    [class='ant-progress-inner'] {
+      //   width: 93px !important;
+      //   height: 93px !important;
+      & [class='ant-progress-text'] {
+        color: #fff !important;
+        font-weight: 700;
+        font-size: 35px;
+      }
+      [class='ant-progress-circle-path'] {
+        filter: drop-shadow(0 0 6px #18a0fb);
+      }
+    }
+    .center_content_word {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-left: 16px;
+      .oneRow {
+        &[data-key='currentPower'] {
+          margin: 7px 0 12px 0;
+        }
+        .oneRow_label {
+          color: #9da0a6;
+          font-weight: 400;
+          font-size: 14px;
+          .title_spacing {
+            margin-left: 6px;
+          }
+        }
+        .title_value {
+          color: white;
+          font-weight: 700;
+          font-size: 24px;
+        }
+      }
+    }
+  }
+
+  .assetCount_bottom {
+    flex: 0 1 200px;
+    height: 107px;
+    margin-top: 16px;
+    padding: 1px;
+    background-image: linear-gradient(to left, rgba(12, 117, 214, 0.2), rgba(47, 255, 243, 0.2));
+    border-radius: 5px;
+    &_inner {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      padding: 12px 16px 0 12px;
+      background-color: #171f25;
+      border-radius: 5px;
+      .count_left {
+        display: flex;
+        flex: 0 0 78.2%;
+        flex-direction: column;
+        .count_left_line {
+          &[data-key='interrupt'] {
+            margin: 3px 0;
+          }
+
+          display: flex;
+          align-items: center;
+          &_circle {
+            width: 8px;
+            height: 8px;
+            border-radius: 10px;
+          }
+          &_word {
+            padding: 0 12px 0 8px;
+            color: #ced0d3;
+          }
+          &_number {
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+            .unit {
+              padding-left: 4px;
+              color: #9da0a6;
+              font-weight: 400;
+              font-size: 12px;
+              font-family: 'PingFang SC';
+            }
+          }
+        }
+      }
+      .count_right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        .count_all {
+          color: #ced0d3;
+          color: #fff;
+          font-weight: 700;
+          font-size: 32px;
+          .unit {
+            color: #9da0a6;
+            font-weight: 400;
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+}

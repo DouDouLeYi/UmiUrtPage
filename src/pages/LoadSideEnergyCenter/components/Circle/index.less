@@ -1,0 +1,118 @@
+.circle {
+  position: absolute;
+  .item_count {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    width: 5px;
+    min-width: 10px;
+    height: 5px;
+    min-height: 10px;
+    color: #1c77c3;
+    font-weight: bold;
+    font-size: 13px;
+    background-color: rgb(24, 160, 251);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  &[data-power='null'] {
+    [data-item] {
+      min-width: 20px;
+      min-height: 20px;
+    }
+  }
+  &[data-depttype='1'] {
+    & > [data-item] .circleInner {
+      // background-color: rgb(40 130 87);
+      border: 2px solid rgb(48 212 133);
+    }
+  }
+  &[data-depttype='2'] {
+    & > [data-item] .circleInner {
+      // background-color: rgba(200, 6, 6, 0.7);
+      border: 2px solid rgba(255, 0, 0, 0.7);
+    }
+  }
+  &[data-depttype='3'] {
+    & > [data-item] .circleInner {
+      // background-color: rgba(175, 169, 169, 0.7);
+      border: 1px solid rgba(120, 114, 114, 0.7);
+      animation: scalessre 5s infinite cubic-bezier(0, 0, 0.49, 1.02);
+    }
+  }
+
+  @keyframes scaless {
+    0% {
+      transform: scale(0);
+      opacity: 0.8;
+    }
+
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes scalessre {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  [data-item] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    min-width: 30px;
+    height: 100%;
+    min-height: 30px;
+    border-radius: 100%;
+    transform: translate(-50%, -50%);
+  }
+
+  [data-item] .circleInner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    // background-color: rgb(40 130 87);
+    border: 1px solid rgb(48 212 133);
+    border-radius: 100%;
+    opacity: 0;
+    animation: scaless 4s infinite cubic-bezier(0, 0, 0.49, 1.02);
+    content: '';
+  }
+
+  .item1 .circleInner {
+    animation-delay: 0s;
+  }
+
+  .item2 .circleInner {
+    animation-delay: 1s;
+  }
+
+  // .item3::before {
+  //   animation-delay: 2s;
+  // }
+
+  // .item4::before {
+  //   animation-delay: 3s;
+  // }
+
+  // .item5::before {
+  //   animation-delay: 4s;
+  // }
+  // .item6::before {
+  //   animation-delay: 4s;
+  // }
+}

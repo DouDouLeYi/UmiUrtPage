@@ -1,0 +1,94 @@
+.assetOverview {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 28px 20px;
+  .center_content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .left {
+      display: flex;
+      align-items: center;
+      [class='ant-progress-inner'] {
+        width: 93px !important;
+        height: 93px !important;
+        & [class='ant-progress-text'] {
+          color: #fff;
+          font-weight: 700;
+          font-size: 24px;
+        }
+        [class='ant-progress-circle-path'] {
+          filter: drop-shadow(0 0 6px #18a0fb);
+        }
+      }
+      .center_content_word {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-left: 16px;
+        .oneRow {
+          &[data-key='currentPower'] {
+            margin: 7px 0 12px 0;
+          }
+          .oneRow_label {
+            color: #9da0a6;
+            font-weight: 400;
+            font-size: 14px;
+            .title_spacing {
+              margin-left: 6px;
+            }
+          }
+          .title_value {
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+  .powerGeneration {
+    flex: 0 1 200px;
+    height: 107px;
+    padding: 1px;
+    background-image: linear-gradient(to left, rgba(12, 117, 214, 0.2), rgba(47, 255, 243, 0.2));
+    border-radius: 5px;
+    &_inner {
+      width: 100%;
+      height: 100%;
+      padding: 5px 10px;
+      background-color: #171f25;
+      border-radius: 5px;
+      &_word {
+        margin-bottom: 10px;
+        .unit {
+          margin-left: 3px;
+          color: #a7a8a9;
+          font-size: 14px;
+        }
+      }
+      .oneRow {
+        display: flex;
+        width: 100%;
+        white-space: nowrap;
+        .oneCol {
+          &[data-key-left] {
+            flex: 0 0 60%;
+          }
+          .oneCol_label {
+            color: #abacad;
+            font-weight: 400;
+            font-size: 12px;
+            font-family: 'PingFang SC';
+          }
+          .oneCol_value {
+            margin-left: 6px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+}

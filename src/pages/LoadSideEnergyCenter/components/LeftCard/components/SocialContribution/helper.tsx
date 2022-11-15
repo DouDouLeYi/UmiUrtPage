@@ -1,0 +1,35 @@
+import icon_load_carbonem from '@/assets/loadimg/icon_load_carbonem.png';
+import icon_load_powergen from '@/assets/loadimg/icon_load_powergen.png';
+import icon_load_standardcoal from '@/assets/loadimg/icon_load_standardcoal.png';
+import icon_load_treeplanting from '@/assets/loadimg/icon_load_treeplanting.png';
+
+export const IMG_LIST = [
+  {
+    imgSrc: icon_load_carbonem,
+    toolKey: 'load_carbonem',
+    unit: '吨',
+    toolTitle: 'CO2减排量',
+  },
+  {
+    imgSrc: icon_load_standardcoal,
+    toolKey: 'load_standardcoal',
+    unit: '吨',
+    toolTitle: '节约标准煤',
+  },
+  {
+    imgSrc: icon_load_treeplanting,
+    toolKey: 'load_treeplanting',
+    unit: (
+      <span>
+        万m<sup>3</sup>
+      </span>
+    ),
+    toolTitle: '等效植树量',
+  },
+  {
+    imgSrc: icon_load_powergen,
+    toolKey: 'load_powergen',
+    unit: '万kWh',
+    toolTitle: '累计发电量',
+  },
+];

@@ -1,0 +1,259 @@
+@color: #1370fb;
+
+.dv-scroll-ranking-board {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff;
+
+  .row-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 6px;
+    overflow: hidden;
+    transition: all 0.3s;
+    .taskLine_popover {
+      &[class~='ant-popover'] {
+        padding-bottom: 0;
+        font-size: 12px;
+        [class='ant-popover-arrow'] {
+          bottom: -4px;
+        }
+        [class='ant-popover-inner-content'] {
+          padding: 9px 6px;
+          color: rgba(255, 255, 255, 0.85);
+          border-radius: 5px;
+        }
+      }
+    }
+    &[data-task-key='faultTask'] {
+      [class='ant-popover-arrow'] {
+        border-right-color: #781d24 !important;
+        border-bottom-color: #781d24 !important;
+      }
+    }
+    &[data-task-key='planTask'] {
+      [class='ant-popover-arrow'] {
+        border-right-color: #226b4d !important;
+        border-bottom-color: #226b4d !important;
+      }
+    }
+    .taskLine {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 6px 12px 6px 8px;
+      border-radius: 5px;
+      &[data-overdue='true']::before {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40px;
+        height: 31px;
+        color: red;
+        text-align: center;
+        background: linear-gradient(219.67deg, #ff9f0a -7.53%, rgba(255, 159, 10, 0) 53.02%);
+        border-top-right-radius: 5px;
+        content: '';
+      }
+      &[data-overdue='true']::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        color: #fff;
+        font-weight: 500;
+        font-size: 12px;
+        transform: rotate(39deg) translate(1px, 2px);
+        content: attr(data-overdue-attr);
+      }
+      .taskBg {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        padding: 6px 12px 6px 8px;
+        background: rgba(242, 24, 33, 0.1);
+        border: 1px solid rgba(242, 24, 33, 0.3);
+        border-radius: 5px;
+        opacity: 0.6;
+      }
+      &[data-task-key='planTask'] {
+        .taskBg {
+          background: rgba(48, 212, 133, 0.1);
+          border: 1px solid rgba(48, 212, 133, 0.3);
+          opacity: 0.6;
+        }
+        .circle {
+          background: rgba(48, 212, 133, 0.4);
+          &::before {
+            background: #30d485;
+          }
+        }
+      }
+      &_left {
+        display: flex;
+        .circle {
+          position: relative;
+          width: 14px;
+          height: 14px;
+          margin: 4px 8px 0 0;
+          background: rgba(242, 24, 33, 0.4);
+          border-radius: 50%;
+          &::before {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: block;
+            width: 6px;
+            height: 6px;
+            background: #f21821;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            content: '';
+          }
+        }
+        .taskLine_item {
+          display: flex;
+          flex-direction: column;
+          &_word {
+            width: 300px;
+            overflow: hidden;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 14px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            cursor: pointer;
+          }
+          &_time {
+            color: #9da0a6;
+            font-weight: 400;
+            font-size: 12px;
+          }
+        }
+      }
+      &_right {
+        align-self: end;
+        width: 48px;
+        height: 16px;
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 16px;
+        text-align: center;
+        border-radius: 5px;
+        &[data-status='1'] {
+          color: #18a0fb;
+          background: rgba(24, 160, 251, 0.15);
+        }
+        &[data-status='0'] {
+          color: #fd4f43;
+          background: rgba(253, 79, 67, 0.15);
+        }
+        &[data-status='2'] {
+          color: #30d485;
+          background: rgba(48, 212, 133, 0.15);
+        }
+        // 计划工作
+        &[data-status='待签发'],
+        &[data-status='待许可'],
+        &[data-status='待集控许可'],
+        &[data-status='待现场人许可'],
+        &[data-status='待开工'],
+        &[data-status='待终结工作'],
+        &[data-status='待终结'],
+        &[data-status='待检查'],
+        &[data-status='待内容检查'],
+        &[data-status='待内容修改'],
+        &[data-status='待完善工作内容'],
+        &[data-status='待工作票审核'],
+        &[data-status='待填写工作完成情况'],
+        &[data-status='工作票延期待许可'],
+        &[data-status='变更负责人待许可'],
+        &[data-status='变更班组人员待许可'],
+        &[data-status='已提报'] {
+          color: #18a0fb;
+          background: rgba(24, 160, 251, 0.15);
+        }
+        &[data-status='未提报'] {
+          color: #fd4f43;
+          background: rgba(253, 79, 67, 0.15);
+        }
+        &[data-status='已完成'] {
+          color: #30d485;
+          background: rgba(48, 212, 133, 0.15);
+        }
+        // 故障工作
+        &[data-status='处理中'],
+        &[data-status='已提报'] {
+          color: #18a0fb;
+          background: rgba(24, 160, 251, 0.15);
+        }
+      }
+      &_contorl_right {
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+        width: auto;
+        padding: 0 5px;
+      }
+    }
+  }
+
+  .ranking-info {
+    display: flex;
+    width: 100%;
+    font-size: 13px;
+
+    .rank {
+      width: 40px;
+      color: @color;
+    }
+
+    .info-name {
+      flex: 1;
+    }
+  }
+
+  .ranking-column {
+    margin-top: 5px;
+    border-bottom: 2px solid fade(@color, 50);
+
+    .inside-column {
+      position: relative;
+      height: 6px;
+      margin-bottom: 2px;
+      overflow: hidden;
+      background-color: @color;
+      border-radius: 1px;
+    }
+
+    .shine {
+      position: absolute;
+      top: 2px;
+      left: 0%;
+      width: 50px;
+      height: 2px;
+      background: radial-gradient(rgb(40, 248, 255) 5%, transparent 80%);
+      transform: translateX(-100%);
+      animation: shine 3s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes shine {
+  80% {
+    left: 0%;
+    transform: translateX(-100%);
+  }
+
+  100% {
+    left: 100%;
+    transform: translateX(0%);
+  }
+}
