@@ -43,7 +43,7 @@ export default [
         component: '@/pages/Journal',
         title: '页面自定义',
       },
-      {
+      /* {
         path: '/LoadSideEnergyCenter',
         component: './LoadSideEnergyCenter',
         title: '负荷侧能源运营中心',
@@ -57,7 +57,7 @@ export default [
         path: '/EnergyStorageScreenMonitor',
         component: './LoadSideEnergyCenter',
         title: '储能大屏',
-      },
+      }, */
       { path: '/GreenCertifiCenter', component: './GreenCertifiCenter', title: '金风绿证大屏' },
       {
         path: '/GtzzEnergyCenter',
