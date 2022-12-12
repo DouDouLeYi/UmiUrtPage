@@ -59,6 +59,11 @@ export default [
         title: '储能大屏',
       },
       { path: '/GreenCertifiCenter', component: './GreenCertifiCenter', title: '金风绿证大屏' },
+      {
+        path: '/GtzzEnergyCenter',
+        component: './GtzzEnergyCenter',
+        title: '国天绿色能源产业数字化平台',
+      },
       { path: '/404', component: './404' },
     ],
   },

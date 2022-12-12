@@ -1,0 +1,40 @@
+.projectList {
+  flex-grow: 1;
+  min-height: 99px;
+  padding: 16px 20px 16px;
+  overflow: hidden;
+  [class='dv-scroll-board'] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    [class='header'] {
+      flex-shrink: 0;
+      color: #9da0a6;
+      font-weight: 400;
+      font-size: 11px;
+    }
+    [class='rows'] {
+      bo & > [class='row-item'] {
+        color: #fff;
+        font-weight: 400;
+        font-size: 12px;
+      }
+      // 奇数项style
+      .common {
+        right: 0;
+        left: 0;
+        box-sizing: border-box;
+        background: rgba(25, 198, 255, 0.1);
+        border: 1px solid rgba(25, 198, 255, 0.3);
+        opacity: 0.6;
+      }
+      [data-row-key='even'] {
+        box-sizing: border-box;
+        background: none;
+        [data-row-key='evenCopy'] {
+          .common();
+        }
+      }
+    }
+  }
+}

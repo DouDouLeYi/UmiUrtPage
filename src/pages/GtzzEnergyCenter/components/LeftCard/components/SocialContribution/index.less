@@ -1,0 +1,48 @@
+.socialContribution {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 30px 10px 38px 13px;
+  [data-tool-key] {
+    display: flex;
+    flex: 1 1 49%;
+    .toolRight {
+      display: flex;
+      flex-direction: column;
+      margin-left: 13px;
+      white-space: nowrap;
+      .toolUnit {
+        margin-bottom: 3px;
+        color: #9da0a6;
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 26px;
+        .toolValue {
+          margin-right: 4px;
+          color: #fff;
+          font-weight: 700;
+          font-size: 22px;
+          line-height: 26px;
+        }
+      }
+      .toolTitle {
+        color: #ced0d3;
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+    .img {
+      width: 48px;
+      height: 48px;
+      img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    &:nth-of-type(3),
+    &:nth-of-type(4) {
+      margin-top: 35px;
+    }
+  }
+}

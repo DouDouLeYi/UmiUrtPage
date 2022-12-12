@@ -1,0 +1,110 @@
+@bgColor: #3a3a3a;
+
+.container {
+  padding-right: 10px;
+  overflow-y: auto;
+  :global {
+    .ant-picker,
+    .ant-input-number {
+      width: 90% !important;
+    }
+  }
+}
+
+.deleteBtn {
+  flex-shrink: 0;
+  color: #acb1c1;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  width: 100px;
+  margin-top: 10px;
+  color: #18a0fb;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.table_list {
+  background: transparent;
+  [class='art-table'] {
+    [class~='art-table-header'],
+    [class~='art-table-body'] {
+      background: transparent;
+    }
+  }
+  :global {
+    .ant-form-item {
+      margin-top: 10px;
+      margin-bottom: 0 !important;
+    }
+    .art-table-cell {
+      padding: 0 5px;
+      border: none;
+    }
+    .art-table-header-cell,
+    .art-table-header-row {
+      border-bottom: none;
+    }
+    .art-table-cell,
+    .art-table-row,
+    .art-table-header-row,
+    .art-table-header-cell,
+    .art-table {
+      background: transparent !important;
+    }
+  }
+}
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  &_last {
+    margin-left: 8px;
+  }
+  :global {
+    .ant-form-item {
+      margin-bottom: 0 !important;
+    }
+  }
+}
+.btn_box {
+  .row();
+
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  width: 100px;
+  padding: 5px;
+  color: #b0b3b5;
+  font-size: 14px;
+  background-color: @bgColor;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 50px 10px 10px 0;
+  .btns {
+    button {
+      width: 80px;
+      height: 32px;
+    }
+    .import {
+      color: #979797;
+      background-color: #3a3a3a;
+      border: 1px solid #9e9e9e;
+    }
+  }
+}

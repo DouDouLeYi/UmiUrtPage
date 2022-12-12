@@ -1,0 +1,201 @@
+.leftCard {
+  position: absolute;
+  top: 80px;
+  left: 20px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 340px;
+  height: calc(100vh - 100px);
+  padding: 1px;
+  background-image: linear-gradient(to left, rgba(12, 117, 214, 0.2), rgba(47, 255, 243, 0.2));
+  border-bottom: 20px;
+  border-radius: 5px;
+  transition: transform 0.6s;
+  .innerLeftCard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: #192027;
+    border-radius: 5px;
+    &::-webkit-scrollbar {
+      width: 2px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #5a5757;
+    }
+    & > [data-itemKey='winAndPv'],
+    & > [data-itemKey='energyStorage'] {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 40px;
+      padding: 5px 20px;
+      background: linear-gradient(
+        90deg,
+        rgba(32, 175, 255, 0.24) 0%,
+        rgba(32, 175, 255, 4e-5) 70%,
+        rgba(32, 175, 255, 4e-5) 100%
+      );
+      &[data-itemkey='winAndPv'] {
+        padding-left: 0;
+        .title_word {
+          display: flex;
+          .filterTab {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 84px;
+            height: 40px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            text-align: center;
+            cursor: pointer;
+            &[data-isactive='true'] {
+              color: #1ee7e7;
+              background: linear-gradient(
+                180deg,
+                rgba(30, 231, 231, 0) 0%,
+                rgba(30, 231, 231, 0.15) 72.92%,
+                rgba(30, 231, 231, 0.25) 100%
+              );
+              &::after {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                background: #1ee7e7;
+                content: '';
+              }
+            }
+          }
+        }
+      }
+      .title_word {
+        color: white;
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .title_icon {
+        width: 4px;
+        height: 4px;
+        background: #6cf9f9;
+        box-shadow: 0 0 6px #6cf9f9;
+      }
+      img {
+        width: 19px;
+      }
+    }
+    > div:last-child {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+  }
+  .social_row {
+    display: flex;
+    padding: 18px;
+    &_slide {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      &_df {
+        display: flex;
+        align-items: center;
+        margin-top: 22px;
+        font-size: 16px;
+        letter-spacing: 1px;
+        > div {
+          margin-left: 6px;
+          font-weight: bold;
+        }
+      }
+    }
+    &_dec_box {
+      &_top {
+        display: flex;
+        flex-direction: row;
+        &_right {
+          flex: 1;
+          margin-left: 10px;
+          &_text {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            :first-child {
+              color: #fff;
+              font-weight: 700;
+              font-size: 20px;
+              text-align: right;
+            }
+            span {
+              margin-bottom: 3px;
+              margin-left: 5px;
+              color: #9da0a6;
+              font-size: 6px;
+            }
+          }
+          &_value {
+            font-family: 'DIN-Medium';
+          }
+          &_title {
+            color: #ced0d3;
+            font-weight: normal;
+            font-size: 14px;
+          }
+        }
+      }
+      &_bottom {
+        width: 80%;
+        margin-top: 8px;
+      }
+    }
+  }
+  .table {
+    padding: 18px;
+    :global {
+      .ant-table-container {
+        overflow: hidden;
+        border-color: rgba(25, 198, 255, 0.3) !important;
+        border-radius: 5px;
+        .ant-table-thead {
+          .ant-table-cell {
+            height: 35px;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            background: #192b35;
+          }
+        }
+        .ant-table-tbody {
+          .ant-table-row {
+            .ant-table-cell:first-child {
+              color: #fff;
+            }
+          }
+          .ant-table-cell {
+            height: 28px;
+            color: #d3d4d4;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            background: rgba(25, 32, 38);
+          }
+        }
+        .ant-table-cell {
+          padding: 0;
+          border-color: rgba(25, 198, 255, 0.3) !important;
+        }
+      }
+    }
+  }
+}

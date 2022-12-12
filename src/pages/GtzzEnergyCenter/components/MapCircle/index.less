@@ -1,0 +1,84 @@
+[class='amap-markers'] {
+  z-index: 180 !important;
+  [class='amap-marker-label'] {
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 5px;
+    [classname='info'] {
+      padding: 3px;
+      font-size: 12px;
+      border-radius: 5px;
+      &[data-item-show='true'] {
+        display: '';
+      }
+      &[data-item-show='false'] {
+        display: none;
+      }
+      &[data-project-key='风电'] {
+        box-shadow: #18a0fb 0 0 4px;
+      }
+      &[data-project-key='光伏'] {
+        box-shadow: #fa752b 0 0 4px;
+      }
+      &[data-project-key='3'] {
+        box-shadow: #9562bf 0 0 4px;
+      }
+    }
+  }
+}
+.marker_info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 193px;
+  height: 178.84px;
+  border: solid 1px #18a0fb40;
+  border-radius: 5px;
+  &_wrap {
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180.18deg, #0a4974 0.16%, #111622 99.84%);
+    opacity: 0.5;
+  }
+  &_header {
+    flex-shrink: 0;
+    height: 40px;
+    padding: 0 10px;
+    overflow: hidden;
+    color: #18a0fb;
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 40px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-bottom: solid 1px rgba(255, 255, 255, 0.1);
+  }
+  &_content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+    padding: 6px 10px;
+    .mic_slide {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #7a7d7f;
+      font-size: 12px;
+      &_name {
+        flex-shrink: 0;
+        margin-right: 20px;
+      }
+      &_val {
+        color: #9da0a6;
+        > span {
+          color: #fff;
+          font-weight: bold;
+        }
+      }
+    }
+  }
+}

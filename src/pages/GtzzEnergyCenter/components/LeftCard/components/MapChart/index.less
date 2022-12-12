@@ -1,0 +1,44 @@
+.mapChart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 23px 0 23px 14px;
+  &_top {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    .showItem {
+      display: flex;
+      flex: 1 1 50%;
+      align-items: baseline;
+      margin-bottom: 8px;
+      &[data-isrow='true'] {
+        flex: 0 1 93%;
+        justify-content: space-between;
+        .showItem__vu {
+          display: flex;
+          align-items: baseline;
+        }
+      }
+      &__desc {
+        color: #9da0a6;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      &__value {
+        margin: 0 4px;
+        color: #fff;
+        font-size: 18px;
+        line-height: 25px;
+      }
+      &__unit {
+        color: #9da0a6;
+        font-size: 12px;
+        line-height: 17px;
+      }
+    }
+  }
+  &_bottom {
+    flex: 1 1 200px;
+  }
+}

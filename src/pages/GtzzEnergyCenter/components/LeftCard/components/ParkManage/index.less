@@ -1,0 +1,86 @@
+.parkManage {
+  padding: 38px 20px 26px 13px;
+  &_top {
+    display: flex;
+    margin-bottom: 28px;
+    &_item {
+      display: flex;
+      img {
+        width: 48px;
+        height: 48px;
+      }
+      &_right {
+        display: flex;
+        flex-direction: column;
+        margin-left: 14px;
+        .topValue {
+          display: flex;
+          align-items: baseline;
+          margin-bottom: 3px;
+          color: #fff;
+          font-size: 22px;
+          line-height: 31px;
+          .unit {
+            margin-left: 4px;
+            color: #9da0a6;
+            font-size: 12px;
+            line-height: 26px;
+          }
+        }
+        .bottomDesc {
+          color: #ced0d3;
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 20px;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+  &_bottom {
+    display: flex;
+    margin-left: 10px;
+    [class~='ant-progress-circle'] {
+      [class='ant-progress-inner'] {
+        width: 113px;
+        height: 113px;
+        box-shadow: 0 0 4px #18a0fb;
+        [class='ant-progress-text'] {
+          color: #fff;
+          font-size: 30px;
+        }
+      }
+    }
+    &_right {
+      display: flex;
+      flex-direction: column;
+      margin-left: 50px;
+      .oneRow {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 16px;
+        &:last-child {
+          margin-bottom: 0;
+        }
+        &_value {
+          display: flex;
+          align-items: baseline;
+          color: #fff;
+          font-size: 18px;
+          line-height: 25px;
+          &_unit {
+            margin-left: 4px;
+            color: #9da0a6;
+            font-size: 12px;
+            line-height: 17px;
+          }
+        }
+        &_desc {
+          color: #ced0d3;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+    }
+  }
+}
