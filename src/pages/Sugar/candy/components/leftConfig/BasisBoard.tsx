@@ -32,6 +32,7 @@ function BasisBoard(props: PropsWithChildren<BasisBoardProps>) {
         'control',
         'process',
         'basis',
+        'pv',
       ],
     },
   });
@@ -121,10 +122,16 @@ export function BasisPanel({ assetList, onExpandClick, expandObj, dragEventMetho
                         className={styles.ly_left_render_group_list_item}
                       >
                         <div className={styles.ly_left_render_group_list_item_box}>
-                          <i
-                            className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
-                            title={n.name}
-                          />
+                          {n.iconLocal ? (
+                            <div data-local title={n.name}>
+                              {n.iconLocal}
+                            </div>
+                          ) : (
+                            <i
+                              className={`${n.iconFamily ?? m.iconFamily ?? 'iconfont'} ${n.icon}`}
+                              title={n.name}
+                            />
+                          )}
                         </div>
                       </div>
                     );

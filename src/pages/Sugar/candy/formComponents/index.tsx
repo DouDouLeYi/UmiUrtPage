@@ -54,7 +54,8 @@ const FormComponents = React.forwardRef(
             return form.validateFields();
           },
           getFormData: () => {
-            return onHandleData(form.getFieldsValue());
+            // ret onHandleData(form.getFieldsValue())
+            return form.getFieldsValue();
           },
           getOtherFormData: () => {
             return formRef.current ?? {};

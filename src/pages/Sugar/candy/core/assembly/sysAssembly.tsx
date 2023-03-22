@@ -5,6 +5,7 @@ import TianRunList from './tianrun';
 // import circuit from '@/assets/img/Sugar/circuit.png';
 import { OPERATION_TYPE } from '@/pages/Sugar/helper';
 import { commonAttr, layoutOptions, borderLayoutOptions, justifyContentOptions } from './helper';
+import { pvAsset } from './pv';
 
 const SysAssems = [
   {
@@ -1007,6 +1008,7 @@ const SysAssems = [
       },
     ],
   },
+  pvAsset,
 ];
 
 const GOV_TYPE = {

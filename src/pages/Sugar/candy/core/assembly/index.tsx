@@ -70,6 +70,7 @@ export interface AssemblyItemProps {
   height: number;
   width: number;
   isNotComponent?: boolean;
+  iconLocal: React.ReactNode;
 }
 
 export interface AssemblyListProps {
