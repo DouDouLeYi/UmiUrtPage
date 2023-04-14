@@ -124,6 +124,24 @@ export default defineConfig({
       charset: 'utf-8',
       href: 'https://at.alicdn.com/t/font_2395018_nng9x1qhat.css',
     },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'http://mars3d.cn/lib/Cesium/Widgets/widgets.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'http://mars3d.cn/lib/mars3d/mars3d.css',
+    },
+    {
+      rel: 'stylesheet',
+      type: 'text/css',
+      charset: 'utf-8',
+      href: 'http://mars3d.cn/temp/css/divGraphic.css',
+    },
   ],
   runtimePublicPath: true,
   // chunks:['vendors', 'umi',],
@@ -149,5 +167,9 @@ export default defineConfig({
           '    document.body.appendChild(script);\n' +
           '}',
       ]
-    : [],
+    : [
+        'http://mars3d.cn/lib/Cesium/Cesium.js',
+        'http://mars3d.cn/lib/turf/turf.min.js',
+        'http://mars3d.cn/lib/mars3d/mars3d.js',
+      ],
 });

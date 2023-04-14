@@ -64,6 +64,11 @@ export default [
         component: './GtzzEnergyCenter',
         title: '国天绿色能源产业数字化平台',
       },
+      {
+        path: '/mars3D',
+        component: '@/pages/Mars3D',
+        title: '3D',
+      },
       { path: '/404', component: './404' },
     ],
   },

@@ -1,0 +1,109 @@
+import { useSetState } from 'ahooks';
+import { message } from 'antd';
+import React, { useEffect } from 'react';
+import styles from './index.less';
+
+const configUrl = `${window.publicPath ?? '/'}config/config.json`;
+
+let mapInstance = null;
+let graphicLayer = null;
+const Container = () => {
+  const [state, setState] = useSetState({
+    map: null,
+    loaded: false,
+  });
+  useEffect(() => {
+    initMap();
+    return () => {
+      if (mapInstance) {
+        mapInstance?.destroy();
+      }
+      graphicLayer?.remove();
+      graphicLayer = null;
+    };
+  }, []);
+
+  function initMars3d(mars3d: any, data: any) {
+    // 创建三维地球场景
+    const map = new mars3d.Map('mars3dContainer', {
+      ...data,
+    });
+    // map.basemap = 2017; // 切换到蓝色底图
+    // 打印测试信息
+    mapInstance = map;
+    setState({ map, loaded: true });
+    // 创建DIV数据图层
+    graphicLayer = new mars3d.layer.GraphicLayer();
+    // 初始加载
+    map.addLayer(graphicLayer);
+    map.on(mars3d.EventType.click, function (event) {
+      // console.log('监听map，单击了矢量对象', event);
+      if (event?.graphic?.options?.attr?.type === 'fj') {
+        message.info('点击了风机');
+      }
+    });
+    divGraphicYellow(mars3d);
+    return map;
+  }
+  const arrData = [{ name: '风机一风速', position: [117.220417, 31.828525, 100] }];
+  // 效果一 DIV矢量对象
+  function divGraphicYellow(mars3d: any) {
+    // graphicLayer.clear();
+
+    for (let i = 0; i < arrData.length; i++) {
+      const item = arrData[i];
+
+      const divGraphic = new mars3d.graphic.DivGraphic({
+        position: item.position,
+        style: {
+          html: `<div class="marsBlackPanel  animation-spaceInDown">
+                <div class="marsBlackPanel-text" style="">
+                  ${item.name} <span class="temperature"></span> m/s
+                </div>
+              </div>`,
+          horizontalOrigin: window.Cesium.HorizontalOrigin.LEFT,
+          verticalOrigin: window.Cesium.VerticalOrigin.CENTER,
+        },
+        attr: {
+          index: i + 1,
+          duNum: 0,
+        },
+      });
+      graphicLayer.addGraphic(divGraphic);
+
+      // 刷新局部DOM, 不影响popup面板的其他控件操作;
+      divGraphic.on(mars3d.EventType.postRender, function (event) {
+        const container = event.container; // popup对应的DOM
+        const graphic = event.target;
+
+        const oldVal = graphic.attr.duNum;
+
+        const newVal = Number(mars3d.Util.formatDate(new Date(), 'ss')) + graphic.attr.index;
+        if (oldVal !== newVal) {
+          graphic.attr.duNum = newVal;
+          const temperatureDom = container.querySelector('.temperature');
+          if (temperatureDom) {
+            temperatureDom.innerHTML = newVal;
+          }
+        }
+      });
+    }
+  }
+
+  function initMap() {
+    const mars3d = window?.mars3d;
+    if (!mars3d) {
+      return message.warning('暂无mars3d,请加载');
+    }
+    mars3d.Util.fetchJson({ url: configUrl }).then((data: any) => {
+      initMars3d(mars3d, {
+        // 合并配置项
+        ...data.map3d,
+        // ...props.options
+      });
+    });
+  }
+  return <div id="mars3dContainer" className={styles.mars3dContainer} />;
+};
+
+export default Container;
