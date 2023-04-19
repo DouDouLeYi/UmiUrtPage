@@ -1,4 +1,4 @@
-import { useDeepCompareEffect, useSetState } from 'ahooks';
+import { useSetState } from 'ahooks';
 import { message } from 'antd';
 import React, { useEffect } from 'react';
 import styles from './index.less';
@@ -36,7 +36,6 @@ const Container = () => {
       return map.getEffect(key)._map._effects;
     };
     // map.basemap = 2017; // 切换到蓝色底图
-    // 打印测试信息
     mapInstance = map;
     setState({ map, loaded: true });
     // 创建DIV数据图层
@@ -50,11 +49,11 @@ const Container = () => {
         color: 'red',
       }),
     );
-    map.addEffect(
+    /*  map.addEffect(
       new mars3d.effect.BrightnessEffect({
-        brightness: 1.5,
+        brightness: 1.4,
       }),
-    );
+    ); */
 
     map.addEffect(new mars3d.effect.RainEffect());
     // map事件

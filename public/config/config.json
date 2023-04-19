@@ -39,7 +39,7 @@
     },
     "control": {
       "homeButton": true,
-      "baseLayerPicker": false,
+      "baseLayerPicker": true,
       "sceneModePicker": true,
       "vrButton": false,
       "fullscreenButton": true,
