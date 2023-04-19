@@ -2,11 +2,11 @@
   "map3d": {
     "scene": {
       "center": {
-        "lat": 31.805003,
-        "lng": 117.245597,
-        "alt": 3077.3,
-        "heading": 322.6,
-        "pitch": -39.2
+        "lat": 31.803059,
+        "lng": 117.23933,
+        "alt": 2601.3,
+        "heading": 336.2,
+        "pitch": -38.6
       },
       "scene3DOnly": false,
       "shadows": false,
@@ -1296,6 +1296,21 @@
         "type": "graphic",
         "name": "风力发电机",
         "data": [
+          {
+            "type": "modelP",
+            "position": [
+              117.227081,
+              31.827282
+            ],
+            "attr": {
+              "type": "fj"
+            },
+            "style": {
+              "url": "//data.mars3d.cn/gltf/mars/fengche.gltf",
+              "scale": 100,
+              "heading": 322.6
+            }
+          },
           {
             "type": "modelP",
             "position": [

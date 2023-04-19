@@ -1,4 +1,4 @@
-import { useSetState } from 'ahooks';
+import { useDeepCompareEffect, useSetState } from 'ahooks';
 import { message } from 'antd';
 import React, { useEffect } from 'react';
 import styles from './index.less';
@@ -28,6 +28,13 @@ const Container = () => {
     const map = new mars3d.Map('mars3dContainer', {
       ...data,
     });
+    // 自定义window.mars3d上的方法
+    window.mars3d.getOptions = () => {
+      return map.getOptions();
+    };
+    window.mars3d.getEffect = (key: string) => {
+      return map.getEffect(key)._map._effects;
+    };
     // map.basemap = 2017; // 切换到蓝色底图
     // 打印测试信息
     mapInstance = map;
@@ -36,6 +43,21 @@ const Container = () => {
     graphicLayer = new mars3d.layer.GraphicLayer();
     // 初始加载
     map.addLayer(graphicLayer);
+    // 特效 mars3d.Map.effectOptions
+
+    map.addEffect(
+      new mars3d.effect.OutlineEffect({
+        color: 'red',
+      }),
+    );
+    map.addEffect(
+      new mars3d.effect.BrightnessEffect({
+        brightness: 1.5,
+      }),
+    );
+
+    map.addEffect(new mars3d.effect.RainEffect());
+    // map事件
     map.on(mars3d.EventType.click, function (event) {
       // console.log('监听map，单击了矢量对象', event);
       if (event?.graphic?.options?.attr?.type === 'fj') {
@@ -45,7 +67,10 @@ const Container = () => {
     divGraphicYellow(mars3d);
     return map;
   }
-  const arrData = [{ name: '风机一风速', position: [117.220417, 31.828525, 100] }];
+  const arrData = [
+    { name: '风机1一风速', position: [117.220417, 31.828525, 100] },
+    { name: '风机2一风速', position: [117.227081, 31.827282, 100] },
+  ];
   // 效果一 DIV矢量对象
   function divGraphicYellow(mars3d: any) {
     // graphicLayer.clear();
