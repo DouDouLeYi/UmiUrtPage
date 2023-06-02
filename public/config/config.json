@@ -2,11 +2,11 @@
   "map3d": {
     "scene": {
       "center": {
-        "lat": 31.803059,
-        "lng": 117.23933,
-        "alt": 2601.3,
-        "heading": 336.2,
-        "pitch": -38.6
+        "lat": 31.802425,
+        "lng": 117.240566,
+        "alt": 1221.2,
+        "heading": 335.4,
+        "pitch": -17.6
       },
       "scene3DOnly": false,
       "shadows": false,
@@ -52,7 +52,7 @@
       "contextmenu": {
         "hasDefault": true
       },
-      "mouseDownView": true,
+      "mouseDownView": false,
       "zoom": {
         "insertIndex": 1
       },

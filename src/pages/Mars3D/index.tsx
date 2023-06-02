@@ -51,7 +51,7 @@ const Container = () => {
     );
     /*  map.addEffect(
       new mars3d.effect.BrightnessEffect({
-        brightness: 1.4,
+        brightness: 2,
       }),
     ); */
 
