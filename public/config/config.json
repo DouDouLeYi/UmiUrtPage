@@ -1303,7 +1303,9 @@
               31.827282
             ],
             "attr": {
-              "type": "fj"
+              "type": "fj",
+              "assetNum": "001",
+              "assetName": "测试风机1"
             },
             "style": {
               "url": "//data.mars3d.cn/gltf/mars/fengche.gltf",
@@ -1318,7 +1320,9 @@
               31.828525
             ],
             "attr": {
-              "type": "fj"
+              "type": "fj",
+              "assetNum": "002",
+              "assetName": "测试风机2"
             },
             "style": {
               "url": "//data.mars3d.cn/gltf/mars/fengche.gltf",

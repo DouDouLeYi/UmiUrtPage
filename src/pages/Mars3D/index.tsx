@@ -2,7 +2,7 @@ import { useSetState } from 'ahooks';
 import { message } from 'antd';
 import React, { useEffect } from 'react';
 import styles from './index.less';
-
+import { ReactComponent as SvgGoldWind } from '@/assets/gold_wind.svg';
 const configUrl = `${window.publicPath ?? '/'}config/config.json`;
 
 let mapInstance = null;
@@ -55,15 +55,18 @@ const Container = () => {
       }),
     ); */
 
-    map.addEffect(new mars3d.effect.RainEffect());
+    // map.addEffect(new mars3d.effect.RainEffect());
     // map事件
     map.on(mars3d.EventType.click, function (event) {
       // console.log('监听map，单击了矢量对象', event);
-      if (event?.graphic?.options?.attr?.type === 'fj') {
-        message.info('点击了风机');
+      const { assetNum, assetName, type } = event?.graphic?.options?.attr;
+      if (type === 'fj') {
+        message.info('点击了风机' + assetNum + ':' + assetName);
       }
     });
-    divGraphicYellow(mars3d);
+    setTimeout(() => {
+      divGraphicYellow(mars3d);
+    }, 1000);
     return map;
   }
   const arrData = [
@@ -127,7 +130,22 @@ const Container = () => {
       });
     });
   }
-  return <div id="mars3dContainer" className={styles.mars3dContainer} />;
+  return (
+    <div id="mars3dContainer" className={styles.mars3dContainer}>
+      <div
+        style={{
+          position: 'absolute',
+          zIndex: '1000',
+          bottom: '2px',
+          width: '90px',
+          left: '10px',
+          background: '#222629',
+        }}
+      >
+        <SvgGoldWind style={{ width: '100%', height: '18px' }} />
+      </div>
+    </div>
+  );
 };
 
 export default Container;
