@@ -1,8 +1,9 @@
 import { useSetState } from 'ahooks';
 import { message } from 'antd';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import { ReactComponent as SvgGoldWind } from '@/assets/gold_wind.svg';
+import _ from 'lodash';
 const configUrl = `${window.publicPath ?? '/'}config/config.json`;
 
 let mapInstance = null;
@@ -11,7 +12,9 @@ const Container = () => {
   const [state, setState] = useSetState({
     map: null,
     loaded: false,
+    addDivLayer: false,
   });
+  const timeRef = useRef(null);
   useEffect(() => {
     initMap();
     return () => {
@@ -22,6 +25,29 @@ const Container = () => {
       graphicLayer = null;
     };
   }, []);
+
+  async function init() {
+    // 数据
+    initData();
+  }
+
+  useEffect(() => {
+    state.addDivLayer && init();
+    return () => {
+      timeRef.current = null;
+    };
+  }, [state.addDivLayer]);
+
+  function initData() {
+    timeRef.current = setInterval(() => {
+      arrData.forEach((item) => {
+        const temperatureDom = document.getElementById(item.id);
+        if (temperatureDom) {
+          temperatureDom.innerHTML = _.random(5, true) + '';
+        }
+      });
+    }, 2000);
+  }
 
   function initMars3d(mars3d: any, data: any) {
     // 创建三维地球场景
@@ -70,8 +96,8 @@ const Container = () => {
     return map;
   }
   const arrData = [
-    { name: '风机1一风速', position: [117.220417, 31.828525, 100] },
-    { name: '风机2一风速', position: [117.227081, 31.827282, 100] },
+    { name: '风机1一风速', position: [117.220417, 31.828525, 100], id: '001' },
+    { name: '风机2一风速', position: [117.227081, 31.827282, 100], id: '002' },
   ];
   // 效果一 DIV矢量对象
   function divGraphicYellow(mars3d: any) {
@@ -85,7 +111,7 @@ const Container = () => {
         style: {
           html: `<div class="marsBlackPanel  animation-spaceInDown">
                 <div class="marsBlackPanel-text" style="">
-                  ${item.name} <span class="temperature"></span> m/s
+                  ${item.name} <span class="temperature" id=${item.id}>--</span> m/s
                 </div>
               </div>`,
           horizontalOrigin: window.Cesium.HorizontalOrigin.LEFT,
@@ -97,9 +123,12 @@ const Container = () => {
         },
       });
       graphicLayer.addGraphic(divGraphic);
+      setState({ addDivLayer: true });
 
       // 刷新局部DOM, 不影响popup面板的其他控件操作;
-      divGraphic.on(mars3d.EventType.postRender, function (event) {
+      /* divGraphic.on(mars3d.EventType.postRender, function (event) {
+        console.log(event);
+
         const container = event.container; // popup对应的DOM
         const graphic = event.target;
 
@@ -113,7 +142,7 @@ const Container = () => {
             temperatureDom.innerHTML = newVal;
           }
         }
-      });
+      }); */
     }
   }
 
