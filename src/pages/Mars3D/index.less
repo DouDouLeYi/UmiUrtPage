@@ -2,9 +2,41 @@
   position: relative;
   width: 100vw;
   height: 100vh;
+  overflow: hidden;
   background: #222629;
   [class='mars3d-distance-legend'] {
     z-index: 1000;
+  }
+  [class='mars3d-compass'] {
+    top: 21% !important;
+    right: 10px !important;
+    bottom: unset !important;
+    left: unset !important;
+  }
+  [class~='cesium-baseLayerPicker-dropDown'] {
+    right: 49px;
+    bottom: -136px;
+    left: unset;
+  }
+  [class='cesium-viewer'] {
+    [class='cesium-viewer-toolbar'] {
+      top: 30%;
+      right: 18px;
+      bottom: unset;
+      left: unset;
+      [class~='cesium-sceneModePicker-wrapper'] {
+        & > button {
+          &:nth-of-type(3) {
+            position: absolute;
+            right: 35px;
+          }
+          &:nth-of-type(4) {
+            position: absolute;
+            right: 35px + 32px;
+          }
+        }
+      }
+    }
   }
 
   /* & > [class~='mars3d-locationbar'] {
