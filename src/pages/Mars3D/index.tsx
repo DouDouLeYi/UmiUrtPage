@@ -43,7 +43,7 @@ const Container = () => {
       arrData.forEach((item) => {
         const temperatureDom = document.getElementById(item.id);
         if (temperatureDom) {
-          temperatureDom.innerHTML = _.random(5, true) + '';
+          temperatureDom.innerHTML = _.round(_.random(5, true), 2) + '';
         }
       });
     }, 2000);
@@ -85,7 +85,7 @@ const Container = () => {
     // map事件
     map.on(mars3d.EventType.click, function (event) {
       // console.log('监听map，单击了矢量对象', event);
-      const { assetNum, assetName, type } = event?.graphic?.options?.attr;
+      const { assetNum = '', assetName = '', type = '' } = event?.graphic?.options?.attr;
       if (type === 'fj') {
         message.info('点击了风机' + assetNum + ':' + assetName);
       }
@@ -98,6 +98,8 @@ const Container = () => {
   const arrData = [
     { name: '风机1一风速', position: [117.220417, 31.828525, 100], id: '001' },
     { name: '风机2一风速', position: [117.227081, 31.827282, 100], id: '002' },
+    { name: '风机3一风速', position: [117.232722, 31.826902, 100], id: '003' },
+    { name: '风机4一风速', position: [117.224497, 31.852488, 100], id: '004' },
   ];
   // 效果一 DIV矢量对象
   function divGraphicYellow(mars3d: any) {

@@ -1329,6 +1329,40 @@
               "scale": 100,
               "heading": 322.6
             }
+          },
+          {
+            "type": "modelP",
+            "position": [
+              117.232722,
+              31.826902
+            ],
+            "attr": {
+              "type": "fj",
+              "assetNum": "003",
+              "assetName": "测试风机3"
+            },
+            "style": {
+              "url": "//data.mars3d.cn/gltf/mars/fengche.gltf",
+              "scale": 100,
+              "heading": 322.6
+            }
+          },
+          {
+            "type": "modelP",
+            "position": [
+              117.224497,
+              31.852488
+            ],
+            "attr": {
+              "type": "fj",
+              "assetNum": "004",
+              "assetName": "测试风机4"
+            },
+            "style": {
+              "url": "//data.mars3d.cn/gltf/mars/fengche.gltf",
+              "scale": 100,
+              "heading": 322.6
+            }
           }
         ],
         "center": {
