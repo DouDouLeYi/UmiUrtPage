@@ -75,17 +75,17 @@ const Container = () => {
         color: 'red',
       }),
     );
-    /*  map.addEffect(
+    map.addEffect(
       new mars3d.effect.BrightnessEffect({
         brightness: 2,
       }),
-    ); */
+    );
 
     // map.addEffect(new mars3d.effect.RainEffect());
     // map事件
     map.on(mars3d.EventType.click, function (event) {
       // console.log('监听map，单击了矢量对象', event);
-      const { assetNum = '', assetName = '', type = '' } = event?.graphic?.options?.attr;
+      const { assetNum = '', assetName = '', type = '' } = event?.graphic?.options?.attr ?? {};
       if (type === 'fj') {
         message.info('点击了风机' + assetNum + ':' + assetName);
       }
