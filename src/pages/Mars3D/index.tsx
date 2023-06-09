@@ -61,7 +61,7 @@ const Container = () => {
     window.mars3d.getEffect = (key: string) => {
       return map.getEffect(key)._map._effects;
     };
-    // map.basemap = 2017; // 切换到蓝色底图
+    map.basemap = 21; // 切换底图 window.mars3d.getOptions().basemaps
     mapInstance = map;
     setState({ map, loaded: true });
     // 创建DIV数据图层
