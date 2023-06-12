@@ -49,6 +49,44 @@ const Container = () => {
     }, 2000);
   }
 
+  // 在map地图上绑定右键菜单
+  function bindMapDemo(mars3d: any, map: any) {
+    const mapContextmenuItems = [
+      {
+        text: '显示此处经纬度',
+        icon: `<svg class="iconsvg" aria-hidden="true">
+                <use xlink:href="#marsgis-qjsjdb"></use>
+              </svg>`, // 支持iconfont的symbol方式图标（svg）
+        show: function (e) {
+          return window.Cesium.defined(e.cartesian);
+        },
+        callback: (e) => {
+          const mpt = mars3d.LngLatPoint.fromCartesian(e.cartesian);
+        },
+      },
+      {
+        text: '视角切换',
+        // 也支持直接的svg代码
+        icon: `<svg t="1651975482546" class="iconsvg" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2783" width="200" height="200"><path d="M714.4 300.3L419.6 104.1 125 300.3l-28.7 19.2L391 515.8l28.7 19.2 28.7-19.2 294.8-196.3-28.8-19.2zM419.6 496.7L153.7 319.5l265.9-177.1 266 177.1-266 177.2z m0 0" p-id="2784"></path><path d="M685.6 319.5l-266 177.2-265.9-177.2 265.9-177.1 266 177.1z m0 0" p-id="2785"></path><path d="M830.3 958.3h-63.8V830.7H638.9v-63.9h127.7V639.2h63.8v127.6h127.7v63.9H830.3v127.6z m0 0" p-id="2786"></path><path d="M742.8 279.7L419.4 64.2 95.9 279.7 64 300.9v357.3l323.5 215.4 31.9 21.3 31.9-21.3L575 791.2v-76.6L451.3 797V550.6l259.6-173v197.8h63.8V300.9l-31.9-21.2zM387.5 797.2l-259.7-173V377.6l259.6 172.9 0.1 246.7z m31.9-302L153.4 318l265.9-177.1 266 177.1-265.9 177.2zM702.7 703v-73.3l-110 73.3h110z m0 0" p-id="2787"></path><path d="M830.3 958.3h-63.8V830.7H638.9v-63.9h127.7V639.2h63.8v127.6h127.7v63.9H830.3v127.6z m0 0" p-id="2788"></path></svg>`,
+        children: [
+          {
+            text: '移动到此处',
+            icon: 'fa fa-send-o',
+            show: 'flyToForContextmenuShow',
+            callback: 'flyToForContextmenuClick', // 也支持“方法名称”方式(如config.json中配置时)
+          },
+        ],
+      },
+    ];
+    map.bindContextMenu(mapContextmenuItems);
+  }
+
+  // 在map地图上绑定右键菜单
+  function bindMapDefault(map: any) {
+    const defaultContextmenuItems = map.getDefaultContextMenu(); // 内置的默认右键菜单获取方法
+    map.bindContextMenu(defaultContextmenuItems); // 可以删减defaultContextmenuItems数组内值
+  }
+
   function initMars3d(mars3d: any, data: any) {
     // 创建三维地球场景
     const map = new mars3d.Map('mars3dContainer', {
@@ -63,6 +101,8 @@ const Container = () => {
     };
     map.basemap = 21; // 切换底图 window.mars3d.getOptions().basemaps
     mapInstance = map;
+    // bindMapDefault(map)
+    // bindMapDemo(mars3d, map);
     setState({ map, loaded: true });
     // 创建DIV数据图层
     graphicLayer = new mars3d.layer.GraphicLayer();
