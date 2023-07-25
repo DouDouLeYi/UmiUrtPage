@@ -92,6 +92,8 @@ const Container = () => {
     const map = new mars3d.Map('mars3dContainer', {
       ...data,
     });
+
+    window.mapWork = map;
     // 自定义window.mars3d上的方法
     window.mars3d.getOptions = () => {
       return map.getOptions();
@@ -104,10 +106,10 @@ const Container = () => {
     // bindMapDefault(map)
     // bindMapDemo(mars3d, map);
     setState({ map, loaded: true });
-    // 创建DIV数据图层
-    graphicLayer = new mars3d.layer.GraphicLayer();
-    // 初始加载
-    map.addLayer(graphicLayer);
+    // // 创建DIV数据图层
+    // graphicLayer = new mars3d.layer.GraphicLayer();
+    // // 初始加载
+    // map.addLayer(graphicLayer);
     // 特效 mars3d.Map.effectOptions
 
     map.addEffect(
@@ -131,9 +133,171 @@ const Container = () => {
       }
     });
     setTimeout(() => {
-      divGraphicYellow(mars3d);
+      showFenliDemo(mars3d);
     }, 1000);
     return map;
+  }
+
+  function getAttrForEvent(event) {
+    if (event?.graphic?.attr) {
+      return event.graphic.attr;
+    }
+    if (!event.czmObject) {
+      return {};
+    }
+
+    let attr = event.czmObject._attr || event.czmObject.properties || event.czmObject.attribute;
+    if (attr && attr.type && attr.attr) {
+      attr = attr.attr; // 兼容历史数据,V2内部标绘生产的geojson
+    }
+    return attr ?? {};
+  }
+
+  function getManagerLayer() {
+    if (mapInstance.getManagerLayer) {
+      return mapInstance.getManagerLayer();
+    }
+    return mapInstance.graphicLayer;
+  }
+
+  // 在图层绑定Popup弹窗 http://mars3d.cn/api/GraphicLayer.html?classFilter=graphicLayer
+  function bindLayerPopup(mars3d) {
+    const layer = getManagerLayer();
+    // graphicLayer.bindPopup
+    graphicLayer.bindTooltip(
+      function (event) {
+        const attr = getAttrForEvent(event);
+        const { type, position } = event.graphic?.options || {};
+        attr['类型'] = type;
+        attr['风速'] = `${position?.extData?.speed} m/s`;
+
+        return `<div style="color: red">自定义</div>`;
+        // return mars3d.Util.getTemplateHtml({
+        //   title: `${position?.extData?.assetName}`,
+        //   template: 'all',
+        //   attr: attr,
+        // });
+
+        // return new Promise((resolve) => {
+        //   //这里可以进行后端接口请求数据，setTimeout测试异步
+        //   setTimeout(() => {
+        //     resolve('Promise异步回调显示的弹窗内容信息')
+        //   }, 2000)
+        // })
+      },
+      // http://mars3d.cn/api/Popup.html#.StyleOptions
+      { pointerEvents: true, scaleByDistance: true },
+    );
+  }
+
+  function showFenliDemo(mars3d) {
+    const positions = [
+      // { lng: 116.53184339, lat: 39.75990865, alt: 1815 },
+      {
+        lng: 117.227081,
+        lat: 31.827282,
+        alt: 1827,
+        extData: {
+          speed: 12,
+          assetName: '风机1',
+        },
+      },
+      {
+        lng: 117.220417,
+        lat: 31.828525,
+        alt: 1849,
+        extData: {
+          speed: 13,
+          assetName: '风机2',
+        },
+      },
+      {
+        lng: 117.232722,
+        lat: 31.826902,
+        alt: 1866,
+        extData: {
+          speed: 14,
+          assetName: '风机3',
+        },
+      },
+      {
+        lng: 117.224497,
+        lat: 31.852488,
+        alt: 1866,
+        extData: {
+          speed: 15,
+          assetName: '风机4',
+        },
+      },
+      // { lng: 112.229302206, lat: 39.0579481036999, alt: 1827 },
+      // { lng: 112.226596341, lat: 39.0584773033999, alt: 1849 },
+      // { lng: 112.22511174, lat: 39.0574840383999, alt: 1866 },
+      // { lng: 112.225476722, lat: 39.0550566812, alt: 1866 },
+      // { lng: 112.225643865, lat: 39.0532631538, alt: 1899 },
+      // { lng: 112.229228645, lat: 39.0525930380999, alt: 1880 },
+      // { lng: 112.224976033, lat: 39.0502488098, alt: 1926 },
+      // { lng: 112.225661372999, lat: 39.0484097539999, alt: 1948 },
+      // { lng: 112.229409737, lat: 39.0474211486, alt: 1910 },
+      // { lng: 112.224894212, lat: 39.0464248147999, alt: 1983 },
+      // { lng: 112.224022809, lat: 39.0436919592999, alt: 2036 },
+      // { lng: 112.224492463, lat: 39.0413040158, alt: 2036 },
+      // { lng: 112.223470676999, lat: 39.0381470684, alt: 2038 },
+      // { lng: 112.220336836, lat: 39.039450506, alt: 2071 },
+      // { lng: 112.221019662, lat: 39.0367113260999, alt: 2063 },
+      // { lng: 112.221282611, lat: 39.045567662, alt: 2026 },
+      // { lng: 112.221147308, lat: 39.0439265946, alt: 2048 },
+      // { lng: 112.2216533, lat: 39.041840792, alt: 2056 },
+      // { lng: 112.222813848, lat: 39.0343489941, alt: 2075 },
+      // { lng: 112.225573092, lat: 39.0307660108, alt: 2015 },
+      // { lng: 112.220069655, lat: 39.0323883292, alt: 2022 },
+      // { lng: 112.217448043999, lat: 39.0310627231, alt: 2021 },
+      // { lng: 112.230322327, lat: 39.0281575923999, alt: 1965 },
+    ];
+    const arr: any[] = [];
+    positions.forEach((item) => {
+      arr.push({
+        type: 'modelP',
+        position: item,
+        style: {
+          url: '//data.mars3d.cn/gltf/mars/fengche.gltf',
+          scale: 100,
+          heading: 135,
+          minimumPixelSize: 30,
+          clampToGround: true,
+        },
+      });
+    });
+
+    // 创建gltf模型
+    graphicLayer = new mars3d.layer.GraphicLayer({
+      name: '风力发电机',
+      data: arr,
+      // center: {
+      //   lat: 39.783722,
+      //   lng: 116.519262,
+      //   alt: 1217.1,
+      //   heading: 158.8,
+      //   pitch: -18.7,
+      //   roll: 0,
+      // },
+      // center: { lat: 39.066518, lng: 112.245269, alt: 2913, heading: 226, pitch: -21, roll: 0 },
+      center: {
+        lat: 31.789068,
+        lng: 117.254486,
+        alt: 1844.5,
+        heading: 334.1,
+        pitch: -16,
+      },
+      flyTo: true,
+    });
+    mapInstance.addLayer(graphicLayer);
+
+    // 绑定事件
+    graphicLayer.on(mars3d.EventType.click, function (event) {
+      // console.log('单击了图层', event);
+    });
+
+    bindLayerPopup(mars3d);
   }
   const arrData = [
     { name: '风机1一风速', position: [117.220417, 31.828525, 100], id: '001' },
