@@ -8,6 +8,7 @@ const configUrl = `${window.publicPath ?? '/'}config/config.json`;
 
 let mapInstance = null;
 let graphicLayer = null;
+let rotatePoint = null;
 const Container = () => {
   const [state, setState] = useSetState({
     map: null,
@@ -23,6 +24,7 @@ const Container = () => {
       }
       graphicLayer?.remove();
       graphicLayer = null;
+      rotatePoint = null;
     };
   }, []);
 
@@ -87,6 +89,21 @@ const Container = () => {
     map.bindContextMenu(defaultContextmenuItems); // 可以删减defaultContextmenuItems数组内值
   }
 
+  function startAnimation(map, mars3d) {
+    map.flyHome({ duration: 0 });
+    // 开场动画
+    map.openFlyAnimation({
+      // duration1:4,
+      // easingFunction1: Cesium.EasingFunction.QUINTIC_IN_OUT,
+      callback: function () {
+        // 动画播放完成后回调
+        showFenliDemo(mars3d);
+        // 开启旋转
+        rotatePoint.start();
+      },
+    });
+  }
+
   function initMars3d(mars3d: any, data: any) {
     // 创建三维地球场景
     const map = new mars3d.Map('mars3dContainer', {
@@ -123,6 +140,14 @@ const Container = () => {
       }),
     );
 
+    // 飞行
+    rotatePoint = new mars3d.thing.RotatePoint({
+      direction: false, // 方向 true逆时针，false顺时针
+      time: 50, // 给定飞行一周所需时间(单位 秒)，控制速度
+      // autoStopAngle: 360, //到达指定角度后自动停止
+    });
+    map.addThing(rotatePoint);
+
     // map.addEffect(new mars3d.effect.RainEffect());
     // map事件
     map.on(mars3d.EventType.click, function (event) {
@@ -132,9 +157,7 @@ const Container = () => {
         message.info('点击了风机' + assetNum + ':' + assetName);
       }
     });
-    setTimeout(() => {
-      showFenliDemo(mars3d);
-    }, 1000);
+    startAnimation(map, mars3d);
     return map;
   }
 
