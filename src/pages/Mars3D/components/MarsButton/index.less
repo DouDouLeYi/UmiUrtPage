@@ -1,0 +1,48 @@
+// 按钮
+@import url('../base.less');
+.mars-button.ant-btn {
+  &:not(.ant-btn-text) {
+    padding-right: 10px;
+    padding-left: 10px;
+    color: @mars-base-color;
+    font-size: 14px;
+    background: @mars-primary-color-half;
+    border: none;
+    .mars-icon {
+      margin-right: 4px;
+    }
+    &:disabled {
+      color: @mars-base-color;
+      background: @mars-disable-btn-bg;
+      &:hover {
+        color: @mars-base-color;
+        background: @mars-disable-btn-bg;
+      }
+    }
+  }
+}
+.mars-button:not([disabled]) {
+  &:hover {
+    color: @mars-base-color;
+    background: @mars-hover-btn-bg;
+    border-color: #89bceb;
+  }
+  &:focus {
+    color: @mars-base-color;
+    background: @mars-click-btn-bg;
+    border-color: #89bceb;
+  }
+}
+.mars-btn:disabled {
+  color: @mars-base-color;
+  background: @mars-disable-btn-bg;
+  &:hover {
+    color: @mars-base-color;
+    background: @mars-disable-btn-bg;
+  }
+}
+
+/* 小型 单击按钮 */
+.small-btn {
+  padding: 4px 5px;
+}

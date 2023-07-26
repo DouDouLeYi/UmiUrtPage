@@ -1,14 +1,18 @@
 import { useSetState } from 'ahooks';
-import { message } from 'antd';
+import { Space, message } from 'antd';
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
 import { ReactComponent as SvgGoldWind } from '@/assets/gold_wind.svg';
 import _ from 'lodash';
+import { MarsButton, MarsPannel } from './components';
 const configUrl = `${window.publicPath ?? '/'}config/config.json`;
 
 let mapInstance = null;
+let mars3dWindow = null;
 let graphicLayer = null;
 let rotatePoint = null;
+let eventTarget = null;
+let BrightnessEffect = null;
 const Container = () => {
   const [state, setState] = useSetState({
     map: null,
@@ -86,7 +90,15 @@ const Container = () => {
   // 在map地图上绑定右键菜单
   function bindMapDefault(map: any) {
     const defaultContextmenuItems = map.getDefaultContextMenu(); // 内置的默认右键菜单获取方法
-    map.bindContextMenu(defaultContextmenuItems); // 可以删减defaultContextmenuItems数组内值
+    map.bindContextMenu([
+      ...defaultContextmenuItems,
+      {
+        text: '关闭飞行',
+        callback: (e) => {
+          rotatePoint.stop();
+        },
+      },
+    ]); // 可以删减defaultContextmenuItems数组内值
   }
 
   function startAnimation(map, mars3d) {
@@ -109,7 +121,7 @@ const Container = () => {
     const map = new mars3d.Map('mars3dContainer', {
       ...data,
     });
-
+    eventTarget = new mars3d.BaseClass();
     window.mapWork = map;
     // 自定义window.mars3d上的方法
     window.mars3d.getOptions = () => {
@@ -120,7 +132,7 @@ const Container = () => {
     };
     map.basemap = 21; // 切换底图 window.mars3d.getOptions().basemaps
     mapInstance = map;
-    // bindMapDefault(map)
+    bindMapDefault(map);
     // bindMapDemo(mars3d, map);
     setState({ map, loaded: true });
     // // 创建DIV数据图层
@@ -128,17 +140,15 @@ const Container = () => {
     // // 初始加载
     // map.addLayer(graphicLayer);
     // 特效 mars3d.Map.effectOptions
-
     map.addEffect(
       new mars3d.effect.OutlineEffect({
         color: 'red',
       }),
     );
-    map.addEffect(
-      new mars3d.effect.BrightnessEffect({
-        brightness: 2,
-      }),
-    );
+    (BrightnessEffect = new mars3d.effect.BrightnessEffect({
+      brightness: 2,
+    })),
+      map.addEffect(BrightnessEffect);
 
     // 飞行
     rotatePoint = new mars3d.thing.RotatePoint({
@@ -214,6 +224,8 @@ const Container = () => {
   }
 
   function showFenliDemo(mars3d) {
+    mapInstance.addEffect(BrightnessEffect);
+    removeLayer();
     const positions = [
       // { lng: 116.53184339, lat: 39.75990865, alt: 1815 },
       {
@@ -377,6 +389,7 @@ const Container = () => {
 
   function initMap() {
     const mars3d = window?.mars3d;
+    mars3dWindow = mars3d;
     if (!mars3d) {
       return message.warning('暂无mars3d,请加载');
     }
@@ -388,6 +401,116 @@ const Container = () => {
       });
     });
   }
+
+  function removeLayer() {
+    mapInstance.trackedEntity = null;
+    if (graphicLayer) {
+      mapInstance.removeLayer(graphicLayer, true);
+      graphicLayer = null;
+    }
+    // 重置状态
+    eventTarget.fire('defuatData', {
+      enabledShowHide: true,
+      enabledPopup: true,
+      enabledTooltip: false,
+      enabledRightMenu: false,
+    });
+  }
+
+  // 光伏电场
+  function showGuangfu() {
+    mapInstance.removeEffect(BrightnessEffect);
+    rotatePoint.stop();
+    removeLayer();
+    // 创建图层
+    graphicLayer = new mars3dWindow.layer.GraphicLayer({
+      name: '光伏电场',
+      center: { lat: 42.781579, lng: 93.125526, alt: 930.7, heading: 336.7, pitch: -15 },
+      flyTo: true,
+    });
+    mapInstance.addLayer(graphicLayer);
+
+    // 绑定事件
+    graphicLayer.on(mars3dWindow.EventType.click, function (event) {});
+
+    // 构造数据
+    const longitudeString = 93.1214;
+    const latitudeString = 42.7863;
+    const height = 678;
+    const heading = 0;
+    // 光伏电厂位置太阳能电池板位置
+    for (let i = 0; i < 120; i++) {
+      let point;
+      if (i < 20) {
+        point = { lng: longitudeString, lat: latitudeString + i / 1000, alt: height };
+      } else if (i < 40) {
+        point = {
+          lng: longitudeString - 0.00082,
+          lat: latitudeString + (i - 20) / 1000,
+          alt: height,
+        };
+      } else if (i < 60) {
+        point = {
+          lng: longitudeString - 0.00164,
+          lat: latitudeString + (i - 40) / 1000,
+          alt: height,
+        };
+      } else if (i < 80) {
+        point = {
+          lng: longitudeString - 0.00256,
+          lat: latitudeString + (i - 60) / 1000,
+          alt: height,
+        };
+      } else if (i < 100) {
+        point = {
+          lng: longitudeString - 0.00338,
+          lat: latitudeString + (i - 80) / 1000,
+          alt: height,
+        };
+      } else if (i < 120) {
+        point = {
+          lng: longitudeString - 0.0042,
+          lat: latitudeString + (i - 100) / 1000,
+          alt: height,
+        };
+      }
+
+      const graphic = new mars3dWindow.graphic.ModelPrimitive({
+        name: '风机',
+        position: point,
+        style: {
+          url: '//data.mars3d.cn/gltf/mars/taiyang/taiyang.gltf',
+          scale: 1,
+          heading: heading,
+          minimumPixelSize: 30,
+          clampToGround: true,
+        },
+      });
+      // const divGraphic = new mars3dWindow.graphic.DivGraphic({
+      //   position: point,
+      //   style: {
+      //     heading: heading,
+      //     minimumPixelSize: 30,
+      //     clampToGround: true,
+      //     html: `<div class="marsBlackPanel  animation-spaceInDown">
+      //           <div class="marsBlackPanel-text" style="">
+      //             ${'风机'} <span class="temperature">--</span> m/s
+      //           </div>
+      //         </div>`,
+      //     horizontalOrigin: window.Cesium.HorizontalOrigin.LEFT,
+      //     verticalOrigin: window.Cesium.VerticalOrigin.CENTER,
+      //   },
+      //   attr: {
+      //     index: i + 1,
+      //     duNum: 0,
+      //   },
+      // });
+      // graphicLayer.addGraphic(divGraphic);
+      graphicLayer.addGraphic(graphic);
+    }
+    bindLayerPopup();
+  }
+
   return (
     <div id="mars3dContainer" className={styles.mars3dContainer}>
       <div
@@ -402,6 +525,13 @@ const Container = () => {
       >
         <SvgGoldWind style={{ width: '100%', height: '18px' }} />
       </div>
+      <MarsPannel visible={true} right={10} top={10} width={'fit-content'} height={'fit-content'}>
+        <Space>
+          <MarsButton onClick={() => showFenliDemo(mars3dWindow)}>风力发电机</MarsButton>
+          <MarsButton onClick={() => showGuangfu()}>光伏电场</MarsButton>
+          {/* <MarsButton onClick={() => mapWork.removeLayer()}>清除</MarsButton> */}
+        </Space>
+      </MarsPannel>
     </div>
   );
 };
