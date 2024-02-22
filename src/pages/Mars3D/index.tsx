@@ -130,6 +130,8 @@ const Container = () => {
     window.mars3d.getEffect = (key: string) => {
       return map.getEffect(key)._map._effects;
     };
+    // 背景图
+    map.container.style.backgroundImage = 'url(/img/tietu/bg4.jpg)';
     map.basemap = 21; // 切换底图 window.mars3d.getOptions().basemaps
     mapInstance = map;
     bindMapDefault(map);
@@ -148,14 +150,12 @@ const Container = () => {
     (BrightnessEffect = new mars3d.effect.BrightnessEffect({
       brightness: 2,
     })),
-      map.addEffect(BrightnessEffect);
-
-    // 飞行
-    rotatePoint = new mars3d.thing.RotatePoint({
-      direction: false, // 方向 true逆时针，false顺时针
-      time: 50, // 给定飞行一周所需时间(单位 秒)，控制速度
-      // autoStopAngle: 360, //到达指定角度后自动停止
-    });
+      // 飞行
+      (rotatePoint = new mars3d.thing.RotatePoint({
+        direction: false, // 方向 true逆时针，false顺时针
+        time: 50, // 给定飞行一周所需时间(单位 秒)，控制速度
+        // autoStopAngle: 360, //到达指定角度后自动停止
+      }));
     map.addThing(rotatePoint);
 
     // map.addEffect(new mars3d.effect.RainEffect());
@@ -331,7 +331,7 @@ const Container = () => {
     graphicLayer.on(mars3d.EventType.click, function (event) {
       // console.log('单击了图层', event);
     });
-
+    divGraphicYellow(mars3d);
     bindLayerPopup(mars3d);
   }
   const arrData = [

@@ -554,7 +554,6 @@ export class UserConfig {
     }
   };
   onHandlerTopology = async (event: EventType, data: any) => {
-    console.log(event, data);
     switch (event) {
       case EMIT_TYPE.OPEN_MODAL:
         let key = new Date().getTime() + '';
