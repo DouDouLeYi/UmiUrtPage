@@ -69,6 +69,11 @@ export default [
         component: '@/pages/Mars3D',
         title: '3D',
       },
+      {
+        path: '/L7GaodeMap',
+        component: '@/pages/L7GaodeMap',
+        title: '高德整合L7',
+      },
       { path: '/404', component: './404' },
     ],
   },

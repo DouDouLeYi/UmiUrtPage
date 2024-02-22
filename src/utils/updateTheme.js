@@ -8,7 +8,13 @@ const updateTheme = (dark) => {
 };
 export default updateTheme;
 
-const DARK_ARRAY = ['Journal', 'BiomassPower', 'GreenCertifiCenter', 'GtzzEnergyCenter'];
+const DARK_ARRAY = [
+  'Journal',
+  'BiomassPower',
+  'GreenCertifiCenter',
+  'GtzzEnergyCenter',
+  'L7GaodeMap',
+];
 export const onChangeTheme = (path = '') => {
   updateTheme(isThemeDark(path));
 };

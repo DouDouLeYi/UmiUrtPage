@@ -71,7 +71,9 @@
     "umi-request": "^1.0.8",
     "@react-dnd/asap": "4.0.0",
     "react-dnd": "10.0.2",
-    "react-dnd-html5-backend": "10.0.2"
+    "react-dnd-html5-backend": "10.0.2",
+    "@antv/l7": "2.20.11",
+    "@antv/l7-maps": "2.20.11"
   },
   "main": ".eslintrc.js",
   "devDependencies": {

@@ -1,0 +1,37 @@
+.fudgeTool {
+  position: absolute;
+  z-index: 9999;
+  .fudgeTool_icon {
+    margin-bottom: 10px;
+    padding: 1px;
+    border-radius: 5px;
+    .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: #1f262bd9;
+      cursor: pointer;
+      &:first-child {
+        border-bottom: 1px solid #285659;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+      }
+      &:last-child {
+        border-bottom: none;
+        border-bottom-right-radius: 5px;
+        border-bottom-left-radius: 5px;
+      }
+
+      :global {
+        .anticon {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+.background_linear {
+  background-image: linear-gradient(270deg, rgba(12, 117, 214, 0.2), rgba(47, 255, 243, 0.2));
+}
