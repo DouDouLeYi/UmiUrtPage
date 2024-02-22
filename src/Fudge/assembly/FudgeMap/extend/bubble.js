@@ -209,8 +209,14 @@ FudgeMap.prototype.addBubbleTextLayer = function ({
   isIcon,
   markerConf,
 }) {
-  const { markerShowId, boxShadowColor, boxShadowColorId, markerContentKey, lngKey, latKey } =
-    markerConf;
+  const {
+    markerShowId,
+    boxShadowColor,
+    boxShadowColorId,
+    markerContentKey,
+    lngKey,
+    latKey,
+  } = markerConf;
   this.removeBubbleTextLayer();
   let mLayer = this.onGetLayer(layerId, 'MarkerLayer', { isNotAdd: true });
   for (const item of list) {
